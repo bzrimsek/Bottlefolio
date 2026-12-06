@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.47  Build 2026-12-06 09:43 AM ET
+     Version : v2.9.48  Build 2026-12-06 10:14 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.48  2026-12-06  The shelf snapshot was 29 days old and is refreshed.
 // v2.9.47  2026-12-06  Nothing in this project read the live database, and that is why this morning's slug cap went unnoticed.
 // v2.9.46  2026-12-06  Two faults found by reading the live database, and the second proves the first.
 // v2.9.45  2026-11-10  A near match can be answered the moment it is in the queue.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.41  2026-11-03  Every paragraph of the home profile opens on the collector rather than on a number.
 // v2.9.40  2026-11-03  The home profile moves with the title now, and reads like somebody talking.
 // v2.9.39  2026-11-03  The home profile is three paragraphs of prose where it was nine bullets.
-// v2.9.38  2026-11-02  The home summary is commentary now rather than a readout.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3281,8 +3281,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.47';
-const BUILD_TIME  = '2026-12-06 09:43 AM ET';
+const APP_VERSION = '2.9.48';
+const BUILD_TIME  = '2026-12-06 10:14 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -60465,7 +60465,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.47</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.48</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
