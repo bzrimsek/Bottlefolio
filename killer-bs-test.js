@@ -29163,7 +29163,7 @@ sec('§441 a lookup asks who is asking');
      counters are read before either is spent so a refusal on the owner
      cannot close a link that served nobody. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.12');
+    L.GS_BUILD, '2.6.13');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so

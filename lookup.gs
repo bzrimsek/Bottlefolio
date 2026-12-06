@@ -37,7 +37,7 @@
 
 /* The build this file is. Compared against L.GS_BUILD in index.html by
    the app, so a stale deployment is reported rather than guessed. */
-var GS_BUILD = '2.6.12';
+var GS_BUILD = '2.6.13';
 
 /* EVERY MODEL THIS SERVICE USES, IN ONE PLACE, NAMED BY THE JOB (BZ,
    2026-09-29: "how do we keep up with changing models over time?"). Three
@@ -49,7 +49,7 @@ var GS_BUILD = '2.6.12';
    is retired the build fails with the job and the name in it. Changing a model
    is one line here, and what it was FOR survives the change. */
 var MODELS_ = {
-  quick: 'claude-haiku-4-5-20251001',   // lookups, labels, reading a shelf
+  quick: 'claude-haiku-5-5',            // both bottle lookups
   flight: 'claude-sonnet-4-6',          // designing a flight
   guide: 'claude-sonnet-5'              // Cooper, who has a character to hold
 };
