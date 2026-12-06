@@ -572,6 +572,28 @@ eq('a guest taken off the list is still off it',
   L.guestsHere(gMix, {}).some(g => g.name === 'Gone'), false);
 eq('no guests at all is an empty list', L.guestsHere(null, null).length, 0);
 
+/* AND THE OTHER DIRECTION: a guest you can point at an account you ALREADY
+   hold. guestMatch only ever offered a link when a buddy REQUEST arrived,
+   so somebody who signed up before the host wrote their name down could
+   not be joined up at all. */
+const bShelves = { u1: { name: 'Ren Takeda' }, u9: { name: 'Kev' },
+                   u5: { name: 'Zoe' }, u3: { name: 'Ada' } };
+eq('a buddy already standing in for a guest is not offered',
+  L.buddyUnlinked(gMix, bShelves).some(b => b.uid === 'u1'), false);
+eq('nor one standing in for a different guest',
+  L.buddyUnlinked(gMix, bShelves).some(b => b.uid === 'u9'), false);
+eq('the free ones are offered, sorted by name',
+  L.buddyUnlinked(gMix, bShelves).map(b => b.name).join(','), 'Ada,Zoe');
+eq('a buddy whose guest was taken off the list is free again',
+  L.buddyUnlinked({ old: { name: 'Old', uid: 'u4', off: true } },
+    { u4: { name: 'Pat' } }).length, 1);
+eq('a buddy with no name still reads as somebody',
+  L.buddyUnlinked({}, { u8: {} })[0].name, 'a buddy');
+eq('no buddies at all is an empty list',
+  L.buddyUnlinked(gMix, {}).length, 0);
+eq('and no guests leaves every buddy free',
+  L.buddyUnlinked(null, bShelves).length, 4);
+
 /* THE BOTTLE THEY NAMED. The ladder answers at a rung's DISTANCE from the
    seed, so the seed can never be in its list; this door is the only way to
    the bottle somebody asked for, and it matches on sameBottle because a seed
@@ -585,10 +607,13 @@ const seedShelf = [
    registry is worse than none. bottleIdentity keys the whole name as the
    brand when the registry cannot resolve it, so a shelf row carrying a
    distillery and a seed carrying only a name key differently and sameBottle
-   refuses the pair. The app passes refBrands(), which is real. What is under
-   test here is seedOwned's own job - first match, and nothing when there is
-   no seed or no shelf; which pairs sameBottle accepts is asserted where
-   sameBottle is. */
+   refuses the pair.
+
+   AND THE APP PASSES NO REGISTRY AT ALL, which these assertions used to
+   claim it did: index.html reads LIB.ref in six places and sets it in
+   none - only admin.html ever writes it - so refBrands() answers null in
+   every installed copy. That is why the rest of these pass `null` rather
+   than `{}`: it is the state the app is actually in. */
 eq('a named bottle you own comes back',
   (L.seedOwned(seedShelf, { name: 'Lagavulin 16' }, {}, {}) || {}).k, 'a');
 eq('and it is matched by name, not by key - a seed from a lookup has none',
@@ -601,6 +626,50 @@ eq('an empty shelf answers nothing',
   L.seedOwned([], { name: 'Lagavulin 16' }, {}, {}), null);
 eq('and no shelf at all does not throw',
   L.seedOwned(null, { name: 'Lagavulin 16' }, {}, {}), null);
+
+/* THE BOTTLE NAMED IS THE BOTTLE OFFERED, and this is the assertion the
+   first version of seedOwned could not pass. It took the first product
+   sameBottle did not reject - and sameBottle answers "could these two be
+   the same bottling", which is a different question from "which of these
+   is it". With no registry it accepted 7 of a real 356-product shelf as
+   Penelope Wheated and the first of them was a TEQUILA, so naming that
+   bourbon drew a card offering Avion Reposado and the bottle somebody
+   asked for had no door at all. */
+const seedLoose = [{ k: 'x', name: 'Avion Reposado' },
+                   { k: 'y', name: 'Penelope Wheated' }];
+eq('the loose test accepts the wrong one of these, which is the whole point',
+  L.sameBottle(seedLoose[0], { name: 'Penelope Wheated' }, {}, null), true);
+eq('and the bottle named still comes back, not the first loose match',
+  (L.seedOwned(seedLoose, { name: 'Penelope Wheated' }, {}, null) || {}).k, 'y');
+eq('a seed carrying a key is found by it',
+  (L.seedOwned(seedLoose, { k: 'x', name: 'nothing like it' }, {}, null) || {}).k,
+  'x');
+eq('a key that is not on the shelf falls through to the name',
+  (L.seedOwned(seedLoose, { k: 'gone', name: 'Penelope Wheated' }, {}, null)
+    || {}).k, 'y');
+/* TWO LOOSE ANSWERS IS NOT AN IDENTIFICATION - the rule L.guestMatch
+   already follows for two guests of one name. */
+eq('a seed nothing here IS answers nothing rather than picking one',
+  L.seedOwned(seedLoose, { name: 'Something Else Entirely' }, {}, null), null);
+/* AND ONE LOOSE ANSWER IS STILL AN ANSWER, which is what the rung is for:
+   a seed from a lookup or from the library keys differently or not at all. */
+eq('one loose candidate still comes back',
+  (L.seedOwned([{ k: 'y', name: 'Blanton Single Barrel' }],
+    { name: 'Blantons' }, {}, null) || {}).k, 'y');
+
+/* TWO PRODUCTS OF ONE NORMALISED NAME, and it is a real pair on a real
+   shelf: "Sazerac Rye" and "Sazerac 100 Proof Straight Rye Whiskey" are
+   both `sazerac rye` - one such pair among his 356 owned products and six
+   across the 781-entry catalogue. The name rung would otherwise take the
+   first, which is the same guess the loose rung was making. */
+const seedTie = [{ k: 'p', name: 'Sazerac 100 Proof Straight Rye Whiskey' },
+                 { k: 'q', name: 'Sazerac Rye' }];
+eq('those two really do normalise to one name',
+  L.shopNorm(seedTie[0].name) === L.shopNorm(seedTie[1].name), true);
+eq('the exact name settles a normalised tie',
+  (L.seedOwned(seedTie, { name: 'Sazerac Rye' }, {}, null) || {}).k, 'q');
+eq('and a tie nothing settles answers nothing rather than the first',
+  L.seedOwned(seedTie, { name: 'sazerac rye' }, {}, null), null);
 
 /* THE TWO NAMES COME FROM TWO PEOPLE. The host types what they call
    somebody; that person signs up as they please. An exact key misses the
@@ -10916,6 +10985,23 @@ const mapData = JSON.parse(fs.readFileSync(path.join(__dirname, 'map.json'), 'ut
    380 for 26 days while his shelf reached 389, and the figure said nothing
    about anything. node snapshot.js --write is what keeps it current. */
 eq('his shelf is loaded, and it is a real one', data.bottles.length > 350, true);
+/* EVERY BOTTLE HE OWNS IS THE SEED IT NAMES, on the real shelf and with NO
+   brand registry, which is the state every installed copy of the app is in.
+   One case of this reached him by hand - naming Penelope Wheated offered
+   Avion Reposado - and one case is not a check: this asks all of them, so
+   the next thing that breaks seedOwned names the bottles it broke. */
+const ownedNow = L.ownedCounts(data.bottles);
+const ownedSeeds = Object.keys(shelfCat).filter(k => ownedNow[k])
+  .map(k => shelfCat[k]);
+eq('the owned shelf is a real population, not an empty list',
+  ownedSeeds.length > 300, true);
+eq('every bottle he owns is the seed it names, with no brand registry',
+  ownedSeeds.filter(p =>
+    (L.seedOwned(ownedSeeds, p, shelfCat, null) || {}).k !== p.k)
+    .map(p => p.name), []);
+eq('and a bottle he does not own names nothing on that shelf',
+  L.seedOwned(ownedSeeds, { name: 'Springbank 10 Year Old' }, shelfCat, null),
+  null);
 eq('324 shipped products', Object.keys(data.catalog).length, 324);
 /* EVERY CASK VALUE IN THE SHIPPED CATALOGUE RESOLVES: a wood family, a
    tasting note that arrived in the wrong field, or a release word. Nothing
@@ -26492,7 +26578,7 @@ sec('\u00a7377 a photograph can see how full a bottle is');
     L.shelfSeen({ items: [{ name: 'X' }] }, {}, [], []).items[0].fill,
     null);
 
-  const lv = L.shelfLevels(seen, cat, bots);
+  const lv = L.shelfStock(seen, cat, bots).levels;
   eq('one level is worth proposing', lv.length, 1);
   eq('and it is the one that changed', lv[0].name, 'Buffalo Trace');
   eq('it remembers what it was', lv[0].was, 100);
@@ -26503,6 +26589,46 @@ sec('\u00a7377 a photograph can see how full a bottle is');
     lv.some(r => r.name === 'Lagavulin 16'), false);
   eq('and nothing for a bottle nobody owns',
     lv.some(r => /Ardbeg/.test(r.name)), false);
+
+  /* THE OTHER HALF OF THE SAME ANSWER: everything it saw that is already
+     yours, drawn rather than counted. The sheet used to say "3 already
+     yours" and list none of them, which cannot answer the question
+     somebody photographs their own shelf to ask. */
+  const mine = L.shelfStock(seen, cat, bots).mine;
+  eq('every owned bottle it saw comes back, not just the settable ones',
+    mine.length, 3);
+  eq('a sealed bottle is listed with nothing open to set',
+    (mine.filter(r => r.name === 'Weller 12')[0] || {}).id, null);
+  eq('and it still carries the level the photograph read',
+    (mine.filter(r => r.name === 'Weller 12')[0] || {}).now, 75);
+  eq('a bottle that already says that is listed too',
+    mine.some(r => r.name === 'Lagavulin 16'), true);
+  eq('the one nobody owns is not',
+    mine.some(r => /Ardbeg/.test(r.name)), false);
+  eq('levels is a subset of mine, never the other way round',
+    L.shelfStock(seen, cat, bots).levels.length <= mine.length, true);
+  eq('no read is two empty halves, not a throw',
+    JSON.stringify(L.shelfStock(null, cat, bots)),
+    JSON.stringify({ mine: [], levels: [] }));
+}
+
+sec('\u00a7504 what it says while it reads, named for what it is reading');
+{
+  /* Every one-photograph read ended on "a long menu takes a while", so
+     photographing your own shelf called it a menu for the whole wait. */
+  const one = L.readSaying('mine', 0, 1);
+  eq('a shelf read never says menu',
+    one.join(' ').toLowerCase().indexOf('menu'), -1);
+  eq('a shelf read says shelf', /full shelf/.test(one[2]), true);
+  eq('a printed list says list',
+    /long list/.test(L.readSaying('list', 0, 1)[2]), true);
+  eq('one photograph is not page 1 of 1',
+    one.join(' ').indexOf('page'), -1);
+  eq('and several photographs count the pages',
+    L.readSaying('list', 1, 3)[0], 'Reading page 2 of 3\u2026');
+  eq('three things to say, always', one.length, 3);
+  eq('junk in does not throw and reads as a shelf',
+    /full shelf/.test(L.readSaying(null, null, null)[2]), true);
 }
 
 sec('\u00a7378 a field name is not a word, and a queue must be able to empty');
@@ -29641,7 +29767,7 @@ sec('§441 a lookup asks who is asking');
      counters are read before either is spent so a refusal on the owner
      cannot close a link that served nobody. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.13');
+    L.GS_BUILD, '2.6.14');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.54  Build 2026-12-06 02:46 PM ET
+     Version : v2.9.55  Build 2026-12-06 04:04 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.55  2026-12-06  Photographing a shelf, in four parts, then four things found by opening the app and one learned about the checks themselves.
 // v2.9.54  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // v2.9.53  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // v2.9.52  2026-12-06  Whose shelf counts on Taste now names the buddies.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.48  2026-12-06  The shelf snapshot was 29 days old and is refreshed.
 // v2.9.47  2026-12-06  Nothing in this project read the live database, and that is why this morning's slug cap went unnoticed.
 // v2.9.46  2026-12-06  Two faults found by reading the live database, and the second proves the first.
-// v2.9.45  2026-11-10  A near match can be answered the moment it is in the queue.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3288,8 +3288,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.54';
-const BUILD_TIME  = '2026-12-06 02:46 PM ET';
+const APP_VERSION = '2.9.55';
+const BUILD_TIME  = '2026-12-06 04:04 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9571,7 +9571,7 @@ L.FEATURES = [
     def: 'Pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Who is here', src: 'Taste, with a guest, above the box',
-    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Invite one to join sends the buddy link, which carries no access and ends in an account they hold themselves. With somebody picked it reads Invite them by name and carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name \u2014 it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. Taking somebody off the list leaves every pour in the log.' },
+    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Invite one to join sends the buddy link, which carries no access and ends in an account they hold themselves. With somebody picked it reads Invite them by name and carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name \u2014 it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. If they already hold an account you can see, This is one of my buddies joins the two up by hand \u2014 the offer only ever arrived with a buddy request, so somebody who signed up before you wrote their name down could not be joined at all. Once joined they keep every pour logged against them and move out of Guests into Who was there. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. Taking somebody off the list leaves every pour in the log.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
     def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record.' },
   { term: 'Yourself and your shelf', src: 'Home, below what you poured',
@@ -9824,8 +9824,8 @@ L.FEATURES = [
     def: 'Reads the aisle the way a back bar is read: it names what is there, marks what you already own, and says which are worth the shelf space against your shelf. It weighs money and space the way a bar weighs the price of one pour.' },
   { term: 'Worth a photograph while you are here', src: 'after building a shelf',
     def: 'Bottles that went on with little more than a name, offered one at a time while you are still in front of them. Skipping loses nothing: the fill looks them up anyway, and every bottle keeps a Read the label button.' },
-  { term: 'Photograph your shelf', src: 'Settings › Shelf',
-    def: 'Take up to four photos of your own shelf and it reads what is there. Each find becomes a line you select; bottles you already own are left off, and ones it is unsure of are marked, not dropped. Nothing is added until you press the button. Added bottles arrive sealed.' },
+  { term: 'Photograph your shelf', src: 'Settings \u203a Shelf, and an empty shelf',
+    def: 'Take up to four photos of your own shelf and it reads what is there. Each find becomes a line you select; ones it is unsure of are marked, not dropped. Nothing is added until you press the button, and added bottles arrive sealed. Bottles you already own are listed separately with the level the photo read, so the photograph answers whether the app still matches the shelf rather than only what is new \u2014 and a level it could not see through dark glass says so instead of guessing. On a shelf with nothing on it yet this is the first of the three ways to start, because typing three hundred names is the alternative.' },
   { term: 'The dot on the Settings gear', src: 'Home › top right',
     def: 'Something new has arrived that the tools can deal with \u2014 bottles added since you last opened them, or styles the library could read from their names. Opening the tools clears it, on this device.' },
   { term: 'Check the import', src: 'Settings › Shelf › Import a shelf',
@@ -12232,6 +12232,20 @@ L.guestLink = function (guests, key, uid) {
   const out = Object.assign({}, guests);
   out[key] = Object.assign({}, out[key], { uid: String(uid) });
   return out;
+};
+
+/* THE BUDDIES A GUEST COULD TURN OUT TO BE. One already standing in for
+   another guest is not offered: one account is one person, and two guests
+   pointing at it would trim the wrong name out of every list guestsHere
+   feeds. Sorted by name, because the order accounts arrive in is the order
+   they were granted and means nothing to the person reading it. */
+L.buddyUnlinked = function (guests, shelves) {
+  const taken = {};
+  L.guestList(guests).forEach(g => { if (g.uid) taken[g.uid] = 1; });
+  return Object.keys(shelves || {})
+    .filter(u => !taken[u])
+    .map(u => ({ uid: u, name: (shelves[u] || {}).name || 'a buddy' }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 };
 
 /* A GUEST WHO HAS AN ACCOUNT NOW IS NOT ALSO A GUEST AT A FLIGHT. Being a
@@ -21613,6 +21627,26 @@ L.readPick = function (seen, catalog, bottles, axes, prof, found) {
   };
 };
 
+/* WHAT TO SAY WHILE A PHOTOGRAPH IS BEING READ, named for what is being
+   read. Every one-photograph read ended on "a long menu takes a while", so
+   photographing your own shelf called it a menu for the whole wait - on the
+   one screen where the person had already said what it was. `where` is the
+   door that knows which it is: `list` is the printed menu and everything
+   else is bottles. A page number means nothing until there is a second
+   page, which is why one photograph is not a special case of many. */
+L.readSaying = function (where, page, pages) {
+  const n = Math.max(1, Number(pages) || 1);
+  const slow = where === 'list'
+    ? 'A long list takes a while \u2014 still going\u2026'
+    : 'A full shelf takes a while \u2014 still going\u2026';
+  if (n < 2) {
+    return ['Reading the photograph\u2026', 'Picking the names out\u2026', slow];
+  }
+  const at = 'page ' + (Math.max(0, Number(page) || 0) + 1) + ' of ' + n;
+  return ['Reading ' + at + '\u2026',
+          'Picking the names out of ' + at + '\u2026', slow];
+};
+
 L.shelfReadSay = function (seen) {
   const n = ((seen && seen.items) || []).length;
   if (!n) return 'Nothing readable there';
@@ -23021,35 +23055,61 @@ L.houseMergePlan = function (rows, group) {
 /* WHAT THE PHOTOGRAPH SAID ABOUT BOTTLES YOU ALREADY HAVE. PROPOSED, NEVER
    WRITTEN. Dark glass makes a model guess and sound sure doing it, so
    these arrive as a list to accept rather than a change already made. */
-L.shelfLevels = function (seen, catalog, bottles) {
+/* WHAT A PHOTOGRAPH SAYS ABOUT THE SHELF YOU ALREADY HAVE, in one answer
+   with two halves.
+
+   `mine` is every bottle it saw that you own, with whatever level it could
+   read. The build sheet counted these and drew none of them, so a stocktake
+   of your own shelf could only tell you what was NEW - and the level it
+   read was thrown away unless the gauge was on AND the number happened to
+   differ. `was` is what the app holds today, null when nothing of it is
+   open; `now` is what the glass showed, null for dark glass, which is usual
+   and right.
+
+   `levels` is the subset worth acting on: a bottle you have OPEN where the
+   photograph disagrees with the app. An unset bottle reads as full, so a
+   photograph that says full proposes nothing, which is right - it agrees
+   with what the app already shows and a list of no-op proposals is noise.
+
+   ONE DOOR AND NOT TWO, because the second was a filter over the first and
+   every screen wanted both (rule 30d). Matching is exact-then-nearly:
+   `shelfSeen` decides `own` by the same loose rule, so an exact-only lookup
+   here would drop bottles it had just called yours. */
+L.shelfStock = function (seen, catalog, bottles) {
   const cat = catalog || {};
+  const keys = Object.keys(cat).filter(k => cat[k] && cat[k].name);
   const byNorm = {};
-  Object.keys(cat).forEach(k => {
-    if (cat[k] && cat[k].name) byNorm[L.shopNorm(cat[k].name)] = cat[k];
-  });
+  keys.forEach(k => { byNorm[L.shopNorm(cat[k].name)] = cat[k]; });
   const openOf = {};
   (bottles || []).forEach(b => {
     if (b && b.status === 'open' && !b.drained && !openOf[b.k]) {
       openOf[b.k] = b;
     }
   });
-  const out = [];
+  const mine = [];
   (((seen || {}).items) || []).forEach(it => {
-    if (!it || it.fill === null || it.fill === undefined) return;
-    const p = byNorm[L.shopNorm(it.name)];
-    if (!p) return;
-    const b = openOf[p.k];
-    if (!b) return;                       // nothing open to set it on
-    /* THE SAME DOOR AGAIN. An unset bottle reads as full here, so a photograph
-       that says full proposes nothing - which is right: it agrees with what
-       the app already shows, and a list of no-op proposals is noise. */
-    const was = L.fillOf(b);
-    if (was === it.fill) return;          // already says that
-    out.push({ id: b.id, k: p.k, name: p.name, was: was, now: it.fill,
-               words: L.fillWords(it.fill) });
+    if (!it || !it.own || !it.name) return;
+    let prod = byNorm[L.shopNorm(it.name)];
+    if (!prod) {
+      const hit = keys.filter(k => L.nearlyNamed(it.name, cat[k].name))[0];
+      prod = hit ? cat[hit] : null;
+    }
+    if (!prod) return;
+    const b = openOf[prod.k] || null;
+    const now = (it.fill === null || it.fill === undefined) ? null : it.fill;
+    mine.push({ k: prod.k, name: prod.name, id: b ? b.id : null,
+                was: b ? L.fillOf(b) : null, now: now,
+                words: now === null ? null : L.fillWords(now) });
   });
-  return out;
+  return {
+    mine: mine,
+    levels: mine.filter(r => r.id && r.now !== null && r.was !== r.now)
+      .map(r => ({ id: r.id, k: r.k, name: r.name, was: r.was,
+                   now: r.now, words: r.words }))
+  };
 };
+
+
 
 L.shelfBuild = function (seen, catalog) {
   const items = ((seen || {}).items) || [];
@@ -29387,13 +29447,44 @@ L.TASTE_VIEW = { id: 'taste', label: 'Tastes like it',
 /* The bottle a guest's seed IS, when the shelf holds it. Every other door
    here answers at a rung's DISTANCE from the seed, so the seed itself can
    never come back in a list; this is the only way to the bottle somebody
-   named. sameBottle rather than a key, because a seed arrives from the
-   shipped catalogue, from the shared library or from a lookup, and those
-   three key differently or not at all. */
+   named.
+   THE EXACT ANSWER FIRST, THEN ONE LOOSE RUNG, and the order is the whole
+   point. sameBottle answers "could these two be the same bottling", which
+   is not the same question as "which of these is it": asked to find one
+   bottle among 356 with no brand registry it accepted SEVEN, and the first
+   of them was a tequila - so naming Penelope Wheated drew a card offering
+   Avion Reposado and the bottle somebody asked for had no door at all. A
+   seed picked off the catalogue IS a shelf product and is found by key or
+   by name without guessing. The loose rung stays for a seed from a lookup
+   or from the library, which key differently or not at all, and it must
+   land on exactly ONE bottle: two answers is not an identification, which
+   is the rule L.guestMatch already follows. */
 L.seedOwned = function (shelf, seed, catalog, brands) {
   if (!seed) return null;
-  return (shelf || []).filter(p =>
-    L.sameBottle(p, seed, catalog, brands))[0] || null;
+  const list = (shelf || []).filter(Boolean);
+  const key = seed.k || '';
+  if (key) {
+    const byKey = list.filter(p => p.k === key)[0];
+    if (byKey) return byKey;
+  }
+  const nm = L.shopNorm(seed.name || '', brands);
+  if (nm) {
+    const byName = list.filter(p => L.shopNorm(p.name || '', brands) === nm);
+    if (byName.length === 1) return byName[0];
+    if (byName.length > 1) {
+      /* TWO PRODUCTS OF ONE NORMALISED NAME. "Sazerac Rye" and "Sazerac 100
+         Proof Straight Rye Whiskey" are both `sazerac rye` - one such pair
+         on a 356-product shelf and six across the 781-entry catalogue. The
+         exact name settles it; two that are still equal is not an
+         identification, and a looser rung after this one would only guess
+         harder. */
+      const want = String(seed.name || '');
+      const exact = byName.filter(p => String(p.name || '') === want);
+      return exact.length === 1 ? exact[0] : null;
+    }
+  }
+  const could = list.filter(p => L.sameBottle(p, seed, catalog, brands));
+  return could.length === 1 ? could[0] : null;
 };
 
 L.pourView = function (seed, want, products, subCountry, worldDist,
@@ -36742,7 +36833,7 @@ L.flightPoured = function (entry) {
    Code.gs states its own build and the two are compared rather than
    assumed. Bump BOTH whenever Code.gs changes; consistency.js fails the
    build if they disagree. */
-L.GS_BUILD = '2.6.13';
+L.GS_BUILD = '2.6.14';
 
 /* THE VERDICT WENT WITH CHECK THE SERVICE. It turned the
    comparison into words for somebody to act on, and the only presser was a
@@ -38668,6 +38759,67 @@ function shelfGearDot() {
 const SHOP_ASK = { text: '', result: null };
 let _askDraw = null;
 
+/* THE FIRST-RUN CARD, which is the whole of what somebody with no bottles
+   sees. Its own function because it is a screen of its own and renderShelf
+   is at its ceiling; the caller still hides the filter bar and sets the
+   counts, which are the shelf's furniture rather than this card's. */
+function shelfEmptyCard() {
+  const w = el('div', 'sheet');
+  w.appendChild(el('h3', null, 'Nothing on the shelf yet'));
+  w.appendChild(el('div', 'sub', 'Three ways to start.'));
+
+  /* PHOTOGRAPHING IT COMES FIRST, because a new shelf is the one case
+     where it beats the other two: somebody standing in front of their
+     bottles with nothing in the app yet either types every name or
+     photographs them once. It was reachable only from Settings, which
+     nobody on their first run has a reason to open. */
+  const one = el('div', 'portstep');
+  one.style.cursor = 'default';
+  one.textContent = '1. Photograph your shelf \u2014 one photo and it reads '
+    + 'what is standing there; you pick which of the finds to keep.';
+  w.appendChild(one);
+
+  const two = el('div', 'portstep');
+  two.style.cursor = 'default';
+  two.textContent = '2. The + bottle, top right \u2014 type a name and the '
+    + 'library fills in what it knows.';
+  w.appendChild(two);
+
+  const three = el('div', 'portstep');
+  three.style.cursor = 'default';
+  three.textContent = '3. Settings \u203a Shelf \u2014 Import a collection, for '
+    + 'a CSV from Only Drams, a spreadsheet of your own, or a backup from '
+    + 'here.';
+  w.appendChild(three);
+
+  const shot = el('button', 'btn wide btn-gold', 'Photograph your shelf');
+  shot.style.marginTop = '11px';
+  /* The same function Settings calls, so the card teaches the control
+     rather than being a second way in that behaves differently. It says
+     so itself when there is no service to ask. */
+  shot.onclick = () => photographMyShelf();
+  w.appendChild(shot);
+
+  const add = el('button', 'btn wide', '+ Add a bottle');
+  add.style.marginTop = '11px';
+  // The same call the header button makes, so the card teaches the
+  // control rather than being a second way in that behaves differently.
+  add.onclick = () => productForm(null);
+  w.appendChild(add);
+
+  const imp = el('button', 'btn wide', 'Import a collection');
+  imp.style.marginTop = '9px';
+  imp.onclick = () => importDialog();
+  w.appendChild(imp);
+
+  if (!FB.user) {
+    w.appendChild(el('div', 'src',
+      'Sign in from Home to keep the shelf on your account rather than in '
+      + 'this browser.'));
+  }
+  return w;
+}
+
 function renderShelf() {
   /* At the top because this function has seven early returns; only here
      covers every exit. */
@@ -38680,48 +38832,13 @@ function renderShelf() {
   /* THE HEADING GOES WITH THE SHELF, whichever branch runs below. */
   shelfHeading(Object.values(ownedCatalog()));
   if (!(S.bottles || []).length && !S.filters.wishOnly) {
-    const w = el('div', 'sheet');
-    w.appendChild(el('h3', null, 'Nothing on the shelf yet'));
-    w.appendChild(el('div', 'sub',
-      'Two ways to start, both at the top of this screen.'));
-
-    const one = el('div', 'portstep');
-    one.style.cursor = 'default';
-    one.textContent = '1. The + bottle, top right — type a name and the '
-      + 'library fills in what it knows.';
-    w.appendChild(one);
-
-    const two = el('div', 'portstep');
-    two.style.cursor = 'default';
-    two.textContent = '2. Settings \u203a Shelf \u2014 Import a collection, for '
-      + 'a CSV from Only Drams, a spreadsheet of your own, or a backup from '
-      + 'here.';
-    w.appendChild(two);
-
-    const add = el('button', 'btn wide btn-gold', '+ Add a bottle');
-    add.style.marginTop = '11px';
-    // The same call the header button makes, so the card teaches the
-    // control rather than being a second way in that behaves differently.
-    add.onclick = () => productForm(null);
-    w.appendChild(add);
-
-    const imp = el('button', 'btn wide', 'Import a collection');
-    imp.style.marginTop = '9px';
-    imp.onclick = () => importDialog();
-    w.appendChild(imp);
-
-    if (!FB.user) {
-      w.appendChild(el('div', 'src',
-        'Sign in from Home to keep the shelf on your account rather than in '
-        + 'this browser.'));
-    }
     /* Hidden, not just empty: search, filters, sort and column headings over
        an empty list are controls with nothing to work on. */
     ['shelfFilterBar', 'shelfListHead'].forEach(id => {
       const e = document.getElementById(id);
       if (e) e.style.display = 'none';
     });
-    card(w);
+    card(shelfEmptyCard());
     $('#shelfCount').textContent = 'nothing yet';
     const sum = document.getElementById('shelfSum');
     if (sum) sum.textContent = '';
@@ -41998,13 +42115,7 @@ async function readShelf(images, where) {
   const raws = [];
   let lastErr = null;
   for (let i = 0; i < shots; i++) {
-    const stopSaying = workingPhrases(shots > 1
-      ? ['Reading page ' + (i + 1) + ' of ' + shots + '\u2026',
-         'Picking the names out of page ' + (i + 1) + '\u2026',
-         'A long page takes a while \u2014 still going\u2026']
-      : ['Reading the photograph\u2026',
-         'Picking the names out\u2026',
-         'A long menu takes a while \u2014 still going\u2026'], 6);
+    const stopSaying = workingPhrases(L.readSaying(where, i, shots), 6);
     let one = null;
     try {
       const res = await postWithRetry(S.lookupUrl,
@@ -42089,7 +42200,7 @@ function photographMyShelf() {
       const plan = L.shelfBuild(seen, S.catalog);
       appLog('shelf build: read ' + plan.read + ', own ' + plan.already
         + ', offering ' + plan.add.length);
-      shelfBuildSheet(plan, L.shelfLevels(seen, S.catalog, S.bottles));
+      shelfBuildSheet(plan, seen);
     } catch (e) {
       working();
       appLog('shelf build failed: ' + ((e && e.message) || e));
@@ -42145,7 +42256,7 @@ function photographLevels() {
     try {
       const seen = await readShelf(images, 'mine');
       if (!seen) return;
-      const levels = L.shelfLevels(seen, S.catalog, S.bottles);
+      const levels = L.shelfStock(seen, S.catalog, S.bottles).levels;
       appLog('levels read: ' + seen.items.length + ' bottles seen, '
         + levels.length + ' level(s) worth setting');
       levelsSheet(levels, seen.items.length);
@@ -42247,7 +42358,88 @@ function levelsSheet(levels, seenCount) {
   });
 }
 
-function shelfBuildSheet(plan, levels) {
+/* THE ONES ALREADY YOURS, DRAWN RATHER THAN COUNTED. A stocktake that says
+   "12 already yours" and lists none of them cannot answer the question
+   somebody photographs their own shelf to ask: is what the app holds what
+   is actually standing there. The level the photograph read sits on the
+   row, including when it read NONE - "no level read" is the honest answer
+   for dark glass, and is why a row with no number is not a fault. */
+function shelfMineRows(box, mine) {
+  const rows = (mine || []).slice();
+  if (!rows.length) return;
+  const card = el('div');
+  card.style.cssText = 'margin:10px 0;padding:8px 0;'
+    + 'border-top:1px solid var(--line)';
+  card.appendChild(el('div', 'nm', rows.length === 1
+    ? 'One already on your shelf'
+    : rows.length + ' already on your shelf'));
+  const list = el('div');
+  list.style.cssText = 'max-height:30vh;overflow-y:auto;margin-top:6px';
+  rows.forEach(r => {
+    const row = el('div', 'item');
+    const t = el('div');
+    t.appendChild(el('div', 'nm oneline', r.name));
+    t.appendChild(el('div', 'src', r.now === null
+      ? 'no level read'
+      : r.was === null
+        ? r.words + ' \u2014 nothing of it open to set'
+        : r.was === r.now
+          ? r.words + ' \u2014 as the app has it'
+          : r.words + ' \u2014 the app says ' + L.fillWords(r.was)));
+    row.appendChild(t);
+    list.appendChild(row);
+  });
+  card.appendChild(list);
+  box.appendChild(card);
+}
+
+/* THE LEVELS THE PHOTOGRAPH READ, offered rather than applied: dark glass
+   makes a model guess and sound certain doing it, so these arrive as a
+   list to accept. Its own function because the build sheet is at its
+   ceiling, and because this card is the same job as the levels-only sheet
+   - both hand their rows to levelRows. */
+function shelfLevelsCard(box, lv) {
+  if (!lv.length) return;
+    const card = el('div');
+    card.style.cssText = 'margin:10px 0;padding:8px 0;'
+      + 'border-top:1px solid var(--line)';
+    card.appendChild(el('div', 'nm', lv.length === 1
+      ? 'One level read from the photo'
+      : lv.length + ' levels read from the photo'));
+    /* The same editable list the levels-only sheet uses (levelRows). */
+    const take = el('button', 'btn wide');
+    const live = levelRows(card, lv, n2 => {
+      take.disabled = !n2;
+      take.style.opacity = n2 ? '' : '.45';
+      take.textContent = n2 === 0 ? 'Nothing left to set'
+        : (n2 === 1 ? 'Set it' : 'Set all ' + n2);
+    });
+    take.style.marginTop = '8px';
+    take.onclick = () => {
+      let n = 0;
+      live.forEach(r => {
+        const b = (S.bottles || []).filter(x => x.id === r.id)[0];
+        if (!b) return;
+        b.fill = r.now;
+        n++;
+      });
+      save_();
+      appLog('fill: set ' + n + ' level(s) from a photograph');
+      take.disabled = true;
+      take.textContent = n + ' set';
+      toast(n === 1 ? 'Level set' : n + ' levels set');
+      renderShelf(); renderHome();
+    };
+    card.appendChild(take);
+    box.appendChild(card);
+}
+
+function shelfBuildSheet(plan, seen) {
+  /* BOTH DOORS, ASKED HERE. The sheet is handed the read rather than a
+     list, so the two questions it puts - what did I already own, and which
+     levels are worth setting - are answered by the engine in one place
+     each instead of being computed at the call site. */
+  const stock = L.shelfStock(seen, S.catalog, S.bottles);
   openModal('What it found', m => {
     m.appendChild(el('div', 'sub',
       plan.read + ' read · ' + plan.already + ' already yours · '
@@ -42257,45 +42449,19 @@ function shelfBuildSheet(plan, levels) {
        glass makes a model guess and sound certain doing it, so these
        arrive as a list to accept. Only shown when the gauge is on - a
        level is meaningless to somebody who has not asked for levels. */
-    const lv = (levels || []).slice();
-    if (S.showFill && lv.length) {
-      const card = el('div');
-      card.style.cssText = 'margin:10px 0;padding:8px 0;'
-        + 'border-top:1px solid var(--line)';
-      card.appendChild(el('div', 'nm', lv.length === 1
-        ? 'One level read from the photo'
-        : lv.length + ' levels read from the photo'));
-      /* The same editable list the levels-only sheet uses (levelRows). */
-      const take = el('button', 'btn wide');
-      const live = levelRows(card, lv, n2 => {
-        take.disabled = !n2;
-        take.style.opacity = n2 ? '' : '.45';
-        take.textContent = n2 === 0 ? 'Nothing left to set'
-          : (n2 === 1 ? 'Set it' : 'Set all ' + n2);
-      });
-      take.style.marginTop = '8px';
-      take.onclick = () => {
-        let n = 0;
-        live.forEach(r => {
-          const b = (S.bottles || []).filter(x => x.id === r.id)[0];
-          if (!b) return;
-          b.fill = r.now;
-          n++;
-        });
-        save_();
-        appLog('fill: set ' + n + ' level(s) from a photograph');
-        take.disabled = true;
-        take.textContent = n + ' set';
-        toast(n === 1 ? 'Level set' : n + ' levels set');
-        renderShelf(); renderHome();
-      };
-      card.appendChild(take);
-      m.appendChild(card);
-    }
+    shelfMineRows(m, stock.mine);
+
+    const lv = stock.levels.slice();
+    /* NOT GATED ON THE GAUGE ANY MORE. It used to be, on the grounds that a
+       level means nothing to somebody who has not asked for levels - but on
+       a photograph of your OWN shelf the level is the point ("show them,
+       with the fill level"), and the rows are offered rather than applied,
+       so nothing is written to a shelf whose owner ignores them. */
+    shelfLevelsCard(m, lv);
     if (!plan.add.length) {
       /* The same photo reads levels too, so "nothing new" must not read as a
          wasted trip when levels are shown above. */
-      m.appendChild(el('div', 'src', S.showFill && (levels || []).length
+      m.appendChild(el('div', 'src', lv.length
         ? 'Nothing new to add \u2014 the levels above are what it saw.'
         : 'Everything it could read is already on your shelf.'));
       const ok = el('button', 'btn wide', 'Close');
@@ -53341,6 +53507,43 @@ function guestInviteNow(key) {
 
 /* THE SHEET. Nobody in particular first, because it is the state the screen
    opens in; then the list; then the two ways the list grows. */
+/* WHICH BUDDY THIS GUEST IS, said rather than guessed. guestMatch offers a
+   link when a buddy REQUEST arrives, which is the only direction that
+   existed: somebody who signed up before you wrote their name down, or who
+   was accepted on a device you were not holding, could never be joined up
+   at all. The pours already logged against the guest key stay exactly where
+   they are - the record is the host's note and keeps the evenings - and the
+   person leaves the guest list for Who was there, which guestsHere already
+   does once the uid is on. */
+function guestLinkPick(key, choices) {
+  const nm = L.guestName(S.guests, key);
+  openModal('Which buddy is ' + nm + '?', m => {
+    m.appendChild(el('div', 'sub',
+      'They keep every pour already logged against them, and move out of '
+      + 'Guests into Who was there.'));
+    const rr = el('div', 'chiprow');
+    rr.style.marginTop = '9px';
+    choices.forEach(b => {
+      const c = el('button', 'chip', b.name);
+      c.type = 'button';
+      c.onclick = () => {
+        S.guests = L.guestLink(S.guests, key, b.uid);
+        save_();
+        closeModal();
+        renderGuest();
+        appLog('a guest was linked to a buddy by hand');
+        toast(nm + ' is ' + b.name);
+      };
+      rr.appendChild(c);
+    });
+    m.appendChild(rr);
+    const no = el('button', 'btn ghost wide', 'Not now');
+    no.style.marginTop = '11px';
+    no.onclick = closeModal;
+    m.appendChild(no);
+  });
+}
+
 function openGuestPicker() {
   openModal('Who is here', m => {
     m.appendChild(el('div', 'sub',
@@ -53383,6 +53586,20 @@ function openGuestPicker() {
         showInvite();
       };
       m.appendChild(inv);
+
+      /* AND THE OTHER DIRECTION: somebody who already holds an account you
+         can see. Offered only when this guest has no account yet and there
+         is a buddy not already standing in for another guest. */
+      const free = GUEST.who
+        && !((S.guests || {})[GUEST.who] || {}).uid
+        ? L.buddyUnlinked(S.guests, (SHARED && SHARED.shelves) || {})
+        : [];
+      if (free.length) {
+        const lk = el('button', 'btn ghost wide', 'This is one of my buddies');
+        lk.style.marginTop = '9px';
+        lk.onclick = () => { closeModal(); guestLinkPick(GUEST.who, free); };
+        m.appendChild(lk);
+      }
     }
 
     if (GUEST.who) {
@@ -53475,11 +53692,19 @@ function guestRemember(name) {
 
 /* WHAT IS POURABLE FOR A GUEST, asked by the rung buttons and by the list
    below them, so the two cannot disagree about what is on the shelf. */
-function guestShelf() {
+/* WHAT MAY BE POURED TO A GUEST. `all` drops the sealed rule, and only the
+   named-bottle card passes it: the rule exists to stop the app SUGGESTING
+   that a sealed bottle be cracked for a visitor ("i doubt I'd crack a
+   bottle for a friend with 325 others to pick from"), and somebody who has
+   typed the name themselves is not being suggested anything. The population
+   is small on a shelf poured from for years - 0 of 356 owned products here
+   have nothing of them open - and it is the WHOLE of a shelf built from a
+   photograph, because an imported bottle arrives sealed. */
+function guestShelf(all) {
   const own = L.ownedCounts(S.bottles);
   return Object.keys(S.catalog || {})
     .filter(k => own[k])
-    .filter(k => S.guestSealed || L.pourable(k, S.bottles))
+    .filter(k => all || S.guestSealed || L.pourable(k, S.bottles))
     .map(k => S.catalog[k]);
 }
 
@@ -53490,14 +53715,19 @@ function guestShelf() {
    pouring. It draws through guestPourRow, so this row says what the rung
    rows say and pours to the same person: one door. */
 function guestSeedTop(box) {
-  const mine = L.seedOwned(guestShelf(), GUEST.seed, S.catalog, refBrands());
+  /* EVERY BOTTLE OWNED, sealed ones included: see guestShelf. */
+  const mine = L.seedOwned(guestShelf(true), GUEST.seed, S.catalog,
+    refBrands());
   if (mine) {
     const own = el('div', 'sheet');
     own.appendChild(el('h3', null, 'You have this one'));
     const whoNow = GUEST.who && L.guestName(S.guests, GUEST.who);
-    own.appendChild(el('div', 'src', whoNow
+    const shut = L.pourable(mine.k, S.bottles) === false;
+    own.appendChild(el('div', 'src', (whoNow
       ? 'Tap to pour it to ' + whoNow + ', rather than something near it.'
-      : 'Tap to pour it, rather than something near it.'));
+      : 'Tap to pour it, rather than something near it.')
+      + (shut ? ' This one is sealed \u2014 the list below will not offer '
+        + 'it, and pouring it is your call.' : '')));
     own.appendChild(guestPourRow(mine));
     box.appendChild(own);
   }
@@ -54371,11 +54601,27 @@ function showProposal(p) {
    both - so a press in the overlap lands on the lens and one outside it on
    the circle underneath; the stacking does the arithmetic. The lens is two
    arcs between the points where the circles cross. */
+/* NAMES SIT CLEAR OF THE CIRCLES' BAND, which is why the label positions
+   look over-generous. A name is centred on its own side but runs 60-80px
+   wide at 12px uppercase, so its INNER end reaches back over the circle:
+   "BIG BILL" centred at x=240 starts near x=205, where that circle's arc
+   has already risen to y=30, and a baseline of 34 drew the lower half of
+   every letter on the stroke. Whether a name touches depends on how LONG
+   it is, so the rule is width-independent instead - every name sits wholly
+   above the highest point of every circle or wholly below the lowest, and
+   then no name of any length can land on one. The numbers are placed by
+   L.vennSpots in these same coordinates, so the circles cannot move to
+   make room; the names move. The walk measures this invariant, because a
+   check that measured only short test names passed with the broken
+   positions put back.
+
+   The viewBox is taller with three circles, because the third hangs below
+   the other two and its name has to clear it. */
 function vennSvg(sets, regions, names, onPick) {
   const wrap = el('div', 'sheet');
   const n = sets.length;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 300 260');
+  svg.setAttribute('viewBox', '0 0 300 ' + (n === 2 ? 260 : 268));
   svg.setAttribute('class', 'venn');
   const mk = (tag, attrs) => {
     const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -54417,9 +54663,9 @@ function vennSvg(sets, regions, names, onPick) {
     }
   });
 
-  // Names outside the circles, so they never sit on a number.
+  // Names clear of the circles' band - see the note above the function.
   const labelAt = n === 2 ? [[60, 40], [240, 40]]
-                          : [[60, 34], [240, 34], [150, 248]];
+                          : [[60, 24], [240, 24], [150, 256]];
   sets.forEach((s, i) => {
     const t = mk('text', { x: labelAt[i][0], y: labelAt[i][1],
       'text-anchor': 'middle', class: 'vname' });
@@ -61530,7 +61776,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.54</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.55</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

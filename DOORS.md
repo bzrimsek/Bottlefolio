@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1156 |
+| functions | 1158 |
 | tables | 258 |
-| carrying a stated purpose | 929 |
+| carrying a stated purpose | 931 |
 
 ## Tables
 
@@ -373,6 +373,7 @@ QUESTION, not the name you were going to use.
 - **`L.buddyLink`** — AND AN INVITE ID WHEN THE LINK IS FOR SOMEBODY ALREADY ON THE GUEST LIST,
 - **`L.buddyPlaces`** — A pour at somebody's house, where the somebody is on the app.
 - **`L.buddyRows`** — WHO IS IN THE ROOM, BOTH DIRECTIONS AT ONCE
+- **`L.buddyUnlinked`** — THE BUDDIES A GUEST COULD TURN OUT TO BE
 - **`L.builtName`** — WHAT A FLIGHT THE DESIGNER BUILT IS CALLED.
 - **`L.bulkRowSay`** — WHAT A ROW SAYS UNDER ITS NAME
 - **`L.bulkSaid`** — AND WHAT THE MARKING DID, once it is done
@@ -1101,6 +1102,7 @@ QUESTION, not the name you were going to use.
 - **`L.readNumber`** — A number as a person or a spreadsheet actually writes it.
 - **`L.readPick`** — `found` IS WHAT THE SERVICE SAID about particular bottles, keyed by the
 - **`L.readProof`** — certainly an ABV, and doubling it is the only sensible reading.
+- **`L.readSaying`** — WHAT TO SAY WHILE A PHOTOGRAPH IS BEING READ, named for what is being
 - **`L.readShelfQuestion`** — _no comment above it_
 - **`L.readShopText`** — usually gives one of them.
 - **`L.readSub`** — _no comment above it_
@@ -1233,7 +1235,6 @@ QUESTION, not the name you were going to use.
 - **`L.shelfJoins`** — _no comment above it_
 - **`L.shelfKeyOf`** — A BOTTLE THE LIBRARY HAS NEVER HEARD OF keeps its normalised name, exactly
 - **`L.shelfLeans`** — _no comment above it_
-- **`L.shelfLevels`** — WHAT THE PHOTOGRAPH SAID ABOUT BOTTLES YOU ALREADY HAVE
 - **`L.shelfName`** — WHAT TO CALL A BOTTLE
 - **`L.shelfNextSteps`** — _no comment above it_
 - **`L.shelfPlace`** — _no comment above it_
@@ -1244,6 +1245,7 @@ QUESTION, not the name you were going to use.
 - **`L.shelfSet`** — what says something about taste.
 - **`L.shelfSort`** — _no comment above it_
 - **`L.shelfStats`** — _no comment above it_
+- **`L.shelfStock`** — ONE DOOR AND NOT TWO, because the second was a filter over the first and
 - **`L.shelfStory`** — _no comment above it_
 - **`L.shelfSubLine`** — WHAT GOES UNDER A SHELF ROW'S NAME
 - **`L.shelfSummary`** — What the shelf adds up to, as NUMBERS, so the harness can test them

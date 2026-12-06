@@ -1025,7 +1025,7 @@ function step(n) {
        harness has no access to, stamps the guest, and hands the token to
        showInvite - and the link that then sits in front of the host. A
        mutant that stamps nothing, or builds the link without the id, passes
-       8,699 assertions. */
+       8,720 assertions. */
     {
       const inv = await page.evaluate(() => {
         const wasGuests = JSON.stringify(S.guests);
@@ -1112,7 +1112,7 @@ function step(n) {
         const wasHist = JSON.stringify(S.history || []);
         const wasSeed = GUEST.seed, wasTaste = GUEST.taste,
               wasPhrase = GUEST.phrase, wasWho = GUEST.who;
-        const out = { own: 0, ownIsSeed: false, pouredTo: '',
+        const out = { own: 0, ownIsSeed: false, pouredTo: '', trap: false,
                       phraseRows: 0, phraseTo: '', err: '' };
         try {
           const add = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
@@ -1120,10 +1120,24 @@ function step(n) {
           GUEST.who = add.key;
 
           /* SEED IT WITH A BOTTLE HE ACTUALLY OWNS, off the app's own
-             pourable shelf - a made-up bottle would prove nothing. */
+             pourable shelf - a made-up bottle would prove nothing.
+
+             AND NOT mine[0], WHICH IS THE ONE SEED THAT HID THE BUG. The
+             first version of seedOwned took the first product sameBottle
+             did not reject, and sameBottle answers "could these be the
+             same bottling" rather than "which of these is it" - wrong for
+             94 of 356 products on this shelf, and naming Penelope Wheated
+             drew a card offering a tequila. mine[0] is precisely the seed
+             for which "take the first" is correct, so this step was green
+             throughout. The trap is computed here rather than named, so it
+             follows the shelf. */
           const mine = guestShelf();
           if (!mine.length) { out.err = 'no pourable shelf'; throw 0; }
-          GUEST.seed = mine[0];
+          const loose = sd => mine.filter(pr =>
+            L.sameBottle(pr, sd, S.catalog, refBrands()))[0];
+          const trap = mine.filter(pr => (loose(pr) || {}).k !== pr.k)[0];
+          out.trap = !!trap;
+          GUEST.seed = trap || mine[mine.length - 1];
           GUEST.taste = null; GUEST.phrase = '';
           renderGuest();
 
@@ -1191,6 +1205,11 @@ function step(n) {
           failures.push('guest: the "you have this one" row is not the '
             + 'bottle that was named');
         }
+        if (!spec.trap) {
+          process.stdout.write('  · note: no bottle on this shelf '
+            + 'fools the loose match, so the named-bottle card was driven '
+            + 'with the last product instead\n');
+        }
         if (spec.pouredTo !== 'Ren Takeda') {
           failures.push('guest: pouring the bottle you named logged it to "'
             + spec.pouredTo + '"');
@@ -1201,6 +1220,150 @@ function step(n) {
         } else if (spec.phraseTo !== 'the guest') {
           failures.push('guest: the phrase path poured to ' + spec.phraseTo);
         }
+      }
+    }
+
+    /* A BOTTLE YOU OWN AND HAVE NOTHING OF OPEN. guestShelf() drops it,
+       so the card above was only ever proved with an open bottle. It is
+       0 of 356 owned products on this shelf and the fixture below has to
+       make one - but it is the shape every photo import produces, since
+       an added bottle arrives sealed, so a shelf built from a photograph
+       is nothing else. guestSeedTop asks for the whole owned shelf and
+       says whose call the pour is. */
+    {
+      const seal = await page.evaluate(() => {
+        const wasGuests = JSON.stringify(S.guests);
+        const wasSeed = GUEST.seed, wasWho = GUEST.who,
+              wasTaste = GUEST.taste, wasPhrase = GUEST.phrase;
+        const out = { shut: 0, own: 0, said: '', rows: 0, err: '' };
+        const wasBottles = JSON.stringify(S.bottles || []);
+        try {
+          /* THE CASE IS MADE, because this shelf does not hold it: 0 of
+             356 owned products have no open bottle, since every sealed
+             bottle on it is a second bottle of something already open.
+             One product is sealed for the length of this check - which is
+             the shape EVERY photo import produces, because an added
+             bottle arrives sealed. */
+          const first = guestShelf()[0];
+          if (!first) { out.err = 'nothing owned at all'; throw 0; }
+          S.bottles = (S.bottles || []).map(b => b && b.k === first.k
+            ? Object.assign({}, b, { status: 'sealed' }) : b);
+          const open = {};
+          guestShelf().forEach(p => { open[p.k] = 1; });
+          const shut = guestShelf(true).filter(p => !open[p.k]);
+          out.shut = shut.length;
+          if (!shut.length) {
+            out.err = 'sealing a product left it pourable anyway';
+            throw 0;
+          }
+          const add = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
+          S.guests = add.guests;
+          GUEST.who = add.key;
+          GUEST.seed = shut[0];
+          GUEST.taste = null; GUEST.phrase = '';
+          renderGuest();
+          const card = [...document.querySelectorAll('#guestBody .sheet')]
+            .filter(c => /You have this one/.test(c.textContent))[0];
+          out.own = card ? 1 : 0;
+          out.said = card ? card.textContent : '';
+          out.rows = card ? card.querySelectorAll('.item').length : 0;
+        } catch (e) { if (e) out.err = String(e && e.message || e); }
+        S.guests = JSON.parse(wasGuests);
+        S.bottles = JSON.parse(wasBottles);
+        GUEST.seed = wasSeed; GUEST.who = wasWho;
+        GUEST.taste = wasTaste; GUEST.phrase = wasPhrase;
+        return out;
+      });
+      if (seal.err) {
+        failures.push('guest: the sealed-bottle card could not be driven - '
+          + seal.err);
+      } else if (!seal.own) {
+        failures.push('guest: a bottle you own but have nothing of open is '
+          + 'not offered to pour (' + seal.shut + ' such products once the '
+          + 'fixture sealed one)');
+      } else {
+        if (!seal.rows) {
+          failures.push('guest: the sealed bottle you named has a card but '
+            + 'no row to pour');
+        }
+        if (!/sealed/.test(seal.said)) {
+          failures.push('guest: the card for a sealed bottle does not say '
+            + 'that it is sealed, so the pour reads as the app offering it');
+        }
+      }
+    }
+
+    /* A GUEST WHO TURNS OUT TO BE A BUDDY IS MAPPED BY HAND. L.guestLink
+       was reachable only from an incoming buddy request, so a guest already
+       in the list could never be joined to a buddy already in the
+       directory - and being a buddy is strictly more, so the link is what
+       takes them out of the Guests row. The button is screen code inside
+       the picker, which no assertion can reach. */
+    {
+      const link = await page.evaluate(() => {
+        const wasGuests = JSON.stringify(S.guests);
+        const wasWho = GUEST.who;
+        const wasShelves = JSON.stringify(SHARED.shelves || {});
+        const wasUser = FB.user;
+        const out = { free: 0, btn: 0, chips: 0, uid: '', here: -1, err: '' };
+        try {
+          /* SIGNED IN, or the whole invite half of the picker - the button
+             among it - is never built, and this check passes by never
+             reaching what it came for. */
+          if (!FB.user) FB.user = { uid: 'walk-link', displayName: 'Walker' };
+          const add = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
+          S.guests = add.guests;
+          GUEST.who = add.key;
+          SHARED.shelves = Object.assign({}, SHARED.shelves || {},
+            { 'uid-walk-link': { name: 'Walk Buddy' } });
+          out.free = L.buddyUnlinked(S.guests, SHARED.shelves).length;
+          openGuestPicker();
+          out.btn = [...document.querySelectorAll('#modal button')]
+            .filter(b => /This is one of my buddies/.test(b.textContent))
+            .length;
+          if (!out.btn) { out.err = ''; throw 0; }
+          [...document.querySelectorAll('#modal button')]
+            .filter(b => /This is one of my buddies/.test(b.textContent))[0]
+            .click();
+          const chips = [...document.querySelectorAll('#modal .chip')];
+          out.chips = chips.length;
+          const mine = chips.filter(c => c.textContent.trim() === 'Walk Buddy');
+          if (mine.length) {
+            mine[0].click();
+            out.uid = ((S.guests || {})[add.key] || {}).uid || '';
+            /* AND THEY ARE NAMED ONCE: a linked guest leaves the guest
+               list, because the buddy list already holds them. */
+            out.here = L.guestsHere(S.guests, SHARED.shelves)
+              .filter(g => g.key === add.key).length;
+          }
+        } catch (e) { if (e) out.err = String(e && e.message || e); }
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+        S.guests = JSON.parse(wasGuests);
+        GUEST.who = wasWho;
+        SHARED.shelves = JSON.parse(wasShelves);
+        FB.user = wasUser;
+        return out;
+      });
+      if (link.err) {
+        failures.push('guest: the by-hand buddy link could not be driven - '
+          + link.err);
+      } else if (!link.free) {
+        failures.push('guest: a buddy nobody is linked to is not offered '
+          + 'at all, so the by-hand link is not under test');
+      } else if (!link.btn) {
+        failures.push('guest: the picker offers no way to say a guest is '
+          + 'one of my buddies');
+      } else if (!link.chips) {
+        failures.push('guest: saying a guest is a buddy offers no buddy '
+          + 'to pick');
+      } else if (link.uid !== 'uid-walk-link') {
+        failures.push('guest: picking the buddy by hand stamped the guest '
+          + 'with "' + link.uid + '"');
+      } else if (link.here !== 0) {
+        failures.push('guest: a guest linked by hand is still in the guest '
+          + 'list beside the buddy they are');
       }
     }
 
@@ -5725,6 +5888,75 @@ function step(n) {
             out.push('buddies: a group of three draws '
               + venn.querySelectorAll('circle').length + ' circles');
           } else {
+            /* NO NAME DRAWN ON AN ARC, and the rule is deliberately
+               STRICTER than "does this one overlap". Whether a name
+               touches its circle depends on how LONG it is: a name is
+               centred on its own side, so its inner end reaches back over
+               the circle, and BIG BILL and SMOKY BILL sat on the stroke
+               where Nik and Tyson had cleared it. A check that measured
+               only the names in this fixture passed with the broken
+               positions put back - it was proving the shortness of the
+               test data.
+
+               So the invariant is width-independent: every name sits
+               entirely ABOVE the highest point of every circle or entirely
+               BELOW the lowest, and then no name of any length can touch
+               one. The distance test after it still catches a name that
+               overlaps some other way. */
+            /* MEASURED ON A SCREEN THAT IS ON. getBBox answers a box of
+               zeros for anything inside a display:none screen, and this
+               step drives the tab without ever arriving at it - so the
+               first draft measured three names of no height and proved
+               nothing at all. show() only moves the `on` class, it does
+               not redraw the tab, so the Venn under test stays the one the
+               chips above drew. */
+            const wasOn = [...document.querySelectorAll('.screen.on')]
+              .map(sc => sc.id);
+            show('buddies');
+            /* THE SET CIRCLES, NOT THE PRESS TARGETS. The seven targets
+               are `circle` elements too, so a bare 'circle' selector
+               measured ten shapes and could take its band from a 21px
+               target sitting inside the artwork. */
+            const circles = [...venn.querySelectorAll('circle:not(.vhit)')]
+              .map(c => ({ x: +c.getAttribute('cx'), y: +c.getAttribute('cy'),
+                           r: +c.getAttribute('r') }))
+              .filter(c => c.r > 0);
+            const names = [...venn.querySelectorAll('text.vname')];
+            if (names.length !== 3 || circles.length !== 3) {
+              out.push('buddies: a group of three draws ' + names.length
+                + ' names over ' + circles.length + ' circles, so the '
+                + 'overlap check proves nothing');
+            }
+            const top = Math.min(...circles.map(c => c.y - c.r));
+            const bot = Math.max(...circles.map(c => c.y + c.r));
+            names.forEach(t => {
+              const bb = t.getBBox();
+              if (!bb.height) {
+                out.push('buddies: the name "' + t.textContent
+                  + '" measures nothing, so its position is not under test');
+                return;
+              }
+              if (bb.y + bb.height > top && bb.y < bot) {
+                out.push('buddies: the name "' + t.textContent + '" is drawn '
+                  + 'level with the circles (' + bb.y.toFixed(1) + ' to '
+                  + (bb.y + bb.height).toFixed(1) + ', which run ' + top
+                  + ' to ' + bot + ') \u2014 a longer name lands on an arc');
+              }
+              circles.forEach(c => {
+                const nx = Math.max(bb.x, Math.min(c.x, bb.x + bb.width));
+                const ny = Math.max(bb.y, Math.min(c.y, bb.y + bb.height));
+                const d = Math.sqrt((nx - c.x) * (nx - c.x)
+                                  + (ny - c.y) * (ny - c.y));
+                if (d < c.r) {
+                  out.push('buddies: the name "' + t.textContent
+                    + '" is drawn on a circle \u2014 ' + d.toFixed(1)
+                    + ' from its centre, inside a radius of ' + c.r);
+                }
+              });
+            });
+            document.querySelectorAll('.screen').forEach(sc => {
+              sc.classList.toggle('on', wasOn.indexOf(sc.id) >= 0);
+            });
             /* AND IT ANSWERS A PRESS, like the pair Venn does (BZ,
                2026-09-25). Its targets stand on the numbers: three circles
                make seven regions and the crescents either side of a lens

@@ -38,7 +38,7 @@
  * whisky app almost never sees.
  *
  * WHAT ARRIVES
- *   { mode:'shelf', where:'bar'|'friend'|'shop',
+ *   { mode:'shelf', where:'bar'|'list'|'friend'|'shop'|'mine',
  *     images:[ {media_type, data} … ],       one to four, one shelf each
  *     mine:[ 'name|type|proof|cask|region|note', … ] }
  *
@@ -85,7 +85,22 @@ function readShelf_(req) {
        + 'a taste of, and what this collection says about the person who '
        + 'built it.',
     shop: 'They are in a shop deciding what to buy. Shelf space and money '
-       + 'are both finite and they already own three hundred bottles.'
+       + 'are both finite and they already own three hundred bottles.',
+    /* THEIR OWN SHELF, GOING INTO THE APP. Nothing is chosen and nothing is
+       bought, so every recommendation the other asks want is wrong here:
+       the job is to miss no bottle. index.html has promised this in a
+       comment since the mode was added - "it reads every bottle it can
+       rather than picking a few worth recommending" - while `where:'mine'`
+       fell through to the shop ask and a stocktake was read as a shopping
+       trip. */
+    mine: 'They are photographing their OWN shelf to get it into the app. '
+       + 'This is a stocktake, not a choice: nothing is being bought and '
+       + 'nothing is being recommended. Read EVERY bottle you can see, '
+       + 'including the ones they already own and everything that is not '
+       + 'whisky. Do not name a bottle to go for and do not weigh anything '
+       + 'up. The take says what the photograph did and did not cover - '
+       + 'which part of the shelf it looks like, what is cut off at the '
+       + 'edges, and what a second photograph would catch.'
   };
 
   var shape = '{"items":[{"name":string,"dist":string|null,'
@@ -99,6 +114,17 @@ function readShelf_(req) {
     'writing to the person who took it. You know what they already own.',
     '',
     asks[where] || asks.shop,
+    '',
+    /* WHICH OF THE TWO THEY SAID IT IS, off `where` and nothing else. The
+       app asks - a bottle, a shelf or a menu - and `where` already carries
+       the answer (`list` is the menu), so stating it here needs no second
+       field to drift against. A hint and not a verdict: the paragraph
+       below still lets the photograph win, because a person can mis-tap. */
+    (where === 'list'
+      ? 'THEY SAID THIS IS A PRINTED LIST OR A MENU, not bottles on a shelf.'
+      : 'THEY SAID THIS IS BOTTLES ON A SHELF, not a printed list.'),
+    'Believe that unless the photograph plainly disagrees: they were standing',
+    'in front of it and you were not.',
     '',
     'A PRINTED LIST IS NOT A SHELF. If this is a menu or a list rather',
     'than bottles on a shelf, everything below still applies with two',
@@ -232,9 +258,10 @@ function readShelf_(req) {
   content.push({
     type: 'text',
     text: n > 1
-      ? 'These are ' + n + ' photographs of the same shelf. Read them all '
-        + 'and answer once.'
-      : 'Read this shelf.'
+      ? 'These are ' + n + ' photographs of the same '
+        + (where === 'list' ? 'list' : 'shelf')
+        + '. Read them all and answer once.'
+      : (where === 'list' ? 'Read this list.' : 'Read this shelf.')
   });
 
   var res = UrlFetchApp.fetch(API, {

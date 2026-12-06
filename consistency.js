@@ -1802,6 +1802,12 @@ check('no fixed svg id is emitted by a repeated drawing',
        same thing. */
     'Nobody in particular', 'Someone new', 'Add them', 'Invite one to join',
     'Guests',
+    /* TWO PLACES DRAW IT since the empty shelf started offering it: the
+       Settings tool and the first-run card. One label, one function. */
+    'Photograph your shelf',
+    /* MAPPING A GUEST ONTO AN ACCOUNT YOU ALREADY HAVE, 2026-12-06. The
+       link was only ever offered when a request came in. */
+    'This is one of my buddies',
     /* THE BOTTLE THEY NAMED, 2026-12-06. A heading rather than a button, like
        Guests above it, and on the list for the same reason: it is the only
        door to pouring the bottle a person went looking for, since the ladder
@@ -4577,7 +4583,7 @@ check('no fixed svg id is emitted by a repeated drawing',
     likelyToLike: 455,
     showBottle: 417,
     productForm: 299,
-    renderShelf: 296,
+    renderShelf: 268,
     renderAway: 265,
     openLibraryCleanUp: 250,
     shopAnswer: 243,
@@ -4588,7 +4594,6 @@ check('no fixed svg id is emitted by a repeated drawing',
     showEnhance: 139,
     renderGuest: 137,
     libraryAudit: 130,
-    shelfBuildSheet: 130,
     awayLookingCard: 128,
     renderOffer: 128,
     shelfFit: 128,
@@ -4600,6 +4605,7 @@ check('no fixed svg id is emitted by a repeated drawing',
     postWithRetry: 120,
     roomNotes: 120,
     renderBuddiesTab: 112,
+    shelfBuildSheet: 108,
     shelfAxes: 106,
     showBulkStatus: 106,
     renderDiag: 104,

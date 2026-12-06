@@ -51,7 +51,12 @@ Two shared rules, as they apply here:
   ratchet with the admin split. The allowances are `BIG_TODAY` in
   `consistency.js`, measured 2026-09-15 with 51 functions over 100 code lines;
   39 were still over on 2026-10-03. Regenerate with `node consistency.js
-  --sizes`, never by hand.
+  --sizes`, never by hand. **A LONG COMMENT INSIDE A FUNCTION COUNTS
+  TOWARD ITS CEILING**: `isCode` skips a line only where it STARTS with
+  `//`, `/*` or `*`, and this codebase does not prefix continuation lines
+  with `*`, so the second and later lines of a block comment inside a
+  function are measured as code. Put the note ABOVE the function - which
+  is where a note explaining the whole function belongs anyway.
 - **35, timing the gate:** `gatetime.py` keeps the last thirty runs and
   gives the median of nine. The checks themselves are run by `check.js`,
   described under Building below.
@@ -132,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,699 assertions
+node killer-bs-test.js    # 8,732 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 138 wiring checks, incl. rules copied twice
 node screens.js           # 38 screens draw
@@ -644,7 +649,7 @@ re-checked against the file that day rather than copied forward.
   POUR ladder deliberately keeps them**: a buddy sitting in your room still
   gets a pour out of your bottle and your own log is the only record of it,
   so it is only where the two lists stand side by side that one has to
-  give. Both call sites are SCREEN code, which 8,699 assertions cannot see
+  give. Both call sites are SCREEN code, which 8,732 assertions cannot see
   (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
   with a linked guest and a real buddy, because a mutant that drops the
   buddy list survives the whole suite.
@@ -662,6 +667,18 @@ re-checked against the file that day rather than copied forward.
   assumed: every match still goes to the host through `confirmAsk`, and a
   loose one says BOTH names (`L.guestLinkSay`), because that pair is the
   whole of what the host is judging.
+- **AND THE HOST CAN SAY IT HIMSELF.** Every road to `L.guestLink` ran
+  through an INCOMING buddy request, so a guest already in the list and a
+  buddy already in the directory could never be joined: nothing arrives,
+  nothing is offered, and the two of them stand side by side for good. The
+  picker offers `This is one of my buddies` when the guest showing has no
+  uid and some buddy has no guest, and `guestLinkPick` draws those buddies
+  as chips. **`L.buddyUnlinked` is what decides who is on offer** - a buddy
+  no guest is stamped with - because offering one who is already linked
+  would hand two names to one person. It writes through `L.guestLink`, the
+  same door the accept path uses, so a hand link and an offered link are
+  the same stamp; `L.guestsHere` then takes them out of the Guests row with
+  no further code.
 - **AN INVITE CARRIES AN ID** (BZ, 2026-12-06: *"on invite should they be
   given an id#"*). A name is the most a name can prove; a token the host
   minted and handed to one person proves WHICH person. **Random, and never
@@ -715,13 +732,39 @@ re-checked against the file that day rather than copied forward.
   three key differently or not at all. **An EMPTY brand registry is worse
   than none** there: `bottleIdentity` keys the whole name as the brand when
   it cannot resolve one, so a shelf row carrying a `dist` and a seed carrying
-  only a name key apart and the pair is refused. The screen passes
-  `refBrands()`. `guestSeedTop` also appends `guestRungPicker`, which is what
+  only a name key apart and the pair is refused. **And the app passes NO
+  registry at all**: `index.html` reads `LIB.ref` in six places and sets it
+  nowhere - only `admin.html` writes it - so `refBrands()` answers `null` in
+  every installed copy. That is deliberate and the suite says so: at the
+  lookup compare the loose behaviour is the one wanted, because an answer in
+  other words is still the same bottle. **BUT A "COULD THESE BE THE SAME"
+  TEST CANNOT IDENTIFY ONE BOTTLE OUT OF 356, and `L.seedOwned` asked it
+  to** - it took the first owned product `L.sameBottle` did not reject, which
+  with no registry was the WRONG bottle for **94 of 356** owned products:
+  naming Penelope Wheated drew a card offering Avión Reposado, a tequila,
+  and the bottle somebody went looking for had no door at all, which is the
+  very fault the card exists to fix, one layer down. It asks in order now -
+  the seed's own `k`, then its name through `L.shopNorm`, and only then the
+  loose test, which must land on exactly ONE bottle or it answers nothing
+  (the rule `L.guestMatch` follows for two guests of one name). **The walk
+  had seeded with `guestShelf()[0]`**, the single seed for which "take the
+  first" is correct, so that step was green throughout; it computes a bottle
+  the loose rule gets wrong now, and the suite asserts all 356 of them
+  against the real shelf. `guestSeedTop` also appends `guestRungPicker`, which is what
   keeps `renderGuest` at its allowance - the ratchet does not go up (30f). **And the PHRASE path
   was the one list on that screen pouring against nobody** - `guestTasteBox`
   called `pourNow` without the guest, silently, with the guest's name at the
   top of the screen and every other pour there carrying it. Two lists doing
-  one job and only one holding the guest (rule 30d).
+  one job and only one holding the guest (rule 30d). **And the card read the
+  POURABLE shelf**, so a bottle with nothing of it open got none:
+  `guestSeedTop` asks `guestShelf(true)` and says the bottle is sealed and
+  that pouring it is your call, while the ladder still will not offer it.
+  **State the population, because the first diagnosis of this was wrong** -
+  it is 0 of 356 owned products on BZ's shelf today, since all 15 of his
+  sealed bottles are second bottles of something already open. What makes it
+  matter is that **a photo import adds every bottle SEALED**, so a shelf
+  built from a photograph is nothing but this case; the walk seals a product
+  itself, because the real shelf cannot show it.
 - **A filter over the whole log cannot prove what one click did.** The walk
   guard for that phrase pour counted pours carrying the guest and the
   named-bottle click five lines earlier had already logged one, so it passed
@@ -771,6 +814,25 @@ watch it go red before trusting a guard. Several have been green for the
 wrong reason: one was satisfied by a word appearing inside the sentence
 that *forbade* it; another excused every caller because the excuse pattern
 matched the thing being tested.
+
+**AND A GEOMETRY CHECK HAS THREE MORE WAYS TO BE GREEN FOR NOTHING**, all
+three found in the Venn overlap guard on 2026-12-06 after BZ photographed
+two names sitting on their own arcs:
+
+- **It can be true only of the fixture.** Whether a name touches its circle
+  depends on how LONG the name is, and the walk's buddies are Nik and
+  Tyson. Measure an invariant no fixture can satisfy by accident - every
+  name wholly above the highest point of every circle or wholly below the
+  lowest - rather than "do these two overlap".
+- **`getBBox()` answers a box of ZEROS inside a screen that is not `on`.**
+  The step that drives the buddies tab never arrives at it, so three names
+  of no height compared equal and everything cleared. `show(name)` only
+  moves the `on` class and does not redraw, so a guard may show the screen,
+  measure, and put it back. **Refuse a box of no height out loud.**
+- **A selector takes in more shapes than the artwork.** The seven press
+  targets are `circle` elements too, so a bare `circle` selector measured
+  ten and could take its band from a 21px target inside the drawing. Say
+  the shape count the check measured, and fail on the wrong number.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
