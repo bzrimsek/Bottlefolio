@@ -3127,6 +3127,222 @@ sec('an ask that reaches nobody');
       [L.waitingName(live, {}), L.waitingSay(live), L.askGone(live)],
       ['the account [P3bIGp]', 'Asked 4 days ago.', false]);
   }
+  /* A WRITE THE ACCOUNT WOULD NOT TAKE, AND WHAT IS SAID ABOUT IT. The
+     offer slug cap refused 45 writes in a day and nothing anywhere said so:
+     every refusal became a line in the log on the phone that made it. */
+  {
+    const denied = { code: 'PERMISSION_DENIED',
+                     message: 'permission_denied at /contrib' };
+    const offline = new Error('network request failed');
+    eq('the rules saying no is told apart from the network saying nothing',
+      [L.wasRefused(denied), L.wasRefused({ code: 'permission_denied' }),
+       L.wasRefused(offline), L.wasRefused(null)],
+      [true, true, false, false]);
+    /* THE SENTENCE NAMES WHAT THE PERSON DID, never the node. A path is the
+       one part of this they can do nothing with. */
+    const hard = L.sayRefused('your offer of Weller 107 to the library', denied);
+    eq('a refusal says it will not mend itself, and names the thing',
+      [/would not accept your offer of Weller 107 to the library/.test(hard),
+       /until the app is fixed/.test(hard), /contrib/.test(hard)],
+      [true, true, false]);
+    const soft = L.sayRefused('your offer of Weller 107 to the library', offline);
+    eq('a failure says it is tried again',
+      [/tried again/.test(soft), /would not accept/.test(soft),
+       soft.slice(0, 4)],
+      [true, false, 'Your']);
+    /* ONE ROW PER KIND, so a save that refuses forty bottles is one thing to
+       read and the count is on the row. */
+    let list = L.refusedPut([], 'offer', '1 offer to the library', true, 10);
+    list = L.refusedPut(list, 'offer', '12 offers to the library', true, 20);
+    list = L.refusedPut(list, 'barcode', 'the barcode you scanned', false, 30);
+    eq('one row per kind, newest first, with the count kept',
+      [list.length, list.map(r => r.kind), list[1].n, list[1].what],
+      [2, ['barcode', 'offer'], 2, '12 offers to the library']);
+    eq('and the line names them both, saying which waiting will not mend',
+      L.refusedSay(list),
+      '2 things have not reached your account: the barcode you scanned and '
+      + '12 offers to the library. Your account refused 1 of them, which '
+      + 'waiting will not mend.');
+    /* AND IT CLEARS WHEN THE RETRY LANDS. A record that outlives the fault
+       is the next wrong answer. */
+    eq('the row goes when the write lands',
+      L.refusedSay(L.refusedDrop(L.refusedDrop(list, 'offer'), 'barcode')), '');
+    eq('nothing outstanding says nothing at all',
+      [L.refusedSay([]), L.refusedSay(null)], ['', '']);
+    eq('one row on its own reads as one thing',
+      L.refusedSay(L.refusedPut([], 'offer', 'your offer of Weller 107 to '
+        + 'the library', true, 10)),
+      'One thing has not reached your account: your offer of Weller 107 to '
+      + 'the library. Your account refused it, which waiting will not mend.');
+    /* A FAILURE THAT IS NOT A REFUSAL DOES NOT CLAIM TO BE ONE. */
+    eq('a plain failure leaves the refusal clause off',
+      L.refusedSay(L.refusedPut([], 'shared',
+        'the copy of your shelf your buddies read', false, 10)),
+      'One thing has not reached your account: the copy of your shelf your '
+      + 'buddies read.');
+    /* CAPPED, because this is drawn on one card. */
+    let many = [];
+    for (let i = 0; i < 9; i++) {
+      many = L.refusedPut(many, 'k' + i, 'thing ' + i, false, i);
+    }
+    eq('the list is capped at six, newest kept', [many.length, many[0].what],
+      [6, 'thing 8']);
+  }
+  /* WHAT THE LIVE DATABASE SAYS ABOUT ITSELF. Every other check in this
+     project grades the code against a snapshot on this machine; this is the
+     judging the nightly scan runs over the account itself, and the reason it
+     exists is that a rule refusing 45 writes a day was invisible to all
+     eighteen of them. */
+  {
+    const base = () => ({ products: {}, contrib: {}, directory: {},
+                          wiped: {}, requests: {}, shares: {},
+                          sharedWith: {} });
+    const NOW = 40 * 864e5;
+    /* WOULD THE DATABASE TAKE THIS KEY. The cap is one number, declared
+       where keys are made, and consistency.js holds the rules to it. */
+    eq('a key is judged by length and by character, against one cap',
+      [L.KEY_CAP, L.keyRefused('weller_107'), !!L.keyRefused(''),
+       /121 characters/.test(L.keyRefused('x'.repeat(121))),
+       /characters the rules refuse/.test(L.keyRefused('Weller 107!')),
+       L.keyRefused('x'.repeat(L.KEY_CAP))],
+      [120, '', true, true, true, '']);
+    /* AN ENTRY THE RULES WOULD REFUSE IS AN ENTRY NOBODY CAN OFFER, which is
+       the whole of the 2026-12-06 fault: 89 of 764 were keyed past the cap
+       and the admin path, which writes another node, never felt it. */
+    const keyed = L.liveFaults(Object.assign(base(),
+      { products: { ok_one: {}, ['x'.repeat(121)]: {} } }), NOW);
+    eq('a stored key past the cap is a finding, with its population',
+      [keyed.findings.length, keyed.findings[0].kind,
+       /2 library entries/.test(keyed.findings[0].population)],
+      [1, 'key', true]);
+    /* THE QUESTION ON ITS OWN, not only through L.liveFaults: a finding is
+       four fields and the library half is the one that found the 2026-12-06
+       fault, so both are asserted by name. */
+    eq('a finding carries what, how to act, and the population it is of',
+      L.liveFinding('key', 'two are keyed wrongly', 'raise the cap',
+        '764 entries'),
+      { kind: 'key', what: 'two are keyed wrongly', how: 'raise the cap',
+        population: '764 entries' });
+    eq('a library of good keys is not a finding, and nor is a missing read',
+      [L.liveKeyFaults({ ok_one: {}, ok_two: {} }, null).length,
+       L.liveKeyFaults(null, null).length], [0, 0]);
+    eq('an offer slug the rules would refuse is its own finding',
+      L.liveKeyFaults(null, [{ slug: 'Not A Slug', row: {} }])[0].kind, 'key');
+    /* AN OFFER STILL WAITING, AND ONE THAT IS NOT. `dropped` is the whole of
+       the verdict, the same test admin.html's tab count uses. */
+    const old = { name: 'Weller 107', at: 1 };
+    eq('an unanswered offer over a fortnight old is a finding',
+      L.liveQueueFaults([{ uid: 'u', slug: 'weller_107', row: old }], NOW)
+        .length, 1);
+    eq('an answered one is not, however old',
+      L.liveQueueFaults([{ uid: 'u', slug: 'weller_107',
+        row: Object.assign({}, old, { dropped: { why: 'already in' } }) }],
+        NOW).length, 0);
+    eq('and a fresh one is not',
+      L.liveQueueFaults([{ uid: 'u', slug: 'weller_107',
+        row: { name: 'W', at: NOW - 864e5 } }], NOW).length, 0);
+    /* A RECORD THAT OUTLIVED ITS ACCOUNT, in both shapes: the uid in the
+       path, and the uid inside it. */
+    eq('a node keyed by a deleted account is a finding',
+      /contrib\/dead/.test(L.liveOrphanFaults({ dead: 1 },
+        { contrib: { dead: { a_b: {} } } })[0].what), true);
+    eq('and so is an ask addressed to one',
+      /requests\/alive\/dead/.test(L.liveOrphanFaults({ dead: 1 },
+        { requests: { alive: { dead: { at: 1 } } } })[0].what), true);
+    eq('a live account is not',
+      L.liveOrphanFaults({ dead: 1 },
+        { contrib: { alive: { a_b: {} } } }).length, 0);
+    /* AND NO FINDING CARRIES A WHOLE UID. The repository is public and so is
+       every workflow run's log, which is why logwatch has printed counts and
+       shapes only since it was written. The first draft of this scan printed
+       a full 28-character uid into that log. */
+    const UID = 'LFp1OyZG3EfmhiIfUSXTfwzetJ22';
+    eq('a path is shortened part by part, and a node name is left alone',
+      L.livePath('requests/' + UID), 'requests/LFp1Oy\u2026');
+    const leak = [
+      L.liveOrphanFaults({ [UID]: 1 }, { contrib: { [UID]: { a_b: {} } } }),
+      L.liveOrphanFaults({ [UID]: 1 },
+        { requests: { ['alive' + UID.slice(5)]: { [UID]: { at: 1 } } } }),
+      L.liveShareFaults({ [UID]: { ['x' + UID.slice(1)]: { at: 1 } } }, {})
+    ].map(f => f[0].what + ' ' + f[0].how + ' ' + f[0].population);
+    eq('no finding prints a uid whole',
+      leak.filter(t => t.indexOf(UID) >= 0), []);
+    /* A SHARE WITH ONE END ONLY, through L.shareHealth and nothing else. */
+    eq('a grant with no index is a finding, and so is an index with no grant',
+      [L.liveShareFaults({ owner: { viewer: { at: 1 } } }, {}).length,
+       L.liveShareFaults({}, { viewer: { owner: { at: 1 } } }).length,
+       L.liveShareFaults({ owner: { viewer: { at: 1 } } },
+         { viewer: { owner: { at: 1 } } }).length],
+      [1, 1, 0]);
+    /* AND THE RULE THAT MATTERS MOST: A NODE THAT DID NOT LOAD SILENCES ITS
+       QUESTION. Against an absent library every key looks unreachable, and
+       "what does it NOT have" is exactly the question that answers
+       everything when the read has not landed. An empty node that WAS read
+       is judged. */
+    const unread = L.liveFaults(Object.assign(base(), { products: null }), NOW);
+    eq('an absent node is skipped and says nothing',
+      [unread.findings.length, unread.skipped, /judged nothing about: products/
+        .test(L.liveFaultsSay(unread))],
+      [0, ['products'], true]);
+    eq('an empty node that did load is judged, not skipped',
+      [L.liveFaults(base(), NOW).skipped.length,
+       L.liveFaultsSay(L.liveFaults(base(), NOW))],
+      [0, '  \u2713 the live database holds nothing to answer']);
+    /* ONE NAME ONCE: contrib is wanted by two questions, and skipping is a
+       statement about the read. */
+    eq('a node two questions want is skipped once',
+      L.liveFaults(Object.assign(base(), { contrib: null }), NOW).skipped,
+      ['contrib']);
+  }
+  /* AN ALARM THAT FIRES ONCE IS AN ALARM FOR A FAULT THAT HAPPENS ONCE.
+     logwatch raised a shape the first time it appeared and never again, so
+     the slug-cap refusals were mailed in November as one shape that reads
+     like a flaky network, and the 37 times it happened afterwards were
+     silent. */
+  {
+    const DAY = 864e5, NOW = 100 * DAY;
+    const raisedAt = n => ({ at: NOW - 2 * DAY, n: n });
+    eq('a shape never raised is raised',
+      L.logwatchFresh({ a: 3 }, {}, NOW), ['a']);
+    eq('one that has not grown is not raised again',
+      L.logwatchFresh({ a: 5 }, { a: raisedAt(4) }, NOW), []);
+    eq('one that has doubled is a different fault and is raised',
+      L.logwatchFresh({ a: 8 }, { a: raisedAt(4) }, NOW), ['a']);
+    /* STILL HAPPENING LONG AFTER THE MAIL. Self-limiting, and that is why it
+       is safe: logwatch counts only the last thirty days, so a fault that
+       stopped is not in `counts` at all and can never re-raise. */
+    eq('one still happening after the quiet period is raised again',
+      L.logwatchFresh({ a: 5 }, { a: { at: NOW - 31 * DAY, n: 4 } }, NOW),
+      ['a']);
+    eq('and the quiet period is the window the log holds',
+      L.LOG_QUIET_DAYS, 30);
+    /* A BARE STAMP IS THE OLD RECORD SHAPE. It cannot say what count it was
+       raised at, so it cannot support the claim that nothing has grown. */
+    eq('an older bare stamp is raised once',
+      L.logwatchFresh({ a: 5 }, { a: NOW - DAY }, NOW), ['a']);
+    /* ONLY A RAISED SHAPE MOVES ITS MARK, or a fault creeping up by one a
+       night would never double. */
+    const after = L.logwatchSeen({ a: 5, b: 9 },
+      { a: raisedAt(4), b: raisedAt(4) }, ['b'], NOW);
+    eq('a quiet shape keeps the count it was raised at, a raised one takes the new one',
+      [after.a.n, after.b.n, after.b.at], [4, 9, NOW]);
+    eq('and a shape with no mark gets one',
+      L.logwatchSeen({ c: 2 }, {}, ['c'], NOW).c, { at: NOW, n: 2 });
+    eq('a bare stamp is replaced by a counted mark',
+      L.logwatchSeen({ a: 5 }, { a: NOW - DAY }, ['a'], NOW).a,
+      { at: NOW, n: 5 });
+    /* AND CREEP IS CAUGHT, which is the case the one-shot alarm could not
+       see: four nights of +2 over a mark of 4 reaches 12 and is raised. */
+    let mark = { a: raisedAt(4) };
+    let said = 0;
+    [6, 8, 10, 12].forEach(n => {
+      const up = L.logwatchFresh({ a: n }, mark, NOW);
+      if (up.length) said++;
+      mark = L.logwatchSeen({ a: n }, mark, up, NOW);
+    });
+    eq('a fault creeping up is raised when it has doubled, and once',
+      [said, mark.a.n], [1, 8]);
+  }
   /* AND THE LINK SAYS WHO IT IS FROM. */
   eq('an invite link carries the name, and is read back with it',
     L.inviterFromUrl(L.buddyLink('https://x.test/app', 'abc123', 'BZ')),

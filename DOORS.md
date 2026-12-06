@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1110 |
+| functions | 1126 |
 | tables | 257 |
-| carrying a stated purpose | 889 |
+| carrying a stated purpose | 903 |
 
 ## Tables
 
@@ -732,6 +732,7 @@ QUESTION, not the name you were going to use.
 - **`L.keyAsName`** — A KEY READ BACK AS WORDS, for a bottle that has no record to take a name from.
 - **`L.keyForBottle`** — THE GRAVE IS LAST, not first
 - **`L.keyForName`** — THE KEY A NAME ALREADY HAS, when the key you built from it does not exist.
+- **`L.keyRefused`** — WOULD THE DATABASE TAKE THIS KEY? The rules accept lower-case letters,
 - **`L.knownHere`** — EVERYTHING THAT ALREADY KNOWS THIS BOTTLE, in one map
 - **`L.labelDiff`** — Step two: what it would change, said before anything is written. `fill`
 - **`L.labelFields`** — Step one: the service's answer in the app's own terms.
@@ -751,7 +752,7 @@ QUESTION, not the name you were going to use.
 - **`L.lessonSay`** — ONE LINE THAT IS THE SHAPE
 - **`L.lessonsFor`** — WHAT EACH SHAPE WOULD ACTUALLY POUR, off the bottles that are open.
 - **`L.lessonWays`** — HOW MANY HELD VALUES WOULD EACH BUILD THIS SHAPE.
-- **`L.libKey`** — Whiskey" are two bottles a keyed store would silently merge.
+- **`L.libKey`** — _no comment above it_
 - **`L.libKeysNamed`** — _no comment above it_
 - **`L.libraryAccepts`** — MAY THIS ENTRY BE WRITTEN TO THE SHARED LIBRARY? One answer for every
 - **`L.libraryAudit`** — _no comment above it_
@@ -775,8 +776,18 @@ QUESTION, not the name you were going to use.
 - **`L.likelyLine`** — WHAT CARRIED IT, by band and fit together, because a strong showing on flavour
 - **`L.likelyToLike`** — _no comment above it_
 - **`L.listLine`** — THE SHELF, AS FILTERED
+- **`L.liveFaults`** — JUDGE NOTHING THAT HAS NOT LOADED
+- **`L.liveFaultsSay`** — THE SCAN'S OWN REPORT, so the wording is written once and the harness and
+- **`L.liveFinding`** — ONE QUESTION PER FUNCTION, because the scan grew past the ceiling as one
+- **`L.liveKeyFaults`** — A KEY ALREADY STORED THAT THE RULES WOULD NOT TAKE
+- **`L.liveOrphanFaults`** — A RECORD THAT OUTLIVED ITS ACCOUNT
+- **`L.livePath`** — A PATH, SHORTENED, BECAUSE THE WORKFLOW LOG IS PUBLIC
+- **`L.liveQueueFaults`** — STILL WAITING MEANS NO VERDICT, and `dropped` is the whole of that answer
+- **`L.liveShareFaults`** — A SHARE WITH ONE END ONLY, asked of L.shareHealth and nothing else - the
 - **`L.loadStuck`** — A load still marked as running, long after anything could still be
 - **`L.logEntry`** — _no comment above it_
+- **`L.logwatchFresh`** — _no comment above it_
+- **`L.logwatchSeen`** — WHAT TO WRITE BACK
 - **`L.looksFlavored`** — _no comment above it_
 - **`L.looksLikeBottle`** — Does this read as the name of a bottle, or as a description of a taste?
 - **`L.looksLikePrompt`** — A note written for a room, not for a bottle
@@ -1102,6 +1113,9 @@ QUESTION, not the name you were going to use.
 - **`L.refRegions`** — A REGION ON EVERY HOUSE THAT HAS ONE
 - **`L.refStyleFor`** — A STYLE FROM THE LABELS
 - **`L.refSubFor`** — _no comment above it_
+- **`L.refusedDrop`** — AND IT CLEARS ITSELF WHEN THE RETRY LANDS
+- **`L.refusedPut`** — THE STANDING RECORD, because a toast is gone in four seconds and the log
+- **`L.refusedSay`** — THE LINE A SCREEN DRAWS
 - **`L.regionFault`** — A REGION THAT BELONGS TO ANOTHER COUNTRY'S WHISKY.
 - **`L.regionFaultRow`** — _no comment above it_
 - **`L.regionOf`** — _no comment above it_
@@ -1143,6 +1157,7 @@ QUESTION, not the name you were going to use.
 - **`L.sameSubject`** — SUBJECTS MATCH BY CONTAINMENT
 - **`L.sameWords`** — `initials` IS THE CALLER'S TOO, and it is the difference between the two
 - **`L.saveRoute`** — Asked of the platform, never guessed
+- **`L.sayRefused`** — WHAT TO SAY ABOUT A WRITE THAT DID NOT LAND
 - **`L.saysBanned`** — One sentence against one list
 - **`L.scoreAxis`** — _no comment above it_
 - **`L.scotchRegions`** — _no comment above it_
@@ -1359,6 +1374,7 @@ QUESTION, not the name you were going to use.
 - **`L.waitingOn`** — THE ASKS THAT ARE STILL WAITING and belong to nobody on the list
 - **`L.waitingSay`** — _no comment above it_
 - **`L.waitSay`** — WHAT A WAIT SAYS AS IT GOES ON
+- **`L.wasRefused`** — A WRITE NOBODY IS TOLD ABOUT IS A WRITE NOBODY FIXES
 - **`L.wheelItems`** — THE WHEEL AS A READING LIST, in the Learn tab's own shape so its search
 - **`L.wheelSaid`** — WHAT THE SERVICE SAID IT FOUND, kept only where this app knows the word.
 - **`L.wheelTeach`** — _no comment above it_

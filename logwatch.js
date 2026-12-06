@@ -15,6 +15,9 @@
  * is what sends the mail.
  */
 const { token, DB } = require('./rules.js');
+/* WHETHER A SHAPE IS WORTH RAISING IS THE ENGINE'S QUESTION (L.logwatchFresh),
+   so the assertion suite tests it. This file reads, reduces and reports. */
+const { L } = require('./engine.js')();
 
 /* A LOOK THAT DOES NOT DISARM THE ALARM.
  *
@@ -146,10 +149,16 @@ function findings(logs) {
   const found = findings(lines);
   const seen = (await get('stats/logwatch/seen')) || {};
   const shapes = Object.keys(found);
-  const fresh = shapes.filter(s => !seen[L64(s)]);
+  /* KEYED THE WAY THE NODE IS KEYED. A Firebase key cannot hold a dot or a
+     slash, so a shape is stored under L64 of itself; the judging is handed
+     counts under those same keys so it compares like with like. */
+  const counts = {};
+  shapes.forEach(s => { counts[L64(s)] = found[s].n; });
+  const raised = L.logwatchFresh(counts, seen, Date.now());
+  const fresh = shapes.filter(s => raised.indexOf(L64(s)) >= 0);
   if (!PEEK) {
-    shapes.forEach(s => { seen[L64(s)] = Date.now(); });
-    await put('stats/logwatch/seen', seen);
+    await put('stats/logwatch/seen',
+      L.logwatchSeen(counts, seen, raised, Date.now()));
     await put('stats/logwatch/report', { at: Date.now(),
       accounts: uids.length, lines: lines.length,
       findings: shapes.map(s => found[s]) });

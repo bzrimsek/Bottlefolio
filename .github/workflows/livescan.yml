@@ -1,0 +1,64 @@
+# WHAT THE LIVE DATABASE SAYS ABOUT ITSELF, read once a night.
+#
+# Every other check in this project grades the CODE, against a snapshot taken
+# on a PC. None of them reads the account. So when the rules capped an offer
+# key at 60 characters and the app built keys up to 120, 45 writes from one
+# person were refused in a day with eighteen checks green, and it was found by
+# reading a log by hand. This is that reading, done by a machine.
+#
+# It reads the SHAPE of the database - which keys exist, which records have
+# one end, which belong to an account that is gone - and never a person's
+# shelf, bottle or address. The judging is L.liveFaults, in the engine, so the
+# assertion suite tests it; livescan.js reads and prints.
+#
+# A FINDING FAILS THE RUN, so GitHub mails it. So does a node that did not
+# load: a scan that could not ask must never report quiet.
+#
+# It runs from main, which is what the gate published, so the judging always
+# uses the engine the live app uses.
+name: Live scan
+
+on:
+  schedule:
+    - cron: '41 7 * * *'     # 07:41 UTC, just after the popularity count
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: livescan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Only google-auth-library is needed. --ignore-scripts so nothing
+      # downloads a browser for a job that has no use for one.
+      - name: Install
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      # The fixtures first, because a scan nobody has tested is a scan whose
+      # quiet means nothing. The live database cannot prove these: a clean
+      # night exercises none of them.
+      - name: The judging, against fixtures
+        run: node livescan.js --selftest
+
+      - name: Read the account and judge it
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: node livescan.js

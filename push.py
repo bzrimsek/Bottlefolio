@@ -187,6 +187,11 @@ TOOLING = ['killer-bs-test.js', 'consistency.js', 'browser.js', 'screens.js',
            'engine.js', 'popular.js', '.github/workflows/popular.yml',
            # 2026-09-16: loads public reference data into shared/ref (run by hand).
            'refdata.js', '.github/workflows/refdata.yml',
+           # 2026-12-06: the nightly read of the live DATABASE. Every other
+           # check here grades the code against a snapshot on this PC; this
+           # one judges the account itself, which is how 45 refused writes
+           # sat behind eighteen green checks.
+           'livescan.js', '.github/workflows/livescan.yml',
            # 2026-09-17: the nightly read of what the app's log says
            # went wrong, on every account.
            'logwatch.js', '.github/workflows/logwatch.yml',

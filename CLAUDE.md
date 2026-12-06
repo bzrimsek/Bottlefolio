@@ -132,9 +132,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,486 assertions
+node killer-bs-test.js    # 8,523 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 131 wiring checks, incl. rules copied twice
+node consistency.js       # 135 wiring checks, incl. rules copied twice
 node screens.js           # 38 screens draw
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -463,6 +463,59 @@ so neither switch is assumed: `publish` deploys the artifact, and
 
 ---
 
+## What reads the live database
+
+**Every check above grades the CODE**, against a snapshot taken on this PC.
+Not one of them reads the account. That is not a gap in any of them - it is
+the reason a whole class of fault was invisible until 2026-12-06, when the
+offer rules capped a key at 60 characters and `L.libKey` had always built
+them up to 120. Forty-five writes from one account were refused in a day;
+89 of 764 library entries were keyed past 60, so the library held bottlings
+no ordinary user could offer. Eighteen checks were green throughout,
+correctly: the app was right, the database disagreed with it, and nothing
+asked the database.
+
+Two nightly jobs ask it now, and they ask different questions:
+
+- **`logwatch.js`** reads what every account's LOG says went wrong. A log
+  line exists only because a device wrote one.
+- **`livescan.js`** reads the DATABASE ITSELF - which keys exist, which
+  records have one end, which belong to an account that is gone. The 89
+  unreachable library entries appear in no log at all.
+
+`L.liveFaults` is the judging, in the engine, so the assertion suite tests
+it; `livescan.js` reads and prints, and `node livescan.js --selftest` holds
+the ten cases a clean night cannot prove. **A node that did not load fails
+the run and judges nothing** - against an absent library every key looks
+unreachable, and "what is MISSING" is exactly the question that answers
+everything when the read has not landed.
+
+**An alarm that fires once is an alarm for a fault that happens once.**
+`logwatch` DID see those refusals and DID mail them - in November, once, as
+the shape `offering N to the library failed: PERMISSION_DENIED`, which
+reads like one person's flaky network. `seen[shape]` was a stamp and `new`
+meant "not in seen", so the 37 times it happened afterwards were silent.
+`L.logwatchFresh` raises a shape again when it has DOUBLED since it was
+last raised, or when it is still happening after `L.LOG_QUIET_DAYS`. That
+second rule is self-limiting rather than noisy: `logwatch` counts only the
+last thirty days, so a fault that stopped leaves the count and can never
+re-raise.
+
+**And a refused write now says so in the app.** `fbWriteFailed` is the one
+door - the shelf push had the sync status and every write BESIDE the shelf
+had nothing, so an offer, a barcode, a shared evening and the directory
+entry each caught their own error, wrote a log line and returned as though
+nothing had happened. It toasts once per kind per session (forty refused
+bottles must not be forty toasts) and draws a line on Settings > Account
+that clears itself when the retry lands. `consistency.js` fails a catch on
+a database write whose only act is `appLog`, with seven allowances named
+and reasoned - all of them counters the app keeps for itself.
+
+**The key cap is one number.** `L.KEY_CAP`, declared where keys are made,
+and `consistency.js` reads `firebase-rules.json` and fails if any key
+pattern there disagrees with it. Change it in the engine; the rules follow.
+That is the only order that cannot drift.
+
 ## Firebase rules
 
 `firebase-rules.json` holds this app's branch, `rules → bz-apps → whisky`,
@@ -672,6 +725,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `data.json` | the shipped catalog, ~325 products |
 | `map.json` | regions and distillery geography |
 | `killer-bs-test.js` | the assertions |
+| `livescan.js` | **what the live DATABASE says about itself** — the only thing in the project that reads the account rather than a snapshot. Nightly, `.github/workflows/livescan.yml`; the judging is `L.liveFaults`, so the suite tests it. `--selftest` holds the ten cases a clean night cannot prove |
 | `consistency.js` | the wiring checks |
 | `browser.js` | the walk |
 | `answers.js` | what the answers say, graded against the real shelf |

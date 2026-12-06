@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.46  Build 2026-12-06 09:11 AM ET
+     Version : v2.9.47  Build 2026-12-06 09:43 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.47  2026-12-06  Nothing in this project read the live database, and that is why this morning's slug cap went unnoticed.
 // v2.9.46  2026-12-06  Two faults found by reading the live database, and the second proves the first.
 // v2.9.45  2026-11-10  A near match can be answered the moment it is in the queue.
 // v2.9.44  2026-11-10  A dropped offer no longer strands the shelf it came from.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.40  2026-11-03  The home profile moves with the title now, and reads like somebody talking.
 // v2.9.39  2026-11-03  The home profile is three paragraphs of prose where it was nine bullets.
 // v2.9.38  2026-11-02  The home summary is commentary now rather than a readout.
-// v2.9.37  2026-11-02  The rebuy count is out of the portrait paragraph, and this is the second time it has gone.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3281,8 +3281,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.46';
-const BUILD_TIME  = '2026-12-06 09:11 AM ET';
+const APP_VERSION = '2.9.47';
+const BUILD_TIME  = '2026-12-06 09:43 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9697,6 +9697,8 @@ L.FEATURES = [
     def: 'A separate page beside the app, for an admin only. It holds everybody with an account, each person\u2019s published report, the sharing check and its repair, Suspend, and Remove. It used to be inside the app, which meant everybody who installed it carried screens they could never use and would only be refused by the database. Sign in with the same account; an account that is not an admin is told so and shown nothing. It reads the app\u2019s own engine rather than keeping a second copy, so the two can never disagree about a rule. There is no phone layout and it is not installable: it is a desktop page you open when you sit down to work the queue.' },
   { term: 'Remove someone', src: 'the admin page',
     def: 'Removes someone else\u2019s account: their shelf, flights and pours, directory entry, shares, requests and unreviewed offers. Type REMOVE to confirm. Their device clears itself rather than pushing the shelf back, and anything they add afterward syncs as normal. Their sign-in stays: delete it in the Firebase console under Authentication, or they can sign in again and start empty.' },
+  { term: 'What has not reached your account', src: 'Settings › Account',
+    def: 'Under the sign-in line, when there is something to say. The line above it answers whether your shelf is being saved; this answers whether anything is NOT. An offer to the library, a barcode you scanned, an evening you shared, your name in the directory: each used to fail in silence, write a line to the app’s own log and carry on as though it had worked, which is how 45 offers from one account were refused in a day with nobody told. Every one of them is tried again with your next change, and the line goes the moment it lands. Where your account REFUSED a write rather than simply missing it, it says so, because waiting will not mend that one.' },
   { term: 'Delete account', src: 'Settings, beside Sign out',
     def: 'Removes your shelf, flights and pours, your directory entry, every share both ways, requests and unreviewed offers, every gift link you published, then the sign-in itself. Type DELETE to confirm, and take the backup it offers first. Two things stay: what is already in the library, and shelves others shared with you. An admin account needs its admin line removed in the Firebase console.' },
   { term: 'Settings', src: 'the gear',
@@ -14610,10 +14612,9 @@ L.fieldWords = function (f) {
 
 /* A list of them, written the way somebody says it out loud. */
 L.fieldList = function (fields) {
-  const words = (fields || []).map(L.fieldWords).filter(Boolean);
-  if (!words.length) return '';
-  if (words.length === 1) return words[0];
-  return words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
+  /* The words are this function's job; writing a list out loud is
+     L.andList's, and this spelled it out for itself. */
+  return L.andList((fields || []).map(L.fieldWords));
 };
 
 /* AN UNSET LEVEL MEANS FULL. */
@@ -18330,11 +18331,344 @@ L.promptNotesInLibrary = function (catalog, lib) {
 // full of full stops. Built from the RAW name, not shopNorm's, which drops
 // words like "whiskey": "...Private Release" and "...Private Release
 // Whiskey" are two bottles a keyed store would silently merge.
+/* HOW LONG A KEY THIS APP BUILDS CAN BE, and the database is told the same
+   number. The rules capped an offer slug at 60 while this cut at 120, so
+   every bottling with a long name was refused by the database before it
+   reached the queue - 45 of them from one account in a day, each refusal
+   written to a log on that phone and nowhere else. The number is declared
+   here because this is where keys are MADE; consistency.js reads
+   firebase-rules.json and fails if any key pattern there disagrees with it,
+   so the two can never drift apart again. */
+L.KEY_CAP = 120;
+
 L.libKey = function (name) {
   return String(name || '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
-    .slice(0, 120);
+    .slice(0, L.KEY_CAP);
+};
+
+/* WOULD THE DATABASE TAKE THIS KEY? The rules accept lower-case letters,
+   digits and underscores up to the cap, and refuse everything else without
+   a word to anybody. Asked by the live scan over keys that are ALREADY
+   stored, which is how an entry nobody can offer is found. */
+L.keyRefused = function (key) {
+  const k = String(key == null ? '' : key);
+  if (!k) return 'it is empty';
+  if (k.length > L.KEY_CAP) {
+    return 'it is ' + k.length + ' characters, past the ' + L.KEY_CAP
+      + ' the rules accept';
+  }
+  const bad = k.replace(/[a-z0-9_]/g, '');
+  if (bad) {
+    return 'it holds ' + (bad.length === 1 ? 'a character' : 'characters')
+      + ' the rules refuse: ' + bad.slice(0, 8);
+  }
+  return '';
+};
+
+/* WHAT THE LIVE DATABASE SAYS ABOUT ITSELF.
+ *
+   Every check in this project grades the CODE, against a snapshot taken on
+   this machine. None of them reads the account, which is why a rule that
+   refused 45 writes in a day was found by reading a log by hand rather than
+   by any of eighteen green checks.
+
+   So this judges the database as it stands, and livescan.js is the only
+   thing that reads it. Pure, and in the engine, so the suite tests it.
+
+   JUDGE NOTHING THAT HAS NOT LOADED. A missing read is dangerous here in
+   one direction only: questions whose answer GROWS when data is absent.
+   Against an empty `wiped` every account looks alive, which is harmless -
+   but against an empty `directory` every contributor looks like a stranger,
+   and against an empty `products` every key looks unreachable. So an absent
+   node is reported as skipped and nothing is said about it. A `{}` that was
+   really read and a node that did not load are told apart by passing null
+   for the second. */
+/* WHICH LOG FAULT IS WORTH MAILING ABOUT, AND WHEN IT IS WORTH SAYING AGAIN.
+ *
+   logwatch.js raised a shape the first time it appeared and never again:
+   `seen[shape]` was a stamp and `new` meant "not in seen". So the slug-cap
+   refusals were mailed ONCE, in November, as the shape "offering N to the
+   library failed: PERMISSION_DENIED" - which reads like one person's flaky
+   network - and the 37 times it happened after that were silent. The alarm
+   worked exactly once for a fault that never stopped.
+
+   A SHAPE IS RAISED AGAIN when it has got materially worse, or when it is
+   still happening long after somebody was told:
+
+   - IT HAS DOUBLED since it was last raised. A fault going from 4 to 37 is
+     a different fault from the one that was reported.
+   - IT IS STILL HAPPENING after the quiet period. Self-limiting, and that
+     is why it is safe: logwatch only counts lines from the last 30 days, so
+     a fault that stopped drops out of the count altogether and can never
+     re-raise. One that is still here a month after the mail is one nobody
+     acted on.
+
+   A stamp with no count is an older record and is raised once: a mark that
+   cannot say what count it was raised at cannot be used to claim the fault
+   has not grown. */
+L.LOG_QUIET_DAYS = 30;
+
+L.logwatchFresh = function (counts, seen, now) {
+  const at = now || 0;
+  const was = seen || {};
+  return Object.keys(counts || {}).filter(shape => {
+    const had = was[shape];
+    if (had === null || had === undefined) return true;      // never raised
+    /* AN OLDER RECORD IS A BARE STAMP, and it is raised again. It carries
+       no count, so it cannot support the claim that nothing has got worse -
+       and the alternative is a thirty-day blind spot over faults that are
+       happening right now, which is the whole thing being fixed. So the
+       first run after this lands raises everything still in the window,
+       once, and every run after it compares real counts. */
+    const when = typeof had === 'number' ? had : (had.at || 0);
+    if (typeof had === 'number') return true;
+    const before = had.n || 0;
+    if ((counts[shape] || 0) >= before * 2) return true;
+    return at - when >= L.LOG_QUIET_DAYS * 864e5;
+  });
+};
+
+/* WHAT TO WRITE BACK. Only a shape that was RAISED moves its mark: one that
+   stayed quiet keeps the count it was raised at, or a fault creeping up by
+   one a night would never double. */
+L.logwatchSeen = function (counts, seen, raised, now) {
+  const out = Object.assign({}, seen || {});
+  const fresh = {};
+  (raised || []).forEach(s => { fresh[s] = true; });
+  Object.keys(counts || {}).forEach(shape => {
+    const had = out[shape];
+    if (fresh[shape] || had === null || had === undefined
+        || typeof had === 'number') {
+      out[shape] = { at: now || 0, n: counts[shape] || 0 };
+    }
+  });
+  return out;
+};
+
+/* ONE QUESTION PER FUNCTION, because the scan grew past the ceiling as one
+   and a question nobody can read alone is a question nobody revises. Each
+   takes what it needs and returns findings; L.liveFaults below decides what
+   has loaded and gathers them. */
+L.liveFinding = function (kind, what, how, population) {
+  return { kind: kind, what: what, how: how, population: population };
+};
+
+/* A PATH, SHORTENED, BECAUSE THE WORKFLOW LOG IS PUBLIC. The repository is
+   public and so is every run's log, and the first draft of this scan printed
+   `requests/<a full 28-character uid>` into it. logwatch has printed counts
+   and shapes only for this reason since it was written; this is the same rule
+   for a path. Six characters is enough to find a record and not enough to be
+   an address, which is what L.shortIds settled on for the same reason. */
+L.livePath = function (path) {
+  return String(path || '').split('/')
+    .map(part => (part.length > 12 ? part.slice(0, 6) + '\u2026' : part))
+    .join('/');
+};
+
+/* A KEY ALREADY STORED THAT THE RULES WOULD NOT TAKE. The fault from
+   2026-12-06 turned into a standing question: 89 of 764 library entries were
+   keyed past the cap the rules allowed, so the library held bottlings no
+   contributor could ever offer. The admin path writes a different node and
+   never felt it. */
+L.liveKeyFaults = function (products, offers) {
+  const out = [];
+  if (products) {
+    const keys = Object.keys(products);
+    const bad = keys.filter(k => L.keyRefused(k));
+    if (bad.length) {
+      out.push(L.liveFinding('key',
+        bad.length + (bad.length === 1 ? ' library entry is'
+          : ' library entries are') + ' keyed in a way the rules refuse: '
+        + bad.slice(0, 3).map(k => k + ' (' + L.keyRefused(k) + ')').join('; '),
+        'Nobody but an admin can offer these, because the write is refused '
+          + 'before it reaches the queue. Raise the cap in '
+          + 'firebase-rules.json or re-key the entries.',
+        keys.length + ' library entries'));
+    }
+  }
+  if (offers) {
+    const bad = offers.filter(o => L.keyRefused(o.slug));
+    if (bad.length) {
+      out.push(L.liveFinding('key',
+        bad.length + ' offer' + (bad.length === 1 ? '' : 's')
+          + ' already in the queue are keyed in a way the rules now refuse',
+        'They were written before the rules changed, or by an admin. '
+          + 'Accepting one re-keys it; nothing else need be done.',
+        offers.length + ' offers in the queue'));
+    }
+  }
+  return out;
+};
+
+/* AN OFFER NOBODY HAS ANSWERED. The intake runs from the admin page and
+   settles most offers on its own; one still waiting a fortnight later is
+   waiting on a person, and nothing tells that person.
+
+   STILL WAITING MEANS NO VERDICT, and `dropped` is the whole of that answer
+   - admin.html's own tab count is `!entry.dropped` and nothing else, so the
+   scan and the badge cannot disagree about what is waiting. Without it every
+   offer ever made read as stalled, because a dropped offer keeps its place
+   for a fortnight on purpose. */
+L.liveQueueFaults = function (offers, now) {
+  const waiting = (offers || []).filter(o => !o.row.dropped);
+  const stale = waiting.filter(o => o.row.at && (now || 0) - o.row.at > 14 * 864e5);
+  if (!stale.length) return [];
+  return [L.liveFinding('queue',
+    stale.length + ' offer' + (stale.length === 1 ? ' has' : 's have')
+      + ' waited over a fortnight: '
+      + stale.slice(0, 3).map(o => (o.row.name || o.slug)).join(', '),
+    'Open the admin page: the automatic intake could not settle these and '
+      + 'they need an answer from you.',
+    waiting.length + ' offers waiting, ' + (offers || []).length
+      + ' in the queue')];
+};
+
+/* A RECORD THAT OUTLIVED ITS ACCOUNT. A delete clears every node it can
+   name at the time; anything written to that uid AFTERWARD, or missed, sits
+   for good. The tombstone is the one thing that knows, and it is never
+   removed. */
+L.liveOrphanFaults = function (wiped, nodes) {
+  const gone = Object.keys(wiped || {});
+  if (!gone.length) return [];
+  const orphans = [];
+  Object.keys(nodes || {}).forEach(node => {
+    const held = nodes[node];
+    if (!held) return;
+    Object.keys(held).forEach(uid => {
+      if (gone.indexOf(uid) >= 0) orphans.push(node + '/' + uid);
+    });
+  });
+  /* AND AN ASK ADDRESSED TO A DELETED ACCOUNT, the other shape: the uid in
+     the path is alive and the one inside it is not. */
+  const reqs = (nodes || {}).requests;
+  if (reqs) {
+    Object.keys(reqs).forEach(to => {
+      if (gone.indexOf(to) >= 0) return;            // counted above
+      Object.keys(reqs[to] || {}).forEach(from => {
+        if (gone.indexOf(from) >= 0) orphans.push('requests/' + to + '/' + from);
+      });
+    });
+  }
+  if (!orphans.length) return [];
+  return [L.liveFinding('orphan',
+    orphans.length + ' record' + (orphans.length === 1 ? ' belongs' : 's belong')
+      + ' to an account that has been deleted: '
+      + orphans.slice(0, 4).map(L.livePath).join(', '),
+    'A deleted account cannot sign in to clear up after itself, so nothing '
+      + 'here will. An ask under requests/ does clear itself, the next time '
+      + 'the person who sent it opens Buddies - so a count that keeps '
+      + 'growing means nobody is opening that screen.',
+    gone.length + ' deleted accounts')];
+};
+
+/* A SHARE WITH ONE END ONLY, asked of L.shareHealth and nothing else - the
+   admin page's four-record check asks the same function, so the two can
+   never disagree about what a whole share is. */
+L.liveShareFaults = function (grants, index) {
+  const pairs = {};
+  Object.keys(grants || {}).forEach(owner => {
+    Object.keys(grants[owner] || {}).forEach(viewer => {
+      pairs[owner + '>' + viewer] = true;
+    });
+  });
+  Object.keys(index || {}).forEach(viewer => {
+    Object.keys(index[viewer] || {}).forEach(owner => {
+      pairs[owner + '>' + viewer] = true;
+    });
+  });
+  const half = [];
+  Object.keys(pairs).forEach(pair => {
+    const owner = pair.split('>')[0], viewer = pair.split('>')[1];
+    /* Read from the OWNER's side, which is the side the rules enforce from:
+       outGrant is the grant, outIndex the bookkeeping. The in- pair is set
+       true because this reads one direction at a time. */
+    const health = L.shareHealth({
+      uid: viewer,
+      outGrant: !!(((grants || {})[owner] || {})[viewer]),
+      outIndex: !!(((index || {})[viewer] || {})[owner]),
+      inGrant: true, inIndex: true
+    });
+    if (!health.whole) {
+      half.push(L.livePath(pair.split('>').join('/')).split('/').join(' > ')
+        + ' \u2014 ' + health.faults[0].what);
+    }
+  });
+  if (!half.length) return [];
+  return [L.liveFinding('share',
+    half.length + ' share' + (half.length === 1 ? '' : 's')
+      + ' landed at one end only: ' + half.slice(0, 3).join('; '),
+    'The People tab on the admin page repairs these, through '
+      + 'L.shareRepairOps.',
+    Object.keys(pairs).length + ' shares')];
+};
+
+/* WHAT THE LIVE DATABASE SAYS ABOUT ITSELF.
+ *
+   Every check in this project grades the CODE, against a snapshot taken on
+   this machine. None of them reads the account, which is why a rule that
+   refused 45 writes in a day was found by reading a log by hand rather than
+   by any of eighteen green checks.
+
+   So this judges the database as it stands, and livescan.js is the only
+   thing that reads it. Pure, and in the engine, so the suite tests it.
+
+   JUDGE NOTHING THAT HAS NOT LOADED. A missing read is dangerous here in one
+   direction only: questions whose answer GROWS when data is absent. Against
+   an empty `wiped` every account looks alive, which is harmless - but
+   against an empty `products` every key looks unreachable. So an absent node
+   is reported as skipped and nothing is said about it. A `{}` that was really
+   read and a node that did not load are told apart by null, and by nothing
+   else. */
+L.liveFaults = function (snap, now) {
+  const S2 = snap || {};
+  const skipped = [];
+  const got = k => {
+    if (S2[k] === null || S2[k] === undefined) { skipped.push(k); return null; }
+    return S2[k];
+  };
+  const products = got('products'), contrib = got('contrib');
+  const wiped = got('wiped');
+  /* EVERY NODE ASKED FOR, never short-circuited: a skipped list that stops
+     at the first absent node does not say what was not judged. */
+  const nodes = {};
+  ['contrib', 'directory', 'shares', 'sharedWith', 'requests']
+    .forEach(k => { nodes[k] = got(k); });
+  const offers = [];
+  if (contrib) {
+    Object.keys(contrib).forEach(uid => {
+      Object.keys(contrib[uid] || {}).forEach(slug => {
+        offers.push({ uid: uid, slug: slug, row: contrib[uid][slug] || {} });
+      });
+    });
+  }
+  const found = []
+    .concat(L.liveKeyFaults(products, contrib ? offers : null))
+    .concat(contrib ? L.liveQueueFaults(offers, now) : [])
+    .concat(wiped ? L.liveOrphanFaults(wiped, nodes) : [])
+    .concat(nodes.shares && nodes.sharedWith
+      ? L.liveShareFaults(nodes.shares, nodes.sharedWith) : []);
+  /* One name, once: `contrib` is asked for by two questions and skipping is
+     a statement about the READ, not about how many questions wanted it. */
+  return { findings: found,
+           skipped: skipped.filter((k, i) => skipped.indexOf(k) === i) };
+};
+
+/* THE SCAN'S OWN REPORT, so the wording is written once and the harness and
+   any screen say the same thing. */
+L.liveFaultsSay = function (res) {
+  const r = res || {};
+  const lines = (r.findings || []).map(f =>
+    '  \u2716 ' + f.what + '\n      of ' + f.population + '\n      ' + f.how);
+  if ((r.skipped || []).length) {
+    lines.push('  \u2026 judged nothing about: ' + L.andList(r.skipped)
+      + ' \u2014 ' + ((r.skipped || []).length === 1 ? 'it did' : 'they did')
+      + ' not load, and against an absent node some of these questions '
+      + 'answer everything.');
+  }
+  if (!lines.length) return '  \u2713 the live database holds nothing to answer';
+  return lines.join('\n');
 };
 
 /* Renaming an entry in the shared library. */
@@ -19819,6 +20153,72 @@ L.askLabel = function (st) {
   if (s === 'waiting') return 'Asked \u2014 waiting';
   if (s === 'stale') return 'Ask again';
   return 'Ask to share back';
+};
+
+/* THE DATABASE SAYING NO, TOLD APART FROM THE NETWORK SAYING NOTHING.
+   A refusal is the rules: the write was understood and not allowed, so it
+   will never land however often it is retried, and the only person who can
+   act on it is the one whose work it was. Everything else is worth another
+   try and is not worth a sentence about permission.
+
+   A WRITE NOBODY IS TOLD ABOUT IS A WRITE NOBODY FIXES: 45 offers were
+   refused over one day by a slug cap, every refusal was appended to a log
+   on the phone that made it, and nothing else in the app or the database
+   mentioned it. */
+L.wasRefused = function (e) {
+  const s = String((e && (e.code || e.message)) || e || '').toUpperCase();
+  return s.indexOf('PERMISSION') >= 0 && s.indexOf('DENIED') >= 0;
+};
+
+/* WHAT TO SAY ABOUT A WRITE THAT DID NOT LAND. The subject is what the
+   person was doing, never the node it was going to - a path is the one part
+   of this they can do nothing with. A refusal and a failure get different
+   sentences because only one of them is mended by waiting. */
+L.sayRefused = function (what, e) {
+  const w = String(what || 'that change').trim();
+  if (L.wasRefused(e)) {
+    return 'Your account would not accept ' + w
+      + '. It is still here on this device, and it will keep being refused '
+      + 'until the app is fixed \u2014 so it is worth saying.';
+  }
+  return L.sentenceCase(w) + ' has not reached your account yet. '
+    + 'It is tried again with your next change.';
+};
+
+/* THE STANDING RECORD, because a toast is gone in four seconds and the log
+   is somewhere nobody looks. ONE ROW PER KIND: a save that refuses forty
+   bottles is one thing to read, not forty, and the count is on the row. */
+L.refusedPut = function (list, kind, what, refused, now) {
+  const k = String(kind || 'write');
+  const had = (list || []).filter(Boolean).find(r => r.kind === k) || {};
+  const out = (list || []).filter(r => r && r.kind !== k);
+  out.push({ kind: k, what: String(what || ''), refused: !!refused,
+             at: now || 0, n: (had.n || 0) + 1 });
+  out.sort((a, b) => (b.at || 0) - (a.at || 0));
+  /* Capped: this is drawn on one card, and a list longer than a card is a
+     list nobody finishes. */
+  return out.slice(0, 6);
+};
+
+/* AND IT CLEARS ITSELF WHEN THE RETRY LANDS. A record that outlives the
+   fault is the next wrong answer. */
+L.refusedDrop = function (list, kind) {
+  return (list || []).filter(r => r && r.kind !== String(kind || ''));
+};
+
+/* THE LINE A SCREEN DRAWS. Nothing to say when nothing is outstanding. */
+L.refusedSay = function (list) {
+  const rows = (list || []).filter(Boolean);
+  if (!rows.length) return '';
+  const what = L.andList(rows.map(r => r.what).filter(Boolean));
+  const hard = rows.filter(r => r.refused).length;
+  const head = rows.length === 1
+    ? 'One thing has not reached your account: '
+    : rows.length + ' things have not reached your account: ';
+  return head + (what || 'a change') + '.'
+    + (hard ? ' Your account refused ' + (hard === rows.length && rows.length > 1
+        ? 'all of them' : hard === 1 && rows.length === 1 ? 'it' : hard + ' of them')
+      + ', which waiting will not mend.' : '');
 };
 
 L.houseSplit = function (from, to, catalog) {
@@ -48142,6 +48542,19 @@ function accountCard() {
   };
   acct.appendChild(el('div', 'sub', MSG[FB.status] || MSG.off));
 
+  /* AND WHAT HAS NOT LANDED. The status above answers "is the shelf being
+     saved"; this answers "is anything NOT", which is a different question
+     and used to have no answer anywhere on any screen. Drawn only when
+     there is something to draw, and every row clears itself the moment its
+     retry lands. */
+  const notLanded = L.refusedSay(FB.refused);
+  if (notLanded) {
+    const warn = el('div', 'src');
+    warn.style.cssText = 'margin-top:8px;color:var(--rust)';
+    warn.textContent = notLanded;
+    acct.appendChild(warn);
+  }
+
   const iosStandalone = window.navigator.standalone === true;
   if (!FB.user && iosStandalone) {
     acct.appendChild(el('div', 'src',
@@ -48696,8 +49109,9 @@ function nameCard(opts) {
        so this offers rather than exposes. */
     if (S.findable) fbEnsureShared();
     fbPublishName()
-      .catch(e => appLog('your directory entry did not publish, so nobody '
-        + 'can find you: ' + ((e && e.message) || e)));
+      .then(() => fbWroteOk('directory'))
+      .catch(e => fbWriteFailed('directory',
+        'your name in the directory, so nobody can find you', e));
   }
     redrawNameHost();
   });
@@ -56378,8 +56792,11 @@ function runFlightNow(f, after, when, extra) {
       firebase.database()
         .ref('bz-apps/whisky/tastings/' + FB.user.uid + '/' + Date.now())
         .set(L.fbEncode(tr))
-        .then(() => appLog('tasting shared with ' + rec.with.length))
-        .catch(e => appLog('tasting not shared: ' + ((e && e.message) || e)));
+        .then(() => { appLog('tasting shared with ' + rec.with.length);
+          fbWroteOk('tasting'); })
+        .catch(e => fbWriteFailed('tasting', 'the evening you shared with '
+          + rec.with.length + (rec.with.length === 1 ? ' buddy' : ' buddies'),
+          e));
     }
   }
 
@@ -56619,6 +57036,14 @@ const FB = {
     messagingSenderId: '445174923141',
     appId: '1:445174923141:web:2278332f6636972c2fceec'
   },
+  /* WRITES THAT HAVE NOT LANDED, one row per kind. Memory only and on
+     purpose: every one of these is retried on the next change, so a record
+     that outlived the session would go on naming a fault that had already
+     mended itself. The standing reader is the live scan, not this. */
+  refused: [],
+  /* Which kinds have already said so out loud this session, so a save that
+     refuses forty bottles raises one toast. */
+  refusedSaid: {},
   ready: false,      // app + auth loaded and initialised; a press can go
   dbReady: false,    // and the database half, which only a signed-in device reads
   user: null,        // signed-in user, or null
@@ -56905,6 +57330,47 @@ function fbNote(msg) {
     { hour12: false, timeZone: 'America/New_York' }) + '  ' + msg);
   if (FBLOG.length > 12) FBLOG.shift();
   appLog(msg);          // the sign-in trace is part of the same story
+}
+
+/* EVERY WRITE THE ACCOUNT WOULD NOT TAKE COMES THROUGH HERE, and it is the
+   only door that says so. The shelf push had one already - it sets the sync
+   status, which the dot and the Account card both read - and every write
+   BESIDE the shelf had none: an offer to the library, a barcode, a tasting
+   shared with buddies, the directory entry that makes you findable. Each
+   caught its own error, appended a line to the log and returned as though
+   nothing had happened.
+
+   `kind` groups the rows and must be stable, because it is what a landing
+   write clears. `what` is what the person did, in their words. */
+function fbWriteFailed(kind, what, e) {
+  appLog('not saved \u2014 ' + what + ': ' + ((e && e.message) || e));
+  const hard = L.wasRefused(e);
+  FB.refused = L.refusedPut(FB.refused, kind, what, hard, Date.now());
+  /* ONCE PER KIND PER SESSION. Said every time, a shelf save that refuses
+     every bottle on it is forty toasts and the person learns to dismiss
+     them, which is worse than silence because it also trains them past the
+     ones that matter. The card keeps the full account. */
+  if (!FB.refusedSaid[kind]) {
+    FB.refusedSaid[kind] = true;
+    if (typeof toast === 'function') toast(L.sayRefused(what, e));
+  }
+  redrawRefused();
+}
+
+/* AND IT CLEARS WHEN THE RETRY LANDS. Called on the success side of the same
+   write, so the row cannot outlive the fault. */
+function fbWroteOk(kind) {
+  if (!(FB.refused || []).some(r => r && r.kind === kind)) return;
+  FB.refused = L.refusedDrop(FB.refused, kind);
+  redrawRefused();
+}
+
+/* The Account card is the one screen that holds this. Redrawn only while it
+   is showing: a settings redraw over another tab would throw away whatever
+   is open there. */
+function redrawRefused() {
+  const st = document.getElementById('scr-settings');
+  if (st && st.classList.contains('on')) renderSettings();
 }
 
 function fbSetStatus(s, detail) {
@@ -57527,10 +57993,10 @@ function learnUpc(upc, name, extra) {
      own contributor. admin.html's intake promotes them. */
   const target = L.upcWriteTarget(false, FB.user.uid, key);
   firebase.database().ref(target.path).set(row)
-    .then(() => appLog('barcode ' + key + (target.reviewed
-      ? ' published' : ' offered for review')))
-    .catch(e => appLog('barcode ' + key + ' did not reach '
-      + target.path + ': ' + ((e && e.message) || e)));
+    .then(() => { appLog('barcode ' + key + (target.reviewed
+      ? ' published' : ' offered for review')); fbWroteOk('barcode'); })
+    .catch(e => fbWriteFailed('barcode',
+      'the barcode you scanned for ' + row.name, e));
 }
 
 function fbContribRef() {
@@ -57641,12 +58107,13 @@ function offerToLibrary(entry, how) {
     .then(() => {
       FB.offered[slug] = sig;
       saveOffered();
+      fbWroteOk('offer');
       appLog('offered ' + entry.name + ' to the library ' + (how || ''));
       return false;
     })
     .catch(e => {
-      appLog('could not offer ' + entry.name + ': '
-        + ((e && e.message) || e));
+      fbWriteFailed('offer', 'your offer of ' + entry.name
+        + ' to the library', e);
       return false;
     });
 }
@@ -57834,10 +58301,11 @@ function fbContribute() {
       // Recorded only once the write lands, so a failed offer is retried.
       names.forEach(k => { FB.offered[k] = delta.sigs[k]; });
       saveOffered();
+      fbWroteOk('offer');
       appLog('offered ' + names.length + ' to the library');
     })
-    .catch(e => appLog('offering ' + names.length + ' to the '
-      + 'library failed: ' + ((e && e.message) || e)));
+    .catch(e => fbWriteFailed('offer', names.length
+      + (names.length === 1 ? ' offer' : ' offers') + ' to the library', e));
 }
 
 function saveOffered() {
@@ -58587,8 +59055,9 @@ function fbPushShared(force) {
   /* Marked sent only once it is sent, so a failed write is retried. */
   firebase.database().ref('bz-apps/whisky/view/' + FB.user.uid)
     .set(L.fbEncode(payload))
-    .then(() => { _sharedLast = sig; })
-    .catch(e => fbNote('shared view failed: ' + (e && e.message)));
+    .then(() => { _sharedLast = sig; fbWroteOk('shared'); })
+    .catch(e => fbWriteFailed('shared',
+      'the copy of your shelf your buddies read', e));
 }
 
 // A shelf somebody has shared with you. The snapshot only — their private
@@ -59996,7 +60465,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.46</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.47</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

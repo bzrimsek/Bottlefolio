@@ -260,7 +260,10 @@ const tests = fs.readFileSync(__dirname + '/killer-bs-test.js', 'utf8');
 /* THE NIGHTLY JOBS CALL THE ENGINE TOO. popular.js adds everybody's lists up
    with L.popularTotals, which the app never does - on purpose, because no
    device may read anybody else's list. A use there is a use. */
-const JOBS = ['popular.js', 'refdata.js'].map(f => fs.existsSync(__dirname + '/' + f)
+/* livescan.js joined on 2026-12-06: it is the only thing in the project
+   that reads the LIVE database, and L.liveFaults is the judging it runs. */
+const JOBS = ['popular.js', 'refdata.js', 'livescan.js',
+               'logwatch.js'].map(f => fs.existsSync(__dirname + '/' + f)
   ? fs.readFileSync(__dirname + '/' + f, 'utf8') : '').join('\n');
 /* AND THE ADMIN PAGE CALLS IT TOO (2026-10-27). admin.html holds the admin
    screens and reaches the engine through A.L.<name>, so a use there is a use -
@@ -929,6 +932,16 @@ const TWO_DOORS_OK = [
      is live and count the call against its daily cap before spending
      anything. Building the address a second way is exactly what would let
      the shopper's path quietly skip the counter (BZ, 2026-10-17). */
+  /* THE WHOLE POINT OF THE PAIR. Writing a list out loud was spelled out
+     inside L.fieldList while L.andList already did it, four thousand lines
+     apart - the copy this check is named for, and it survived because the
+     map in front of the join made the two shapes differ. fieldList keeps
+     only the job of turning field keys into words. */
+  'fieldList>andList',
+  /* A CALLER, NOT A SECOND ANSWER. L.sentenceCase stays the one place that
+     knows how a sentence starts; sayRefused needs it for the half of its
+     answer that opens with the thing the person did. */
+  'sayRefused>sentenceCase',
   'giftLookupUrl>lookupUrl',
   /* A LAYER, NOT A SECOND ANSWER. searchLibrary stays the one matcher - the
      shelf's box, the library screen and this all ask it, so none of them can
@@ -3984,6 +3997,122 @@ check('no fixed svg id is emitted by a repeated drawing',
     }
     check(seam.what, hits);
   });
+}
+
+/* THE RULES AND THE APP AGREE ON HOW LONG A KEY MAY BE.
+ *
+ * The fault, 2026-12-06: firebase-rules.json capped an offer slug at 60
+ * characters and L.libKey has built keys up to 120 for as long as it has
+ * existed. Every bottling with a long name was refused by the DATABASE, so
+ * no test of the app could see it, and the refusal was silent, so no person
+ * reported it. 45 writes from one account went nowhere in a day; 89 of 764
+ * library entries were keyed past 60 and could be offered by nobody.
+ *
+ * Two numbers answering one question, in two files, with no reader in
+ * common - which is rule 30d across a file boundary. L.KEY_CAP is the
+ * number now, and this fails if any key pattern in the rules disagrees
+ * with it. The cap may still be CHANGED: it is changed in the engine, and
+ * the rules follow, which is the only order that cannot drift.
+ */
+{
+  const rulesText = fs.readFileSync(
+    __dirname + '/firebase-rules.json', 'utf8');
+  const caps = [];
+  const pat = /\[a-z0-9_\]\{1,(\d+)\}/g;
+  let m;
+  while ((m = pat.exec(rulesText)) !== null) caps.push(Number(m[1]));
+  const wrong = caps.filter(n => n !== ENGINE.KEY_CAP);
+  check('the rules cap a key where the engine does (' + caps.length
+    + ' key patterns, all ' + ENGINE.KEY_CAP + ')',
+    wrong.length
+      ? ['firebase-rules.json caps a key at ' + [...new Set(wrong)].join(', ')
+         + ' and L.KEY_CAP is ' + ENGINE.KEY_CAP
+         + ' \u2014 the database refuses what the app builds']
+      : []);
+  /* AND THERE IS AT LEAST ONE TO CHECK. A regex that matches nothing passes
+     every time: this check was written against three patterns, and a
+     rewording of the rules that spelled the character class differently
+     would leave it green over a file it no longer reads. */
+  check('and that check reads patterns rather than nothing',
+    caps.length >= 3 ? []
+      : ['only ' + caps.length + ' key patterns found in firebase-rules.json '
+         + '\u2014 the rules were reworded and this check has stopped reading them']);
+}
+
+/* A WRITE THE ACCOUNT REFUSES, AND NOBODY IS TOLD.
+ *
+ * This is the fault that let a slug cap sit undiscovered for weeks. The
+ * rules capped an offer key at 60 characters, the app builds keys up to 120,
+ * and one account had 45 offers refused in a day. Every refusal was caught,
+ * turned into a line in the device's own log, and dropped. The person saw a
+ * bottle save normally. No screen, no badge and no node anywhere said that
+ * the thing they had just done had not happened.
+ *
+ * So: a catch attached to a DATABASE WRITE must reach something that can
+ * tell somebody - fbWriteFailed, which is the door, or the sync status, or
+ * a toast. A catch whose only act is appLog fails here.
+ *
+ * `sayError` deliberately does NOT count. It formats a message, and both
+ * popularity writes used it to format a LOG line - which reads like
+ * reporting and is not.
+ *
+ * THE ALLOWANCES ARE BY FUNCTION AND CARRY THEIR REASON, the way an
+ * action's allow does: every one of them writes a counter the app keeps for
+ * itself, and none of them writes anything the person did. An allowance
+ * that stops being needed is a fault of its own.
+ */
+{
+  const WRITE = /\.(set|update|remove)\s*\(/;
+  const REF = /(ref|child)\s*\(|FB\.base|[fF]bRef|Ref\(\)|database\(\)/;
+  const SAYS = /fbWriteFailed|fbSetStatus|toast\(|finishDelete/;
+  const MINE = {
+    fbCheckInherited: 'clears a one-off marker the app set itself',
+    fbTouchStats: 'records that a device was here',
+    fbPushStats: 'counts reads for the popularity figures',
+    fbPushDiag: 'publishes the log, so it cannot report its own failure',
+    fbPushLog: 'publishes the log, for the same reason',
+    fbPushPopular: 'the opt-in popularity count, off by default',
+    fbStopPopular: 'removes that same count'
+  };
+  const lines = src.split('\n');
+  const indent = s2 => s2.length - s2.replace(/^ */, '').length;
+  const silent = [];
+  let seen = 0;
+  lines.forEach((ln, i) => {
+    if (!/\.catch\(/.test(ln)) return;
+    /* THE HEAD OF THE CHAIN THIS CATCH IS ON: the nearest line above that is
+       indented less. A walk over leading dots alone stopped at the `})` that
+       closes a .then and read the chain as two characters long, so the very
+       write this check exists for was invisible to its first draft. */
+    const want = indent(ln);
+    let h = i;
+    for (let j = i - 1; j >= 0 && i - j < 60; j--) {
+      if (lines[j].trim() && indent(lines[j]) < want) { h = j; break; }
+    }
+    const chain = lines.slice(h, i + 1).join('\n');
+    if (!WRITE.test(chain) || !REF.test(chain)) return;
+    if (/localStorage|new Set|dataset/.test(chain)) return;
+    seen++;
+    let owner = '?';
+    for (let j = i; j >= 0; j--) {
+      const m = /^(?:async )?function ([A-Za-z0-9_$]+)/.exec(lines[j]);
+      if (m) { owner = m[1]; break; }
+    }
+    if (MINE[owner]) return;
+    const body = lines.slice(i, Math.min(lines.length, i + 7)).join('\n');
+    if (SAYS.test(body)) return;
+    silent.push('index.html:' + (i + 1) + '  ' + owner
+      + '  \u2014 the write fails and only the log hears about it');
+  });
+  check('every database write that fails says so (' + seen + ' writes, '
+    + Object.keys(MINE).length + ' the app keeps for itself)', silent);
+  /* AND THE ALLOWANCE LIST CANNOT ROT. A name that no longer owns a write
+     is an allowance excusing nothing, which is how a list stops describing
+     the code it guards. */
+  check('every allowance on that check still owns a write',
+    Object.keys(MINE).filter(fn =>
+      src.indexOf('function ' + fn + '(') < 0)
+      .map(fn => fn + ' is allowed a silent write and is not in index.html'));
 }
 
 /* THE CONVERSATION IS NEVER COVERED OVER (BZ's screenshot, 2026-09-28: the
