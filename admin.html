@@ -513,6 +513,34 @@ Object.assign(NODE, {
 function libRef() { return ref(NODE.products); }
 function contribRef() { return ref(NODE.contrib); }
 
+/* WHO EVERYBODY IS, read once for the whole page. The directory is the one
+   place that holds a person's name, and two screens want it: Everyone, and
+   the offers queue, which had been reading the name off the offer itself
+   and saying "somebody" when it was blank. Cached rather than read twice,
+   and the cache is the door both go through. */
+let DIR = null, DIR_ASKED = false;
+function directoryOnce(then) {
+  if (DIR) { if (then) then(DIR); return Promise.resolve(DIR); }
+  if (DIR_ASKED && !then) return Promise.resolve(null);
+  DIR_ASKED = true;
+  return ref(NODE.directory).once('value')
+    .then(sn => { DIR = sn.val() || {}; if (then) then(DIR); return DIR; })
+    .catch(() => { DIR = {}; if (then) then(DIR); return DIR; });
+}
+
+/* THE NAME ON AN OFFER, asked of the offer and then of the directory. An
+   offer carries `by: S.displayName`, which is empty for anybody who never
+   set a name on Settings - eight of the nine offers ever made are blank
+   that way, and the queue drew every one of them as "somebody" while the
+   directory had the name all along. Nothing new is stored: the answer was
+   already in the database, and the queue simply was not asking. */
+function offererName(row) {
+  const said = String((row.entry && row.entry.by) || '').trim();
+  if (said) return said;
+  const known = ((DIR || {})[row.uid] || {}).name;
+  return String(known || '').trim() || 'somebody';
+}
+
 /* ------------------------------------------------- reading the library */
 
 function libraryIsRead() {
@@ -950,7 +978,7 @@ function renderUsers(box) {
 
   Promise.all([
     ref(NODE.stats).once('value').then(sn => sn.val() || {}).catch(() => null),
-    ref(NODE.directory).once('value').then(sn => sn.val() || {}).catch(() => ({}))
+    directoryOnce().then(d => d || {})
   ]).then(([stats, dir]) => {
     card.innerHTML = '';
     card.appendChild(el('h3', null, 'Everyone'));
@@ -1854,8 +1882,12 @@ function contribRow(r, verdict, onPick) {
     left.appendChild(same);
   }
   const mine = A.user && r.uid === A.user.uid;
+  /* The directory arrives after the first draw, so the rows that needed it
+     are redrawn once when it lands - never again, because DIR is then set
+     and offererName answers from it. */
+  if (!DIR) directoryOnce(() => renderLibraryScreen());
   left.appendChild(el('div', 'src',
-    'from ' + (mine ? 'you' : (r.entry.by || 'somebody'))
+    'from ' + (mine ? 'you' : offererName(r))
     + (verdict && verdict.why ? ' · ' + verdict.why : '')));
   item.appendChild(left);
 

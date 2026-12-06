@@ -149,7 +149,7 @@
               }
             },
             "$slug": {
-              ".validate": "$slug.matches(/^[a-z0-9_]{1,60}$/) && newData.hasChildren(['name','at'])",
+              ".validate": "$slug.matches(/^[a-z0-9_]{1,120}$/) && newData.hasChildren(['name','at'])",
               "name": {
                 ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
               },

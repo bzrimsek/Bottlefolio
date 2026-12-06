@@ -673,6 +673,7 @@ async function open(browser, opts) {
       (document.getElementById('offerN') || {}).textContent);
     check('offers: the tab carries the count', badge === '1', badge);
 
+
     /* THE SCAN, WITH THE REGISTRY. The duplicate rules consult the taxonomy,
        so the two spellings of Weller 12 must be found. A scan that says
        "nothing contradicts itself" over a real duplicate is the exact shape
@@ -905,9 +906,16 @@ async function open(browser, opts) {
       catalog: { products: {
         maker_s_mark_101_bourbon: { name: "Maker's Mark 101 Bourbon",
           proof: 101, dist: "Maker's Mark", sub: 'bourbon', at: 1 } } } };
+    /* AND THIS OFFER CARRIES NO NAME, which is the ordinary case rather
+       than the odd one: an offer stores `by: S.displayName`, and that is
+       empty for anybody who never set a name on Settings. Eight of the
+       nine offers ever made are blank that way and the queue drew every
+       one of them as "somebody", while the directory held the name the
+       whole time. This is the only fixture that draws a ROW, which is
+       where the name is printed, so it is asked here. */
     w.contrib = { [OTHER_UID]: { maker_s_mark_101_special_proof: {
       name: "Maker's Mark 101 Special Proof", dist: "Maker's Mark",
-      sub: 'bourbon', by: 'Kevrin', at: Date.now() } } };
+      sub: 'bourbon', by: '', at: Date.now() } } };
     const { page, errs } = await open(browser, {
       seed: seed,
       fbOpts: { user: { uid: ADMIN_UID, email: 'bz@example.com' } }
@@ -929,6 +937,26 @@ async function open(browser, opts) {
       /Waiting on the web/i.test(early.text), early.text.slice(0, 160));
     check('same bottle: and carries its answer before the search has tried',
       earlyBtn, 'no button while pending');
+    /* WHO OFFERED IT. The row names the person from the directory, which is
+       the only place that holds their name, and never falls back to
+       "somebody" for somebody the directory knows. */
+    check('same bottle: the row names who offered it, from the directory',
+      /from Kevrin M/.test(early.text), early.text.slice(0, 200));
+    check('same bottle: and does not call a person the app knows "somebody"',
+      !/somebody/i.test(early.text), early.text.slice(0, 200));
+    /* AND THE NAME THEY CHOSE STILL WINS over the directory's, asked of the
+       door itself because no fixture draws both rows at once. */
+    const chosen = await page.evaluate(uid => [
+      offererName({ uid: uid, entry: { by: 'Dana' } }),
+      offererName({ uid: uid, entry: {} }),
+      offererName({ uid: 'nobody_at_all', entry: {} })
+    ], OTHER_UID);
+    check('same bottle: a name the contributor chose beats the directory',
+      chosen[0] === 'Dana', String(chosen[0]));
+    check('same bottle: no name falls through to the directory',
+      chosen[1] === 'Kevrin M', String(chosen[1]));
+    check('same bottle: and a stranger is still somebody',
+      chosen[2] === 'somebody', String(chosen[2]));
     /* THE SEARCH HAS HAD ITS TRY, written through the page's own writer, so
        the question is a person's and the row carries its buttons. */
     const judged = await page.evaluate(async () => {

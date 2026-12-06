@@ -2,6 +2,10 @@
 
 Newest first. The file header in index.html carries the headlines; the full entries live here.
 
+## v2.9.46  ·  2026-12-06 09:11 AM ET
+
+Two faults found by reading the live database, and the second proves the first. The offer rules capped a contrib slug at 60 characters while L.libKey builds one up to 120, so an offer for any long-named bottling was refused by the database before it reached the queue: 45 refusals from one account on 11/19, a perfect split at 60 across 54 attempts, and 89 of the 764 live library entries keyed past 60 -- bottlings the library holds that no ordinary user could ever offer, because the admin path writes a different node. The cap is 120 now, matching the key the app actually builds, and rulestest.js proves both edges in the emulator with a mutant that puts 60 back. Second, the offers queue called a contributor somebody: 8 of the 9 offers ever made carry an empty by field, because it is written from S.displayName, which is blank for an account that never set one -- while the directory has held that person's name all along. offererName reads the name the contributor chose, then the directory, and only then falls back to somebody, and the Everyone screen reads the directory through the same door rather than its own fetch.
+
 ## v2.9.45  ·  2026-11-10 11:07 AM ET
 
 A near match can be answered the moment it is in the queue. v2.9.44 put the Same bottle as button only on offers the web lookup had already tried, and the lookup runs four seconds after the admin page opens and then every ten minutes, so an offer put back sat under goes out to the web first with no button at all - and would have sat there for good while the lookup service was failing. Maker's Mark 101 Special Proof was put back and could not be answered for that reason. A near match still waiting on the web is now drawn under Waiting on the web, answer now if you know, with its Same bottle as button; the lookup may yet tell the two apart, and nothing is decided until somebody presses. And Put back starts the intake straight away rather than waiting for the next ten-minute check.

@@ -102,6 +102,18 @@ async function suite(env) {
   await check('an offer cannot carry its own verdict', 'refused', () => set(r('alice', 'contrib/alice/x1'), Object.assign({ vetted: { verdict: 'in' } }, offer)));
   await check('an offer name over 300 characters is refused', 'refused', () => set(r('alice', 'contrib/alice/x2'), { name: 'x'.repeat(301), at: at() }));
   await check('a key that is not a slug is refused', 'refused', () => set(r('alice', 'contrib/alice/Not A Slug'), offer));
+  /* A LONG NAME MAKES A LONG SLUG, and this rule capped it at 60 while
+     L.libKey builds one up to 120 - the only cap in the file that did, the
+     other two already saying 120. So a bottle whose name ran past about
+     nine words could not be offered by anybody, and the refusal arrived as
+     PERMISSION_DENIED, which reads as "you are not allowed" rather than
+     "that name is too long". One account hit it 45 times in one evening,
+     and 89 of the library's own 764 entries are keyed past 60 - every one
+     of them a bottle the library HOLDS and no contributor could offer. */
+  await check('a slug as long as the app builds is taken', 'ok',
+    () => set(r('alice', 'contrib/alice/' + 'a'.repeat(120)), offer));
+  await check('and one longer than that is refused', 'refused',
+    () => set(r('alice', 'contrib/alice/' + 'a'.repeat(121)), offer));
   await check('you cannot offer in somebody else’s name', 'refused', () => set(r('bob', 'contrib/alice/y'), offer));
   await check('you cannot drop your own offer as if an admin', 'refused', () => set(r('alice', 'contrib/alice/springbank_10/dropped'), { why: 'x', at: at() }));
   await check('an admin can drop it', 'ok', () => set(r('admin', 'contrib/alice/springbank_10/dropped'), { why: 'adds nothing', at: at() }));
@@ -314,6 +326,13 @@ function mutants() {
   d = base();
   delete w(d).contrib.$uid.$slug.vetted;
   out.push(['an offer may carry its own verdict', d, 'an offer cannot carry its own verdict']);
+  /* THE CAP THAT SHIPPED, kept as a mutant so the check above is proven
+     able to fail. */
+  d = base();
+  w(d).contrib.$uid.$slug['.validate'] =
+    w(d).contrib.$uid.$slug['.validate'].replace('{1,120}', '{1,60}');
+  out.push(['an offer slug is capped at 60', d,
+    'a slug as long as the app builds is taken']);
   /* A GIFT LINK THAT IGNORES ITS KILL SWITCH. */
   d = base();
   w(d).gift.$token['.read'] = 'true';
