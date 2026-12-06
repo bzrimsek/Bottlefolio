@@ -42,6 +42,12 @@ jobs:
       - name: Install
         run: npm ci --no-audit --no-fund --ignore-scripts
 
+      # The reducer decides what a shape is and when it last happened. A
+      # wrong answer there silences a live fault and a clean night looks
+      # identical either way, so it is proved before anything is read.
+      - name: The cases a night's reading cannot prove
+        run: node logwatch.js --selftest
+
       - name: Read the logs
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

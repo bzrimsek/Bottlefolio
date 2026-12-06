@@ -42,7 +42,17 @@ if (process.argv.indexOf('--inner') < 0) {
   const r = spawnSync(bin, ['emulators:exec', '--only', 'database,auth',
     '--project', PROJECT, 'node rulestest.js --inner'],
     { cwd: __dirname, stdio: 'inherit', shell: process.platform === 'win32' });
-  process.exit(r.status === null ? 1 : r.status);
+  /* THE VERDICT LAST. emulators:exec prints its own startup and shutdown
+     lines around the inner run, so the END of this step - which is what a
+     gate log shows at a glance - said nothing about the rules at all. The
+     inner run still prints its own counts above; this is the line the step
+     finishes on. */
+  const ok = r.status === 0;
+  console.log(ok ? '✓ all rules checks pass'
+    : '✖ the rules checks failed ('
+      + (r.status === null ? 'the emulator did not run' : 'exit ' + r.status)
+      + ')');
+  process.exit(ok ? 0 : 1);
 }
 
 const { initializeTestEnvironment, assertSucceeds, assertFails } =

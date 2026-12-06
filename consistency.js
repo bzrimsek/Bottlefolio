@@ -1808,6 +1808,11 @@ check('no fixed svg id is emitted by a repeated drawing',
     /* MAPPING A GUEST ONTO AN ACCOUNT YOU ALREADY HAVE, 2026-12-06. The
        link was only ever offered when a request came in. */
     'This is one of my buddies',
+    /* THE TWO ROADS TO A POUR FOR A GUEST, 2026-12-06. The screen had only
+       the taste road, so the only way to a bottle you had already chosen was
+       to search for it and hope. Both labels come from L.GUEST_ROADS, so a
+       renamed road fails here rather than silently leaving App use wrong. */
+    'Pick a bottle', 'Ask what they like',
     /* THE BOTTLE THEY NAMED, 2026-12-06. A heading rather than a button, like
        Guests above it, and on the list for the same reason: it is the only
        door to pouring the bottle a person went looking for, since the ladder
@@ -4592,7 +4597,7 @@ check('no fixed svg id is emitted by a repeated drawing',
     renderUsers: 152,
     showCandidates: 145,
     showEnhance: 139,
-    renderGuest: 137,
+    renderGuest: 55,
     libraryAudit: 130,
     awayLookingCard: 128,
     renderOffer: 128,

@@ -120,9 +120,102 @@ function findings(logs) {
     const shape = shapeOf(s);
     const f = out[shape] || (out[shape] = { shape: shape, n: 0, lines: [] });
     f.n++;
+    /* WHEN THIS SHAPE LAST ACTUALLY HAPPENED. A count cannot tell a fault
+       that is still going from one whose old lines are merely still inside
+       the window, which is what mailed the fixed slug cap. Left undefined
+       where no line carried a stamp, which L.logwatchFresh reads as new. */
+    if (age !== null) {
+      const at = Date.now() - age * 864e5;
+      if (f.last === undefined || at > f.last) f.last = at;
+    }
     if (f.lines.length < 5) f.lines.push(s);
   });
   return out;
+}
+
+/* THE CASES A NIGHT'S READING CANNOT PROVE. The judging lives in the engine
+   and the suite tests it, but the reducer above is this file's own - it
+   decides what a shape IS and, since the false-alarm fix, WHEN each shape
+   last happened. A wrong `last` silences a live fault, which is the one
+   failure this whole job exists to prevent, and a clean night looks
+   identical either way. Run by the nightly workflow before it reads
+   anything, and by hand as `node logwatch.js --selftest`. */
+function selftest() {
+  const DAY = 864e5;
+  const d = back => {
+    const t = new Date(Date.now() - back * DAY);
+    const p = n => String(n).padStart(2, '0');
+    return p(t.getUTCMonth() + 1) + '/' + p(t.getUTCDate()) + ' 10:00:00 [aa] ';
+  };
+  let bad = 0;
+  const is = (name, got, want) => {
+    const a = JSON.stringify(got), b = JSON.stringify(want);
+    if (a === b) return;
+    bad++;
+    console.log('  ✖ ' + name);
+    console.log('      got  ' + a);
+    console.log('      want ' + b);
+  };
+  const near = (name, got, wantDays) => {
+    const off = Math.abs((Date.now() - got) / DAY - wantDays);
+    if (off < 1) return;
+    bad++;
+    console.log('  ✖ ' + name + ': ' + (got === undefined ? 'no last'
+      : ((Date.now() - got) / DAY).toFixed(1) + ' days back, wanted ' + wantDays));
+  };
+
+  /* ONE FAULT, THREE NIGHTS: the newest is what `last` must carry, and it is
+     not the last line read. */
+  let f = findings([d(9) + 'offering 3 to the library failed: PERMISSION_DENIED',
+                    d(2) + 'offering 7 to the library failed: PERMISSION_DENIED',
+                    d(5) + 'offering 1 to the library failed: PERMISSION_DENIED']);
+  let k = Object.keys(f);
+  is('three lines of one fault are one shape', k.length, 1);
+  is('and it is counted three times', f[k[0]].n, 3);
+  near('last is the NEWEST line, not the last one read', f[k[0]].last, 2);
+
+  /* A LINE PAST THE WINDOW IS NOT READ AT ALL, so it cannot set `last`. */
+  f = findings([d(2) + 'the shelf would not save', d(40) + 'the shelf would not save']);
+  k = Object.keys(f);
+  is('a line older than the window is dropped', f[k[0]].n, 1);
+  near('and the kept line sets last', f[k[0]].last, 2);
+
+  /* AN UNSTAMPED LINE IS KEPT AND LEAVES `last` UNSET, which the engine reads
+     as new. A stamp it cannot parse must never read as an OLD fault. */
+  f = findings(['a write was refused with no stamp at all']);
+  k = Object.keys(f);
+  is('an unstamped line is still a finding', f[k[0]].n, 1);
+  is('and carries no last', f[k[0]].last, undefined);
+
+  /* NOISE AND NON-FAULTS ARE NOT FINDINGS. */
+  is('a push line is not a fault',
+    Object.keys(findings([d(1) + 'fb push ok: 404 bytes, lately'])).length, 0);
+  is('and neither is the app narrating a phone',
+    Object.keys(findings([d(1) + 'keyboard: viewport 300'])).length, 0);
+
+  /* NOTHING FROM A SHELF REACHES A SHAPE, which is what keeps this job's
+     output safe for a public log. */
+  const shelfy = findings([d(1) + 'fill one Tottori (all) <- {"name":"x","dist":"Matsui Shuzo"}']);
+  is('a bottle name never reaches the shape',
+    /Tottori|Matsui/.test(Object.keys(shelfy)[0] || ''), false);
+
+  /* AND THE ENGINE GATE, WIRED THROUGH THIS FILE'S OWN OUTPUT: a fault whose
+     newest line predates the mark goes quiet however far the count has run. */
+  const old = findings([d(9) + 'offering 3 to the library failed: PERMISSION_DENIED']);
+  const key = L64(Object.keys(old)[0]);
+  const counts = {}; counts[key] = 45;
+  const last = {}; last[key] = old[Object.keys(old)[0]].last;
+  const mark = {}; mark[key] = { at: Date.now() - 2 * DAY, n: 19 };
+  is('a stopped fault is not raised by its count alone',
+    L.logwatchFresh(counts, mark, Date.now(), last), []);
+
+  console.log(bad ? '  ✖ ' + bad + ' selftest case(s) failed'
+    : '  ✓ logwatch selftest: 12 cases, incl. a stopped fault staying quiet');
+  return bad;
+}
+
+if (process.argv.indexOf('--selftest') >= 0) {
+  process.exit(selftest() ? 1 : 0);
 }
 
 (async () => {
@@ -153,8 +246,12 @@ function findings(logs) {
      slash, so a shape is stored under L64 of itself; the judging is handed
      counts under those same keys so it compares like with like. */
   const counts = {};
-  shapes.forEach(s => { counts[L64(s)] = found[s].n; });
-  const raised = L.logwatchFresh(counts, seen, Date.now());
+  const last = {};
+  shapes.forEach(s => {
+    counts[L64(s)] = found[s].n;
+    last[L64(s)] = found[s].last;
+  });
+  const raised = L.logwatchFresh(counts, seen, Date.now(), last);
   const fresh = shapes.filter(s => raised.indexOf(L64(s)) >= 0);
   if (!PEEK) {
     await put('stats/logwatch/seen',

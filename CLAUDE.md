@@ -137,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,732 assertions
+node killer-bs-test.js    # 8,745 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 138 wiring checks, incl. rules copied twice
 node screens.js           # 38 screens draw
@@ -485,10 +485,28 @@ no ordinary user could offer. Eighteen checks were green throughout,
 correctly: the app was right, the database disagreed with it, and nothing
 asked the database.
 
-Two nightly jobs ask it now, and they ask different questions:
+Three nightly jobs ask it now, and they ask different questions:
 
 - **`logwatch.js`** reads what every account's LOG says went wrong. A log
   line exists only because a device wrote one.
+- **`intake.js`** WORKS THE LIBRARY'S QUEUE, which is the only one of the
+  three that changes anything. The automatic intake has existed since
+  2026-09-16 and ran only while `admin.html` was OPEN - from that page's gate
+  four seconds in, then on a timer - so the queue moved when BZ sat at a
+  desktop and not otherwise: fifteen offers stood waiting on 2026-12-06 and
+  one had waited since 11/20 for a distillery lookup nobody was there to
+  spend. **It is not a second copy of the intake**: every decision is an
+  engine call and it walks the same three doors in the same order as
+  `intakeVetRun` does on the page - `L.intakeWork`, `L.intakeAfterLookup`,
+  `L.intakeToWrite`. Reading, asking the service and writing is all the
+  page's own half is too. It also writes each entry's `ident`, which needs
+  the brand registry and so can only happen where the registry is read: this
+  job or the admin page, never the app. **A dry run is the default and spends
+  NOTHING** - the service call sits outside every write guard, so "what would
+  you do" would otherwise cost exactly what doing it costs. Its budget
+  defaults to 40 rather than the page's 100, because two spenders share one
+  API key and the page's tally lives in a browser this job cannot see.
+  `--selftest` holds the eleven cases a quiet queue cannot prove.
 - **`livescan.js`** reads the DATABASE ITSELF - which keys exist, which
   records have one end, which belong to an account that is gone. The 89
   unreachable library entries appear in no log at all. **And how stale the
@@ -515,10 +533,29 @@ the shape `offering N to the library failed: PERMISSION_DENIED`, which
 reads like one person's flaky network. `seen[shape]` was a stamp and `new`
 meant "not in seen", so the 37 times it happened afterwards were silent.
 `L.logwatchFresh` raises a shape again when it has DOUBLED since it was
-last raised, or when it is still happening after `L.LOG_QUIET_DAYS`. That
-second rule is self-limiting rather than noisy: `logwatch` counts only the
-last thirty days, so a fault that stopped leaves the count and can never
-re-raise.
+last raised, or when it is still happening after `L.LOG_QUIET_DAYS`.
+
+**AND NEITHER RULE MAY FIRE ON LINES THAT ALREADY HAPPENED, which the first
+version of this got wrong in the other direction.** It was written believing
+a thirty-day window made the count self-limiting - that a fault which
+stopped drops out and can never re-raise. A fault that stopped two days ago
+sits in that window for twenty-eight more, and its count KEEPS GROWING as
+more of the lines it already wrote come into range: the slug-cap refusals
+went 19 to 45 after the cap was fixed, doubled on that, and mailed BZ about
+a fault that could no longer happen. A standing red teaches you to ignore
+red, and so does a red for something already fixed. So `logwatch`'s reducer
+records when each shape LAST HAPPENED and `L.logwatchFresh` gates on it
+first: nothing newer than the mark means quiet, whatever the count says.
+Compared by the DAY, because a log line is stamped `MM/DD` and a line
+written an hour after the mail must not read as older than it; an unknown
+`last` counts as new, because a missed mail is the dangerous direction and
+an extra one is not.
+
+That reducer is this project's own code rather than the engine's, so the
+suite cannot see it, and a clean night looks identical whether it is right
+or wrong. `node logwatch.js --selftest` holds the twelve cases a clean
+night cannot prove, and the nightly workflow runs it BEFORE it reads
+anything.
 
 **And a refused write now says so in the app.** `fbWriteFailed` is the one
 door - the shelf push had the sync status and every write BESIDE the shelf
@@ -649,7 +686,7 @@ re-checked against the file that day rather than copied forward.
   POUR ladder deliberately keeps them**: a buddy sitting in your room still
   gets a pour out of your bottle and your own log is the only record of it,
   so it is only where the two lists stand side by side that one has to
-  give. Both call sites are SCREEN code, which 8,732 assertions cannot see
+  give. Both call sites are SCREEN code, which 8,745 assertions cannot see
   (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
   with a linked guest and a real buddy, because a mutant that drops the
   buddy list survives the whole suite.
@@ -940,6 +977,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `data.json` | the shipped catalog, ~325 products |
 | `map.json` | regions and distillery geography |
 | `killer-bs-test.js` | the assertions |
+| `intake.js` | **the library's queue, worked nightly** (`.github/workflows/intake.yml`) - offers looked up within a budget, complete ones added, ones that add nothing dropped with the reason, and every entry's `ident` written. Dry run by default; `--selftest` holds the eleven cases a quiet queue cannot prove. The decisions are all engine calls, so it and the admin page cannot disagree |
 | `livescan.js` | **what the live DATABASE says about itself** — the only thing in the project that reads the account rather than a snapshot. Nightly, `.github/workflows/livescan.yml`; the judging is `L.liveFaults`, so the suite tests it. `--selftest` holds the fifteen cases a clean night cannot prove |
 | `consistency.js` | the wiring checks |
 | `browser.js` | the walk |

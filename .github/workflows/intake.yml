@@ -1,0 +1,77 @@
+# THE LIBRARY'S INTAKE, RUN BY THE MACHINE RATHER THAN BY A PERSON.
+#
+# The automatic intake has existed since 2026-09-16 and it only ever ran
+# while admin.html was OPEN. So the offer queue moved when somebody sat at a
+# desktop browser and not otherwise: 45 offers arrived in one day and sat,
+# and one waited sixteen days for a distillery lookup nobody was there to
+# spend. The person became the bottleneck for a decision no person was
+# making.
+#
+# Every decision this reaches is an engine call, so the page and the job can
+# never disagree about what goes in. It also writes the identity each library
+# entry is compared by, which needs the brand registry and so can only
+# happen somewhere that reads it - here or the admin page, never the app.
+#
+# It does NOT fail on a quiet night. Nothing here is an alarm: logwatch and
+# livescan are the jobs whose failure is the notification. This one works a
+# queue, and an empty queue is the normal state.
+name: Library intake
+
+on:
+  schedule:
+    - cron: '40 8 * * *'     # 08:40 UTC, after the night's offers
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: 'Lookups this run may spend'
+        required: false
+        default: '40'
+      dry:
+        description: 'Dry run (say what it would do, write nothing)'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: intake
+  cancel-in-progress: false
+
+jobs:
+  work:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund --ignore-scripts
+
+      # The shaping and the order are this file's own, and the dangerous
+      # failure is a run that judges offers against a library that did not
+      # load - against nothing every offer looks new and every one goes in.
+      - name: The cases a quiet queue cannot prove
+        run: node intake.js --selftest
+
+      - name: Work the queue
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          INTAKE_BUDGET: ${{ github.event.inputs.budget || '40' }}
+        run: |
+          if [ "${{ github.event.inputs.dry }}" = "true" ]; then
+            node intake.js
+          else
+            node intake.js --write
+          fi

@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1158 |
-| tables | 258 |
-| carrying a stated purpose | 931 |
+| functions | 1160 |
+| tables | 259 |
+| carrying a stated purpose | 932 |
 
 ## Tables
 
@@ -96,6 +96,7 @@ QUESTION, not the name you were going to use.
 - **`L.GAPS_ON_THE_LABEL`** — This is the list the shelf's fill queue asks about
 - **`L.GIFT_PLAIN`** — WHAT TO TELL A SHOPPER, IN A VOICE THEY CAN ACT ON (BZ, 2026-10-17:
 - **`L.GIFT_PLAIN_TASTE`** — KEYED BY THE FAMILY ID, which is lowercase
+- **`L.GUEST_ROADS`** — THE PICK ROAD IS THE DEFAULT, because it is the one that was missing and
 - **`L.GUIDE_CALLED`** — WHAT HE IS TOLD TO CALL SOMEBODY
 - **`L.GUIDE_FACTS`** — THE FACTS OF ONE BOTTLE, and only the facts
 - **`L.GUIDE_PRICE`** — Sonnet 5, per million tokens
@@ -621,6 +622,7 @@ QUESTION, not the name you were going to use.
 - **`L.guestNamePrefix`** — _no comment above it_
 - **`L.guestNameWords`** — Widening what is ASKED is not widening what is assumed
 - **`L.guestPours`** — WHAT A GUEST HAS HAD HERE, newest first
+- **`L.guestRoad`** — _no comment above it_
 - **`L.guestSeedName`** — WHERE THE LADDER STARTS FOR SOMEBODY YOU HAVE POURED FOR BEFORE
 - **`L.guestsHere`** — A GUEST WHO HAS AN ACCOUNT NOW IS NOT ALSO A GUEST AT A FLIGHT
 - **`L.guestsHereNone`** — WHY THE GUEST LIST AT A FLIGHT IS EMPTY, which is two different facts and
@@ -1195,6 +1197,7 @@ QUESTION, not the name you were going to use.
 - **`L.scotlandLine`** — HOW MUCH OF SCOTLAND IS ON THE SHELF
 - **`L.sealedKeys`** — The whiskies you hold a SEALED bottle of.
 - **`L.sealedNote`** — The bottle figure, said where it cannot be mistaken for what the bar
+- **`L.sealedPourSay`** — SAID WHEREVER A SEALED BOTTLE IS OFFERED ANYWAY
 - **`L.sealedPrompt`** — Opening a sealed bottle
 - **`L.sealedRowCount`** — Open and sealed counted as WHISKIES, which is what the bar opens.
 - **`L.searchLibrary`** — lot into a list first.
@@ -1202,7 +1205,7 @@ QUESTION, not the name you were going to use.
 - **`L.searchText`** — WHAT IDENTIFIES A BOTTLE, as against what it tastes of
 - **`L.secondSay`** — Sealed, because the rule is one open and the rest sealed - the rule
 - **`L.seedFromText`** — A TYPED NAME IS ENOUGH (BZ, 2026-09-20
-- **`L.seedOwned`** — The bottle a guest's seed IS, when the shelf holds it
+- **`L.seedOwned`** — _no comment above it_
 - **`L.sentAfterLoad`** — WHAT THE ACCOUNT IS NOW KNOWN TO HOLD.
 - **`L.sentenceCase`** — proper nouns and acronyms that carry their own capitals.
 - **`L.sentEntriesAfterLoad`** — THE SAME, FOR A MAP, which keeps its prints by entry key.

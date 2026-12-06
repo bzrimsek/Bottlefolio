@@ -200,6 +200,12 @@ TOOLING = ['killer-bs-test.js', 'consistency.js', 'browser.js', 'screens.js',
            # 2026-09-17: the nightly read of what the app's log says
            # went wrong, on every account.
            'logwatch.js', '.github/workflows/logwatch.yml',
+           # 2026-12-06: the library's offer queue, worked nightly. The
+           # automatic intake only ever ran while admin.html was OPEN, so the
+           # queue moved when somebody sat at a desktop and not otherwise -
+           # one offer had waited sixteen days for a lookup. Every decision in
+           # it is an engine call, so it and the page cannot disagree.
+           'intake.js', '.github/workflows/intake.yml',
            # 2026-09-28: the library fills its own gaps once a night, instead
            # of waiting for an admin to press the button (BZ: "can the library
            # self heal?"). Same doors as the button, and a ledger that stops

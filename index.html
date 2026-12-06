@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.55  Build 2026-12-06 04:04 PM ET
+     Version : v2.9.56  Build 2026-12-06 06:42 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.56  2026-12-06  A door to pour a guest a bottle you picked, the library's intake taken off the admin page and given to the machine, and two fixes to the jobs that…
 // v2.9.55  2026-12-06  Photographing a shelf, in four parts, then four things found by opening the app and one learned about the checks themselves.
 // v2.9.54  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // v2.9.53  2026-12-06  Guests, in six parts: the people you pour for who have no account.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.49  2026-12-06  The live scan now asks how stale the shelf snapshot is, which was the one question nothing in the project ever asked.
 // v2.9.48  2026-12-06  The shelf snapshot was 29 days old and is refreshed.
 // v2.9.47  2026-12-06  Nothing in this project read the live database, and that is why this morning's slug cap went unnoticed.
-// v2.9.46  2026-12-06  Two faults found by reading the live database, and the second proves the first.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3288,8 +3288,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.55';
-const BUILD_TIME  = '2026-12-06 04:04 PM ET';
+const APP_VERSION = '2.9.56';
+const BUILD_TIME  = '2026-12-06 06:42 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9568,7 +9568,7 @@ L.FEATURES = [
   { term: 'What is on the shelf but not counted', src: 'the Shelf',
     def: 'Rum, vodka, gin, mezcal, tequila, liqueur and brandy are inventory. They sit on the shelf, count as bottles, and can be searched, filtered and poured. They are left out of everything that asks a whiskey question: the collector profile, the radar, the gaps, the slot machine and the guest ladder. Nothing is hidden or lost.' },
   { term: 'With a guest', src: 'Taste, under the title',
-    def: 'Pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
+    def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Who is here', src: 'Taste, with a guest, above the box',
     def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Invite one to join sends the buddy link, which carries no access and ends in an account they hold themselves. With somebody picked it reads Invite them by name and carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name \u2014 it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. If they already hold an account you can see, This is one of my buddies joins the two up by hand \u2014 the offer only ever arrived with a buddy request, so somebody who signed up before you wrote their name down could not be joined at all. Once joined they keep every pour logged against them and move out of Guests into Who was there. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. Taking somebody off the list leaves every pour in the log.' },
@@ -18831,25 +18831,35 @@ L.keyRefused = function (key) {
    network - and the 37 times it happened after that were silent. The alarm
    worked exactly once for a fault that never stopped.
 
-   A SHAPE IS RAISED AGAIN when it has got materially worse, or when it is
-   still happening long after somebody was told:
+   NOTHING NEW SINCE THE LAST MAIL MEANS QUIET, and that gate comes first.
+   A thirty-day count mixes old lines with new ones, so the count of a fault
+   that has STOPPED keeps growing while the lines that already happened sit
+   inside the window: the slug-cap refusals went 19 to 45 after the cap was
+   fixed, doubled on that, and mailed a fault that could no longer happen.
+   `last` is when a shape last actually happened; one with nothing newer
+   than its own mark is not raised whatever the count says. Compared by the
+   DAY, because a log line is stamped MM/DD and a line written an hour after
+   the mail must not read as older than it. An unknown `last` counts as new:
+   a missed mail is the dangerous direction, an extra one is not.
+
+   A SHAPE STILL HAPPENING is then raised when it has got materially worse,
+   or when it is still happening long after somebody was told:
 
    - IT HAS DOUBLED since it was last raised. A fault going from 4 to 37 is
      a different fault from the one that was reported.
-   - IT IS STILL HAPPENING after the quiet period. Self-limiting, and that
-     is why it is safe: logwatch only counts lines from the last 30 days, so
-     a fault that stopped drops out of the count altogether and can never
-     re-raise. One that is still here a month after the mail is one nobody
-     acted on.
+   - IT IS STILL HAPPENING after the quiet period. One that is still here a
+     month after the mail is one nobody acted on.
 
    A stamp with no count is an older record and is raised once: a mark that
    cannot say what count it was raised at cannot be used to claim the fault
    has not grown. */
 L.LOG_QUIET_DAYS = 30;
 
-L.logwatchFresh = function (counts, seen, now) {
+L.logwatchFresh = function (counts, seen, now, last) {
   const at = now || 0;
   const was = seen || {};
+  const when = last || {};
+  const day = ms => Math.floor((ms || 0) / 864e5);
   return Object.keys(counts || {}).filter(shape => {
     const had = was[shape];
     if (had === null || had === undefined) return true;      // never raised
@@ -18859,11 +18869,13 @@ L.logwatchFresh = function (counts, seen, now) {
        happening right now, which is the whole thing being fixed. So the
        first run after this lands raises everything still in the window,
        once, and every run after it compares real counts. */
-    const when = typeof had === 'number' ? had : (had.at || 0);
+    const mark = typeof had === 'number' ? had : (had.at || 0);
     if (typeof had === 'number') return true;
+    const hit = when[shape];
+    if (hit !== null && hit !== undefined && day(hit) < day(mark)) return false;
     const before = had.n || 0;
     if ((counts[shape] || 0) >= before * 2) return true;
-    return at - when >= L.LOG_QUIET_DAYS * 864e5;
+    return at - mark >= L.LOG_QUIET_DAYS * 864e5;
   });
 };
 
@@ -29459,6 +29471,33 @@ L.TASTE_VIEW = { id: 'taste', label: 'Tastes like it',
    or from the library, which key differently or not at all, and it must
    land on exactly ONE bottle: two answers is not an identification, which
    is the rule L.guestMatch already follows. */
+/* TWO ROADS TO A POUR FOR A GUEST, because they are two different
+   questions. "Pour them this" starts from a bottle already chosen; "what do
+   they like" starts from a taste and may land on something not owned at all.
+   The screen only ever had the second, so the only way to the first was to
+   search for a bottle you own and hope the search found it - which for 94 of
+   356 owned products it did not until L.seedOwned was fixed. A repaired
+   detour is not a door, and the complaint that opened this was exactly that:
+   picking a bottle took it off the list.
+
+   THE PICK ROAD IS THE DEFAULT, because it is the one that was missing and
+   the one with a definite answer; the taste road is one tap away. */
+L.GUEST_ROADS = [['pick', 'Pick a bottle'], ['like', 'Ask what they like']];
+
+L.guestRoad = function (road) {
+  return L.GUEST_ROADS.some(r => r[0] === road) ? road : L.GUEST_ROADS[0][0];
+};
+
+/* SAID WHEREVER A SEALED BOTTLE IS OFFERED ANYWAY. The pour ladder never
+   offers one, so the only two places that do are the seed card and the pick
+   list - and one sentence is what stops them disagreeing about whose call it
+   is. `ladder` adds the half that is only true with a list underneath. */
+L.sealedPourSay = function (where) {
+  return 'This one is sealed — '
+    + (where === 'ladder' ? 'the list below will not offer it, and ' : '')
+    + 'pouring it is your call.';
+};
+
 L.seedOwned = function (shelf, seed, catalog, brands) {
   if (!seed) return null;
   const list = (shelf || []).filter(Boolean);
@@ -53445,7 +53484,10 @@ function renderAway() {
    the type narrowing: the ladder is one person's taste, and the people on
    the list are in S.guests, which follows the account. */
 const GUEST = { seed: null, rung: 'type', type: null,
-                taste: null, phrase: '', who: '' };
+                taste: null, phrase: '', who: '',
+                /* The pick road: which road is showing, the box over your
+                   own shelf, and which type is open on it. */
+                road: 'pick', find: '', ownType: null };
 
 /* WHO IS HERE. A summary and a sheet rather than a row of names: six
    guests wrapped the row and pushed the ladder off a phone, which is the
@@ -53726,8 +53768,7 @@ function guestSeedTop(box) {
     own.appendChild(el('div', 'src', (whoNow
       ? 'Tap to pour it to ' + whoNow + ', rather than something near it.'
       : 'Tap to pour it, rather than something near it.')
-      + (shut ? ' This one is sealed \u2014 the list below will not offer '
-        + 'it, and pouring it is your call.' : '')));
+      + (shut ? ' ' + L.sealedPourSay('ladder') : '')));
     own.appendChild(guestPourRow(mine));
     box.appendChild(own);
   }
@@ -53887,15 +53928,13 @@ function guestTasteBox(box) {
   box.appendChild(tc);
 }
 
-function renderGuest() {
-  const box = document.getElementById('guestBody');
-  if (!box) return;
-  box.innerHTML = '';
-
-  const card = el('div', 'sheet');
-  /* WHO FIRST, because the answer below belongs to somebody and the record
-     of what they have had can seed it. */
-  guestWhoRow(card);
+/* THE TASTE ROAD: a sentence about what somebody likes, which may land
+   on a bottle, on a lookup, or on a phrase that is not a bottle at all.
+   Lifted out of renderGuest whole when the pick road was added - that
+   screen sat exactly on its hundred-line allowance, so a door could only
+   be added by taking this out, and this is the half that was already one
+   road of two. */
+function guestLikeBox(card) {
   card.appendChild(el('h3', null, 'Something they like'));
   card.appendChild(el('div', 'sub',
     'Anything \u2014 it does not have to be on your shelf.'));
@@ -53993,6 +54032,121 @@ function renderGuest() {
       hits.appendChild(el('div', 'src', taste.why));
     }
   });
+}
+
+/* THE TWO ROADS, as chips. L.guestRoad says which exist and which is the
+   default, so a stored value from an older build cannot leave the screen
+   showing neither. */
+function guestRoadRow(card) {
+  const road = L.guestRoad(GUEST.road);
+  const tr = el('div', 'chiprow');
+  tr.style.marginTop = '2px';
+  L.GUEST_ROADS.forEach(r => {
+    const c = el('button', 'chip', r[1]);
+    c.type = 'button';
+    c.dataset.on = (road === r[0]);
+    c.setAttribute('aria-pressed', road === r[0] ? 'true' : 'false');
+    c.onclick = () => {
+      GUEST.road = r[0];
+      /* A ROAD CHANGE CLEARS WHAT THE OTHER ROAD CHOSE, or the ladder for
+         a seed stays on screen underneath "Pick a bottle" and neither road
+         is the one showing. */
+      GUEST.seed = null; GUEST.taste = null; GUEST.phrase = null;
+      renderGuest();
+    };
+    tr.appendChild(c);
+  });
+  card.appendChild(tr);
+  return road;
+}
+
+/* THE SHELF, TO PICK FROM OUTRIGHT. A tap pours, through the same pourNow
+   every other pour on this screen goes through.
+
+   A GROUP OPENS ITS VALUES: 356 owned products is not a list anybody
+   reads, so a type is the first choice and a bottle of that type the
+   second. The search box cuts across all of them, because somebody who
+   knows which bottle they want should not have to know its type first.
+
+   IT SHOWS SEALED BOTTLES, which the ladder never does. An explicit pick
+   is the one moment that rule is the person's to break - and a shelf
+   built from a photograph arrives entirely sealed, so on that shelf it is
+   the only case there is. */
+function guestOwnPick(card) {
+  const mine = guestShelf(true);
+  card.appendChild(el('h3', null, L.GUEST_ROADS[0][1]));
+  if (!mine.length) {
+    card.appendChild(el('div', 'empty', 'Nothing on your shelf yet.'));
+    return;
+  }
+  card.appendChild(el('div', 'sub', mine.length + ' bottle'
+    + (mine.length === 1 ? '' : 's') + ' you own \u00b7 tap one to pour it'));
+  const row = el('div', 'searchrow');
+  const q = el('input', 'field');
+  q.type = 'search';
+  q.placeholder = 'Find one of yours\u2026';
+  q.value = GUEST.find || '';
+  row.appendChild(q);
+  card.appendChild(row);
+  const list = el('div');
+  card.appendChild(list);
+
+  const draw = () => {
+    list.innerHTML = '';
+    const term = String(GUEST.find || '').trim();
+    /* ONE SEARCH DOOR (L.matchesSearch), the same one every box asks. */
+    let show = term.length >= 2
+      ? mine.filter(p => L.matchesSearch(p, term)) : null;
+    if (!show) {
+      const kinds = L.pourTypes(mine);
+      const chips = el('div', 'chiprow');
+      kinds.forEach(k => {
+        const c = el('button', 'chip',
+          L.typeLabel(k.sub) + ' \u00b7 ' + k.n);
+        c.type = 'button';
+        c.dataset.on = (GUEST.ownType === k.sub);
+        c.onclick = () => {
+          GUEST.ownType = GUEST.ownType === k.sub ? null : k.sub;
+          draw();
+        };
+        chips.appendChild(c);
+      });
+      list.appendChild(chips);
+      if (!GUEST.ownType) return;
+      show = mine.filter(p =>
+        String(p.sub || '').toLowerCase() === GUEST.ownType);
+    }
+    if (!show.length) {
+      list.appendChild(el('div', 'empty', 'None of yours match that.'));
+      return;
+    }
+    const roll = el('div', 'recent');
+    /* SEALED SAID ON THE ROW, not once at the top: this list mixes open
+       and sealed, so a sentence above it would be true of only some. */
+    show.slice(0, 60).forEach(p => roll.appendChild(guestPourRow(p,
+      L.pourable(p.k, S.bottles) === false ? L.sealedPourSay() : '')));
+    list.appendChild(roll);
+    if (show.length > 60) {
+      list.appendChild(el('div', 'src', (show.length - 60)
+        + ' more \u2014 narrow it with the box above'));
+    }
+  };
+  q.addEventListener('input', () => { GUEST.find = q.value; draw(); });
+  draw();
+}
+
+function renderGuest() {
+  const box = document.getElementById('guestBody');
+  if (!box) return;
+  box.innerHTML = '';
+
+  const card = el('div', 'sheet');
+  /* WHO FIRST, because the answer below belongs to somebody and the record
+     of what they have had can seed it. */
+  guestWhoRow(card);
+  const road = guestRoadRow(card);
+  if (road === 'pick' && !GUEST.seed) guestOwnPick(card);
+  else guestLikeBox(card);
   box.appendChild(card);
 
   /* The phrase answer: no ladder, because there is no bottle to measure
@@ -54054,7 +54208,7 @@ function renderGuest() {
 /* ONE ROW OF THE GUEST LIST. Out of renderGuest, which is at its size
    ceiling: what the bottle is, what it tastes of, whether this guest has
    met it, and a tap that pours it to them. */
-function guestPourRow(p) {
+function guestPourRow(p, note) {
   const b = el('button', 'item');
   b.style.cssText = 'width:100%;text-align:left';
   const left = el('div');
@@ -54083,6 +54237,14 @@ function guestPourRow(p) {
     const w = el('div', 'src', again);
     w.style.marginTop = '1px';
     left.appendChild(w);
+  }
+  /* A LINE ONLY SOME CALLERS WANT. The pick list offers bottles the ladder
+     refuses - a sealed one - and says so per row, because that list mixes
+     open and sealed and a sentence above it would be true of only some. */
+  if (note) {
+    const n = el('div', 'src', note);
+    n.style.marginTop = '1px';
+    left.appendChild(n);
   }
   b.appendChild(left);
   /* A TAP POURS IT: this is the pour screen and the choice is made.
@@ -61776,7 +61938,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.55</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.56</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

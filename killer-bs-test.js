@@ -3849,12 +3849,53 @@ sec('an ask that reaches nobody');
       L.logwatchFresh({ a: 5 }, { a: raisedAt(4) }, NOW), []);
     eq('one that has doubled is a different fault and is raised',
       L.logwatchFresh({ a: 8 }, { a: raisedAt(4) }, NOW), ['a']);
-    /* STILL HAPPENING LONG AFTER THE MAIL. Self-limiting, and that is why it
-       is safe: logwatch counts only the last thirty days, so a fault that
-       stopped is not in `counts` at all and can never re-raise. */
+    /* STILL HAPPENING LONG AFTER THE MAIL. */
     eq('one still happening after the quiet period is raised again',
       L.logwatchFresh({ a: 5 }, { a: { at: NOW - 31 * DAY, n: 4 } }, NOW),
       ['a']);
+    /* TWO ROADS TO A POUR, and the stored one may be from an older build or
+     from nothing at all. A road that does not exist must fall back to one
+     that does, or the guest screen draws neither. */
+  eq('a road that exists is kept', L.guestRoad('like'), 'like');
+  eq('a road that does not falls back to the first',
+    L.guestRoad('whatever'), 'pick');
+  eq('and so does nothing at all', L.guestRoad(), 'pick');
+  eq('the pick road is the default, because it was the missing one',
+    L.GUEST_ROADS[0][0], 'pick');
+  eq('both roads are labelled',
+    L.GUEST_ROADS.map(r => !!r[1]), [true, true]);
+  /* ONE SEALED SENTENCE. The ladder never offers a sealed bottle, so the
+     seed card and the pick list are the only two places that do - and the
+     half about a list underneath is true of only one of them. */
+  eq('the sealed sentence says whose call it is',
+    /pouring it is your call/.test(L.sealedPourSay()), true);
+  eq('and only the ladder mentions the list below',
+    [/list below/.test(L.sealedPourSay('ladder')),
+      /list below/.test(L.sealedPourSay())], [true, false]);
+
+  /* AND A FAULT THAT STOPPED GOES QUIET THE SAME NIGHT. The comment here
+       used to claim the count could not re-raise a stopped fault because
+       logwatch only counts thirty days - which is wrong, and is how the
+       fixed slug cap was mailed: its lines went 19 to 45 as more of the ones
+       that had ALREADY happened came into the window, doubled, and raised.
+       `last` says when the shape last happened, and that gate comes first. */
+    const stopped = { a: { at: NOW - 2 * DAY, n: 19 } };
+    eq('a count doubled by old lines alone is not raised',
+      L.logwatchFresh({ a: 45 }, stopped, NOW, { a: NOW - 5 * DAY }), []);
+    eq('nor is one past the quiet period with nothing new in it',
+      L.logwatchFresh({ a: 5 }, { a: { at: NOW - 31 * DAY, n: 4 } }, NOW,
+        { a: NOW - 40 * DAY }), []);
+    eq('but a doubled count with a line since the mail is raised',
+      L.logwatchFresh({ a: 45 }, stopped, NOW, { a: NOW - DAY }), ['a']);
+    /* A LINE IS STAMPED MM/DD, so one written an hour after the mail reads
+       as that whole day. Same day counts as new - an extra mail is the safe
+       direction and a missed one is not. */
+    eq('a line on the day of the mail counts as new',
+      L.logwatchFresh({ a: 45 }, stopped, NOW, { a: NOW - 2 * DAY }), ['a']);
+    eq('an unstamped shape has no last and is treated as new',
+      L.logwatchFresh({ a: 45 }, stopped, NOW, {}), ['a']);
+    eq('and a shape never raised is raised however old its lines',
+      L.logwatchFresh({ a: 3 }, {}, NOW, { a: NOW - 29 * DAY }), ['a']);
     eq('and the quiet period is the window the log holds',
       L.LOG_QUIET_DAYS, 30);
     /* A BARE STAMP IS THE OLD RECORD SHAPE. It cannot say what count it was

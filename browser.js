@@ -871,6 +871,13 @@ function step(n) {
       if (!said) failures.push('guest: the card says nothing about what '
         + 'they have had');
 
+      /* THE TASTE ROAD IS NO LONGER THE ONE THE SCREEN OPENS ON. Since the
+         pick road was added the first box on this screen searches your own
+         shelf, so a step that typed into "the input" was asking the wrong
+         question of the right element - which is how a guard dies when the
+         code moves under it. */
+      await page.getByRole('button', { name: 'Ask what they like' }).click();
+      await page.waitForTimeout(160);
       // Now pour something to them, through the real list.
       await page.locator('#guestBody input').fill('Lagavulin');
       await page.waitForTimeout(180);
@@ -918,6 +925,153 @@ function step(n) {
           }
         }
       }
+      /* THE PICK ROAD: the door that did not exist until 2026-12-06. The
+         screen only had the taste road, so the only way to a bottle already
+         chosen was to search for it and hope - which L.seedOwned got wrong
+         for 94 of 356 owned products. This drives the door itself.
+
+         IT PUTS BACK WHAT IT CHANGES, because it seals a bottle and pours
+         one, and a step that leaves app state behind reports a later step's
+         measurement as its own fault. */
+      const pick = await page.evaluate(() => {
+        /* THE TOAST FROM THE POUR ABOVE COVERS THIS ROAD'S CHIP. A pour
+           raises a toast carrying an Undo, a toast is only ever emptied by
+           the next one, and the tidy-up at the end of this step had not run
+           yet - so the first click here timed out against an element that
+           was present, found and unclickable. The lesson the other way
+           round: a step that leaves state behind breaks the step after it. */
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+        const was = { hist: JSON.parse(JSON.stringify(S.history || [])),
+          bottles: JSON.parse(JSON.stringify(S.bottles || [])),
+          road: GUEST.road, find: GUEST.find, ownType: GUEST.ownType,
+          seed: GUEST.seed };
+        /* A SEALED BOTTLE OF ITS OWN, because this shelf has none that are
+           sealed-only - all fifteen are second bottles of something open -
+           while a shelf imported from a photograph is nothing but this case. */
+        const open = (S.bottles || []).filter(b => L.isOpen(b))[0];
+        const sealedKey = open && open.k;
+        (S.bottles || []).forEach(b => {
+          if (b.k === sealedKey) b.status = 'sealed';
+        });
+        return { was: was, sealedKey: sealedKey,
+          owned: guestShelf(true).length };
+      });
+      if (!pick.sealedKey) {
+        failures.push('guest: no open bottle to seal, so the pick road '
+          + 'cannot be driven at all');
+      } else {
+        await page.getByRole('button', { name: 'Pick a bottle' }).click();
+        await page.waitForTimeout(200);
+        const chips = page.locator('#guestBody .chiprow').last()
+          .locator('.chip');
+        const nChips = await chips.count();
+        if (nChips < 2) {
+          failures.push('guest: the pick road offers ' + nChips + ' type(s) '
+            + 'to open, over ' + pick.owned + ' owned bottles');
+        }
+        /* A GROUP OPENS ITS VALUES: nothing is listed until a type is
+           opened, or 356 bottles land on the screen at once. */
+        const before = await page.locator('#guestBody .recent .item').count();
+        if (before) {
+          failures.push('guest: the pick road listed ' + before + ' bottle(s) '
+            + 'before a type was opened');
+        }
+        await chips.first().click();
+        await page.waitForTimeout(220);
+        const rows = page.locator('#guestBody .recent .item');
+        if (!await rows.count()) {
+          failures.push('guest: opening a type on the pick road listed '
+            + 'nothing');
+        }
+        /* THE SEALED ONE IS OFFERED AND SAYS SO. The ladder refuses a sealed
+           bottle; this list offers it with the sentence on the row.
+
+           FOUND BY THE NAME, NOT BY OPENING A TYPE AND HOPING. The first
+           draft of this read whatever the first type chip happened to list
+           and judged the sentence only `if (shown)` - and the sealed bottle
+           is almost never in that type, so a mutant that dropped the
+           sentence altogether SURVIVED. A guard conditioned on a fixture
+           coincidence is a guard that cannot fail. The box searches every
+           type, so the row is always there to measure, and a row that is
+           not there now fails out loud. */
+        const sealedName = await page.evaluate(k =>
+          (S.catalog[k] || {}).name || '', pick.sealedKey);
+        await page.locator('#guestBody input').fill(sealedName);
+        await page.waitForTimeout(240);
+        const seal = await page.evaluate(nm => {
+          const hit = [...document.querySelectorAll('#guestBody .recent .item')]
+            .filter(it => it.textContent.indexOf(nm) >= 0)[0];
+          return { shown: !!hit,
+            says: hit ? /pouring it is your call/.test(hit.textContent) : false };
+        }, sealedName);
+        if (!seal.shown) {
+          failures.push('guest: searching the pick road for "' + sealedName
+            + '" - a bottle this step sealed and you own - found no row, so '
+            + 'the sealed sentence was measured on nothing');
+        } else if (!seal.says) {
+          failures.push('guest: the pick road offers the sealed "' + sealedName
+            + '" without saying pouring it is your call');
+        }
+        /* AND AN OPEN ONE DOES NOT SAY IT, or the sentence is just furniture
+           on every row and says nothing about being sealed. */
+        const openName = await page.evaluate(k => {
+          const p = guestShelf(true).filter(x =>
+            x.k !== k && L.pourable(x.k, S.bottles) !== false)[0];
+          return (p && p.name) || '';
+        }, pick.sealedKey);
+        if (openName) {
+          await page.locator('#guestBody input').fill(openName);
+          await page.waitForTimeout(240);
+          const shut = await page.evaluate(nm => {
+            const hit = [...document.querySelectorAll('#guestBody .recent .item')]
+              .filter(it => it.textContent.indexOf(nm) >= 0)[0];
+            return hit ? /pouring it is your call/.test(hit.textContent) : null;
+          }, openName);
+          if (shut === true) {
+            failures.push('guest: the pick road calls the open "' + openName
+              + '" sealed');
+          }
+        }
+        /* BACK TO THE TYPE LIST FOR THE POUR BELOW, by emptying the box and
+           nothing else. Clicking the chip again TOGGLES the type shut - the
+           open type is remembered across a redraw, so the second click
+           closed it, left no rows, and timed out the pour on a clean run. */
+        await page.locator('#guestBody input').fill('');
+        await page.waitForTimeout(240);
+        if (!await rows.count()) {
+          failures.push('guest: clearing the pick road box lost the open '
+            + 'type, so there was nothing left to pour');
+        }
+        /* AND A TAP POURS IT TO THE GUEST. Read off the entry the click made,
+           which for pourNow is the LAST one - a filter over the whole log
+           cannot prove what one click did. */
+        await rows.first().click();
+        await page.waitForTimeout(280);
+        const pour = await page.evaluate(() => {
+          const last = (S.history || [])[(S.history || []).length - 1] || {};
+          const g = S.guests || {};
+          const key = Object.keys(g).filter(k => g[k].name === 'Ren Takeda')[0];
+          return { kind: last.kind, forThem: (last.g || []).indexOf(key) >= 0 };
+        });
+        if (pour.kind !== 'pour') {
+          failures.push('guest: a tap on the pick road logged "' + pour.kind
+            + '" rather than a pour');
+        }
+        if (!pour.forThem) {
+          failures.push('guest: a pour from the pick road carries no guest');
+        }
+      }
+      /* PUT BACK. */
+      await page.evaluate(was => {
+        S.history = was.hist;
+        S.bottles = was.bottles;
+        GUEST.road = was.road; GUEST.find = was.find;
+        GUEST.ownType = was.ownType; GUEST.seed = was.seed;
+        try { renderGuest(); } catch (e) {}
+      }, pick.was);
+
       /* AND LEAVE NOTHING STANDING. Pouring raises a toast with an Undo in
          it, and a toast is never removed from the DOM - only emptied by the
          next toast that carries no action. That left this step's Undo
