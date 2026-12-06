@@ -205,7 +205,7 @@ files** — `bottlefolio-vX.Y.Z.html`, `-sw.js` and `-admin.html`.
   file, a CSV, the database export, a Firebase key file or `_superseded/`.
   The site does not serve the sealed files either: neither `index.html` nor
   `sw.js` mentions them.
-- **`data.json` ships an empty shelf on purpose.** 325 catalogue entries,
+- **`data.json` ships an empty shelf on purpose.** 324 catalogue entries,
   0 bottles, 0 flights — a new user starts empty.
 - **The four sealed files are a snapshot. Refresh them.** `node
   snapshot.js` prints what has changed in the live database;

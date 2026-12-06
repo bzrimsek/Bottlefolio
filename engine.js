@@ -30,8 +30,24 @@ module.exports.shelf = function (dir) {
      faults off files written on 20 September, against a shelf that had moved on by
      two weeks - his screen said 328 whiskies where I kept quoting 339, and nothing
      anywhere said the files were old. It never fails a build: a stale shelf is a
-     fact about what the numbers describe, not a fault in them. */
-  shelf.asOf = [path.join(here, 'bz-bottles.json'),
+     fact about what the numbers describe, not a fault in them.
+
+     AND THE STAMP IS THE ANSWER, NOT THE MTIME. snapshot.js writes
+     shelf-asof.json on every --write, even when no file moved, because "it
+     still matches, as of today" is the thing worth knowing; an mtime cannot
+     say it, since an unchanged file keeps its old date. On 2026-12-06 the
+     snapshot was refetched and verified against the account, two of the four
+     files were already identical, and this printed "29 days old" - one
+     question with two answers 29 days apart, which is what L.snapshotDrift
+     reads the same stamp to avoid. The mtimes stay as the fallback for a
+     checkout with no stamp yet. */
+  const asofFile = path.join(here, 'shelf-asof.json');
+  let stampedAt = 0;
+  if (fs.existsSync(asofFile)) {
+    try { stampedAt = JSON.parse(fs.readFileSync(asofFile, 'utf8')).at || 0; }
+    catch (e) { stampedAt = 0; }
+  }
+  shelf.asOf = stampedAt || [path.join(here, 'bz-bottles.json'),
     path.join(here, 'bz-custom.json')]
     .filter(f => fs.existsSync(f))
     .reduce((t, f) => Math.max(t, fs.statSync(f).mtimeMs), 0);

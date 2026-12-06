@@ -555,14 +555,18 @@ Carried out of `HANDOVER.md`, `HANDOFF.md` and `REVIEW.md` when those four
 papers were retired to `_superseded/2026-09-15/` on 2026-09-15. Each was
 re-checked against the file that day rather than copied forward.
 
-- **`data.json` ships an empty shelf on purpose.** 325 catalogue entries,
+- **`data.json` ships an empty shelf on purpose.** 324 catalogue entries,
   **0 bottles and 0 flights** — a new user starts empty. BZ's own shelf
   lives beside the app in the four sealed `bz-*.json` files and is never
   shipped.
 - **`data.json` is not the catalogue the app runs, and a harness that
   pretends it is will grade the wrong thing.** The app joins the shared
-  library on top: 322 entries from `data.json`, 356 with his custom map,
-  **769** in the app. Every harness reads it through one door —
+  library on top: 324 entries from `data.json` and 764 in the library,
+  joined by display name, which is **781** in the app — 307 of the
+  library's entries are the same bottling under the same name as a
+  `data.json` one. `bz-custom.json` was the third source and is **0** both
+  live and on disk, so a count that adds it is adding nothing. Every
+  harness reads it through one door —
   `engine.js`'s `catalogFor(shelf)` and `loadShelf(page, shelf)`, the
   second of which refuses a page holding fewer than 400 entries rather than
   quietly grading a third of a shelf.
