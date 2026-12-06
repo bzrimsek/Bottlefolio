@@ -1025,7 +1025,7 @@ function step(n) {
        harness has no access to, stamps the guest, and hands the token to
        showInvite - and the link that then sits in front of the host. A
        mutant that stamps nothing, or builds the link without the id, passes
-       8,693 assertions. */
+       8,699 assertions. */
     {
       const inv = await page.evaluate(() => {
         const wasGuests = JSON.stringify(S.guests);
@@ -1095,6 +1095,111 @@ function step(n) {
         if (!/pouring for/.test(inv.byName)) {
           failures.push('guest: somebody with no invite id is no longer '
             + 'matched on their name at all');
+        }
+      }
+    }
+
+    /* THE BOTTLE THEY NAMED, AND THE PHRASE PATH. Two holes found by
+       opening the app: naming a bottle makes it the SEED, and the rung list
+       answers with what sits at a DISTANCE from it, so the one bottle you
+       went looking for is the one the list cannot hold. And the phrase path
+       ("something malty") was the one list on this screen that poured
+       against NOBODY, silently, with a guest showing at the top. Both are
+       screen code, so the suite cannot see either. */
+    {
+      const spec = await page.evaluate(() => {
+        const wasGuests = JSON.stringify(S.guests);
+        const wasHist = JSON.stringify(S.history || []);
+        const wasSeed = GUEST.seed, wasTaste = GUEST.taste,
+              wasPhrase = GUEST.phrase, wasWho = GUEST.who;
+        const out = { own: 0, ownIsSeed: false, pouredTo: '',
+                      phraseRows: 0, phraseTo: '', err: '' };
+        try {
+          const add = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
+          S.guests = add.guests;
+          GUEST.who = add.key;
+
+          /* SEED IT WITH A BOTTLE HE ACTUALLY OWNS, off the app's own
+             pourable shelf - a made-up bottle would prove nothing. */
+          const mine = guestShelf();
+          if (!mine.length) { out.err = 'no pourable shelf'; throw 0; }
+          GUEST.seed = mine[0];
+          GUEST.taste = null; GUEST.phrase = '';
+          renderGuest();
+
+          const heads = [...document.querySelectorAll('#guestBody h3')]
+            .map(h => h.textContent.trim());
+          out.own = heads.filter(t => t === 'You have this one').length;
+
+          /* AND IT IS THE BOTTLE NAMED, not something near it. */
+          const ownCard = [...document.querySelectorAll('#guestBody .sheet')]
+            .filter(c => /You have this one/.test(c.textContent))[0];
+          const row = ownCard && ownCard.querySelector('.item');
+          out.ownIsSeed = !!(row
+            && row.textContent.indexOf(GUEST.seed.name.slice(0, 20)) >= 0);
+
+          if (row) {
+            row.click();
+            const g = S.guests || {};
+            const h = (S.history || []).filter(x => x.kind === 'pour'
+              && (x.g || []).indexOf(add.key) >= 0);
+            out.pouredTo = h.length
+              ? (L.guestName(g, (h[h.length - 1].g || [])[0]) || '') : '';
+          }
+
+          /* THE PHRASE PATH, reached the way the screen reaches it. */
+          GUEST.seed = null;
+          GUEST.taste = L.tasteWants('something malty');
+          GUEST.phrase = 'something malty';
+          if (!GUEST.taste) { out.err = 'no taste read from the phrase'; throw 0; }
+          renderGuest();
+          const prows = [...document.querySelectorAll('#guestBody .item')];
+          out.phraseRows = prows.length;
+          if (prows.length) {
+            const before = (S.history || []).length;
+            prows[0].click();
+            /* THE POUR THIS CLICK MADE, not any pour that carries the guest.
+               The named-bottle click above already logged one, so a filter
+               over the whole log is satisfied by THAT entry and says nothing
+               about this list - which is how the first draft of this check
+               passed with the bug put back. pourNow pushes, so the pour this
+               click made is the last entry. */
+            const hist = S.history || [];
+            const made = hist.length > before ? hist[hist.length - 1] : null;
+            out.phraseTo = !made ? 'nothing at all'
+              : ((made.g || []).indexOf(add.key) >= 0 ? 'the guest' : 'nobody');
+          }
+        } catch (e) { if (e) out.err = String(e && e.message || e); }
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+        S.guests = JSON.parse(wasGuests);
+        S.history = JSON.parse(wasHist);
+        GUEST.seed = wasSeed; GUEST.taste = wasTaste;
+        GUEST.phrase = wasPhrase; GUEST.who = wasWho;
+        return out;
+      });
+      if (spec.err) {
+        failures.push('guest: the named-bottle path could not be driven - '
+          + spec.err);
+      } else {
+        if (spec.own !== 1) {
+          failures.push('guest: a bottle you own and named yourself is not '
+            + 'offered to pour (' + spec.own + ' such cards)');
+        }
+        if (!spec.ownIsSeed) {
+          failures.push('guest: the "you have this one" row is not the '
+            + 'bottle that was named');
+        }
+        if (spec.pouredTo !== 'Ren Takeda') {
+          failures.push('guest: pouring the bottle you named logged it to "'
+            + spec.pouredTo + '"');
+        }
+        if (!spec.phraseRows) {
+          failures.push('guest: the phrase path offered nothing, so its '
+            + 'pour is not under test here');
+        } else if (spec.phraseTo !== 'the guest') {
+          failures.push('guest: the phrase path poured to ' + spec.phraseTo);
         }
       }
     }

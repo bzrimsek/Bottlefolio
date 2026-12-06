@@ -13,7 +13,7 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1155 |
+| functions | 1156 |
 | tables | 258 |
 | carrying a stated purpose | 929 |
 
@@ -1033,7 +1033,7 @@ QUESTION, not the name you were going to use.
 - **`L.pourScore`** — carries a reason so the UI can say WHY - an unexplained pick is a shuffle.
 - **`L.pourSearch`** — WHEN YOU ALREADY KNOW WHAT YOU WANT
 - **`L.pourTypes`** — THE CATEGORIES IN A LIST, biggest first, for the chips that narrow the
-- **`L.pourView`** — The taste list is L.tastesLike's - the door that has answered "what on your
+- **`L.pourView`** — _no comment above it_
 - **`L.premium`** — _no comment above it_
 - **`L.premiumText`** — UNDER retail, a discount, and must not read as a premium.
 - **`L.prepareImport`** — _no comment above it_
@@ -1200,6 +1200,7 @@ QUESTION, not the name you were going to use.
 - **`L.searchText`** — WHAT IDENTIFIES A BOTTLE, as against what it tastes of
 - **`L.secondSay`** — Sealed, because the rule is one open and the rest sealed - the rule
 - **`L.seedFromText`** — A TYPED NAME IS ENOUGH (BZ, 2026-09-20
+- **`L.seedOwned`** — The bottle a guest's seed IS, when the shelf holds it
 - **`L.sentAfterLoad`** — WHAT THE ACCOUNT IS NOW KNOWN TO HOLD.
 - **`L.sentenceCase`** — proper nouns and acronyms that carry their own capitals.
 - **`L.sentEntriesAfterLoad`** — THE SAME, FOR A MAP, which keeps its prints by entry key.

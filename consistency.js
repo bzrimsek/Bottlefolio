@@ -1802,6 +1802,13 @@ check('no fixed svg id is emitted by a repeated drawing',
        same thing. */
     'Nobody in particular', 'Someone new', 'Add them', 'Invite one to join',
     'Guests',
+    /* THE BOTTLE THEY NAMED, 2026-12-06. A heading rather than a button, like
+       Guests above it, and on the list for the same reason: it is the only
+       door to pouring the bottle a person went looking for, since the ladder
+       below it answers at a DISTANCE from that bottle and can never hold it.
+       Drawn only when the seed is one the host owns, which `draws` sees
+       because it reads the source and not the screen. */
+    'You have this one',
     /* On the flight itself since 2026-10-26, where More used to be. */
     'Print papers', 'Log the flight',
     /* Added with the drinks budget, 2026-09-13. */

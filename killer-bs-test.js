@@ -572,6 +572,36 @@ eq('a guest taken off the list is still off it',
   L.guestsHere(gMix, {}).some(g => g.name === 'Gone'), false);
 eq('no guests at all is an empty list', L.guestsHere(null, null).length, 0);
 
+/* THE BOTTLE THEY NAMED. The ladder answers at a rung's DISTANCE from the
+   seed, so the seed can never be in its list; this door is the only way to
+   the bottle somebody asked for, and it matches on sameBottle because a seed
+   arrives from the catalogue, the library or a lookup and those key
+   differently or not at all. */
+const seedShelf = [
+  { k: 'a', name: 'Lagavulin 16' },
+  { k: 'b', name: 'Woodford Reserve' }
+];
+/* NO dist ON THESE TWO, and the reason is worth keeping: an EMPTY brand
+   registry is worse than none. bottleIdentity keys the whole name as the
+   brand when the registry cannot resolve it, so a shelf row carrying a
+   distillery and a seed carrying only a name key differently and sameBottle
+   refuses the pair. The app passes refBrands(), which is real. What is under
+   test here is seedOwned's own job - first match, and nothing when there is
+   no seed or no shelf; which pairs sameBottle accepts is asserted where
+   sameBottle is. */
+eq('a named bottle you own comes back',
+  (L.seedOwned(seedShelf, { name: 'Lagavulin 16' }, {}, {}) || {}).k, 'a');
+eq('and it is matched by name, not by key - a seed from a lookup has none',
+  (L.seedOwned(seedShelf, { name: 'Woodford Reserve' }, {}, {}) || {}).k, 'b');
+eq('a named bottle you do not own comes back as nothing',
+  L.seedOwned(seedShelf, { name: 'Springbank 10' }, {}, {}), null);
+eq('no seed is nothing, not the first bottle on the shelf',
+  L.seedOwned(seedShelf, null, {}, {}), null);
+eq('an empty shelf answers nothing',
+  L.seedOwned([], { name: 'Lagavulin 16' }, {}, {}), null);
+eq('and no shelf at all does not throw',
+  L.seedOwned(null, { name: 'Lagavulin 16' }, {}, {}), null);
+
 /* THE TWO NAMES COME FROM TWO PEOPLE. The host types what they call
    somebody; that person signs up as they please. An exact key misses the
    commonest pair there is, and every match is still only an OFFER. */

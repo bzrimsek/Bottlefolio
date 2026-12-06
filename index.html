@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.53  Build 2026-12-06 01:38 PM ET
+     Version : v2.9.54  Build 2026-12-06 02:46 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.54  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // v2.9.53  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // v2.9.52  2026-12-06  Whose shelf counts on Taste now names the buddies.
 // v2.9.51  2026-12-06  The lookup model is Haiku 5.5, where it was Haiku 4.5.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.47  2026-12-06  Nothing in this project read the live database, and that is why this morning's slug cap went unnoticed.
 // v2.9.46  2026-12-06  Two faults found by reading the live database, and the second proves the first.
 // v2.9.45  2026-11-10  A near match can be answered the moment it is in the queue.
-// v2.9.44  2026-11-10  A dropped offer no longer strands the shelf it came from.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3288,8 +3288,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.53';
-const BUILD_TIME  = '2026-12-06 01:38 PM ET';
+const APP_VERSION = '2.9.54';
+const BUILD_TIME  = '2026-12-06 02:46 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9571,7 +9571,7 @@ L.FEATURES = [
     def: 'Pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Who is here', src: 'Taste, with a guest, above the box',
-    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Invite one to join sends the buddy link, which carries no access and ends in an account they hold themselves. With somebody picked it reads Invite them by name and carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name \u2014 it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Taking somebody off the list leaves every pour in the log.' },
+    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Invite one to join sends the buddy link, which carries no access and ends in an account they hold themselves. With somebody picked it reads Invite them by name and carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name \u2014 it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. Taking somebody off the list leaves every pour in the log.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
     def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record.' },
   { term: 'Yourself and your shelf', src: 'Home, below what you poured',
@@ -29384,6 +29384,18 @@ L.TASTE_VIEW = { id: 'taste', label: 'Tastes like it',
    shelf tastes like it" on the bottle page and in Shop since 2026-09-17 -
    narrowed to what a guest may actually be poured, which is the same narrowing
    the rungs get. One answer shape either way, so the screen draws one thing. */
+/* The bottle a guest's seed IS, when the shelf holds it. Every other door
+   here answers at a rung's DISTANCE from the seed, so the seed itself can
+   never come back in a list; this is the only way to the bottle somebody
+   named. sameBottle rather than a key, because a seed arrives from the
+   shipped catalogue, from the shared library or from a lookup, and those
+   three key differently or not at all. */
+L.seedOwned = function (shelf, seed, catalog, brands) {
+  if (!seed) return null;
+  return (shelf || []).filter(p =>
+    L.sameBottle(p, seed, catalog, brands))[0] || null;
+};
+
 L.pourView = function (seed, want, products, subCountry, worldDist,
                        catalog, bottles) {
   if (want !== L.TASTE_VIEW.id) {
@@ -53471,6 +53483,27 @@ function guestShelf() {
     .map(k => S.catalog[k]);
 }
 
+/* ABOVE THE LIST: the bottle they named when you have it, then the rungs.
+   The list below answers at a rung's DISTANCE from the seed, so the one
+   bottle somebody went looking for is the one it cannot hold - right for a
+   recommendation and wrong for an evening, when you know what you are
+   pouring. It draws through guestPourRow, so this row says what the rung
+   rows say and pours to the same person: one door. */
+function guestSeedTop(box) {
+  const mine = L.seedOwned(guestShelf(), GUEST.seed, S.catalog, refBrands());
+  if (mine) {
+    const own = el('div', 'sheet');
+    own.appendChild(el('h3', null, 'You have this one'));
+    const whoNow = GUEST.who && L.guestName(S.guests, GUEST.who);
+    own.appendChild(el('div', 'src', whoNow
+      ? 'Tap to pour it to ' + whoNow + ', rather than something near it.'
+      : 'Tap to pour it, rather than something near it.'));
+    own.appendChild(guestPourRow(mine));
+    box.appendChild(own);
+  }
+  box.appendChild(guestRungPicker());
+}
+
 /* HOW FAR TO TRAVEL, and only the rungs that hold something (BZ,
    2026-09-20: only 1 bottle each in rings 2 and 3, just not right). A rung
    with nothing behind it is a button that walks you somewhere else when
@@ -53612,7 +53645,12 @@ function guestTasteBox(box) {
     if (taste2) left2.appendChild(el('div', 'src',
       String(taste2).slice(0, 90)));
     b2.appendChild(left2);
-    b2.onclick = () => pourNow(p.k, { after: renderGuest });
+    /* TO THE GUEST, like every other pour on this screen. This list is the
+       phrase path - "something malty" rather than a named bottle - and it
+       was the one list here that logged against NOBODY, silently, for a
+       guest who was picked and showing at the top of the screen. Two lists
+       doing one job and only one carrying the guest (rule 30d). */
+    b2.onclick = () => pourNow(p.k, { guest: GUEST.who, after: renderGuest });
     troll.appendChild(b2);
   });
   tc.appendChild(troll);
@@ -53733,7 +53771,7 @@ function renderGuest() {
 
   if (!GUEST.seed) return;
 
-    box.appendChild(guestRungPicker());
+  guestSeedTop(box);
 
   const shelf = guestShelf();
 
@@ -61492,7 +61530,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.53</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.54</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

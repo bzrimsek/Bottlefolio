@@ -132,7 +132,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,693 assertions
+node killer-bs-test.js    # 8,699 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 138 wiring checks, incl. rules copied twice
 node screens.js           # 38 screens draw
@@ -644,7 +644,7 @@ re-checked against the file that day rather than copied forward.
   POUR ladder deliberately keeps them**: a buddy sitting in your room still
   gets a pour out of your bottle and your own log is the only record of it,
   so it is only where the two lists stand side by side that one has to
-  give. Both call sites are SCREEN code, which 8,693 assertions cannot see
+  give. Both call sites are SCREEN code, which 8,699 assertions cannot see
   (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
   with a linked guest and a real buddy, because a mutant that drops the
   buddy list survives the whole suite.
@@ -705,6 +705,29 @@ re-checked against the file that day rather than copied forward.
   modal existed; it reads the one list now. `buddyName` is the single place
   that says what to call a buddy, because a chip, a sheet and the host card
   must not disagree about somebody's name.
+- **NAMING A BOTTLE MAKES IT THE SEED, so the rung list cannot hold it.**
+  `L.pourFor` answers with what sits at a rung's DISTANCE from the seed -
+  correct, and the reason picking the bottle you went looking for took it off
+  the screen with no door left to pour it. **`L.seedOwned` is that door** and
+  `guestSeedTop` draws it - a card above the ladder when the seed is a bottle
+  you own, matched on `L.sameBottle` rather than a key, because a seed can
+  arrive from `S.catalog`, from `LIB.products` or from a lookup and those
+  three key differently or not at all. **An EMPTY brand registry is worse
+  than none** there: `bottleIdentity` keys the whole name as the brand when
+  it cannot resolve one, so a shelf row carrying a `dist` and a seed carrying
+  only a name key apart and the pair is refused. The screen passes
+  `refBrands()`. `guestSeedTop` also appends `guestRungPicker`, which is what
+  keeps `renderGuest` at its allowance - the ratchet does not go up (30f). **And the PHRASE path
+  was the one list on that screen pouring against nobody** - `guestTasteBox`
+  called `pourNow` without the guest, silently, with the guest's name at the
+  top of the screen and every other pour there carrying it. Two lists doing
+  one job and only one holding the guest (rule 30d).
+- **A filter over the whole log cannot prove what one click did.** The walk
+  guard for that phrase pour counted pours carrying the guest and the
+  named-bottle click five lines earlier had already logged one, so it passed
+  with the bug put back - a check that could not fail. It reads the entry the
+  click made, which for `pourNow` is the LAST one, since `pourNow` pushes
+  while the away-pour path unshifts.
 - **Taking a guest off the list STAMPS `off`; it never deletes the key.**
   `guests` is in `SYNC_MERGE` and `mergeSyncValue` ends in
   `Object.assign(local, remote)`, so a removed key comes straight back from
