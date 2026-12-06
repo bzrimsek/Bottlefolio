@@ -252,6 +252,17 @@ let bad = 0;
    longest single check. */
 const queue = run.slice().sort((a, b) => (b.secs || 0) - (a.secs || 0));
 
+/* AND A CHECK THAT MEASURES TIME GETS THE MACHINE TO ITSELF. cost.js is the
+   one of the eighteen whose answer IS a duration, and in a lane beside the
+   walk, sync and the two WebKit checks it was measuring them: 166ms for
+   shelfSet against the 103-110 an idle machine gives, which took it over a
+   budget six idle runs put at half-spent. The budget is not the problem and
+   is not touched - the ratchet only turns down (rule 28a). It runs first,
+   alone, which costs the three seconds it takes and makes its answer mean
+   something. The reason sits in checks.json beside the check, as `alone`. */
+const solo = queue.filter(c => c.alone);
+const shared = queue.filter(c => !c.alone);
+
 function oneCheck(c) {
   const t = Date.now();
   return new Promise(done => {
@@ -288,7 +299,14 @@ function lane() {
 }
 
 const started = Date.now();
-Promise.all(Array.from({ length: Math.min(LANES, queue.length) }, lane))
+/* The solo checks one at a time and first, then the rest across the lanes. */
+solo.reduce((p, c) => p.then(() => oneCheck(c)), Promise.resolve())
+  .then(() => {
+    queue.length = 0;
+    shared.forEach(c => queue.push(c));
+    return Promise.all(
+      Array.from({ length: Math.min(LANES, queue.length) }, lane));
+  })
   .then(() => {
     const took = Math.round((Date.now() - started) / 1000);
     console.log('\n  ' + took + 's in ' + Math.min(LANES, run.length)

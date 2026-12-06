@@ -132,7 +132,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,523 assertions
+node killer-bs-test.js    # 8,532 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 135 wiring checks, incl. rules copied twice
 node screens.js           # 38 screens draw
@@ -481,11 +481,20 @@ Two nightly jobs ask it now, and they ask different questions:
   line exists only because a device wrote one.
 - **`livescan.js`** reads the DATABASE ITSELF - which keys exist, which
   records have one end, which belong to an account that is gone. The 89
-  unreachable library entries appear in no log at all.
+  unreachable library entries appear in no log at all. **And how stale the
+  shelf snapshot is**, which is the fifth question and the only one about a
+  file in this repository: `shelf-asof.json` carries the four counts and the
+  date, written by `snapshot.js --write`, and `L.snapshotDrift` compares them
+  to the account. Counts are the question and age is the backstop past
+  `L.SNAP_STALE_DAYS` - a snapshot that matches is not stale however old, but
+  a count cannot see a row renamed. The stamp holds no bottle, no name and no
+  uid, because the repository is public, and the live counts come back through
+  `shallow=true`, so counting 390 bottles does not pull 390 bottles into a
+  cloud runner.
 
 `L.liveFaults` is the judging, in the engine, so the assertion suite tests
 it; `livescan.js` reads and prints, and `node livescan.js --selftest` holds
-the ten cases a clean night cannot prove. **A node that did not load fails
+the fifteen cases a clean night cannot prove. **A node that did not load fails
 the run and judges nothing** - against an absent library every key looks
 unreachable, and "what is MISSING" is exactly the question that answers
 everything when the read has not landed.
@@ -725,7 +734,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `data.json` | the shipped catalog, ~325 products |
 | `map.json` | regions and distillery geography |
 | `killer-bs-test.js` | the assertions |
-| `livescan.js` | **what the live DATABASE says about itself** — the only thing in the project that reads the account rather than a snapshot. Nightly, `.github/workflows/livescan.yml`; the judging is `L.liveFaults`, so the suite tests it. `--selftest` holds the ten cases a clean night cannot prove |
+| `livescan.js` | **what the live DATABASE says about itself** — the only thing in the project that reads the account rather than a snapshot. Nightly, `.github/workflows/livescan.yml`; the judging is `L.liveFaults`, so the suite tests it. `--selftest` holds the fifteen cases a clean night cannot prove |
 | `consistency.js` | the wiring checks |
 | `browser.js` | the walk |
 | `answers.js` | what the answers say, graded against the real shelf |

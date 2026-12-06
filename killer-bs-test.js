@@ -3252,6 +3252,53 @@ sec('an ask that reaches nobody');
     eq('a live account is not',
       L.liveOrphanFaults({ dead: 1 },
         { contrib: { alive: { a_b: {} } } }).length, 0);
+    /* HOW STALE THE SNAPSHOT IS, ASKED OF THE ACCOUNT IT WAS CUT FROM. The
+       four sealed files are what eleven harnesses grade his real shelf
+       against; they reached 29 days on 2026-12-06 and engine.js had been
+       warning for over a week with every gate green, because the warning is
+       a line of output and nothing asked. */
+    const SNOW = 400 * 864e5;
+    const cut = extra => Object.assign({ at: SNOW - 3 * 864e5, bottles: 390,
+      flights: 41, custom: 0, library: 756 }, extra || {});
+    const acct = extra => Object.assign({ bottles: 390, flights: 41,
+      custom: 0, library: 756 }, extra || {});
+    /* COUNTS ARE THE QUESTION. A snapshot that matches is not stale however
+       recently or long ago it was cut. */
+    eq('a snapshot that matches the account is no finding',
+      L.snapshotDrift(cut(), acct(), SNOW), null);
+    eq('one behind on a count names the count, both numbers and the age',
+      L.snapshotDrift(cut(), acct({ library: 764 }), SNOW).what,
+      'the shelf snapshot is behind the account on library 756 against 764, '
+      + '3 days after it was cut');
+    eq('behind on more than one, it names them all',
+      /bottles 390 against 395 and library 756 against 764/.test(
+        L.snapshotDrift(cut(), acct({ bottles: 395, library: 764 }),
+          SNOW).what), true);
+    /* AGE IS THE BACKSTOP, because a count cannot see a row renamed, or one
+       gone and one added. */
+    eq('a matching snapshot past the stale mark is still a finding, and says why',
+      /is 40 days old; the counts still agree/.test(
+        L.snapshotDrift(cut({ at: SNOW - 40 * 864e5 }), acct(), SNOW).what),
+      true);
+    eq('and the mark is the one the engine declares',
+      [L.SNAP_STALE_DAYS, L.SNAP_PARTS],
+      [30, ['bottles', 'flights', 'custom', 'library']]);
+    eq('one day short of the mark is not a finding',
+      L.snapshotDrift(cut({ at: SNOW - 29 * 864e5 }), acct(), SNOW), null);
+    /* AND NOTHING IS JUDGED WITHOUT A STAMP OR WITHOUT A COUNT. A missing
+       stamp would read as zero of everything, so every part would look like
+       it had grown by its whole size - the same trap as an unread node. */
+    eq('no stamp, no claim',
+      [L.snapshotDrift(null, acct(), SNOW),
+       L.snapshotDrift({ bottles: 390 }, acct(), SNOW)], [null, null]);
+    eq('a count the account would not give is left out of the comparison',
+      L.snapshotDrift(cut(), acct({ library: null }), SNOW), null);
+    /* IT IS A FINDING LIKE ANY OTHER, so the scan prints it the same way. */
+    eq('the finding carries a way to act and the population it is of',
+      [L.snapshotDrift(cut(), acct({ library: 764 }), SNOW).kind,
+       /snapshot.js --write/.test(
+         L.snapshotDrift(cut(), acct({ library: 764 }), SNOW).how)],
+      ['snapshot', true]);
     /* AND NO FINDING CARRIES A WHOLE UID. The repository is public and so is
        every workflow run's log, which is why logwatch has printed counts and
        shapes only since it was written. The first draft of this scan printed

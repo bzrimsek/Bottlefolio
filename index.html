@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.48  Build 2026-12-06 10:14 AM ET
+     Version : v2.9.49  Build 2026-12-06 10:30 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.49  2026-12-06  The live scan now asks how stale the shelf snapshot is, which was the one question nothing in the project ever asked.
 // v2.9.48  2026-12-06  The shelf snapshot was 29 days old and is refreshed.
 // v2.9.47  2026-12-06  Nothing in this project read the live database, and that is why this morning's slug cap went unnoticed.
 // v2.9.46  2026-12-06  Two faults found by reading the live database, and the second proves the first.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.42  2026-11-06  Seven things.
 // v2.9.41  2026-11-03  Every paragraph of the home profile opens on the collector rather than on a number.
 // v2.9.40  2026-11-03  The home profile moves with the title now, and reads like somebody talking.
-// v2.9.39  2026-11-03  The home profile is three paragraphs of prose where it was nine bullets.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3281,8 +3281,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.48';
-const BUILD_TIME  = '2026-12-06 10:14 AM ET';
+const APP_VERSION = '2.9.49';
+const BUILD_TIME  = '2026-12-06 10:30 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -18367,24 +18367,6 @@ L.keyRefused = function (key) {
   return '';
 };
 
-/* WHAT THE LIVE DATABASE SAYS ABOUT ITSELF.
- *
-   Every check in this project grades the CODE, against a snapshot taken on
-   this machine. None of them reads the account, which is why a rule that
-   refused 45 writes in a day was found by reading a log by hand rather than
-   by any of eighteen green checks.
-
-   So this judges the database as it stands, and livescan.js is the only
-   thing that reads it. Pure, and in the engine, so the suite tests it.
-
-   JUDGE NOTHING THAT HAS NOT LOADED. A missing read is dangerous here in
-   one direction only: questions whose answer GROWS when data is absent.
-   Against an empty `wiped` every account looks alive, which is harmless -
-   but against an empty `directory` every contributor looks like a stranger,
-   and against an empty `products` every key looks unreachable. So an absent
-   node is reported as skipped and nothing is said about it. A `{}` that was
-   really read and a node that did not load are told apart by passing null
-   for the second. */
 /* WHICH LOG FAULT IS WORTH MAILING ABOUT, AND WHEN IT IS WORTH SAYING AGAIN.
  *
    logwatch.js raised a shape the first time it appeared and never again:
@@ -18602,6 +18584,50 @@ L.liveShareFaults = function (grants, index) {
     'The People tab on the admin page repairs these, through '
       + 'L.shareRepairOps.',
     Object.keys(pairs).length + ' shares')];
+};
+
+/* HOW STALE THE SNAPSHOT IS, ASKED OF THE DATABASE IT WAS CUT FROM.
+ *
+   The four sealed bz-*.json files are a snapshot, and eleven harnesses grade
+   BZ's real shelf against them - so a stale one makes every verdict about his
+   shelf a verdict about a shelf he no longer has. It reached 29 days on
+   2026-12-06 and `engine.js` had been warning for over a week with every gate
+   green, because the warning is a line of OUTPUT and not a check. Nothing
+   asked.
+
+   COUNTS ARE THE QUESTION, AGE IS THE BACKSTOP. A snapshot that matches the
+   account is not stale however old it is; one taken this morning that is
+   eight entries behind already is. But a count is a proxy - a row renamed,
+   or one gone and one added, leaves the count alone - so past
+   L.SNAP_STALE_DAYS it is called stale on age even when the counts agree.
+
+   THE STAMP CARRIES COUNTS AND A DATE AND NOTHING ELSE. It is committed to a
+   public repository, so it holds no bottle, no name and no uid. */
+L.SNAP_STALE_DAYS = 30;
+
+L.SNAP_PARTS = ['bottles', 'flights', 'custom', 'library'];
+
+L.snapshotDrift = function (stamp, live, now) {
+  /* NO STAMP IS NOT A FRESH SNAPSHOT. Nothing may be said about a file that
+     was not read: the counts would all read as zero and every part would
+     look like it had grown by its whole size. */
+  if (!stamp || !stamp.at) return null;
+  const behind = L.SNAP_PARTS.filter(k =>
+    live[k] !== null && live[k] !== undefined && live[k] !== stamp[k])
+    .map(k => k + ' ' + stamp[k] + ' against ' + live[k]);
+  const days = Math.floor(((now || 0) - stamp.at) / 864e5);
+  if (!behind.length && days < L.SNAP_STALE_DAYS) return null;
+  return L.liveFinding('snapshot',
+    behind.length
+      ? 'the shelf snapshot is behind the account on '
+        + L.andList(behind) + ', ' + days + ' days after it was cut'
+      : 'the shelf snapshot is ' + days + ' days old; the counts still agree, '
+        + 'and a count cannot see a row renamed',
+    'node snapshot.js --write, with FIREBASE_SA_FILE set, then ship it. '
+      + 'Eleven harnesses grade his real shelf against these files, so until '
+      + 'then every verdict about it is about a shelf he no longer has.',
+    'a snapshot cut ' + days + ' days ago, stale past '
+      + L.SNAP_STALE_DAYS + ' days');
 };
 
 /* WHAT THE LIVE DATABASE SAYS ABOUT ITSELF.
@@ -60465,7 +60491,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.48</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.49</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

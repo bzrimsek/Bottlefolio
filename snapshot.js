@@ -144,6 +144,25 @@ const slimBottle = b => {
     console.log('      written');
   });
 
+  /* AND A STAMP THE CLOUD CAN READ. The sealed files never leave this PC, so
+     the nightly live scan cannot see the snapshot at all - it was 29 days old
+     on 2026-12-06 with every gate green, because engine.js prints the age and
+     nothing asks. This records the four counts and the date, which is enough
+     for L.snapshotDrift to tell the account and the snapshot apart.
+
+     COUNTS AND A DATE AND NOTHING ELSE. It is committed to a public
+     repository: no bottle, no name, no uid. Written on every --write, even
+     when no file moved, because "it still matches, as of today" is exactly
+     what the scan needs to be told. */
+  if (write) {
+    const stamp = { at: Date.now() };
+    FILES.forEach(([, key]) => { stamp[key] = count(fresh[key]); });
+    fs.writeFileSync(path.join(dir, 'shelf-asof.json'),
+      JSON.stringify(stamp, null, 2) + '\n');
+    console.log('\n  shelf-asof.json  '
+      + FILES.map(([, key]) => key + ' ' + stamp[key]).join(', '));
+  }
+
   console.log('\n' + (moved === 0 ? 'The snapshot already matches his account.'
     : write ? moved + ' file(s) refreshed. The .gpg copies are re-sealed by'
         + ' push.py on the next build.'

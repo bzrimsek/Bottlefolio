@@ -46,7 +46,8 @@
     { "name": "answers", "harness": "answers.js", "secs": 2,
       "reaches": ["engine", "data"] },
     { "name": "cost", "harness": "cost.js", "secs": 3,
-      "reaches": ["engine"] },
+      "reaches": ["engine"],
+      "alone": "It MEASURES TIME. Run in a lane beside the walk, sync and the two WebKit checks, it read shelfSet at 166ms against the 103-110 an idle machine gives, and went over a budget it normally sits at half of: 60.1x of 51, where six idle runs gave 25.0 to 43.9. A timing check sharing the machine with four browsers is measuring the other lanes. The budget is untouched - the ratchet only turns down." },
     { "name": "twotab", "harness": "twotab.js", "secs": 8,
       "reaches": ["engine"] },
 

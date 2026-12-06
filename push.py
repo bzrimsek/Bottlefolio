@@ -192,6 +192,11 @@ TOOLING = ['killer-bs-test.js', 'consistency.js', 'browser.js', 'screens.js',
            # one judges the account itself, which is how 45 refused writes
            # sat behind eighteen green checks.
            'livescan.js', '.github/workflows/livescan.yml',
+           # The counts and the date of the sealed shelf snapshot, and
+           # nothing else: no bottle, no name, no uid. The sealed files never
+           # leave this PC, so without this the nightly scan cannot tell
+           # whether the snapshot the harnesses grade against is current.
+           'shelf-asof.json',
            # 2026-09-17: the nightly read of what the app's log says
            # went wrong, on every account.
            'logwatch.js', '.github/workflows/logwatch.yml',

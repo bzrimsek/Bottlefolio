@@ -24,6 +24,8 @@
  * exits 0.
  */
 const { L } = require('./engine.js')();
+const fs = require('fs');
+const eng = require('./engine.js');
 
 /* The nodes it reads, and nothing else. Named, because a scan that fetches
    the whole database would pull every shelf in it across the wire for no
@@ -34,6 +36,42 @@ const NODES = ['shared/catalog/products', 'contrib', 'directory', 'wiped',
 /* What L.liveFaults calls each one. The library's node is nested; the rest
    are named the same on both sides. */
 const AS = { 'shared/catalog/products': 'products' };
+
+/* HOW FAR THE SNAPSHOT HAS DRIFTED FROM THE ACCOUNT IT WAS CUT FROM.
+   COUNTS ONLY, over the wire: shallow=true returns a node's keys and not its
+   contents, so counting his 390 bottles does not pull 390 bottles into a
+   cloud runner for a question that is one number. The sealed files
+   themselves never leave BZ's PC, which is why this needs the stamp
+   shelf-asof.json rather than reading them. */
+async function snapshot(tok) {
+  const stampFile = __dirname + '/shelf-asof.json';
+  if (!fs.existsSync(stampFile)) {
+    console.log('  shelf-asof.json is not here, so the snapshot is not judged'
+      + ' — node snapshot.js --write writes it');
+    return null;
+  }
+  const stamp = JSON.parse(fs.readFileSync(stampFile, 'utf8'));
+  const { DB } = require('./rules.js');
+  const uid = eng.myUid();
+  const keys = async path => {
+    const r = await fetch(DB + '/bz-apps/whisky/' + path + '.json?shallow=true',
+      { headers: { Authorization: 'Bearer ' + tok } });
+    if (!r.ok) return null;
+    const v = await r.json();
+    return v === null ? 0 : Object.keys(v).length;
+  };
+  const live = {
+    bottles: await keys(uid + '/bottles'),
+    flights: await keys(uid + '/customFlights'),
+    custom: await keys(uid + '/custom'),
+    library: await keys('shared/catalog/products')
+  };
+  console.log('  snapshot cut '
+    + Math.floor((Date.now() - stamp.at) / 864e5) + ' days ago: '
+    + L.SNAP_PARTS.map(k => k + ' ' + stamp[k] + '/' + live[k]).join(', ')
+    + '   (snapshot/account)');
+  return L.snapshotDrift(stamp, live, Date.now());
+}
 
 async function read(tok, path) {
   const { DB } = require('./rules.js');
@@ -119,6 +157,38 @@ function selftest() {
     if (!hit) { bad++; console.log('  ✖ ' + what); console.log(said); }
     else console.log('  ✓ ' + what);
   });
+  /* THE SNAPSHOT QUESTION, which the live run can only ever show in one
+     state - the state it happens to be in tonight. */
+  /* ITS OWN CLOCK, far enough from the epoch that "forty days ago" is still
+     a real instant: with the NOW above, `at` came out as 0, which the guard
+     reads as no stamp at all - so the case passed by being silenced rather
+     than by being right. */
+  const SNOW = 400 * 864e5;
+  const stamp = { at: SNOW - 3 * 864e5, bottles: 390, flights: 41,
+                  custom: 0, library: 756 };
+  const match = { bottles: 390, flights: 41, custom: 0, library: 756 };
+  const snapCases = [
+    ['a snapshot behind the account on one count',
+      L.snapshotDrift(stamp, Object.assign({}, match, { library: 764 }), SNOW),
+      /library 756 against 764/],
+    ['one that matches is not stale, however recently it was cut',
+      L.snapshotDrift(stamp, match, SNOW), null],
+    ['one that matches but is old is called old, and says why a count is not enough',
+      L.snapshotDrift(Object.assign({}, stamp, { at: SNOW - 40 * 864e5 },
+        { library: 756 }), match, SNOW),
+      /40 days old; the counts still agree/],
+    ['and with no stamp nothing is judged',
+      L.snapshotDrift(null, match, SNOW), null],
+    ['nor on a count the account would not give',
+      L.snapshotDrift(stamp, Object.assign({}, match, { library: null }), SNOW),
+      null]
+  ];
+  snapCases.forEach(([what, got, want]) => {
+    const hit = want ? (got && want.test(got.what)) : got === null;
+    if (!hit) { bad++; console.log('  ✖ ' + what); console.log(String(got && got.what)); }
+    else console.log('  ✓ ' + what);
+  });
+
   /* AND THE CASE THAT MUST NOT FIRE: a node read as EMPTY was still read, so
      its question is asked and answers nothing. Told apart from a node that
      did not load by null, and nothing else. */
@@ -126,8 +196,11 @@ function selftest() {
     bad++;
     console.log('  ✖ an empty node that DID load is not skipped');
   } else console.log('  ✓ an empty node that did load is judged, not skipped');
+  /* BOTH LISTS COUNTED. It said 10 while running 15, which is the shape of a
+     report that has stopped describing its own run. */
   console.log(bad ? '  ' + bad + ' failed'
-    : '  ' + cases.length + ' cases and the empty case hold');
+    : '  ' + (cases.length + snapCases.length)
+      + ' cases and the empty case hold');
   return bad;
 }
 
@@ -137,6 +210,11 @@ async function main() {
   }
   const snap = await live();
   const res = L.liveFaults(snap, Date.now());
+  /* THE SNAPSHOT IS A FIFTH QUESTION, and the only one that is about a file
+     in this repository rather than a node in the database. */
+  const { token } = require('./rules.js');
+  const drift = await snapshot(await token());
+  if (drift) res.findings.push(drift);
   console.log('');
   console.log(L.liveFaultsSay(res));
   console.log('');

@@ -13,8 +13,8 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1126 |
-| tables | 257 |
+| functions | 1127 |
+| tables | 258 |
 | carrying a stated purpose | 903 |
 
 ## Tables
@@ -233,6 +233,7 @@ QUESTION, not the name you were going to use.
 - **`L.SLOT_FOR`** — ONE rule for what a library entry is short of, and whether a value may
 - **`L.SMALL_NUMBER`** — WHAT A FLIGHT IS ABOUT, in a line, read off its own pours.
 - **`L.SNACKS`** — cask, because that is what the snack has to sit beside.
+- **`L.SNAP_PARTS`** — _no comment above it_
 - **`L.SORT_COLUMNS`** — What a column header sorts by
 - **`L.SORT_DOWN`** — Which way each sort runs
 - **`L.SORTS`** — stable rather than depending on object insertion order.
@@ -1239,6 +1240,7 @@ QUESTION, not the name you were going to use.
 - **`L.smsBody`** — after the reveal, so it is the answer key people keep.
 - **`L.snacksFor`** — _no comment above it_
 - **`L.snapHouse`** — _no comment above it_
+- **`L.snapshotDrift`** — _no comment above it_
 - **`L.sortByProof`** — Weakest first and nothing else
 - **`L.sortFlights`** — _no comment above it_
 - **`L.sortMark`** — The mark a header carries
