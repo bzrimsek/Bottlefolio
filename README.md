@@ -79,9 +79,9 @@ Individually, in gate order:
 
 ```
 python audit.py index.html   # the named lock file matches index.html
-node killer-bs-test.js       # 8,545 assertions against the engine
+node killer-bs-test.js       # 8,693 assertions against the engine
 node lint.js                 # nothing undefined, twice-defined, unreachable
-node consistency.js          # 135 wiring checks
+node consistency.js          # 138 wiring checks
 node screens.js              # 38 screens draw
 node answers.js              # what the answers SAY, on a real shelf
 node shots.js                # every screen at 390px, photographed
@@ -90,9 +90,9 @@ node papers.js               # both papers, one landscape page each
 node render.js               # the screens agree with the engine
 node twotab.js               # two devices, merge holds
 node gscheck.js              # Apps Script wiring
-node browser.js              # the walk, in a real browser   (~45s)
-node sync.js                 # push, load, reload, refuse    (~78s)
-node ios.js                  # the app in WebKit, at iPhone size (~25s)
+node browser.js              # the walk, in a real browser   (~97s)
+node sync.js                 # push, load, reload, refuse    (~60s)
+node ios.js                  # the app in WebKit, at iPhone size (~11s)
 node says.js                 # what every screen SAYS, on a real shelf
 node cost.js                 # what the engine costs, against a budget
 node update.js               # an old worker, and a new build landing

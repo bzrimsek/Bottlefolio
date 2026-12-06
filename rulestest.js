@@ -193,6 +193,23 @@ async function suite(env) {
   await check('you cannot ask in somebody else’s name', 'refused', () => set(r('bob', 'requests/alice/carol'), { from: 'carol', name: 'Carol', at: at() }));
   await check('the person asked can read it', 'ok', () => get(r('alice', 'requests/alice')));
   await check('nobody else can', 'refused', () => get(r('carol', 'requests/alice')));
+  /* AN INVITE ID ON THE ASK. It says WHICH guest the host invited, so
+     letting somebody in names a person rather than guessing from a name.
+     OPTIONAL by design: the two cases above send none and must keep
+     working, because every installed copy of the app sends none until it
+     updates. */
+  await check('an ask may carry the invite id it was sent', 'ok',
+    () => set(r('bob', 'requests/alice/bob'),
+      { from: 'bob', name: 'Bob', at: at(), inv: 'abcdefghij0123456789' }));
+  await check('an id longer than the app mints is refused', 'refused',
+    () => set(r('bob', 'requests/alice/bob'),
+      { from: 'bob', name: 'Bob', at: at(), inv: 'x'.repeat(25) }));
+  await check('an id that is not text is refused', 'refused',
+    () => set(r('bob', 'requests/alice/bob'),
+      { from: 'bob', name: 'Bob', at: at(), inv: 12345 }));
+  await check('and nothing else rides in beside it', 'refused',
+    () => set(r('bob', 'requests/alice/bob'),
+      { from: 'bob', name: 'Bob', at: at(), inv: 'abc', extra: 'x' }));
 
   /* THE DIRECTORY. */
   await check('you can list yourself', 'ok', () => set(r('alice', 'directory/alice'), { uid: 'alice', name: 'Alice', key: 'alice' }));
@@ -333,6 +350,22 @@ function mutants() {
     w(d).contrib.$uid.$slug['.validate'].replace('{1,120}', '{1,60}');
   out.push(['an offer slug is capped at 60', d,
     'a slug as long as the app builds is taken']);
+  /* AN INVITE ID WITH NO CAP, so the length check above is proven able to
+     fail. A request is written by the ASKER, so an uncapped field is a
+     stranger writing as much as they like into the host's own node. */
+  d = base();
+  delete w(d).requests.$toUid.$fromUid.inv['.validate'];
+  out.push(['an invite id has no cap', d,
+    'an id longer than the app mints is refused']);
+  /* AND ONE THAT MAKES IT REQUIRED. Every installed copy of the app sends
+     no id until it updates, so a required field refuses all of them - the
+     exact shape of the slug cap that refused 45 writes in a day. */
+  d = base();
+  w(d).requests.$toUid.$fromUid['.validate'] =
+    "newData.hasChildren(['from','name','at','inv'])";
+  out.push(['an invite id is required on every ask', d,
+    'you can ask somebody']);
+
   /* A GIFT LINK THAT IGNORES ITS KILL SWITCH. */
   d = base();
   w(d).gift.$token['.read'] = 'true';

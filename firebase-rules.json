@@ -39,6 +39,9 @@
               "at": {
                 ".validate": "newData.isNumber()"
               },
+              "inv": {
+                ".validate": "newData.isString() && newData.val().length <= 24"
+              },
               "$other": {
                 ".validate": false
               }

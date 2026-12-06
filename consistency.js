@@ -926,6 +926,22 @@ const askBlock = (() => {
    relabels or clamps - but they are listed rather than reasoned about,
    because the point is to catch the NEXT one. */
 const TWO_DOORS_OK = [
+  /* A FILTER, NOT A SECOND ANSWER. L.guestList stays the one place that
+     knows which guests are live, and both of these ask it. guestsHere then
+     drops the ones who hold a buddy account, because being a buddy is
+     strictly more and a person named in both lists is named twice on the
+     sheets and twice on the record. The screens call guestList directly in
+     two places on purpose: the POUR ladder keeps a buddy sitting in your
+     room, since the pour comes out of your bottle and your log is its only
+     record. A second liveness rule would still fail this check. */
+  'guestsHere>guestList',
+  /* A SENTENCE, NOT A SECOND ANSWER. Why the flight guest list is empty is
+     two different facts - nobody added yet, or everybody added holding an
+     account now - and a host told the first when the second is true goes
+     looking for names already entered. It reads both lists to tell them
+     apart, which is the whole of its job, and it lives in the engine so the
+     row asks one door instead of assembling the rule itself. */
+  'guestsHereNone>guestList',
   /* A CALLER, NOT A SECOND ANSWER. L.lookupUrl stays the one place that
      knows how to address the service; giftLookupUrl adds the one thing a
      gift link needs on top - the token, so the service can check the link
@@ -1777,6 +1793,15 @@ check('no fixed svg id is emitted by a repeated drawing',
        not be reached. Any of them and All of us draw only with two or more
        buddies picked, which `draws` sees because it reads the source. */
     'Just me', 'Any of them', 'All of us',
+    /* THE GUEST CONTROLS. Nobody in particular is the state the who control
+       opens in, so it is the one label a person sees before they have done
+       anything; Someone new and Add them are the sheet that takes a name;
+       Invite one to join is the buddy link, reached from the guest sheet and
+       from a flight. Guests is the heading on the flight's own row and is
+       looked up as one, since it sits beside Who was there and is not the
+       same thing. */
+    'Nobody in particular', 'Someone new', 'Add them', 'Invite one to join',
+    'Guests',
     /* On the flight itself since 2026-10-26, where More used to be. */
     'Print papers', 'Log the flight',
     /* Added with the drinks budget, 2026-09-13. */
@@ -4043,6 +4068,43 @@ check('no fixed svg id is emitted by a repeated drawing',
     caps.length >= 3 ? []
       : ['only ' + caps.length + ' key patterns found in firebase-rules.json '
          + '\u2014 the rules were reworded and this check has stopped reading them']);
+
+  /* AND THE INVITE ID, for the same reason and in the same direction. The
+     id travels on a buddy request, so the rules cap its LENGTH rather than
+     its character class: a cap below what the app mints refuses every
+     request that carries one, and the asker falls back to no id without
+     ever being told why. L.INV_CAP is the number; the rules follow. */
+  const invPat =
+    /"inv"\s*:\s*\{\s*"\.validate"\s*:\s*"newData\.isString\(\) && newData\.val\(\)\.length <= (\d+)"/;
+  const im = invPat.exec(rulesText);
+  check('the rules cap an invite id where the engine does',
+    !im
+      ? ['firebase-rules.json has no inv cap this check can read \u2014 the '
+         + 'field was reworded or removed, and nothing now holds the rules '
+         + 'to L.INV_CAP']
+      : Number(im[1]) === ENGINE.INV_CAP ? []
+      : ['firebase-rules.json caps an invite id at ' + im[1]
+         + ' and L.INV_CAP is ' + ENGINE.INV_CAP
+         + ' \u2014 the database refuses what the app sends']);
+
+  /* AND THE CAP HAS ROOM OVER THE TOKEN. A boundary with no headroom is how
+     a value that passes here is refused in the account: the token is
+     L.INV_LEN characters by construction, and the cap must be above it so
+     a token is never the exact size of the limit it is measured against. */
+  check('an invite id is shorter than the cap it is measured against',
+    ENGINE.INV_CAP > ENGINE.INV_LEN ? []
+      : ['L.INV_CAP is ' + ENGINE.INV_CAP + ' and L.INV_LEN is '
+         + ENGINE.INV_LEN + ' \u2014 a token sits exactly on the limit']);
+
+  /* AND THE REQUEST STILL DEMANDS ONLY THE THREE. An id that became
+     REQUIRED would refuse every request from an app build that sends none,
+     which is every installed copy until each one updates. */
+  check('an invite id is optional on a request',
+    /"\.validate"\s*:\s*"newData\.hasChildren\(\['from','name','at'\]\)"/
+      .test(rulesText) ? []
+      : ['the buddy request no longer validates on exactly from, name and '
+         + 'at \u2014 if an invite id became required, every app build that '
+         + 'sends none is refused']);
 }
 
 /* A WRITE THE ACCOUNT REFUSES, AND NOBODY IS TOLD.
@@ -4107,6 +4169,21 @@ check('no fixed svg id is emitted by a repeated drawing',
     if (MINE[owner]) return;
     const body = lines.slice(i, Math.min(lines.length, i + 7)).join('\n');
     if (SAYS.test(body)) return;
+    /* A CATCH THAT RETURNS ANOTHER WRITE IS A FALLBACK, NOT A SWALLOW. The
+       rules deploy separately from the app, so a write carrying a field the
+       live rules predate is tried and then retried without it - the name on
+       a share, the id on a buddy request. The retry's own failure travels
+       out to the caller, which reports it, so the chain is not silent and
+       an allowance per fallback would be a list that grows with every new
+       optional field. Narrow on purpose: a RETURNED write only. A catch
+       that writes without returning is still silent, and still fails. */
+    /* INSIDE THE CATCH, not on its own line. The first draft read the line
+       the `.catch(` sits on, which in both fallbacks here is the ORIGINAL
+       write - `return ref.set(...).catch(e => {` - so every catch on a
+       returned write excused itself and a mutant that fired the fallback
+       and forgot it passed. The body starts one line down. */
+    const inner = lines.slice(i + 1, Math.min(lines.length, i + 8)).join('\n');
+    if (/return[\s\S]{0,80}?\.(set|update|remove)\s*\(/.test(inner)) return;
     silent.push('index.html:' + (i + 1) + '  ' + owner
       + '  \u2014 the write fails and only the log hears about it');
   });
@@ -4499,10 +4576,10 @@ check('no fixed svg id is emitted by a repeated drawing',
     shopAnswer: 243,
     renderGaps: 170,
     renderShelfCharts: 163,
-    renderGuest: 157,
     renderUsers: 152,
     showCandidates: 145,
     showEnhance: 139,
+    renderGuest: 137,
     libraryAudit: 130,
     shelfBuildSheet: 130,
     awayLookingCard: 128,

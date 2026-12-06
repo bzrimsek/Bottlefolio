@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1130 |
+| functions | 1155 |
 | tables | 258 |
-| carrying a stated purpose | 906 |
+| carrying a stated purpose | 929 |
 
 ## Tables
 
@@ -370,7 +370,7 @@ QUESTION, not the name you were going to use.
 - **`L.buddiesChanged`** — Whether remembering it is worth a write
 - **`L.buddyBottle`** — What THEY had, matched against what you typed
 - **`L.buddyFromUrl`** — _no comment above it_
-- **`L.buddyLink`** — _no comment above it_
+- **`L.buddyLink`** — AND AN INVITE ID WHEN THE LINK IS FOR SOMEBODY ALREADY ON THE GUEST LIST,
 - **`L.buddyPlaces`** — A pour at somebody's house, where the somebody is on the app.
 - **`L.buddyRows`** — WHO IS IN THE ROOM, BOTH DIRECTIONS AT ONCE
 - **`L.builtName`** — WHAT A FLIGHT THE DESIGNER BUILT IS CALLED.
@@ -474,6 +474,7 @@ QUESTION, not the name you were going to use.
 - **`L.enhanceQueue`** — Bottles with NO real note
 - **`L.enrichContribution`** — mergeContribution, below, cannot overwrite
 - **`L.entryFor`** — WHERE resolveLibKey CANNOT SETTLE A NAME, containment is asked
+- **`L.entryPours`** — EVERY POUR AN ENTRY STANDS FOR
 - **`L.entryPrints`** — THE SAME, FOR A MAP
 - **`L.entryScore`** — _no comment above it_
 - **`L.errorKind`** — WHAT WENT WRONG, AS A KIND
@@ -599,6 +600,29 @@ QUESTION, not the name you were going to use.
 - **`L.groupWorthGoing`** — _no comment above it_
 - **`L.guessScar`** — _no comment above it_
 - **`L.guessSub`** — _no comment above it_
+- **`L.guestAdd`** — ADDING ONE, WHICH IS ALSO HOW ONE COMES BACK
+- **`L.guestByInvite`** — THIS GATE IS THE ONLY THING THAT RETIRES A USED TOKEN, and it has to be:
+- **`L.guestClean`** — THE NAME, SETTLED
+- **`L.guestDrop`** — DROPPING ONE IS A STAMP, NEVER A DELETE
+- **`L.guestHad`** — HAS THIS GUEST HAD THIS BOTTLING - the word worth saying before you pour
+- **`L.guestHadLine`** — WHAT THEY HAVE HAD HERE, AS A SENTENCE
+- **`L.guestHadSay`** — THE SENTENCE, said only when there is something to say
+- **`L.guestIn`** — WAS THIS GUEST AT THIS ONE
+- **`L.guestInvite`** — STAMPING ONE ON A GUEST
+- **`L.guestKey`** — A KEY FROM A NAME, so one person typed on two devices is one guest
+- **`L.guestLike`** — WHAT THEY LIKE, REMEMBERED
+- **`L.guestLine`** — WHO WAS THERE, FOR SOMETHING SOMEBODY READS
+- **`L.guestLink`** — LINKING ONE TO AN ACCOUNT
+- **`L.guestLinkSay`** — WHAT THE HOST IS ASKED
+- **`L.guestList`** — WHO IS ON THE LIST, in an order a picker reads the same way twice.
+- **`L.guestMatch`** — _no comment above it_
+- **`L.guestName`** — _no comment above it_
+- **`L.guestNamePrefix`** — _no comment above it_
+- **`L.guestNameWords`** — Widening what is ASKED is not widening what is assumed
+- **`L.guestPours`** — WHAT A GUEST HAS HAD HERE, newest first
+- **`L.guestSeedName`** — WHERE THE LADDER STARTS FOR SOMEBODY YOU HAVE POURED FOR BEFORE
+- **`L.guestsHere`** — A GUEST WHO HAS AN ACCOUNT NOW IS NOT ALSO A GUEST AT A FLIGHT
+- **`L.guestsHereNone`** — WHY THE GUEST LIST AT A FLIGHT IS EMPTY, which is two different facts and
 - **`L.guideBook`** — BUILT, NOT STORED
 - **`L.guideBookRef`** — A NAME FOR THE BOOK, so it can be sent once and referred to after
 - **`L.guideChoices`** — WHAT TO OFFER AT A STEP, when somebody would rather tick than type.
@@ -710,6 +734,7 @@ QUESTION, not the name you were going to use.
 - **`L.inView`** — _no comment above it_
 - **`L.inviterFromUrl`** — WHO AN INVITE LINK IS FROM, as well as which account
 - **`L.inviteText`** — this, and needs to know what it does not do as much as what it does.
+- **`L.inviteToken`** — THE RANDOMNESS COMES FROM THE CALLER
 - **`L.isBonded`** — BOTTLED IN BOND, from the flag or the name
 - **`L.isCaskStrength`** — not bottle at cask strength beside his Bunnahabhain 21 Cask Strength.
 - **`L.isCleanup`** — A correction to the record rather than an end to a bottle.

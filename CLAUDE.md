@@ -132,9 +132,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,545 assertions
+node killer-bs-test.js    # 8,693 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 135 wiring checks, incl. rules copied twice
+node consistency.js       # 138 wiring checks, incl. rules copied twice
 node screens.js           # 38 screens draw
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -143,9 +143,9 @@ node papers.js            # both papers, one landscape page each
 node render.js            # screens agree with the engine
 node twotab.js            # two devices, merge holds
 node gscheck.js           # Apps Script wiring
-node browser.js           # the walk, a real browser  (~45s)
-node sync.js              # push, load, reload, refuse (~78s)
-node ios.js               # the app in WebKit, at iPhone size (~25s)
+node browser.js           # the walk, a real browser  (~97s)
+node sync.js              # push, load, reload, refuse (~60s)
+node ios.js               # the app in WebKit, at iPhone size (~11s)
 node says.js              # what every screen SAYS, on BZ's real shelf
 node update.js            # an old worker installed, a new build landing
 node admin.js             # the admin page, and index.html's anchors broken
@@ -165,7 +165,7 @@ thirty lines above a blank final line.
 **One command runs them, four at a time:**
 
 ```
-node check.js --all          # 62s, where one after another is 203s
+node check.js --all          # 104s, where one after another is 253s
 node check.js                # only what this change can break
 ```
 
@@ -174,8 +174,13 @@ which check a change can break. It judges by what a harness SAYS, not its exit
 code — `consistency.js` prints its failures and exits 0. Longest first, four
 lanes, each a separate process: nothing shared, because the Firebase in the walk
 and in sync is an in-page stub and the only harness that writes anything writes
-into `shots/`. Sixty-two seconds IS the floor — sync alone is that long, and
-eight lanes measured the same as four (2026-10-02).
+into `shots/`. **The WALK is the floor now, at 97 seconds** — it overtook
+sync, which is 60, when it grew the steps that pour a bottle (2026-12-06);
+eight lanes measured the same as four (2026-10-02). Every number in this
+section is a measured one and goes stale: the walk was documented at ~45s
+for months while it actually ran 128, which is how a person comes to
+distrust the whole table. Re-read them off `check.js --all` when they look
+wrong.
 
 Picking checks by what changed saves less than it looks: any edit to
 `index.html` reaches `engine` or `screens`, which is 15 of the 17 and every
@@ -617,6 +622,94 @@ re-checked against the file that day rather than copied forward.
   predates that.
 - **One search, one house key.** Every search box asks `L.matchesSearch`;
   every "same distillery?" asks `L.houseSame`, which asks `L.houseKey`.
+- **A guest is not a buddy, and the two must not be merged.** A buddy holds
+  an account, is reached through `shares/`, and an evening is published to
+  them; a **guest** is a name in the host's own `S.guests` and is published
+  to nobody - no number, no address, nothing but a name and what was poured
+  to it. BZ, 2026-12-06, asked directly: *"A buddy and a guest are
+  separate"*. So a flight run carries `with` (buddy uids) AND `g` (guest
+  keys) and never one list; `view/<uid>`, which a buddy reads, carries no
+  guest at all. Linking the two when a guest turns up as an account is
+  **offered** through `L.guestMatch` and never assumed - a buddy request may
+  carry exactly three fields, the rules refuse a fourth, so a NAME is all
+  there is to match on and a wrong guess hands one person's evenings to
+  another. `g` IS ALWAYS A LIST, on a pour as much as on a flight: one
+  bottle poured for two people is one pour both of them had.
+- **A GUEST WHO BECOMES A BUDDY IS NAMED ONCE, and `L.guestsHere` is the
+  one door that decides.** The link was recorded and never read for one
+  build: `L.guestMatch` was its only reader, and only to avoid offering
+  twice, so a linked person stood in the Guests row AND under Who was there
+  - twice on the sheets and twice on the record, once in `with` and once in
+  `g`. Being a buddy is strictly more, so they leave the guest list. **The
+  POUR ladder deliberately keeps them**: a buddy sitting in your room still
+  gets a pour out of your bottle and your own log is the only record of it,
+  so it is only where the two lists stand side by side that one has to
+  give. Both call sites are SCREEN code, which 8,693 assertions cannot see
+  (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
+  with a linked guest and a real buddy, because a mutant that drops the
+  buddy list survives the whole suite.
+- **The two names come from two different people, so an exact key is not
+  enough.** The host types what they call somebody; that person signs up as
+  they please. `L.guestKey` makes `ren` and `ren-takeda` of "Ren" and "Ren
+  Takeda" - no match, no offer, and the host is never asked, which is how
+  the commonest pair there is went silently unlinked. `L.guestMatch` tries
+  the exact key and then ONE loose rung, `L.guestNamePrefix`: a word prefix
+  in either direction. Only a prefix, because that is the case this is - a
+  first name known, a fuller name arriving - and a looser rung starts
+  guessing at nicknames, so "Mo" is not evidence of "Mohammed" and a
+  surname alone is not a prefix. **Two guests matching answers nothing
+  rather than picking one.** Widening what is ASKED is not widening what is
+  assumed: every match still goes to the host through `confirmAsk`, and a
+  loose one says BOTH names (`L.guestLinkSay`), because that pair is the
+  whole of what the host is judging.
+- **AN INVITE CARRIES AN ID** (BZ, 2026-12-06: *"on invite should they be
+  given an id#"*). A name is the most a name can prove; a token the host
+  minted and handed to one person proves WHICH person. **Random, and never
+  the guest key** - the key is built from the name the host typed, so a
+  forwarded link would carry that name to a stranger. It lives in the
+  FRAGMENT of the link, which never reaches a server or a log, and it rides
+  back on the buddy request, **which is the only road there is**: `fbAccept`
+  writes `shares/<host>/<asker>`, so the asker may read the host's view and
+  not the reverse, and a host can read nothing of theirs at the moment they
+  let them in. **So `firebase-rules.json` grew a fourth field, OPTIONAL** -
+  required would refuse every installed copy that sends none, which is the
+  shape of the slug cap that refused 45 writes in a day. Three checks hold
+  it: the rules' cap must equal `L.INV_CAP`, the field must stay optional,
+  and the cap must sit ABOVE `L.INV_LEN` rather than exactly on it.
+  `rulestest.js` has four emulator cases and two mutant rule sets. **Still
+  only an offer**: whoever holds the link holds the token, so the host is
+  asked - the sentence says the invite came back instead of guessing at a
+  name. With no strong random source there is no id and the plain invite
+  goes instead, because a guessable value saying "this is the person I
+  invited" is worse than none; `L.guestMatch`'s name rung stays for
+  somebody who found the app on their own.
+- **A catch that RETURNS another write is a fallback, not a swallow.** The
+  check that fails a database write whose only act is `appLog` could not
+  tell the two apart, so a write tried with a new field and retried without
+  it looked silent - and that shape now exists twice, the name on a share
+  and the id on a request. It excuses a returned write, and **its first
+  draft read the line the `.catch(` sits on**, which in both fallbacks IS
+  the original write: every such catch excused itself and a mutant that
+  fired the fallback and forgot it passed. It reads one line down.
+- **The papers print for everybody at the table, buddies included** (BZ,
+  2026-12-06, asked directly: *"print for everybody there"*). Buddies used
+  to be pickable only when the evening was LOGGED - which happens after the
+  papers come out of the printer - so the papers could not name one and
+  anybody at the table with an account got no sheet. `FLIGHT_WITH` holds
+  them beside `FLIGHT_GUESTS`, same lifetime and same reason, and
+  `flightWithRow` draws on the print screen AND the run sheet, so somebody
+  ticked while printing is still ticked when the evening is logged.
+  `flightGuestNames` reads both halves, which also puts a buddy's name
+  under the leak guard. `confirmRun` used to build its own array of who was
+  there, and that is exactly why a buddy could not be picked before the
+  modal existed; it reads the one list now. `buddyName` is the single place
+  that says what to call a buddy, because a chip, a sheet and the host card
+  must not disagree about somebody's name.
+- **Taking a guest off the list STAMPS `off`; it never deletes the key.**
+  `guests` is in `SYNC_MERGE` and `mergeSyncValue` ends in
+  `Object.assign(local, remote)`, so a removed key comes straight back from
+  the other device's copy. A value saying "not any more" merges and wins.
+  The same reason `asked` is stamped rather than cleared.
 - **A signed-in account's own node is deliberately unbounded.**
   `bz-apps/whisky/$uid` bounds who writes and not what shape, because a
   `.validate` on a node whose shape changes with every feature would break
@@ -718,6 +811,30 @@ progress. On 2026-09-16 comment text was cut from 751KB to 434KB with every
 code token proven unchanged.
 
 **And the comments no longer cost the user anything — see thin.py below.**
+
+**A REDRAW THAT IS ALSO AN ASK IS A RETRY LOOP.** `latelyBlock` both draws
+the write-up and fetches it, and both of its failure paths cleared `busy`
+and called itself to redraw - so a reply the recap parser could not use was
+asked for again immediately, and again, spending a lookup each time until
+the day's allowance was gone. **409 posts in 1.2 seconds**, measured
+2026-12-06; in production every one is a real call and a real charge, and a
+stale Apps Script deployment or a quota error is enough to set it off. The
+fix is a mark on the stamp that failed, so it is asked once per session -
+and the half a naive guard would have broken: a failure leaves no text, so
+`Ask again` has to draw on the failed mark rather than on text that never
+arrived, which is the one moment anybody wants that button.
+
+**Two faults sat behind a pour because no harness had ever poured one.**
+Both were found on 2026-12-06 by the new guest step, which is the first
+thing in the walk to log a pour: the retry loop above, and an **Undo 29x17**
+in every toast - well under the tap floor every other control is held to, on
+the one control pressed in a hurry. Neither is about guests. The tap check
+walks the screens and no step had ever left a toast standing when it ran;
+Cooper's step stubs the service, and the loop's traffic was stealing that
+stub seventy steps later. **Each check reported somebody else's fault as its
+own**, which is why a step now puts back the guest, the pour and the toast it
+made: a harness step that changes app state cannot be trusted about what it
+measures, and neither can the steps after it.
 
 **An edit script that asserts on several patterns writes nothing if a later
 assert fails** (rule 16a). Verify the change is in the file before

@@ -811,6 +811,376 @@ function step(n) {
   /* THE GUEST LADDER, DRIVEN. BZ: when I have a visitor it is hard
      deciding what to pour them. Name a bottle, walk the four rungs, and
      every one must offer something pourable off HIS shelf. */
+  /* A POUR FOR A GUEST IS SCREEN CODE, so no assertion can reach it: the
+     suite loads the engine only. Mutating pourNow to drop the guest key
+     left all 8,624 assertions green, which is rule 30 exactly - this step
+     is the guard. It drives the real control: add a guest, pick them, pour
+     something, and read what the log says it was for. */
+  step('a pour for a guest says who it was for');
+  {
+    /* WHAT THIS STEP IS ABOUT TO CHANGE, so it can be put back. This step
+       adds a guest and logs a pour, and both live in S - which every later
+       step reads. Left behind, they broke the Cooper step 4,000 lines down
+       and the tap check thirteen steps down, and each reported the fault as
+       its own. A step that changes what a later step measures is a step
+       that reports somebody else's fault. */
+    const before = await page.evaluate(() => JSON.stringify(
+      { guests: S.guests, history: S.history }));
+
+    await page.locator('nav button[data-scr="pour"]').click();
+    await page.waitForTimeout(100);
+    await page.locator('#pourWhere button', { hasText: 'With a guest' }).click();
+    await page.waitForTimeout(120);
+
+    const sel = page.locator('#guestWho .guestsel');
+    if (!await sel.count()) {
+      failures.push('guest: there is no way to say who is here');
+    } else {
+      const first = (await sel.textContent() || '').trim();
+      if (first !== 'Nobody in particular') {
+        failures.push('guest: the who control opens at "' + first + '"');
+      }
+      /* THE SAME WIDTH WHATEVER THE NAME. The match row taught this: six
+         names wrapped it and pushed the list off a phone. */
+      const w0 = Math.round((await sel.boundingBox()).width);
+      await sel.click();
+      await page.waitForTimeout(120);
+      await page.locator('.modal button', { hasText: 'Someone new' }).click();
+      await page.waitForTimeout(150);
+      await page.locator('.modal input').fill('Ren Takeda');
+      await page.locator('.modal button', { hasText: 'Add them' }).click();
+      await page.waitForTimeout(200);
+
+      const now = (await sel.textContent() || '').trim();
+      if (now !== 'Ren Takeda') {
+        failures.push('guest: picking a guest left the control saying "'
+          + now + '"');
+      }
+      const w1 = Math.round((await sel.boundingBox()).width);
+      if (w1 !== w0) {
+        failures.push('guest: the who control changed width with a name in '
+          + 'it (' + w0 + ' to ' + w1 + ')');
+      }
+      /* NOTHING POURED FOR THEM YET, and the screen has to say so rather
+         than printing an empty line or a count of nothing. */
+      const said = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll('#guestBody .src')];
+        return rows.map(r => r.textContent.trim())
+          .filter(t => /poured for them|Has had/.test(t))[0] || '';
+      });
+      if (!said) failures.push('guest: the card says nothing about what '
+        + 'they have had');
+
+      // Now pour something to them, through the real list.
+      await page.locator('#guestBody input').fill('Lagavulin');
+      await page.waitForTimeout(180);
+      if (await page.locator('#guestBody .recent .item').count()) {
+        await page.locator('#guestBody .recent .item').first().click();
+        await page.waitForTimeout(160);
+        const rows = page.locator('#guestBody .scrollbox .item');
+        if (!await rows.count()) {
+          failures.push('guest: nothing to pour after naming a bottle');
+        } else {
+          await rows.first().click();
+          await page.waitForTimeout(260);
+          /* THE LOG IS THE PROOF. Not the toast, which says what the screen
+             believes; the log row is what was written down. */
+          const forWho = await page.evaluate(() => {
+            /* `S` IS A TOP-LEVEL const AND NOT ON window, so a
+               `window.S &&` guard reads undefined and the probe answers
+               "nobody" however well the app behaved. The bare identifier is
+               what every other step here uses. */
+            const g = S.guests || {};
+            const key = Object.keys(g).filter(k => g[k].name === 'Ren Takeda')[0];
+            const h = (S.history || [])
+              .filter(x => x.kind === 'pour' && (x.g || []).indexOf(key) >= 0);
+            const rows = L.historyRows(S.history, S.catalog, [], 'pour', g);
+            return { logged: h.length,
+                     said: (rows.filter(r => r.guest)[0] || {}).guest || '' };
+          });
+          if (!forWho.logged) {
+            failures.push('guest: a pour for a guest was logged against '
+              + 'nobody');
+          }
+          if (forWho.said !== 'Ren Takeda') {
+            failures.push('guest: the log says it was poured for "'
+              + forWho.said + '"');
+          }
+          /* AND THE SCREEN SAYS IT NEXT TIME. The one line worth having. */
+          const again = await page.evaluate(() => {
+            const rows = [...document.querySelectorAll('#guestBody .src')];
+            return rows.map(r => r.textContent.trim())
+              .filter(t => /has had this one/.test(t)).length;
+          });
+          if (!again) {
+            failures.push('guest: a bottle they have had says nothing on '
+              + 'the list');
+          }
+        }
+      }
+      /* AND LEAVE NOTHING STANDING. Pouring raises a toast with an Undo in
+         it, and a toast is never removed from the DOM - only emptied by the
+         next toast that carries no action. That left this step's Undo
+         measurable thirteen steps later, which is how the 29x17 target was
+         finally found. The target is fixed; the step still tidies up,
+         because a step that changes what a later step measures is a step
+         that reports somebody else's fault. */
+      await page.evaluate(() => {
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+      });
+    }
+    /* A GUEST WHO IS A BUDDY NOW IS NAMED ONCE, NOT TWICE. L.guestsHere is
+       asserted in the suite; this is the WIRING - that the Guests row and
+       the flight record both hand it the live buddy list rather than asking
+       their own question. Both are screen functions, so the suite cannot
+       see them (rule 30), and a mutant that drops the argument passes 8,631
+       assertions. Driven directly rather than through the run modal: the
+       functions ARE the subject, and clicking eight screens to reach them
+       would measure the clicks. */
+    {
+      const dedupe = await page.evaluate(() => {
+        const wasShelves = JSON.stringify(SHARED.shelves);
+        const wasGuests = JSON.stringify(S.guests);
+        const wasWith = JSON.stringify(FLIGHT_WITH);
+        const out = { ok: false, before: 0, after: 0, rec: -1, chips: 0,
+                      papers: '', err: '' };
+        try {
+          const add = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
+          S.guests = add.guests;
+          const f = { title: '__walk guest dedupe__' };
+          FLIGHT_GUESTS[f.title] = [add.key];
+
+          /* NOT A BUDDY YET: the row offers them and the record keeps them. */
+          const m1 = document.createElement('div');
+          flightGuestRow(m1, f, () => {});
+          out.before = m1.querySelectorAll('.chip').length;
+          const kept = flightGuests(f).length;
+
+          /* NOW THEY HAVE AN ACCOUNT, and it is a buddy's account. */
+          S.guests = L.guestLink(S.guests, add.key, 'walk-uid-1');
+          SHARED.shelves = Object.assign({}, SHARED.shelves,
+            { 'walk-uid-1': { name: 'Ren Takeda' } });
+
+          const m2 = document.createElement('div');
+          flightGuestRow(m2, f, () => {});
+          out.after = m2.querySelectorAll('.chip').length;
+          out.rec = flightGuests(f).length;
+          out.ok = kept === 1;
+
+          /* AND A BUDDY AT THE TABLE GETS A SHEET ("print for everybody
+             there"). Buddies were pickable only when the evening was
+             LOGGED, which is after the papers print, so the papers could
+             not name one. flightWithRow draws on both screens now and
+             flightGuestNames reads both halves. */
+          const m3 = document.createElement('div');
+          flightWithRow(m3, f, () => {});
+          out.chips = m3.querySelectorAll('.chip').length;
+          FLIGHT_WITH[f.title] = ['walk-uid-1'];
+          out.papers = flightGuestNames(f).join('|');
+          delete FLIGHT_WITH[f.title];
+          delete FLIGHT_GUESTS[f.title];
+        } catch (e) { out.err = String(e && e.message || e); }
+        SHARED.shelves = JSON.parse(wasShelves);
+        S.guests = JSON.parse(wasGuests);
+        /* AND THE FLIGHT LISTS, which are session state every later step
+           reads: a step that changes what a later step measures is a step
+           that reports somebody else's fault. */
+        Object.keys(FLIGHT_WITH).forEach(k => { delete FLIGHT_WITH[k]; });
+        Object.assign(FLIGHT_WITH, JSON.parse(wasWith));
+        return out;
+      });
+      if (dedupe.err) {
+        failures.push('guest: the flight guest row threw - ' + dedupe.err);
+      } else if (!dedupe.ok || !dedupe.before) {
+        failures.push('guest: an unlinked guest was not offered at a flight '
+          + 'at all, so this check proves nothing');
+      } else {
+        if (dedupe.after >= dedupe.before) {
+          failures.push('guest: a guest with a buddy account is still '
+            + 'offered in the Guests row (' + dedupe.before + ' chips, then '
+            + dedupe.after + ')');
+        }
+        if (dedupe.rec !== 0) {
+          failures.push('guest: the flight record still carries a guest who '
+            + 'is a buddy, so they are named twice');
+        }
+        if (!dedupe.chips) {
+          failures.push('guest: a buddy cannot be ticked for a flight at '
+            + 'all, so the papers can never name one');
+        }
+        if (dedupe.papers !== 'Ren Takeda') {
+          failures.push('guest: the papers name "' + dedupe.papers
+            + '" with one buddy at the table');
+        }
+      }
+    }
+
+    /* AN INVITE MADE FOR ONE GUEST CARRIES AN ID, AND THE ID COMES BACK.
+       Driven through the SCREEN, not the engine: every door here is already
+       asserted in the suite, so a guard that called them again would prove
+       nothing the suite does not. What the suite cannot reach is
+       guestInviteNow - it mints from window.crypto, which the engine
+       harness has no access to, stamps the guest, and hands the token to
+       showInvite - and the link that then sits in front of the host. A
+       mutant that stamps nothing, or builds the link without the id, passes
+       8,693 assertions. */
+    {
+      const inv = await page.evaluate(() => {
+        const wasGuests = JSON.stringify(S.guests);
+        /* SIGNED IN, WITH A NAME. showInvite refuses without one - the
+           invite has to say who it is from - and refusing is a different
+           screen with no link in it, which this check would report as
+           proving nothing. Both are put back below. */
+        const wasUser = FB.user, wasName = S.displayName;
+        if (!FB.user) FB.user = { uid: 'walkuid', displayName: 'Walker' };
+        if (!S.displayName) S.displayName = 'Walker';
+        const out = { key: '', onRec: '', inText: '', found: '',
+                      said: '', byName: '', err: '' };
+        try {
+          const add = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
+          S.guests = add.guests;
+          out.key = add.key;
+          GUEST.who = add.key;
+
+          /* THE REAL CONTROL. It closes the picker and opens the invite, so
+             what the host is about to send is in the DOM afterwards. */
+          guestInviteNow(add.key);
+          out.onRec = (S.guests[add.key] || {}).inv || '';
+
+          const ta = document.querySelector('.modal textarea');
+          out.inText = ta ? ta.value : '';
+          const m = /[#&]inv=([a-z0-9]+)/.exec(out.inText);
+          out.found = m ? m[1] : '';
+
+          /* AND WHAT THE HOST IS ASKED when it comes back off that link. */
+          const back = L.inviterFromUrl(out.inText.match(/https?:\/\/\S+/)
+            ? out.inText.match(/https?:\/\/\S+/)[0] : '');
+          out.said = L.guestLinkSay(
+            L.guestByInvite(S.guests, (back || {}).inv), 'Ren T Takeda');
+          out.byName = L.guestLinkSay(
+            L.guestMatch(S.guests, 'Ren Takeda'), 'Ren Takeda');
+        } catch (e) { out.err = String(e && e.message || e); }
+        try { closeModal(); } catch (e) {}
+        S.guests = JSON.parse(wasGuests);
+        GUEST.who = '';
+        FB.user = wasUser;
+        S.displayName = wasName;
+        return out;
+      });
+      if (inv.err) {
+        failures.push('guest: inviting a named guest threw - ' + inv.err);
+      } else if (!inv.inText) {
+        failures.push('guest: inviting a named guest opened nothing with a '
+          + 'link in it, so this check proves nothing');
+      } else {
+        if (!inv.onRec || inv.onRec.length < 16) {
+          failures.push('guest: the invite stamped no id on the guest '
+            + '(record says "' + inv.onRec + '")');
+        }
+        if (!inv.found) {
+          failures.push('guest: the invite the host is about to send '
+            + 'carries no id at all');
+        } else if (inv.found !== inv.onRec) {
+          failures.push('guest: the link carries id "' + inv.found
+            + '" and the guest record holds "' + inv.onRec + '"');
+        }
+        if (!/used the invite you made for Ren Takeda/.test(inv.said)) {
+          failures.push('guest: that id coming back is not recognised — '
+            + 'the host is asked "' + inv.said + '"');
+        }
+        /* AND THE ID DID NOT REPLACE THE NAME RUNG, which is the only thing
+           somebody who found the app on their own has. */
+        if (!/pouring for/.test(inv.byName)) {
+          failures.push('guest: somebody with no invite id is no longer '
+            + 'matched on their name at all');
+        }
+      }
+    }
+
+    /* AND PUT IT ALL BACK. The guest, the pour and the toast: this step
+       proved what it came to prove and owes the rest of the walk the shelf
+       it started with. */
+    await page.evaluate(was => {
+      const w = JSON.parse(was);
+      S.guests = w.guests;
+      S.history = w.history;
+      GUEST.who = '';
+      GUEST.seed = null;
+      try { save_(); } catch (e) {}
+    }, before);
+  }
+
+  /* A WRITE-UP THAT CANNOT BE USED MUST BE ASKED FOR ONCE, NOT FOREVER.
+     latelyBlock redraws after a failure and the redraw IS the ask, so an
+     unusable reply asked again immediately and again - 409 posts in 1.2
+     seconds, each one a real call and a real charge in production, stopping
+     only when the day's lookup allowance ran out. It was invisible because
+     no harness had ever poured with a reply the recap parser rejects.
+     Screen code, so no assertion can reach it; this is the guard. */
+  step('a write-up that comes back unusable is asked for once');
+  {
+    const r = await page.evaluate(async () => {
+      const real = window.postWithRetry;
+      let calls = 0;
+      /* A REPLY THE RECAP PARSER CANNOT USE, which is the failing case: a
+         200 with nothing recapText can read. */
+      window.postWithRetry = () => {
+        calls++;
+        return Promise.resolve(new Response(JSON.stringify({ said: '' }),
+          { status: 200, headers: { 'content-type': 'application/json' } }));
+      };
+      LATELY.busy = false;
+      LATELY.tried = null;
+      S.lately = {};
+      S.lookupUrl = S.lookupUrl || 'http://app.local/service';
+      /* ITS OWN SESSION TO WRITE UP. latelyBlock returns before asking
+         anything when there are no recent sessions, which made this check
+         vacuous the moment the step before it put the log back - and the
+         "it never asked at all" branch below is what said so. A pour dated
+         today, put back at the end. */
+      const wasLog = S.history.slice();
+      const firstKey = Object.keys(S.catalog)[0];
+      S.history.push(L.logEntry('pour', { k: firstKey }, L.todayISO()));
+      renderHistory(document.getElementById('histBody'));
+      const host = document.getElementById('histBody');
+      let threw = null;
+      try { latelyBlock(host); } catch (e) { threw = String(e.message); }
+      await new Promise(f => setTimeout(f, 1400));
+      const after = calls;
+      /* AND PRESSING ASK AGAIN STILL WORKS, which is the half a plain
+         "stop asking" guard would have broken: a failure leaves no text, so
+         the button has to draw on the failed mark instead. */
+      const btn = document.querySelector('#histBody .againbtn');
+      if (btn) btn.click();
+      await new Promise(f => setTimeout(f, 900));
+      window.postWithRetry = real;
+      LATELY.tried = null;
+      S.history = wasLog;
+      S.lately = {};
+      return { calls: after, threw: threw, hasAgain: !!btn,
+               afterPress: calls };
+    });
+    if (r.threw) failures.push('lately: it threw — ' + r.threw);
+    if (r.calls > 1) {
+      failures.push('lately: an unusable write-up was asked for ' + r.calls
+        + ' times, not once — every one is a real call and a real charge');
+    }
+    if (!r.calls) {
+      failures.push('lately: it never asked at all, so this check proves '
+        + 'nothing');
+    }
+    if (!r.hasAgain) {
+      failures.push('lately: a failed write-up offers no way to ask again, '
+        + 'which is the one moment the button is wanted');
+    }
+    if (r.hasAgain && r.afterPress <= r.calls) {
+      failures.push('lately: Ask again did not ask (' + r.calls + ' then '
+        + r.afterPress + ')');
+    }
+  }
+
   step('with a guest walks all four rungs');
   {
     /* Arrive at the tab first: the step before this one navigates away,

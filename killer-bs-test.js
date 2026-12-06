@@ -515,6 +515,401 @@ eq('same-day order is last-logged first',
 eq('an empty log is safe', L.historyRows([], hCat, hFl), []);
 eq('a null log is safe', L.historyRows(null, hCat, hFl), []);
 
+sec('a guest, who is not a buddy');
+/* A GUEST IS A NAME AND WHAT WAS POURED TO IT. Every value below was worked
+   out by hand off the log written here, not read back off the helper. */
+const gAdd = L.guestAdd({}, '  Ren   Takeda ', 1700000000000);
+eq('a name is settled before it is keyed', gAdd.key, 'ren-takeda');
+eq('and kept as it was typed, spacing collapsed',
+  gAdd.guests['ren-takeda'].name, 'Ren Takeda');
+eq('the moment is stamped', gAdd.guests['ren-takeda'].at, 1700000000000);
+eq('a name under two letters is not a guest', L.guestAdd({}, 'R'), null);
+eq('nor is whitespace', L.guestAdd({}, '   '), null);
+eq('nor is nothing at all', L.guestAdd({}, null), null);
+eq('a name longer than the cap is cut, not refused',
+  L.guestClean('x'.repeat(80)).length, L.GUEST_NAME_MAX);
+/* THE KEY SURVIVES A DATABASE PATH. A dot, a slash and a hash are all
+   illegal in a Firebase key and all legal in a person's name. */
+eq('punctuation does not reach the key', L.guestKey("J.R. O'Neill"),
+  'j-r-o-neill');
+eq('the same person typed twice is one key',
+  L.guestKey('ren takeda'), L.guestKey('Ren  Takeda'));
+
+/* A DROP IS A STAMP, NEVER A DELETE: mergeSyncValue ends in
+   Object.assign(local, remote), so a removed key comes straight back from
+   the other device and a value saying "not any more" is the only drop that
+   survives a sync. */
+const gOff = L.guestDrop(gAdd.guests, 'ren-takeda');
+/* READ DEFENSIVELY ON PURPOSE. A mutant that DELETED the key instead of
+   stamping it threw here and stopped the suite, so the failure arrived as a
+   stack trace and every assertion after it never ran. A missing row now
+   reads as "not stamped" and fails as one line. */
+eq('a drop stamps rather than removes',
+  (gOff['ren-takeda'] || {}).off, true);
+eq('the row is still there to merge', Object.keys(gOff).length, 1);
+eq('and is off the list', L.guestList(gOff).length, 0);
+eq('a drop of somebody who is not there changes nothing',
+  Object.keys(L.guestDrop(gAdd.guests, 'nobody')).length, 1);
+
+/* A GUEST WHO IS A BUDDY NOW IS NOT ALSO A GUEST AT A FLIGHT - the one door
+   the Guests row and the flight record both ask, so neither can name a
+   person the other one also names. */
+const gMix = {
+  'ren': { name: 'Ren', uid: 'u1' },
+  'mo': { name: 'Mo' },
+  'kev': { name: 'Kev', uid: 'u9' },
+  'gone': { name: 'Gone', off: true }
+};
+eq('a linked guest drops out once their uid is a buddy',
+  L.guestsHere(gMix, { u1: {} }).map(g => g.name).join(','), 'Kev,Mo');
+eq('and stays while that uid is not',
+  L.guestsHere(gMix, {}).map(g => g.name).join(','), 'Kev,Mo,Ren');
+eq('every linked guest can drop out',
+  L.guestsHere(gMix, { u1: {}, u9: {} }).map(g => g.name).join(','), 'Mo');
+eq('a buddy who was never a guest changes nothing',
+  L.guestsHere(gMix, { u404: {} }).length, 3);
+eq('a guest taken off the list is still off it',
+  L.guestsHere(gMix, {}).some(g => g.name === 'Gone'), false);
+eq('no guests at all is an empty list', L.guestsHere(null, null).length, 0);
+
+/* THE TWO NAMES COME FROM TWO PEOPLE. The host types what they call
+   somebody; that person signs up as they please. An exact key misses the
+   commonest pair there is, and every match is still only an OFFER. */
+const gM = { 'ren': { name: 'Ren' }, 'mo': { name: 'Mo' },
+             'kev': { name: 'Kev', uid: 'u1' },
+             'pat': { name: 'Pat', off: true } };
+const mKey = (gs, n) => (L.guestMatch(gs, n) || {}).key || '';
+eq('an exact name matches exactly', mKey(gM, 'Ren'), 'ren');
+eq('and is not a loose match',
+  (L.guestMatch(gM, 'Ren') || {}).loose, undefined);
+eq('a fuller name matches the first name', mKey(gM, 'Ren Takeda'), 'ren');
+eq('and says it was a loose one',
+  (L.guestMatch(gM, 'Ren Takeda') || {}).loose, true);
+eq('the match works the other way round too',
+  mKey({ 'ren-takeda': { name: 'Ren Takeda' } }, 'Ren'), 'ren-takeda');
+eq('a nickname is not evidence of a longer name',
+  mKey(gM, 'Mohammed'), '');
+eq('a surname alone is not a prefix', mKey(gM, 'Takeda'), '');
+eq('a guest already linked is never offered again', mKey(gM, 'Kev'), '');
+eq('a guest taken off the list is never offered', mKey(gM, 'Pat'), '');
+eq('nobody matching answers nothing', mKey(gM, 'Dale Winton'), '');
+eq('two guests matching answers nothing rather than guessing',
+  mKey({ 'ren': { name: 'Ren' }, 'ren-ito': { name: 'Ren Ito' } },
+    'Ren Ito Jr'), '');
+eq('an empty name matches nothing', mKey(gM, '   '), '');
+eq('the same two names are not a prefix of each other',
+  L.guestNamePrefix('Ren', 'Ren'), false);
+eq('nor are two unrelated ones', L.guestNamePrefix('Ren', 'Mo'), false);
+eq('words are what is compared, not letters',
+  L.guestNamePrefix('Ren', 'Rennie Hall'), false);
+eq('a name is split into its words',
+  L.guestNameWords('  Ren   Takeda ').join('|'), 'ren|takeda');
+eq('punctuation is not a word',
+  L.guestNameWords("O'Shea-Smith, Jr.").join('|'), 'o|shea|smith|jr');
+eq('nothing is no words', L.guestNameWords('   ').length, 0);
+
+/* AN EMPTY GUEST LIST AT A FLIGHT IS TWO DIFFERENT FACTS. A host told
+   "nobody yet" when everybody they added now holds an account would go
+   looking for names they have already entered. */
+eq('nobody added yet says so',
+  /Nobody on your list yet/.test(L.guestsHereNone({}, {})), true);
+eq('everybody having an account says THAT instead',
+  /Everybody on your list has an account now/.test(
+    L.guestsHereNone({ ren: { name: 'Ren', uid: 'u1' } }, { u1: {} })), true);
+eq('and names where they went',
+  /under Who was there/.test(
+    L.guestsHereNone({ ren: { name: 'Ren', uid: 'u1' } }, { u1: {} })), true);
+eq('somebody still a guest says nothing at all',
+  L.guestsHereNone({ mo: { name: 'Mo' } }, {}), '');
+eq('a guest taken off the list is not somebody with an account',
+  /Nobody on your list yet/.test(
+    L.guestsHereNone({ p: { name: 'Pat', off: true } }, {})), true);
+eq('a linked guest whose buddy is gone is still a guest',
+  L.guestsHereNone({ ren: { name: 'Ren', uid: 'u1' } }, {}), '');
+
+/* AND THE ASK NAMES BOTH when the two names differ, because that pair is
+   the whole of what the host is judging. */
+eq('a loose ask names the account and the guest',
+  L.guestLinkSay(L.guestMatch(gM, 'Ren Takeda'), 'Ren Takeda'),
+  'Is Ren Takeda the Ren you have been pouring for? Saying yes ties '
+  + 'their account to what you have already logged.');
+eq('an exact ask names them once',
+  L.guestLinkSay(L.guestMatch(gM, 'Ren'), 'Ren'),
+  'Is this the same Ren you have been pouring for? Saying yes ties their '
+  + 'account to what you have already logged.');
+eq('no match has nothing to ask', L.guestLinkSay(null, 'Ren'), '');
+
+/* AN INVITE CARRIES AN ID, so a guest who joins is recognised rather than
+   guessed at. A name is the most a name can prove; a token the host minted
+   and handed to one person proves WHICH person. */
+eq('the rules cap leaves room over a token',
+  L.INV_CAP > L.INV_LEN, true);
+const iB = [];
+for (let i = 0; i < L.INV_LEN; i++) iB.push(i * 7 + 3);
+const iTok = L.inviteToken(iB);
+eq('a token is exactly as long as it says', iTok.length, L.INV_LEN);
+eq('and is within what the rules accept', iTok.length <= L.INV_CAP, true);
+eq('a token is lowercase and digits only', /^[a-z0-9]+$/.test(iTok), true);
+eq('the same bytes make the same token', L.inviteToken(iB), iTok);
+eq('different bytes make a different token',
+  L.inviteToken(iB.map(n => n + 1)) === iTok, false);
+/* TOO LITTLE RANDOMNESS IS NO TOKEN. A guessable id that says "this is the
+   person I invited" is worse than no id at all. */
+eq('too few bytes makes nothing', L.inviteToken([1, 2, 3]), '');
+eq('no bytes at all makes nothing', L.inviteToken(null), '');
+
+const iG = { 'ren': { name: 'Ren' }, 'mo': { name: 'Mo' },
+             'kev': { name: 'Kev', uid: 'u1' },
+             'pat': { name: 'Pat', off: true } };
+const iMade = L.guestInvite(iG, 'ren', iTok, 1700000000000);
+eq('an invite stamps the id on the guest', iMade.guests.ren.inv, iTok);
+eq('and when it was made', iMade.guests.ren.invAt, 1700000000000);
+eq('it leaves the name alone', iMade.guests.ren.name, 'Ren');
+eq('and nobody else', iMade.guests.mo.inv, undefined);
+eq('an invite for nobody is nothing', L.guestInvite(iG, 'ghost', iTok, 1),
+  null);
+eq('an invite with no token is nothing', L.guestInvite(iG, 'ren', '', 1),
+  null);
+eq('a token the rules would refuse is never stamped',
+  L.guestInvite(iG, 'ren', 'x'.repeat(L.INV_CAP + 1), 1), null);
+/* ONE LIVE INVITE PER GUEST: a link handed out and regretted stops working
+   the moment the next one is made. */
+const iTok2 = L.inviteToken(iB.map(n => n + 5));
+eq('re-inviting replaces the id rather than keeping both',
+  L.guestInvite(iMade.guests, 'ren', iTok2, 2).guests.ren.inv, iTok2);
+
+eq('a returning id says which guest',
+  (L.guestByInvite(iMade.guests, iTok) || {}).key, 'ren');
+eq('and says it came back on an invite',
+  (L.guestByInvite(iMade.guests, iTok) || {}).byInvite, true);
+eq('an id nobody holds says nothing',
+  L.guestByInvite(iMade.guests, iTok2), null);
+eq('an empty id matches no guest at all',
+  L.guestByInvite(iMade.guests, ''), null);
+eq('an over-long id is refused rather than searched for',
+  L.guestByInvite(iMade.guests, 'x'.repeat(L.INV_CAP + 1)), null);
+eq('a guest already linked does not answer their old invite',
+  L.guestByInvite(L.guestLink(iMade.guests, 'ren', 'u9'), iTok), null);
+eq('nor does a guest taken off the list',
+  L.guestByInvite(L.guestDrop(iMade.guests, 'ren'), iTok), null);
+/* TWO GUESTS HOLDING ONE ID ANSWER NOTHING, the same refusal to guess that
+   two matching names get. */
+eq('two guests on one id answers nothing rather than picking',
+  L.guestByInvite({ a: { name: 'A', inv: iTok },
+                    b: { name: 'B', inv: iTok } }, iTok), null);
+
+/* THE LINK CARRIES IT IN THE FRAGMENT, which never reaches a server. */
+const iLink = L.buddyLink('https://x.test/app/', 'HostUid123456', 'BZ', iTok);
+eq('the link carries the id', iLink.indexOf('&inv=' + iTok) > 0, true);
+eq('and still carries who it is from',
+  iLink.indexOf('&from=BZ') > 0, true);
+eq('the id is in the fragment, not the query',
+  iLink.indexOf('?') < 0 && iLink.indexOf('#') > 0, true);
+eq('a link read back holds the id',
+  (L.inviterFromUrl(iLink) || {}).inv, iTok);
+eq('a link with no id reads as no id',
+  (L.inviterFromUrl(L.buddyLink('https://x.test/', 'HostUid123456', 'BZ'))
+    || {}).inv, '');
+/* ANYTHING THAT IS NOT A TOKEN IS DROPPED rather than carried into a write
+   the rules would refuse. */
+eq('a path in the id slot is not an id',
+  L.inviterFromUrl('https://x.test/#buddy=HostUid123456&inv=../../etc').inv,
+  '');
+eq('capital letters are not an id',
+  L.inviterFromUrl('https://x.test/#buddy=HostUid123456&inv=ABCDEF').inv, '');
+
+/* AND THE ASK IS DEFINITE WHEN THE ID CAME BACK - and still an ask, because
+   whoever holds the link holds the token. */
+eq('an id that came back names the invite',
+  /used the invite you made for Ren/.test(
+    L.guestLinkSay(L.guestByInvite(iMade.guests, iTok), 'Ren Takeda')), true);
+eq('and names the account too when it differs',
+  /calls itself Ren Takeda/.test(
+    L.guestLinkSay(L.guestByInvite(iMade.guests, iTok), 'Ren Takeda')), true);
+eq('and does not repeat one name twice',
+  /calls itself/.test(
+    L.guestLinkSay(L.guestByInvite(iMade.guests, iTok), 'Ren')), false);
+eq('it is still a question, never a statement of fact',
+  /ties their account/.test(
+    L.guestLinkSay(L.guestByInvite(iMade.guests, iTok), 'Ren')), true);
+eq('an unlinked guest is never matched by a buddy uid',
+  L.guestsHere({ mo: { name: 'Mo' } }, { '': {} }).length, 1);
+const gBack = L.guestAdd(gOff, 'Ren Takeda', 1800000000000);
+eq('adding them again revives the one row', L.guestList(gBack.guests).length, 1);
+eq('and keeps the first moment', gBack.guests['ren-takeda'].at, 1700000000000);
+eq('a merge of a stamped drop over a live row drops them',
+  L.mergeSyncValue('guests', gAdd.guests, gOff)['ren-takeda'].off, true);
+eq('guests is a key that merges rather than replaces',
+  L.SYNC_MERGE.indexOf('guests') >= 0, true);
+eq('and it follows the account', L.SYNC_KEYS.indexOf('guests') >= 0, true);
+
+const gTwo = L.guestAdd(gBack.guests, 'Mo').guests;
+eq('the list reads the same way twice',
+  L.guestList(gTwo).map(x => x.name), ['Mo', 'Ren Takeda']);
+eq('a row with no name is not a guest',
+  L.guestList({ x: { at: 1 } }).length, 0);
+eq('a name off a key that is not there is empty',
+  L.guestName(gTwo, 'nobody'), '');
+eq('an empty map is safe', L.guestList(null), []);
+
+/* WHAT THEY HAVE HAD. A pour carries a LIST, so one bottle poured for two
+   people is one pour both of them had; a flight carries its cast, and the
+   pours it logged beside it are the host's own and must not count twice. */
+const gCat = { a: { k: 'a', name: 'Alpha' }, b: { k: 'b', name: 'Bravo' },
+               c: { k: 'c', name: 'Charlie' } };
+const gLog = [
+  { kind: 'pour', k: 'a', at: '2026-12-01', ts: 1, g: ['ren-takeda'] },
+  { kind: 'pour', k: 'a', at: '2026-12-03', ts: 2, g: ['ren-takeda', 'mo'] },
+  { kind: 'pour', k: 'b', at: '2026-12-02', ts: 3 },
+  { kind: 'flight', flight: 'peat is a postcode', at: '2026-12-04', ts: 4,
+    pours: ['b'], ext: ['c'], g: ['ren-takeda'] },
+  { kind: 'pour', k: 'b', at: '2026-12-04', ts: 5 }
+];
+eq('newest first, and a flight counts as its cast',
+  L.guestPours(gLog, 'ren-takeda', gCat).map(x => x.name),
+  ['Bravo', 'Charlie', 'Alpha', 'Alpha']);
+eq('a pour poured to two people is had by both',
+  L.guestPours(gLog, 'mo', gCat).map(x => x.name), ['Alpha']);
+eq('the host\u2019s own pours belong to nobody',
+  L.guestPours(gLog, '', gCat), []);
+eq('a flight names itself on the row',
+  L.guestPours(gLog, 'ren-takeda', gCat)[0].flight, 'peat is a postcode');
+/* A BOTTLE GONE FROM THE CATALOG IS DROPPED, not shown as a bare key - the
+   rule L.historyRows already keeps. */
+eq('a pour of a bottle the catalog has lost is dropped',
+  L.guestPours(gLog, 'ren-takeda', { a: gCat.a }).map(x => x.name),
+  ['Alpha', 'Alpha']);
+eq('what a flight poured comes from the one door',
+  L.entryPours({ kind: 'flight', pours: ['a'], ext: ['b'], riffs: ['c'] }),
+  L.flightPoured({ kind: 'flight', pours: ['a'], ext: ['b'], riffs: ['c'] }));
+eq('a pour entry stands for itself',
+  L.entryPours({ kind: 'pour', k: 'a' }), ['a']);
+eq('and an entry of neither kind for nothing',
+  L.entryPours({ kind: 'note', k: 'a' }), []);
+eq('nothing at all is safe', L.entryPours(null), []);
+eq('a guest at no entry', L.guestIn({ kind: 'pour', k: 'a' }, 'ren-takeda'),
+  false);
+eq('an entry with no key asked about', L.guestIn(null, 'x'), false);
+
+eq('twice counts twice', L.guestHad(gLog, 'ren-takeda', 'a'), 2);
+eq('a flight pour counts once', L.guestHad(gLog, 'ren-takeda', 'b'), 1);
+eq('an extension they sat through counts',
+  L.guestHad(gLog, 'ren-takeda', 'c'), 1);
+eq('a bottle they have never had', L.guestHad(gLog, 'ren-takeda', 'z'), 0);
+eq('and nobody has had anything', L.guestHad(gLog, '', 'a'), 0);
+eq('once before is said once', L.guestHadSay(1, 'Ren'),
+  'Ren has had this one before.');
+eq('more than once is counted', L.guestHadSay(3, 'Ren'),
+  'Ren has had this one 3 times.');
+eq('never before says nothing at all', L.guestHadSay(0, 'Ren'), '');
+eq('and neither does a count of nothing', L.guestHadSay(null, 'Ren'), '');
+eq('a guest with no name is still spoken of', L.guestHadSay(1, ''),
+  'They have had this one before.');
+
+/* THE SENTENCE THE SCREEN READS. One door, because the screen asked
+   guestPours for this and guestSeedName for the seed, which is two ways to
+   ask one question from where a screen stands. */
+eq('distinct bottlings, not pours',
+  L.guestHadLine(gLog, 'ren-takeda', gCat, 4),
+  'Has had 3 bottlings here \u2014 Bravo, Charlie, Alpha');
+eq('one is singular',
+  L.guestHadLine(gLog, 'mo', gCat, 4), 'Has had 1 bottling here \u2014 Alpha');
+eq('past what it shows, the rest are counted',
+  L.guestHadLine(gLog, 'ren-takeda', gCat, 2),
+  'Has had 3 bottlings here \u2014 Bravo, Charlie and 1 more');
+eq('nothing poured for them says nothing',
+  L.guestHadLine(gLog, 'nobody', gCat, 4), '');
+
+/* WHERE THE LADDER STARTS. What they said they like beats the log, because
+   it is what they told you; the log is the fallback and is a fact. */
+eq('the last thing they had, with nothing written down',
+  L.guestSeedName(gTwo, 'ren-takeda', gLog, gCat), 'Bravo');
+const gLike = L.guestLike(gTwo, 'ren-takeda', 'Lagavulin 16');
+eq('what they said they like wins',
+  L.guestSeedName(gLike, 'ren-takeda', gLog, gCat), 'Lagavulin 16');
+eq('a guest with no record and no log seeds nothing',
+  L.guestSeedName(gTwo, 'mo', [], gCat), '');
+eq('a like cannot be written against somebody not on the list',
+  L.guestLike(gTwo, 'nobody', 'Ardbeg')['nobody'], undefined);
+eq('an empty like changes nothing',
+  L.guestLike(gTwo, 'ren-takeda', '  ')['ren-takeda'].like, undefined);
+
+/* A GUEST WHO TURNS UP AS AN ACCOUNT. Matched on the name, because a buddy
+   request carries exactly three fields and the rules refuse a fourth - and
+   OFFERED, never assumed. */
+eq('the name finds them', (L.guestMatch(gTwo, 'ren takeda') || {}).key,
+  'ren-takeda');
+eq('somebody nobody has poured for', L.guestMatch(gTwo, 'Kev'), null);
+eq('a guest taken off the list is not offered',
+  L.guestMatch(gOff, 'Ren Takeda'), null);
+const gLinked = L.guestLink(gTwo, 'ren-takeda', 'uid-1');
+eq('linking records the account', gLinked['ren-takeda'].uid, 'uid-1');
+eq('and one already linked is never offered again',
+  L.guestMatch(gLinked, 'Ren Takeda'), null);
+eq('the record itself survives the link',
+  gLinked['ren-takeda'].name, 'Ren Takeda');
+eq('a link needs both halves', L.guestLink(gTwo, 'ren-takeda', '')['ren-takeda'].uid,
+  undefined);
+
+eq('one name stands alone', L.guestLine(['Ren']), 'Ren');
+/* SORTED, NOT IN THE ORDER THEY WERE TAPPED. The log's `g` keeps tap order,
+   which means nothing, and a row reading "Ren and Mo" one day and "Mo and
+   Ren" the next is the same evening told twice. */
+eq('two are joined, in a settled order', L.guestLine(['Ren', 'Mo']),
+  'Mo and Ren');
+eq('three read as a list, in a settled order',
+  L.guestLine(['Ren', 'Mo', 'Kev']), 'Kev, Mo and Ren');
+eq('the same names in another order read the same',
+  L.guestLine(['Kev', 'Ren', 'Mo']), L.guestLine(['Ren', 'Mo', 'Kev']));
+eq('blanks are not people', L.guestLine(['Ren', '', null, 'Mo']),
+  'Mo and Ren');
+eq('nobody reads as nothing', L.guestLine([]), '');
+eq('and so does nothing at all', L.guestLine(null), '');
+
+/* THE LOG SAYS WHO IT WAS FOR. Absent is yourself, which is almost every
+   pour, so it has to read as nothing rather than as somebody. */
+const gRows = L.historyRows(gLog, gCat, [], 'pour', gTwo);
+eq('a pour for a guest names them',
+  gRows.filter(x => x.at === '2026-12-01')[0].guest, 'Ren Takeda');
+eq('a pour for two names both',
+  gRows.filter(x => x.at === '2026-12-03')[0].guest, 'Mo and Ren Takeda');
+eq('your own pour names nobody',
+  gRows.filter(x => x.at === '2026-12-02')[0].guest, '');
+eq('and with no guest list at all, nobody is named',
+  L.historyRows(gLog, gCat, [], 'pour').every(x => x.guest === ''), true);
+
+/* A FLIGHT CARRIES GUESTS BESIDE BUDDIES, because they are separate things:
+   `with` holds accounts the evening is published to, `g` holds names that
+   are published to nobody. */
+const gFlight = { title: 'peat is a postcode', core: [{ k: 'a' }], ext: [] };
+eq('guests ride beside the buddies',
+  L.flightRunRecord(gFlight, {}, [], ['uid-1'], ['ren-takeda']),
+  { flight: 'peat is a postcode', pours: ['a'], with: ['uid-1'],
+    g: ['ren-takeda'] });
+eq('no guests, no key', L.flightRunRecord(gFlight, {}, [], ['uid-1'], [])
+  .hasOwnProperty('g'), false);
+eq('guests with no buddies is a flight nothing is published for',
+  L.flightRunRecord(gFlight, {}, [], [], ['ren-takeda']).hasOwnProperty('with'),
+  false);
+
+/* THE PAPERS. The host card names who is coming; the room's sheets each
+   carry one name, and the leak guard reads them because a guest called
+   Weller at a Weller flight gives the answer away. */
+const gpCat = { a: { k: 'a', name: 'Ardbeg Ten', proof: 92,
+                     dist: 'Ardbeg' } };
+const gpF = { title: 'a peated flight', core: [{ k: 'a' }], ext: [], why: [] };
+eq('the host card says who it is for',
+  L.hostCard(gpF, gpCat, ['Ren', 'Mo']).who, 'Mo and Ren');
+eq('and says nothing when nobody is picked',
+  L.hostCard(gpF, gpCat).who, '');
+eq('a harmless name passes the leak guard',
+  L.sheetLeaks(L.participantCard(gpF, gpCat), gpF, gpCat, ['Ren']), []);
+eq('a name that gives the flight away does not',
+  L.sheetLeaks(L.participantCard(gpF, gpCat), gpF, gpCat, ['Ardbeg']),
+  ['ardbeg']);
+eq('and the guard is unchanged with no names',
+  L.sheetLeaks(L.participantCard(gpF, gpCat), gpF, gpCat), []);
+
 sec('dropping a line out of the log');
 // The X on a row removes exactly that entry, and Undo puts it back where it
 // came from. Expected values worked out by hand against the array below, not
@@ -3391,11 +3786,16 @@ sec('an ask that reaches nobody');
       [said, mark.a.n], [1, 8]);
   }
   /* AND THE LINK SAYS WHO IT IS FROM. */
+  /* `inv` IS ALWAYS READ BACK, empty when the link carries none - a link
+     made for one guest carries an id so letting them in says WHICH person.
+     An absent field and an empty one would be two shapes of "no id" for
+     every caller to tell apart. */
   eq('an invite link carries the name, and is read back with it',
     L.inviterFromUrl(L.buddyLink('https://x.test/app', 'abc123', 'BZ')),
-    { uid: 'abc123', name: 'BZ' });
+    { uid: 'abc123', name: 'BZ', inv: '' });
   eq('an older link with no name still works',
-    L.inviterFromUrl('https://x.test/app#buddy=abc123'), { uid: 'abc123', name: '' });
+    L.inviterFromUrl('https://x.test/app#buddy=abc123'),
+    { uid: 'abc123', name: '', inv: '' });
   eq('and no link is nobody', L.inviterFromUrl('https://x.test/app'), null);
 }
 
