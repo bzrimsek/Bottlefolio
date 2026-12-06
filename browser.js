@@ -2127,11 +2127,18 @@ function step(n) {
         });
         renderMatchRow();
         const row = document.getElementById('matchRow');
-        const sel = row && row.querySelector('select');
+        /* A FIXED-WIDTH SUMMARY THAT OPENS THE NAMES, where this was a
+           select. The question grew a second half - WHICH buddies, not only
+           whether one hit or all of them - and a select cannot hold a
+           multiple pick. Every intent below is unchanged: one line, the same
+           width with one name or six, Just me by default, tappable, and the
+           answer shown once. */
+        const sel = row && row.querySelector('.matchsel');
         out[k] = sel
           ? { w: Math.round(sel.getBoundingClientRect().width),
               h: Math.round(sel.getBoundingClientRect().height),
-              value: sel.value, first: sel.options[0].textContent,
+              value: sel.dataset.who || '',
+              first: sel.textContent,
               chips: row.querySelectorAll('.chip').length }
           : null;
       });
@@ -2152,6 +2159,13 @@ function step(n) {
       if (r.six.first !== 'Just me' || r.six.value !== '') {
         failures.push('matchpick: the default is "' + r.six.first
           + '" at value "' + r.six.value + '", not Just me');
+      }
+      /* AND THE NAMES ARE BEHIND IT, not in the row. The whole reason this
+         is a summary is that six names wrapped the row and pushed Spin
+         down, so a build that puts them back must fail here. */
+      if (r.six.w > 280) {
+        failures.push('matchpick: the summary is ' + r.six.w
+          + 'px wide — it is listing the names, not counting them');
       }
       if (r.six.h < 36) {
         failures.push('tap: the pick list is ' + r.six.h + 'px tall');

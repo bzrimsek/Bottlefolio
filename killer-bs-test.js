@@ -5263,6 +5263,54 @@ const spun = L.spinValid(reels, {}, matchCat, matchBot, () => 0.5,
 eq('a restricted spin still pays out',
   L.reelMatches(matchCat, matchBot, spun, [], { matchWith: [buddy] }).length > 0,
   true);
+
+/* WHOSE SHELVES COUNT, which is a question the screen could not ask. One
+   select answered two things - who, and whether one hit or all of them - so
+   with two buddies only the collapsed pairs were reachable and a named
+   subset was not ("With Any of them is wrong - I need to pick a specific one
+   or ones"). The engine always took a subset; only the screen handed it
+   everybody. */
+const LIVE3 = ['u1', 'u2', 'u3'];
+eq('nobody picked and no mode is just me',
+  L.matchWhoList('', '', LIVE3).join(','), '');
+/* THE OLD MODE STILL MEANS WHAT IT MEANT. A stored `any` counted every
+   shared shelf, and must keep doing that rather than quietly become just me
+   on the build that adds the names. */
+eq('an old any counts everybody',
+  L.matchWhoList('', 'any', LIVE3).join(','), 'u1,u2,u3');
+eq('an old all counts everybody',
+  L.matchWhoList('', 'all', LIVE3).join(','), 'u1,u2,u3');
+eq('a named subset is kept',
+  L.matchWhoList('u1,u3', 'any', LIVE3).join(','), 'u1,u3');
+/* A SHARE CAN BE WITHDRAWN AT ANY TIME, and a pool naming a shelf that is no
+   longer there matches nothing - which reads as "nobody has this" rather
+   than as a buddy who left. */
+eq('a buddy who stopped sharing falls out',
+  L.matchWhoList('u1,u9', 'any', LIVE3).join(','), 'u1');
+eq('every name gone is just me, not everybody',
+  L.matchWhoList('u9', 'any', LIVE3).join(','), '');
+/* THE CHANGE TAKES THE CLEANED LIST, never the stored string: re-reading it
+   here would be a second answer to the question matchWhoList already
+   answered, which is what the two-doors check caught. */
+eq('a name goes on', L.matchWhoSet(['u1'], LIVE3, 'u3').join(','), 'u1,u3');
+eq('a name comes off', L.matchWhoSet(['u1', 'u3'], LIVE3, 'u1').join(','), 'u3');
+/* IN THE SHARES ORDER, NOT THE PRESS ORDER, so one pick has one spelling
+   however a person reached it - the string is synced and compared. */
+eq('the stored order follows the shares',
+  L.matchWhoSet(['u3'], LIVE3, 'u1').join(','), 'u1,u3');
+/* AND WHAT THE ONE LINE SAYS. Several names are counted, not listed: the
+   control sits directly under Spin and a label that grows with the names
+   pushes the machine down the screen - six chips measured 101px and the walk
+   caught it. */
+const WHO_NAMES = { u1: 'Bill', u2: 'Tyson', u3: 'Bartholomew Fitzwilliam-Smythe' };
+eq('nobody picked reads as just me', L.matchWhoSay([], WHO_NAMES), 'Just me');
+eq('one name is named', L.matchWhoSay(['u1'], WHO_NAMES), 'With Bill');
+eq('two or more are counted, not listed',
+  L.matchWhoSay(['u1', 'u3'], WHO_NAMES), 'With 2 buddies');
+/* A NAME THE SHARE NO LONGER CARRIES still has to read as something: the
+   pick is cleaned before it gets here, but a share can go between the two. */
+eq('a name with no name still reads',
+  L.matchWhoSay(['u9'], WHO_NAMES), 'With a buddy');
 }
 
 {

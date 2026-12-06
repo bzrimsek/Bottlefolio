@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1127 |
+| functions | 1130 |
 | tables | 258 |
-| carrying a stated purpose | 903 |
+| carrying a stated purpose | 906 |
 
 ## Tables
 
@@ -834,6 +834,9 @@ QUESTION, not the name you were going to use.
 - **`L.matchesSearch`** — A WHOLE SEARCH, and every search box asks this
 - **`L.matchFacts`** — WHAT A SIDE STATES, PLUS WHAT ITS NAME IMPLIES, so a bare name (read off
 - **`L.matchReceipts`** — _no comment above it_
+- **`L.matchWhoList`** — AN EMPTY LIST BESIDE AN OLD MODE MEANS EVERYBODY, which is what the
+- **`L.matchWhoSay`** — WHAT THE PICK READS AS, on one line of fixed width
+- **`L.matchWhoSet`** — One name on or off
 - **`L.matchWords`** — The words two names are compared by
 - **`L.mayReplace`** — MAY A LOOKUP WRITE HERE? A blank, or something a model put there
 - **`L.median`** — _no comment above it_

@@ -1771,6 +1771,12 @@ check('no fixed svg id is emitted by a repeated drawing',
     'Find where I am',
     /* Added with the seven suggested flights, 2026-10-19. */
     'Show me seven others',
+    /* THE THREE CHIPS OF WHOSE SHELF COUNTS, where one select used to stand.
+       One control was answering two questions - whose shelves, and whether a
+       bottle must be on one of them or all of them - so a named subset could
+       not be reached. Any of them and All of us draw only with two or more
+       buddies picked, which `draws` sees because it reads the source. */
+    'Just me', 'Any of them', 'All of us',
     /* On the flight itself since 2026-10-26, where More used to be. */
     'Print papers', 'Log the flight',
     /* Added with the drinks budget, 2026-09-13. */

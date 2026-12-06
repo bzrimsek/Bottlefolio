@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.51  Build 2026-12-06 11:09 AM ET
+     Version : v2.9.52  Build 2026-12-06 11:33 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.52  2026-12-06  Whose shelf counts on Taste now names the buddies.
 // v2.9.51  2026-12-06  The lookup model is Haiku 5.5, where it was Haiku 4.5.
 // v2.9.50  2026-12-06  The snapshot age now comes from the stamp snapshot.js writes rather than from a file mtime.
 // v2.9.49  2026-12-06  The live scan now asks how stale the shelf snapshot is, which was the one question nothing in the project ever asked.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.45  2026-11-10  A near match can be answered the moment it is in the queue.
 // v2.9.44  2026-11-10  A dropped offer no longer strands the shelf it came from.
 // v2.9.43  2026-11-06  Three things.
-// v2.9.42  2026-11-06  Seven things.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2048,9 +2048,9 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
   margin-top:13px}
 /* And whose shelf counts, under it. One pick list, so the control is the
    same width whether you have one buddy or six. */
+.matchsel{width:260px;max-width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .matchpick{display:flex;flex-direction:column;align-items:center;gap:8px;
   margin-top:9px}
-.matchsel{max-width:260px;text-align:center;text-align-last:center}
 .spin{background:var(--gold);border:2px solid var(--gold);border-radius:999px;
   color:#1A1613;font-family:'Cinzel',Georgia,serif;font-weight:600;
   font-size:20px;letter-spacing:.06em;padding:12px 46px;
@@ -3281,8 +3281,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.51';
-const BUILD_TIME  = '2026-12-06 11:09 AM ET';
+const APP_VERSION = '2.9.52';
+const BUILD_TIME  = '2026-12-06 11:33 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -5050,6 +5050,53 @@ L.facesOf = function (p) {
     out[reel.id] = f ? f.v : 'any';
   });
   return out;
+};
+
+/* WHOSE SHELVES COUNT IN FIND-ME-A-MATCH, read once so the screen and the
+   pool it hands the engine cannot disagree.
+
+   Stored as a comma-joined list of uids rather than an array or a map: the
+   sync merge ends in Object.assign, so an array merges index-wise and a map
+   never lets a name be taken off on another device.
+
+   A NAME THAT HAS STOPPED SHARING FALLS OUT. The stored list outlives the
+   share - a buddy may withdraw at any time - and a pool naming a shelf that
+   is no longer there would match against nothing and read as "nobody has
+   this".
+
+   AN EMPTY LIST BESIDE AN OLD MODE MEANS EVERYBODY, which is what the
+   control used to mean: before this there was one select, and `any` or `all`
+   counted every shared shelf. A stored `any` must keep answering what it
+   answered yesterday rather than quietly becoming just me. */
+L.matchWhoList = function (stored, mode, live) {
+  const have = live || [];
+  const want = String(stored || '').split(',').filter(Boolean);
+  if (!want.length) return (mode === 'any' || mode === 'all') ? have.slice() : [];
+  return want.filter(u => have.indexOf(u) >= 0);
+};
+
+/* WHAT THE PICK READS AS, on one line of fixed width. Several names are
+   COUNTED rather than listed: the control sits directly under Spin, and a
+   label that grows with the names moves the machine down the screen - which
+   is what the walk measures and why it is not a list of chips. */
+L.matchWhoSay = function (who, names) {
+  const n = (who || []).length;
+  if (!n) return 'Just me';
+  if (n === 1) return 'With ' + ((names || {})[who[0]] || 'a buddy');
+  return 'With ' + n + ' buddies';
+};
+
+/* One name on or off. IT TAKES THE CLEANED LIST, not the stored string, so
+   it does not re-ask what matchWhoList has already answered - one door reads
+   the pick and one changes it. */
+L.matchWhoSet = function (who, live, uid) {
+  const now = (who || []).slice();
+  const at = now.indexOf(uid);
+  if (at >= 0) { now.splice(at, 1); return now; }
+  now.push(uid);
+  /* IN THE ORDER THE SHARES ARE IN, not the order they were pressed, so the
+     stored string is the same whichever way a person reached the same pick. */
+  return (live || []).filter(u => now.indexOf(u) >= 0);
 };
 
 // A spin that pays nothing is a broken machine. So pick a bottle satisfying
@@ -9437,7 +9484,7 @@ L.FEATURES = [
      the pairing, so they are not competitors. Each way in says what it is
      for at the point of choice; the loop is said here, once. */
   { term: 'Whose shelf counts', src: 'Taste, under Spin',
-    def: 'One chip saying whether a suggestion has to be open on your shelf alone, on yours and a buddy’s, or on everyone’s. It defaults to just you and opens the rest when tapped. It is not a reel because it changes which bottles are in the running, not which is picked.' },
+    def: 'One line under Spin saying whose shelves a suggestion has to be open on. It reads Just me, or With Bill, or With 3 buddies, and tapping it opens the names to tick — buddies only, since the question is about a shelf and a typed name has none. Pick one or several. With two or more picked it asks a second question, Any of them or All of us: whether a suggestion needs to be open on one of those shelves or on every one of them. Just me is the default and clears the rest, and a buddy who stops sharing drops out of the pick on its own. Several names are counted rather than listed because the control sits above the machine and must not grow and push it down. It is not a reel because it changes which bottles are in the running, not which is picked.' },
   { term: 'Giving a bottle away', src: 'the bottle, Retire',
     def: 'Retire, on any bottle, sealed or open. Gifted, traded and sold ask who got it: a buddy is one tap, anyone else can be typed, or you can skip it. A sealed bottle is not offered finished or drain poured. The bottle leaves your shelf and its page says what became of it — gifted to Kevrin, Sep 10.' },
   { term: 'Import an edited library', src: 'the admin page, Library',
@@ -36797,6 +36844,12 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
             // back does not mean pasting the email again.
             offerText: '',
             displayName: '', findable: false, matchMode: '',
+            /* WHICH buddies count, as a comma-joined list of uids.
+               A scalar on purpose: the sync merge ends in
+               Object.assign, so an array would merge index-wise and
+               an object would never let a name be taken off on
+               another device. Empty means just me. */
+            matchWho: '',
             upcs: {},
             favs: {},
             barSort: 'proofd',
@@ -39831,6 +39884,14 @@ function faceText(reelId, v) {
   return f ? f.t : 'any';
 }
 
+/* WHO IS PICKED, ASKED ONCE. The chips and the pool handed to the engine
+   both need the cleaned list, and reading it twice is two answers to one
+   question the day one of them forgets the stale-share rule. */
+function matchWhoNow() {
+  const live = Object.keys(SHARED.shelves);
+  return { live: live, who: L.matchWhoList(S.matchWho, S.matchMode, live) };
+}
+
 // Find me a match. Only offered when somebody has actually shared a shelf,
 // because an option that can never do anything is worse than no option.
 function renderMatchRow() {
@@ -39843,30 +39904,91 @@ function renderMatchRow() {
   const names = Object.keys(SHARED.shelves)
     .map(u => SHARED.names[u] || 'a buddy');
 
-  /* A pick list, not chips, with Just me as the default. Not a reel:
-     it changes the POPULATION rather than a property of the pick, so
-     spinning it would randomize the question instead of the answer. */
-  const sel = document.createElement('select');
-  sel.className = 'field matchsel';
-  sel.setAttribute('aria-label', 'Whose shelves count');
-  const opts = [['', 'Just me']];
-  opts.push(['any', n === 1 ? 'With ' + names[0] : 'With any of them']);
-  if (n > 1) opts.push(['all', 'All ' + (n + 1) + ' of us']);
-  opts.forEach(([v, label]) => {
-    const o = document.createElement('option');
-    o.value = v; o.textContent = label;
-    sel.appendChild(o);
+  /* NAMED BUDDIES, ONE CHIP EACH, because one control was answering two
+     questions. Whose shelves count and whether a bottle must be on one of
+     them or all of them are independent once there are two buddies, and a
+     single select could only reach the collapsed pairs - every buddy with
+     one hit, or every buddy with every hit. A named subset was unreachable.
+     Chips where this was a select: picking one or several is the whole ask,
+     and a native multi-select is poor on a phone. Still not a reel, for the
+     reason it never was one: it changes the POPULATION rather than a
+     property of the pick, so spinning it would randomize the question
+     instead of the answer. */
+  const { live, who } = matchWhoNow();
+  if (who.join(',') !== (S.matchWho || '')) S.matchWho = who.join(',');
+
+  /* ONE LINE OF FIXED WIDTH, which opens the names. A chip for each buddy
+     read better until it was measured: six names wrapped the row to 101px
+     and pushed Spin down the screen. A group opens its values to pick from
+     rather than spelling them out in the row. */
+  const btn = el('button', 'field matchsel', L.matchWhoSay(who, SHARED.names));
+  btn.type = 'button';
+  btn.dataset.who = who.join(',');
+  btn.setAttribute('aria-label', 'Whose shelves count');
+  btn.onclick = openMatchPicker;
+  row.appendChild(btn);
+}
+
+/* THE NAMES, TICKED. Buddies only: a shelf is the whole point of the
+   question, and a typed name has none. */
+function openMatchPicker() {
+  openModal('Whose shelf counts', m => {
+    /* The body is held rather than found: a class to re-query would be a
+       class nothing styles, and reopening the modal would reset the scroll
+       and push a second history entry for one list. */
+    const body = el('div', null);
+    m.appendChild(body);
+    const draw = () => {
+      body.innerHTML = '';
+      const { live, who } = matchWhoNow();
+
+      const mine = el('button', 'chip', 'Just me');
+      mine.setAttribute('aria-pressed', !who.length);
+      mine.onclick = () => { S.matchWho = ''; draw(); after(); };
+      const r1 = el('div', 'row');
+      r1.appendChild(mine);
+      body.appendChild(r1);
+
+      const r2 = el('div', 'chiprow');
+      live.forEach(u => {
+        const b = el('button', 'chip', SHARED.names[u] || 'a buddy');
+        b.setAttribute('aria-pressed', who.indexOf(u) >= 0);
+        b.onclick = () => {
+          S.matchWho = L.matchWhoSet(who, live, u).join(',');
+          draw();
+          after();
+        };
+        r2.appendChild(b);
+      });
+      body.appendChild(r2);
+
+      /* ANY OR ALL, and only when the question exists: with one name picked
+         the two answers are the same, so asking would be a control that
+         changes nothing. */
+      if (who.length > 1) {
+        const r3 = el('div', 'chiprow');
+        r3.style.marginTop = '9px';
+        [['any', 'Any of them'], ['all', 'All of us']].forEach(([v, label]) => {
+          const b = el('button', 'chip', label);
+          b.setAttribute('aria-pressed',
+            (S.matchMode === 'all' ? 'all' : 'any') === v);
+          b.onclick = () => { S.matchMode = v; draw(); after(); };
+          r3.appendChild(b);
+        });
+        body.appendChild(r3);
+      }
+    };
+    const after = () => { renderMatchRow(); renderPayline(); };
+    draw();
+    /* A WAY OUT OF ITS OWN, like every other sheet. The ticks take effect as
+       they are pressed, so this closes rather than confirms - the × at the
+       top would leave the same pick behind, and a sheet whose only exit is
+       the corner reads as something you can get stuck in. */
+    const done = el('button', 'btn wide btn-gold', 'Done');
+    done.style.marginTop = '12px';
+    done.onclick = closeModal;
+    m.appendChild(done);
   });
-  /* Just me is the default and the fallback: a stored mode naming a buddy
-     who has since stopped sharing must not leave the list showing an
-     option that is no longer there. */
-  sel.value = opts.some(o => o[0] === (S.matchMode || '')) ? (S.matchMode || '') : '';
-  if (sel.value !== (S.matchMode || '')) S.matchMode = sel.value;
-  sel.onchange = () => {
-    S.matchMode = sel.value;
-    renderPayline();
-  };
-  row.appendChild(sel);
 }
 
 function renderReels() {
@@ -39970,13 +40092,18 @@ function doSpin() {
 
 // The find-a-match mode, if it is on and there is anybody to match against.
 function matchOpts() {
-  if (!S.matchMode) return {};
-  const sets = Object.keys(SHARED.shelves).map(u => ({
+  /* ONLY THE BUDDIES PICKED. The engine has always taken a subset - it
+     compares hits against the length of the list it is given - and this
+     handed it every shared shelf, so the mode was the only thing a person
+     could change. */
+  const who = matchWhoNow().who;
+  if (!who.length) return {};
+  const sets = who.map(u => ({
     id: u, name: SHARED.names[u] || 'Buddy',
     map: shelfSetOf(SHARED.shelves[u], true)
   }));
   if (!sets.length) return {};
-  return { matchWith: sets, matchAll: S.matchMode === 'all' };
+  return { matchWith: sets, matchAll: S.matchMode === 'all' && sets.length > 1 };
 }
 
 /* TODAY'S QUESTION, out of the reference (L.quizNext). The badge is the
@@ -60491,7 +60618,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.51</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.52</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
