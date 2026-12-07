@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1178 |
+| functions | 1179 |
 | tables | 267 |
-| carrying a stated purpose | 956 |
+| carrying a stated purpose | 957 |
 
 ## Tables
 
@@ -1248,6 +1248,7 @@ QUESTION, not the name you were going to use.
 - **`L.sheetLeaks`** — _no comment above it_
 - **`L.sheetRowHeight`** — HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
 - **`L.shelfAxes`** — _no comment above it_
+- **`L.shelfBare`** — IS THE SHELF BARE
 - **`L.shelfBooksLine`** — THE LINE UNDER THE BOOKS
 - **`L.shelfBuild`** — WHAT A PHOTOGRAPH OF A SHELF OFFERS TO ADD, and the level it read for each.
 - **`L.shelfCountLine`** — How many whiskies are listed, against how many are owned.

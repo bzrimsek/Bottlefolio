@@ -14512,6 +14512,18 @@ sec('\u00a7223 what the shelf adds up to');
     { bottles: 0, open: 0, sealed: 0, worth: 0, priced: 0, spent: 0,
       showSpent: false });
 
+  /* AND WHETHER IT IS BARE, which is a different question from empty: the
+     wishlist is the one view with rows and no bottle behind them, so a shelf
+     of nothing showing the wishlist still has controls worth drawing. Three
+     screens ask - the filter bar, the list and the tab row - and the first
+     two each wrote the test out for themselves, which is the copy a shape
+     check cannot see inside a long function. */
+  eq('nothing on the shelf is bare', L.shelfBare([], {}), true);
+  eq('and nothing at all is too', L.shelfBare(null, null), true);
+  eq('one bottle is not', L.shelfBare([{ k: 'a' }], {}), false);
+  eq('and a bare shelf showing the wishlist is not',
+    L.shelfBare([], { wishOnly: true }), false);
+
   /* The line and the numbers are checked together so the wording cannot
      drift from the arithmetic behind it (rule 30a). */
   eq('the line reads as the numbers do', L.shelfSummaryLine(sum),

@@ -137,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,966 assertions
+node killer-bs-test.js    # 8,970 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 140 wiring checks, incl. rules copied twice
 node screens.js           # 43 screens draw
@@ -674,6 +674,23 @@ re-checked against the file that day rather than copied forward.
     data is a fault. `scoreRunCard(into, alwaysShow)` and
     `tasteShapeCard(into, alwaysShow)` take the same second argument, and the
     Rate tab passes `true` to both.
+  - **NO TAB ROW ON A BARE SHELF**, and `L.shelfBare` is the one place that
+    decides. A first run has nothing to rate, and the masthead's summary is
+    empty then - so the live site, signed out, read **"Your shelf / Your
+    shelf / Rate your shelf"**, the masthead's bare label stuttering against
+    the chip. Found by opening it, which is the one state no check here holds.
+    `SHELF.tab` is forced back to the list so nobody is stranded on the hidden
+    half. **And the test was already written TWICE** - `renderShelf` and
+    `renderShelfFilters` each spelled out `!(S.bottles || []).length &&
+    !S.filters.wishOnly` under a comment claiming one place decided it. An
+    inline expression inside a long function is the copy the shape check
+    cannot see (rule 30d).
+  - **A GUARD THAT CHANGES THE STATE IT MEASURES GOES VACUOUS.** The first
+    draft of the always-show check emptied the shelf - which now hides the row
+    and forces the list, so nothing redrew the card and the assertion read the
+    one left standing from the check above. It scores every bottling instead,
+    which is the real nothing-left-to-ask, and asserts the run is empty before
+    judging what the card says.
   - **ONE FUNCTION DRAWS ALL THREE TAB ROWS.** `tabChips(rowId, table, on,
     pick)`: where you are on Taste, the two halves of a look backward, the
     two halves of Shelf. Each built its own chips before, which is three

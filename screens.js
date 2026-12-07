@@ -365,18 +365,40 @@ const dir = __dirname;
 
        AND IT PUTS THE SHELF BACK, including which half of the tab is up. */
     try {
-      const wasB = S.bottles;
+      const wasB = S.bottles, wasS = S.scores;
+      /* NOT BY EMPTYING THE SHELF, which is the trap the first draft fell
+         into: a bare shelf hides the tab row and forces the list, so nothing
+         redrew the card and the assertion read the one left standing from the
+         pair check above - green with the card gone. SCORE EVERY BOTTLING
+         instead, which is the real nothing-left-to-ask. */
+      S.scores = {};
+      (S.bottles || []).forEach(b => {
+        if (b.k) S.scores[b.k] = L.scoreRecord(L.SCORE_MID, L.todayISO());
+      });
+      renderShelfTab();
+      const done = (document.querySelector('#scoreRunBody .sheet') || {})
+        .textContent || '';
+      const run = L.scoreRun(S.catalog, S.bottles, S.scores, S.history);
+      /* AND THE ROW GOES WITH THE FILTER BAR on a bare shelf, never leaving
+         anybody stranded on the half that is hidden. */
       S.bottles = [];
       renderShelfTab();
-      const bare = (document.querySelector('#scoreRunBody .sheet') || {})
-        .textContent || '';
+      const rowGone = document.getElementById('shelfTabs').style.display;
+      const stranded = SHELF.tab;
       S.bottles = wasB;
+      S.scores = wasS;
       SHELF.tab = 'shelf';
       renderShelfTab();
-      r.scoreRunKept = !bare
-          ? 'THREW the run card leaves the tab empty on a bare shelf'
-        : !/score/i.test(bare)
-          ? 'THREW it says nothing about scoring: ' + bare.slice(0, 60)
+      r.scoreRunKept = run.next
+          ? 'THREW the fixture did not empty the run: ' + run.left + ' left'
+        : !done
+          ? 'THREW the run card leaves the tab empty once all are scored'
+        : !/score/i.test(done)
+          ? 'THREW it says nothing about scoring: ' + done.slice(0, 60)
+        : rowGone !== 'none'
+          ? 'THREW the tab row shows on a bare shelf: ' + rowGone
+        : stranded !== 'shelf'
+          ? 'THREW a bare shelf leaves you on the hidden half: ' + stranded
         : document.getElementById('shelfList').style.display === 'none'
           ? 'THREW the list did not come back when the tab did'
           : 'ok';

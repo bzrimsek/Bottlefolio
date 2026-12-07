@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.64  Build 2026-12-07 08:56 AM ET
+     Version : v2.9.65  Build 2026-12-07 09:11 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.65  2026-12-07  No tab row on a bare shelf, found by opening the live site signed out.
 // v2.9.64  2026-12-07  Rate your shelf, a second top tab on Shelf.
 // v2.9.63  2026-12-07  One question and five rungs replace the three words, and what you say now changes what the app offers.
 // v2.9.62  2026-12-06  What other people call you is asked in ONE place, an ask to a deleted account is refused, and the one repair the app could never make is gone.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.58  2026-12-06  One place for everybody you pour for, a pour that reaches a linked buddy's own app, and a buddy with no name no longer offered as somebody to pick.
 // v2.9.57  2026-12-06  A buddy can be the person in the room, the link to one is where you can see it, a shelf read off a photograph is open rather than sealed, and a…
 // v2.9.56  2026-12-06  A door to pour a guest a bottle you picked, the library's intake taken off the admin page and given to the machine, and two fixes to the jobs that…
-// v2.9.55  2026-12-06  Photographing a shelf, in four parts, then four things found by opening the app and one learned about the checks themselves.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3331,8 +3331,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.64';
-const BUILD_TIME  = '2026-12-07 08:56 AM ET';
+const APP_VERSION = '2.9.65';
+const BUILD_TIME  = '2026-12-07 09:11 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -3720,6 +3720,16 @@ L.paidFor = function (key, bottles) {
     .map(b => b.paid).filter(x => typeof x === 'number' && x > 0);
   if (!paid.length) return null;
   return { avg: paid.reduce((a, b) => a + b, 0) / paid.length, n: paid.length };
+};
+
+/* IS THE SHELF BARE: nothing on it, and not looking at the wishlist, which
+   is the one view that has rows without a bottle behind them. THREE screens
+   ask - the filter bar, the list and the tab row - and the first two each
+   wrote the test out for themselves under a comment claiming one place
+   decided it (rule 30d). An inline expression inside a long function is
+   exactly the copy the shape check cannot see. */
+L.shelfBare = function (bottles, filters) {
+  return !(bottles || []).length && !(filters || {}).wishOnly;
 };
 
 /* What the shelf adds up to, as NUMBERS, so the harness can test them; the
@@ -39181,10 +39191,25 @@ const SHELF_LIST = ['shelfFilterBar', 'shelfLine', 'shelfListHead',
    up at once. renderShelf runs after this and is the authority over its own
    half, which is what lets an empty shelf still hide its filter bar. */
 function renderShelfTab() {
-  tabChips('shelfTabs', L.SHELF_TABS, SHELF.tab, id => {
-    SHELF.tab = id;
-    renderShelfTab();
-  });
+  /* NO TAB ROW ON A BARE SHELF, and never stranded on the hidden half. A
+     first run has nothing to rate, and the masthead's summary is empty then -
+     so the screen read "Your shelf / Your shelf / Rate your shelf", the
+     masthead's bare label stuttering against the chip. Found by opening the
+     live site signed out, which is the one state no check here holds. The
+     filter bar and the column headings go the same way and for the same
+     reason: a control with nothing to work on. */
+  const bare = L.shelfBare(S.bottles, S.filters);
+  if (bare) SHELF.tab = 'shelf';
+  const row = document.getElementById('shelfTabs');
+  /* display, not hidden: .chiprow carries a display rule of its own, which
+     beats the attribute. */
+  if (row) row.style.display = bare ? 'none' : '';
+  if (!bare) {
+    tabChips('shelfTabs', L.SHELF_TABS, SHELF.tab, id => {
+      SHELF.tab = id;
+      renderShelfTab();
+    });
+  }
   const rate = (SHELF.tab === 'rate');
   SHELF_LIST.forEach(id => {
     const e = document.getElementById(id);
@@ -39208,7 +39233,7 @@ function renderShelfTab() {
 function renderShelfFilters() {
   /* One place decides whether the shelf is bare, so renderShelf and this
      function cannot disagree about the filter bar. */
-  const bare = !(S.bottles || []).length && !S.filters.wishOnly;
+  const bare = L.shelfBare(S.bottles, S.filters);
   /* display, not hidden. Both of these carry a display rule of their own
      in the stylesheet, and a display rule beats the hidden attribute — so
      setting hidden looked right in the DOM and changed nothing on screen. */
@@ -39728,7 +39753,7 @@ function renderShelf() {
   /* A shelf with nothing on it is a first run, not a failed search. */
   /* THE HEADING GOES WITH THE SHELF, whichever branch runs below. */
   shelfHeading(Object.values(ownedCatalog()));
-  if (!(S.bottles || []).length && !S.filters.wishOnly) {
+  if (L.shelfBare(S.bottles, S.filters)) {
     /* Hidden, not just empty: search, filters, sort and column headings over
        an empty list are controls with nothing to work on. */
     ['shelfFilterBar', 'shelfListHead'].forEach(id => {
@@ -63180,7 +63205,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.64</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.65</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
