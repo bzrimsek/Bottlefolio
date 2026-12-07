@@ -15,7 +15,7 @@ QUESTION, not the name you were going to use.
 |---|---|
 | functions | 1166 |
 | tables | 260 |
-| carrying a stated purpose | 935 |
+| carrying a stated purpose | 936 |
 
 ## Tables
 
@@ -734,7 +734,7 @@ QUESTION, not the name you were going to use.
 - **`L.intakeSpent`** — _no comment above it_
 - **`L.intakeToWrite`** — WHAT A BATCH OF OFFERS WRITES
 - **`L.intakeVerdict`** — _no comment above it_
-- **`L.intakeVetted`** — _no comment above it_
+- **`L.intakeVetted`** — A STAMPED VERDICT IS ABOUT AN OFFER AND ABOUT THE RULE THAT MADE IT.
 - **`L.intakeWork`** — WHICH OFFERS STILL NEED SOMETHING
 - **`L.inventoryList`** — A PHYSICAL INVENTORY
 - **`L.inventoryResult`** — What a half-finished walk means

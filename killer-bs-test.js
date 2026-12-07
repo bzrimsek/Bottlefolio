@@ -30881,6 +30881,40 @@ const near = L.intakeVerdict({
   eq('and half a record is not a verdict',
     L.intakeVetted({ vetted: { at: 1 } }), null);
 
+  /* AND A STAMP IS ALSO ABOUT THE RULE THAT MADE IT. The signature says the
+     offer has not moved; it cannot say the engine still reads it the same
+     way. Only the contradiction rule is re-tested, because only it is a
+     claim about the row alone and so costs nothing to ask again. */
+  const stuck = { name: 'Z', scar: 'standard' };
+  stuck.vetted = { verdict: 'ask', rule: 'it contradicts itself',
+    tried: true, sig: L.offerSig(stuck) };
+  eq('with nothing to compare, a stamped contradiction stands',
+    (L.intakeVetted(stuck) || {}).verdict, 'ask');
+  eq('and it still stands while the judgement agrees',
+    (L.intakeVetted(stuck, { rule: 'it contradicts itself' }) || {}).verdict,
+    'ask');
+  eq('but not once the row has stopped contradicting itself',
+    L.intakeVetted(stuck, { verdict: 'fill', rule: 'short of mash' }), null);
+  /* THE EIGHT THIS MUST NOT TOUCH: a verdict the WEB reached. Its rule
+     never fires before the lookup, so comparing it to the pure judgement
+     would drop every one of them and spend the lookup again. */
+  const webAsked = { name: 'W', dist: 'Nobody' };
+  webAsked.vetted = { verdict: 'ask', rule: 'a house this app has not seen',
+    tried: true, sig: L.offerSig(webAsked) };
+  eq('a verdict the search reached is not re-tested',
+    (L.intakeVetted(webAsked, { verdict: 'fill',
+      rule: 'a house this app has not seen' }) || {}).verdict, 'ask');
+  eq('nor when the pure judgement names something else entirely',
+    (L.intakeVetted(webAsked, { verdict: 'in', rule: null }) || {}).verdict,
+    'ask');
+  /* AND AN EDITED OFFER IS STILL JUDGED AGAIN, rule or no rule: the
+     signature is the first lock and this is not a way round it. */
+  const moved = { name: 'Z', scar: 'standard', proof: 100 };
+  moved.vetted = { verdict: 'ask', rule: 'it contradicts itself',
+    sig: L.offerSig({ name: 'Z', scar: 'standard' }) };
+  eq('an edited offer loses its stamp whatever the rule says',
+    L.intakeVetted(moved, { rule: 'it contradicts itself' }), null);
+
   /* WHICH ONES STILL COST SOMETHING. */
   eq('a thin row still wants filling',
     L.intakeNeedsVetting({ verdict: 'fill', needs: ['notes'] }), true);

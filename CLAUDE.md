@@ -137,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,828 assertions
+node killer-bs-test.js    # 8,834 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 138 wiring checks, incl. rules copied twice
 node screens.js           # 38 screens draw
@@ -506,7 +506,7 @@ Three nightly jobs ask it now, and they ask different questions:
   you do" would otherwise cost exactly what doing it costs. Its budget
   defaults to 40 rather than the page's 100, because two spenders share one
   API key and the page's tally lives in a browser this job cannot see.
-  `--selftest` holds the eleven cases a quiet queue cannot prove.
+  `--selftest` holds the twelve cases a quiet queue cannot prove.
 - **`livescan.js`** reads the DATABASE ITSELF - which keys exist, which
   records have one end, which belong to an account that is gone. The 89
   unreachable library entries appear in no log at all. **And how stale the
@@ -686,7 +686,7 @@ re-checked against the file that day rather than copied forward.
   POUR ladder deliberately keeps them**: a buddy sitting in your room still
   gets a pour out of your bottle and your own log is the only record of it,
   so it is only where the two lists stand side by side that one has to
-  give. Both call sites are SCREEN code, which 8,828 assertions cannot see
+  give. Both call sites are SCREEN code, which 8,834 assertions cannot see
   (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
   with a linked guest and a real buddy, because a mutant that drops the
   buddy list survives the whole suite.
@@ -977,7 +977,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `data.json` | the shipped catalog, ~325 products |
 | `map.json` | regions and distillery geography |
 | `killer-bs-test.js` | the assertions |
-| `intake.js` | **the library's queue, worked nightly** (`.github/workflows/intake.yml`) - offers looked up within a budget, complete ones added, ones that add nothing dropped with the reason, and every entry's `ident` written. Dry run by default; `--selftest` holds the eleven cases a quiet queue cannot prove. The decisions are all engine calls, so it and the admin page cannot disagree |
+| `intake.js` | **the library's queue, worked nightly** (`.github/workflows/intake.yml`) - offers looked up within a budget, complete ones added, ones that add nothing dropped with the reason, and every entry's `ident` written. Dry run by default; `--selftest` holds the twelve cases a quiet queue cannot prove. The decisions are all engine calls, so it and the admin page cannot disagree |
 | `livescan.js` | **what the live DATABASE says about itself** — the only thing in the project that reads the account rather than a snapshot. Nightly, `.github/workflows/livescan.yml`; the judging is `L.liveFaults`, so the suite tests it. `--selftest` holds the fifteen cases a clean night cannot prove |
 | `consistency.js` | the wiring checks |
 | `browser.js` | the walk |
