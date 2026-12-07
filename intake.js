@@ -283,8 +283,12 @@ async function main() {
     });
     await send('PATCH', 'shared', L.fbEncodePaths(updates));
   }
+  /* A DRY RUN MUST NOT SAY "written". It printed "14 library identities
+     written" with WRITE off and nothing sent, which reads as work that
+     happened - the one thing a dry run exists not to do. The line below
+     already says "would have"; this one contradicted it. */
   say(idents.length + ' library identit' + (idents.length === 1 ? 'y' : 'ies')
-    + ' written');
+    + (WRITE ? ' written' : ' to write'));
 
   console.log('  ' + (WRITE ? '✓ ' : '· would have: ')
     + spent + ' lookup(s), ' + settled + ' verdict(s), ' + added

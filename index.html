@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.65  Build 2026-12-07 09:11 AM ET
+     Version : v2.9.66  Build 2026-12-07 09:33 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.66  2026-12-07  The shelf snapshot caught up with the account, and the live scan is green for the first time.
 // v2.9.65  2026-12-07  No tab row on a bare shelf, found by opening the live site signed out.
 // v2.9.64  2026-12-07  Rate your shelf, a second top tab on Shelf.
 // v2.9.63  2026-12-07  One question and five rungs replace the three words, and what you say now changes what the app offers.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.59  2026-12-06  A verdict stamped on a library offer is kept only while the rule it names is still true, which clears five offers that had been stuck behind a…
 // v2.9.58  2026-12-06  One place for everybody you pour for, a pour that reaches a linked buddy's own app, and a buddy with no name no longer offered as somebody to pick.
 // v2.9.57  2026-12-06  A buddy can be the person in the room, the link to one is where you can see it, a shelf read off a photograph is open rather than sealed, and a…
-// v2.9.56  2026-12-06  A door to pour a guest a bottle you picked, the library's intake taken off the admin page and given to the machine, and two fixes to the jobs that…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3331,8 +3331,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.65';
-const BUILD_TIME  = '2026-12-07 09:11 AM ET';
+const APP_VERSION = '2.9.66';
+const BUILD_TIME  = '2026-12-07 09:33 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -63205,7 +63205,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.65</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.66</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
