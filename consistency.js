@@ -1062,7 +1062,14 @@ const TWO_DOORS_OK = [
      five different statuses, none of them this decision, so this is a ruling in
      front of a constructor rather than a second door to it. The same shape as
      resolveLibKey>libKey above. */
-  'readBottle>newBottle'
+  'readBottle>newBottle',
+  /* L.guestPeople MAPS what L.guestList returned - it answers "what can be
+     done with each of them", which is a different question from "who is on
+     the list", and the list is simply where it starts. The check reads the
+     `return L.guestList(` and cannot see the `.map` that follows it; writing
+     it through a variable does not help, since the flow branch matches
+     `return rows.map(` just as readily. Named rather than dodged. */
+  'guestPeople>guestList'
 ];
 {
   const cut = src.indexOf('STATE + RENDER');
@@ -1822,6 +1829,11 @@ check('no fixed svg id is emitted by a repeated drawing',
        L.guestList only, so somebody holding an account could not be chosen at
        all - they had to be typed in as a stranger first. */
     'Or a buddy',
+    /* AND THE ONE PLACE THE LIST IS KEPT, 2026-12-06. Inviting sat in the
+       Who is here sheet, the buddy link on the pouring screen and Take off
+       back in the sheet, so no one screen answered who you pour for. */
+    'Pours', 'Guests', 'Who you pour for', 'Invite to join',
+    'Take off the list',
     /* THE TWO ROADS TO A POUR FOR A GUEST, 2026-12-06. The screen had only
        the taste road, so the only way to a bottle you had already chosen was
        to search for it and hope. Both labels come from L.GUEST_ROADS, so a

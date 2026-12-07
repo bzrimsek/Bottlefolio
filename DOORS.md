@@ -13,8 +13,8 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1164 |
-| tables | 259 |
+| functions | 1166 |
+| tables | 260 |
 | carrying a stated purpose | 935 |
 
 ## Tables
@@ -104,6 +104,7 @@ QUESTION, not the name you were going to use.
 - **`L.GUIDE_REACH`** — HOW FAR A BOTTLE REACHES
 - **`L.GUIDE_TOOLS`** — Each one names the door in this app it goes through, so `consistency.js` can
 - **`L.HARD_GAPS`** — _no comment above it_
+- **`L.HIST_TABS`** — _no comment above it_
 - **`L.HOUSE_DRESS`** — WHAT A NAME HAS BEEN DRESSED UP WITH
 - **`L.HOUSE_GAP_DIMS`** — IN ORDER OF HOW DIFFERENT A BOTTLE IT MAKES, which is also "further in
 - **`L.ID_SOFT_MARKS`** — THE MARKS WHOSE ABSENCE MEANS NOTHING, as against the ones that are a
@@ -603,6 +604,7 @@ QUESTION, not the name you were going to use.
 - **`L.guessScar`** — _no comment above it_
 - **`L.guessSub`** — _no comment above it_
 - **`L.guestAdd`** — ADDING ONE, WHICH IS ALSO HOW ONE COMES BACK
+- **`L.guestBuddySay`** — THAT A GUEST IS A BUDDY, SAID OUT LOUD
 - **`L.guestByInvite`** — THIS GATE IS THE ONLY THING THAT RETIRES A USED TOKEN, and it has to be:
 - **`L.guestClean`** — THE NAME, SETTLED
 - **`L.guestDrop`** — DROPPING ONE IS A STAMP, NEVER A DELETE
@@ -622,10 +624,11 @@ QUESTION, not the name you were going to use.
 - **`L.guestName`** — _no comment above it_
 - **`L.guestNamePrefix`** — _no comment above it_
 - **`L.guestNameWords`** — Widening what is ASKED is not widening what is assumed
+- **`L.guestPeople`** — `invite` and `link` are offers and need an account of your own
 - **`L.guestPours`** — WHAT A GUEST HAS HAD HERE, newest first
 - **`L.guestRoad`** — _no comment above it_
 - **`L.guestSeedName`** — WHERE THE LADDER STARTS FOR SOMEBODY YOU HAVE POURED FOR BEFORE
-- **`L.guestsHere`** — A GUEST WHO HAS AN ACCOUNT NOW IS NOT ALSO A GUEST AT A FLIGHT
+- **`L.guestsHere`** — _no comment above it_
 - **`L.guestsHereNone`** — WHY THE GUEST LIST AT A FLIGHT IS EMPTY, which is two different facts and
 - **`L.guideBook`** — BUILT, NOT STORED
 - **`L.guideBookRef`** — A NAME FOR THE BOOK, so it can be sent once and referred to after
@@ -1362,7 +1365,7 @@ QUESTION, not the name you were going to use.
 - **`L.tasteWord`** — IS THIS A FLAVOUR THE APP CAN TASTE? Asked of the palate index, which is the
 - **`L.tastingForGuest`** — What a guest's device does with one
 - **`L.tastingNotes`** — _no comment above it_
-- **`L.tastingRecord`** — A link carries a SNAPSHOT and says when it was taken
+- **`L.tastingRecord`** — _no comment above it_
 - **`L.tastingStep`** — One step by its id, for everything that reads them.
 - **`L.tellApart`** — _no comment above it_
 - **`L.templateCSV`** — _no comment above it_

@@ -67,6 +67,12 @@ const dir = __dirname;
         run, which nobody saw because the scan itself had been unable to
         start since its data path went stale. */
      ['pour', 'renderReels'], ['info', 'renderReference'],
+     /* THIS LIST IS HAND-KEPT, so a new screen is invisible to it until
+        somebody adds it - which is why the guests page is here the day it
+        was written. The PERSON page is not: renderPerson returns at once
+        with nobody chosen, so calling it here would pass without drawing
+        anything. The walk taps a row to reach it, which is real. */
+     ['guests', 'renderGuestsPage'],
      ['map', 'renderMap'], ['log', 'renderHistory']].forEach(([nm, fn]) => {
       if (typeof window[fn] !== 'function') { r[nm] = 'MISSING ' + fn; return; }
       try { window[fn](); r[nm] = 'ok'; }

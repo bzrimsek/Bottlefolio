@@ -1471,13 +1471,19 @@ function step(n) {
           SHARED.shelves = Object.assign({}, SHARED.shelves || {},
             { 'uid-walk-link': { name: 'Walk Buddy' } });
           out.free = L.buddyUnlinked(S.guests, SHARED.shelves).length;
-          /* IT DRAWS ON THE SCREEN NOW, not inside the picker. It used to be
-             offered only for the guest ALREADY picked and only from inside
-             the sheet, which picking one closes - so finding it took
-             choosing them, reopening the sheet, and knowing to look. */
-          renderGuest();
+          /* IT LIVES ON THE PERSON PAGE NOW - Taste > History > Guests, tap
+             the person. It was offered only for the guest ALREADY picked and
+             only from inside the Who is here sheet, which picking one closes,
+             so finding it took choosing them, reopening the sheet, and
+             knowing to look inside it. The row has to be TAPPED to get
+             there, which is also what proves the list reaches the page. */
+          renderGuestsPage();
+          const row = [...document.querySelectorAll('#guestsBody .item')]
+            .filter(r => /Ren Takeda/.test(r.textContent))[0];
+          if (!row) { out.err = 'the guest is not on the Guests page'; throw 0; }
+          row.click();
           const onScreen = () =>
-            [...document.querySelectorAll('#guestBody button')]
+            [...document.querySelectorAll('#personBody button')]
               .filter(b => /This is one of my buddies/.test(b.textContent));
           out.btn = onScreen().length;
           if (!out.btn) { out.err = ''; throw 0; }
@@ -1495,6 +1501,7 @@ function step(n) {
           }
         } catch (e) { if (e) out.err = String(e && e.message || e); }
         try { closeModal(); } catch (e) {}
+        try { goTo('pour'); } catch (e) {}
         const t = document.getElementById('toast');
         if (t) { t.classList.remove('on'); t.innerHTML = ''; }
         S.guests = JSON.parse(wasGuests);
@@ -1510,7 +1517,7 @@ function step(n) {
         failures.push('guest: a buddy nobody is linked to is not offered '
           + 'at all, so the by-hand link is not under test');
       } else if (!link.btn) {
-        failures.push('guest: the guest screen offers no way to say a guest '
+        failures.push('guest: the person page offers no way to say a guest '
           + 'is one of my buddies');
       } else if (!link.chips) {
         failures.push('guest: saying a guest is a buddy offers no buddy '
@@ -1576,6 +1583,136 @@ function step(n) {
         failures.push('guest: a buddy picked as who is here is on the list '
           + 'as "' + pick.name + '" rather than the name their shelf '
           + 'publishes');
+      }
+    }
+
+    /* AND A POUR FOR A LINKED GUEST REACHES THEM. It was the host's own note
+       and nothing more, which was true only while there was no way to link a
+       guest to a buddy from that screen. The send is screen code and the walk
+       has no Firebase, so shareTasting is swapped for a recorder: what is
+       under test is that pourNow reaches the door at all, with the right
+       person and the right bottle, and that Undo takes it back. */
+    {
+      const share = await page.evaluate(() => {
+        const wasGuests = JSON.stringify(S.guests);
+        const wasHist = JSON.stringify(S.history);
+        const wasShelves = JSON.stringify(SHARED.shelves || {});
+        const wasUser = FB.user;
+        const realShare = window.shareTasting;
+        const realUn = window.unshareTasting;
+        const out = { sent: 0, who: '', bottle: '', title: '', took: 0,
+                      plain: 0, err: '' };
+        try {
+          if (!FB.user) FB.user = { uid: 'walk-send', displayName: 'Walker' };
+          window.shareTasting = tr => {
+            if (!tr) return null;
+            out.sent++;
+            out.who = (tr.who || []).join(',');
+            out.bottle = ((tr.pours || [])[0] || {}).k || '';
+            out.title = tr.flight || '';
+            return 1234;
+          };
+          window.unshareTasting = () => { out.took++; };
+          const k = (S.bottles.filter(b => L.isOpen(b))[0] || {}).k;
+          if (!k) { out.err = 'no open bottle to pour'; throw 0; }
+
+          /* A GUEST WITH NO ACCOUNT SENDS NOTHING, which is the half a
+             check that only counts sends cannot tell from a broken one. */
+          const plain = L.guestAdd(S.guests, 'Walk Stranger', Date.now());
+          S.guests = plain.guests;
+          pourNow(k, { guest: plain.key });
+          out.plain = out.sent;
+
+          const add = L.guestAdd(S.guests, 'Walk Bill', Date.now());
+          S.guests = L.guestLink(add.guests, add.key, 'uid-walk-send');
+          SHARED.shelves = Object.assign({}, SHARED.shelves || {},
+            { 'uid-walk-send': { name: 'Walk Bill' } });
+          pourNow(k, { guest: add.key });
+
+          /* AND UNDO TAKES IT BACK OFF THEIR RECORD. */
+          const undo = [...document.querySelectorAll('#toast button')]
+            .filter(b => /Undo/.test(b.textContent))[0];
+          if (undo) undo.click();
+        } catch (e) { if (e) out.err = String(e && e.message || e); }
+        window.shareTasting = realShare;
+        window.unshareTasting = realUn;
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+        S.guests = JSON.parse(wasGuests);
+        S.history = JSON.parse(wasHist);
+        SHARED.shelves = JSON.parse(wasShelves);
+        FB.user = wasUser;
+        return out;
+      });
+      if (share.err) {
+        failures.push('guest: the pour to a linked buddy could not be '
+          + 'driven - ' + share.err);
+      } else if (share.plain !== 0) {
+        failures.push('guest: a pour for a guest with no account was sent '
+          + 'to somebody anyway');
+      } else if (share.sent !== 1) {
+        failures.push('guest: a pour for a guest linked to a buddy reached '
+          + 'nobody - it was sent ' + share.sent + ' time(s)');
+      } else if (share.who !== 'uid-walk-send') {
+        failures.push('guest: the pour was sent to "' + share.who
+          + '" rather than the account the guest is linked to');
+      } else if (!share.bottle) {
+        failures.push('guest: the pour sent to a buddy names no bottle');
+      } else if (share.title !== 'a pour') {
+        failures.push('guest: one pour reaches them called "' + share.title
+          + '", which promises an evening that did not happen');
+      } else if (share.took !== 1) {
+        failures.push('guest: undoing a shared pour left it standing on '
+          + 'their record');
+      }
+    }
+
+    /* THE TWO TABS AT THE TOP OF A LOOK BACKWARD. Two panels showing at
+       once, or neither, is the failure a tabbed pair has; show(name) only
+       moves a class, so this drives the chips themselves. */
+    {
+      const tabs = await page.evaluate(() => {
+        const wasWhere = POUR.where;
+        const wasHist = POUR.hist;
+        const out = { chips: 0, onGuests: '', onPours: '', err: '' };
+        const seen = () => {
+          const up = id => {
+            const e = document.getElementById(id);
+            return e && !e.hidden ? id : '';
+          };
+          return [up('histBody'), up('recapBody'), up('guestsBody')]
+            .filter(Boolean).join('+');
+        };
+        try {
+          POUR.where = 'history';
+          POUR.hist = 'pours';
+          renderPourWhere();
+          const chip = label => [...document.querySelectorAll('#histTabs .chip')]
+            .filter(c => c.textContent.trim() === label)[0];
+          out.chips = document.querySelectorAll('#histTabs .chip').length;
+          if (!chip('Guests') || !chip('Pours')) { out.err = 'no tabs'; throw 0; }
+          chip('Guests').click();
+          out.onGuests = seen();
+          chip('Pours').click();
+          out.onPours = seen();
+        } catch (e) { if (e) out.err = String(e && e.message || e); }
+        POUR.where = wasWhere;
+        POUR.hist = wasHist;
+        try { renderPourWhere(); } catch (e) {}
+        return out;
+      });
+      if (tabs.err) {
+        failures.push('history: the two tabs could not be driven - '
+          + tabs.err);
+      } else if (tabs.chips !== 2) {
+        failures.push('history: it draws ' + tabs.chips + ' tabs, not two');
+      } else if (tabs.onGuests !== 'guestsBody') {
+        failures.push('history: pressing Guests shows "' + tabs.onGuests
+          + '" rather than the guests page alone');
+      } else if (tabs.onPours !== 'histBody+recapBody') {
+        failures.push('history: pressing Pours shows "' + tabs.onPours
+          + '" rather than the pours and the write-up');
       }
     }
 

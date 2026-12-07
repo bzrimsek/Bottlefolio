@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.57  Build 2026-12-06 07:23 PM ET
+     Version : v2.9.58  Build 2026-12-06 08:02 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.58  2026-12-06  One place for everybody you pour for, a pour that reaches a linked buddy's own app, and a buddy with no name no longer offered as somebody to pick.
 // v2.9.57  2026-12-06  A buddy can be the person in the room, the link to one is where you can see it, a shelf read off a photograph is open rather than sealed, and a…
 // v2.9.56  2026-12-06  A door to pour a guest a bottle you picked, the library's intake taken off the admin page and given to the machine, and two fixes to the jobs that…
 // v2.9.55  2026-12-06  Photographing a shelf, in four parts, then four things found by opening the app and one learned about the checks themselves.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.51  2026-12-06  The lookup model is Haiku 5.5, where it was Haiku 4.5.
 // v2.9.50  2026-12-06  The snapshot age now comes from the stamp snapshot.js writes rather than from a file mtime.
 // v2.9.49  2026-12-06  The live scan now asks how stale the shelf snapshot is, which was the one question nothing in the project ever asked.
-// v2.9.48  2026-12-06  The shelf snapshot was 29 days old and is refreshed.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2919,8 +2919,13 @@ body.giftonly{padding:0}
        next renderRecap had nothing to append to. Both are hidden and shown
        by the same rule instead, which is the arrangement that cannot be
        broken by somebody else emptying a container. -->
+  <!-- TWO THINGS A LOOK BACKWARD IS ABOUT: the pours, and the people they
+       were for. Tabbed rather than stacked, because the people list is for
+       keeping and the pours are for reading. -->
+  <div class="chiprow" id="histTabs" hidden></div>
   <div id="recapBody" hidden></div>
   <div id="histBody" hidden></div>
+  <div id="guestsBody" hidden></div>
   <div id="pourHome">
   <!-- KNOWING WHAT YOU WANT IS THE SHORTEST PATH: search
        what you own and pour it, without spinning for it. -->
@@ -3155,6 +3160,19 @@ body.giftonly{padding:0}
      read it, close it, start over - for the same reason the shelf charts
      did, and with the same cost: no sort, no search, no narrowing, and no
      way back, because a modal is not a place. This is a place. -->
+<!-- ONE PERSON YOU POUR FOR. A place rather than a sheet, for the reason
+     the shelf below is one: the list grows, so what they have had belongs a
+     click away instead of crowding every row. -->
+<section id="scr-person" class="screen">
+  <div class="hdr">
+    <h1 id="personTitle">Someone</h1>
+    <div class="hdr-acts">
+      <button class="btn btn-sm ghost backbtn">‹ Back</button>
+    </div>
+  </div>
+  <div id="personBody"></div>
+</section>
+
 <section id="scr-theirs" class="screen">
   <div class="hdr">
     <h1 id="theirsTitle">Their shelf</h1>
@@ -3292,8 +3310,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.57';
-const BUILD_TIME  = '2026-12-06 07:23 PM ET';
+const APP_VERSION = '2.9.58';
+const BUILD_TIME  = '2026-12-06 08:02 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9575,9 +9593,9 @@ L.FEATURES = [
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Who is here', src: 'Taste, with a guest, above the box',
-    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Invite one to join sends the buddy link, which carries no access and ends in an account they hold themselves. With somebody picked it reads Invite them by name and carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name \u2014 it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. Or a buddy lists everybody sharing a shelf with you who is not already on the list, and picking one puts them on it under the name their own shelf publishes, with their account attached in the same move \u2014 a name you have typed in before is asked about rather than merged, because one account is one person. If they already hold an account you can see, This is one of my buddies draws under their name on this screen and joins the two up by hand \u2014 the offer only ever arrived with a buddy request, so somebody who signed up before you wrote their name down could not be joined at all. Once joined they keep every pour logged against them and move out of Guests into Who was there. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. Taking somebody off the list leaves every pour in the log.' },
+    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. Or a buddy lists everybody sharing a shelf with you who is not already on the list, and picking one puts them on it under the name their own shelf publishes, with their account attached in the same move \u2014 a name you have typed in before is asked about rather than merged, because one account is one person. A guest linked to an account keeps every pour logged against them and moves out of Guests into Who was there; this screen says which buddy they are, and the list here keeps them, marked buddy. Keeping the list \u2014 inviting somebody, saying which buddy they are, taking them off \u2014 is all on History, under Guests. A buddy who has published no name is not offered to pick, since the only question the list asks is which person they are. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. A pour for somebody linked to an account reaches their app as well as your log, called a pour rather than a tasting; Undo takes it back off their record too.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
-    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record.' },
+    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for.' },
   { term: 'Yourself and your shelf', src: 'Home, below what you poured',
     def: 'The section holding the two cards that tell your taste apart from '
       + 'your collection: the radar, and the questions that shape it. '
@@ -9665,6 +9683,10 @@ L.FEATURES = [
     def: 'A sixth way of choosing, and the only one that is not about distance. The five rungs ask how far from what they named: same house, same corner, same kind, and so on. This one asks what your notes say instead, so it can answer for something you have never owned and from a house you have nothing of. It shows what the two share, and only bottles you could actually pour. It is quiet when their whisky has too little written about it to compare. Your own taste is left out here on purpose: yours are ranked by how much of THEIR bottle they carry, rarest flavors counting for most, because you are pouring for them.' },
   { term: 'At home, Out, With a guest, History', src: 'Taste, under the title',
     def: 'One control with four states, one shown at a time. At home spins the machine against what you have open. Out is for a bar, a shop or someone\u2019s kitchen: photograph the shelf and it says which are worth your pour. With a guest picks for a visitor. History is what you have poured.' },
+  { term: 'Pours, Guests', src: 'Taste, History, at the top',
+    def: 'Two things a look backward is about. Pours is the dated record and the write-up above it. Guests is everybody you pour for, which had no home at all \u2014 inviting somebody sat inside the Who is here sheet, saying which buddy they are sat on the pouring screen, and taking them off sat back in the sheet, so no one place answered who you pour for.' },
+  { term: 'Who you pour for', src: 'Taste, History, Guests',
+    def: 'Everybody you pour for, guests and buddies in one list, each marked as what they are \u2014 a buddy you have never poured for is on it too, since the question the page answers is who you pour for. The two records stay as separate as they have always been; only the page is shared. A row is a name and a line, and opens that person: everything they have had here, and the things you can do about them. The list grows, so what somebody has had is a click away rather than three chips deep on every row. Invite to join sends the buddy link, which carries no access and ends in an account they hold themselves \u2014 it carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name, and it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. This is one of my buddies joins a guest to an account you can already see, which the app can never do for you: a name is the most a name can prove. It is offered only when some buddy is not already standing in for a guest, because one account is one person. Take off the list leaves every pour in the log. Someone new asks for a name and nothing else \u2014 no number and no address. A buddy not on the guest list is offered none of these: there is no record of them to act on until you pour for one, which makes it.' },
   { term: 'What you both taste', src: 'Buddies, one person, under the circles',
     def: 'The circles above show the bottles you both own. This shows the '
       + 'flavors, which is the more useful question between two people who '
@@ -12282,7 +12304,15 @@ L.buddyUnlinked = function (guests, shelves) {
   L.guestList(guests).forEach(g => { if (g.uid) taken[g.uid] = 1; });
   return Object.keys(shelves || {})
     .filter(u => !taken[u])
-    .map(u => ({ uid: u, name: (shelves[u] || {}).name || 'a buddy' }))
+    .map(u => ({ uid: u, name: (shelves[u] || {}).name || '' }))
+    /* AND ONE WITH NO PUBLISHED NAME IS NOT SOMEBODY YOU CAN PICK. It read
+       'a buddy' and drew as a chip saying exactly that, beside three real
+       names - a coin flip dressed as a choice, and nothing to tell the host
+       which person they were pointing at. The whole question this list asks
+       is WHICH person, so an account that answers it with nothing is left
+       out until it publishes a name, the same way two guests of one name
+       answer nothing rather than one of them being picked. */
+    .filter(b => b.name)
     .sort((a, b) => a.name.localeCompare(b.name));
 };
 
@@ -12294,6 +12324,70 @@ L.buddyUnlinked = function (guests, shelves) {
    because a buddy sitting in your room still gets a pour out of your bottle
    and your own log is the only record of it; it is only here, where the two
    lists stand side by side, that one of them has to give. */
+/* THAT A GUEST IS A BUDDY, SAID OUT LOUD. The link wrote correctly and
+   showed nothing: the pour picker deliberately keeps a linked guest, because
+   a buddy sitting in your room still gets a pour out of your bottle, so the
+   only sign anything happened was the link button DISAPPEARING - a removal,
+   which nobody sees unless they were watching for it. "I said Big Bill is a
+   buddy and picked him. Why would it not clean up automatically?" It had;
+   there was no way to tell. */
+L.guestBuddySay = function (guestName, buddyName) {
+  const g = L.guestClean(guestName);
+  const b = L.guestClean(buddyName);
+  if (!g) return '';
+  if (!b || b.toLowerCase() === g.toLowerCase()) {
+    return g + ' holds an account \u2014 one of your buddies.';
+  }
+  return g + ' is your buddy ' + b + '.';
+};
+
+L.HIST_TABS = [['pours', 'Pours'], ['guests', 'Guests']];
+
+/* EVERYBODY YOU POUR FOR, AND WHAT CAN BE DONE WITH THEM. Keeping the list
+   was spread over three screens - Invite inside the pour picker, the buddy
+   link on the guest screen, Take off the list back in the picker - so no one
+   place answered "who do I pour for, and which of them hold an account".
+
+   EVERYBODY, NOT JUST THE GUEST LIST: "I pour with a guest or a buddy", so
+   one list of people with each marked, and a buddy you have never poured for
+   is on it too. Becoming a buddy is then a change of marking rather than a
+   move between screens, which is the whole point of there being one page.
+
+   A buddy who is not on the guest list has NO KEY, because a key is built
+   from the name a host typed and nobody has typed one. Nothing that acts on
+   a guest record is offered for them - there is no record yet - and one is
+   made the moment they are poured for, through L.guestFromBuddy.
+
+   `invite` and `link` are offers and need an account of your own; `link`
+   needs somebody to link TO, which is why an empty buddy list hides it
+   rather than opening an empty picker. Sorted by name across both halves:
+   the order accounts arrive in is the order they were granted. */
+L.guestPeople = function (guests, shelves, signedIn) {
+  const live = shelves || {};
+  const free = L.buddyUnlinked(guests, live).length > 0;
+  const seen = {};
+  const rows = L.guestList(guests).map(g => {
+    if (g.uid) seen[g.uid] = 1;
+    return {
+      key: g.key,
+      name: g.name,
+      uid: g.uid || '',
+      buddy: g.uid ? ((live[g.uid] || {}).name || '') : '',
+      onList: true,
+      invite: !!signedIn && !g.uid,
+      link: !!signedIn && !g.uid && free,
+      drop: true
+    };
+  });
+  Object.keys(live).forEach(u => {
+    const nm = (live[u] || {}).name || '';
+    if (seen[u] || !nm) return;
+    rows.push({ key: '', name: nm, uid: u, buddy: nm, onList: false,
+                invite: false, link: false, drop: false });
+  });
+  return rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+};
+
 L.guestsHere = function (guests, buddyShelves) {
   const live = buddyShelves || {};
   return L.guestList(guests).filter(g => !(g.uid && live[g.uid]));
@@ -17507,6 +17601,15 @@ L.ACTIONS = [
   {
     id: 'photograph a subject',
     through: ['subjectPills'],
+    pressed: [],
+    allow: {}
+  },
+  /* LEAVING AN EVENING WHERE THE PEOPLE IN IT CAN READ IT. One sender until
+     a pour for a linked buddy became a second; two copies of the path, the
+     error wording and the log line is exactly what this list exists to stop. */
+  {
+    id: 'share an evening with a buddy',
+    through: ['shareTasting'],
     pressed: [],
     allow: {}
   },
@@ -36885,6 +36988,12 @@ L.giftText = function (rows, who) {
    database requires an account for every read. The names ride in the URL
    fragment, which is never sent to the host. Names only: no prices, and no
    reasons, which belong to whoever wrote them. */
+/* WHAT ONE POUR IS CALLED when it reaches the other person. The record shape
+   is a flight's, because a pour for a linked buddy travels the same road a
+   flight run does rather than growing a second one - but calling it "a
+   tasting" on their screen would promise an evening that did not happen. */
+L.POUR_TITLE = 'a pour';
+
 L.tastingRecord = function (f, poured, catalog, who, host, when) {
   const cat = catalog || {};
   const keys = (poured || []).filter(Boolean);
@@ -41458,16 +41567,33 @@ function pourNow(k, opts) {
   renderPayline(); renderHome();
   if (o.after) o.after();
 
+  /* AND IF THEY HOLD AN ACCOUNT, IT REACHES THEM. A pour for a guest was the
+     host's own note and nothing more, which was a statement of fact while
+     there was no way to link a guest to a buddy from this screen - the moment
+     one is linked there is somewhere for the pour to go. The same road a
+     flight run takes, through the same door, so the two cannot drift. */
+  const uid = o.guest ? ((S.guests || {})[o.guest] || {}).uid : '';
+  const sent = uid ? shareTasting(
+    L.tastingRecord({ title: L.POUR_TITLE }, [k], S.catalog, [uid],
+      S.displayName || L.suggestName(FB.user), o.when || L.todayISO()),
+    'the pour you shared with ' + L.guestName(S.guests, o.guest)) : null;
+
   // Undo lives in the toast, because a one-tap control needs a one-tap
   // way back and a confirmation would defeat the point of it.
+  /* SAY IT REACHED THEM. A write nobody can see is a write nobody trusts. */
   toast('Poured ' + p.name.slice(0, 30)
-    + (o.guest ? ' for ' + L.guestName(S.guests, o.guest) : ''), {
+    + (o.guest ? ' for ' + L.guestName(S.guests, o.guest) : '')
+    + (sent ? ' — it is on their record too' : ''), {
     label: 'Undo',
     action: () => {
       const i = S.history.lastIndexOf(entry);
       if (i >= 0) S.history.splice(i, 1);
       /* And remembered as removed, or the next sync merges it back in. */
       S.removed = L.tombstone(S.removed, L.recordId('history', entry));
+      /* AND OFF THEIR RECORD TOO. A pour undone must not stand on somebody
+         else's evening; their device may already have applied it, which is
+         the best this can do and better than leaving it. */
+      if (sent) unshareTasting(sent);
       save_(); renderPayline(); renderHome();
       if (o.after) o.after();
       toast('Not poured after all');
@@ -50732,7 +50858,7 @@ const DIAG = { logAll: false };
 const RECAP = { span: 'month', text: null, stamp: null, busy: false };
 
 // Which kind of pour the screen is set up for. Home, because most are.
-const POUR = { where: 'home' };
+const POUR = { where: 'home', hist: 'pours' };
 
 /* WHAT EACH VERSION CONTROL DOES, keyed by the button's own text. A table
    rather than twenty-five lines inside the function that draws them. */
@@ -52457,10 +52583,7 @@ function renderPourWhere() {
       try {
         if (id === 'away') renderAway();
         if (id === 'guest') renderGuest();
-        if (id === 'history') {
-          renderRecap(document.getElementById('recapBody'));
-          renderHistory();
-        }
+        if (id === 'history') drawHistTab();
       } catch (e) {
         appLog('taste: ' + id + ' would not draw \u2014 '
           + ((e && e.message) || e));
@@ -52474,12 +52597,22 @@ function renderPourWhere() {
   const hist = document.getElementById('histBody');
   if (home) home.hidden = (POUR.where !== 'home');
   if (away) away.hidden = (POUR.where !== 'away');
-  if (hist) hist.hidden = (POUR.where !== 'history');
   const gst = document.getElementById('guestBody');
   if (gst) gst.hidden = (POUR.where !== 'guest');
-  /* The recap shows with the history, being the same look backward. */
+  /* A LOOK BACKWARD IS TWO THINGS NOW: the pours, and the people they were
+     for. The tab row shows with the screen; each panel shows with its tab,
+     so switching can never leave two of them up at once. */
+  const back = (POUR.where === 'history');
+  const tabs = document.getElementById('histTabs');
+  if (tabs) tabs.hidden = !back;
+  const people = document.getElementById('guestsBody');
+  const onPours = back && POUR.hist !== 'guests';
+  if (hist) hist.hidden = !onPours;
+  /* The recap shows with the pours, being the same look backward. */
   const rec = document.getElementById('recapBody');
-  if (rec) rec.hidden = (POUR.where !== 'history');
+  if (rec) rec.hidden = !onPours;
+  if (people) people.hidden = !(back && POUR.hist === 'guests');
+  if (back) renderHistTabs();
 }
 
 /* Where you are, and the read on screen. IN MEMORY ONLY: it is rebuilt
@@ -53623,14 +53756,15 @@ function guestWhoRow(card) {
      The offer drew inside the picker and only for the guest ALREADY picked -
      and picking one closes the picker - so finding it meant choosing them,
      reopening the sheet, and knowing to look in it. */
-  const free = FB.user && !((S.guests || {})[GUEST.who] || {}).uid
-    ? L.buddyUnlinked(S.guests, (SHARED && SHARED.shelves) || {})
-    : [];
-  if (!free.length) return;
-  const lk = el('button', 'btn ghost wide', 'This is one of my buddies');
-  lk.style.marginTop = '9px';
-  lk.onclick = () => guestLinkPick(GUEST.who, free);
-  card.appendChild(lk);
+  const mine = (S.guests || {})[GUEST.who] || {};
+  /* AND WHEN IT IS DONE, SAY SO. The pour picker deliberately keeps a linked
+     guest, so the only sign the link landed was this button disappearing -
+     a removal, which nobody sees. */
+  if (mine.uid) {
+    card.appendChild(el('div', 'src',
+      L.guestBuddySay(mine.name, buddyName(mine.uid))));
+    return;
+  }
 }
 
 /* A BUDDY CHOSEN AS THE PERSON IN THE ROOM. L.guestFromBuddy decides which of
@@ -53717,7 +53851,12 @@ function guestLinkPick(key, choices) {
         S.guests = L.guestLink(S.guests, key, b.uid);
         save_();
         closeModal();
+        /* WHEREVER IT WAS MADE FROM. The offer is on the person page and the
+           pouring screen reads the same record, so both are redrawn rather
+           than the caller being asked which it was. */
         renderGuest();
+        renderGuestsPage();
+        if (PERSON) renderPerson();
         appLog('a guest was linked to a buddy by hand');
         toast(nm + ' is ' + b.name);
       };
@@ -53742,12 +53881,19 @@ function openGuestPicker() {
       const c = el('button', 'chip', label);
       c.type = 'button';
       c.dataset.on = (GUEST.who === key);
+
       c.setAttribute('aria-pressed', GUEST.who === key ? 'true' : 'false');
       c.onclick = () => { guestPick(key); closeModal(); };
       rr.appendChild(c);
     };
     chip('', 'Nobody in particular');
-    L.guestList(S.guests).forEach(g => chip(g.key, g.name));
+    /* WHICH OF THEM HOLD AN ACCOUNT. A linked guest stays on this list on
+       purpose - a buddy in your room still gets a pour out of your bottle -
+       and looked identical to one who had never been linked, so the link
+       appeared to have done nothing. A title attribute is no answer on a
+       phone, so it goes in the label. */
+    L.guestList(S.guests).forEach(g => chip(g.key,
+      g.uid ? g.name + ' \u00b7 buddy' : g.name));
     m.appendChild(rr);
 
     /* AND THE BUDDIES, who could not be picked here at all: the list was
@@ -53778,11 +53924,12 @@ function openGuestPicker() {
     add.onclick = () => { closeModal(); guestAddAsk(); };
     m.appendChild(add);
 
-    /* THE SAME INVITE EVERY OTHER SCREEN SENDS, and FOR the guest in hand
-       when there is one. A link made for somebody carries an id, so letting
-       them in afterwards says which person rather than asking about a name;
-       with nobody picked there is nobody to make it for. A guest who
-       already holds an account needs no invite at all. */
+    /* TAKING SOMEBODY OFF THE LIST MOVED to Taste > History > Guests, with
+       the rest of keeping the list. INVITING DID NOT: it is the one thing
+       you reach for with the person standing in front of you, so it stays
+       here as well - one door, two entrances. With somebody picked it is
+       made FOR them and carries an id; with nobody picked there is nobody
+       to make it for and the plain link goes. */
     if (FB.user) {
       const picked = GUEST.who
         && !((S.guests || {})[GUEST.who] || {}).uid
@@ -53796,22 +53943,6 @@ function openGuestPicker() {
         showInvite();
       };
       m.appendChild(inv);
-    }
-
-    if (GUEST.who) {
-      const off = el('button', 'btn ghost wide',
-        'Take ' + L.guestName(S.guests, GUEST.who) + ' off the list');
-      off.style.marginTop = '9px';
-      off.onclick = () => {
-        const nm = L.guestName(S.guests, GUEST.who);
-        S.guests = L.guestDrop(S.guests, GUEST.who);
-        GUEST.who = '';
-        save_();
-        closeModal();
-        renderGuest();
-        toast(nm + ' is off the list \u2014 the pours stay in the log');
-      };
-      m.appendChild(off);
     }
 
     const close = el('button', 'btn ghost wide', 'Close');
@@ -54664,6 +54795,137 @@ function latelyBlock(host) {
          was written included. */
       latelyBlock(host);
     });
+}
+
+/* THE TWO TABS AT THE TOP OF A LOOK BACKWARD. Separate from renderHistory,
+   which another caller draws into a container of its own and which is at its
+   size allowance besides. */
+function renderHistTabs() {
+  const row = document.getElementById('histTabs');
+  if (!row) return;
+  row.innerHTML = '';
+  L.HIST_TABS.forEach(t => {
+    const c = el('button', 'chip', t[1]);
+    c.type = 'button';
+    c.dataset.on = (POUR.hist === t[0]);
+    c.setAttribute('aria-pressed', POUR.hist === t[0] ? 'true' : 'false');
+    c.onclick = () => { POUR.hist = t[0]; renderPourWhere(); drawHistTab(); };
+    row.appendChild(c);
+  });
+}
+
+/* WHICHEVER TAB IS SHOWING, DRAWN. One place, so the chip press and the
+   arrival on the screen cannot draw different things. */
+function drawHistTab() {
+  if (POUR.hist === 'guests') { renderGuestsPage(); return; }
+  renderRecap(document.getElementById('recapBody'));
+  renderHistory();
+}
+
+/* EVERYBODY YOU POUR FOR, IN ONE PLACE. Keeping the list was spread over
+   three screens and no one of them answered "who do I pour for". Guests and
+   buddies together, marked, because that is the question - the two records
+   stay as separate as they have always been. A row is a NAME and one line:
+   the list grows, so what somebody has had is a click away rather than three
+   chips deep on every row. */
+function renderGuestsPage() {
+  const box = document.getElementById('guestsBody');
+  if (!box) return;
+  box.innerHTML = '';
+  const card = el('div', 'sheet');
+  const people = L.guestPeople(S.guests, (SHARED && SHARED.shelves) || {},
+    !!FB.user);
+  card.appendChild(el('h3', null, 'Who you pour for'));
+  if (!people.length) {
+    card.appendChild(el('div', 'empty',
+      'Nobody yet. Add one from With a guest.'));
+  }
+  people.forEach(g => card.appendChild(guestListRow(g)));
+  const add = el('button', 'btn wide', 'Someone new');
+  add.style.marginTop = '11px';
+  add.onclick = () => guestAddAsk();
+  card.appendChild(add);
+  box.appendChild(card);
+}
+
+/* ONE NAME AND ONE LINE, opening the person. */
+function guestListRow(g) {
+  const r = el('button', 'item');
+  r.style.cssText = 'width:100%;text-align:left';
+  const left = el('div');
+  left.appendChild(el('div', 'nm oneline', g.name));
+  left.appendChild(el('div', 'src', g.uid
+    ? (g.onList ? 'One of your buddies' : 'A buddy — not poured for yet')
+    : (L.guestHadLine(S.history, g.key, S.catalog, 2) || 'Nothing yet')));
+  r.appendChild(left);
+  r.appendChild(el('div', 'pf', '›'));
+  r.onclick = () => showPerson(g);
+  return r;
+}
+
+let PERSON = null;
+
+/* ONE PERSON: what they have had, and the things you can do about them. */
+function showPerson(g) {
+  PERSON = g;
+  renderPerson();
+  goTo('person');
+}
+
+function renderPerson() {
+  if (!PERSON) return;
+  /* READ AGAIN rather than trusted: a link or a drop made on this screen
+     changes what may be done next, and the row was built before any of it. */
+  const now = L.guestPeople(S.guests, (SHARED && SHARED.shelves) || {},
+    !!FB.user).filter(r => PERSON.key ? r.key === PERSON.key
+      : r.uid === PERSON.uid)[0];
+  const g = now || PERSON;
+  PERSON = g;
+  const t = document.getElementById('personTitle');
+  if (t) t.textContent = g.name;
+  const box = document.getElementById('personBody');
+  if (!box) return;
+  box.innerHTML = '';
+  const card = el('div', 'sheet');
+  card.appendChild(el('div', 'src', g.uid
+    ? L.guestBuddySay(g.name, g.buddy)
+    : 'A guest — your own note. Nothing about them is published.'));
+  card.appendChild(el('h3', null, 'What they have had here'));
+  const line = g.key
+    ? L.guestHadLine(S.history, g.key, S.catalog, 40) : '';
+  card.appendChild(el('div', 'sub',
+    line || 'Nothing poured for them here yet.'));
+  personActs(card, g);
+  box.appendChild(card);
+}
+
+/* THE THINGS THAT CAN BE DONE WITH THEM. The engine says which are offered;
+   this draws them. */
+function personActs(card, g) {
+  const acts = el('div', 'chiprow');
+  acts.style.marginTop = '11px';
+  const act = (label, go) => {
+    const c = el('button', 'chip', label);
+    c.type = 'button';
+    c.onclick = go;
+    acts.appendChild(c);
+  };
+  if (g.invite) act('Invite to join', () => guestInviteNow(g.key));
+  if (g.link) {
+    act('This is one of my buddies', () => guestLinkPick(g.key,
+      L.buddyUnlinked(S.guests, (SHARED && SHARED.shelves) || {})));
+  }
+  if (g.drop) {
+    act('Take off the list', () => {
+      S.guests = L.guestDrop(S.guests, g.key);
+      if (GUEST.who === g.key) GUEST.who = '';
+      save_();
+      renderGuestsPage();
+      goTo('pour');
+      toast(g.name + ' is off the list — the pours stay in the log');
+    });
+  }
+  card.appendChild(acts);
 }
 
 function renderHistory(host, compact, withX) {
@@ -58370,18 +58632,10 @@ function runFlightNow(f, after, when, extra) {
      it. Under the host's OWN uid: see L.tastingRecord for why the host
      does not write to a guest. */
   if ((rec.with || []).length && FB.user) {
-    const tr = L.tastingRecord(f, poured, S.catalog, rec.with,
-      S.displayName || L.suggestName(FB.user), when);
-    if (tr) {
-      firebase.database()
-        .ref('bz-apps/whisky/tastings/' + FB.user.uid + '/' + Date.now())
-        .set(L.fbEncode(tr))
-        .then(() => { appLog('tasting shared with ' + rec.with.length);
-          fbWroteOk('tasting'); })
-        .catch(e => fbWriteFailed('tasting', 'the evening you shared with '
-          + rec.with.length + (rec.with.length === 1 ? ' buddy' : ' buddies'),
-          e));
-    }
+    shareTasting(L.tastingRecord(f, poured, S.catalog, rec.with,
+      S.displayName || L.suggestName(FB.user), when),
+      'the evening you shared with ' + rec.with.length
+        + (rec.with.length === 1 ? ' buddy' : ' buddies'));
   }
 
   const said = poured.length + ' pours logged'
@@ -60688,6 +60942,44 @@ function fbPushShared(force) {
       'the copy of your shelf your buddies read', e));
 }
 
+/* AN EVENING LEFT WHERE THE PEOPLE IN IT CAN READ IT. Under the host's OWN
+   uid: see L.tastingRecord for why the host does not write to a guest.
+
+   ONE DOOR, because there are two senders now. A flight run has always sent
+   one; a pour for a guest linked to a buddy sends one too, since the moment
+   that guest holds an account there is somewhere for the pour to go besides
+   the host's own log. Copying the write would have been a second place for
+   the path, the error wording and the log line to drift apart. Returns the
+   stamp it wrote under, so a sender that can be undone can take it back. */
+function shareTasting(tr, what) {
+  if (!tr || !FB.user) return null;
+  const at = Date.now();
+  firebase.database()
+    .ref('bz-apps/whisky/tastings/' + FB.user.uid + '/' + at)
+    .set(L.fbEncode(tr))
+    .then(() => { appLog('tasting shared with ' + (tr.who || []).length);
+      fbWroteOk('tasting'); })
+    .catch(e => fbWriteFailed('tasting', what, e));
+  return at;
+}
+
+/* AND TAKING ONE BACK, for a pour undone from its toast. The other device
+   may already hold it; this is the best that can be done and is better than
+   leaving a pour that did not happen standing on somebody else's record. */
+function unshareTasting(at) {
+  if (!at || !FB.user) return;
+  firebase.database()
+    .ref('bz-apps/whisky/tastings/' + FB.user.uid + '/' + at)
+    .remove()
+    .then(() => { appLog('a shared pour was taken back');
+      fbWroteOk('tasting'); })
+    /* A REMOVAL THAT FAILS IS WORTH HEARING ABOUT: the pour stands on their
+       record while this device shows it undone, which is the one state
+       nobody can see from either side. */
+    .catch(e => fbWriteFailed('tasting',
+      'taking back the pour you shared', e));
+}
+
 // A shelf somebody has shared with you. The snapshot only — their private
 // node is not readable at all any more.
 function fbReadShelf(uid) {
@@ -62093,7 +62385,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.57</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.58</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
@@ -62146,7 +62438,8 @@ const TAB_RENDER = {
       renderRecap(document.getElementById('recapBody'));
       // Compact: the last few, scrolling, as on Home. The dated record is
       // a page in itself and this is a glance at the top of a screen.
-      renderHistory(document.getElementById('histBody'), true, true); },
+      renderHistory(document.getElementById('histBody'), true, true);
+      renderGuestsPage(); },
   shelf: () => { renderShelfFilters(); renderShelf(); },
   flights: () => renderFlights(),
   home: () => renderHome(),

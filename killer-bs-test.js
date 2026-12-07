@@ -587,8 +587,15 @@ eq('the free ones are offered, sorted by name',
 eq('a buddy whose guest was taken off the list is free again',
   L.buddyUnlinked({ old: { name: 'Old', uid: 'u4', off: true } },
     { u4: { name: 'Pat' } }).length, 1);
-eq('a buddy with no name still reads as somebody',
-  L.buddyUnlinked({}, { u8: {} })[0].name, 'a buddy');
+/* AND ONE WITH NO PUBLISHED NAME IS NOT OFFERED. It read 'a buddy' and drew
+   as a chip saying exactly that, beside three real names: a coin flip dressed
+   as a choice. The question this list asks is WHICH person, so an account
+   that answers it with nothing is left out until it publishes a name. */
+eq('a buddy with no published name is not offered at all',
+  L.buddyUnlinked({}, { u8: {} }).length, 0);
+eq('and does not hide the ones that have names',
+  L.buddyUnlinked({}, { u8: {}, u2: { name: 'Pat' } })
+    .map(b => b.name).join(','), 'Pat');
 eq('no buddies at all is an empty list',
   L.buddyUnlinked(gMix, {}).length, 0);
 eq('and no guests leaves every buddy free',
@@ -640,6 +647,77 @@ eq('and no guests leaves every buddy free',
   eq('and no name is nothing to add',
     L.guestFromBuddy({}, 'u3', '  '), null);
 }
+
+/* EVERYBODY YOU POUR FOR, AND WHAT CAN BE DONE WITH THEM. Keeping the list
+   was spread over three screens - Invite inside the pour picker, the buddy
+   link on the guest screen, Take off the list back in the picker - so no one
+   place answered "who do I pour for, and which of them hold an account". */
+{
+  const shelves = { u1: { name: 'Ren Takeda' }, u5: { name: 'Zoe' } };
+  const gs = L.guestLink(L.guestAdd(L.guestAdd({}, 'Ren Takeda', 1).guests,
+    'Stranger', 1).guests, L.guestKey('Ren Takeda'), 'u1');
+  const rows = L.guestPeople(gs, shelves, true);
+  /* EVERYBODY, NOT JUST THE GUEST LIST ("I pour with a guest or a buddy"):
+     two guests plus Zoe, a buddy never poured for. */
+  eq('everybody you pour for is a row', rows.length, 3);
+  eq('and they read in one order, by name',
+    rows.map(r => r.name).join(','), 'Ren Takeda,Stranger,Zoe');
+  const never = rows.filter(r => r.name === 'Zoe')[0];
+  eq('a buddy never poured for is on the list', !!never, true);
+  eq('and is marked as not on the guest list', never.onList, false);
+  eq('with no key, because nobody has typed a name for them',
+    never.key, '');
+  eq('nothing that acts on a guest record is offered for them',
+    never.invite || never.link || never.drop, false);
+  eq('but they are named as the buddy they are', never.buddy, 'Zoe');
+  const linked = rows.filter(r => r.uid)[0];
+  const plain = rows.filter(r => !r.uid)[0];
+  eq('a linked one says which buddy they are', linked.buddy, 'Ren Takeda');
+  eq('and is not offered an invite, holding an account already',
+    linked.invite, false);
+  eq('nor a link, being linked', linked.link, false);
+  eq('one with no account is offered an invite', plain.invite, true);
+  eq('and a link, there being a buddy free', plain.link, true);
+
+  /* A LINK WITH NOBODY TO LINK TO OPENS AN EMPTY PICKER, so it is not
+     offered - the same reason an unnamed buddy is not on the list. */
+  eq('no free buddy, no link offered',
+    L.guestPeople(gs, { u1: { name: 'Ren Takeda' } }, true)
+      .filter(r => !r.uid)[0].link, false);
+  /* BOTH NEED AN ACCOUNT OF YOUR OWN. */
+  eq('signed out, nothing is offered',
+    L.guestPeople(gs, shelves, false).some(r => r.invite || r.link), false);
+  eq('and the list still draws', L.guestPeople(gs, shelves, false).length, 3);
+  eq('a guest taken off the list is not a row',
+    L.guestPeople(L.guestDrop(gs, L.guestKey('Stranger')), shelves, true)
+      .some(r => r.name === 'Stranger'), false);
+  /* AND A BUDDY WITH NO PUBLISHED NAME IS STILL NOT SOMEBODY YOU CAN PICK,
+     here as in the link offer: the list says who, and they answer nothing. */
+  eq('a buddy who has published no name is not a row',
+    L.guestPeople({}, { u8: {} }, true).length, 0);
+  eq('nobody at all is an empty page',
+    L.guestPeople(null, null, true).length, 0);
+  eq('a linked buddy who published no name still says they are one',
+    L.guestPeople(L.guestLink(L.guestAdd({}, 'Pat', 1).guests,
+      L.guestKey('Pat'), 'u9'), { u9: {} }, true)[0].buddy, '');
+}
+
+/* AND THE LINK SAYS SO OUT LOUD. It wrote correctly and showed nothing: the
+   pour picker deliberately keeps a linked guest, so the only sign anything
+   happened was the link button disappearing - a removal nobody sees. */
+eq('a linked guest is said to be the buddy they are',
+  L.guestBuddySay('Big Bill', 'William Okafor'),
+  'Big Bill is your buddy William Okafor.');
+eq('and one whose two names match is not told twice',
+  L.guestBuddySay('Big Bill', 'Big Bill'),
+  'Big Bill holds an account — one of your buddies.');
+eq('a buddy with no name to give says the same',
+  L.guestBuddySay('Big Bill', ''),
+  'Big Bill holds an account — one of your buddies.');
+eq('and case alone is not two names',
+  L.guestBuddySay('big bill', 'Big Bill'),
+  'big bill holds an account — one of your buddies.');
+eq('nobody is nothing to say', L.guestBuddySay('', 'Pat'), '');
 
 /* WHAT ONE ROW OF A SHELF READ SAYS. It was a bits array built inside
    shelfBuildSheet, so the wording sat outside the suite. */
@@ -18508,6 +18586,33 @@ sec('§260 sharing what was poured');
   eq('an evening with nobody there is not a tasting',
     L.tastingRecord({ title: 'X' }, ['a'], cat, [], 'BZ', '2026-09-04'),
     null);
+
+  /* AND ONE POUR TRAVELS THE SAME ROAD. A pour for a guest was the host's own
+     note and nothing more, which was a statement of fact only while there was
+     no way to link a guest to a buddy from that screen; linked, they hold an
+     account and there is somewhere for the pour to go. The record shape is a
+     flight's rather than a second one - but it is not called a tasting, which
+     would promise an evening that did not happen. */
+  const one = L.tastingRecord({ title: L.POUR_TITLE }, ['a'], cat,
+    ['uidbill'], 'BZ', '2026-09-04');
+  eq('one pour for a linked buddy is a record', !!one, true);
+  eq('and says what it was', one.flight, 'a pour');
+  eq('which is not an evening', one.flight === 'a tasting', false);
+  eq('it carries the one bottle', one.pours.length, 1);
+  eq('and the one person', one.who.join(','), 'uidbill');
+  eq('with the facts a buddy needs to place it', one.pours[0].proof, 114);
+  eq('and the host, so a note is never silently theirs',
+    one.pours[0].tnBy, 'BZ');
+  /* THE OTHER SIDE READS IT WITH THE DOOR THAT ALREADY EXISTED. */
+  const gotOne = L.tastingForGuest(one, { a: { k: 'a',
+    name: 'Ardbeg Corryvreckan' } }, [{ k: 'a', status: 'open' }]);
+  eq('a bottle they own is logged on their side', gotOne.pours.length, 1);
+  eq('and a bottle they do not own is offered, not logged',
+    L.tastingForGuest(one, { a: { k: 'a', name: 'Ardbeg Corryvreckan' } }, [])
+      .offers.length, 1);
+  eq('a pour for a guest holding no account travels nowhere',
+    L.tastingRecord({ title: L.POUR_TITLE }, ['a'], cat, [], 'BZ',
+      '2026-09-04'), null);
 
   /* The guest side. Owned means logged — they drank it. Not owned means
      offered, because a wishlist is somebody's own list. */
