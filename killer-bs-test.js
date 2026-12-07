@@ -594,6 +594,111 @@ eq('no buddies at all is an empty list',
 eq('and no guests leaves every buddy free',
   L.buddyUnlinked(null, bShelves).length, 4);
 
+/* AND A BUDDY PICKED AS THE PERSON IN THE ROOM. There was no way to do this:
+   the Who-is-here list was L.guestList only, so pouring for somebody who holds
+   an account meant typing their name in as a stranger first. */
+{
+  const made = L.guestFromBuddy({}, 'u3', 'Ada', 1700000000000);
+  eq('a buddy picked joins the list', L.guestList(made.guests).length, 1);
+  eq('under the name their own shelf publishes',
+    L.guestName(made.guests, made.key), 'Ada');
+  eq('with their account stamped on in the same move',
+    made.guests[made.key].uid, 'u3');
+  eq('so they are named once, not twice',
+    L.guestsHere(made.guests, { u3: { name: 'Ada' } }).length, 0);
+  eq('and the ladder still has them, because a buddy in your room gets a pour',
+    L.guestList(made.guests).length, 1);
+
+  /* PICKING THE SAME ONE AGAIN IS THE SAME PERSON, not a second record. */
+  const again = L.guestFromBuddy(made.guests, 'u3', 'Ada', 1700000000001);
+  eq('picking the same buddy twice answers the entry already there',
+    again.key, made.key);
+  eq('and makes no second record', L.guestList(again.guests).length, 1);
+
+  /* A NAME CLASH IS ASKED, NEVER ASSUMED. L.guestAdd merges by key, so adding
+     would have stamped an account onto whichever Ren was already on the list -
+     and that pair is the commonest case there is, which is the whole of what
+     somebody is trying to join up. */
+  const had = L.guestAdd({}, 'Ren', 1700000000000).guests;
+  const clash = L.guestFromBuddy(had, 'u1', 'Ren', 1700000000000);
+  eq('a name already on the list is asked about, not merged', !!clash.ask, true);
+  eq('and nothing is written until the host answers', clash.key, undefined);
+  eq('the question names them', clash.ask.name, 'Ren');
+  eq('and it is the sentence an arriving request asks',
+    /same Ren you have been pouring for/
+      .test(L.guestLinkSay({ name: clash.ask.name }, clash.name)), true);
+
+  /* A CLASH ALREADY HOLDING ANOTHER ACCOUNT REFUSES. Stamping over it would
+     hand one person's evenings to another. */
+  const taken = L.guestLink(had, L.guestKey('Ren'), 'u7');
+  const no = L.guestFromBuddy(taken, 'u1', 'Ren', 1700000000000);
+  eq('a name held by another account refuses', !!no.taken, true);
+  eq('and does not overwrite that account',
+    taken[L.guestKey('Ren')].uid, 'u7');
+
+  eq('no account is nothing to do', L.guestFromBuddy({}, '', 'Ada'), null);
+  eq('and no name is nothing to add',
+    L.guestFromBuddy({}, 'u3', '  '), null);
+}
+
+/* WHAT ONE ROW OF A SHELF READ SAYS. It was a bits array built inside
+   shelfBuildSheet, so the wording sat outside the suite. */
+eq('a row says the level, which is why the bottle arrives open',
+  L.readRowSay({ known: true, fill: 50 }),
+  'already in the library · open, half');
+eq('a bottle nobody has says so', L.readRowSay({}), 'new to everyone');
+eq('a level it could not read is not claimed as full',
+  /open/.test(L.readRowSay({ known: true })), false);
+eq('an unsnapped reading is snapped like every other level',
+  L.readRowSay({ fill: 48 }), 'new to everyone · open, half');
+eq('the proof and the doubt both reach the row',
+  L.readRowSay({ known: true, proof: 92, sure: 'low' }),
+  'already in the library · 92 proof · not sure it read this right');
+eq('nothing at all is still a sentence', L.readRowSay(null),
+  'new to everyone');
+
+/* PRINTED SETTLES ("Yes, printed settles"). A release kind spelled out in the
+   name settles the field the way a printed proof settles the proof - offers
+   stood in the queue for a fortnight waiting for somebody to read a label
+   aloud. Only against the fallback: 'standard' is what three writers put when
+   guessScar finds nothing, so it is the absence of an answer. */
+{
+  const lim = { name: 'Elijah Craig Limited Release', sub: 'bourbon',
+                scar: 'standard' };
+  eq('a printed release kind settles a field holding only the fallback',
+    L.scarOutOfName(lim), 'limited');
+  eq('and the entry is written with it, not the fallback',
+    L.libraryEntry(lim).scar, 'limited');
+  eq('so it is no longer a contradiction for a person to settle',
+    L.rowFaults(Object.assign({}, lim, { scar: 'limited' }))
+      .some(f => f.id === 'scarsays'), false);
+  eq('and an entry written through the door raises none either',
+    L.rowFaults(L.libraryEntry(lim)).some(f => f.id === 'scarsays'), false);
+
+  /* A CHOICE IS STILL A CHOICE. "It only fills a blank; your choice always
+     wins" is what the field has always promised. */
+  const chosen = { name: 'Elijah Craig Small Batch', sub: 'bourbon',
+                   scar: 'limited' };
+  eq('a kind somebody chose is never overwritten',
+    L.scarOutOfName(chosen), null);
+  eq('and still gets asked about',
+    L.rowFaults(chosen).some(f => f.id === 'scarsays'), true);
+  eq('and the entry keeps their answer', L.libraryEntry(chosen).scar,
+    'limited');
+
+  eq('a name printing nothing settles nothing',
+    L.scarOutOfName({ name: 'Buffalo Trace', sub: 'bourbon',
+      scar: 'standard' }), null);
+  eq('and a spirit is not asked at all',
+    L.scarOutOfName({ name: 'Avion Limited Release Tequila',
+      sub: 'tequila', scar: 'standard' }), null);
+  eq('a one-of-one pick is the bottle, not the label',
+    L.scarOutOfName({ name: 'Davidson Reserve Small Batch', sub: 'bourbon',
+      scar: 'standard', mine: true }), null);
+  eq('and nothing at all is nothing to settle',
+    L.scarOutOfName(null), null);
+}
+
 /* THE BOTTLE THEY NAMED. The ladder answers at a rung's DISTANCE from the
    seed, so the seed can never be in its list; this door is the only way to
    the bottle somebody asked for, and it matches on sameBottle because a seed
@@ -21675,6 +21780,47 @@ sec('\u00a7309 building a shelf from a photograph of it');
   eq('nothing read is nothing to add',
     L.shelfBuild({ items: [] }, cat).add.length, 0);
   eq('and no reading at all is handled', L.shelfBuild(null, cat).add.length, 0);
+
+  /* A SHELF READ OFF A PHOTOGRAPH IS NOT SEALED ("A buddies shelf or a
+     friends shelf is not sealed"). The import wrote 'sealed' on every bottle,
+     and L.isOpen is status === 'open', so a shelf built from a photograph was
+     entirely unpourable - the guest ladder offered none of it. The level the
+     read saw was dropped here too, while L.shelfStock read the same field for
+     bottles already owned, so a measured half-empty bottle arrived full. */
+  const lvl = L.shelfBuild({ items: [
+    { name: 'Ardbeg Ten', own: false, fill: 50 },
+    { name: 'Lagavulin 16', own: false }
+  ] }, cat);
+  const half = lvl.add.filter(x => /Ardbeg/.test(x.name))[0];
+  eq('the level the read saw is carried, not dropped', half.fill, 50);
+  eq('and snapped to a notch like every other level',
+    L.shelfBuild({ items: [{ name: 'Ardbeg Ten', own: false, fill: 48 }] },
+      cat).add[0].fill, 50);
+  const none = lvl.add.filter(x => /Lagavulin/.test(x.name))[0];
+  eq('a read that saw no level says so rather than guessing', none.fill, null);
+
+  const got = L.readBottle([], 'ard', 50);
+  eq('a bottle read off a photograph is OPEN', got.status, 'open');
+  eq('so it can actually be poured', L.isOpen(got), true);
+  eq('and is not sealed', L.isSealed(got), false);
+  eq('and carries the level the camera read', got.fill, 50);
+  eq('and is pourable, which is the whole point',
+    L.pourable('ard', [got]), true);
+  /* THE DOOR SNAPS FOR ITSELF, and a mutant proved that guard was vacuous:
+     L.shelfBuild snaps before it ever gets here, so the only caller can never
+     hand it a 73. Asked directly, which is the only way to see it. */
+  eq('a raw percentage handed straight to the door is snapped',
+    L.readBottle([], 'ard', 48).fill, 50);
+  eq('and nonsense sets no level at all',
+    L.readBottle([], 'ard', 'blurry').fill, undefined);
+
+  const bare = L.readBottle([], 'ard', null);
+  eq('no level read sets no level', bare.fill, undefined);
+  eq('and it is still open', bare.status, 'open');
+  eq('a bottle with no level set reads as full, as it always has',
+    L.fillOf(bare), 100);
+  eq('a second read keeps the ids apart',
+    L.readBottle([got], 'lag', null).id === got.id, false);
 }
 
 sec('\u00a7310 a wish taken off the list stays off');
@@ -27008,7 +27154,15 @@ sec('\u00a7387 the release the name disagrees with');
 
      Measured on the shipped catalog of 325: 44 agreements, 274 silences
      and 7 disagreements, and those seven are bottles whose name says
-     Private Barrel Select while the entry says Standard. */
+     Private Barrel Select while the entry says Standard.
+
+     AND THOSE SEVEN ARE NOT DISAGREEMENTS ANY MORE ("Yes, printed settles").
+     'standard' is what the writers put when the guesser finds nothing, so it
+     is the absence of an answer and the printed name fills it - asking a
+     person to confirm it was asking them to read the label aloud, and offers
+     stood in the queue for a fortnight doing exactly that. What is left for a
+     person is a kind somebody CHOSE against a name reading another, which is
+     row e below. */
   const cat = {
     a: { k: 'a', _key: 'a', name: 'J. Mattingly Private Barrel Select',
          dist: 'J. Mattingly', proof: 100, sub: 'bourbon',
@@ -27019,14 +27173,24 @@ sec('\u00a7387 the release the name disagrees with');
     c: { k: 'c', _key: 'c', name: 'Buffalo Trace', dist: 'Buffalo Trace',
          proof: 90, sub: 'bourbon', scar: 'standard' },
     d: { k: 'd', _key: 'd', name: 'Woodford Reserve', dist: 'Woodford',
-         proof: 90, sub: 'bourbon' }
+         proof: 90, sub: 'bourbon' },
+    e: { k: 'e', _key: 'e', name: 'Elijah Craig Private Barrel Select',
+         dist: 'Elijah Craig', proof: 100, sub: 'bourbon',
+         scar: 'batched' }
   };
   const said = (L.libraryAudit(cat, {})
     .filter(f => f.id === 'scarsays')[0] || { items: [] })
     .items.map(i => String(i.text));
 
-  eq('a private barrel select filed as standard is flagged',
-    said.some(t => /Mattingly/.test(t)), true);
+  /* PRINTED SETTLES, so the fallback is no longer a question. */
+  eq('a private barrel select filed as the fallback is settled, not flagged',
+    said.some(t => /Mattingly/.test(t)), false);
+  eq('and the entry is written as what its name prints',
+    L.libraryEntry(cat.a).scar, 'exclusive');
+  /* WHAT IS LEFT FOR A PERSON: a kind they chose, against a name reading
+     another. The ruling filled blanks; it did not overrule anybody. */
+  eq('a kind somebody chose against a name reading another is still flagged',
+    said.some(t => /Elijah/.test(t)), true);
   /* THE ONES THAT AGREE STAY QUIET, which is most of a shelf. */
   eq('a single barrel filed as limited agrees, so nothing is said',
     said.some(t => /Angel/.test(t)), false);
@@ -27041,8 +27205,8 @@ sec('\u00a7387 the release the name disagrees with');
      arguably either, and the stored value is somebody's decision until
      they say otherwise. */
   eq('and the advice offers both ways',
-    /Set it to|leave it/.test(L.auditSuggestion('scarsays', cat.a,
-      cat.a.name)), true);
+    /Set it to|leave it/.test(L.auditSuggestion('scarsays', cat.e,
+      cat.e.name)), true);
 }
 
 sec('\u00a7388 Update says what it will change, and changes that');
@@ -27331,13 +27495,19 @@ sec('\u00a7394 an ignore sticks, and the count matches the rows');
      That is a render-order fault the engine cannot see, so what is
      asserted here is the engine's half: a verdict, once known, removes
      the row. */
+  /* THE ROWS CARRY A CHOSEN KIND, NOT THE FALLBACK. They read 'standard'
+     until printed-settles landed, and both names spell out a release kind -
+     so under that ruling the name settles them and neither is a contradiction
+     for anybody to ignore. What this section tests is the ignore, so the rows
+     have to be a disagreement that still stands: a kind somebody chose,
+     against a name reading something else. */
   const cat = {
     a: { k: 'a', _key: 'a', name: 'J. Mattingly Private Barrel Select',
          dist: 'J. Mattingly', proof: 100, sub: 'bourbon',
-         scar: 'standard' },
+         scar: 'batched' },
     b: { k: 'b', _key: 'b', name: 'Barrell Craft Spirits Private Release',
          dist: 'Barrell Craft Spirits', proof: 100, sub: 'bourbon',
-         scar: 'standard' }
+         scar: 'batched' }
   };
   const of = rev => (L.libraryAudit(cat, rev)
     .filter(f => f.id === 'scarsays')[0] || { items: [], n: 0 });
@@ -35380,8 +35550,12 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
   {
     const fcat = {
       ok: { k: 'ok', name: 'Fine Bourbon', sub: 'bourbon', proof: 100 },
+      /* A KIND SOMEBODY CHOSE, against a name reading another. It read
+         'standard' until printed-settles landed, and the fallback is the
+         absence of an answer rather than one, so the name now fills it and
+         there is nothing left for a person to settle. */
       bad: { k: 'bad', name: 'Private Barrel Select Bourbon', sub: 'bourbon',
-             proof: 100, scar: 'standard' },
+             proof: 100, scar: 'batched' },
       /* A RELEASE CLASS IS A WHISKEY JUDGEMENT. Same name, filed as vodka:
          "small batch" on a vodka is a phrase on a label, not a contradiction
          (BZ: "Why is a style needed if the type is not whiskey"). */

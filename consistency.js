@@ -1054,7 +1054,15 @@ const TWO_DOORS_OK = [
      not there succeeds silently. The check is right that one calls the
      other; they do not answer the same question. Caught by the check added
      the same night, on its author, which is the best sort of proof. */
-  'resolveLibKey>libKey'
+  'resolveLibKey>libKey',
+  /* L.readBottle DECIDES, L.newBottle BUILDS. The question readBottle answers
+     is what a bottle read off a photograph is - open, with the level the camera
+     saw - and it hands that answer to newBottle the way every other caller
+     hands its own status in. newBottle is called from five other places with
+     five different statuses, none of them this decision, so this is a ruling in
+     front of a constructor rather than a second door to it. The same shape as
+     resolveLibKey>libKey above. */
+  'readBottle>newBottle'
 ];
 {
   const cut = src.indexOf('STATE + RENDER');
@@ -1805,9 +1813,15 @@ check('no fixed svg id is emitted by a repeated drawing',
     /* TWO PLACES DRAW IT since the empty shelf started offering it: the
        Settings tool and the first-run card. One label, one function. */
     'Photograph your shelf',
-    /* MAPPING A GUEST ONTO AN ACCOUNT YOU ALREADY HAVE, 2026-12-06. The
-       link was only ever offered when a request came in. */
+    /* MAPPING A GUEST ONTO AN ACCOUNT YOU ALREADY HAVE. The link was only
+       ever offered when a request came in - and then only from inside the
+       picker, for the guest ALREADY picked, which picking one closes. It
+       draws on the guest screen now, under the name it is asking about. */
     'This is one of my buddies',
+    /* AND A BUDDY PICKED AS THE PERSON IN THE ROOM. The Who-is-here list was
+       L.guestList only, so somebody holding an account could not be chosen at
+       all - they had to be typed in as a stranger first. */
+    'Or a buddy',
     /* THE TWO ROADS TO A POUR FOR A GUEST, 2026-12-06. The screen had only
        the taste road, so the only way to a bottle you had already chosen was
        to search for it and hope. Both labels come from L.GUEST_ROADS, so a

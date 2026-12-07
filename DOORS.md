@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1160 |
+| functions | 1164 |
 | tables | 259 |
-| carrying a stated purpose | 932 |
+| carrying a stated purpose | 935 |
 
 ## Tables
 
@@ -606,6 +606,7 @@ QUESTION, not the name you were going to use.
 - **`L.guestByInvite`** — THIS GATE IS THE ONLY THING THAT RETIRES A USED TOKEN, and it has to be:
 - **`L.guestClean`** — THE NAME, SETTLED
 - **`L.guestDrop`** — DROPPING ONE IS A STAMP, NEVER A DELETE
+- **`L.guestFromBuddy`** — IT DOES NOT MERGE BY NAME, and that is the whole care in it
 - **`L.guestHad`** — HAS THIS GUEST HAD THIS BOTTLING - the word worth saying before you pour
 - **`L.guestHadLine`** — WHAT THEY HAVE HAD HERE, AS A SENTENCE
 - **`L.guestHadSay`** — THE SENTENCE, said only when there is something to say
@@ -1100,10 +1101,12 @@ QUESTION, not the name you were going to use.
 - **`L.rawNorm`** — A NAME WITH NOTHING TAKEN OUT OF IT BUT PUNCTUATION
 - **`L.reachable`** — _no comment above it_
 - **`L.readBackup`** — rather than half-applied.
+- **`L.readBottle`** — _no comment above it_
 - **`L.readFailSays`** — _no comment above it_
 - **`L.readNumber`** — A number as a person or a spreadsheet actually writes it.
 - **`L.readPick`** — `found` IS WHAT THE SERVICE SAID about particular bottles, keyed by the
 - **`L.readProof`** — certainly an ABV, and doubling it is the only sensible reading.
+- **`L.readRowSay`** — WHAT ONE ROW OF A SHELF READ SAYS ABOUT ITSELF
 - **`L.readSaying`** — WHAT TO SAY WHILE A PHOTOGRAPH IS BEING READ, named for what is being
 - **`L.readShelfQuestion`** — _no comment above it_
 - **`L.readShopText`** — usually gives one of them.
@@ -1192,6 +1195,7 @@ QUESTION, not the name you were going to use.
 - **`L.saveRoute`** — Asked of the platform, never guessed
 - **`L.sayRefused`** — WHAT TO SAY ABOUT A WRITE THAT DID NOT LAND
 - **`L.saysBanned`** — One sentence against one list
+- **`L.scarOutOfName`** — _no comment above it_
 - **`L.scoreAxis`** — _no comment above it_
 - **`L.scotchRegions`** — _no comment above it_
 - **`L.scotlandLine`** — HOW MUCH OF SCOTLAND IS ON THE SHELF
@@ -1220,7 +1224,7 @@ QUESTION, not the name you were going to use.
 - **`L.sheetRowHeight`** — HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
 - **`L.shelfAxes`** — _no comment above it_
 - **`L.shelfBooksLine`** — THE LINE UNDER THE BOOKS
-- **`L.shelfBuild`** — _no comment above it_
+- **`L.shelfBuild`** — WHAT A PHOTOGRAPH OF A SHELF OFFERS TO ADD, and the level it read for each.
 - **`L.shelfCountLine`** — How many whiskies are listed, against how many are owned.
 - **`L.shelfCountText`** — AND BOTH OF ITS NUMBERS, FROM ONE SET
 - **`L.shelfEnd`** — _no comment above it_

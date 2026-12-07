@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.56  Build 2026-12-06 06:42 PM ET
+     Version : v2.9.57  Build 2026-12-06 07:23 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.57  2026-12-06  A buddy can be the person in the room, the link to one is where you can see it, a shelf read off a photograph is open rather than sealed, and a…
 // v2.9.56  2026-12-06  A door to pour a guest a bottle you picked, the library's intake taken off the admin page and given to the machine, and two fixes to the jobs that…
 // v2.9.55  2026-12-06  Photographing a shelf, in four parts, then four things found by opening the app and one learned about the checks themselves.
 // v2.9.54  2026-12-06  Guests, in six parts: the people you pour for who have no account.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.50  2026-12-06  The snapshot age now comes from the stamp snapshot.js writes rather than from a file mtime.
 // v2.9.49  2026-12-06  The live scan now asks how stale the shelf snapshot is, which was the one question nothing in the project ever asked.
 // v2.9.48  2026-12-06  The shelf snapshot was 29 days old and is refreshed.
-// v2.9.47  2026-12-06  Nothing in this project read the live database, and that is why this morning's slug cap went unnoticed.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1704,6 +1704,10 @@ button.respline:hover{opacity:1;text-decoration:underline}
   padding-bottom:2px;max-width:100%}
 .actionrow::-webkit-scrollbar{display:none}
 .actionrow .chip{flex:none;white-space:nowrap}
+/* A LABEL BESIDE A CONTROL DOES NOT WRAP. .field is width:100%, so in a
+   flex row it took the whole line and folded "Who is here" onto two. */
+.actionrow > .sub{flex:none;white-space:nowrap;align-self:center}
+.actionrow > .field{flex:1;min-width:0;width:auto}
 /* A chip in a list row: without flex:none the row squeezes it until the
    label spills past its own border. */
 .item > .chip{flex:none;white-space:nowrap;align-self:center}
@@ -3288,8 +3292,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.56';
-const BUILD_TIME  = '2026-12-06 06:42 PM ET';
+const APP_VERSION = '2.9.57';
+const BUILD_TIME  = '2026-12-06 07:23 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9571,7 +9575,7 @@ L.FEATURES = [
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Who is here', src: 'Taste, with a guest, above the box',
-    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Invite one to join sends the buddy link, which carries no access and ends in an account they hold themselves. With somebody picked it reads Invite them by name and carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name \u2014 it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. If they already hold an account you can see, This is one of my buddies joins the two up by hand \u2014 the offer only ever arrived with a buddy request, so somebody who signed up before you wrote their name down could not be joined at all. Once joined they keep every pour logged against them and move out of Guests into Who was there. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. Taking somebody off the list leaves every pour in the log.' },
+    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Invite one to join sends the buddy link, which carries no access and ends in an account they hold themselves. With somebody picked it reads Invite them by name and carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name \u2014 it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. Or a buddy lists everybody sharing a shelf with you who is not already on the list, and picking one puts them on it under the name their own shelf publishes, with their account attached in the same move \u2014 a name you have typed in before is asked about rather than merged, because one account is one person. If they already hold an account you can see, This is one of my buddies draws under their name on this screen and joins the two up by hand \u2014 the offer only ever arrived with a buddy request, so somebody who signed up before you wrote their name down could not be joined at all. Once joined they keep every pour logged against them and move out of Guests into Who was there. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. Taking somebody off the list leaves every pour in the log.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
     def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record.' },
   { term: 'Yourself and your shelf', src: 'Home, below what you poured',
@@ -12234,6 +12238,40 @@ L.guestLink = function (guests, key, uid) {
   return out;
 };
 
+/* A BUDDY PICKED AS THE PERSON IN THE ROOM. There was no way to do this at
+   all: the picker listed guests only, so pouring for somebody who holds an
+   account meant typing their name in as a stranger and linking it afterwards,
+   if you found the link at all.
+
+   It goes through the same two doors a typed name and an accepted request use,
+   so a buddy chosen here and a guest linked later end up as ONE record and
+   L.guestsHere takes them out of the Guests row with no further code. The name
+   is theirs, as their own shelf publishes it, not one the host typed.
+
+   IT DOES NOT MERGE BY NAME, and that is the whole care in it. A host with a
+   guest already named Ren and a buddy named Ren is the commonest case there is
+   - it IS the pair somebody is trying to join up - and L.guestAdd merges by
+   key, so adding would have stamped an account onto whichever Ren was already
+   on the list. A name is the most a name can prove, so a clash is REPORTED and
+   the host answers it through L.guestLinkSay, the same sentence an arriving
+   request asks. A clash already holding another account refuses outright:
+   stamping over it would hand one person's evenings to another, which is the
+   fault the whole guest-match rule exists to prevent. */
+L.guestFromBuddy = function (guests, uid, name, now) {
+  if (!uid) return null;
+  const list = L.guestList(guests);
+  const had = list.filter(g => g.uid === String(uid))[0];
+  if (had) return { guests: guests || {}, key: had.key };
+  const nm = L.guestClean(name);
+  const key = L.guestKey(nm);
+  const clash = key ? list.filter(g => g.key === key)[0] : null;
+  if (clash && clash.uid) return { taken: clash, name: nm };
+  if (clash) return { ask: clash, name: nm };
+  const made = L.guestAdd(guests, name, now);
+  if (!made) return null;
+  return { guests: L.guestLink(made.guests, made.key, uid), key: made.key };
+};
+
 /* THE BUDDIES A GUEST COULD TURN OUT TO BE. One already standing in for
    another guest is not offered: one account is one person, and two guests
    pointing at it would trim the wrong name out of every list guestsHere
@@ -14812,6 +14850,28 @@ L.guessScar = function (name, dist) {
   return null;
 };
 
+/* PRINTED SETTLES ("Yes, printed settles"). A release kind spelled out in the
+   name settles the field the way L.proofOutOfName lets a printed proof settle
+   the proof: the label is the producer saying what the bottling is, and asking
+   a person to confirm it is asking them to read the name aloud.
+
+   ONLY AGAINST THE FALLBACK, and that is the whole of the care in it. 'standard'
+   is what three call sites write when L.guessScar finds nothing - it is the
+   absence of an answer, not an answer - so the name may fill it. Any other kind
+   on the row is somebody's choice and still gets asked, because "it only fills
+   a blank; your choice always wins" is what the field has always promised.
+   A bottling marked `mine` is excluded upstream for its own reason: a one-of-one
+   pick IS exclusive whatever the label it was poured under happens to read. */
+L.SCAR_FALLBACK = 'standard';
+
+L.scarOutOfName = function (p) {
+  const row = p || {};
+  if (row.scar && row.scar !== L.SCAR_FALLBACK) return null;
+  if (row.mine || !L.isWhisky(row)) return null;
+  const kind = L.guessScar(row.name, row.dist);
+  return kind && kind !== L.SCAR_FALLBACK ? kind : null;
+};
+
 L.guessSub = function (name, dist, houses) {
   const t = ((name || '') + ' ' + (dist || '')).toLowerCase();
   const has = w => t.indexOf(w) >= 0;
@@ -15034,6 +15094,38 @@ L.newBottle = function (bottles, k, status, paid, when) {
   return { id: L.nextBottleId(bottles), k: k,
            status: status, paid: (paid === undefined ? null : paid),
            got: when || L.today() };
+};
+
+/* A BOTTLE READ OFF A PHOTOGRAPH IS OPEN, with whatever level the read saw.
+   "A buddies shelf or a friends shelf is not sealed." Nothing a camera can see
+   says a bottle is unopened; a shelf stands in a room because it is being
+   drunk from. The import wrote 'sealed' on every bottle, and since L.isOpen is
+   status === 'open' that made a whole photographed shelf unpourable: the guest
+   ladder offered none of it and every row of the pick list said pouring it was
+   your call. The level is applied rather than offered BECAUSE THERE IS NOTHING
+   TO OVERWRITE on a bottle being created - the offer-don't-apply rule on levels
+   guards a level somebody already set, and the alternative default is 100,
+   which is a worse guess than the one the camera made. */
+/* WHAT ONE ROW OF A SHELF READ SAYS ABOUT ITSELF. In the screen it was a
+   bits array built inline, which put the wording outside the suite and pushed
+   shelfBuildSheet over its ceiling. Says the level because the level is why
+   the bottle arrives open, and says nothing about one it could not read
+   rather than claiming full. */
+L.readRowSay = function (x) {
+  const r = x || {};
+  const bits = [r.known ? 'already in the library' : 'new to everyone'];
+  if (r.proof) bits.push(r.proof + ' proof');
+  const v = L.fillSnap(r.fill);
+  if (v !== null) bits.push('open, ' + L.fillWords(v).toLowerCase());
+  if (r.sure === 'low') bits.push('not sure it read this right');
+  return bits.join(' · ');
+};
+
+L.readBottle = function (bottles, k, fill) {
+  const b = L.newBottle(bottles, k, 'open', null);
+  const v = L.fillSnap(fill);
+  if (v !== null) b.fill = v;
+  return b;
 };
 
 /* HOW MUCH IS LEFT: BZ's scale, with zero at the foot. Thirds earn
@@ -18725,6 +18817,13 @@ L.libraryEntry = function (p, brands) {
   });
   out.name = String(p.name).trim();
   out.proof = p.proof;
+  /* PRINTED SETTLES. A release kind spelled out in the name fills the field
+     wherever nothing but the fallback is there, so an entry is never written
+     into the library already contradicting its own name - which is what left
+     offers standing in the queue waiting for somebody to read the label aloud.
+     Here because this is the one door all eight publishing paths go through. */
+  const printed = L.scarOutOfName(out);
+  if (printed) out.scar = printed;
   /* WHAT THIS BOTTLE IS, stored once on the entry everybody reads ("performance is important so I'd store it on the bottles").
      Resolving it walks fifteen thousand registry keys and the registry is a few
      megabytes the comparison screens never load, so the entry carries the answer
@@ -23123,6 +23222,11 @@ L.shelfStock = function (seen, catalog, bottles) {
 
 
 
+/* WHAT A PHOTOGRAPH OF A SHELF OFFERS TO ADD, and the level it read for each.
+   The level used to be dropped here while L.shelfStock read the same field for
+   bottles already owned, so a read that measured a half-empty bottle added it
+   as a full one - and a level seen through the glass is the one thing a camera
+   can prove about a bottle: that it has been poured from. */
 L.shelfBuild = function (seen, catalog) {
   const items = ((seen || {}).items) || [];
   const cat = catalog || {};
@@ -23146,7 +23250,9 @@ L.shelfBuild = function (seen, catalog) {
       /* Low confidence is passed through rather than filtered: somebody
          reading their own shelf can tell at a glance, and dropping it would
          silently lose a bottle they own. */
-      sure: it.sure || null
+      sure: it.sure || null,
+      fill: (it.fill === null || it.fill === undefined)
+        ? null : L.fillSnap(it.fill)
     });
   });
   return { add: out,
@@ -24702,7 +24808,10 @@ L.rowFaults = function (r) {
      the bottle wins. He had no way to mark it correct, so it came back every
      time he opened the page. */
   const scar = (L.isWhisky(p) && !p.mine) ? L.guessScar(p.name, p.dist) : '';
-  if (scar && p.scar && scar !== p.scar) {
+  /* A PRINTED KIND OVER THE FALLBACK IS NOT A CONTRADICTION ANY MORE: the name
+     settles it, so there is nothing for a person to decide. L.scarOutOfName
+     holds the whole rule, and the writers read the same door. */
+  if (scar && p.scar && scar !== p.scar && !L.scarOutOfName(p)) {
     out.push({ id: 'scarsays',
       say: 'filed as ' + p.scar + ' where the name reads ' + scar,
       text: p.name + ' \u2014 filed as ' + L.titleCase(p.scar)
@@ -42510,7 +42619,8 @@ function shelfBuildSheet(plan, seen) {
     }
     m.appendChild(el('div', 'src',
       'Everything is selected. Deselect anything that is not yours — a '
-      + 'shop shelf looks the same in a photo.'));
+      + 'shop shelf looks the same in a photo. These arrive open, since a '
+      + 'shelf in a room is being drunk from; set any that are not.'));
 
     const picked = {};
     const list = el('div');
@@ -42529,12 +42639,7 @@ function shelfBuildSheet(plan, seen) {
       row.appendChild(b);
       const t = el('div');
       t.appendChild(el('div', 'nm', x.name));
-      const bits = [];
-      if (x.known) bits.push('already in the library');
-      else bits.push('new to everyone');
-      if (x.proof) bits.push(x.proof + ' proof');
-      if (x.sure === 'low') bits.push('not sure it read this right');
-      t.appendChild(el('div', 'src', bits.join(' · ')));
+      t.appendChild(el('div', 'src', L.readRowSay(x)));
       row.appendChild(t);
       list.appendChild(row);
     });
@@ -42564,7 +42669,7 @@ function shelfBuildSheet(plan, seen) {
           S.removed = L.tombstone(S.removed, 'd:' + np.k);
           key = np.k;
         }
-        S.bottles.push(L.newBottle(S.bottles, key, 'sealed', null));
+        S.bottles.push(L.readBottle(S.bottles, key, x.fill));
         added.push(key);
         n++;
       });
@@ -53513,6 +53618,46 @@ function guestWhoRow(card) {
   const line = L.guestHadLine(S.history, GUEST.who, S.catalog, 4);
   card.appendChild(el('div', 'src',
     line || 'Nothing poured for them here yet.'));
+
+  /* WHICH BUDDY THIS IS, asked where their name is already on the screen.
+     The offer drew inside the picker and only for the guest ALREADY picked -
+     and picking one closes the picker - so finding it meant choosing them,
+     reopening the sheet, and knowing to look in it. */
+  const free = FB.user && !((S.guests || {})[GUEST.who] || {}).uid
+    ? L.buddyUnlinked(S.guests, (SHARED && SHARED.shelves) || {})
+    : [];
+  if (!free.length) return;
+  const lk = el('button', 'btn ghost wide', 'This is one of my buddies');
+  lk.style.marginTop = '9px';
+  lk.onclick = () => guestLinkPick(GUEST.who, free);
+  card.appendChild(lk);
+}
+
+/* A BUDDY CHOSEN AS THE PERSON IN THE ROOM. L.guestFromBuddy decides which of
+   the three it is - already linked, a name clash to ask about, or a new entry -
+   and a clash is asked with the sentence an arriving request asks, never
+   assumed. */
+function guestPickBuddy(b) {
+  const r = L.guestFromBuddy(S.guests, b.uid, b.name, Date.now());
+  if (!r) { toast('That buddy has no name to go on'); return; }
+  if (r.taken) {
+    toast(r.name + ' is already on your list under another account');
+    return;
+  }
+  if (r.ask) {
+    closeModal();
+    confirmAsk(L.guestLinkSay({ name: r.ask.name }, r.name), () => {
+      S.guests = L.guestLink(S.guests, r.ask.key, b.uid);
+      save_();
+      guestPick(r.ask.key);
+      toast(r.ask.name + ' is linked to their account');
+    }, 'Yes, the same person');
+    return;
+  }
+  S.guests = r.guests;
+  save_();
+  guestPick(r.key);
+  closeModal();
 }
 
 /* AN INVITE MADE FOR ONE GUEST. The id is random rather than the guest key,
@@ -53605,6 +53750,29 @@ function openGuestPicker() {
     L.guestList(S.guests).forEach(g => chip(g.key, g.name));
     m.appendChild(rr);
 
+    /* AND THE BUDDIES, who could not be picked here at all: the list was
+       L.guestList only, so pouring for somebody holding an account meant
+       typing their name in as a stranger first. Only those not already
+       standing in for a guest - L.buddyUnlinked is the same door the link
+       offer reads, so neither can offer somebody twice. */
+    const free = FB.user
+      ? L.buddyUnlinked(S.guests, (SHARED && SHARED.shelves) || {})
+      : [];
+    if (free.length) {
+      const bl = el('div', 'sub', 'Or a buddy');
+      bl.style.marginTop = '11px';
+      m.appendChild(bl);
+      const br = el('div', 'chiprow');
+      br.style.marginTop = '9px';
+      free.forEach(b => {
+        const c = el('button', 'chip', b.name);
+        c.type = 'button';
+        c.onclick = () => guestPickBuddy(b);
+        br.appendChild(c);
+      });
+      m.appendChild(br);
+    }
+
     const add = el('button', 'btn wide', 'Someone new');
     add.style.marginTop = '11px';
     add.onclick = () => { closeModal(); guestAddAsk(); };
@@ -53628,20 +53796,6 @@ function openGuestPicker() {
         showInvite();
       };
       m.appendChild(inv);
-
-      /* AND THE OTHER DIRECTION: somebody who already holds an account you
-         can see. Offered only when this guest has no account yet and there
-         is a buddy not already standing in for another guest. */
-      const free = GUEST.who
-        && !((S.guests || {})[GUEST.who] || {}).uid
-        ? L.buddyUnlinked(S.guests, (SHARED && SHARED.shelves) || {})
-        : [];
-      if (free.length) {
-        const lk = el('button', 'btn ghost wide', 'This is one of my buddies');
-        lk.style.marginTop = '9px';
-        lk.onclick = () => { closeModal(); guestLinkPick(GUEST.who, free); };
-        m.appendChild(lk);
-      }
     }
 
     if (GUEST.who) {
@@ -54074,13 +54228,14 @@ function guestRoadRow(card) {
    the only case there is. */
 function guestOwnPick(card) {
   const mine = guestShelf(true);
-  card.appendChild(el('h3', null, L.GUEST_ROADS[0][1]));
   if (!mine.length) {
     card.appendChild(el('div', 'empty', 'Nothing on your shelf yet.'));
     return;
   }
-  card.appendChild(el('div', 'sub', mine.length + ' bottle'
-    + (mine.length === 1 ? '' : 's') + ' you own \u00b7 tap one to pour it'));
+  const lead = el('div', 'sub', mine.length + ' bottle'
+    + (mine.length === 1 ? '' : 's') + ' you own \u00b7 tap one to pour it');
+  lead.style.marginTop = '11px';
+  card.appendChild(lead);
   const row = el('div', 'searchrow');
   const q = el('input', 'field');
   q.type = 'search';
@@ -61938,7 +62093,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.56</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.57</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

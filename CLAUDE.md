@@ -137,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,745 assertions
+node killer-bs-test.js    # 8,793 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 138 wiring checks, incl. rules copied twice
 node screens.js           # 38 screens draw
@@ -686,7 +686,7 @@ re-checked against the file that day rather than copied forward.
   POUR ladder deliberately keeps them**: a buddy sitting in your room still
   gets a pour out of your bottle and your own log is the only record of it,
   so it is only where the two lists stand side by side that one has to
-  give. Both call sites are SCREEN code, which 8,745 assertions cannot see
+  give. Both call sites are SCREEN code, which 8,793 assertions cannot see
   (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
   with a linked guest and a real buddy, because a mutant that drops the
   buddy list survives the whole suite.

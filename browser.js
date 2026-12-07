@@ -1471,14 +1471,17 @@ function step(n) {
           SHARED.shelves = Object.assign({}, SHARED.shelves || {},
             { 'uid-walk-link': { name: 'Walk Buddy' } });
           out.free = L.buddyUnlinked(S.guests, SHARED.shelves).length;
-          openGuestPicker();
-          out.btn = [...document.querySelectorAll('#modal button')]
-            .filter(b => /This is one of my buddies/.test(b.textContent))
-            .length;
+          /* IT DRAWS ON THE SCREEN NOW, not inside the picker. It used to be
+             offered only for the guest ALREADY picked and only from inside
+             the sheet, which picking one closes - so finding it took
+             choosing them, reopening the sheet, and knowing to look. */
+          renderGuest();
+          const onScreen = () =>
+            [...document.querySelectorAll('#guestBody button')]
+              .filter(b => /This is one of my buddies/.test(b.textContent));
+          out.btn = onScreen().length;
           if (!out.btn) { out.err = ''; throw 0; }
-          [...document.querySelectorAll('#modal button')]
-            .filter(b => /This is one of my buddies/.test(b.textContent))[0]
-            .click();
+          onScreen()[0].click();
           const chips = [...document.querySelectorAll('#modal .chip')];
           out.chips = chips.length;
           const mine = chips.filter(c => c.textContent.trim() === 'Walk Buddy');
@@ -1507,8 +1510,8 @@ function step(n) {
         failures.push('guest: a buddy nobody is linked to is not offered '
           + 'at all, so the by-hand link is not under test');
       } else if (!link.btn) {
-        failures.push('guest: the picker offers no way to say a guest is '
-          + 'one of my buddies');
+        failures.push('guest: the guest screen offers no way to say a guest '
+          + 'is one of my buddies');
       } else if (!link.chips) {
         failures.push('guest: saying a guest is a buddy offers no buddy '
           + 'to pick');
@@ -1518,6 +1521,61 @@ function step(n) {
       } else if (link.here !== 0) {
         failures.push('guest: a guest linked by hand is still in the guest '
           + 'list beside the buddy they are');
+      }
+    }
+
+    /* AND THE OTHER HALF: A BUDDY PICKED AS THE PERSON IN THE ROOM. The
+       Who-is-here list was L.guestList only, so somebody holding an account
+       could not be chosen at all - they had to be typed in as a stranger
+       first and linked afterwards, if the link was ever found. Screen code
+       inside a modal, which no assertion can reach. */
+    {
+      const pick = await page.evaluate(() => {
+        const wasGuests = JSON.stringify(S.guests);
+        const wasWho = GUEST.who;
+        const wasShelves = JSON.stringify(SHARED.shelves || {});
+        const wasUser = FB.user;
+        const out = { chips: 0, who: '', uid: '', name: '', err: '' };
+        try {
+          if (!FB.user) FB.user = { uid: 'walk-pick', displayName: 'Walker' };
+          GUEST.who = '';
+          SHARED.shelves = Object.assign({}, SHARED.shelves || {},
+            { 'uid-walk-pick': { name: 'Walk Newbuddy' } });
+          openGuestPicker();
+          const chips = [...document.querySelectorAll('#modal .chip')]
+            .filter(c => c.textContent.trim() === 'Walk Newbuddy');
+          out.chips = chips.length;
+          if (!out.chips) { out.err = ''; throw 0; }
+          chips[0].click();
+          out.who = GUEST.who || '';
+          const g = (S.guests || {})[out.who] || {};
+          out.uid = g.uid || '';
+          out.name = g.name || '';
+        } catch (e) { if (e) out.err = String(e && e.message || e); }
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+        S.guests = JSON.parse(wasGuests);
+        GUEST.who = wasWho;
+        SHARED.shelves = JSON.parse(wasShelves);
+        FB.user = wasUser;
+        return out;
+      });
+      if (pick.err) {
+        failures.push('guest: picking a buddy as who is here could not be '
+          + 'driven - ' + pick.err);
+      } else if (!pick.chips) {
+        failures.push('guest: a buddy cannot be picked as the person in the '
+          + 'room at all - the Who is here sheet offers no buddy');
+      } else if (!pick.who) {
+        failures.push('guest: picking a buddy leaves nobody picked');
+      } else if (pick.uid !== 'uid-walk-pick') {
+        failures.push('guest: a buddy picked as who is here was stamped '
+          + 'with "' + pick.uid + '" rather than their account');
+      } else if (pick.name !== 'Walk Newbuddy') {
+        failures.push('guest: a buddy picked as who is here is on the list '
+          + 'as "' + pick.name + '" rather than the name their shelf '
+          + 'publishes');
       }
     }
 
