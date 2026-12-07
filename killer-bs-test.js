@@ -31065,6 +31065,37 @@ sec('\u00a7447 an iPhone is handed a file, not a download');
   eq('Windows is not an Apple handheld', L.appleDevice(win, false), null);
   eq('nor is Android', L.appleDevice(android, true), null);
 
+  /* HOW THE APP GETS ONTO THE HOME SCREEN, which is a different question
+     from how a file gets off it, and had no answer on an iPhone at all. The
+     button started hidden and only beforeinstallprompt unhid it; iOS Safari
+     never fires that, so no iPhone ever showed it and nothing said why -
+     reported as the download not being available on an iPhone. */
+  eq('an iPhone in Safari is told how by hand',
+    L.installWay(iPhone, true, false, null), 'ios');
+  eq('and so is an iPad', L.installWay(iPad, true, false, null), 'ios');
+  eq('a browser that hands over a prompt uses it',
+    L.installWay(android, true, false, { prompt: 1 }), 'prompt');
+  /* AND A PROMPT BEATS THE HAND STEPS WHEREVER IT EXISTS, because it does
+     the whole thing in one press. An iPad running Chrome is still an Apple
+     device by the name and still promptable. */
+  eq('a prompt wins over the hand steps',
+    L.installWay(iPhone, true, false, { prompt: 1 }), 'prompt');
+  /* NOTHING TO ASK OF A DEVICE THAT ALREADY HAS IT, whichever road it took
+     - otherwise the button sits in the masthead of the installed app for
+     good, offering to install what is already installed. */
+  eq('an installed iPhone is asked nothing',
+    L.installWay(iPhone, true, true, null), null);
+  eq('nor an installed Android holding a stale prompt',
+    L.installWay(android, true, true, { prompt: 1 }), null);
+  /* AND A PLAIN DESKTOP BROWSER WITH NO PROMPT SHOWS NO BUTTON: there is
+     nothing to press and no hand steps that would be true there. */
+  eq('a desktop with no prompt shows nothing',
+    L.installWay(win, false, false, null), null);
+  eq('the hand steps are three, in thumb order',
+    L.INSTALL_STEPS.length, 3);
+  eq('and the first one is the share sheet',
+    /Share/.test(L.INSTALL_STEPS[0]), true);
+
   eq('an iPhone that can share files gets the sheet',
     L.saveRoute(iPhone, true, true, false), 'share');
   eq('an iPad that can share files gets the sheet',

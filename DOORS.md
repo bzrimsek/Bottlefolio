@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1166 |
-| tables | 260 |
-| carrying a stated purpose | 936 |
+| functions | 1167 |
+| tables | 261 |
+| carrying a stated purpose | 938 |
 
 ## Tables
 
@@ -112,6 +112,7 @@ QUESTION, not the name you were going to use.
 - **`L.IDENTITY_FACTS`** — DO TWO STATED VALUES OF ONE FACT AGREE? ONE ANSWER, for the same-bottle
 - **`L.IMPORT_ALIASES`** — same things differently, and one map covers all three.
 - **`L.IMPORT_FIELDS`** — WHICH FIELDS THIS ROW WOULD CHANGE, named so the preview can say
+- **`L.INSTALL_STEPS`** — THE THREE STEPS, in the order a thumb does them
 - **`L.INTAKE_MAX`** — The longest any field of an offer may be
 - **`L.INTAKE_NOT_A_FACT`** — TWO OFFERS OF ONE BOTTLE ARE ONE OFFER
 - **`L.INTAKE_SETTLE`** — WHAT WOULD SETTLE THIS WITHOUT ASKING ANYBODY
@@ -712,6 +713,7 @@ QUESTION, not the name you were going to use.
 - **`L.importChanges`** — _no comment above it_
 - **`L.importKey`** — THE NAME, FOR DECIDING WHETHER IT IS THE SAME BOTTLE
 - **`L.importSummary`** — _no comment above it_
+- **`L.installWay`** — HOW THIS DEVICE PUTS THE APP ON ITS HOME SCREEN, which is not one answer.
 - **`L.intakeAddedSay`** — WHAT THE PRESS DID, in one line, in units somebody can check - including
 - **`L.intakeAfterLookup`** — `got` UNDEFINED MEANS THE LOOKUP FAILED - offline, timed out, refused -
 - **`L.intakeAsks`** — _no comment above it_

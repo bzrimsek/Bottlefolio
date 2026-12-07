@@ -643,6 +643,36 @@ function step(n) {
        killed the next step. */
     await page.locator('nav button[data-scr="home"]').click();
     await page.waitForTimeout(80);
+
+    /* THE DOT ON THE GEAR COUNTS ONE POPULATION: what arrived on YOUR shelf
+       since you last opened the tools. A second count stood beside it over
+       the SHARED library, which only an admin may write and which nothing in
+       this app has acted on since the admin split - so it lit on every
+       installed copy, for work the person could not do, and it never went
+       out because it had no "since you last looked" gate. Nothing could see
+       it: the suite cannot read a class on a button, and shelfTodo answers 0
+       on BZ's real shelf, which is exactly the state in which the fallback
+       was the only thing talking. So the step says what the dot MUST agree
+       with rather than what it happens to show. Put the fallback back and
+       this goes red. */
+    const dot = await page.evaluate(() => {
+      S.toolsSeen = Date.now();
+      shelfGearDot();
+      const g = document.getElementById('settingsBtn');
+      return { lit: !!(g && g.classList.contains('hasnews')),
+               todo: L.shelfTodo(S.catalog, S.bottles, S.noteLedger,
+                 S.toolsSeen, L.todayISO(), LIB.products || null),
+               title: g ? g.title : '?' };
+    });
+    if (dot.todo === 0 && dot.lit) {
+      failures.push('home: the Settings gear carries a dot with nothing on '
+        + 'this shelf waiting for the tools (shelfTodo 0, title "'
+        + dot.title + '") — it is counting something the person cannot act on');
+    } else if (dot.todo > 0 && !dot.lit) {
+      failures.push('home: ' + dot.todo + ' waiting in the shelf tools and '
+        + 'the gear shows no dot');
+    }
+
     const gear = page.locator('#settingsBtn');
     if (await gear.count()) {
       await gear.click();

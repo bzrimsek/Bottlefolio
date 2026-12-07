@@ -329,6 +329,68 @@ const serve = (p, dir) => p.route('http://app.local/**', r => {
       + 'self-healing off altogether');
   }
 
+  /* ---- THE APP CAN GET ONTO THE HOME SCREEN.
+   *
+   * The install arrow started hidden and only beforeinstallprompt unhid it.
+   * iOS Safari never fires that, so no iPhone ever showed the arrow and
+   * nothing anywhere said what to do instead - the words existed only in an
+   * App use entry, while the code carried a comment claiming the home page
+   * said them. Reported as the download not being available on an iPhone,
+   * which is exactly what it was. Nothing could see it: this file is the
+   * only harness that runs as an iPhone, and it had never looked at the
+   * masthead.
+   *
+   * THE ARROW IS THE CHECK, not installWay - the engine door is asserted in
+   * the suite, and what broke was the screen never asking it. */
+  {
+    const inst = await p.evaluate(() => {
+      installButton();
+      const b = document.getElementById('installBtn');
+      if (!b) return { missing: true };
+      const box = b.getBoundingClientRect();
+      return { hidden: b.hidden, w: Math.round(box.width),
+               h: Math.round(box.height), title: b.title,
+               way: L.installWay(navigator.userAgent,
+                 navigator.maxTouchPoints > 0, false, null) };
+    });
+    if (inst.missing) {
+      bad('an iPhone is offered a way onto the home screen', 'no installBtn');
+    } else if (inst.hidden) {
+      bad('an iPhone is offered a way onto the home screen',
+        'the arrow is hidden on an iPhone, where it is the only road there '
+        + 'is - installWay says "' + inst.way + '"');
+    } else if (inst.w < 1 || inst.h < 1) {
+      bad('an iPhone is offered a way onto the home screen',
+        'the arrow is not hidden but measures ' + inst.w + 'x' + inst.h);
+    } else {
+      ok('an iPhone is offered a way onto the home screen, '
+        + inst.w + 'x' + inst.h);
+    }
+
+    /* AND PRESSING IT SAYS HOW, rather than doing nothing - which is what a
+       button wired only to a prompt that never arrives does. */
+    const steps = await p.evaluate(async () => {
+      const b = document.getElementById('installBtn');
+      b.click();
+      await new Promise(r => setTimeout(r, 200));
+      const m = document.getElementById('modal');
+      const said = m ? (m.textContent || '') : '';
+      const open = !!document.getElementById('overlay')
+        .classList.contains('on');
+      if (typeof closeModal === 'function') closeModal();
+      return { open: open, share: /Share/.test(said),
+               home: /Add to Home Screen/.test(said),
+               steps: L.INSTALL_STEPS.filter(x => said.indexOf(x) >= 0).length };
+    });
+    if (steps.open && steps.share && steps.home
+        && steps.steps === 3) {
+      ok('and pressing it shows all three presses Safari needs');
+    } else {
+      bad('and pressing it shows all three presses Safari needs',
+        JSON.stringify(steps));
+    }
+  }
+
   /* ---- A FILE REACHES THE PERSON.
    *
    * iOS users reported no download option, and a home-screen iOS app presents

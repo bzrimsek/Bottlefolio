@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.59  Build 2026-12-06 08:15 PM ET
+     Version : v2.9.60  Build 2026-12-06 08:30 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.60  2026-12-06  The install arrow now appears on an iPhone and says how, the dot on the Settings gear counts only what you can act on, and a share sheet somebody…
 // v2.9.59  2026-12-06  A verdict stamped on a library offer is kept only while the rule it names is still true, which clears five offers that had been stuck behind a…
 // v2.9.58  2026-12-06  One place for everybody you pour for, a pour that reaches a linked buddy's own app, and a buddy with no name no longer offered as somebody to pick.
 // v2.9.57  2026-12-06  A buddy can be the person in the room, the link to one is where you can see it, a shelf read off a photograph is open rather than sealed, and a…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.53  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // v2.9.52  2026-12-06  Whose shelf counts on Taste now names the buddies.
 // v2.9.51  2026-12-06  The lookup model is Haiku 5.5, where it was Haiku 4.5.
-// v2.9.50  2026-12-06  The snapshot age now comes from the stamp snapshot.js writes rather than from a file mtime.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3310,8 +3310,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.59';
-const BUILD_TIME  = '2026-12-06 08:15 PM ET';
+const APP_VERSION = '2.9.60';
+const BUILD_TIME  = '2026-12-06 08:30 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9793,8 +9793,10 @@ L.FEATURES = [
     def: 'A link for whoever is buying you a bottle. Make a link asks for a name — Christmas, Dad — so you can tell your links apart; it is for your own list only and whoever opens the link never sees it, and you can leave it blank or change it later by tapping it. Share puts a message on the clipboard, or opens your phone’s share sheet, with the link on its own line. Unnamed, a link reads as the day you made it. They open it with no account and no app: they photograph a label or type a name, and it answers whether you already own it, whether it is on your wish list, and whether you would likely like it — with a few hints drawn from your shelf and your taste so they are not going in cold. THEY NEVER SEE YOUR SHELF: what is published is hashes, so a name they already had in mind can be confirmed, and nothing can be read back out. The switch turns a link off without deleting it; the ✕ removes it for good. A link off is a link that answers nothing.' },
   { term: 'Shopping for someone', src: 'a gift link somebody sent you',
     def: 'You need nothing — no account, no install. Photograph the label or type the name. It says owned, wished for, or neither, and how well it fits their taste. A bottle it cannot place is not a bottle they lack: it is a bottle nobody could match, which is why it says so rather than guessing. The hints at the top are the safe general direction when you have nothing particular in mind.' },
-  { term: 'Install', src: 'the arrow',
-    def: 'Adds the app to your home screen so it opens without a browser and works offline. On iPhone use Share, then Add to Home Screen.' } ] },
+  { term: 'Install', src: 'the arrow in the masthead',
+    def: 'Adds the app to your home screen so it opens without a browser and works offline. On Android one press does the whole thing. On an iPhone Safari cannot be prompted, so the same arrow shows the three presses instead - Share, Add to Home Screen, Add - and the arrow is gone once the app is installed, whichever way it got there.' },
+  { term: 'Add to your home screen', src: 'the arrow, on an iPhone',
+    def: 'The three presses Safari needs, in the order a thumb does them. Nothing about the iPhone share sheet says this app is in it, which is why the arrow says so rather than doing nothing.' } ] },
 
  { section: 'Taking your data out',
    note: 'Two exports, a backup, and what happens to everything else.',
@@ -9853,7 +9855,7 @@ L.FEATURES = [
   { term: 'Photograph your shelf', src: 'Settings \u203a Shelf, and an empty shelf',
     def: 'Take up to four photos of your own shelf and it reads what is there. Each find becomes a line you select; ones it is unsure of are marked, not dropped. Nothing is added until you press the button, and added bottles arrive sealed. Bottles you already own are listed separately with the level the photo read, so the photograph answers whether the app still matches the shelf rather than only what is new \u2014 and a level it could not see through dark glass says so instead of guessing. On a shelf with nothing on it yet this is the first of the three ways to start, because typing three hundred names is the alternative.' },
   { term: 'The dot on the Settings gear', src: 'Home › top right',
-    def: 'Something new has arrived that the tools can deal with \u2014 bottles added since you last opened them, or styles the library could read from their names. Opening the tools clears it, on this device.' },
+    def: 'Bottles added since you last opened the tools. Opening them clears it, on this device. Only your own shelf lights it \u2014 never work that merely exists, and never the shared library\u2019s state, which is not yours to act on.' },
   { term: 'Check the import', src: 'Settings › Shelf › Import a shelf',
     def: 'Finds what an import leaves behind: one bottle listed twice under two names, a proof or size stuck in a name, a distillery spelled two ways, and entries with little more than a name. It names every bottle and changes nothing on its own; where a screen fixes the problem, it takes you there.' },
   { term: 'Import a collection', src: '',
@@ -11176,6 +11178,36 @@ L.appleDevice = function (ua, touch) {
   if (/iPhone/i.test(u)) return 'iPhone';
   return null;
 };
+
+/* HOW THIS DEVICE PUTS THE APP ON ITS HOME SCREEN, which is not one answer.
+   Chrome hands over a prompt through beforeinstallprompt and the press can
+   do the whole thing; iOS Safari never fires it, and the only road there is
+   Share then Add to Home Screen - which a person has to be told, because
+   nothing about the share sheet says this app is in it.
+   SO A BUTTON THAT WAITS FOR THE EVENT IS A BUTTON NO IPHONE EVER SHOWS.
+   It started hidden and only the event unhid it, so every iPhone saw no way
+   to install and no sentence saying why; the only place the words existed
+   was an App use entry, and the code carried a comment claiming the home
+   page said it. Reported as the download not being available on an iPhone,
+   which is exactly what it was.
+   ALREADY INSTALLED ASKS NOTHING, whichever way it got there. `evt` is
+   whether the browser has actually handed a prompt over - asked of the
+   platform rather than guessed from the name, the rule L.saveRoute follows
+   next door. */
+L.installWay = function (ua, touch, standalone, evt) {
+  if (standalone) return null;
+  if (evt) return 'prompt';
+  if (L.appleDevice(ua, touch)) return 'ios';
+  return null;
+};
+
+/* THE THREE STEPS, in the order a thumb does them. Here rather than in the
+   sheet so the words are tested and said once. */
+L.INSTALL_STEPS = [
+  'Press Share at the bottom of Safari.',
+  'Scroll down and press Add to Home Screen.',
+  'Press Add. Bottlefolio opens like an app after that, and works offline.'
+];
 
 /* WHICH WAY A FILE REACHES SOMEBODY (2026-09-29; three routes 2026-09-30).
    On an iPhone a home-screen app presents no file download at all, so the
@@ -39008,10 +39040,21 @@ function shelfRows(index) {
 }
 
 /* A DOT ON THE SETTINGS GEAR when something new has arrived for the tools:
-   bottles added since they were last opened, or styles the library can read off
-   names. Not for work that merely exists (hundreds of bottles want notes), or
-   the dot would never go out. On Home's gear since 2026-10-02, when the Shelf's
-   own gear went: it is the route to the tools now. */
+   bottles added since they were last opened. Not for work that merely exists
+   (hundreds of bottles want notes), or the dot would never go out. On Home's
+   gear since 2026-10-02, when the Shelf's own gear went: it is the route to
+   the tools now.
+   IT COUNTS ONE POPULATION, AND ONLY WHAT THIS APP CAN ACT ON. A second
+   count stood beside it - library entries whose release style can be read
+   off their name - and it was wrong in three ways at once. It is the SHARED
+   library's state, so every installed copy of the app lit the same dot
+   whatever that person's shelf held. Only an admin may write the library,
+   and since the admin split the only thing that acts on it lives in
+   admin.html, so for everybody else it was a dot for work they cannot do
+   and cannot see. And it had no "since you last looked" gate, so it never
+   went out: two entries on BZ's library lit it permanently while shelfTodo
+   answered 0. The admin page already runs that backfill on its own, which
+   is where the work and the reminder both belong. */
 function shelfGearDot() {
   const g = document.getElementById('settingsBtn');
   if (!g) return;
@@ -39023,7 +39066,6 @@ function shelfGearDot() {
        screen will not show. */
     n = L.shelfTodo(S.catalog, S.bottles, S.noteLedger, S.toolsSeen,
       L.todayISO(), LIB.products || null);
-    if (!n && LIB.products) n = L.styleBackfill(L.libraryRows(LIB.products)).rows.length;
   } catch (e) { n = 0; }
   g.classList.toggle('hasnews', n > 0);
   g.title = n ? n + ' waiting in the shelf tools' : 'Settings';
@@ -50587,7 +50629,16 @@ function saveFile(name, blob) {
     navigator.share({ files: [file], title: name })
       .then(() => appLog('shared ' + name))
       .catch(e => {
-        if (e && e.name === 'AbortError') return;   // they closed the sheet
+        if (e && e.name === 'AbortError') {
+          /* SAID, NOT SWALLOWED. This branch was silent, and it is the one
+             branch a real iPhone has ever reached: the only device line on
+             record chose this route and then wrote nothing, so a sheet
+             somebody dismissed and a share that never settled read the
+             same. The route log is the whole of what can be known about a
+             platform nothing here can test. */
+          appLog('the share sheet for ' + name + ' was closed without saving');
+          return;
+        }
         appLog('the share sheet refused ' + name + ' ('
           + ((e && e.name) || e) + '), saving it instead');
         anchor();
@@ -62404,7 +62455,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.59</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.60</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
@@ -62806,29 +62857,78 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Install to the home screen. Chrome fires this; iOS Safari does not, so the
-// home page tells iOS users to use Share, Add to Home Screen instead.
+/* THE BUTTON THAT PUTS THE APP ON THE HOME SCREEN, for whichever way this
+   device has - L.installWay decides, so the two roads cannot disagree about
+   when the button shows. It used to be wired inside the
+   beforeinstallprompt handler, which meant an iPhone never reached the code
+   at all; it is drawn on boot now and redrawn when the platform changes its
+   mind. */
 let _installEvt = null;
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  _installEvt = e;
+function installButton() {
   const b = document.getElementById('installBtn');
-  if (b) {
-    b.hidden = false;
+  if (!b) return;
+  const standalone = (() => {
+    try {
+      return window.matchMedia('(display-mode: standalone)').matches
+        || window.navigator.standalone === true;
+    } catch (e) { return window.navigator.standalone === true; }
+  })();
+  const way = L.installWay(navigator.userAgent, navigator.maxTouchPoints > 0,
+    standalone, _installEvt);
+  b.hidden = !way;
+  if (!way) return;
+  if (way === 'prompt') {
+    b.title = 'Install on this device';
+    b.setAttribute('aria-label', 'Install on this device');
     b.onclick = async () => {
       if (!_installEvt) return;
       _installEvt.prompt();
       await _installEvt.userChoice;
       _installEvt = null;
-      b.hidden = true;
+      installButton();
     };
+    return;
   }
+  /* AN IPHONE CANNOT BE PROMPTED, so the press says how instead of doing
+     nothing. */
+  b.title = 'Add Bottlefolio to your home screen';
+  b.setAttribute('aria-label', 'Add Bottlefolio to your home screen');
+  b.onclick = showInstallSteps;
+}
+
+/* HOW TO DO IT BY HAND, which on an iPhone is the only way there is. */
+function showInstallSteps() {
+  openModal('Add to your home screen', m => {
+    m.appendChild(el('div', 'src', 'Safari installs this one by hand. It '
+      + 'takes three presses, and afterwards Bottlefolio opens without a '
+      + 'browser and works with no signal.'));
+    const list = el('div');
+    list.style.marginTop = '11px';
+    L.INSTALL_STEPS.forEach((step, i) => {
+      const row = el('div', 'sub');
+      row.style.marginBottom = '7px';
+      row.textContent = (i + 1) + '. ' + step;
+      list.appendChild(row);
+    });
+    m.appendChild(list);
+    const ok = el('button', 'btn ghost wide', 'Got it');
+    ok.style.marginTop = '12px';
+    ok.onclick = closeModal;
+    m.appendChild(ok);
+    appLog('showed the home-screen steps');
+  });
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _installEvt = e;
+  installButton();
 });
 window.addEventListener('appinstalled', () => {
   _installEvt = null;
-  const b = document.getElementById('installBtn');
-  if (b) b.hidden = true;
+  installButton();
 });
+try { setTimeout(installButton, 0); } catch (e) { /* never breaks the boot */ }
 
 
 
