@@ -137,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,843 assertions
+node killer-bs-test.js    # 8,877 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 138 wiring checks, incl. rules copied twice
 node screens.js           # 38 screens draw

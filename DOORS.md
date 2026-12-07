@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1167 |
-| tables | 261 |
-| carrying a stated purpose | 938 |
+| functions | 1168 |
+| tables | 262 |
+| carrying a stated purpose | 940 |
 
 ## Tables
 
@@ -235,6 +235,7 @@ QUESTION, not the name you were going to use.
 - **`L.SHOP_JUNK`** — A pasted page is not a title, and was being read as one.
 - **`L.SLOT_FOR`** — ONE rule for what a library entry is short of, and whether a value may
 - **`L.SMALL_NUMBER`** — WHAT A FLIGHT IS ABOUT, in a line, read off its own pours.
+- **`L.SMALL_TITLES`** — The floors are what each share comes to at the bottom of the band, so the
 - **`L.SNACKS`** — cask, because that is what the snack has to sit beside.
 - **`L.SNAP_PARTS`** — _no comment above it_
 - **`L.SORT_COLUMNS`** — What a column header sorts by
@@ -1021,6 +1022,7 @@ QUESTION, not the name you were going to use.
 - **`L.popularOf`** — _no comment above it_
 - **`L.popularTotals`** — _no comment above it_
 - **`L.portraitCtx`** — WHISKEY ONLY, the same rule as L.tasteProfile and for the same reason:
+- **`L.portraitEarned`** — A HIT MAY NAME ITSELF
 - **`L.portraitLift`** — _no comment above it_
 - **`L.portraitPick`** — `at` 0 is the same answer as before
 - **`L.pourable`** — _no comment above it_

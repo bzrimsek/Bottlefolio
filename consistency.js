@@ -410,7 +410,13 @@ const askBlock = (() => {
    so a sentence dropped in a refactor fails here. */
 {
   const setsBlock = (src.match(/L\.PORTRAIT_SETS = \[([\s\S]*?)\n\];/) || [])[1] || '';
-  const chipBlock = (src.match(/L\.PORTRAIT_TITLES = \[([\s\S]*?)\n\];/) || [])[1] || '';
+  /* BOTH TABLES. The small-shelf titles are chips like any other and reach
+     collectorLine by the same door, so a check that read only the big table
+     would pass a band of shelves whose every card drew somebody else's
+     sentence - the fault this check exists for, in the one place it was not
+     looking. A guard follows the code it guards. */
+  const chipBlock = ((src.match(/L\.PORTRAIT_TITLES = \[([\s\S]*?)\n\];/) || [])[1] || '')
+    + ((src.match(/L\.SMALL_TITLES = \[([\s\S]*?)\n\];/) || [])[1] || '');
   const lineBlock = (src.match(/L\.TITLE_LINES = \{([\s\S]*?)\n\};/) || [])[1] || '';
   const titles = (setsBlock.match(/title: '((?:[^'\\]|\\.)*)'/g) || [])
     .map(x => x.replace(/title: '|'$/g, ''));

@@ -644,6 +644,79 @@ function step(n) {
     await page.locator('nav button[data-scr="home"]').click();
     await page.waitForTimeout(80);
 
+    /* HOME WAITS FOR THE LIBRARY, AND SAYS SO WHILE IT DOES.
+
+       It was the one screen that did not wait, and it is the one that judges
+       the shelf: 47 of a 94-bottle shelf are reachable only through the
+       library, so the card drew a verdict on half a shelf and a different
+       verdict a moment later. Two titles were offered where the shelf earns
+       twelve. NOTHING COULD SEE IT - the suite cannot read a card, and the
+       one shelf that never showed it is the one whose owner has the library
+       in memory already from editing it.
+
+       Drawn into a DETACHED box, so measuring it changes nothing on the
+       screen, and the library and its marks are put back afterwards: a step
+       that leaves app state behind cannot be trusted about what it measured,
+       and neither can the steps after it. */
+    const lib = await page.evaluate(() => {
+      const had = LIB.products, hadUser = FB.user, hadText = LIB_TEXT;
+      const hadAsked = LIB_ASKED, hadDone = LIB_DONE;
+      const out = {};
+      const draw = () => {
+        const box = document.createElement('div');
+        homePortrait(box);
+        return { title: !!box.querySelector('.porttitle'),
+                 waiting: /Reading the library/.test(box.textContent || '') };
+      };
+      try {
+        FB.user = FB.user || { uid: 'walkuid', displayName: 'Walker' };
+        /* NOTHING READ YET: the card must say it is reading rather than
+           judge the part of the shelf the shipped catalogue covers. */
+        LIB.products = null; LIB_DONE = false; LIB_ASKED = true;
+        out.cold = draw();
+        /* READ: the card itself. */
+        LIB.products = had || { x: { name: 'X' } };
+        LIB_DONE = true;
+        out.warm = draw();
+        /* AND THE CACHE SURVIVES A BOOT. Written as text and read back
+           through the same decoder the account's copy goes through. */
+        const text = JSON.stringify(LIB.products);
+        libraryCacheWrite(text);
+        out.stored = (localStorage.getItem('kb.lib') || '').length;
+        LIB.products = null; LIB_TEXT = '';
+        libraryCacheRead();
+        out.restored = LIB.products ? Object.keys(LIB.products).length : 0;
+      } catch (e) {
+        out.err = String((e && e.message) || e);
+      }
+      LIB.products = had; FB.user = hadUser; LIB_TEXT = hadText;
+      LIB_ASKED = hadAsked; LIB_DONE = hadDone;
+      try { localStorage.removeItem('kb.lib'); } catch (e2) { /* nothing */ }
+      return out;
+    });
+    if (lib.err) {
+      failures.push('home: the portrait card threw while the library was '
+        + 'being driven: ' + lib.err);
+    } else {
+      if (lib.cold.title || !lib.cold.waiting) {
+        failures.push('home: with the library unread the portrait card draws '
+          + (lib.cold.title ? 'a title anyway' : 'nothing that says why')
+          + ' — it is judging the part of the shelf the app ships with');
+      }
+      if (!lib.warm.title || lib.warm.waiting) {
+        failures.push('home: with the library read the portrait card still '
+          + 'does not draw a title');
+      }
+      if (!(lib.stored > 0)) {
+        failures.push('home: the library is not kept on the device, so every '
+          + 'boot judges the shelf twice');
+      }
+      if (!(lib.restored > 0)) {
+        failures.push('home: the kept library does not survive being read '
+          + 'back (' + lib.restored + ' entries), so the cache is no cache');
+      }
+    }
+
     /* THE DOT ON THE GEAR COUNTS ONE POPULATION: what arrived on YOUR shelf
        since you last opened the tools. A second count stood beside it over
        the SHARED library, which only an admin may write and which nothing in

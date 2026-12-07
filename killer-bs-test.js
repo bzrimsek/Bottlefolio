@@ -14524,7 +14524,11 @@ sec('\u00a7223 what the shelf adds up to');
      corrections on 2026-10-02 went the wrong way until this fixture caught
      them. */
   const popCat = {}, popBottles = [];
-  for (let i = 0; i < 25; i++) {
+  /* FIFTY, not twenty-five: L.PORTRAIT_AMPLE. Below it a shelf is read by
+     L.SMALL_TITLES, which carries no wood, region or house chip at all, so
+     every assertion here would be testing the absence of the table it means
+     to test. */
+  for (let i = 0; i < 50; i++) {
     popCat['w' + i] = { k: 'w' + i, name: 'Whisky ' + i, dist: 'Nonesuch',
       sub: 'bourbon', proof: 115, fin: 'Pedro Ximenez', region: 'Islay' };
     popBottles.push({ k: 'w' + i, status: 'open' });
@@ -14547,21 +14551,21 @@ sec('\u00a7223 what the shelf adds up to');
   };
   const popSays = s => popWhys().indexOf(s) >= 0;
   eq('the wood counts whiskies, one per bottling',
-    popSays('25 whiskies finished in Pedro Ximenez'), true);
+    popSays('50 whiskies finished in Pedro Ximenez'), true);
   eq('and so does the sherry chip',
-    popSays('25 sherried whiskies across 1 houses'), true);
+    popSays('50 sherried whiskies across 1 houses'), true);
   eq('the house counts BOTTLES, because its tally is weighted by them',
-    popSays('55 bottles from Nonesuch'), true);
-  eq('and so does the region', popSays('55 bottles from Islay'), true);
+    popSays('80 bottles from Nonesuch'), true);
+  eq('and so does the region', popSays('80 bottles from Islay'), true);
   /* AND THE STORY UNDER THEM, which reads the same two tallies. */
   const popStory = () => ((L.shelfPortrait(popCat, popBottles, {})
     || {}).story || []).join(' ');
   /* The signature movement counts WHISKIES, the tally the wood is taken
      from, and never calls them bottles of something else. */
   eq('the signature movement counts whiskies',
-    /holds 25 whiskies out of /.test(popStory()), true);
+    /holds 50 whiskies out of /.test(popStory()), true);
   eq('and never calls them bottles of something else',
-    /25 bottles/.test(popStory()), false);
+    /50 bottles/.test(popStory()), false);
   /* AND THE HOUSE FIGURE IS PRINTED EXACTLY ONCE. The caption drops a chip
      the story argued, so the figure reaches the card through one of them
      and never both. This counts what is DRAWN — the caption, the pills and
@@ -14574,12 +14578,12 @@ sec('\u00a7223 what the shelf adds up to');
       .concat(popStory().split(/(?<=\.)\s+/));
   };
   eq('the house figure counts bottles, and is said once',
-    popDrawn().filter(w => /\b55 (bottles )?from Nonesuch\b/.test(w)).length,
+    popDrawn().filter(w => /\b80 (bottles )?from Nonesuch\b/.test(w)).length,
     1);
 
   /* AND THE WHOLE FAMILY AT ONCE, which is the rule rather than the wording: on
-     this shelf every count printed is 25 whiskies or 55 bottles, so no sentence
-     may pair 25 with the word bottles or 55 with the word whiskies. Five taste
+     this shelf every count printed is 50 whiskies or 80 bottles, so no sentence
+     may pair 50 with the word bottles or 80 with the word whiskies. Five taste
      suggestions did the first of those until 2026-10-02. */
   const popSay = (L.likelyToLike(popCat, popBottles, {}, 30) || [])
     .map(o => o.why || '')
@@ -14587,9 +14591,9 @@ sec('\u00a7223 what the shelf adds up to');
     .concat(((L.shelfPortrait(popCat, popBottles, {}) || {}).also || [])
       .map(c => c.why || ''));
   eq('no sentence calls a count of whiskies bottles',
-    popSay.filter(w => /\b25\b[^.]{0,40}\bbottles?\b/.test(w)), []);
+    popSay.filter(w => /\b50\b[^.]{0,40}\bbottles?\b/.test(w)), []);
   eq('and none calls a count of bottles whiskies',
-    popSay.filter(w => /\b55\b[^.]{0,40}\bwhisk(y|ies)\b/.test(w)), []);
+    popSay.filter(w => /\b80\b[^.]{0,40}\bwhisk(y|ies)\b/.test(w)), []);
 
   eq('everything shown is just the count', L.shelfCountLine(12, 12),
     '12 whiskies');
@@ -15429,8 +15433,12 @@ sec('§232 the portrait a shelf earns');
   const mk = (n, extra) => {
     const cat = {}, bs = [];
     for (let i = 0; i < n; i++) {
+      /* A HOUSE EACH, so a shelf meant to have no opinion has none. One
+         house across the whole fixture is a 100% share of it, which earns
+         Deep on One House the moment the share decides - and a fixture that
+         is the degenerate case cannot show anything about the general one. */
       cat['p' + i] = Object.assign({ k: 'p' + i, name: 'W' + i,
-        dist: 'House', sub: 'bourbon', proof: 90 }, extra ? extra(i) : {});
+        dist: 'House' + i, sub: 'bourbon', proof: 90 }, extra ? extra(i) : {});
       bs.push({ k: 'p' + i, status: 'open' });
     }
     return { cat: cat, bs: bs };
@@ -15445,21 +15453,25 @@ sec('§232 the portrait a shelf earns');
      collect broadly, without a single thing you insist on. This section is
      about what a shelf with no OPINION is called, so the fixture has to
      clear the bar where opinions start being read. */
-  const bland = mk(12);
+  /* SIXTY, past L.PORTRAIT_AMPLE: this section is about the eleven titles a
+     shelf of ample size is read by, and under that bar none of them apply.
+     The band below it is §321's. */
+  const bland = mk(60);
   const plain = L.shelfPortrait(bland.cat, bland.bs, {});
   eq('a shelf with no strong opinion is a generalist',
     plain.title, 'The Generalist');
-  eq('and says how many it looked at', /12 whiskies/.test(plain.why), true);
+  eq('and says how many it looked at', /60 whiskies/.test(plain.why), true);
   eq('a generalist has no runners-up', plain.also.length, 0);
 
-  /* PX has to be earned: four is not a preference, and the threshold is
-     five. Twelve bottles of which FOUR are PX, so the shelf is big enough
-     to be judged and the PX count is still short. */
-  const four = mk(12, (i) => (i < 4 ? { fin: 'Pedro Ximenez' } : {}));
+  /* PX has to be earned: four is not a preference, and the floor is five.
+     Sixty bottles of which FOUR are PX, so the shelf is read by this table
+     and the PX count is still short - the FLOOR refusing it, not the share,
+     which four of sixty would clear. */
+  const four = mk(60, (i) => (i < 4 ? { fin: 'Pedro Ximenez' } : {}));
   eq('four PX bottles do not make a PX Lover',
     L.shelfPortrait(four.cat, four.bs, {}).title, 'The Generalist');
 
-  const px = mk(20, i => (i < 8 ? { fin: 'Pedro Ximenez' } : {}));
+  const px = mk(60, i => (i < 8 ? { fin: 'Pedro Ximenez' } : {}));
   const pxP = L.shelfPortrait(px.cat, px.bs, {});
   eq('eight does', pxP.title, 'PX Lover');
   eq('and the number that earned it is shown',
@@ -15467,7 +15479,7 @@ sec('§232 the portrait a shelf earns');
 
   /* A compound finish still counts toward the wood that is in it — the
      whole reason woods are split (§228). */
-  const comp = mk(20, i => (i < 8 ? { fin: 'Pedro Ximenez+Port' } : {}));
+  const comp = mk(60, i => (i < 8 ? { fin: 'Pedro Ximenez+Port' } : {}));
   eq('a double finish still counts as PX',
     L.shelfPortrait(comp.cat, comp.bs, {}).title, 'PX Lover');
 
@@ -15500,7 +15512,7 @@ sec('§232 the portrait a shelf earns');
   eq('and a shelf with nothing to say in a movement drops it',
     pxP.story.length,
     pxP.told.order.filter(k => pxP.told.said[k]).length);
-  eq('a twenty-bottle shelf of one category has a scope and no signature',
+  eq('a one-category shelf has a scope and no signature',
     [!!pxP.told.said.scope, !!pxP.told.said.signature], [true, false]);
 
   /* The paragraph may not open by saying what the shelf IS - the title
@@ -22447,9 +22459,29 @@ sec('\u00a7321 a shelf that has just started is not judged');
   /* NO RUNNERS-UP EITHER: a title it has not earned should not have a
      shortlist under it. */
   eq('a young shelf has no runner-up titles', mk(3).also.length, 0);
-  /* AND THE BAR IS A DOZEN, above which the reading resumes exactly as
-     before — this changes what a new shelf sees, not what BZ's does. */
-  eq('a dozen is enough to be read', mk(12).title, 'The Generalist');
+  /* AND THE BAR IS A DOZEN, above which the reading resumes. What it
+     resumes WITH is L.SMALL_TITLES until the shelf reaches
+     L.PORTRAIT_AMPLE: twelve bottles of bourbon are mostly bourbon, which
+     is a true thing to say about them, where The Generalist was the app
+     declining to say anything and PEAT HEAD would be a verdict two bottles
+     could swing. */
+  eq('a dozen is enough to be read', mk(12).title, 'Mostly Bourbon');
+  eq('and it is read by the small table, not the eleven',
+    mk(12).from, ['mostly']);
+  /* A DOZEN WITH NOTHING DOMINANT STILL SAYS NOTHING. The band is narrower
+     than the eleven, not a guarantee of a title. */
+  const mixed = (function () {
+    const cat = {}, bs = [];
+    const subs = ['bourbon', 'rye', 'scotch', 'irish'];
+    for (let i = 0; i < 12; i++) {
+      cat['m' + i] = { k: 'm' + i, name: 'M' + i, dist: 'H' + i,
+        proof: 90, sub: subs[i % 4] };
+      bs.push({ k: 'm' + i, status: 'open' });
+    }
+    return L.shelfPortrait(cat, bs, {});
+  })();
+  eq('a dozen with no lean earns no small title', mixed.title,
+    'The Generalist');
 }
 
 sec('\u00a7302 the map shows your shelf, not the catalog');
@@ -23880,9 +23912,19 @@ sec('\u00a7347 one number for one question, and a claim the count supports');
   eq('and the reason is the count, not a share of the shelf',
     /% of the shelf/.test(got.why), false);
   eq('naming the house', /Buffalo Trace/.test(got.why), true);
-  /* Below the floor it says nothing rather than something weak. */
+  /* Below the floor it says nothing rather than something weak - AND THE
+     FLOOR IS ASKED BY L.portraitEarned, not by the test, which answers what
+     the figure is and lets one place decide whether it is enough. Asking
+     `set.test` directly is how a floor came to be written twice and lowered
+     in one copy only. */
+  const thin = { houses: [{ value: 'X', n: 3 }], owned: 40, proof: null,
+    peat: { heavy: 0 }, finishes: [], woodFamilies: [], repeats: [],
+    styles: [], regions: [] };
   eq('a shelf with no depth on any house earns nothing here',
-    set.test({ houses: [{ value: 'X', n: 3 }], owned: 40 }, {}), null);
+    L.portraitEarned([set], thin, { bottles: 40, rare: 0, obscure: 0,
+      sealed: 0 }), []);
+  eq('and the test itself still answers what the figure is',
+    set.test(thin, {}).n, 3);
 }
 
 sec('\u00a7348 every title says something only it says');
@@ -36696,6 +36738,144 @@ sec('\u00a7502 a note on a card is a prompt, not the note');
     ['', '']);
   /* THE LENGTH IS THE CALLER'S, so a card with less room can ask for less. */
   eq('a caller may ask for less', L.notePrompt(long, 30).length <= 31, true);
+}
+
+sec('\u00a7504 once a shelf is of ample size the share decides');
+{
+  /* "Once a shelf is of ample size, the share should decide. If not large
+     enough, we can't be so specific with tags."
+
+     THE FAULT WAS A FLOOR OUTRANKING A SHARE. Every one of the eleven titles
+     was a fixed count - 40 bottles over 110 proof, 15 from one house, 12
+     bought twice - and eight of them tested no share at all. So a shelf of
+     94 whiskies with 36 over 110 proof, the highest proof share AND the
+     highest median on the account, was told it had no strength preference,
+     while a shelf of 365 bottles cleared the same number with 25%. Counts
+     read a big shelf well and a small one badly, because every count on a
+     small shelf is below every floor.
+
+     AND THE SAME FLOOR WAS WRITTEN TWICE PER TITLE - declared beside the id
+     and compared again inside the test - so the first attempt at this
+     lowered one copy, passed every check, and changed nothing at all for
+     the shelf it was lowered for. L.portraitEarned holds both bars now and
+     no test holds either. */
+  eq('ample size is fifty whiskies', L.PORTRAIT_AMPLE, 50);
+
+  const chipOf = id => L.PORTRAIT_TITLES.filter(d => d.id === id)[0];
+  const smallOf = id => L.SMALL_TITLES.filter(d => d.id === id)[0];
+  /* A SYNTHETIC PROFILE RATHER THAN A SYNTHETIC SHELF, because the question
+     here is what the two bars do with a figure and not how the figure is
+     counted - which §223 and §232 own. */
+  const tFor = (heavy, owned) => ({ owned: owned, peat: { heavy: heavy },
+    finishes: [], woodFamilies: [], repeats: [], styles: [], regions: [],
+    houses: [], proof: null });
+  const ctxFor = b => ({ bottles: b, rare: 0, obscure: 0, sealed: 0, aged: 0 });
+
+  /* THE SAME COUNT, TWO SHELVES: twenty peated whiskies is a habit on a
+     shelf of a hundred and a rounding error on a shelf of four hundred. The
+     floor of ten is cleared by both, so this is the share alone. */
+  eq('twenty peated of a hundred is a peat head',
+    L.portraitEarned([chipOf('peat')], tFor(20, 100), ctxFor(100))
+      .map(e => e.id), ['peat']);
+  eq('and twenty of four hundred is not',
+    L.portraitEarned([chipOf('peat')], tFor(20, 400), ctxFor(400)), []);
+  /* AND THE FLOOR STILL REFUSES A CLAIM WITH NOTHING BEHIND IT, however
+     large the share: nine of ten is ninety per cent of nothing much. */
+  eq('a count under the floor earns nothing however big the share',
+    L.portraitEarned([chipOf('peat')], tFor(9, 10), ctxFor(10)), []);
+
+  /* RANKED ON THE SHARE TOO, not on the count. The floors became evidence
+     bars - a handful of bottles, the same handful for most titles - and a
+     count over a bar that low caps out for every chip on a large shelf,
+     which leaves the order to localeCompare and the card ranking its titles
+     alphabetically. */
+  const near = L.portraitEarned([chipOf('peat')], tFor(20, 100), ctxFor(100))[0];
+  const wide = L.portraitEarned([chipOf('peat')], tFor(30, 400), ctxFor(400))[0];
+  eq('a bigger count with a smaller share ranks lower',
+    [wide.n > near.n, L.portraitLift(wide) < L.portraitLift(near)],
+    [true, true]);
+  /* And a title with no share is still ranked on how far past its floor it
+     sits, which is what Been Everywhere has instead. */
+  eq('a title with no share is ranked on its count',
+    L.portraitLift({ n: 16, floor: 8 }), 2);
+  eq('and the share is carried on the earned chip, measured once',
+    [near.share.of, near.share.at], ['owned', 0.2]);
+
+  /* THE TWO TABLES NEVER BOTH APPLY. */
+  const mk = n => {
+    const cat = {}, bs = [];
+    for (let i = 0; i < n; i++) {
+      cat['s' + i] = { k: 's' + i, name: 'S' + i, dist: 'H' + i,
+        sub: 'bourbon', proof: 90 };
+      bs.push({ k: 's' + i, status: 'open' });
+    }
+    return L.shelfPortrait(cat, bs, {});
+  };
+  eq('a shelf one short of ample is read by the small table',
+    mk(49).from, ['mostly']);
+  eq('and at ample size none of the small titles can be earned',
+    L.SMALL_TITLES.some(d => (mk(50).from || []).indexOf(d.id) >= 0), false);
+
+  /* NO ID IS IN BOTH TABLES. L.TITLE_LINES is keyed by chip id, so an id
+     shared between the tables would give a small shelf a sentence written
+     about a shelf seven times its size - the fault that table exists to
+     prevent, arriving by the back door. */
+  const bigIds = L.PORTRAIT_TITLES.map(d => d.id);
+  eq('no small title reuses an id of the eleven',
+    L.SMALL_TITLES.filter(d => bigIds.indexOf(d.id) >= 0).map(d => d.id), []);
+  eq('and every small title has its own sentence',
+    L.SMALL_TITLES.filter(d => typeof L.TITLE_LINES[d.id] !== 'string')
+      .map(d => d.id), []);
+  eq('there are at least six of them, so the band has a rotation',
+    L.SMALL_TITLES.length >= 6, true);
+
+  /* EVERY DECLARED SHARE NAMES A TOTAL THE ENGINE ACTUALLY DIVIDES BY. A
+     name it does not know divides by zero, and the title is then never
+     earned by anybody - silently, and indistinguishably from a shelf that
+     does not qualify. */
+  const both = L.PORTRAIT_TITLES.concat(L.SMALL_TITLES);
+  eq('every declared share names a known total',
+    both.filter(d => d.share
+      && ['owned', 'bottles', 'proof'].indexOf(d.share.of) < 0)
+      .map(d => d.id), []);
+  eq('and a share between nothing and everything',
+    both.filter(d => d.share && !(d.share.min > 0 && d.share.min <= 1))
+      .map(d => d.id), []);
+  eq('and every title in either table has a floor',
+    both.filter(d => !(d.floor > 0)).map(d => d.id), []);
+  /* A FLOOR THAT BIG IS THE FLOOR DECIDING AGAIN. */
+  eq('no floor on a share-decided title is high enough to outrank it',
+    L.PORTRAIT_TITLES.filter(d => d.share && d.floor > 20).map(d => d.id), []);
+
+  /* A SMALL TITLE MAY NAME ITS OWN SUBJECT, which is why its title is built
+     in the test: Mostly Bourbon and Mostly Scotch are one claim about two
+     different shelves, and so are Kentucky So Far and Islay So Far. */
+  eq('a small title names its own category',
+    L.portraitEarned([smallOf('mostly')],
+      { owned: 12, styles: [{ value: 'bourbon', n: 10 }], regions: [],
+        houses: [], proof: null }, ctxFor(12))[0].title, 'Mostly Bourbon');
+  eq('and its own region',
+    L.portraitEarned([smallOf('lean')],
+      { owned: 20, regions: [{ value: 'Kentucky', n: 7 }], styles: [],
+        houses: [], proof: null }, ctxFor(20))[0].title, 'Kentucky So Far');
+
+  /* AND NOTHING THE REAL SHELF ALREADY EARNED IS LOST. The first set of
+     shares cost it thirteen of its twenty-one titles - measured against the
+     wrong denominators, which is silent, because a count divided by the
+     wrong total is still a number. */
+  const his = L.shelfPortrait(shelfCat, data.bottles, {}, 0);
+  const mine = [];
+  for (let i = 0; i < his.portN; i++) {
+    mine.push(L.shelfPortrait(shelfCat, data.bottles, {}, i).title);
+  }
+  eq('his shelf is read by the eleven', his.owned >= L.PORTRAIT_AMPLE, true);
+  ['Peat Head', 'Islay Regular', 'Deep on One House', 'Full Proof',
+    'Creature of Habit', 'Nobody Else\u2019s Shelf', 'The Sherry Cellar',
+    'Been Everywhere', 'Unicorn Chaser', 'PX Lover', 'Sherry Bomb']
+    .forEach(name => {
+      eq('his shelf still earns ' + name, mine.indexOf(name) >= 0, true);
+    });
+  eq('and it still earns more than a dozen titles', mine.length > 12, true);
 }
 
 sec('\u00a7503 the target a thumb aims at, and the pin next to it');

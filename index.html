@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.60  Build 2026-12-06 08:30 PM ET
+     Version : v2.9.61  Build 2026-12-06 09:39 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.61  2026-12-06  Once a shelf is of ample size, the share decides which titles it has earned, and a shelf under that size is read by a shorter list of its own.
 // v2.9.60  2026-12-06  The install arrow now appears on an iPhone and says how, the dot on the Settings gear counts only what you can act on, and a share sheet somebody…
 // v2.9.59  2026-12-06  A verdict stamped on a library offer is kept only while the rule it names is still true, which clears five offers that had been stuck behind a…
 // v2.9.58  2026-12-06  One place for everybody you pour for, a pour that reaches a linked buddy's own app, and a buddy with no name no longer offered as somebody to pick.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.54  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // v2.9.53  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // v2.9.52  2026-12-06  Whose shelf counts on Taste now names the buddies.
-// v2.9.51  2026-12-06  The lookup model is Haiku 5.5, where it was Haiku 4.5.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3310,8 +3310,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.60';
-const BUILD_TIME  = '2026-12-06 08:30 PM ET';
+const APP_VERSION = '2.9.61';
+const BUILD_TIME  = '2026-12-06 09:39 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9427,7 +9427,7 @@ L.FEATURES = [
   { term: 'Deciding what to buy next', src: 'nothing in your hand',
     def: 'Worth looking for is the strongest opening on each axis of your shelf, with its position beside it — a distillery, 1 of 6. Something else moves you along it. Tap an opening to find real bottles that would fill it, easiest to buy and cheapest first, each tagged widely stocked, a hunt, or allocated. A distillery you own three of names what the library has from it that you do not — a cask, an age band, a strength, in that order, because a cask makes another drink and an age makes the same whisky kept longer. It names the gap and not the bottling, and a house the library can sell nothing from is not offered at all.' },
   { term: 'The story your shelf tells', src: 'the top of Home',
-    def: 'A title the shelf has earned, and under it one sentence saying what earning it says about you — The Sherry Cellar, then You let the cask do the deciding. The title is the shelf and the line is you, so neither repeats the other. On the Also answers to line, the other titles the same shelf earned and this one did not use, and on the end of that same line the arrow that steps to the next of them. Then the profile itself, written as three paragraphs rather than a list of facts, because a list leaves the joining to you and the joining is the profile. EACH PARAGRAPH OPENS ON YOU — one sentence naming a choice, with no figure in it — and then gives the figures that show it. One paragraph says what the shelf is FOR: how many kinds of whiskey are here in real numbers, whether two places are held in equal measure, how many houses it spans and how far across Scotland it reaches. One says what runs through it whatever the category — the wood that beat the others, how many houses you followed it across, what that tastes of, and how much of it carries smoke. One says what it took to put there: strength, what was hard to find, age, where it was bought, how many houses were worth going back to, and whether a house you own a lot from is one name or a whole portfolio, which is the difference between going deep and going wide. THE ONE THAT ARGUES THE TITLE COMES FIRST, and each of them leads on whichever sentence the title was earned from — including its opener, which is keyed to the same chip — so stepping to another title with the arrow moves the profile with it rather than only the words at the top. An opener and two sentences a paragraph, and a paragraph with nothing to show is left out rather than padded. Figures sit inside sentences that are doing work and some sentences carry none, and the numbers that earned the title appear beside it only where no sentence drawn below has already made them. A shelf that earns no title is called a generalist.' },
+    def: 'A title the shelf has earned, and under it one sentence saying what earning it says about you — The Sherry Cellar, then You let the cask do the deciding. The title is the shelf and the line is you, so neither repeats the other. On the Also answers to line, the other titles the same shelf earned and this one did not use, and on the end of that same line the arrow that steps to the next of them. Then the profile itself, written as three paragraphs rather than a list of facts, because a list leaves the joining to you and the joining is the profile. EACH PARAGRAPH OPENS ON YOU — one sentence naming a choice, with no figure in it — and then gives the figures that show it. One paragraph says what the shelf is FOR: how many kinds of whiskey are here in real numbers, whether two places are held in equal measure, how many houses it spans and how far across Scotland it reaches. One says what runs through it whatever the category — the wood that beat the others, how many houses you followed it across, what that tastes of, and how much of it carries smoke. One says what it took to put there: strength, what was hard to find, age, where it was bought, how many houses were worth going back to, and whether a house you own a lot from is one name or a whole portfolio, which is the difference between going deep and going wide. THE ONE THAT ARGUES THE TITLE COMES FIRST, and each of them leads on whichever sentence the title was earned from — including its opener, which is keyed to the same chip — so stepping to another title with the arrow moves the profile with it rather than only the words at the top. An opener and two sentences a paragraph, and a paragraph with nothing to show is left out rather than padded. Figures sit inside sentences that are doing work and some sentences carry none, and the numbers that earned the title appear beside it only where no sentence drawn below has already made them. A shelf that earns no title is called a generalist. WHICH TITLES ARE EVEN ON OFFER DEPENDS ON HOW BIG THE SHELF IS. At fifty owned whiskies and above, the eleven specific ones are, and each is decided by its SHARE of the shelf rather than a fixed count — so thirty-six bottles over 110 proof is a strength preference on a shelf of ninety-four and is not one on a shelf of four hundred, and the counts beside each title are only an evidence bar, enough that nothing is claimed off two bottles. Below fifty a shorter list is read instead, and none of the eleven: what the shelf is mostly made of, which region it keeps landing in, whether one house is already showing, whether it has been exploring, whether it is mostly still sealed, how much of it took looking for, and how much of it carries an age statement. Those say what the shelf IS and never what you are for, because a shelf of twenty cannot settle that and two bottles should not be able to swing it. Under twelve there is no title at all.' },
   { term: 'How a bottle helps the chart', src: 'under any candidate',
     def: 'A bottle you are considering says what it would do to the shape. It clears a gap and the axis moves, with the percentage before and after; it counts toward one and says how many more are needed; or it says nothing, because most bottles change nothing on the chart. Covered means three. A line from a pasted email has only its name, so it speaks to region, category and wood and stays quiet about proof and age.' },
   { term: 'Can you find the caramel?', src: 'Flights, under what you could pour tonight',
@@ -33100,9 +33100,11 @@ L.shelfNextSteps = function (axes, limit) {
 
 /* The story the shelf tells. */
 /* BOTTLES FROM ONE HOUSE BEFORE IT IS A DEPTH RATHER THAN A COINCIDENCE.
-   Two readers: the Deep on One House chip below, which had the number
-   written into it twice, and L.depthLine, which names a second house only
-   where that house is a depth of its own.
+   ONE READER NOW: L.depthLine, which names a second house only where that
+   house is a depth of its own. The Deep on One House chip read it too until
+   2026-12-06 and is decided by its share instead - a fixed fifteen is a
+   different claim on a shelf of 94 than on one of 365, and it was refusing
+   the first while passing the second off the same number.
 
    DECLARED ABOVE ITS READERS AND IT HAS TO BE. The chip reads it in a
    property initialiser, evaluated as the array is built, so a `const`
@@ -33127,34 +33129,65 @@ L.PEAT_HABIT = 10;
    reason. */
 L.SUB_FINISH_NAMED = 5;
 
+/* WHEN A SHELF IS BIG ENOUGH FOR THE SHARE TO DECIDE.
+   ("Once a shelf is of ample size, the share should decide. If not large
+   enough, we can't be so specific with tags.")
+
+   Below this the eleven titles below do not apply AT ALL - not because their
+   counts are wrong but because their claims are too specific for the
+   evidence: a shelf of twenty cannot be read as a Peat Head or a Full Proof
+   without one afternoon's shopping having decided it. L.SMALL_TITLES is what
+   such a shelf can honestly be told, and the two tables never both apply, so
+   no shelf is judged by a count on one claim and a share on the next. */
+L.PORTRAIT_AMPLE = 50;
+
 L.PORTRAIT_TITLES = [
+  /* THE FLOORS BELOW ARE EVIDENCE BARS, NOT THRESHOLDS. Once a shelf is of
+     ample size the share decides, so a floor only says how little evidence
+     is too little to print a claim off at all. They were thresholds until
+     2026-12-06 and that is what refused a 94-bottle shelf the Full Proof
+     title while 38% of it sat over 110 proof - the highest share and the
+     highest median on the account - because the floor asked for 40 bottles
+     and he had 36. A floor that outranks the share on a shelf big enough to
+     have a share is the floor deciding.
+
+     AND NO TEST BELOW COMPARES ITS OWN COUNT TO ITS OWN FLOOR. Each of them
+     did, so the same number was written twice per title - and lowering the
+     floors moved one copy and left the other, which passed every check and
+     changed nothing for the shelf it was lowered for. L.portraitEarned holds
+     both bars. A test says what the figure IS and whether the thing it
+     counts exists at all; it does not say whether the figure is enough. */
   { id: 'peat', title: 'Peat Head', floor: L.PEAT_HABIT,
-    test: t => t.peat.heavy < L.PEAT_HABIT ? null
-      : { n: t.peat.heavy, why: t.peat.heavy + ' heavily peated whiskies' } },
+    share: { of: 'owned', min: 0.06 },
+    test: t => ({ n: t.peat.heavy,
+      why: t.peat.heavy + ' heavily peated whiskies' }) },
   { id: 'px', title: 'PX Lover', floor: L.SUB_FINISH_NAMED,
+    share: { of: 'owned', min: 0.03 },
     test: t => {
       const px = t.finishes.filter(f => /pedro ximenez|^px$/i.test(f.value))[0];
-      if (!px || px.n < L.SUB_FINISH_NAMED) return null;
+      if (!px) return null;
       return { n: px.n, why: px.n + ' whiskies finished in Pedro Ximenez' };
     } },
   { id: 'region', title: 'Islay Regular', floor: 20,
+    share: { of: 'bottles', min: 0.09 },
     test: t => {
       const r = t.regions[0];
-      if (!r || r.value !== 'Islay' || r.n < 20) return null;
+      if (!r || r.value !== 'Islay') return null;
       /* BOTTLES: t.regions is tally(..., true), which weights by bottle. */
       return { n: r.n, why: r.n + ' bottles from Islay' };
     } },
   { id: 'sherry', title: 'Sherry Bomb', floor: 12,
+    share: { of: 'owned', min: 0.12 },
     test: t => {
       const f = t.woodFamilies.filter(x => x.value === 'sherry')[0];
-      if (!f || f.n < 12 || f.n / t.owned < 0.12) return null;
+      if (!f) return null;
       return { n: f.n, why: f.n + ' sherried whiskies across '
         + f.houses.length + ' houses' };
     } },
-  { id: 'proof', title: 'Full Proof', floor: 40,
+  { id: 'proof', title: 'Full Proof', floor: 8,
+    share: { of: 'proof', min: L.CASK_DELIBERATE_SHARE },
     test: t => {
-      if (!t.proof || t.proof.strong < 40
-        || t.proof.strong / t.proof.n < L.CASK_DELIBERATE_SHARE) return null;
+      if (!t.proof) return null;
       return { n: t.proof.strong, why: t.proof.strong + ' whiskies at '
         + '110 proof or above, median ' + t.proof.median };
     } },
@@ -33162,45 +33195,127 @@ L.PORTRAIT_TITLES = [
      catalog IS the shelf it describes, so there is no independent base
      rate, and a hand-written rarity table passed off as measured would be
      worse than the fault. */
-  { id: 'house', title: 'Deep on One House', floor: L.HOUSE_DEEP,
+  { id: 'house', title: 'Deep on One House', floor: 8,
+    share: { of: 'bottles', min: 0.06 },
     test: t => {
       const h = t.houses[0];
-      if (!h || h.n < L.HOUSE_DEEP) return null;
-      /* NO SHARE HERE ("8% here seems random to call out").
-         Two things were wrong with it. The other facts on that line - 19 in
-         Pedro Ximenez, 67 sherried across 39 houses - carry no share, so one
-         of the three having one read as arbitrary. And the share argues the
-         opposite of the chip it sits under: fifteen bottles from one house out
-         of hundreds is depth, and eight per cent makes depth sound like
+      if (!h) return null;
+      /* NO SHARE IN THE SENTENCE ("8% here seems random to call out"), which
+         is a different question from whether a share had to hold to earn the
+         title - it does, declared above, and it is not printed.
+         Two things were wrong with printing it. The other facts on that line
+         - 19 in Pedro Ximenez, 67 sherried across 39 houses - carry no share,
+         so one of the three having one read as arbitrary. And the share argues
+         the opposite of the chip it sits under: fifteen bottles from one house
+         out of hundreds is depth, and eight per cent makes depth sound like
          nothing. The count is the fact. */
       /* BOTTLES: t.houses is weighted by bottle too. */
       return { n: h.n, why: h.n + ' bottles from ' + h.value };
     } },
-  { id: 'repeat', title: 'Creature of Habit', floor: 12,
-    test: t => t.repeats.length < 12 ? null
-      : { n: t.repeats.length, why: t.repeats.length
-          + ' whiskies bought more than once' } },
+  { id: 'repeat', title: 'Creature of Habit', floor: 4,
+    share: { of: 'owned', min: 0.03 },
+    test: t => ({ n: t.repeats.length,
+      why: t.repeats.length + ' whiskies bought more than once' }) },
   /* BZ'S STOCKING RULE: he buys a backup of anything he wants to keep
      having, so a mostly-sealed shelf is a deliberate posture. */
-  { id: 'sealed', title: 'Buys Two', floor: 20,
+  { id: 'sealed', title: 'Buys Two', floor: 8,
+    share: { of: 'bottles', min: 0.6 },
     test: (t, ctx) => {
-      if (!ctx.sealed || ctx.sealed < 20 || ctx.sealedShare < 0.6) return null;
+      if (!ctx.sealed) return null;
       return { n: ctx.sealed, why: ctx.sealed + ' of '
         + (ctx.bottles || 0) + ' bottles still sealed' };
     } },
   { id: 'rare', title: 'Unicorn Chaser', floor: 8,
-    test: (t, ctx) => ctx.rare < 8 ? null
-      : { n: ctx.rare, why: ctx.rare + ' allocated or hard-to-find whiskies' } },
-  { id: 'obscure', title: 'Nobody Else\u2019s Shelf', floor: 25,
-    test: (t, ctx) => ctx.obscure < 25 ? null
-      : { n: ctx.obscure, why: ctx.obscure
-          + ' whiskies most people have never heard of' } },
+    share: { of: 'owned', min: 0.18 },
+    test: (t, ctx) => ({ n: ctx.rare,
+      why: ctx.rare + ' allocated or hard-to-find whiskies' }) },
+  { id: 'obscure', title: 'Nobody Else\u2019s Shelf', floor: 8,
+    share: { of: 'owned', min: 0.10 },
+    test: (t, ctx) => ({ n: ctx.obscure,
+      why: ctx.obscure + ' whiskies most people have never heard of' }) },
   /* A chip has to name something somebody DID, not what most whisky simply
-     is. */
+     is. NO SHARE: breadth is the one claim here that is not a proportion of
+     anything - a shelf is not more varied for being smaller, and 11
+     categories out of 335 bottles is 3%, which argues against the very thing
+     the title says. Its two counts ARE its evidence, so the category count
+     goes through the floor and the region count stays here. */
+  /* REGIONS, NOT SCOTCH REGIONS. L.regionOf answers Kentucky and Tennessee
+     too, so a bourbon shelf was told it had eleven Scotch regions where
+     Scotland has six. L.scotlandLine is the sentence that counts Scotland. */
   { id: 'breadth', title: 'Been Everywhere', floor: 8,
-    test: t => (t.styles.length < 8 || t.regions.length < 4) ? null
+    test: t => t.regions.length < 4 ? null
       : { n: t.styles.length, why: t.styles.length + ' categories and '
-          + t.regions.length + ' Scotch regions represented' } }
+          + t.regions.length + ' regions represented' } }
+];
+
+/* WHAT A SHELF UNDER AMPLE SIZE CAN HONESTLY CLAIM.
+
+   Three broad readings and no style verdict. Twenty bottles cannot establish
+   that somebody seeks the smoke out, but they can say what the shelf is
+   mostly made of, whether one house is already showing, and whether it has
+   been exploring - each of which is true of the shelf in front of you rather
+   than a guess at the person. Below L.PORTRAIT_AMPLE this is the whole
+   table; above it, none of it.
+
+   The floors are what each share comes to at the bottom of the band, so the
+   count and the share agree there instead of one of them deciding. */
+L.SMALL_TITLES = [
+  /* NAMES THE CATEGORY, so the title is built in the test rather than
+     declared beside the id: Mostly Bourbon and Mostly Scotch are one claim
+     about two different shelves. L.typeLabel is the one place that says what
+     a category is called.
+     55%, NOT 60%: a shelf three-fifths one thing is mostly that thing, and
+     60 would have drawn the line through the only shelf in this band sitting
+     at 59.1 - a threshold fitted to one shelf rather than to the claim. */
+  { id: 'mostly', floor: 8, share: { of: 'bottles', min: 0.55 },
+    test: (t, ctx) => {
+      const s = t.styles[0];
+      if (!s) return null;
+      return { title: 'Mostly ' + L.typeLabel(s.value), n: s.n,
+        why: s.n + ' of ' + (ctx.bottles || 0) + ' bottles are '
+          + L.typeLabel(s.value) };
+    } },
+  /* NAMES THE REGION, for the reason above. L.regionOf answers Kentucky and
+     Tennessee as well as Islay, so this is not a Scotch claim. */
+  { id: 'lean', floor: 5, share: { of: 'bottles', min: 0.25 },
+    test: t => {
+      const r = t.regions[0];
+      if (!r) return null;
+      return { title: r.value + ' So Far', n: r.n,
+        why: r.n + ' bottles from ' + r.value };
+    } },
+  { id: 'onehouse', title: 'One House, Early', floor: 4,
+    share: { of: 'bottles', min: 0.25 },
+    test: t => {
+      const h = t.houses[0];
+      if (!h) return null;
+      /* BOTTLES, the same currency Deep on One House counts in. */
+      return { n: h.n, why: h.n + ' bottles from ' + h.value };
+    } },
+  /* NO SHARE, for the reason Been Everywhere has none: variety is not a
+     proportion of the shelf. */
+  { id: 'around', title: 'Exploring', floor: 4,
+    test: t => t.regions.length < 3 ? null
+      : { n: t.styles.length, why: t.styles.length + ' categories and '
+          + t.regions.length + ' regions already' } },
+  { id: 'stocking', title: 'Stocking Up', floor: 5,
+    share: { of: 'bottles', min: 0.6 },
+    test: (t, ctx) => {
+      if (!ctx.sealed) return null;
+      return { n: ctx.sealed, why: ctx.sealed + ' of ' + (ctx.bottles || 0)
+        + ' bottles still sealed' };
+    } },
+  { id: 'hunting', title: 'Starting to Hunt', floor: 4,
+    share: { of: 'owned', min: 0.3 },
+    test: (t, ctx) => ({ n: ctx.rare,
+      why: ctx.rare + ' of them take looking for' }) },
+  /* AN AGE ON THE LABEL IS A CHOICE AT THIS SIZE. Most of what a shop puts
+     in front of somebody starting out carries no age statement, so a shelf
+     where two in five do was filled by somebody reading the front. */
+  { id: 'aged', title: 'Knows the Year', floor: 6,
+    share: { of: 'owned', min: 0.4 },
+    test: (t, ctx) => ({ n: ctx.aged,
+      why: ctx.aged + ' carry an age statement' }) }
 ];
 
 /* WHAT A SHELF IS, rather than what it has most of. */
@@ -33229,11 +33344,22 @@ L.PORTRAIT_SETS = [
 L.LIFT_CAP = 4;
 
 L.portraitLift = function (hit) {
-  const f = hit && hit.floor ? hit.floor : 1;
   /* CAPPED, or one runaway number decides everything: a lift of 8 alone
      outweighed three chips each 2 to 4 times past their floors. Past about
      four times, more is the same statement louder, and a set of three
      should still win. */
+  /* PAST ITS SHARE WHERE THE TITLE HAS ONE, past its count where it does
+     not. The floors became evidence bars on 2026-12-06 - a handful of
+     bottles, the same handful for most titles - and a count over a bar that
+     low caps out for every chip on a large shelf, which leaves the order to
+     localeCompare and the card ranking its titles alphabetically. The share
+     is what the title is decided on, so it is also what the title is ranked
+     on. Breadth has no share for the reason it has none in the table: its
+     evidence is two counts, and a shelf is not more varied for being
+     smaller. */
+  const s = hit && hit.share;
+  if (s && s.min > 0) return Math.min((s.at || 0) / s.min, L.LIFT_CAP);
+  const f = hit && hit.floor ? hit.floor : 1;
   return Math.min((hit.n || 0) / f, L.LIFT_CAP);
 };
 
@@ -33430,6 +33556,9 @@ L.portraitCtx = function (catalog, bottles) {
     ctx: {
       obscure: owned.filter(p => p.obsc === 'obscure').length,
       rare: owned.filter(L.hardToGet).length,
+      /* AN AGE ON THE LABEL, counted once per bottling like the rest. Read
+         by the small-shelf Knows the Year chip. */
+      aged: owned.filter(p => p.age).length,
       bottles: whisky.length,
       sealed: sealedN,
       sealedShare: whisky.length ? sealedN / whisky.length : 0,
@@ -33439,18 +33568,65 @@ L.portraitCtx = function (catalog, bottles) {
   };
 };
 
+/* EVERY TITLE A TABLE SAYS THIS SHELF HAS EARNED.
+
+   ONE PLACE ASKS WHETHER A SHARE IS BIG ENOUGH, declared beside the title
+   rather than written into its test. Three of the eleven tested a share for
+   themselves and eight tested none, so one question was asked three ways and
+   skipped eight times - which is how a shelf of 94 whiskies came to be told
+   it had no strength preference while 38% of it was over 110 proof, the
+   highest share and the highest median on the account. Floors alone read a
+   big shelf well and a small one badly, because every count on a small shelf
+   is below every floor.
+
+   THE DENOMINATOR IS NAMED, because they differ and guessing wrong is
+   silent: a count of whiskies divides by the whiskies owned, a count of
+   physical bottles by the bottles on the shelf, and the proof figures by the
+   bottlings whose proof is known. A count divided by the wrong total still
+   produces a number.
+
+   BOTH the floor and the share must hold. A floor is what makes a claim
+   worth printing at all; a share is what makes it this shelf's claim rather
+   than a big shelf's arithmetic. A title with no `share` is one whose
+   evidence is not a proportion of anything.
+
+   A HIT MAY NAME ITSELF. Where the category is in the title - Mostly Bourbon
+   - the test builds it, because one claim about two shelves cannot be
+   declared once beside the id. */
+L.portraitEarned = function (table, t, ctx) {
+  const c = ctx || {};
+  const of = { owned: t.owned, bottles: c.bottles || 0,
+    proof: (t.proof || {}).n || 0 };
+  const out = [];
+  (table || []).forEach(d => {
+    const hit = d.test(t, c);
+    if (!hit) return;
+    /* THE FLOOR, ASKED HERE AND NOWHERE ELSE. */
+    if ((hit.n || 0) < (d.floor || 0)) return;
+    let share = null;
+    if (d.share) {
+      const n = of[d.share.of] || 0;
+      if (!n) return;
+      /* MEASURED ONCE AND CARRIED, because L.portraitLift ranks on it and a
+         second division is a second chance to divide by the wrong total. */
+      share = { of: d.share.of, min: d.share.min, at: (hit.n || 0) / n };
+      if (share.at < d.share.min) return;
+    }
+    out.push({ id: d.id, title: hit.title || d.title, why: hit.why,
+      n: hit.n || 0, floor: d.floor, share: share });
+  });
+  return out;
+};
+
 L.shelfPortrait = function (catalog, bottles, favs, at) {
   const t = L.tasteProfile(catalog, bottles, favs);
   if (!t.owned) return null;
   const made = L.portraitCtx(catalog, bottles);
   const ctx = made.ctx, ownedN = made.ownedN;
 
-  const earned = [];
-  L.PORTRAIT_TITLES.forEach(d => {
-    const hit = d.test(t, ctx);
-    if (hit) earned.push({ id: d.id, title: d.title, why: hit.why,
-                           n: hit.n || 0, floor: d.floor });
-  });
+  /* WHICH TABLE READS THIS SHELF, and never both. */
+  const earned = L.portraitEarned(
+    t.owned >= L.PORTRAIT_AMPLE ? L.PORTRAIT_TITLES : L.SMALL_TITLES, t, ctx);
   /* RANKED ON HOW FAR PAST ITS OWN FLOOR EACH CHIP SITS. Fixed weights let
      six PX bottles outrank thirty-eight peated ones; raw counts fail too,
      because floors differ (Full Proof needs 40, PX needs 5). */
@@ -33567,6 +33743,21 @@ L.TITLE_LINES = {
   breadth: 'You buy things to compare them.',
   sealed: 'You buy the second bottle before you open the first.',
   rare: 'You chase the ones that are hard to get.',
+  /* The three small-shelf chips. Same rule as the rest - a choice the
+     figures can show was made, in the second person, and no proportion -
+     with the band's own hedge in them: a shelf this size is a direction
+     rather than a verdict, and the line says so without apologising for it.
+     THEIR IDS ARE THEIR OWN. An id shared with one of the eleven would share
+     its sentence, which is the fault this whole table exists to prevent: so
+     `lean` is not `region`, `stocking` is not `sealed`, `hunting` is not
+     `rare`. */
+  mostly: 'You settled on a lane before you went looking elsewhere.',
+  lean: 'You keep landing in the same part of the world.',
+  onehouse: 'You have already found a maker you trust.',
+  around: 'You are still finding out what you like.',
+  stocking: 'You buy ahead of yourself.',
+  hunting: 'You already know which ones take looking for.',
+  aged: 'You want to know how long it sat there.',
 
   /* The sets. */
   'Islay Lifer': 'You found your island and stopped looking.',
@@ -37653,6 +37844,17 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
             /* When the shelf tools were last opened, so the gear's dot
                means something ARRIVED rather than something exists. */
             toolsSeen: '',
+            /* WHICH OF THE TITLES THE SHELF EARNED IS SHOWING. Per device
+               and deliberately not synced: it is where you are looking, not
+               something about your shelf, and stepping the card on a phone
+               should not move the laptop's.
+               IT LIVED IN `favs` UNTIL 2026-12-06, as a key called
+               __portAt inside a map of product keys. Nothing broke, because
+               every reader of that map filters it through the catalogue
+               first - which is to say the map was carrying a value only a
+               filter made safe, in a key that SYNCS, in a map merged with
+               Object.assign so no device could ever take it back out. */
+            portAt: 0,
             // The local stamp of the last successful push. Anything saved
             // after it has never reached the account.
             pushedAt: 0,
@@ -37805,7 +38007,7 @@ const KEYS = ['tasteAB',
               'giftLinks',
               'pushedAt', 'removed',
               'asked', 'noteLedger', 'reviewed',
-              'toolsSeen',
+              'toolsSeen', 'portAt',
               /* Device-local, and neither syncs: a count of the shelf has to survive
                  putting the phone down, and the words one person could not
                  find are theirs. */
@@ -37870,6 +38072,18 @@ function load() {
       try { localStorage.removeItem('kb.' + k); } catch (e2) { /* nothing to do */ }
     }
   });
+
+  /* THE OLD TITLE COUNTER, OUT OF THE FAVOURITES MAP. An account that still
+     holds it merges it back into `favs` on every sync - Object.assign adds
+     keys and never removes one - so stripping it here is what makes the move
+     final on a device that has seen one. It can go once no account carries
+     it; the two that did were cleaned the day it moved. */
+  try {
+    if (S.favs && S.favs.__portAt !== undefined) {
+      if (!S.portAt) S.portAt = S.favs.__portAt;
+      delete S.favs.__portAt;
+    }
+  } catch (e) { /* nothing to do */ }
 
   /* THE SHIPPED LOOKUP ENDPOINT REACHES AN OLD DEVICE TOO. A default in the
      initial state only reaches a device with no stored state, so it is
@@ -41808,9 +42022,7 @@ function portraitHead(port) {
       + port.portN + ')';
     step.setAttribute('aria-label', step.title);
     step.onclick = () => {
-      const favs = Object.assign({}, S.favs || {},
-        { __portAt: (port.portAt || 0) + 1 });
-      S.favs = favs;
+      S.portAt = (port.portAt || 0) + 1;
       save_();
       appLog('portrait: stepped to ' + (((port.portAt || 0) + 1)
         % port.portN + 1) + ' of ' + port.portN);
@@ -41872,6 +42084,31 @@ function portraitCard(port) {
     pc.appendChild(el('div', 'portstory', p)));
 
   return pc;
+}
+
+/* THE TITLE CARD, AND THE LIBRARY IT IS READ OFF.
+
+   HOME WAS THE ONE SCREEN THAT DID NOT WAIT FOR THE LIBRARY, and it is the
+   one that judges the shelf: 47 of a 94-bottle shelf are unreachable without
+   it, so the card drew a verdict on half a shelf and then drew a different
+   one a moment later. Three other screens already asked through
+   needsLibraryFirst; this one read S.catalog and trusted it.
+
+   NOT AN EARLY RETURN OUT OF renderHome, which is how the other three do it:
+   everything below this on Home - the totals, the charts, the map - needs no
+   library, and a blank screen is a worse answer than a card saying it is
+   still reading. */
+function homePortrait(box) {
+  if (needsLibraryFirst(renderHome)) {
+    const w = el('div', 'sheet portrait');
+    w.appendChild(el('div', 'portstory',
+      'Reading the library, so this reads your whole shelf and not the '
+      + 'part of it the app ships with…'));
+    box.appendChild(w);
+    return;
+  }
+  const port = L.shelfPortrait(S.catalog, S.bottles, S.favs, S.portAt);
+  if (port) box.appendChild(portraitCard(port));
 }
 
 function renderHome() {
@@ -41975,9 +42212,7 @@ function renderHome() {
 
   /* The story the shelf tells, above the numbers. Templating only: every
      judgment and figure comes from L.shelfPortrait (rule 30). */
-  const port = L.shelfPortrait(S.catalog, S.bottles, S.favs,
-    (S.favs || {}).__portAt);
-  if (port) box.appendChild(portraitCard(port));
+  homePortrait(box);
 
   const stats = L.shelfStats(S.catalog, S.bottles);
   const val = L.shelfValue(S.catalog, S.bottles);
@@ -43351,18 +43586,105 @@ function libraryIsRead() {
    a dot, and read raw an escaped id never matches, which makes Leave it
    look broken. */
 function needsLibraryFirst(redraw) {
-  if (LIB.products || !FB.user) return false;
+  /* ONCE THE READ HAS COME BACK, FAILED OR NOT, the screen draws with what
+     there is. Returning true for ever after a failure is a screen that
+     draws nothing and asks again, which is a redraw per round trip. */
+  if (LIB.products || LIB_DONE || !FB.user) return false;
   withLibrary(redraw);
   return true;
 }
 
+/* THE LIBRARY, KEPT ON THE DEVICE BETWEEN SESSIONS.
+
+   526KB, fetched fresh on every boot until 2026-12-06, and that is why a
+   shelf was judged TWICE on every open: Home drew before the read landed and
+   again after it, and the first drawing saw only the bottles the shipped
+   catalogue covers. On a 94-bottle shelf that is 47 of them, because the
+   other 47 are reachable only through the library - so the card offered two
+   titles where the shelf earns twelve ("he only had 2 options for his
+   profile"), and the one shelf that never showed the fault is the one whose
+   owner has the library in memory already from editing it.
+
+   SO THE CACHED COPY IS FOLDED IN BEFORE THE FIRST DRAW, at boot, and the
+   account is asked behind it. A returning device never draws a short shelf.
+
+   ONE READ A SESSION, HOWEVER MANY SCREENS ASK: four callers can ask inside
+   one frame at boot and each used to start its own round trip.
+
+   AND NEVER AGAIN AFTER A FAILURE. A failed read leaves LIB.products null,
+   and every caller's `then` is a redraw that asks again - the shape that
+   posted 409 times in 1.2 seconds on the write-up card. */
+const LIB_CACHE_KEY = 'kb.lib';
+let LIB_ASKED = false;
+let LIB_DONE = false;
+let LIB_TEXT = '';
+const LIB_WAIT = [];
+
+function libraryCacheRead() {
+  try {
+    const raw = localStorage.getItem(LIB_CACHE_KEY);
+    if (!raw) return;
+    const got = L.libraryFromValue(JSON.parse(raw));
+    if (!Object.keys(got).length) return;
+    LIB.products = got;
+    /* STRINGIFIED FROM THE DECODED MAP, not kept as it was read, so the
+       comparison below is between two values made the same way. */
+    LIB_TEXT = JSON.stringify(got);
+  } catch (e) {
+    /* A CACHE THAT WILL NOT PARSE IS NO CACHE, and keeping it would make
+       every boot pay for the same bad write for ever. */
+    try { localStorage.removeItem(LIB_CACHE_KEY); }
+    catch (e2) { /* nothing to do */ }
+  }
+}
+
+function libraryCacheWrite(text) {
+  try { localStorage.setItem(LIB_CACHE_KEY, text); }
+  catch (e) {
+    /* A FULL DISK IS NOT A FAILED READ: the library is in memory either
+       way, and the next boot simply asks for it again. */
+    try { localStorage.removeItem(LIB_CACHE_KEY); }
+    catch (e2) { /* nothing to do */ }
+  }
+}
+
+/* EVERYBODY WHO ASKED, TOLD ONCE. A caller the cache already answered is
+   redrawn only where the account turned out to disagree with it. */
+function libraryAnswered(again) {
+  LIB_DONE = true;
+  LIB_WAIT.splice(0, LIB_WAIT.length)
+    .forEach(w => { if (again(w)) w.fn(); });
+}
+
 function withLibrary(then) {
-  if (LIB.products) { then(); return; }
+  const had = libraryIsRead();
+  if (had) then();
+  if (LIB_DONE) { if (!had) then(); return; }
+  LIB_WAIT.push({ fn: then, had: had });
+  if (LIB_ASKED) return;
+  LIB_ASKED = true;
   fbLibraryRef().once('value')
-    .then(sn => { LIB.products = L.libraryFromValue(sn.val()); })
-    .catch(e => appLog('the library would not load, so the tools offer every '
-      + 'bottle: ' + ((e && e.message) || e)))
-    .then(() => then());
+    .then(sn => {
+      LIB.products = L.libraryFromValue(sn.val());
+      const text = JSON.stringify(LIB.products);
+      libraryCacheWrite(text);
+      /* COMPARED BY WHAT IT SAYS rather than by how many entries it holds: a
+         count cannot see an entry renamed, and a name is what the screens
+         read it for. */
+      const moved = text !== LIB_TEXT;
+      LIB_TEXT = text;
+      /* AND THE SHELF IS REJOINED TO IT. S.catalog is a stored value, not a
+         view: without this the library landed, every caller redrew, and each
+         of them read the same short catalogue it had drawn the first time -
+         which is the whole fault, one layer under the cache. */
+      if (moved) rebuildCatalog();
+      libraryAnswered(w => !w.had || moved);
+    })
+    .catch(e => {
+      appLog('the library would not load, so the tools offer every '
+        + 'bottle: ' + ((e && e.message) || e));
+      libraryAnswered(w => !w.had);
+    });
 }
 
 /* THE LIBRARY FIRST, because what is left to fill is only what the library does
@@ -62411,6 +62733,9 @@ function boot(data) {
   // what somebody OWNS is not. A new user starts with an empty shelf.
   S.bottles = [];
   load();                       // their own bottles, if they have any
+  /* THE CACHED LIBRARY, BEFORE THE FIRST JOIN. After it the catalogue
+     covers the whole shelf on the first draw rather than the second. */
+  libraryCacheRead();
 
   rebuildCatalog();
   // A shipped flight the user has adjusted: re-apply their version, stored
@@ -62455,7 +62780,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.60</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.61</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
