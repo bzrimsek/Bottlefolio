@@ -45,7 +45,11 @@ function bad(w, d) {
 
    `prep` is what the screen needs to be the thing it is named after: the
    pour history is the Pour screen with POUR.where set to it, which is why
-   its id is scr-pour and not a screen of its own. */
+   its id is scr-pour and not a screen of its own, and Rate your shelf is
+   the Shelf screen with SHELF.tab set to it. A PANEL BEHIND A TAB IS
+   MEASURED BY NOTHING UNLESS IT IS NAMED HERE: the 1-5 rungs were drawn on
+   Taste and photographed with it, and moving them behind a tab would have
+   taken them out of every phone measurement in this file. */
 /* EVERY TAB THE NAV CAN REACH, and then the screens behind them.
 
    This list held nine screens and the nav holds eight tabs, which sounds
@@ -62,7 +66,8 @@ function bad(w, d) {
    the way these three did. */
 const SCREENS = [
   ['home', 'renderHome', 'scr-home'],
-  ['shelf', 'renderShelf', 'scr-shelf'],
+  ['shelf', 'renderShelfTab', 'scr-shelf', null, 'shelf'],
+  ['rate', 'renderShelfTab', 'scr-shelf', null, 'rate'],
   ['shop', 'renderShop', 'scr-shop'],
   ['pour', 'renderReels', 'scr-pour'],
   ['buddies', 'renderBuddiesTab', 'scr-buddies'],
@@ -156,6 +161,12 @@ const SCREENS = [
       /* A card inside another is reported above; counting its gutter too
          would say the same fault twice. */
       if (c.parentElement && c.parentElement.closest('.sheet')) return;
+      /* A CARD NOT ON THE SCREEN HAS NO GUTTER. A panel behind a tab is
+         display:none and getBoundingClientRect answers a box of zeros, so
+         every hidden card fell into one bucket at 0px and this read as two
+         gutters on a screen drawing one. Refuse the box rather than
+         measure it. */
+      if (!c.getClientRects().length) return;
       const x = Math.round(c.getBoundingClientRect().left);
       (edges[x] = edges[x] || []).push((c.textContent || '').trim().slice(0, 30));
     });
@@ -368,7 +379,13 @@ const SCREENS = [
       }
       if (!own.trim()) return;
       const cs = getComputedStyle(n);
-      if (cs.visibility === 'hidden' || cs.display === 'none') return;
+      if (cs.visibility === 'hidden') return;
+      /* NOT RENDERED, NOT MET. The display test answered for this node only:
+         a child of a display:none panel computes its own display, so every
+         word behind a closed tab was counted as type a reader meets. A node
+         inside a hidden panel has no client rects at all, which is the test
+         the tap-target scan above has always used. */
+      if (!n.getClientRects().length) return;
       const fam = (cs.fontFamily || '').split(',')[0].replace(/["']/g, '');
       const key = fam + ' ' + Math.round(parseFloat(cs.fontSize) * 10) / 10
         + 'px/' + cs.fontWeight;
@@ -469,8 +486,8 @@ const SCREENS = [
     ok('every tab the nav reaches is photographed');
   }
 
-  for (const [name, fn, id, where] of SCREENS) {
-    const drew = await p.evaluate(([f, scrId, wh]) => {
+  for (const [name, fn, id, where, tab] of SCREENS) {
+    const drew = await p.evaluate(([f, scrId, wh, tb]) => {
       if (typeof window[f] !== 'function') return 'MISSING ' + f;
       document.querySelectorAll('.screen').forEach(s =>
         s.classList.remove('on'));
@@ -480,13 +497,14 @@ const SCREENS = [
       if (!scr) return 'NO SCREEN ' + scrId;
       scr.classList.add('on');
       if (wh && typeof POUR === 'object') POUR.where = wh;
+      if (tb && typeof SHELF === 'object') SHELF.tab = tb;
       try { window[f](); } catch (e) { return 'THREW ' + e.message; }
       /* AND IT MUST HAVE DRAWN SOMETHING. A screen switched on and left
          empty is what the two wrong ids produced, and an empty box passes
          every measurement below. */
       if (!scr.innerText.trim()) return 'DREW NOTHING into ' + scrId;
       return 'ok';
-    }, [fn, id, where]);
+    }, [fn, id, where, tab]);
     if (drew !== 'ok') { bad(name + ' did not draw', drew); continue; }
     await p.waitForTimeout(120);
     await p.screenshot({ path: path.join(OUT, name + '.png') });

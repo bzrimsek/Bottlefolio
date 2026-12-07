@@ -4444,12 +4444,15 @@ function step(n) {
      a step that can only ever pass by finding nothing. */
 
 
-  step('one to five, asked on Taste and on the bottle');
+  step('one to five, asked on Shelf and on the bottle');
   /* THE SCALE, WHICH IS ALL SCREEN CODE and so invisible to the assertion
      suite (rule 30). L.scoreRun, L.scoreOf and L.scoreWeight are asserted
      there; what is only provable here is that a chip press reaches
      keepScore, that the card moves on, that a skip is not an answer, and
      that the bottle page says what you last said.
+
+     ON SHELF, under Rate your shelf, and the tab is reached BY ITS CHIP:
+     a step that sets SHELF.tab itself cannot say the control works.
 
      ON A SHELF OF ITS OWN, deliberately. The first draft walked his real
      shelf and went red for a reason that had nothing to do with the scale:
@@ -4469,7 +4472,7 @@ function step(n) {
      is read as a tap-target fault seventy steps later, which is what the
      pour step cost once already. */
   {
-    await page.locator('nav button[data-scr="pour"]').click();
+    await page.locator('nav button[data-scr="shelf"]').click();
     await page.waitForTimeout(150);
     const out = await page.evaluate(() => {
       const wasScores = JSON.stringify(S.scores || {});
@@ -4482,6 +4485,12 @@ function step(n) {
       const key = () => {
         const e = document.querySelector('#scoreRunBody .sheet .wm');
         return (e && e.dataset.k) || '';
+      };
+      const drawRate = () => {
+        const chip = [...document.querySelectorAll('#shelfTabs .chip')]
+          .filter(c => /^Rate your shelf$/.test(c.textContent.trim()))[0];
+        if (!chip) throw new Error('no Rate your shelf chip on Shelf');
+        chip.click();
       };
       try {
         const mk = (n, name, status) => {
@@ -4498,7 +4507,7 @@ function step(n) {
         S.history = [];
         S.scores = {};
 
-        renderPourWhere();
+        drawRate();
         const card = document.querySelector('#scoreRunBody .sheet');
         if (!card) { o.err = 'the run drew nothing on a shelf of four'; throw 0; }
         o.drew = 1;
@@ -4538,7 +4547,7 @@ function step(n) {
         made.forEach(k => {
           if (k !== 'walk-score-4') keepScore(k, L.SCORE_MID);
         });
-        renderPourWhere();
+        drawRate();
         const sc = document.querySelector('#scoreRunBody .sheet');
         o.sealedSays = sc
           ? [...sc.querySelectorAll('.src')].map(x => x.textContent).join(' ')
@@ -4574,7 +4583,8 @@ function step(n) {
       S.bottles = JSON.parse(wasBottles);
       S.history = JSON.parse(wasHist);
       made.forEach(k => { delete S.catalog[k]; });
-      try { show('pour'); renderPourWhere(); } catch (e) {}
+      try { SHELF.tab = 'shelf'; show('shelf'); renderShelfTab(); }
+      catch (e) {}
       return o;
     });
     if (out.err) failures.push('the scale: ' + out.err);

@@ -1841,10 +1841,14 @@ check('no fixed svg id is emitted by a repeated drawing',
        picker, for the guest ALREADY picked, which picking one closes. It
        draws on the guest screen now, under the name it is asking about. */
     'This is one of my buddies',
-    /* THE 1-5 SCALE, 2026-12-07. The run on Taste and its skip; the five
-       rungs themselves are drawn by scoreRow from L.SCORE_SAY and are not
-       named labels. */
-    'Score what you own', 'Skip this one',
+    /* THE 1-5 SCALE, 2026-12-07. The run and its skip; the five rungs
+       themselves are drawn by scoreRow from L.SCORE_SAY and are not named
+       labels. 'Rate your shelf' is the Shelf tab that holds the run and the
+       taste pairs; 'Your shelf' is the other chip on that row and is NOT
+       here, because the masthead above it draws those same words and the
+       check would pass on them whether the chip existed or not - the way
+       'Another title for this shelf' passed on its own App use entry. */
+    'Score what you own', 'Skip this one', 'Rate your shelf',
     /* AND A BUDDY PICKED AS THE PERSON IN THE ROOM. The Who-is-here list was
        L.guestList only, so somebody holding an account could not be chosen at
        all - they had to be typed in as a stranger first. */

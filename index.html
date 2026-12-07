@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.63  Build 2026-12-07 01:14 AM ET
+     Version : v2.9.64  Build 2026-12-07 08:56 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.64  2026-12-07  Rate your shelf, a second top tab on Shelf.
 // v2.9.63  2026-12-07  One question and five rungs replace the three words, and what you say now changes what the app offers.
 // v2.9.62  2026-12-06  What other people call you is asked in ONE place, an ask to a deleted account is refused, and the one repair the app could never make is gone.
 // v2.9.61  2026-12-06  Once a shelf is of ample size, the share decides which titles it has earned, and a shelf under that size is read by a shorter list of its own.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.57  2026-12-06  A buddy can be the person in the room, the link to one is where you can see it, a shelf read off a photograph is open rather than sealed, and a…
 // v2.9.56  2026-12-06  A door to pour a guest a bottle you picked, the library's intake taken off the admin page and given to the machine, and two fixes to the jobs that…
 // v2.9.55  2026-12-06  Photographing a shelf, in four parts, then four things found by opening the app and one learned about the checks themselves.
-// v2.9.54  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2819,6 +2819,27 @@ body.giftonly{padding:0}
       <div class="wm">Your shelf<span class="src" id="shelfSum"></span></div>
     </div>
   </div>
+  <!-- TWO TOP TABS, BELOW THE MASTHEAD. The shelf is a list you read, and a
+       pair of questions about what is on it; the questions were at the top of
+       Taste, which is the screen for choosing what to pour tonight, and
+       neither of them is about tonight. The list is the first tab, so arriving
+       here shows the shelf.
+
+       UNDER THE MASTHEAD, NOT ABOVE IT. Above it the whole screen started
+       44px lower and the walk's layout step went red on five tabs at once:
+       every tab in this app opens its bar in the same place. The masthead
+       stands on both tabs for the same reason - it is what the shelf adds up
+       to, which is as true of a tab for rating it, and the row of chips then
+       never moves when it is used. -->
+  <div class="chiprow" id="shelfTabs"></div>
+  <!-- RATE YOUR SHELF. Both cards empty and refill their own container, so
+       the ids are theirs rather than this panel's. -->
+  <div id="shelfRateBody" hidden>
+    <div class="sub pageline">What you make of your own bottles, and which
+      flavours you lean to. Both are what the recommendations lean on.</div>
+    <div id="scoreRunBody"></div>
+    <div id="tasteShapeBody"></div>
+  </div>
   <div class="filterbar" id="shelfFilterBar">
     <input id="q" class="field" type="search" placeholder="Search, or describe what you want" aria-label="Search bottles">
     <div class="sortrow" style="margin-top:8px">
@@ -2904,9 +2925,9 @@ body.giftonly{padding:0}
       <div class="wm">Time for a taste<span class="src" id="pourMast"></span></div>
     </div>
   </div>
-  <!-- STATIC, and emptied by its own render: this screen redraws on every
-       chip press and an appended card would stack (rule 30e). -->
-  <div id="tasteShapeBody"></div>
+  <!-- THE TWO ASKING CARDS MOVED TO SHELF, under Rate your shelf. Neither
+       is about tonight, and both stood between this tab and the thing you
+       came to it to do. -->
   <div class="chiprow" id="pourWhere"></div>
   <!-- POURING FOR SOMEBODY ELSE. When I have a visitor it is hard
        deciding what to pour them - likely goes under Taste as a With
@@ -2957,14 +2978,6 @@ body.giftonly{padding:0}
   <!-- A glass somewhere else. The machine chooses from what you own; this
        is for the pour you did not choose and do not own. -->
   <div id="awayBody" hidden></div>
-  <!-- WHAT YOU MAKE OF WHAT YOU OWN, below the machine. It asks one
-       question about one bottle and it belongs on this tab, because Taste is
-       where somebody is already deciding what to pour - but above the
-       machine it would have been the second card standing between the tab
-       and the thing you came to do, and this screen's height is the
-       complaint that has come up most. Static and emptied by its own render,
-       since the screen redraws on every chip press (rule 30e). -->
-  <div id="scoreRunBody"></div>
   <!-- AT THE FOOT, not under the where-chips: it sat between
        the control and the answer, which is the middle of the screen. Filled by
        renderPourWhere from L.RESP_LINE, emptied first so it cannot stack. -->
@@ -3318,8 +3331,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.63';
-const BUILD_TIME  = '2026-12-07 01:14 AM ET';
+const APP_VERSION = '2.9.64';
+const BUILD_TIME  = '2026-12-07 08:56 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9634,10 +9647,12 @@ L.FEATURES = [
       + 'not move this picture — they weight what the app RECOMMENDS, where '
       + 'a flavor on most of your shelf is deliberately discounted because it '
       + 'says nothing about you. Two different jobs, on purpose.' },
-  { term: 'Shape your taste recommendations', src: 'the top of Taste, then Settings',
-    def: 'Two flavours, one tap, no right answer. It asks in words people actually taste — peat, cherry, cinnamon, mint — and asks everybody the same fourteen, one or two from each family on the flavor wheel, so the questions do not simply mirror what you already own. A meter under each question counts against 40, which is where it settles: one question in four is one you have answered before, the check needs ten of those to agree, so the tenth lands on the fortieth. Fourteen words make 91 pairs and you are asked about half of them — anything your earlier answers already settle is skipped, so preferring cherry to oak and oak to salt never gets you asked about cherry and salt. It never pairs a thing with what that thing tastes of: rye and pepper is not a choice, and neither is sherry and raisin. Every fifth question is one you have answered before: saying the same thing twice is the only way to tell a preference from a coin, and nothing is recommended from these answers until your repeats agree. It sits at the top of Taste until they do, and stays in Settings after, where you can keep refining. Neither is an answer too.' },
+  { term: 'Rate your shelf', src: 'Shelf, the second tab',
+    def: 'The shelf is two things: the list of what you own, and what you make of it. The second tab holds the two questions — Score what you own, one bottle at a time, and Shape your taste recommendations, two flavours at a time. Both sat at the top of Taste, which is the screen for choosing what to pour tonight, and neither is about tonight. Nothing here is asked of you: the app worked before any of it existed, and a shelf nobody has answered for reads exactly as it did. Answering is how what it offers you comes to lean your way.' },
+  { term: 'Shape your taste recommendations', src: 'Shelf › Rate your shelf, then Settings',
+    def: 'Two flavours, one tap, no right answer. It asks in words people actually taste — peat, cherry, cinnamon, mint — and asks everybody the same fourteen, one or two from each family on the flavor wheel, so the questions do not simply mirror what you already own. A meter under each question counts against 40, which is where it settles: one question in four is one you have answered before, the check needs ten of those to agree, so the tenth lands on the fortieth. Fourteen words make 91 pairs and you are asked about half of them — anything your earlier answers already settle is skipped, so preferring cherry to oak and oak to salt never gets you asked about cherry and salt. It never pairs a thing with what that thing tastes of: rye and pepper is not a choice, and neither is sherry and raisin. Every fifth question is one you have answered before: saying the same thing twice is the only way to tell a preference from a coin, and nothing is recommended from these answers until your repeats agree. It is on Shelf under Rate your shelf, and in Settings beside the picture of the shelf it weighs, where you can keep refining. Neither is an answer too.' },
   { term: 'Score what you own',
-    src: 'Taste, below the machine, and every bottle page',
+    src: 'Shelf › Rate your shelf, and every bottle page',
     def: 'One question, five rungs, no right answer: what do you make of it. It asks about one whisky you own at a time, newest poured first, because the only thing that says whether you can judge a whisky is whether you have drunk it. A bottle still sealed is offered too and says so — Skip this one if you do not know it, and that is not an opinion and is not counted as one. Each rung carries a word so a bare number cannot be read the wrong way round: 1 No, 2 Meh, 3 Fine, 4 Good, 5 Top. The same question is on every bottle page, under your own note, where it shows what you last said and lets you say something else — a score is a thing people change. WHAT IT DOES: what you score above Fine is what the recommendations lean toward and what you score below it they lean away from, through the flavours those bottles actually carry. A 1 votes for nothing at all, which is what saying no means. It does NOT mark a favorite — that stays something you choose by hand — and it does not change the title your shelf has earned, which is a fact about what you own rather than about what you like. A shelf nobody has scored reads exactly as it did before any of this existed. Cooper asks it in his own thread too, and reads a number or a word either way.' },
   { term: 'Behind the notes', src: 'the bottle, under the tasting notes',
     def: 'Its own card, because it is not notes about this bottle. Up to four '
@@ -9747,8 +9762,8 @@ L.FEATURES = [
     def: 'One question, one tap: again, fine, or not for me. Asked once per bottle, and you can skip it. Again marks it a favorite, which the recommendations read, so the shelf learns from what you drink as well as what you bought.' },
   { term: 'Do not open', src: 'under a bottle you own',
     def: 'Open or sealed, on the bottle, sets ONE bottle at a time - a second bottle is a different bottle, and the one you are putting away is not always the one that is open. A third state beside open and sealed: sealed means not yet, do not open means a keeper \u2014 a birth year, an unrepeatable release, a gift. It counts as owned and toward what the shelf is worth, and it is never pourable: the reels cannot land on it and no flight uses it.' },
-  { term: 'The recap', src: 'the top of Taste',
-    def: 'What your log holds over a stretch you pick: a month, three months, a year or all of it. Pours, different whiskies, the most poured, the top house, where you went out, away against at home, and how many you would pour again. With a lookup service set, a written summary sits above the counts.' },
+  { term: 'The recap', src: 'Taste › History',
+    def: 'What your log holds over a stretch you pick: the last month, the last three months or the last year. Pours, different whiskies, the most poured, the top house, where you went out, away against at home, and how many you rate Good or better against how many below Fine. With a lookup service set, a written summary sits above the counts.' },
   { term: 'Where it came from', src: 'adding a bottle, or tapping one you own',
     def: 'In a shop, online, a gift, a trade, a lottery or an auction. A shop takes a place; a gift or a trade takes a person. In a shop puts a map pin in the field, Find where I am, the same one the away pour has: it asks the phone where it is and offers the shops, bars and restaurants within a hundred and fifty metres, nearest first, from OpenStreetMap. Tapping one fills the shop and the town. Only the name is kept, never a coordinate, and the fix is thrown away once the question has been asked. It belongs to the bottle, not the whiskey, since two of one whiskey can come from two places. It is never shared with a buddy: a gift carries someone\u2019s name.' },
   { term: 'Why this one', src: 'beside where it came from',
@@ -12572,7 +12587,13 @@ L.guestBuddySay = function (guestName, buddyName) {
   return g + ' is your buddy ' + b + '.';
 };
 
+/* THE TAB ROWS A SCREEN IS DIVIDED INTO, one table each. What a screen's
+   halves are is a fact about the app rather than about its markup, and
+   naming them here is what lets one function draw all three rows. */
 L.HIST_TABS = [['pours', 'Pours'], ['guests', 'Guests']];
+L.SHELF_TABS = [['shelf', 'Your shelf'], ['rate', 'Rate your shelf']];
+L.POUR_WHERE = [['home', 'At home'], ['guest', 'With a guest'],
+  ['away', 'Out'], ['history', 'History']];
 
 /* EVERYBODY YOU POUR FOR, AND WHAT CAN BE DONE WITH THEM. Keeping the list
    was spread over three screens - Invite inside the pour picker, the buddy
@@ -39144,6 +39165,46 @@ function renderShelfCharts(box) {
   }
 }
 
+/* THE LIST HALF OF THE SHELF TAB, by id. The masthead is NOT in here: what
+   the shelf adds up to is as true on the tab for rating it, it is filled by
+   renderShelf and the list is always drawn before the second tab can be
+   reached, and leaving it standing is what keeps the chips below it from
+   moving. Hidden with style.display rather
+   than the hidden attribute because renderShelf hides two of these that way
+   on a shelf with nothing on it, and two mechanisms arguing over one element
+   is how one ends up showing while both say it should not. */
+const SHELF_LIST = ['shelfFilterBar', 'shelfLine', 'shelfListHead',
+  'shelfList'];
+
+/* WHICHEVER HALF OF SHELF IS SHOWING, DRAWN. One place, so a chip press and
+   an arrival on the tab cannot draw different things and no two panels can be
+   up at once. renderShelf runs after this and is the authority over its own
+   half, which is what lets an empty shelf still hide its filter bar. */
+function renderShelfTab() {
+  tabChips('shelfTabs', L.SHELF_TABS, SHELF.tab, id => {
+    SHELF.tab = id;
+    renderShelfTab();
+  });
+  const rate = (SHELF.tab === 'rate');
+  SHELF_LIST.forEach(id => {
+    const e = document.getElementById(id);
+    if (e) e.style.display = rate ? 'none' : '';
+  });
+  const body = document.getElementById('shelfRateBody');
+  if (body) body.hidden = !rate;
+  if (rate) {
+    /* BOTH CARDS ALWAYS DRAW SOMETHING. On Taste each disappeared when it had
+       nothing left to ask, which is right for a card sitting on somebody
+       else's screen and wrong for the whole of a tab: an empty panel reads as
+       a fault rather than as nothing left to ask. */
+    scoreRunCard('scoreRunBody', true);
+    tasteShapeCard('tasteShapeBody', true);
+    return;
+  }
+  renderShelfFilters();
+  renderShelf();
+}
+
 function renderShelfFilters() {
   /* One place decides whether the shelf is bare, so renderShelf and this
      function cannot disagree about the filter bar. */
@@ -51611,6 +51672,10 @@ const RECAP = { span: 'month', text: null, stamp: null, busy: false };
 // Which kind of pour the screen is set up for. Home, because most are.
 const POUR = { where: 'home', hist: 'pours' };
 
+// Which half of the Shelf tab is showing. The list, because that is what
+// somebody opens the tab for; it is never kept between visits.
+const SHELF = { tab: 'shelf' };
+
 /* WHAT EACH VERSION CONTROL DOES, keyed by the button's own text. A table
    rather than twenty-five lines inside the function that draws them. */
 const VWHAT = {
@@ -53092,10 +53157,10 @@ function pourSearchWiring() {
 
 /* SHAPE YOUR TASTE RECOMMENDATIONS.
  *
- * Two flavours, one tap, no right answer. It sits at the top of Taste until
- * the answers settle and stays in Settings afterwards, which is where he asked
- * for it: the question belongs here because Taste is where somebody is already
- * deciding what to pour.
+ * Two flavours, one tap, no right answer. It is drawn on Shelf under Rate
+ * your shelf, and in Settings beside the picture of the shelf it weighs. It
+ * opened at the top of Taste until the answers settled; a question about what
+ * you like in general is not a question about what to pour tonight.
  *
  * Every fifth question is one already answered. Repeating an answer is the
  * only thing that tells a preference from a coin - a ranking built from
@@ -53196,34 +53261,44 @@ function tasteShapeCard(into, alwaysShow) {
 
 /* SCORE WHAT YOU OWN, one bottle at a time.
  *
- * It is the same kind of thing as the taste pairs - one question, one tap,
- * no right answer - and on the same screen, because Taste is where somebody
- * is already deciding what to pour. The difference is what it asks about:
- * the pairs ask which of two WORDS you prefer, and this asks what you made
- * of a whisky you actually own, which is the one signal the recommendations
- * had no way of hearing.
+ * It is the same kind of thing as the taste pairs under it - one question,
+ * one tap, no right answer. The difference is what it asks about: the pairs
+ * ask which of two WORDS you prefer, and this asks what you made of a whisky
+ * you actually own, which is the one signal the recommendations had no way of
+ * hearing.
  *
- * BELOW THE MACHINE, not above it. The pairs card already stands between
- * the tab and the thing you came to do, and the height of this screen is
- * the complaint that has come up most often; a second card up there would
- * have been one too many. Four of nine accounts have settled their pairs
- * and would have seen only this one, but five would have seen both.
+ * ON SHELF, under Rate your shelf. It opened below the machine on Taste,
+ * which is the screen for choosing what to pour tonight; this asks about a
+ * bottle already drunk, and the height of that screen is the complaint that
+ * has come up most often.
  *
- * IT DISAPPEARS WHEN THERE IS NOTHING LEFT TO ASK, like the pairs card, and
- * says nothing at all rather than announcing an empty state.
+ * `alwaysShow` is for a tab that is nothing but these cards. Without it the
+ * card goes when the run is done, which is right under somebody else's screen
+ * and leaves a tab with nothing on it.
  *
  * SKIPPED BOTTLES ARE A SESSION, NOT A RECORD. "Not tonight" is not an
  * opinion about a whisky and is not worth syncing between devices or keeping
  * until next month; it only has to last as long as the run does.
  */
 const _scoreSkip = {};
-function scoreRunCard(into) {
+function scoreRunCard(into, alwaysShow) {
   const box = typeof into === 'string' ? document.getElementById(into) : into;
   if (!box) return false;
   if (typeof into === 'string') box.innerHTML = '';
   const run = L.scoreRun(S.catalog, S.bottles, S.scores, S.history,
     _scoreSkip);
-  if (!run.next) return false;
+  if (!run.next) {
+    if (!alwaysShow) return false;
+    const done = el('div', 'sheet');
+    done.appendChild(el('h3', null, 'Score what you own'));
+    done.appendChild(el('div', 'sub', run.n
+      ? run.judged + ' of ' + run.n + ' scored, and nothing is waiting. '
+        + 'Anything you skipped is asked again next time you open this.'
+      : 'Nothing on the shelf to score yet. Add a bottle and it gets asked '
+        + 'about here.'));
+    box.appendChild(done);
+    return true;
+  }
   const card = el('div', 'sheet');
   card.appendChild(el('h3', null, 'Score what you own'));
   card.appendChild(el('div', 'sub', L.SCORE_ASK));
@@ -53246,7 +53321,7 @@ function scoreRunCard(into) {
     const parent = card.parentNode;
     if (!parent) return;
     parent.removeChild(card);
-    scoreRunCard(parent);
+    scoreRunCard(parent, alwaysShow);
   };
   card.appendChild(scoreRow(run.next.k, v => {
     toast(L.scoreToast(v));
@@ -53265,8 +53340,6 @@ function scoreRunCard(into) {
 
 function renderPourWhere() {
   pourSearchWiring();
-  tasteShapeCard('tasteShapeBody', false);
-  scoreRunCard('scoreRunBody');
   responsibleLine('pourResp');
   /* What this shelf can pour right now, said before you are asked where you
      are, as every other tab opens with where you stand. */
@@ -53284,32 +53357,22 @@ function renderPourWhere() {
         + 'without buying anything.'
       : open + ' bottles open. Pour one at home, or say where you are.';
   }
-  const row = document.getElementById('pourWhere');
-  if (!row) return;
-  row.innerHTML = '';
   /* "Out": the screen is about where you are, with bottles in front of
      you that are not yours. With a guest sits next to At home - both are
      pours in his own house - and Out is the odd one. */
-  [['home', 'At home'], ['guest', 'With a guest'], ['away', 'Out'],
-   ['history', 'History']].forEach(([id, label]) => {
-    const c = el('button', 'chip', label);
-    c.type = 'button';
-    c.dataset.on = (POUR.where === id);
-    c.onclick = () => {
-      /* SWITCH FIRST, DRAW SECOND: if drawing throws, which panel is showing
-         must not be left undecided, or two panels end up on screen at once. */
-      POUR.where = id;
-      renderPourWhere();
-      try {
-        if (id === 'away') renderAway();
-        if (id === 'guest') renderGuest();
-        if (id === 'history') drawHistTab();
-      } catch (e) {
-        appLog('taste: ' + id + ' would not draw \u2014 '
-          + ((e && e.message) || e));
-      }
-    };
-    row.appendChild(c);
+  /* SWITCH FIRST, DRAW SECOND: if drawing throws, which panel is showing
+     must not be left undecided, or two panels end up on screen at once. */
+  tabChips('pourWhere', L.POUR_WHERE, POUR.where, id => {
+    POUR.where = id;
+    renderPourWhere();
+    try {
+      if (id === 'away') renderAway();
+      if (id === 'guest') renderGuest();
+      if (id === 'history') drawHistTab();
+    } catch (e) {
+      appLog('taste: ' + id + ' would not draw \u2014 '
+        + ((e && e.message) || e));
+    }
   });
   renderPourFind();
   const home = document.getElementById('pourHome');
@@ -55510,20 +55573,33 @@ function latelyBlock(host) {
     });
 }
 
+/* A ROW OF TABS, DRAWN ONE WAY. Three rows divide a screen in this app -
+   where you are on Taste, the two halves of a look backward, and the two
+   halves of Shelf - and each built its own chips, which is three places
+   deciding what a tab looks like and how it says which one is on. The caller
+   says which table, which one is on, and what a press does. */
+function tabChips(rowId, table, on, pick) {
+  const row = document.getElementById(rowId);
+  if (!row) return;
+  row.innerHTML = '';
+  table.forEach(t => {
+    const c = el('button', 'chip', t[1]);
+    c.type = 'button';
+    c.dataset.on = (on === t[0]);
+    c.setAttribute('aria-pressed', on === t[0] ? 'true' : 'false');
+    c.onclick = () => pick(t[0]);
+    row.appendChild(c);
+  });
+}
+
 /* THE TWO TABS AT THE TOP OF A LOOK BACKWARD. Separate from renderHistory,
    which another caller draws into a container of its own and which is at its
    size allowance besides. */
 function renderHistTabs() {
-  const row = document.getElementById('histTabs');
-  if (!row) return;
-  row.innerHTML = '';
-  L.HIST_TABS.forEach(t => {
-    const c = el('button', 'chip', t[1]);
-    c.type = 'button';
-    c.dataset.on = (POUR.hist === t[0]);
-    c.setAttribute('aria-pressed', POUR.hist === t[0] ? 'true' : 'false');
-    c.onclick = () => { POUR.hist = t[0]; renderPourWhere(); drawHistTab(); };
-    row.appendChild(c);
+  tabChips('histTabs', L.HIST_TABS, POUR.hist, id => {
+    POUR.hist = id;
+    renderPourWhere();
+    drawHistTab();
   });
 }
 
@@ -63104,7 +63180,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.63</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.64</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
@@ -63159,7 +63235,7 @@ const TAB_RENDER = {
       // a page in itself and this is a glance at the top of a screen.
       renderHistory(document.getElementById('histBody'), true, true);
       renderGuestsPage(); },
-  shelf: () => { renderShelfFilters(); renderShelf(); },
+  shelf: () => renderShelfTab(),
   flights: () => renderFlights(),
   home: () => renderHome(),
   shop: () => renderShop(),

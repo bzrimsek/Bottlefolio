@@ -326,12 +326,20 @@ const dir = __dirname;
        first - which is the arrangement an appended card gets wrong. */
     try {
       S.tasteAB = {};
-      show('pour');
-      renderPourWhere();
+      /* ON SHELF NOW, under Rate your shelf, and reached BY THE CHIP rather
+         than by setting SHELF.tab - a harness that sets the state itself
+         cannot say the control works. */
+      show('shelf');
+      renderShelfTab();
+      const rateChip = () => [...document.querySelectorAll('#shelfTabs .chip')]
+        .filter(c => /^Rate your shelf$/.test(c.textContent.trim()))[0];
+      if (!rateChip()) throw new Error('no Rate your shelf chip on Shelf');
+      rateChip().click();
+      const draw = () => renderShelfTab();
       const cards = () => document.querySelectorAll('#tasteShapeBody .sheet').length;
       const chips = () => document.querySelectorAll('#tasteShape .chip').length;
       const first = cards();
-      renderPourWhere();
+      draw();
       const twice = cards();
       const before = document.getElementById('tasteShape')
         ? document.getElementById('tasteShape').textContent : '';
@@ -348,6 +356,31 @@ const dir = __dirname;
         : before === after ? 'THREW it asked the same thing again'
         : 'ok';
     } catch (e) { r.tastePair = 'THREW ' + e.message; }
+
+    /* AND NEITHER CARD MAY LEAVE THE TAB EMPTY. Both disappeared when they
+       had nothing left to ask, which is right beneath somebody else's screen
+       and wrong for a tab that is nothing but the two of them. The run card's
+       always-show path was reached by no check at all: the walk scores a
+       shelf of four and never empties it.
+
+       AND IT PUTS THE SHELF BACK, including which half of the tab is up. */
+    try {
+      const wasB = S.bottles;
+      S.bottles = [];
+      renderShelfTab();
+      const bare = (document.querySelector('#scoreRunBody .sheet') || {})
+        .textContent || '';
+      S.bottles = wasB;
+      SHELF.tab = 'shelf';
+      renderShelfTab();
+      r.scoreRunKept = !bare
+          ? 'THREW the run card leaves the tab empty on a bare shelf'
+        : !/score/i.test(bare)
+          ? 'THREW it says nothing about scoring: ' + bare.slice(0, 60)
+        : document.getElementById('shelfList').style.display === 'none'
+          ? 'THREW the list did not come back when the tab did'
+          : 'ok';
+    } catch (e) { r.scoreRunKept = 'THREW ' + e.message; }
 
     /* ICONS THAT ARE ACTUALLY VISIBLE.
 

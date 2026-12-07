@@ -14,8 +14,8 @@ QUESTION, not the name you were going to use.
 | | |
 |---|---|
 | functions | 1178 |
-| tables | 265 |
-| carrying a stated purpose | 953 |
+| tables | 267 |
+| carrying a stated purpose | 956 |
 
 ## Tables
 
@@ -104,7 +104,7 @@ QUESTION, not the name you were going to use.
 - **`L.GUIDE_REACH`** — HOW FAR A BOTTLE REACHES
 - **`L.GUIDE_TOOLS`** — Each one names the door in this app it goes through, so `consistency.js` can
 - **`L.HARD_GAPS`** — _no comment above it_
-- **`L.HIST_TABS`** — _no comment above it_
+- **`L.HIST_TABS`** — THE TAB ROWS A SCREEN IS DIVIDED INTO, one table each
 - **`L.HOUSE_DRESS`** — WHAT A NAME HAS BEEN DRESSED UP WITH
 - **`L.HOUSE_GAP_DIMS`** — IN ORDER OF HOW DIFFERENT A BOTTLE IT MAKES, which is also "further in
 - **`L.ID_SOFT_MARKS`** — THE MARKS WHOSE ABSENCE MEANS NOTHING, as against the ones that are a
@@ -183,6 +183,7 @@ QUESTION, not the name you were going to use.
 - **`L.PORTRAIT_SETS`** — WHAT A SHELF IS, rather than what it has most of.
 - **`L.PORTRAIT_TITLES`** — _no comment above it_
 - **`L.POUR_RUNGS`** — _no comment above it_
+- **`L.POUR_WHERE`** — THE TAB ROWS A SCREEN IS DIVIDED INTO, one table each
 - **`L.POUR_WIDE`** — AND WHERE THE CHIPS BELONG
 - **`L.PRINTED`** — THE LISTS A PRINT IS KEPT FOR
 - **`L.PROOF_BANDS`** — _no comment above it_
@@ -236,6 +237,7 @@ QUESTION, not the name you were going to use.
 - **`L.SHELF_ENDS`** — _no comment above it_
 - **`L.SHELF_FACTS`** — THE HOLDER STILL LEADS, through fillBlanks, so this can fill a gap and never
 - **`L.SHELF_LEAN_BAND`** — THE FLAVOURS THAT SEPARATE THIS SHELF FROM ITSELF.
+- **`L.SHELF_TABS`** — THE TAB ROWS A SCREEN IS DIVIDED INTO, one table each
 - **`L.SHOP_JUNK`** — A pasted page is not a title, and was being read as one.
 - **`L.SLOT_FOR`** — ONE rule for what a library entry is short of, and whether a value may
 - **`L.SMALL_NUMBER`** — WHAT A FLIGHT IS ABOUT, in a line, read off its own pours.

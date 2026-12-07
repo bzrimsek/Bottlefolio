@@ -20073,6 +20073,40 @@ sec('§276 one to five, and what it leans');
 }
 
 
+/* §462  the rows a screen is divided into ----------------------------
+ *
+ * Three rows of tabs divide a screen - where you are on Taste, the two halves
+ * of a look backward, the two halves of Shelf - and one function draws all
+ * three from these tables. What is asserted here is the contract that
+ * function rests on: every tab has an id the screen branches on, no two name
+ * the same id, every one has a word on it, and the FIRST is the one the tab
+ * opens on.
+ */
+sec('§462 the rows a screen is divided into');
+{
+  const ids = t => t.map(x => x[0]);
+  [['SHELF_TABS', L.SHELF_TABS], ['HIST_TABS', L.HIST_TABS],
+   ['POUR_WHERE', L.POUR_WHERE]].forEach(pair => {
+    const name = pair[0], t = pair[1];
+    eq(name + ' divides its screen in two or more', t.length >= 2, true);
+    eq(name + ' names every tab once', new Set(ids(t)).size, t.length);
+    eq(name + ' puts a word on every tab',
+      t.every(x => typeof x[1] === 'string' && !!x[1].trim()), true);
+  });
+  /* ARRIVING SHOWS THE THING THE TAB IS NAMED AFTER. The list is what
+     somebody opens Shelf for; a second tab that opened first would stand
+     three hundred bottles behind a question. */
+  eq('Shelf opens on the shelf', L.SHELF_TABS[0][0], 'shelf');
+  eq('and its other half is the rating',
+    ids(L.SHELF_TABS).indexOf('rate') > 0, true);
+  /* THE FOUR THE SCREEN BRANCHES ON. renderPourWhere draws away, guest and
+     history itself and leaves home to the panel already up, so a table that
+     drifted from these names would draw a chip that does nothing. */
+  eq('where you are is still four places',
+    ids(L.POUR_WHERE).join(','), 'home,guest,away,history');
+}
+
+
 /* §277  the recap ---------------------------------------------------
  *
  * BZ: "the Bottle reCap. Specify a time frame."

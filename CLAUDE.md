@@ -137,10 +137,10 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,954 assertions
+node killer-bs-test.js    # 8,966 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 140 wiring checks, incl. rules copied twice
-node screens.js           # 42 screens draw
+node screens.js           # 43 screens draw
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
 node seq.js               # screens in PAIRS: what the last one left behind
@@ -658,6 +658,27 @@ re-checked against the file that day rather than copied forward.
   and a 1 weighs 0, so saying no votes for nothing rather than against
   anything. Five screens ask it and all five draw `scoreRow`, which writes
   through `keepScore`.
+  - **IT IS A SHELF FEATURE, NOT A TASTE FEATURE** (BZ, 2026-12-07: *"i think
+    the shape your taste is more of a shelf feature than a taste feature"*).
+    So the Shelf tab has **two top tabs** - `L.SHELF_TABS`, **Your shelf
+    first** because the list is what somebody opens the tab for - and the
+    second, **Rate your shelf**, holds the score run AND the taste pairs,
+    both of which used to stand at the top of Taste. Neither is about
+    tonight, and Taste is the screen for choosing tonight's pour. `SHELF.tab`
+    is in memory only and is never kept between visits, which is also what
+    makes the mast safe to leave standing: the list is always drawn before
+    the second tab can be reached.
+  - **A CARD THAT MAY VANISH CANNOT BE THE WHOLE OF A TAB.** Both cards
+    disappeared when they had nothing left to ask, which is right beneath
+    somebody else's screen and leaves a tab empty - an empty state over full
+    data is a fault. `scoreRunCard(into, alwaysShow)` and
+    `tasteShapeCard(into, alwaysShow)` take the same second argument, and the
+    Rate tab passes `true` to both.
+  - **ONE FUNCTION DRAWS ALL THREE TAB ROWS.** `tabChips(rowId, table, on,
+    pick)`: where you are on Taste, the two halves of a look backward, the
+    two halves of Shelf. Each built its own chips before, which is three
+    places deciding what a tab looks like (rule 30d) - and the shapes were
+    close enough that a fourth copy would have been flagged as one.
   - **It is STATE, not an event.** `S.scores` is keyed by bottling and is in
     `MAP_KEYS`, `SYNC_KEYS` and `SYNC_MERGE`; `L.scoreMerge` is in
     `mergeSyncValue` because newest must win per bottle - an opinion is the
@@ -896,6 +917,19 @@ two names sitting on their own arcs:
   of no height compared equal and everything cleared. `show(name)` only
   moves the `on` class and does not redraw, so a guard may show the screen,
   measure, and put it back. **Refuse a box of no height out loud.**
+- **AND A PANEL BEHIND A CLOSED TAB MEASURES THE SAME WAY** (2026-12-07).
+  `getBoundingClientRect` answers zeros for anything inside a
+  `display:none` panel, so every hidden card in `shots.js` fell into one
+  bucket at 0px and the gutter check read two gutters on a screen drawing
+  one. The type count had the subtler half: it DID skip
+  `display === 'none'`, but only for the node itself - **a child of a
+  hidden panel computes its own display**, so every word behind a closed tab
+  had been counted as type a reader meets, on every screen, for as long as
+  the check existed. `getClientRects().length` is the test, and it is the
+  one the tap-target scan had been using all along. **A panel behind a tab
+  is measured by nothing unless it is named in `SCREENS`**: moving the 1-5
+  rungs behind a tab would have taken them out of every phone measurement
+  in the file, which is why `SHELF_TABS`' second half is its own row there.
 - **A selector takes in more shapes than the artwork.** The seven press
   targets are `circle` elements too, so a bare `circle` selector measured
   ten and could take its band from a 21px target inside the drawing. Say
@@ -1016,7 +1050,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `snapshot.js` | **refetches the four sealed shelf files from the live database**, dry-run by default. Nothing had this before 2026-11-02 and the snapshot was 42 days old |
 | `popular.js` | the nightly what's-popular count (`.github/workflows/popular.yml`) |
 | `thin.py` | **the delivered app** — index.html with its comments removed, 43% smaller, every code token proved identical. Run by `audit.py` and by `gate.yml`; `--selftest` holds the five scanner cases the whole file cannot prove |
-| `shots.js` | **every tab the nav reaches**, at phone size, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), and a bar against 24px with its rows touching |
+| `shots.js` | **every tab the nav reaches**, at phone size, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47, and 67 once a panel behind a tab had its own row. **A panel it does not name is measured by nothing, and anything inside a hidden one measures as a box of zeros** — see what this app has learned the hard way. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), and a bar against 24px with its rows touching |
 | `check.js` `checks.json` | **the one way to run the checks** — four at a time, longest first, only the ones a change can break; the table both it and `gate.py` read |
 | `cost.js` | **what the engine costs** — a synthetic load and a budget that ratchets down. Every other check proves the code RUNS; this one proves it runs fast enough |
 | `ios.js` | **the app in WebKit, the engine iOS ships** — every other browser check drives Chromium, so a WebKit-only fault was invisible until 2026-09-29 |
