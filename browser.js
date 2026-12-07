@@ -4444,6 +4444,182 @@ function step(n) {
      a step that can only ever pass by finding nothing. */
 
 
+  step('one to five, asked on Taste and on the bottle');
+  /* THE SCALE, WHICH IS ALL SCREEN CODE and so invisible to the assertion
+     suite (rule 30). L.scoreRun, L.scoreOf and L.scoreWeight are asserted
+     there; what is only provable here is that a chip press reaches
+     keepScore, that the card moves on, that a skip is not an answer, and
+     that the bottle page says what you last said.
+
+     ON A SHELF OF ITS OWN, deliberately. The first draft walked his real
+     shelf and went red for a reason that had nothing to do with the scale:
+     by this point in the walk an earlier step has left a shelf of a couple
+     of bottles, so scoring one and skipping another emptied the run and the
+     card went away - which read as "a skip does not move the bottle on
+     offer". A step whose fixture is whatever the step before it left behind
+     cannot say what it measured.
+
+     FOUR BOTTLES, one of them SEALED. His real shelf cannot show the sealed
+     case at all - all fifteen of his sealed bottles are second bottles of
+     something already open - and a shelf read off a photograph is nothing
+     but that case.
+
+     AND IT PUTS BACK EVERYTHING IT TOUCHES - the scores, the shelf, the
+     catalogue, the modal and the toast. A step that leaves a toast standing
+     is read as a tap-target fault seventy steps later, which is what the
+     pour step cost once already. */
+  {
+    await page.locator('nav button[data-scr="pour"]').click();
+    await page.waitForTimeout(150);
+    const out = await page.evaluate(() => {
+      const wasScores = JSON.stringify(S.scores || {});
+      const wasBottles = JSON.stringify(S.bottles);
+      const wasHist = JSON.stringify(S.history || []);
+      const made = [];
+      const o = { drew: 0, rungs: 0, wrote: null, moved: '', toast: '',
+                  leftBefore: 0, leftAfter: 0, skipMoved: '', was: '',
+                  now: '', sealedSays: '', page: 0, pageSaid: '', err: '' };
+      const key = () => {
+        const e = document.querySelector('#scoreRunBody .sheet .wm');
+        return (e && e.dataset.k) || '';
+      };
+      try {
+        const mk = (n, name, status) => {
+          const k = 'walk-score-' + n;
+          S.catalog[k] = { k: k, name: name, sub: 'Single Malt',
+            dist: 'Walkmore', tn: { nose: 'honey', palate: 'oak' } };
+          made.push(k);
+          return { id: 'walk-score-b' + n, k: k, status: status };
+        };
+        S.bottles = [mk(1, 'Walk Open Malt One', 'open'),
+                     mk(2, 'Walk Open Malt Two', 'open'),
+                     mk(3, 'Walk Open Malt Three', 'open'),
+                     mk(4, 'Walk Sealed Malt', 'sealed')];
+        S.history = [];
+        S.scores = {};
+
+        renderPourWhere();
+        const card = document.querySelector('#scoreRunBody .sheet');
+        if (!card) { o.err = 'the run drew nothing on a shelf of four'; throw 0; }
+        o.drew = 1;
+        const first = key();
+        o.leftBefore = L.scoreRun(S.catalog, S.bottles, S.scores,
+          S.history).left;
+        const chips = [...card.querySelectorAll('.chiprow button')];
+        o.rungs = chips.length;
+        /* THE TOP RUNG, by its own label rather than by position. */
+        const top = chips.filter(c =>
+          c.textContent.indexOf(String(L.SCORE_MAX)) === 0)[0];
+        if (!top) { o.err = 'no top rung on the row'; throw 0; }
+        top.click();
+        o.wrote = L.scoreOf(first, S.scores);
+        const t = document.getElementById('toast');
+        o.toast = t ? t.textContent : '';
+        o.moved = (key() && key() !== first) ? 'yes' : '';
+
+        /* A SKIP MOVES THE BOTTLE AND NOT THE COUNT. Judged by KEY, which
+           the card carries: two bottlings can share a display name. */
+        o.was = key();
+        const before2 = L.scoreRun(S.catalog, S.bottles, S.scores,
+          S.history).left;
+        const live = document.querySelector('#scoreRunBody .sheet');
+        const skip = [...live.querySelectorAll('button')]
+          .filter(b => /^Skip this one$/.test(b.textContent.trim()))[0];
+        if (!skip) { o.err = 'no skip on the card'; throw 0; }
+        skip.click();
+        o.leftAfter = L.scoreRun(S.catalog, S.bottles, S.scores,
+          S.history).left;
+        o.now = key();
+        o.skipMoved = (o.now && o.now !== o.was) ? 'yes' : '';
+        if (before2 !== o.leftAfter) o.err = 'a skip counted as an answer';
+
+        /* AND THE SEALED ONE IS OFFERED, AND SAYS SO. Everything else is
+           scored, so the sealed bottle is all the run has left. */
+        made.forEach(k => {
+          if (k !== 'walk-score-4') keepScore(k, L.SCORE_MID);
+        });
+        renderPourWhere();
+        const sc = document.querySelector('#scoreRunBody .sheet');
+        o.sealedSays = sc
+          ? [...sc.querySelectorAll('.src')].map(x => x.textContent).join(' ')
+          : '(no card at all)';
+
+        /* AND THE BOTTLE PAGE, which is the other half BZ asked for. */
+        showBottle('walk-score-1');
+        const rows = [...document.querySelectorAll('#scr-detail .sheet')];
+        const mine = rows.filter(r =>
+          /^Your notes/.test((r.querySelector('h3') || {}).textContent || ''))[0];
+        if (!mine) {
+          o.err = 'no Your notes card on the bottle page, only: '
+            + rows.map(r => (r.querySelector('h3') || {}).textContent)
+                .join(' / ');
+          throw 0;
+        }
+        const bchips = [...mine.querySelectorAll('.chiprow button')]
+          .filter(b => /^[1-5] /.test(b.textContent.trim()));
+        o.page = bchips.length;
+        if (bchips.length) {
+          bchips[bchips.length - 1].click();
+          showBottle('walk-score-1');
+          const again = [...document.querySelectorAll('#scr-detail .sheet')]
+            .filter(r => /You said/.test(r.textContent))[0];
+          o.pageSaid = again
+            ? (again.textContent.match(/You said [1-5][^.]*/) || [''])[0] : '';
+        }
+      } catch (e) { if (e) o.err = String((e && e.message) || e); }
+      try { closeModal(); } catch (e) {}
+      const t2 = document.getElementById('toast');
+      if (t2) { t2.classList.remove('on'); t2.innerHTML = ''; }
+      S.scores = JSON.parse(wasScores);
+      S.bottles = JSON.parse(wasBottles);
+      S.history = JSON.parse(wasHist);
+      made.forEach(k => { delete S.catalog[k]; });
+      try { show('pour'); renderPourWhere(); } catch (e) {}
+      return o;
+    });
+    if (out.err) failures.push('the scale: ' + out.err);
+    if (!out.drew) failures.push('the scale: no run card on Taste');
+    if (out.rungs !== 5) {
+      failures.push('the scale: ' + out.rungs + ' rungs on the row, want 5');
+    }
+    if (out.leftBefore !== 4) {
+      failures.push('the scale: the run offered ' + out.leftBefore
+        + ' of a four-bottle shelf');
+    }
+    if (out.wrote !== 5) {
+      failures.push('the scale: pressing the top rung wrote '
+        + JSON.stringify(out.wrote) + ' into the map, want 5');
+    }
+    if (out.moved !== 'yes') {
+      failures.push('the scale: the card did not move on after an answer');
+    }
+    if (!/top of the shelf/.test(out.toast)) {
+      failures.push('the scale: the toast said ' + JSON.stringify(out.toast));
+    }
+    if (out.skipMoved !== 'yes') {
+      failures.push('the scale: a skip did not move the bottle on offer'
+        + ' (was ' + JSON.stringify(out.was) + ', now '
+        + JSON.stringify(out.now) + ')');
+    }
+    if (out.leftAfter !== 3) {
+      failures.push('the scale: one answer and one skip left '
+        + out.leftAfter + ' unjudged, want 3 - a skip is not an answer');
+    }
+    if (!/still sealed/.test(out.sealedSays)) {
+      failures.push('the scale: a sealed bottle is offered without saying so: '
+        + JSON.stringify(out.sealedSays));
+    }
+    if (out.page !== 5) {
+      failures.push('the scale: ' + out.page
+        + ' rungs on the bottle page, want 5');
+    }
+    if (!/^You said 5/.test(out.pageSaid)) {
+      failures.push('the scale: the bottle page does not say what you said: '
+        + JSON.stringify(out.pageSaid));
+    }
+  }
+
+
   step('time for a taste holds its height');
   // 15. Time for a taste holds its height. It swung 466 -> 482 -> 417 as a
   //     pour name wrapped to two lines instead of three, and a machine that

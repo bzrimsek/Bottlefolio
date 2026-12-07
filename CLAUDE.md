@@ -137,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,877 assertions
+node killer-bs-test.js    # 8,954 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 140 wiring checks, incl. rules copied twice
 node screens.js           # 42 screens draw
@@ -649,6 +649,36 @@ re-checked against the file that day rather than copied forward.
   identifies the project and authorises nothing; every protection rests on
   `firebase-rules.json`, which is why the rules review matters and the key
   does not.
+- **What somebody thinks of a whisky is ONE TO FIVE, it lives in a MAP, and
+  `L.scoreWeight` is the only way it reaches anything.** BZ, 2026-12-07:
+  *"What about a simple scale 1-5. I don't like that Again currently defaults
+  to a favorite."* So `L.SCORES` is the rungs, `L.SCORE_SAY` the word on each,
+  `L.SCORE_MID` the hinge, and `L.SCORE_WEIGHT` what a rung is worth - a 3
+  weighs exactly 1, which is what every bottle weighed before scores existed,
+  and a 1 weighs 0, so saying no votes for nothing rather than against
+  anything. Five screens ask it and all five draw `scoreRow`, which writes
+  through `keepScore`.
+  - **It is STATE, not an event.** `S.scores` is keyed by bottling and is in
+    `MAP_KEYS`, `SYNC_KEYS` and `SYNC_MERGE`; `L.scoreMerge` is in
+    `mergeSyncValue` because newest must win per bottle - an opinion is the
+    one value a person revises, and the plain merge gives the account's copy
+    the last word whatever its age. An away pour has no product key, so
+    `L.scoreKey` builds one from the name.
+  - **It reaches the app in ONE place: `L.palateShelf`'s tallies.** Weighting
+    `tasteProfile.flavour` alone changed NOTHING an app user would see -
+    `L.likelyToLike` never reads that field and reaches the palate through
+    `palateShelf().apart`. Measured on his shelf: with the weight in
+    `palateShelf`, the Shop verdict's taste half moved for 40 of 40 unowned
+    described bottlings and a sherry-liking shelf and a peat-liking shelf
+    offer different things. The POPULATIONS stay counts - `described` is
+    printed, and the eight-bottle guard on the lift is a population test.
+  - **It must never move a title**, and that is measured rather than hoped:
+    0 of 24 rotations of his real shelf changed title or also-called, because
+    no portrait title reads the flavour tally. Only the palate sentence
+    follows. **And it does not mark a favourite** - nothing reads
+    `profile.starred`, proved by swapping 46 favs for none and getting
+    byte-identical output.
+
 - **A described whisky has a nose AND a palate.** BZ decided it on
   2026-09-16; `L.slotOpen(p, 'notes')` holds the whole rule and every notes
   question asks it. A person's note short of a part is added to, never

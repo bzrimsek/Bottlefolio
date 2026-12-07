@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.62  Build 2026-12-06 11:49 PM ET
+     Version : v2.9.63  Build 2026-12-07 01:14 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.63  2026-12-07  One question and five rungs replace the three words, and what you say now changes what the app offers.
 // v2.9.62  2026-12-06  What other people call you is asked in ONE place, an ask to a deleted account is refused, and the one repair the app could never make is gone.
 // v2.9.61  2026-12-06  Once a shelf is of ample size, the share decides which titles it has earned, and a shelf under that size is read by a shorter list of its own.
 // v2.9.60  2026-12-06  The install arrow now appears on an iPhone and says how, the dot on the Settings gear counts only what you can act on, and a share sheet somebody…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.56  2026-12-06  A door to pour a guest a bottle you picked, the library's intake taken off the admin page and given to the machine, and two fixes to the jobs that…
 // v2.9.55  2026-12-06  Photographing a shelf, in four parts, then four things found by opening the app and one learned about the checks themselves.
 // v2.9.54  2026-12-06  Guests, in six parts: the people you pour for who have no account.
-// v2.9.53  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2957,6 +2957,14 @@ body.giftonly{padding:0}
   <!-- A glass somewhere else. The machine chooses from what you own; this
        is for the pour you did not choose and do not own. -->
   <div id="awayBody" hidden></div>
+  <!-- WHAT YOU MAKE OF WHAT YOU OWN, below the machine. It asks one
+       question about one bottle and it belongs on this tab, because Taste is
+       where somebody is already deciding what to pour - but above the
+       machine it would have been the second card standing between the tab
+       and the thing you came to do, and this screen's height is the
+       complaint that has come up most. Static and emptied by its own render,
+       since the screen redraws on every chip press (rule 30e). -->
+  <div id="scoreRunBody"></div>
   <!-- AT THE FOOT, not under the where-chips: it sat between
        the control and the answer, which is the middle of the screen. Filled by
        renderPourWhere from L.RESP_LINE, emptied first so it cannot stack. -->
@@ -3310,8 +3318,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.62';
-const BUILD_TIME  = '2026-12-06 11:49 PM ET';
+const APP_VERSION = '2.9.63';
+const BUILD_TIME  = '2026-12-07 01:14 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9628,6 +9636,9 @@ L.FEATURES = [
       + 'says nothing about you. Two different jobs, on purpose.' },
   { term: 'Shape your taste recommendations', src: 'the top of Taste, then Settings',
     def: 'Two flavours, one tap, no right answer. It asks in words people actually taste — peat, cherry, cinnamon, mint — and asks everybody the same fourteen, one or two from each family on the flavor wheel, so the questions do not simply mirror what you already own. A meter under each question counts against 40, which is where it settles: one question in four is one you have answered before, the check needs ten of those to agree, so the tenth lands on the fortieth. Fourteen words make 91 pairs and you are asked about half of them — anything your earlier answers already settle is skipped, so preferring cherry to oak and oak to salt never gets you asked about cherry and salt. It never pairs a thing with what that thing tastes of: rye and pepper is not a choice, and neither is sherry and raisin. Every fifth question is one you have answered before: saying the same thing twice is the only way to tell a preference from a coin, and nothing is recommended from these answers until your repeats agree. It sits at the top of Taste until they do, and stays in Settings after, where you can keep refining. Neither is an answer too.' },
+  { term: 'Score what you own',
+    src: 'Taste, below the machine, and every bottle page',
+    def: 'One question, five rungs, no right answer: what do you make of it. It asks about one whisky you own at a time, newest poured first, because the only thing that says whether you can judge a whisky is whether you have drunk it. A bottle still sealed is offered too and says so — Skip this one if you do not know it, and that is not an opinion and is not counted as one. Each rung carries a word so a bare number cannot be read the wrong way round: 1 No, 2 Meh, 3 Fine, 4 Good, 5 Top. The same question is on every bottle page, under your own note, where it shows what you last said and lets you say something else — a score is a thing people change. WHAT IT DOES: what you score above Fine is what the recommendations lean toward and what you score below it they lean away from, through the flavours those bottles actually carry. A 1 votes for nothing at all, which is what saying no means. It does NOT mark a favorite — that stays something you choose by hand — and it does not change the title your shelf has earned, which is a fact about what you own rather than about what you like. A shelf nobody has scored reads exactly as it did before any of this existed. Cooper asks it in his own thread too, and reads a number or a word either way.' },
   { term: 'Behind the notes', src: 'the bottle, under the tasting notes',
     def: 'Its own card, because it is not notes about this bottle. Up to four '
       + 'lines saying which part of the making each flavor is '
@@ -10581,55 +10592,227 @@ L.buddyBottle = function (typed, shelfView) {
     || null;
 };
 
-/* What you thought of it. */
-L.VERDICTS = ['again', 'fine', 'not for me'];
+/* WHAT YOU THOUGHT OF IT, ONE TO FIVE.
 
-/* What you last thought of one bottle. ONE DOOR: whatever `L.verdicts` calls
-   the newest opinion IS the opinion, rather than a second walk of the log that
-   can disagree with the first. */
-L.verdictOf = function (key, history) {
+   A SCALE AND NOT THREE WORDS, and the reason is measured rather than
+   preferred. The words were `again / fine / not for me`, and `again` did two
+   jobs: it recorded an opinion AND starred the bottle. The star feeds
+   nothing - L.tasteProfile computes `starred` from favs and no caller reads
+   that field, so swapping an empty favourites map for forty-six on a real
+   shelf changes the portrait, its chips and L.likelyToLike not at all. So
+   the one thing an opinion did beyond being counted was a no-op.
+
+   AND A NUMBER CARRIES A NEGATIVE, which is the whole of why it is worth
+   more. The quiz exists for exactly that reason and says so where it is
+   declared: every answer there is a positive and a negative at once, unlike
+   a favourite, "the shelf has twenty of those and no dislikes at all". A
+   three-word verdict had one dislike and no degree.
+
+   A SCORE IS CURRENT STATE, NOT AN EVENT, so it lives in a map keyed by
+   product the way favs does rather than as a log entry. The opinion walk it
+   replaces already kept only the NEWEST word per bottle, so nothing is lost
+   - and a map needs no new log kind, which matters because L.historyRows
+   silently drops any kind it does not know. */
+L.SCORE_MIN = 1;
+L.SCORE_MAX = 5;
+L.SCORES = [1, 2, 3, 4, 5];
+
+/* THE MIDDLE RUNG, named once. Three is "fine" - the hinge every tally and
+   every list splits on, so liked is above it and not-for-you below it. */
+L.SCORE_MID = 3;
+
+/* A WORD PER RUNG, because a bare digit on a chip says nothing about which
+   end is good. */
+L.SCORE_SAY = { 1: 'No', 2: 'Meh', 3: 'Fine', 4: 'Good', 5: 'Top' };
+
+/* THE MIDDLE IS THE HINGE. At three a bottle counts exactly as it does
+   today, above it the recommendations lean toward it and below it away.
+   ONE TABLE, so the strength of the lean is one number to change rather
+   than a rule written out wherever a tally is built. A one contributes
+   NOTHING rather than a negative: a tally is a count of votes and a
+   negative one would subtract other bottles' votes from a flavour, which
+   is a different claim from "this bottle does not vote for it". */
+L.SCORE_WEIGHT = { 1: 0, 2: 0.5, 3: 1, 4: 2, 5: 3 };
+
+/* THE QUESTION ITSELF, in one place. Four screens ask it and the thread asks
+   it in L.GUIDE_VERDICT_ASK; two wordings of one question is how a person
+   comes to think they are being asked two things. */
+L.SCORE_ASK = 'What do you make of it?';
+
+/* WHAT TO SAY BACK. The verb differs because one caller has also just
+   written the pour - "Logged" there, "Noted" where the pour was already in
+   the log - and the rest of the sentence does not. */
+L.scoreToast = function (score, verb) {
+  const n = Number(score);
+  const said = verb || 'Noted';
+  if (n === L.SCORE_MAX) return said + ' \u2014 top of the shelf';
+  if (n > L.SCORE_MID) return said + ' \u2014 one to come back to';
+  if (n === L.SCORE_MIN) return said + ' \u2014 not one for you';
+  return said;
+};
+
+/* The weight a bottle carries, scored or not. An unscored bottle weighs
+   exactly one, which is what every bottle weighed before scores existed -
+   so a shelf nobody has judged reads identically. */
+L.scoreWeight = function (score) {
+  const n = Number(score);
+  if (!n || L.SCORE_WEIGHT[n] === undefined) return 1;
+  return L.SCORE_WEIGHT[n];
+};
+
+/* A score is 1..5 and a whole number, or it is not a score. Asked here so
+   a screen, the sync and the profile cannot disagree about what is valid. */
+L.scoreOk = function (v) {
+  const n = Number(v);
+  return !!n && n === Math.round(n) && n >= L.SCORE_MIN && n <= L.SCORE_MAX;
+};
+
+/* WHAT YOU LAST THOUGHT OF ONE BOTTLE. One door, so a screen asking whether
+   to ask again and a profile asking how much to lean both read the same
+   answer. Takes the map, not the log. */
+L.scoreOf = function (key, scores) {
   if (!key) return null;
-  const hit = L.verdicts(history).filter(v => v.k === key)[0];
-  return hit ? hit.verdict : null;
+  const rec = (scores || {})[key];
+  const v = (rec && typeof rec === 'object') ? rec.v : rec;
+  return L.scoreOk(v) ? Number(v) : null;
 };
 
-/* Everything you have had an opinion about, newest first, once each.
+/* THE RUN THAT WALKS YOUR SHELF, one bottle at a time, so the question is a
+   tap rather than a form.
 
-   READ BACKWARDS, because the log is kept oldest first - pourNow appends to
-   it. Until 2026-09-28 this walked forwards and kept the FIRST verdict per
-   bottle, which made every answer the oldest thing somebody thought: a mind
-   changed from "again" to "not for me" never reached the taste profile, favs,
-   or the gate that decides whether to ask again. The fixture that covered it
-   was itself written newest-first, so it passed against the bug.
+   THE ORDER IS THE ONE A PERSON CAN ANSWER. What you have poured most
+   recently comes first, because the only thing that predicts whether
+   somebody can say what they make of a whisky is whether they have drunk it;
+   after that it is everything else by name, so the run is the same on both
+   devices and finishes rather than circling.
 
-   Reversed before the sort and not after, because a stable sort keeps the
-   order it was handed: two pours on one day then leave the later one first,
-   which is the one somebody meant. */
-L.verdicts = function (history) {
-  const seen = {}, out = [];
-  (history || []).filter(h => h && h.kind === 'pour' && h.verdict)
-    .reverse()
-    .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))
-    .forEach(h => {
-      const key = h.k || ('away:' + L.shopNorm(h.away || ''));
-      if (seen[key]) return;
-      seen[key] = 1;
-      out.push({ k: h.k || null, name: h.away || null,
-                 verdict: h.verdict, at: h.at });
-    });
+   SEALED BOTTLES ARE OFFERED TOO, and say so on screen. A second bottle of
+   something is usually the thing you know best, and a shelf read off a
+   photograph arrives entirely sealed - a run that skipped them would have
+   nothing at all to ask such a shelf (rule 13d: 0 of 356 owned products on
+   BZ's shelf today are sealed-only, and every one of a photographed shelf
+   is).
+
+   ONE ROW PER BOTTLING, not per bottle: the opinion is about the whisky, and
+   the shelf holds two of fifteen of them. */
+L.scoreRun = function (catalog, bottles, scores, history, skip) {
+  const cat = catalog || {}, sc = scores || {};
+  const last = {};
+  (history || []).forEach(h => {
+    const k = h && h.k;
+    if (!k) return;
+    const at = String(h.at || '');
+    if (!last[k] || at > last[k]) last[k] = at;
+  });
+  const seen = {}, rows = [];
+  (bottles || []).forEach(b => {
+    if (!b || !b.k || !L.isOwned(b)) return;
+    const p = cat[b.k];
+    if (!p || !L.isWhisky(p)) return;
+    const open = L.isOpen(b);
+    if (seen[b.k]) { if (open) seen[b.k].open = true; return; }
+    seen[b.k] = { k: b.k, name: p.name || b.k, open: open,
+                  at: last[b.k] || '' };
+    rows.push(seen[b.k]);
+  });
+  const left = rows.filter(r => !L.scoreOf(r.k, sc));
+  left.sort((a, b) => (b.at || '').localeCompare(a.at || '')
+    || String(a.name).localeCompare(String(b.name)));
+  /* PASSED OVER, NOT JUDGED. `left` stays the true number of unscored
+     bottles - a skip is "not tonight" and not an opinion, so it must not
+     read as progress - and only the bottle on offer moves on. */
+  const on = left.filter(r => !(skip || {})[r.k]);
+  return { next: on[0] || null, left: left.length,
+           judged: rows.length - left.length, n: rows.length };
+};
+
+/* A SCORE SET, as the map stores it. The stamp is what lets two devices
+   settle a disagreement by WHEN rather than by which pushed second -
+   mergeSyncValue ends in Object.assign, so without it the remote copy wins
+   whatever its age. */
+L.scoreRecord = function (v, when) {
+  if (!L.scoreOk(v)) return null;
+  return { v: Number(v), at: L.validDate(when) ? when : L.todayISO(),
+           ts: Date.now() };
+};
+
+/* NEWEST WINS PER BOTTLE. favs holds a 1 and can only be added to, so the
+   plain merge was always right for it; a score CHANGES, and an older copy
+   arriving from the account must not undo a mind changed here. */
+L.scoreMerge = function (mine, theirs) {
+  const out = {};
+  const put = (k, rec) => {
+    const cur = out[k];
+    const a = (rec && typeof rec === 'object') ? (rec.ts || 0) : 0;
+    const b = (cur && typeof cur === 'object') ? (cur.ts || 0) : 0;
+    if (!cur || a >= b) out[k] = rec;
+  };
+  Object.keys(theirs || {}).forEach(k => put(k, (theirs || {})[k]));
+  Object.keys(mine || {}).forEach(k => put(k, (mine || {})[k]));
   return out;
 };
 
-// Split three ways, for anything that wants to reason about it.
-L.verdictSplit = function (history) {
-  const all = L.verdicts(history);
-  const out = { again: [], fine: [], 'not for me': [] };
-  all.forEach(v => { if (out[v.verdict]) out[v.verdict].push(v); });
-  return out;
+/* THE KEY A SCORE IS FILED UNDER. A pour out has no product - the whisky was
+   named in a box - so it is filed under its name, which is exactly what the
+   opinion walk this replaced did. One door, because a screen writing one
+   spelling and a reader asking another is a score nobody can see. */
+L.scoreKey = function (entry) {
+  const e = entry || {};
+  if (e.k) return e.k;
+  const away = String(e.away || e.name || '').trim();
+  return away ? 'away:' + L.shopNorm(away) : '';
+};
+
+/* A SCORE SAID OUT LOUD, as a number. Cooper asks in the thread, so the
+   answer arrives as English: a digit or a word for one, and "out of five"
+   and "stars" thrown away so "four out of five" is not read as two
+   numbers. */
+L.SCORE_WORD = { one: 1, two: 2, three: 3, four: 4, five: 5 };
+L.scoreSaid = function (text) {
+  const t = String(text || '').toLowerCase()
+    .replace(/\b(out of|of)\s*(five|5)\b/g, ' ')
+    .replace(/\bstars?\b/g, ' ');
+  const d = t.match(/\b([1-5])\b/);
+  if (d) return Number(d[1]);
+  const w = t.match(/\b(one|two|three|four|five)\b/);
+  return w ? L.SCORE_WORD[w[1]] : null;
+};
+
+/* THE OLD WORDS, CLEARED. Three accounts carry a `verdict` on eighteen pour
+   entries and nothing reads one any more. They are stripped from the log on
+   load, by the device that owns them, because the rules refuse an admin
+   writing into another person's shelf - so each device clears its own, the
+   way the rotation counter left the favourites map. Returns null when there
+   was nothing to do, so a load that changes nothing writes nothing. */
+L.clearOldVerdicts = function (history) {
+  const list = (history || []);
+  if (!list.some(h => h && h.verdict !== undefined)) return null;
+  return list.map(h => {
+    if (!h || h.verdict === undefined) return h;
+    const out = Object.assign({}, h);
+    delete out.verdict;
+    return out;
+  });
 };
 
 /* The recap: reading the log back over a stretch of time, from one pass so
    the answers cannot disagree. */
+/* HOW THE STRETCH WAS JUDGED, as a sentence. In the engine rather than in
+   renderRecap because that function is at its ceiling (rule 30f) and because
+   a sentence the suite can read is a sentence a check can grade - the whole
+   reason answers.js exists. Empty when nothing in the stretch was judged,
+   which is the screen's cue to draw no line at all rather than a row of
+   noughts. */
+L.recapScoreSay = function (r) {
+  const res = r || {};
+  const parts = [];
+  if (res.liked) parts.push(res.liked + ' you rate '
+    + L.SCORE_SAY[L.SCORE_MID + 1] + ' or better');
+  if (res.notFor) parts.push(res.notFor + ' below '
+    + L.SCORE_SAY[L.SCORE_MID]);
+  return parts.join(', ');
+};
+
 L.RECAP_SPANS = [
   { id: 'month', label: 'the last month', days: 30 },
   { id: 'quarter', label: 'the last three months', days: 91 },
@@ -10715,7 +10898,7 @@ L.recapLive = function (windows, want) {
   return on.length ? on[on.length - 1].id : null;
 };
 
-L.recap = function (history, catalog, span, today) {
+L.recap = function (history, catalog, span, today, scores) {
   const now = L.validDate(today) ? today : L.todayISO();
   const days = L.recapSpan(span).days;
   const cat = catalog || {};
@@ -10759,7 +10942,18 @@ L.recap = function (history, catalog, span, today) {
     .sort((a, b) => b.n - a.n
       || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
-  const verdicts = L.verdictSplit(pours);
+  /* WHAT YOU THINK OF WHAT YOU POURED, over this stretch. Read off the score
+     map rather than out of the log, because a score is current state: the
+     honest question is how you rate those whiskies NOW, and a mind changed
+     after the pour is the opinion somebody holds. ONE ROW PER WHISKY, not
+     per pour - four pours of one bottle are one opinion. */
+  const scored = {};
+  pours.forEach(h => {
+    if (!h.k || scored[h.k] !== undefined) return;
+    const v = L.scoreOf(h.k, scores);
+    if (v) scored[h.k] = v;
+  });
+  const rated = Object.keys(scored).map(k => scored[k]);
   return {
     span: span, days: days || null,
     pours: pours.length,
@@ -10771,8 +10965,9 @@ L.recap = function (history, catalog, span, today) {
     cities: rank(cities),
     away: away, home: home,
     flights: runs.length,
-    again: verdicts.again.length,
-    notForMe: verdicts['not for me'].length
+    judged: rated.length,
+    liked: rated.filter(v => v > L.SCORE_MID).length,
+    notFor: rated.filter(v => v < L.SCORE_MID).length
   };
 };
 
@@ -11661,8 +11856,8 @@ L.suggestionFor = function (tag, name) {
 };
 
 /* WHAT THE SUGGESTIONS YOU BOUGHT CAME TO, one row per whisky, judged by the
-   newest pour verdict. */
-L.suggestionResults = function (bottles, history, catalog) {
+   score you have given it. */
+L.suggestionResults = function (bottles, scores, catalog) {
   const seen = {};
   const rows = [];
   (bottles || []).forEach(b => {
@@ -11670,21 +11865,25 @@ L.suggestionResults = function (bottles, history, catalog) {
     seen[b.k] = 1;
     const p = (catalog || {})[b.k];
     rows.push({ k: b.k, name: (p && p.name) || b.k, label: b.sugg.label,
-      at: b.sugg.at || null, verdict: L.verdictOf(b.k, history) });
+      at: b.sugg.at || null, score: L.scoreOf(b.k, scores) });
   });
-  const count = v => rows.filter(r => r.verdict === v).length;
-  return { rows: rows, bought: rows.length, again: count('again'),
-    fine: count('fine'), notForMe: count('not for me'),
-    notYet: rows.filter(r => !r.verdict).length };
+  const n = f => rows.filter(f).length;
+  return { rows: rows, bought: rows.length,
+    liked: n(r => r.score > L.SCORE_MID),
+    fine: n(r => r.score === L.SCORE_MID),
+    notFor: n(r => r.score && r.score < L.SCORE_MID),
+    notYet: n(r => !r.score) };
 };
 
 L.suggestionSay = function (res) {
   if (!res || !res.bought) return '';
   const parts = [];
-  if (res.again) parts.push(res.again + ' again');
-  if (res.fine) parts.push(res.fine + ' fine');
-  if (res.notForMe) parts.push(res.notForMe + ' not for me');
-  if (res.notYet) parts.push(res.notYet + ' not poured yet');
+  if (res.liked) parts.push(res.liked + ' '
+    + L.SCORE_SAY[L.SCORE_MID + 1] + ' or better');
+  if (res.fine) parts.push(res.fine + ' ' + L.SCORE_SAY[L.SCORE_MID]);
+  if (res.notFor) parts.push(res.notFor + ' below '
+    + L.SCORE_SAY[L.SCORE_MID]);
+  if (res.notYet) parts.push(res.notYet + ' not judged yet');
   return 'Suggestions you bought: ' + res.bought + ' \u2014 '
     + parts.join(', ') + '.';
 };
@@ -13821,7 +14020,7 @@ L.pushedFromRemote = function (keys, state, remote) {
    (61KB of edits to correct one proof). Naming the entries instead,
    edits/<key>, sends only the one that moved. */
 L.MAP_KEYS = ['edits', 'custom', 'deleted', 'favs', 'deadGaps', 'upcs',
-              'libLedger', 'tasteAB'];
+              'libLedger', 'tasteAB', 'scores'];
 
 L.mapDelta = function (key, next, prevJson) {
   if (L.MAP_KEYS.indexOf(key) < 0) return null;
@@ -14538,6 +14737,7 @@ L.syncDecision = function (localUpdated, remoteUpdated, pushedAt) {
    engine so the harness can read it beside L.SYNC_MERGE: a key declared
    mergeable but missing here never syncs at all. */
 L.SYNC_KEYS = ['askStats', 'bottles', 'history', 'edits', 'custom', 'deleted',
+  'scores',
   'customFlights', 'wish', 'displayName', 'findable',
   'deadGaps', 'proposals', 'favs', 'upcs',
   'libLedger', 'tastingsSeen',
@@ -14612,6 +14812,9 @@ L.SYNC_KEYS = ['askStats', 'bottles', 'history', 'edits', 'custom', 'deleted',
   'resets'];
 
 L.SYNC_MERGE = ['deadGaps', 'favs',
+  /* Newest wins per bottle, which is L.scoreMerge's whole job: the plain
+     merge below would hand an older device's opinion the last word. */
+  'scores',
   /* A LINK MADE ON THE PHONE AND ONE MADE ON THE LAPTOP ARE TWO LINKS.
      Replacing would lose whichever device pushed second, and the list is
      the ONLY record there is - the rules refuse a listing of gift/ on
@@ -14667,6 +14870,10 @@ L.mergeSyncValue = function (key, local, remote) {
      every answer that pair has had, latest last. The longer record has seen
      more, so per pair the longer one wins - and where they are the same
      length the remote one does, which is what every other key here does. */
+  /* THE SCORES settle by WHEN, not by which device pushed second. Every
+     other map here can only be added to; an opinion is the one value in the
+     app that a person changes. */
+  if (key === 'scores') return L.scoreMerge(local, remote);
   if (key === 'tasteAB') {
     const out = Object.assign({}, local || {});
     Object.keys(remote || {}).forEach(k => {
@@ -26737,30 +26944,57 @@ L.guideHeard = function (text, stage) {
   return { kind: 'ask', text: t };
 };
 
-/* WOULD YOU POUR IT AGAIN, said out loud. He asks the verdict in the thread
-   instead of the app throwing its "Worth it?" modal over the conversation, so
-   the answer arrives as English and has to be turned into one of L.VERDICTS -
-   which is what the taste profile, favs and the wishlist all read.
+/* WHAT DID YOU MAKE OF IT, said out loud. He asks in the thread instead of
+   the app throwing its modal over the conversation, so the answer arrives as
+   English and has to be turned into a rung of L.SCORES - which is what the
+   taste profile and the wishlist read.
+
+   THESE THREE LAND ON THE ENDS AND THE MIDDLE, because a word is the most a
+   word can say: somebody who says "lovely" has not said four rather than
+   five. A number said in words or digits is read first, by L.scoreSaid, and
+   only an answer carrying no number at all falls to these.
 
    NULL IS A REAL ANSWER. Somebody who replies with something else has not
-   given a verdict, and a conversation lets that stand rather than asking the
-   same question twice. "Not again" is the reason the refusals are matched
-   first: it contains the word that means the opposite. */
+   scored it, and a conversation lets that stand rather than asking the same
+   question twice. "Not again" is the reason the refusals are matched first:
+   it contains the word that means the opposite. */
 L.GUIDE_NAY = /\b(not again|not for me|no|nope|never|nae|awful|dreadful|pass|undrinkable)\b/;
 L.GUIDE_AYE = /\b(again|aye|yes|yep|yeah|absolutely|love|loved|lovely|great|delicious|cracking)\b/;
 L.GUIDE_MEH = /\b(fine|ok|okay|alright|decent|fair|grand|passable|middling)\b/;
 
 /* HIS WORDING FOR IT, once: he asks at the end of a tasting and again if he
    was interrupted by a question while waiting on the answer. */
-L.GUIDE_VERDICT_ASK = 'Would you pour that again?';
+L.GUIDE_VERDICT_ASK = 'What do you make of it, one to five?';
 
-L.guideVerdict = function (text) {
+/* A NUMBER SAID PLAINLY WINS over any word, because somebody who answers
+   "four" has given a finer answer than a word can carry - and the words
+   land on the ends and the middle, which is all three of them ever meant.
+   NULL IS STILL A REAL ANSWER: a line he cannot read is not a score and is
+   not guessed at. */
+L.guideScore = function (text) {
   const t = String(text || '').trim().toLowerCase();
   if (!t) return null;
-  if (L.GUIDE_NAY.test(t)) return 'not for me';
-  if (L.GUIDE_AYE.test(t)) return 'again';
-  if (L.GUIDE_MEH.test(t)) return 'fine';
+  const said = L.scoreSaid(t);
+  if (said) return said;
+  if (L.GUIDE_NAY.test(t)) return L.SCORE_MIN;
+  if (L.GUIDE_MEH.test(t)) return L.SCORE_MID;
+  if (L.GUIDE_AYE.test(t)) return L.SCORE_MAX;
   return null;
+};
+
+/* THE SAME FIVE ANSWERS IN HIS VOICE, since the thread is a conversation and
+   a toast is not. */
+L.guideScoreSay = function (score) {
+  const n = Number(score);
+  if (n === L.SCORE_MAX) return 'High praise. That one goes down as one of '
+    + 'the best things on your shelf.';
+  if (n > L.SCORE_MID) return 'Then it is one to come back to, and I have '
+    + 'marked it so.';
+  if (n === L.SCORE_MID) return 'Fine is an honest answer, and it is written '
+    + 'down.';
+  if (n === L.SCORE_MIN) return 'Not one for you, then. Better to know it '
+    + 'than keep pouring it.';
+  return 'Not much of a showing. It is written down.';
 };
 
 /* THE THREAD, CAPPED. It is somebody's own conversation so it is kept - a
@@ -29278,7 +29512,7 @@ L.woodLead = function (products) {
   return names.length ? { value: names[0], n: fams[names[0]] } : null;
 };
 
-L.palateShelf = function (catalog, bottles) {
+L.palateShelf = function (catalog, bottles, scores) {
   const ix = L.palateIndex();
   /* FROM THE SHELF, WHICH IS WHAT IS ON IT ("You need to sweep
      the whole app"). Walking the bottles counted six of his that had gone -
@@ -29289,11 +29523,23 @@ L.palateShelf = function (catalog, bottles) {
   L.ownedWhiskies(catalog, bottles).forEach(q => { seen[q.k] = q; });
   const owned = Object.keys(seen).map(k => seen[k]);
   const described = owned.filter(q => L.palateOf(q).all.length);
+  /* THE TALLIES ARE WEIGHED BY WHAT YOU MADE OF THE BOTTLE; the
+     POPULATIONS ARE NOT. `described` is printed as a number of bottles and
+     the eight-bottle guard on the lift below is a population test, so both
+     stay counts - only the votes move. A bottle at the bottom rung weighs
+     nothing and so votes for no flavour at all, which is the whole point of
+     saying no; an unscored one weighs exactly one, so a shelf nobody has
+     judged tallies as it always did. */
+  const w = q => L.scoreWeight(L.scoreOf(q && q.k, scores));
   const count = {};
-  described.forEach(q => L.palateOf(q).all.forEach(t => {
-    if (L.NOT_A_TASTE.indexOf(ix.family[t]) >= 0) return;
-    count[t] = (count[t] || 0) + 1;
-  }));
+  described.forEach(q => {
+    const wt = w(q);
+    if (!wt) return;
+    L.palateOf(q).all.forEach(t => {
+      if (L.NOT_A_TASTE.indexOf(ix.family[t]) >= 0) return;
+      count[t] = (count[t] || 0) + wt;
+    });
+  });
   const top = Object.keys(count)
     .map(t => ({ term: t, family: ix.family[t], n: count[t],
                  share: count[t] / (described.length || 1) }))
@@ -29322,10 +29568,14 @@ L.palateShelf = function (catalog, bottles) {
   if (inWood.length >= 8 && rest.length >= 8) {
     const share = ps => {
       const h = {};
-      ps.forEach(p => L.palateOf(p).all.forEach(t => {
-        if (L.NOT_A_TASTE.indexOf(ix.family[t]) >= 0) return;
-        h[t] = (h[t] || 0) + 1;
-      }));
+      ps.forEach(p => {
+        const wt = w(p);
+        if (!wt) return;
+        L.palateOf(p).all.forEach(t => {
+          if (L.NOT_A_TASTE.indexOf(ix.family[t]) >= 0) return;
+          h[t] = (h[t] || 0) + wt;
+        });
+      });
       return h;
     };
     const a = share(inWood), b = share(rest);
@@ -31216,7 +31466,42 @@ L.regionOf = function (p, houses) {
   return houses[L.shopNorm(String(p.dist).replace(L.HOUSE_SUFFIX, ' '))] || null;
 };
 
-L.tasteProfile = function (catalog, bottles, favs, answers) {
+/* WHAT A SHELF TASTES OF, beside what it is made of. Every other dimension
+   in L.tasteProfile is a label fact - the house, the wood, the proof - and
+   none of them can say a shelf tastes of dried fruit. Counted once per
+   bottling and ranked like the rest, so a caller treats it the same way.
+   Colour and body are not flavours and are left out, the same rule the
+   Tastes of line follows.
+
+   AND IT IS THE ONE AXIS OF THE PROFILE A SCORE MOVES. Every other one
+   answers "what do you own", which a score cannot change; this is the only
+   one that can carry "what did you think of it". A bottle weighs
+   L.scoreWeight: one unscored, so a shelf nobody has judged tallies exactly
+   as it did before scores existed, and nothing votes at all at the bottom
+   rung.
+
+   `n` IS A WEIGHT AND NEVER A BOTTLE COUNT. All three readers divide it by
+   the largest (L.shelfLeans, L.giftAvoidable) or only measure the list's
+   length (L.tasteCandidates), so a fractional value is read correctly and
+   none of them prints it.
+
+   Named rather than inline because L.tasteProfile sits at its 100-line
+   ceiling, and this comment would count toward it - a long comment inside a
+   function is measured as code. Takes PRODUCTS, each carrying its own `k`,
+   so the weight is looked up without the catalogue being passed twice. */
+L.flavourWeighed = function (products, scores) {
+  const h = {};
+  (products || []).forEach(p => {
+    const w = L.scoreWeight(L.scoreOf(p && p.k, scores));
+    if (!w) return;
+    L.flavorsOf(p).forEach(f => { h[f] = (h[f] || 0) + w; });
+  });
+  return Object.keys(h)
+    .map(f => ({ value: f, n: h[f] }))
+    .sort((a, b) => b.n - a.n || a.value.localeCompare(b.value));
+};
+
+L.tasteProfile = function (catalog, bottles, favs, answers, scores) {
   const cat = catalog || {}, bs = bottles || [];
 
   /* Owned only: a gone bottle was drunk or given away, and counting it
@@ -31302,25 +31587,12 @@ L.tasteProfile = function (catalog, bottles, favs, answers) {
       return perBottle(p => L.regionOf(p, hr));
     })(),
     mashbills: perBottle(p => L.mashbill(p)),
-    /* WHAT IT TASTES OF, beside what it is made of. Every other dimension
-       here is a label fact - the house, the wood, the proof - and none of
-       them can say a shelf tastes of dried fruit. Counted once per bottling
-       and ranked like the rest, so a caller treats it the same way. Colour
-       and body are not flavours and are left out, the same rule the Tastes of
-       line follows. */
+    /* What it tastes of: L.flavourWeighed. */
     /* The weights hang here so a screen reads one profile rather than
        computing its own scoring (30d). `answers` is this person's
        this-or-that, and weighs nothing until it has passed its bar. */
-    weights: L.tasteWeights(catalog, bottles, answers),
-    flavour: (function () {
-      const h = {};
-      ownedProducts.forEach(p => L.flavorsOf(p).forEach(f => {
-        h[f] = (h[f] || 0) + 1;
-      }));
-      return Object.keys(h)
-        .map(f => ({ value: f, n: h[f] }))
-        .sort((a, b) => b.n - a.n || a.value.localeCompare(b.value));
-    })(),
+    weights: L.tasteWeights(catalog, bottles, answers, scores),
+    flavour: L.flavourWeighed(ownedProducts, scores),
     proof: L.proofProfile(ownedProducts),
     /* Availability: the one scarcity there is, and about the bottle. */
     hardToGet: ownedProducts.filter(L.hardToGet).length,
@@ -33603,8 +33875,8 @@ L.portraitEarned = function (table, t, ctx) {
   return out;
 };
 
-L.shelfPortrait = function (catalog, bottles, favs, at) {
-  const t = L.tasteProfile(catalog, bottles, favs);
+L.shelfPortrait = function (catalog, bottles, favs, at, scores) {
+  const t = L.tasteProfile(catalog, bottles, favs, null, scores);
   if (!t.owned) return null;
   const made = L.portraitCtx(catalog, bottles);
   const ctx = made.ctx, ownedN = made.ownedN;
@@ -33670,7 +33942,7 @@ L.shelfPortrait = function (catalog, bottles, favs, at) {
   /* THE STORY KNOWS WHICH CHIPS EARNED THE TITLE, so the movement that
      argues it can lead and the caption can drop only what a drawn sentence
      actually made. */
-  const told = L.shelfStory(t, ctx, L.palateShelf(catalog, bottles),
+  const told = L.shelfStory(t, ctx, L.palateShelf(catalog, bottles, scores),
     L.provenance(bottles || []),
     (L.houseLine(t, catalog, bottles) || {}).text, lead);
   return {
@@ -34463,8 +34735,8 @@ L.tasteAxes = function (catalog, bottles) {
                  pct: Math.round(((by[f] || 0) / described.length) * 100) }));
 };
 
-L.tasteWeights = function (catalog, bottles, answers) {
-  const shelf = L.palateShelf(catalog, bottles);
+L.tasteWeights = function (catalog, bottles, answers, scores) {
+  const shelf = L.palateShelf(catalog, bottles, scores);
   const n = shelf.described;
   if (!n) return {};
   const apart = shelf.apart || [];
@@ -35527,9 +35799,9 @@ L.fingerprintRows = function (fp) {
     + ' of ' + fp.n + ' carry an age']]);
 };
 
-L.likelyToLike = function (catalog, bottles, favs, limit) {
+L.likelyToLike = function (catalog, bottles, favs, limit, scores) {
   const cat = catalog || {}, bs = bottles || [];
-  const t = L.tasteProfile(cat, bs, favs);
+  const t = L.tasteProfile(cat, bs, favs, null, scores);
   if (!t.owned) return [];
   const out = [];
   const held = L.ownedCounts(bs);
@@ -35820,7 +36092,7 @@ L.likelyToLike = function (catalog, bottles, favs, limit) {
   /* 9. Age, and 9b what the shelf TASTES of - both named helpers, because
         this function is at its ceiling. */
   L.likelyByAge(ownedProducts).forEach(x => out.push(x));
-  L.likelyByFlavour(ownedProducts, t, L.palateShelf(cat, bs).apart)
+  L.likelyByFlavour(ownedProducts, t, L.palateShelf(cat, bs, scores).apart)
     .forEach(x => out.push(x));
 
   /* 10. A price tier you have never bought in. WHAT DOES GRAY LABEL BUY? is
@@ -37866,6 +38138,15 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
                filter made safe, in a key that SYNCS, in a map merged with
                Object.assign so no device could ever take it back out. */
             portAt: 0,
+            /* WHAT YOU THINK OF EACH BOTTLE, one to five, keyed by product.
+               A MAP AND NOT LOG ENTRIES, because a score is current state:
+               the walk it replaced kept only the newest word per bottle
+               anyway, and a map needs no new log kind - L.historyRows
+               silently drops any kind it does not know. Merged newest-first
+               per bottle through L.scoreMerge rather than by Object.assign,
+               since a score CHANGES and an older copy from the account must
+               not undo a mind changed here. */
+            scores: {},
             // The local stamp of the last successful push. Anything saved
             // after it has never reached the account.
             pushedAt: 0,
@@ -37941,7 +38222,7 @@ function shelfProfileNow() {
      then weighed nothing anywhere, because the profile every screen reads was
      built without it. */
   return shelfMemo('profile', () => L.tasteProfile(S.catalog, S.bottles,
-    S.favs, S.tasteAB));
+    S.favs, S.tasteAB, S.scores));
 }
 function shelfAxesNow() {
   return shelfMemo('axes', () => L.shelfAxes(S.catalog,
@@ -37951,7 +38232,7 @@ function shelfAxesNow() {
 // is trimmed.
 function likelyNow(limit) {
   return shelfMemo('likely' + limit, () => L.likelyToLike(S.catalog,
-    S.bottles, S.favs, limit));
+    S.bottles, S.favs, limit, S.scores));
 }
 
 /* INVENTORY IS THE START OF THIS APP, so if a bottle ever falls out of the
@@ -38009,7 +38290,7 @@ const KEYS = ['tasteAB',
               'history', 'edits', 'custom', 'deleted', 'customFlights',
               'bottles', 'lookupUrl', 'wish', 'displayName', 'findable',
               'deadGaps', 'proposals', 'log', 'barSort', 'favs',
-              'upcs', 'updated', 'askStats', 'libLedger',
+              'upcs', 'updated', 'askStats', 'libLedger', 'scores',
               /* A print per record of what this device last pushed, so the
                  next load knows which records are its own unsent work. Local
                  only - it describes this device and nothing else. */
@@ -38094,6 +38375,18 @@ function load() {
       if (!S.portAt) S.portAt = S.favs.__portAt;
       delete S.favs.__portAt;
     }
+  } catch (e) { /* nothing to do */ }
+
+  /* THE OLD THREE-WORD VERDICT, OUT OF THE LOG. A pour used to carry
+     `verdict: 'again'|'fine'|'never'` and the scale replaced it; nothing
+     reads one. Stripped on EVERY load rather than once, for the same reason
+     the counter above is: the account is the base a device syncs from, so a
+     one-off migration is undone the first time the stored copy comes back.
+     No save here - the next one the device makes pushes the cleaned log, and
+     a push on boot is what the server-first load exists to avoid. */
+  try {
+    const cleaned = L.clearOldVerdicts(S.history);
+    if (cleaned) S.history = cleaned;
   } catch (e) { /* nothing to do */ }
 
   /* THE SHIPPED LOOKUP ENDPOINT REACHES AN OLD DEVICE TOO. A default in the
@@ -40644,6 +40937,23 @@ function bottleTaste(body, p, k, notes, noteFill) {
 
   /* HIS OWN, AND THE ONLY THING ON THE PAGE HE EDITS. */
   const nb = yourNotesCard(notes);
+
+  /* WHAT YOU MADE OF IT, on the card that already holds what you think. It
+     is not a second section about taste (BZ: "One section about taste") and
+     not a card of its own: your note and your score are the same answer in
+     two forms, and the page is read top to bottom as expected, distiller,
+     yours. Shown already-answered rather than hidden, because a score is a
+     thing somebody changes - the run on Taste asks once and this is the
+     place to say you were wrong. */
+  const had = L.scoreOf(k, S.scores);
+  nb.appendChild(el('div', 'sub', had
+    ? 'You said ' + had + ' · ' + L.SCORE_SAY[had] + '. Change it?'
+    : L.SCORE_ASK));
+  nb.appendChild(scoreRow(k, v => {
+    toast(L.scoreToast(v));
+    renderHome(); renderShelf(); showBottle(k);
+  }));
+
   const ta = document.createElement('textarea');
   ta.className = 'field';
   ta.rows = 3;
@@ -41898,44 +42208,59 @@ function pourNow(k, opts) {
   return entry;
 }
 
-/* WHAT A VERDICT DOES, in one place. Two screens ask the question - the modal
-   after a pour and Cooper in his thread - and "again" IS a favorite wherever
-   it is said, so the effect on the shelf cannot live inside a button. */
-function keepVerdict(entry, k, v) {
-  if (!entry || !v) return;
-  entry.verdict = v;
-  /* "Again" IS a favorite: the same claim, made when it can be made honestly.
-     favs already feeds the taste profile, so the shelf learns from what was
-     drunk, not only what was bought. */
-  if (v === 'again') { S.favs = S.favs || {}; S.favs[k] = 1; }
-  else if (v === 'not for me' && S.favs) {
-    delete S.favs[k];
-    S.removed = L.tombstone(S.removed, 'v:' + k);
-  }
+/* WHAT A SCORE DOES, in one place. Four screens ask it - the sheet after a
+   pour, Cooper in his thread, the away box and the run that walks a shelf -
+   and a score is state rather than an event, so it goes in the map and never
+   onto the log entry.
+
+   AND IT NO LONGER STARS THE BOTTLE. "Again" did, and the comment here said
+   favs feeds the taste profile so the shelf learns from what was drunk. It
+   does not: tasteProfile computes `starred` from favs and NO CALLER READS
+   THAT FIELD - swapping an empty map for forty-six favourites on a real
+   shelf leaves the portrait, its chips and likelyToLike byte for byte the
+   same. A favourite is what somebody marked by hand, which is all it ever
+   looked like; the score is what the recommendations read. */
+/* THE FIVE RUNGS AS A ROW OF CHIPS, built once. Every screen that asks the
+   question draws this - so a rung's wording, its order and its tap size are
+   one thing to change rather than four. The score is written here and the
+   caller is told which rung was pressed, which is how a screen with
+   something of its own to do (a wishlist tick, a redraw, its own toast) does
+   it without a second copy of the row. */
+function scoreRow(k, after) {
+  const row = el('div', 'chiprow');
+  row.style.marginTop = '10px';
+  L.SCORES.forEach(n => {
+    const c = el('button', 'chip', n + ' \u00b7 ' + L.SCORE_SAY[n]);
+    c.type = 'button';
+    c.onclick = () => { keepScore(k, n); if (after) after(n); };
+    row.appendChild(c);
+  });
+  return row;
+}
+
+function keepScore(k, v) {
+  /* ASKED ONCE. L.scoreRecord answers null for anything that is not a rung,
+     so checking L.scoreOk here as well was the screens asking one question
+     through two doors (rule 30d) - and the second answer could only ever
+     agree with the first. */
+  const rec = k ? L.scoreRecord(v, L.todayISO()) : null;
+  if (!rec) return;
+  S.scores = S.scores || {};
+  S.scores[k] = rec;
   save_();
 }
 
-/* One question, one tap: would you pour it again. */
+/* One question, one tap: what do you make of it. */
 function askAfterPour(p, entry) {
   // Asked once per bottle. An opinion already given is not asked again.
-  if (L.verdictOf(p.k, S.history)) return;
-  openModal('Worth it?', m => {
+  if (L.scoreOf(p.k, S.scores)) return;
+  openModal(L.SCORE_ASK, m => {
     m.appendChild(el('div', 'sub', p.name));
-    const row = el('div', 'chiprow');
-    row.style.marginTop = '10px';
-    L.VERDICTS.forEach(v => {
-      const c = el('button', 'chip', L.sentenceCase(v));
-      c.type = 'button';
-      c.onclick = () => {
-        keepVerdict(entry, p.k, v);
-        closeModal();
-        renderHome(); renderShelf();
-        toast(v === 'again' ? 'Noted \u2014 one to come back to'
-          : v === 'fine' ? 'Noted' : 'Noted \u2014 not one for you');
-      };
-      row.appendChild(c);
-    });
-    m.appendChild(row);
+    m.appendChild(scoreRow(p.k, v => {
+      closeModal();
+      renderHome(); renderShelf();
+      toast(L.scoreToast(v));
+    }));
     /* The prose note second: it is the rarer thing. */
     if (!p.tn || !p.tn.nose) {
       const note = el('button', 'btn ghost wide', 'Write a note instead');
@@ -42118,7 +42443,8 @@ function homePortrait(box) {
     box.appendChild(w);
     return;
   }
-  const port = L.shelfPortrait(S.catalog, S.bottles, S.favs, S.portAt);
+  const port = L.shelfPortrait(S.catalog, S.bottles, S.favs, S.portAt,
+    S.scores);
   if (port) box.appendChild(portraitCard(port));
 }
 
@@ -46154,12 +46480,13 @@ function guideReplies(row, g) {
       any = true;
     }
   }
-  /* THE THREE ANSWERS, as words he can also simply be told. */
+  /* THE FIVE RUNGS, as numbers he can also simply be told - and he reads a
+     word or a digit either way, through L.guideScore. */
   if (g.stage === 'verdict') {
-    L.VERDICTS.forEach(v => {
-      const c = el('button', 'chip', L.sentenceCase(v));
+    L.SCORES.forEach(n => {
+      const c = el('button', 'chip', n + ' \u00b7 ' + L.SCORE_SAY[n]);
       c.type = 'button';
-      c.onclick = () => cooperHears(v);
+      c.onclick = () => cooperHears(String(n));
       row.appendChild(c);
       any = true;
     });
@@ -46582,7 +46909,7 @@ function cooperFinishes() {
   cooperSay('Kept on the bottle as yours, and the pour is in your log.');
   /* ASKED ONCE PER BOTTLE - the same rule askAfterPour follows, asked through
      the same door. An opinion already given is not asked for again. */
-  if (cooperPour && !L.verdictOf(k, S.history)) {
+  if (cooperPour && !L.scoreOf(k, S.scores)) {
     g.stage = 'verdict';
     cooperSay('One thing more. ' + L.GUIDE_VERDICT_ASK);
   } else {
@@ -46595,7 +46922,7 @@ function cooperFinishes() {
    verdict and is not guessed at: he says as much and moves on, because asking
    a question twice is what a form does. */
 function cooperVerdict(said) {
-  const v = L.guideVerdict(said);
+  const v = L.guideScore(said);
   if (!v) {
     cooperSay('I will take that as neither one thing nor the other, and leave '
       + 'your log the way it is.');
@@ -46603,12 +46930,8 @@ function cooperVerdict(said) {
     cooperSay('That pour is out of my hands now. Say it on the bottle itself '
       + 'and it will stick.');
   } else {
-    keepVerdict(cooperPour, S.guide.k, v);
-    cooperSay(v === 'again'
-      ? 'Then it is one to come back to, and I have marked it so.'
-      : v === 'fine'
-        ? 'Fine is an honest answer, and it is written down.'
-        : 'Not one for you, then. Better to know it than keep pouring it.');
+    keepScore(S.guide.k, v);
+    cooperSay(L.guideScoreSay(v));
   }
   cooperDone();
   renderHome(); renderShelf();
@@ -47038,11 +47361,22 @@ function buddyTiles(box, rows, names, mySet) {
 const BUD = { panel: 'all', group: {} };
 
 /* THE SIDES OF A ROOM, each with the profile Home would give it. Assembly,
-   not templating. L.tasteProfile is the SAME function Home reads, so the
-   room cannot disagree with Home (rule 30d). */
+   not templating.
+
+   AND IT ASKS THE DOOR, NOT THE FUNCTION. It called L.tasteProfile itself
+   with three arguments where Home passes four, so the claim above - that the
+   room cannot disagree with Home - was false of the room's OWN side: every
+   this-or-that answer weighed on Home and nothing here. Calling the same
+   function is not the same as asking the same question, which is what rule
+   30d is actually about. It asks shelfProfileNow, so a new argument can
+   never again reach one of them and not the other.
+
+   A BUDDY'S SIDE STILL BUILDS ITS OWN, and must: their answers and their
+   scores are theirs, published to nobody, so their profile is the shelf
+   alone - which is what an unscored, unanswered profile already is. */
 function roomSides(uids, names) {
   const mine = { id: 'me', name: 'You',
-    profile: L.tasteProfile(S.catalog, S.bottles, S.favs),
+    profile: shelfProfileNow(),
     map: shelfSetOf({ catalog: S.catalog, bottles: S.bottles }, false),
     shelf: { catalog: S.catalog, bottles: S.bottles } };
   const rest = (uids || []).filter(u => SHARED.shelves[u]).map(u => {
@@ -48397,7 +48731,7 @@ function renderChartGaps(box) {
 
 /* WHAT THE SUGGESTIONS YOU BOUGHT CAME TO. Silent until there is one. */
 function renderSuggestionResults(box) {
-  const res = L.suggestionResults(S.bottles, S.history, S.catalog);
+  const res = L.suggestionResults(S.bottles, S.scores, S.catalog);
   const say = L.suggestionSay(res);
   if (!say) return;
   const b = el('button', 'item');
@@ -50372,7 +50706,7 @@ async function giftPublish(label) {
     shelfProfileNow(), FB.user.uid, Date.now(), S.lookupUrl,
     S.displayName,
     L.giftList(S.wish, S.catalog, S.bottles, allFlights(), 5),
-    L.shelfPortrait(S.catalog, S.bottles, S.favs));
+    L.shelfPortrait(S.catalog, S.bottles, S.favs, null, S.scores));
   try {
     await firebase.database().ref('bz-apps/whisky/gift/' + token).set(payload);
   } catch (e) {
@@ -52438,7 +52772,8 @@ function histDropBtn(x) {
 
 /* The recap. Reading the log back, over a stretch you choose. */
 function renderRecap(box) {
-  const r = L.recap(S.history, S.catalog, RECAP.span, L.todayISO());
+  const r = L.recap(S.history, S.catalog, RECAP.span, L.todayISO(),
+    S.scores);
   /* Replaces ITSELF rather than appending: it shares a container with the
      away-pour card and the verdicts, so it cannot clear the box, and a
      redraw would otherwise leave the old card above the new one. */
@@ -52545,11 +52880,8 @@ function renderRecap(box) {
           .map(p2 => p2.name + (p2.n > 1 ? ' (' + p2.n + ')' : '')).join(', ')
         + (r.places.length > 3 ? ' and ' + (r.places.length - 3) + ' more' : '')));
     }
-    if (r.again) {
-      card.appendChild(el('div', 'src', r.again
-        + ' you would pour again'
-        + (r.notForMe ? ', ' + r.notForMe + ' you would not' : '')));
-    }
+    const said = L.recapScoreSay(r);
+    if (said) card.appendChild(el('div', 'src', said));
   }
   box.appendChild(card);
 }
@@ -52862,9 +53194,79 @@ function tasteShapeCard(into, alwaysShow) {
   return true;
 }
 
+/* SCORE WHAT YOU OWN, one bottle at a time.
+ *
+ * It is the same kind of thing as the taste pairs - one question, one tap,
+ * no right answer - and on the same screen, because Taste is where somebody
+ * is already deciding what to pour. The difference is what it asks about:
+ * the pairs ask which of two WORDS you prefer, and this asks what you made
+ * of a whisky you actually own, which is the one signal the recommendations
+ * had no way of hearing.
+ *
+ * BELOW THE MACHINE, not above it. The pairs card already stands between
+ * the tab and the thing you came to do, and the height of this screen is
+ * the complaint that has come up most often; a second card up there would
+ * have been one too many. Four of nine accounts have settled their pairs
+ * and would have seen only this one, but five would have seen both.
+ *
+ * IT DISAPPEARS WHEN THERE IS NOTHING LEFT TO ASK, like the pairs card, and
+ * says nothing at all rather than announcing an empty state.
+ *
+ * SKIPPED BOTTLES ARE A SESSION, NOT A RECORD. "Not tonight" is not an
+ * opinion about a whisky and is not worth syncing between devices or keeping
+ * until next month; it only has to last as long as the run does.
+ */
+const _scoreSkip = {};
+function scoreRunCard(into) {
+  const box = typeof into === 'string' ? document.getElementById(into) : into;
+  if (!box) return false;
+  if (typeof into === 'string') box.innerHTML = '';
+  const run = L.scoreRun(S.catalog, S.bottles, S.scores, S.history,
+    _scoreSkip);
+  if (!run.next) return false;
+  const card = el('div', 'sheet');
+  card.appendChild(el('h3', null, 'Score what you own'));
+  card.appendChild(el('div', 'sub', L.SCORE_ASK));
+  const name = el('div', 'wm');
+  name.textContent = run.next.name;
+  /* THE KEY, WHERE A CHECK CAN READ IT. Two bottlings can carry one display
+     name, so a walk step judging "did the card move on" by the words on it
+     can pass with the bottle unchanged; the skip list is this file's own and
+     a harness cannot see it. */
+  name.dataset.k = run.next.k;
+  card.appendChild(name);
+  /* SEALED IS SAID, NOT SKIPPED. A bottle you have not opened is still one
+     you may know - and on a shelf read off a photograph every bottle is
+     sealed - so the run offers it and leaves the judgement to the person. */
+  if (!run.next.open) {
+    card.appendChild(el('div', 'src', 'This one is still sealed — answer '
+      + 'if you know it, skip if you do not.'));
+  }
+  const redraw = () => {
+    const parent = card.parentNode;
+    if (!parent) return;
+    parent.removeChild(card);
+    scoreRunCard(parent);
+  };
+  card.appendChild(scoreRow(run.next.k, v => {
+    toast(L.scoreToast(v));
+    renderHome();
+    redraw();
+  }));
+  const skip = el('button', 'btn ghost wide', 'Skip this one');
+  skip.type = 'button';
+  skip.onclick = () => { _scoreSkip[run.next.k] = 1; redraw(); };
+  card.appendChild(skip);
+  card.appendChild(el('div', 'src', run.judged + ' of ' + run.n
+    + ' scored. What you score here is what the recommendations lean on.'));
+  box.appendChild(card);
+  return true;
+}
+
 function renderPourWhere() {
   pourSearchWiring();
   tasteShapeCard('tasteShapeBody', false);
+  scoreRunCard('scoreRunBody');
   responsibleLine('pourResp');
   /* What this shelf can pour right now, said before you are asked where you
      are, as every other tab opens with where you stand. */
@@ -53986,35 +54388,28 @@ function renderAway() {
       renderHistory(); renderHome();
       return;
     }
-    openModal('Worth it?', m => {
+    openModal(L.SCORE_ASK, m => {
       m.appendChild(el('div', 'sub', nm
         + (place ? ' · ' + place : '')));
-      const row = el('div', 'chiprow');
-      row.style.marginTop = '10px';
-      L.VERDICTS.forEach(v => {
-        const c = el('button', 'chip', L.sentenceCase(v));
-        c.type = 'button';
-        c.onclick = () => {
-          entry.verdict = v;
+      /* A POUR AWAY FROM HOME HAS NO PRODUCT KEY, so the score is filed
+         under the synthetic one L.scoreKey builds from the name - the same
+         key whatever bar it was drunk in, because the opinion is about the
+         whisky and not the room. */
+      m.appendChild(scoreRow(L.scoreKey(entry), v => {
+        closeModal();
+        if (v > L.SCORE_MID && wishable) {
+          S.wish = S.wish || [];
+          S.wish.push({ name: nm, at: L.todayISO(),
+            why: place ? 'Poured at ' + place + ', and you would again'
+              : 'Poured out, and you would again' });
           save_();
-          closeModal();
-          if (v === 'again' && wishable) {
-            S.wish = S.wish || [];
-            S.wish.push({ name: nm, at: L.todayISO(),
-              why: place ? 'Poured at ' + place + ', and you would again'
-                : 'Poured out, and you would again' });
-            save_();
-            renderShelf();
-            toast('Logged, and on your wishlist');
-          } else {
-            toast(v === 'again' ? 'Logged \u2014 one to come back to'
-              : v === 'fine' ? 'Logged' : 'Logged \u2014 not one for you');
-          }
-          renderHome();
-        };
-        row.appendChild(c);
-      });
-      m.appendChild(row);
+          renderShelf();
+          toast('Logged, and on your wishlist');
+        } else {
+          toast(L.scoreToast(v, 'Logged'));
+        }
+        renderHome();
+      }));
       const skip = el('button', 'btn ghost wide', 'Skip');
       skip.style.marginTop = '10px';
       skip.onclick = () => { closeModal(); toast('Logged'); };
@@ -62709,7 +63104,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.62</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.63</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

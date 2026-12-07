@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1168 |
-| tables | 262 |
-| carrying a stated purpose | 940 |
+| functions | 1178 |
+| tables | 265 |
+| carrying a stated purpose | 953 |
 
 ## Tables
 
@@ -199,7 +199,7 @@ QUESTION, not the name you were going to use.
 - **`L.QUIZ_SKIP`** — A CATCH-ALL IS NOT AN ANSWER
 - **`L.QUIZ_TRICKS`** — Every one of these is checkable, and several contradict what a confident
 - **`L.RECAP_REFUSED_SAY`** — _no comment above it_
-- **`L.RECAP_SPANS`** — The recap: reading the log back over a stretch of time, from one pass so
+- **`L.RECAP_SPANS`** — _no comment above it_
 - **`L.RECEIPT_HEADERS`** — _no comment above it_
 - **`L.REEL_HELP`** — are the two nobody could guess, hence the help.
 - **`L.REELS`** — _no comment above it_
@@ -218,6 +218,10 @@ QUESTION, not the name you were going to use.
 - **`L.SCALE_AXES`** — Which axes are LADDERS (ordered rungs) and which are sets.
 - **`L.SCAR_FIND`** — The release, where there is a product to read it off.
 - **`L.SCAR_WORDS`** — _no comment above it_
+- **`L.SCORE_SAY`** — A WORD PER RUNG, because a bare digit on a chip says nothing about which
+- **`L.SCORE_WEIGHT`** — THE MIDDLE IS THE HINGE
+- **`L.SCORE_WORD`** — A SCORE SAID OUT LOUD, as a number
+- **`L.SCORES`** — A SCORE IS CURRENT STATE, NOT AN EVENT, so it lives in a map keyed by
 - **`L.SCOTCH_HOUSES`** — blank invites a correction, a confident wrong answer does not.
 - **`L.SCOTCH_REGION_NAMES`** — SCOTCH REGIONS, from Wikipedia's list of whisky distilleries in Scotland
 - **`L.SCOTCH_REGIONS`** — _no comment above it_
@@ -271,7 +275,6 @@ QUESTION, not the name you were going to use.
 - **`L.VAGUE_FRUIT`** — THE FRUIT CATEGORIES, which are not fruit anybody tastes
 - **`L.VARIABLES`** — _no comment above it_
 - **`L.VERDICT_ROWS`** — THE ORDER IS AN ARGUMENT
-- **`L.VERDICTS`** — What you thought of it.
 - **`L.WHEEL_OF`** — _no comment above it_
 - **`L.WHEEL_RINGS`** — WHAT IS NOT HERE is which words belong to which group
 - **`L.WHISKEY`** — _no comment above it_
@@ -420,6 +423,7 @@ QUESTION, not the name you were going to use.
 - **`L.clearFacets`** — IN PLACE, returning the same object
 - **`L.clearFieldLocally`** — MATCHED THROUGH libKey, because an edit is filed under the bottle's NAME and
 - **`L.clearFieldPlan`** — NULL, not an empty string
+- **`L.clearOldVerdicts`** — THE OLD WORDS, CLEARED
 - **`L.collectorLine`** — _no comment above it_
 - **`L.collidedCustom`** — TWO PRODUCTS, ONE WHISKY
 - **`L.columnOfSort`** — Which column a sort belongs to, so the header can show where it is.
@@ -542,6 +546,7 @@ QUESTION, not the name you were going to use.
 - **`L.flavourForms`** — _no comment above it_
 - **`L.flavourOptions`** — Which flavors this shelf could actually build a flight around, and how
 - **`L.flavourSpread`** — _no comment above it_
+- **`L.flavourWeighed`** — Named rather than inline because L.tasteProfile sits at its 100-line
 - **`L.flightAxis`** — WHAT A SAVED FLIGHT IS ABOUT, which is not always what its tag says.
 - **`L.flightCandidates`** — _no comment above it_
 - **`L.flightDrinks`** — The arithmetic for a whole flight
@@ -651,11 +656,12 @@ QUESTION, not the name you were going to use.
 - **`L.guideReveal`** — WHAT THE BOTTLE ITSELF SAYS ABOUT A COLUMN, shown only AFTER they answer
 - **`L.guideRow`** — _no comment above it_
 - **`L.guideSay`** — WHAT A TASTING READS AS, in a person's own note
+- **`L.guideScore`** — A NUMBER SAID PLAINLY WINS over any word, because somebody who answers
+- **`L.guideScoreSay`** — THE SAME FIVE ANSWERS IN HIS VOICE, since the thread is a conversation and
 - **`L.guideShelfSig`** — THE STATE OF THE SHELF IN ONE STRING
 - **`L.guideTeach`** — WHAT THE GUIDE TEACHES AT A STEP, out of Learn rather than out of itself.
 - **`L.guideThread`** — _no comment above it_
 - **`L.guideTurn`** — WHAT GOES TO THE MODEL, as the conversation so far
-- **`L.guideVerdict`** — _no comment above it_
 - **`L.guideWho`** — WHO HE IS TALKING TO, as it travels
 - **`L.hardToGet`** — _no comment above it_
 - **`L.hasFact`** — DOES THE RECORD ACTUALLY HOLD THIS FACT? The tasting fields live inside
@@ -1123,6 +1129,7 @@ QUESTION, not the name you were going to use.
 - **`L.recapLive`** — The window to read when the chosen one is not awake - the widest that is.
 - **`L.recapOpening`** — `lately` is the Home block, which is recency by definition.
 - **`L.recapRefused`** — WHY A WRITE-UP MAY NOT BE SHOWN, in one place, named rather than merely
+- **`L.recapScoreSay`** — HOW THE STRETCH WAS JUDGED, as a sentence
 - **`L.recapSpan`** — One stretch by its id, for everything that reads the recap's windows.
 - **`L.recapText`** — _no comment above it_
 - **`L.recapWindows`** — WHICH WINDOWS ARE WORTH OFFERING ("all 4 time horizons say
@@ -1204,6 +1211,15 @@ QUESTION, not the name you were going to use.
 - **`L.saysBanned`** — One sentence against one list
 - **`L.scarOutOfName`** — _no comment above it_
 - **`L.scoreAxis`** — _no comment above it_
+- **`L.scoreKey`** — THE KEY A SCORE IS FILED UNDER
+- **`L.scoreMerge`** — NEWEST WINS PER BOTTLE
+- **`L.scoreOf`** — WHAT YOU LAST THOUGHT OF ONE BOTTLE
+- **`L.scoreOk`** — A score is 1..5 and a whole number, or it is not a score
+- **`L.scoreRecord`** — A SCORE SET, as the map stores it
+- **`L.scoreRun`** — ONE ROW PER BOTTLING, not per bottle
+- **`L.scoreSaid`** — A SCORE SAID OUT LOUD, as a number
+- **`L.scoreToast`** — WHAT TO SAY BACK
+- **`L.scoreWeight`** — The weight a bottle carries, scored or not
 - **`L.scotchRegions`** — _no comment above it_
 - **`L.scotlandLine`** — HOW MUCH OF SCOTLAND IS ON THE SHELF
 - **`L.sealedKeys`** — The whiskies you hold a SEALED bottle of.
@@ -1411,10 +1427,7 @@ QUESTION, not the name you were going to use.
 - **`L.vennLabel`** — A label a person can read, given who is in a region.
 - **`L.vennRegions`** — encode it.
 - **`L.vennSpots`** — WHERE EACH REGION'S NUMBER SITS in the fixed diagram, keyed by the region
-- **`L.verdictOf`** — What you last thought of one bottle
 - **`L.verdictRows`** — _no comment above it_
-- **`L.verdicts`** — Reversed before the sort and not after, because a stable sort keeps the
-- **`L.verdictSplit`** — Split three ways, for anything that wants to reason about it.
 - **`L.verifyProposal`** — _no comment above it_
 - **`L.viewFor`** — narrows by cos(latitude), so an oversized span gets the whole map.
 - **`L.waitingName`** — _no comment above it_

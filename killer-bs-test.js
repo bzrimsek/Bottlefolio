@@ -2030,18 +2030,29 @@ sec('did a suggestion pay off');
   eq('how you came across it is read off a real wish entry',
     L.discoveryFor('Ardbeg Ten', plain), { why: 'want one', at: '2026-09-01', sugg: null });
 
-  /* JUDGED BY THE POUR VERDICT. */
+  /* JUDGED BY WHAT YOU MADE OF IT, which is the SCORE MAP and not the log:
+     a suggestion paid off if you like the whisky, and how many times you
+     poured it is a different question. */
   const cat = { a: { k: 'a', name: 'A' }, b: { k: 'b', name: 'B' }, c: { k: 'c', name: 'C' } };
   const s = { label: 'Something', at: '2026-09-01' };
   const bots = [{ id: '1', k: 'a', sugg: s }, { id: '2', k: 'a', sugg: s },
     { id: '3', k: 'b', sugg: s }, { id: '4', k: 'c' }];
-  const hist = [{ kind: 'pour', k: 'a', verdict: 'again', at: '2026-09-10' }];
-  const res = L.suggestionResults(bots, hist, cat);
+  const scored = { a: { v: 5, at: '2026-09-10', ts: 1 } };
+  const res = L.suggestionResults(bots, scored, cat);
   eq('one row per whisky, only the suggested ones', res.rows.map(r => r.k), ['a', 'b']);
-  eq('counted by verdict', [res.bought, res.again, res.fine, res.notForMe, res.notYet],
+  eq('counted by rung', [res.bought, res.liked, res.fine, res.notFor, res.notYet],
     [2, 1, 0, 0, 1]);
-  eq('and said', L.suggestionSay(res), 'Suggestions you bought: 2 \u2014 1 again, 1 not poured yet.');
-  eq('silent with none', L.suggestionSay(L.suggestionResults([], [], {})), '');
+  eq('and said', L.suggestionSay(res),
+    'Suggestions you bought: 2 — 1 ' + L.SCORE_SAY[L.SCORE_MID + 1]
+      + ' or better, 1 not judged yet.');
+  eq('the middle rung is neither liked nor not',
+    (function () {
+      const r = L.suggestionResults(bots, { a: { v: L.SCORE_MID, ts: 1 } }, cat);
+      return [r.liked, r.fine, r.notFor];
+    })(), [0, 1, 0]);
+  eq('and the bottom rung is counted against it',
+    L.suggestionResults(bots, { a: { v: 1, ts: 1 } }, cat).notFor, 1);
+  eq('silent with none', L.suggestionSay(L.suggestionResults([], {}, {})), '');
 }
 
 sec('what is popular');
@@ -17073,33 +17084,43 @@ sec('§242 the guided tasting');
     [L.guideHeard('no', 'verdict').kind,
       L.guideHeard('what is peat?', 'verdict').kind], ['answer', 'ask']);
 
-  /* WOULD YOU POUR IT AGAIN, in English. He asks it in the thread rather than
-     the app throwing its modal over the conversation (BZ, 2026-09-28), so a
-     typed line has to become one of the three the shelf stores.
+  /* WHAT DID YOU MAKE OF IT, in English. He asks it in the thread rather
+     than the app throwing its modal over the conversation, so a typed line
+     has to become a rung of L.SCORES.
 
-     REFUSALS ARE READ FIRST, because "not again" contains the word that means
-     the opposite of it. */
+     A NUMBER IS READ FIRST, because somebody answering a one-to-five
+     question mostly answers with a number - and a line carrying both
+     ("2, not great") means the number.
+
+     THE WORDS LAND ON THE ENDS AND THE MIDDLE ONLY, which is the most a
+     word can say: "lovely" is not evidence of four rather than five.
+     Refusals are matched before praise, because "not again" contains the
+     word that means the opposite of it. */
+  eq('a number said plainly',
+    ['1', 'two', '3 stars', 'four out of five', '5'].map(L.guideScore),
+    [1, 2, 3, 4, 5]);
   eq('yes, in the words people use',
     ['again', 'aye', 'yes please', 'loved it', 'cracking stuff']
-      .map(L.guideVerdict),
-    ['again', 'again', 'again', 'again', 'again']);
+      .map(L.guideScore)
+      .filter(v => v !== L.SCORE_MAX).length, 0);
   eq('no, in the words people use',
     ['not for me', 'no', 'nope', 'never again', 'not again', 'dreadful']
-      .map(L.guideVerdict),
-    ['not for me', 'not for me', 'not for me', 'not for me', 'not for me',
-      'not for me']);
+      .map(L.guideScore)
+      .filter(v => v !== L.SCORE_MIN).length, 0);
   eq('and the shrug in the middle',
-    ['fine', 'it was ok', 'decent enough'].map(L.guideVerdict),
-    ['fine', 'fine', 'fine']);
+    ['fine', 'it was ok', 'decent enough'].map(L.guideScore)
+      .filter(v => v !== L.SCORE_MID).length, 0);
   /* A WORD INSIDE A WORD IS NOT AN ANSWER: "nose" is not "no". */
-  eq('a verdict he cannot read is not guessed at',
-    [L.guideVerdict('the nose was the best of it'), L.guideVerdict('hmm'),
-      L.guideVerdict('')], [null, null, null]);
-  eq('and every answer he gives is one the shelf stores',
-    ['again', 'no', 'fine'].map(L.guideVerdict)
-      .filter(v => L.VERDICTS.indexOf(v) < 0).length, 0);
+  eq('a score he cannot read is not guessed at',
+    [L.guideScore('the nose was the best of it'), L.guideScore('hmm'),
+      L.guideScore('')], [null, null, null]);
+  eq('and every answer he gives is a rung the shelf stores',
+    ['again', 'no', 'fine', '4'].map(L.guideScore)
+      .filter(v => !L.scoreOk(v)).length, 0);
   eq('he has one wording for the question',
     /\?$/.test(L.GUIDE_VERDICT_ASK), true);
+  eq('and it says what scale it is asking on',
+    /five|1-5|one to five/.test(L.GUIDE_VERDICT_ASK), true);
 
   /* THE THREAD IS KEPT AND CAPPED: it is somebody's own conversation, so it
      survives a redraw - but a transcript nobody trims grows for ever. */
@@ -19766,69 +19787,266 @@ sec('§275 poured at a buddy\u2019s');
       'bar').at2.kind, 'bar');
 }
 
-/* §276  what you thought, and what you will not open ----------------
+/* §276  what you make of it, one to five ----------------------------
  *
  * The app knew 325 bottles and nothing about which ones BZ likes: no
  * favorites, no notes he wrote, no ratings anywhere. Everything it said
- * about his taste was inferred from what he BOUGHT — and buying is a guess
+ * about his taste was inferred from what he BOUGHT - and buying is a guess
  * about a whisky while drinking is the verdict on it.
  *
- * What was already there asked for a nose, a palate and a finish at the
- * end of a glass, and 325 bottles later not one had been written. The ask
- * was too big for the moment it was made in.
+ * IT ASKED IN THREE WORDS UNTIL 2026-12-07, and `again` starred the bottle
+ * as a favourite: "What about a simple scale 1-5. I don't like that Again
+ * currently defaults to a favorite." So one question, five rungs, and a
+ * favourite stays what somebody marked by hand.
+ *
+ * AND A SCORE IS STATE, NOT AN EVENT. The three words were stamped on the
+ * log entry, which made an opinion a property of a POUR: two pours of one
+ * whisky held two verdicts and the newest-wins rule existed to pick between
+ * them. What somebody thinks of a whisky is one value that changes, so it
+ * lives in a map keyed by bottling and the log holds pours only.
  */
-sec('§276 worth it, and one to keep');
+sec('§276 one to five, and what it leans');
 {
-  /* OLDEST FIRST, which is the order the log is actually in - pourNow
-     appends to it. This fixture was written newest-first until 2026-09-28,
-     and that is the whole reason a walk that took the FIRST verdict it found
-     looked like it was taking the newest one. */
-  const hist = [
-    { kind: 'pour', k: 'a', verdict: 'fine', at: '2026-08-01' },
-    { kind: 'pour', k: null, away: 'Yamazaki 18', verdict: 'again',
-      at: '2026-09-02' },
-    { kind: 'pour', k: 'c', at: '2026-09-03' },
-    { kind: 'pour', k: 'b', verdict: 'not for me', at: '2026-09-04' },
-    { kind: 'pour', k: 'a', verdict: 'again', at: '2026-09-05' }
-  ];
+  eq('five rungs, not a hundred-point score', L.SCORES.length, 5);
+  eq('and they run one to five',
+    [L.SCORE_MIN, L.SCORE_MAX, L.SCORE_MID], [1, 5, 3]);
+  eq('every rung has a word on it',
+    L.SCORES.every(n => !!L.SCORE_SAY[n]), true);
+  eq('and a weight', L.SCORES.every(n => L.SCORE_WEIGHT[n] !== undefined),
+    true);
 
-  eq('three answers, not a hundred-point score', L.VERDICTS.length, 3);
-  /* The most recent wins: tastes change and a shelf should follow. */
-  eq('the newest opinion stands', L.verdictOf('a', hist), 'again');
-  eq('and the list leads with it', L.verdicts(hist)[0].at, '2026-09-05');
-  /* TWO ON ONE DAY: the one poured later is the one they meant, and a stable
-     sort cannot tell them apart by date alone. */
-  eq('a mind changed the same day still changes',
-    L.verdictOf('d', [
-      { kind: 'pour', k: 'd', verdict: 'again', at: '2026-09-05' },
-      { kind: 'pour', k: 'd', verdict: 'not for me', at: '2026-09-05' }
-    ]), 'not for me');
-  /* AND A LOG OUT OF DATE ORDER, which is what a merge from another device
-     leaves behind: the date decides, never the position. */
-  eq('an older pour merged in after a newer one does not overrule it',
-    L.verdictOf('e', [
-      { kind: 'pour', k: 'e', verdict: 'again', at: '2026-09-20' },
-      { kind: 'pour', k: 'e', verdict: 'fine', at: '2026-09-02' }
-    ]), 'again');
-  eq('a pour with no opinion has none', L.verdictOf('c', hist), null);
-  eq('and a bottle never poured has none', L.verdictOf('zz', hist), null);
+  /* WHAT COUNTS AS A SCORE. A half, a nought, a six and a word are not. */
+  eq('a whole rung is a score', [1, 2, 3, 4, 5].every(L.scoreOk), true);
+  eq('and nothing else is',
+    [0, 6, -1, 2.5, '', null, undefined, 'four', NaN].some(L.scoreOk), false);
 
-  eq('every opinion is counted once', L.verdicts(hist).length, 3);
-  const split = L.verdictSplit(hist);
-  eq('what to come back to', split.again.length, 2);
-  eq('and what not to', split['not for me'].length, 1);
-  /* A verdict on something you do not own counts too — the glass at the
-     bar is exactly where somebody learns they want a bottle. */
-  eq('an away pour can carry an opinion',
-    split.again.some(v => v.name === 'Yamazaki 18'), true);
-  eq('nothing poured is nothing to say', L.verdicts([]).length, 0);
+  /* THE MAP, NOT THE LOG. */
+  const sc = { a: { v: 5, at: '2026-12-05', ts: 500 },
+               b: { v: 1, at: '2026-12-06', ts: 600 },
+               c: 3 };
+  eq('a score is read off the map', L.scoreOf('a', sc), 5);
+  eq('a bare number in the map still reads', L.scoreOf('c', sc), 3);
+  eq('a bottle nobody judged has none', L.scoreOf('zz', sc), null);
+  eq('and no key is no score', L.scoreOf('', sc), null);
+  eq('a stored value out of range is not a score',
+    L.scoreOf('x', { x: { v: 9 } }), null);
 
-  /* The WISHLIST follows the verdict, not the absence.
+  /* THE WEIGHT, which is the whole of what a score does to the app. */
+  eq('an unscored bottle weighs exactly one', L.scoreWeight(null), 1);
+  eq('and so does a bottle at the middle rung', L.scoreWeight(L.SCORE_MID), 1);
+  eq('the bottom rung votes for nothing at all', L.scoreWeight(1), 0);
+  eq('the top rung weighs most',
+    L.scoreWeight(5) > L.scoreWeight(4)
+      && L.scoreWeight(4) > L.scoreWeight(3), true);
+  eq('a value that is not a rung weighs one', L.scoreWeight('x'), 1);
+
+  const cat276 = { a: { k: 'a', name: 'Ardbeg Ten' },
+                   b: { k: 'b', name: 'Bruichladdich' },
+                   c: { k: 'c', name: 'Craigellachie' } };
+
+  /* THE RECORD AND THE MERGE. An opinion is the one value a person
+     CHANGES, so the newest wins per bottle - mergeSyncValue ends in
+     Object.assign and would otherwise hand the remote copy the last word
+     whatever its age. */
+  const rec = L.scoreRecord(4, '2026-12-07');
+  eq('a record carries the rung and the day', [rec.v, rec.at],
+    [4, '2026-12-07']);
+  eq('and a moment', typeof rec.ts, 'number');
+  eq('an invalid rung is not recorded', L.scoreRecord(7, '2026-12-07'), null);
+  const merged = L.scoreMerge(
+    { a: { v: 5, ts: 900 }, b: { v: 2, ts: 100 } },
+    { a: { v: 1, ts: 100 }, b: { v: 4, ts: 900 }, c: { v: 3, ts: 1 } });
+  eq('a mind changed here beats an older copy from the account',
+    merged.a.v, 5);
+  eq('and a mind changed there beats an older one here', merged.b.v, 4);
+  eq('a score only the account has still arrives', merged.c.v, 3);
+  eq('an empty merge keeps what there is',
+    L.scoreMerge({ a: { v: 5, ts: 1 } }, {}).a.v, 5);
+  /* AND THE OTHER WAY, which is the direction that loses work: a device
+     with nothing must not blank the account's scores. */
+  eq('a device with none takes the account whole',
+    Object.keys(L.scoreMerge({}, { a: { v: 2, ts: 1 } })).length, 1);
+
+  /* THE KEY. An away pour has no product, so the opinion is filed under a
+     synthetic key built from the NAME - the same key whatever bar it was
+     drunk in, because the opinion is about the whisky. */
+  eq('a bottle on your shelf is keyed by its product',
+    L.scoreKey({ k: 'a', away: 'Ardbeg Ten' }), 'a');
+  eq('a pour away from home is keyed by its name',
+    L.scoreKey({ away: 'Yamazaki 18' }), 'away:' + L.shopNorm('Yamazaki 18'));
+  eq('the same whisky at two bars is one key',
+    L.scoreKey({ away: 'Yamazaki 18', place: 'A' })
+      === L.scoreKey({ away: 'Yamazaki 18', place: 'B' }), true);
+  eq('a pour with neither has no key', L.scoreKey({}), '');
+  eq('and nothing at all has none', L.scoreKey(null), '');
+
+  /* SAID OUT LOUD, in Cooper's thread. */
+  eq('a digit is a score', L.scoreSaid('4'), 4);
+  eq('so is the word', L.scoreSaid('four'), 4);
+  eq('out of five is thrown away, not read as a second number',
+    L.scoreSaid('four out of five'), 4);
+  eq('and so are stars', L.scoreSaid('3 stars'), 3);
+  eq('a number off the scale is not one', L.scoreSaid('9'), null);
+  eq('and prose with no number in it is not', L.scoreSaid('it was alright'),
+    null);
+  eq('a number still wins over a word that disagrees',
+    L.guideScore('2, not great'), 2);
+  eq('a refusal lands on the bottom rung', L.guideScore('not for me'),
+    L.SCORE_MIN);
+  eq('fine lands in the middle', L.guideScore('it was fine'), L.SCORE_MID);
+  eq('and praise at the top', L.guideScore('lovely'), L.SCORE_MAX);
+  eq('nothing scorable is a real answer',
+    L.guideScore('it had a long finish on it'), null);
+  /* AND `again` STILL LANDS AT THE TOP, because it is the word the old
+     scale was named for and the people who learned it will keep saying it. */
+  eq('the word the old scale used still reads', L.guideScore('again'),
+    L.SCORE_MAX);
+  eq('he says something back for every rung',
+    L.SCORES.every(n => (L.guideScoreSay(n) || '').length > 20), true);
+  eq('and the five sentences are five',
+    new Set(L.SCORES.map(L.guideScoreSay)).size, 5);
+  eq('the toast says which end it was',
+    L.scoreToast(5) !== L.scoreToast(1), true);
+  eq('and takes the verb from the screen asking',
+    L.scoreToast(3, 'Logged'), 'Logged');
+
+  /* THE OLD WORDS, CLEARED. Stripped on every load by the device that owns
+     them, because the rules refuse an admin writing another person's shelf. */
+  eq('a log with no old verdicts needs no rewrite',
+    L.clearOldVerdicts([{ kind: 'pour', k: 'a' }]), null);
+  eq('and an empty log needs none', L.clearOldVerdicts([]), null);
+  const cleaned = L.clearOldVerdicts([
+    { kind: 'pour', k: 'a', verdict: 'again', at: '2026-08-01' },
+    { kind: 'pour', k: 'b', at: '2026-08-02' }]);
+  eq('an old verdict is stripped', cleaned[0].verdict, undefined);
+  eq('and the rest of the entry is untouched',
+    [cleaned[0].kind, cleaned[0].k, cleaned[0].at],
+    ['pour', 'a', '2026-08-01']);
+  eq('an entry that never had one is left alone', cleaned[1].k, 'b');
+
+  /* THE RUN THAT WALKS YOUR SHELF. */
+  const runCat = { a: { k: 'a', name: 'Ardbeg Ten', sub: 'Single Malt' },
+    b: { k: 'b', name: 'Bruichladdich', sub: 'Single Malt' },
+    c: { k: 'c', name: 'Craigellachie', sub: 'Single Malt' },
+    r: { k: 'r', name: 'Plantation Rum', sub: 'Rum' } };
+  const runBs = [{ k: 'a', status: 'open' }, { k: 'b', status: 'sealed' },
+    { k: 'c', status: 'open' }, { k: 'r', status: 'open' },
+    { k: 'z', status: 'open' }];
+  const runHist = [{ kind: 'pour', k: 'c', at: '2026-12-01' },
+    { kind: 'pour', k: 'a', at: '2026-12-05' }];
+  const run = L.scoreRun(runCat, runBs, {}, runHist);
+  eq('the run offers the whiskies you own', run.n, 3);
+  eq('rum is inventory and is never asked about',
+    [run.n, Object.keys(runCat).length], [3, 4]);
+  eq('the most recently poured comes first', run.next.k, 'a');
+  eq('and nothing is judged yet', [run.judged, run.left], [0, 3]);
+  const run2 = L.scoreRun(runCat, runBs, { a: { v: 4, ts: 1 } }, runHist);
+  eq('a scored bottle is not asked again', run2.next.k, 'c');
+  eq('and it counts as judged', [run2.judged, run2.left], [1, 2]);
+  eq('a sealed bottle is still offered, and says so',
+    L.scoreRun(runCat, runBs, { a: { v: 4, ts: 1 }, c: { v: 4, ts: 1 } },
+      runHist).next.open, false);
+  /* A SKIP IS "NOT TONIGHT" AND NOT AN OPINION: it moves the bottle on
+     offer and must not read as progress. */
+  const skipped = L.scoreRun(runCat, runBs, {}, runHist, { a: 1 });
+  eq('a skipped bottle is passed over', skipped.next.k, 'c');
+  eq('but it is still unjudged', [skipped.judged, skipped.left], [0, 3]);
+  eq('a shelf judged all through has nothing left to ask',
+    L.scoreRun(runCat, runBs,
+      { a: { v: 4, ts: 1 }, b: { v: 4, ts: 1 }, c: { v: 4, ts: 1 } },
+      runHist).next, null);
+  eq('an empty shelf asks nothing', L.scoreRun({}, [], {}, []).next, null);
+  /* TWO BOTTLES OF ONE WHISKY ARE ONE QUESTION, and one of them being open
+     is enough for the pair to read as open. */
+  eq('one row per bottling',
+    L.scoreRun(runCat, runBs.concat([{ k: 'a', status: 'sealed' }]), {},
+      runHist).n, 3);
+  eq('and open wins over sealed on the same bottling',
+    L.scoreRun({ b: runCat.b },
+      [{ k: 'b', status: 'sealed' }, { k: 'b', status: 'open' }], {}, [])
+      .next.open, true);
+
+  /* WHAT A SCORE ACTUALLY MOVES, on BZ's own shelf. An unscored shelf must
+     read EXACTLY as it did before scores existed, which is the property that
+     makes this safe to ship; and a shelf that has said what it likes must
+     read differently, which is the property that makes it worth shipping. */
+  const sOwned = Array.from(new Set(bzShelf.bottles
+    .filter(b => b && b.k && L.isOwned(b) && shelfCat[b.k] && L.isWhisky(shelfCat[b.k]))
+    .map(b => b.k)));
+  const sherry = {};
+  sOwned.forEach(k => {
+    sherry[k] = { v: L.woodsOf(shelfCat[k]).families.indexOf('sherry') >= 0 ? 5 : 1,
+      at: '2026-12-07', ts: 1 };
+  });
+  eq('his shelf has whiskies to ask about', sOwned.length > 300, true);
+  const flatW = L.tasteWeights(shelfCat, bzShelf.bottles, {}, null);
+  eq('an unscored shelf weighs what it always did',
+    JSON.stringify(L.tasteWeights(shelfCat, bzShelf.bottles, {}, {})),
+    JSON.stringify(flatW));
+  const leanW = L.tasteWeights(shelfCat, bzShelf.bottles, {}, sherry);
+  eq('and a shelf that said what it likes does not',
+    JSON.stringify(leanW) !== JSON.stringify(flatW), true);
+  eq('the population is a count and never a weight',
+    L.palateShelf(shelfCat, bzShelf.bottles, sherry).described,
+    L.palateShelf(shelfCat, bzShelf.bottles, null).described);
+  /* TITLES ARE NOT TOUCHED, and that was measured rather than hoped: no
+     portrait title reads the flavour tally, so every title and every
+     also-called that v2.9.61 earned still holds. */
+  let moved = 0;
+  for (let i = 0; i < 24; i++) {
+    const x = L.shelfPortrait(shelfCat, bzShelf.bottles, {}, i, null);
+    const y = L.shelfPortrait(shelfCat, bzShelf.bottles, {}, i, sherry);
+    if (x.title !== y.title
+      || JSON.stringify(x.also) !== JSON.stringify(y.also)) moved++;
+  }
+  eq('no title and no also-called moves on a scored shelf', moved, 0);
+  /* AND WHAT THE APP OFFERS DOES MOVE, which is the point of the whole
+     thing: likelyToLike reaches the palate through palateShelf's lift. */
+  const offers = s => JSON.stringify((L.likelyToLike(shelfCat, bzShelf.bottles, {},
+    14, s) || []).map(x => x.name));
+  eq('what it offers follows what you liked',
+    offers(sherry) !== offers(null), true);
+  const peat = {};
+  sOwned.forEach(k => {
+    peat[k] = { v: L.peatLevel(shelfCat[k]) >= 2 ? 5 : 1, at: '2026-12-07', ts: 1 };
+  });
+  eq('and two different opinions do not offer the same things',
+    offers(peat) !== offers(sherry), true);
+
+  /* THE TALLY, AS ITS OWN DOOR. It takes products carrying their own `k`,
+     because a weight has to be looked up per bottling and passing the
+     catalogue twice is what the `k` is for. */
+  const fw = [{ k: 'a', tn: { nose: 'honey', palate: 'oak' } },
+              { k: 'b', tn: { nose: 'honey', palate: 'peat smoke' } }];
+  eq('a flavour on two bottles counts twice',
+    (L.flavourWeighed(fw, null).filter(x => x.value === 'honey')[0] || {}).n, 2);
+  eq('an unscored tally is a plain count',
+    L.flavourWeighed(fw, {}).every(x => x.n === Math.round(x.n)), true);
+  eq('the top rung weighs more than the middle',
+    (L.flavourWeighed(fw, { a: { v: 5, ts: 1 } })
+      .filter(x => x.value === 'oak')[0] || {}).n > 1, true);
+  eq('and the bottom rung votes for nothing',
+    L.flavourWeighed([{ k: 'a', tn: { nose: 'honey' } }],
+      { a: { v: 1, ts: 1 } }).length, 0);
+  eq('nothing to tally is an empty list', L.flavourWeighed([], null), []);
+
+  /* HOW A STRETCH WAS JUDGED, said in one place so a check can grade it. */
+  eq('nothing judged says nothing at all', L.recapScoreSay({}), '');
+  eq('and so does a stretch with only middling scores',
+    L.recapScoreSay({ judged: 3, liked: 0, notFor: 0 }), '');
+  eq('what you liked is said with the rung word',
+    L.recapScoreSay({ liked: 2, notFor: 0 }),
+    '2 you rate ' + L.SCORE_SAY[L.SCORE_MID + 1] + ' or better');
+  eq('and both halves are joined, not stacked',
+    L.recapScoreSay({ liked: 2, notFor: 1 }).indexOf(', ') > 0, true);
+  eq('nothing at all is still a sentence it can refuse to draw',
+    L.recapScoreSay(null), '');
+
+  /* THE WISHLIST FOLLOWS THE SCORE, not the absence.
 
      The away pour asked about the wishlist because the bottle was not on
      the shelf, which is the wrong reason: not owning something is not a
-     reason to want it, liking it is. So "again" is what earns the offer,
-     and the wishlist entry can finally say why it is there. */
+     reason to want it, liking it is. */
   const cat2 = { a: { k: 'a', name: 'Ardbeg Ten' } };
   const bs2 = [{ k: 'a', status: 'open' }];
   eq('something you liked and do not own is wishable',
@@ -19839,10 +20057,10 @@ sec('§276 worth it, and one to keep');
     L.awayWishable('Yamazaki 18', cat2, bs2, [{ name: 'Yamazaki 18' }]),
     false);
 
-  /* DO NOT OPEN. BZ: a bottle held for a birth year, an unrepeatable
-     release, one bought as a gift. It is on the shelf and it is not
-     available — a third state rather than a kind of sealed. Sealed means
-     not yet; a keeper means not for now. */
+  /* DO NOT OPEN. A bottle held for a birth year, an unrepeatable release,
+     one bought as a gift. It is on the shelf and it is not available - a
+     third state rather than a kind of sealed. Sealed means not yet; a
+     keeper means not for now. */
   const bs = [{ k: 'a', status: 'open' }, { k: 'b', status: 'sealed' },
               { k: 'c', status: 'keep' }, { k: 'd', status: 'gone' }];
   eq('a keeper is owned', L.isOwned(bs[2]), true);
@@ -19853,6 +20071,7 @@ sec('§276 worth it, and one to keep');
   eq('an open one is still open', L.pourable('a', bs), true);
   eq('and a gone one is gone', L.isOwned(bs[3]), false);
 }
+
 
 /* §277  the recap ---------------------------------------------------
  *
@@ -19873,9 +20092,9 @@ sec('§277 reading the log back');
       '2026-09-04', 'bar'),
     L.awayPour('Redbreast 12', 'Jack Rose, Washington DC', {},
       '2026-08-20', 'bar'),
-    { kind: 'pour', k: 'a', at: '2026-09-01', verdict: 'again' },
+    { kind: 'pour', k: 'a', at: '2026-09-01' },
     { kind: 'pour', k: 'a', at: '2026-08-15' },
-    { kind: 'pour', k: 'b', at: '2026-03-01', verdict: 'not for me' },
+    { kind: 'pour', k: 'b', at: '2026-03-01' },
     { kind: 'flight', flight: 'PEAT NIGHT', at: '2026-09-02' }
   ];
 
@@ -19903,8 +20122,26 @@ sec('§277 reading the log back');
   eq('with the rest at home', year.home, 3);
 
   eq('flights are counted apart from pours', year.flights, 1);
-  eq('and so are the verdicts', year.again, 1);
-  eq('both ways', year.notForMe, 1);
+  /* AND THE OPINIONS COME OFF THE MAP, not off the pours. A score is one
+     value per whisky that changes, so a recap counts WHISKIES JUDGED in the
+     stretch's pours and never the pours themselves - two pours of one
+     bottle were two verdicts under the old shape. */
+  const scored = { a: { v: 5, at: '2026-09-01', ts: 1 },
+                   b: { v: 1, at: '2026-03-01', ts: 2 } };
+  const judged = L.recap(hist, cat, 'year', today, scored);
+  eq('what was judged in the stretch', judged.judged, 2);
+  eq('what you liked', judged.liked, 1);
+  eq('and what you did not', judged.notFor, 1);
+  eq('a stretch with no scores judges nothing',
+    [year.judged, year.liked, year.notFor], [0, 0, 0]);
+  eq('the middle rung is judged and is neither',
+    (function () {
+      const r = L.recap(hist, cat, 'year', today,
+        { a: { v: L.SCORE_MID, ts: 1 } });
+      return [r.judged, r.liked, r.notFor];
+    })(), [1, 0, 0]);
+  eq('a score on a whisky poured outside the stretch is not counted',
+    L.recap(hist, cat, 'month', today, scored).judged, 1);
 
   /* A stretch with nothing in it says so rather than showing zeroes. */
   const empty = L.recap([], cat, 'month', today);

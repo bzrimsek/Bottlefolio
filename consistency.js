@@ -1841,6 +1841,10 @@ check('no fixed svg id is emitted by a repeated drawing',
        picker, for the guest ALREADY picked, which picking one closes. It
        draws on the guest screen now, under the name it is asking about. */
     'This is one of my buddies',
+    /* THE 1-5 SCALE, 2026-12-07. The run on Taste and its skip; the five
+       rungs themselves are drawn by scoreRow from L.SCORE_SAY and are not
+       named labels. */
+    'Score what you own', 'Skip this one',
     /* AND A BUDDY PICKED AS THE PERSON IN THE ROOM. The Who-is-here list was
        L.guestList only, so somebody holding an account could not be chosen at
        all - they had to be typed in as a stranger first. */
@@ -4697,7 +4701,7 @@ check('no fixed svg id is emitted by a repeated drawing',
     showBottle: 417,
     productForm: 299,
     renderShelf: 268,
-    renderAway: 265,
+    renderAway: 257,
     openLibraryCleanUp: 250,
     shopAnswer: 243,
     renderGaps: 170,
@@ -4705,7 +4709,6 @@ check('no fixed svg id is emitted by a repeated drawing',
     renderUsers: 152,
     showCandidates: 145,
     showEnhance: 139,
-    renderGuest: 55,
     libraryAudit: 130,
     awayLookingCard: 128,
     renderOffer: 128,
@@ -4718,11 +4721,11 @@ check('no fixed svg id is emitted by a repeated drawing',
     postWithRetry: 120,
     roomNotes: 120,
     renderBuddiesTab: 112,
-    shelfBuildSheet: 108,
     shelfAxes: 106,
     showBulkStatus: 106,
     renderDiag: 104,
     renderFromUrl: 103,
+    shelfBuildSheet: 103,
     receiptsDialog: 101
   };
 
