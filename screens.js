@@ -501,9 +501,20 @@ const dir = __dirname;
       S.shopMode='store'; document.getElementById('shopQ').value='Ardbeg Ten';
       renderShop();
       /* TIDY YOUR SHELF (2026-10-27), the shelf half of the admin's old
-         Clean up page, drawn for everybody. Each of its three cards is
-         seeded with something to say: a page that draws nothing because the
-         data was empty is the vacuous version of this check.
+         Clean up page, drawn for everybody. Each of its cards is seeded with
+         something to say: a page that draws nothing because the data was
+         empty is the vacuous version of this check.
+
+         THE SEEDING WENT STALE ON 2026-12-06 and the count check went with
+         it. One of the three cards reviewed library notes written for a
+         flight card, and its only repair was a write to the shared library -
+         which only an admin may make, from a page that must not know who is
+         an admin. It left, the prompt entry seeded here for it left with it,
+         and `tidy:cards >= 2` then had exactly one head: a fixture whose
+         second card was the one being removed. So the facts card is seeded
+         here now, on its own two halves - a fact the library has never held,
+         which is what gives that card its button, and one that disagrees
+         with the entry, which is the half drawn as a list.
 
          THE WORDING IS ASSERTED, not just the presence of a button. This
          page shipped for twenty minutes of its own build saying "Publish 26
@@ -511,21 +522,53 @@ const dir = __dirname;
          somebody it would write to a shared list when it files an offer -
          and nothing static could see it. */
       try {
-        const own = Object.keys(L.ownedCounts(S.bottles))[0];
+        /* AN OPEN ONE. flightPourJoins only offers a bottle L.pourable
+           answers for, so the first owned key is the wrong pick when it is
+           sealed. */
+        const own = Object.keys(L.ownedCounts(S.bottles))
+          .filter(k2 => L.pourable(k2, S.bottles))[0];
         /* A LIBRARY THAT HOLDS ALMOST NOTHING OF HIS, so the offer card has
-           a population, plus one entry carrying a flight-card prompt as
-           though it described the whiskey. */
-        LIB.products = { prompt_entry: {
-          name: 'Prompt Entry', dist: 'House', proof: 90, sub: 'scotch',
-          tn: { nose: 'pour this third' }, tnFrom: 'flight' } };
+           a population - and one entry this device disagrees with, which is
+           the facts card's second half. */
+        LIB.products = { probe_clash: {
+          name: 'Probe Clash', dist: 'Probe House', proof: 90,
+          sub: 'scotch' } };
         LIB.graves = {}; LIB.removed = {};
-        S.catalog['Prompt Entry'] = { k: 'Prompt Entry',
-          name: 'Prompt Entry', dist: 'House', proof: 90, sub: 'scotch',
-          tn: { nose: 'pour this third' }, tnFrom: 'flight' };
+        /* FACTS ON THIS DEVICE: one bottling the library has never held,
+           which is what the card's button acts on, and one proof that
+           contradicts the entry above. shelfFactsPlan reads custom and
+           edits, not the shelf, so seeding a bottle would do nothing. */
+        S.custom['Probe Whisky'] = { k: 'Probe Whisky', name: 'Probe Whisky',
+          dist: 'Probe House', proof: 92, sub: 'scotch' };
+        S.edits['Probe Clash'] = { name: 'Probe Clash', proof: 100 };
         /* A FLIGHT ASKING FOR A BOTTLE HE OWNS under a longer name, which
-           is the card whose repair writes HIS flight and nobody else's. */
+           is the card whose repair writes HIS flight and nobody else's.
+
+           ON `core` AND KEYED. It read `pours: [{ n: ... }]` and drew
+           nothing for as long as it existed: flightPourJoins walks
+           `f.core` and matches on `p.k`, so a seed under another field name
+           with no key was invisible to it - and the card it was seeding
+           never once appeared in this check. */
+        /* AN AGE, NOT A STYLE. `Kentucky Straight Wheated` adds three
+           real words and pourFitsBottle excuses only three kinds of
+           addition - an age the other name is silent about, a bare run, and
+           a lone year - so the old seed fitted nothing at all. The first
+           open bottle whose name plus an age fits exactly itself; if none
+           does, the card below says so rather than passing. */
+        const joinName = Object.keys(L.ownedCounts(S.bottles))
+          .filter(k2 => L.pourable(k2, S.bottles))
+          .map(k2 => k2 + ' 12 Year Old')
+          .filter(nm => Object.keys(L.ownedCounts(S.bottles))
+            .filter(k3 => L.pourFitsBottle(nm, k3, S.catalog)).length === 1)[0]
+          || (own + ' 12 Year Old');
         S.customFlights = [{ id: 'zzprobe', title: 'A probe flight',
-          pours: [{ n: own + ' Kentucky Straight Wheated' }] }];
+          core: [{ k: joinName, n: joinName }] }];
+        /* SIGNED IN, because the facts card refuses to draw without a user
+           and so drew nothing here either. Put back below: a step that
+           changes app state cannot be trusted about what it measures, and
+           neither can the steps after it. */
+        const wasUser = FB.user;
+        FB.user = FB.user || { uid: 'probe', email: 'probe@example.com' };
         openShelfTidy();
         const host = document.getElementById('scanBody');
         const heads = Array.from(host.querySelectorAll('h3'))
@@ -535,8 +578,18 @@ const dir = __dirname;
           .map(n => n.textContent.trim());
         r['tidy:drew'] = host.children.length ? 'ok('
           + host.children.length + ')' : 'EMPTY';
-        r['tidy:cards'] = heads.length >= 2 ? 'ok(' + heads.length + ')'
-          : 'EMPTY no cards, only ' + heads.join(',');
+        /* EACH CARD BY NAME, not a count of them. A count is satisfied by
+           any two of three, so when one card stopped drawing the other two
+           carried it - which is how two of the three seeds here sat dead
+           for weeks. Named, a card that stops drawing says WHICH. */
+        r['tidy:cards'] = heads.join(' | ') || 'EMPTY no cards at all';
+        [['offer', /library has never held/],
+         ['facts', /Bottle facts on this device/],
+         ['flightjoin', /asks? for (a )?bottles? you already own/]]
+          .forEach(pair => {
+            r['tidy:card:' + pair[0]] = heads.some(h => pair[1].test(h))
+              ? 'ok' : 'EMPTY that card did not draw: ' + heads.join(' | ');
+          });
         /* OFFER, NEVER PUBLISH. */
         r['tidy:offers'] = btns.some(b2 => /^Offer \d+ to the library$/.test(b2))
           ? 'ok' : 'EMPTY no offer button: ' + btns.join(' | ');
@@ -550,6 +603,9 @@ const dir = __dirname;
         r['tidy:actionable'] = mute.length
           ? 'EMPTY ' + mute.length + ' card(s) with nothing to press'
           : 'ok(' + cards.length + ')';
+        FB.user = wasUser;
+        delete S.custom['Probe Whisky'];
+        delete S.edits['Probe Clash'];
       } catch (e) { r['tidy:drew'] = 'THREW ' + e.message; }
 
       r.named=document.querySelectorAll('#scr-shop .sheet').length;

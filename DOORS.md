@@ -890,6 +890,7 @@ QUESTION, not the name you were going to use.
 - **`L.moreDescriptive`** — IT DECIDES NOTHING
 - **`L.movePour`** — _no comment above it_
 - **`L.myBottles`** — _no comment above it_
+- **`L.myName`** — NOT the same question as what to call YOU on your own screen, which is
 - **`L.nameAgrees`** — bottling, whatever else agrees
 - **`L.nameBuckets`** — THE SAME BOTTLE TWICE - two half-filled entries, two lookups, and an
 - **`L.nameContains`** — _no comment above it_
@@ -1052,7 +1053,6 @@ QUESTION, not the name you were going to use.
 - **`L.priceVerdict`** — Is this a good price, for THIS shelf.
 - **`L.probeCandidates`** — _no comment above it_
 - **`L.project`** — _no comment above it_
-- **`L.promptNotesInLibrary`** — Which library entries are carrying a note we invented for a flight.
 - **`L.proofBands`** — THE STRENGTH SPOKE'S ARITHMETIC, lifted for the same reason as the age
 - **`L.proofCell`** — _no comment above it_
 - **`L.proofFaultSay`** — _no comment above it_

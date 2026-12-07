@@ -241,6 +241,25 @@ async function suite(env) {
      nothing. Writing it is still the account itself or an admin, above. */
   await check('anybody signed in can read a tombstone', 'ok', () => get(r('bob', 'wiped/alice')));
   await check('a stranger still cannot', 'refused', () => get(r(null, 'wiped/alice')));
+  /* AND AN ASK TO A DELETED ACCOUNT IS REFUSED. Two live accounts each sent
+     one to an account that was gone - the second two and a half months
+     after - and both sat unanswerable for ever: the rules let somebody
+     write their own ask and never read it back, so nobody is watching the
+     one they sent, and the person asked no longer exists to answer it. The
+     tombstone is the only thing that knows an account is gone, and alice
+     carries one by now. */
+  await check('an ask to a deleted account is refused', 'refused',
+    () => set(r('carol', 'requests/alice/carol'),
+      { from: 'carol', name: 'Carol', at: at() }));
+  /* AND CLEARING THE ONES ALREADY THERE IS STILL POSSIBLE, which is why the
+     tombstone is asked in .validate and not in .write: .validate does not
+     run on a delete. Two such rows exist on the live account and an admin
+     removing them is the only road there is - bob's ask, written above
+     while alice still had an account, is the one sitting here. */
+  await check('an admin can still clear one', 'ok',
+    () => remove(r('admin', 'requests/alice/bob')));
+  await check('and nobody else can', 'refused',
+    () => remove(r('carol', 'requests/alice/bob')));
   await check('you can write your own diagnostics', 'ok', () => set(r('alice', 'diagnostics/alice'), { at: at() }));
   await check('an admin can read them', 'ok', () => get(r('admin', 'diagnostics/alice')));
   await check('nobody else can', 'refused', () => get(r('bob', 'diagnostics/alice')));
@@ -414,6 +433,26 @@ function mutants() {
     + ".child(data.child('owner').val()).exists()";
   out.push(['a tombstone kills every later link too', d,
     'a link carol published after coming back reads']);
+  /* AND THE ASK RULE WITHOUT THE TOMBSTONE, which is how it stood until
+     2026-12-06: anybody could go on asking an account that was gone, and
+     nothing anywhere said so. */
+  d = base();
+  w(d).requests.$toUid.$fromUid['.validate'] =
+    "newData.hasChildren(['from','name','at'])";
+  out.push(['an ask to a deleted account is accepted', d,
+    'an ask to a deleted account is refused']);
+  /* AND THE OTHER WAY ROUND: asking the tombstone in .write rather than in
+     .validate. .write runs on a delete too, so the two rows already sitting
+     on the live account could never be cleared by anybody - and nothing an
+     existing check does deletes an ask addressed to a wiped account. */
+  d = base();
+  w(d).requests.$toUid.$fromUid['.write'] =
+    "auth != null && (($fromUid === auth.uid || $toUid === auth.uid)"
+    + " || (!newData.exists() && root.child('bz-apps/whisky/admins')"
+    + ".child(auth.uid).exists()))"
+    + " && !root.child('bz-apps/whisky/wiped').child($toUid).exists()";
+  out.push(['the tombstone also refuses a delete', d,
+    'an admin can still clear one']);
   return out;
 }
 

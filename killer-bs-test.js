@@ -5758,6 +5758,47 @@ eq('different names do not', L.nameKey('Marcus') === L.nameKey('Ellen'), false);
 sec('what the directory may hold');
 // A whitelist, not a trim: adding a field to the profile must not quietly
 // widen what everyone else can see.
+/* WHAT OTHER PEOPLE CALL YOU, ASKED IN ONE PLACE.
+
+   Four call sites answered this and two of them fell back to the Google
+   account's given name while two read the typed name raw - so an account
+   that had never typed one published an empty name, and buddyName answered
+   "a buddy" for somebody the directory knew by name, on every chip, sheet
+   and host card his buddies draw. One live account was in that state.
+
+   THE DIRECTORY AND THE PUBLISHED VIEW ARE THE TWO THAT HAD IT RAW, and
+   they are the two a buddy reads, so the property asserted here is that a
+   name travels at all when none was typed. */
+{
+  const goog = { displayName: 'Nikolai Petrov', email: 'nik@example.com' };
+  eq('a typed name wins', L.myName('Smoky Bill', goog), 'Smoky Bill');
+  eq('and is tidied on the way', L.myName('  Smoky Bill  ', goog),
+    'Smoky Bill');
+  eq('a blank name falls back to the account', L.myName('', goog),
+    'Nikolai');
+  eq('and so does one that is only spaces', L.myName('   ', goog),
+    'Nikolai');
+  /* THE GIVEN NAME ONLY: a surname is not needed to tell three friends
+     apart, and it is more than somebody typing nothing asked to disclose. */
+  eq('never the surname', /Petrov/.test(L.myName('', goog)), false);
+  /* AN ADDRESS IS THE LAST RESORT AND IT ARRIVES LOWERCASE, because
+     L.cleanName tidies spacing and does not case. Asserted as it is rather
+     than as it ought to read: every account on this database signed in with
+     Google and has a display name, so this branch is the one nobody has
+     ever hit, and casing it would mean a third name-casing door. */
+  eq('an account with only an address still travels',
+    L.myName('', { email: 'smoky.bill@example.com' }), 'smoky bill');
+  eq('and nothing at all is still nothing', L.myName('', null), '');
+  /* THE FAULT ITSELF: a directory entry needs a name, so the account with
+     no typed name got none - while the view published '' beside it. Both
+     ask one door now, so both say the same thing. */
+  eq('a name travels even where none was typed',
+    !!L.directoryEntry('uid-9', L.myName('', goog), true), true);
+  eq('and the two agree about what it is',
+    L.directoryEntry('uid-9', L.myName('', goog), true).name,
+    L.myName('', goog));
+}
+
 const entry = L.directoryEntry('uid-123', '  BZ  ', true);
 eq('only uid, name and key', Object.keys(entry).sort(), ['key', 'name', 'uid']);
 eq('the name is cleaned', entry.name, 'BZ');
@@ -12676,23 +12717,6 @@ sec('§196 a flight prompt is not published');
   eq('a bottle with no note publishes no note',
     L.libraryEntry({ name: 'X', proof: 90 }).tn, undefined);
 
-  // Finding the ones that went out before the rule existed. The library
-  // cannot answer this alone — it does not keep tnFrom — but the shelf can.
-  {
-    const lib = {};
-    lib[L.libKey(prompt.name)] = { name: prompt.name, tn: { nose: 'p' } };
-    lib[L.libKey(real.name)] = { name: real.name, tn: { nose: 'a' } };
-    const found = L.promptNotesInLibrary({ a: prompt, b: real }, lib);
-    eq('the invented one is found', found.map(x => x.name),
-      ['Weller Special Reserve']);
-    eq('and by the key the library uses', found[0].key,
-      'weller_special_reserve');
-    eq('a prompt that never reached the library is not listed',
-      L.promptNotesInLibrary({ a: prompt }, {}), []);
-    eq('and an entry with no note is not listed',
-      L.promptNotesInLibrary({ a: prompt },
-        { weller_special_reserve: { name: prompt.name } }), []);
-  }
 }
 
 /* §197  the queue and the publisher agree about what a note is ---------
@@ -19425,51 +19449,17 @@ sec('§271 rows carry the key the map holds them under');
     true);
 }
 
-/* §272  a real note is not a prompt to take back --------------------
+/* §272  RETIRED 2026-12-06, and the number stays taken ---------------
  *
- * BZ ran a fill: 118 to do, 8 asked, 7 written, 110 left — the loop
- * working — and then the library offered to take back seven notes. The
- * seven it had just correctly written.
- *
- * promptNotesInLibrary flagged any library entry whose SHELF copy carried
- * a flight-card note. The shelf keeps its prompt; the fill writes a real
- * note into the LIBRARY. Two different objects, and only one of them has a
- * prompt in it.
+ * It held promptNotesInLibrary, which found library entries carrying a note
+ * written for a flight card. The only repair that function ever had was an
+ * update to the shared library, which only an admin may write and which the
+ * app may not even ask about - so it went with its card, and the function
+ * went with it. The road it policed is closed at the source, and the
+ * libraryEntry assertions above are where that is proved: `tn` is deleted
+ * wherever `tnFrom` is set, so a prompt cannot reach the library to be taken
+ * back. The story is in CHANGELOG.md and the note above openShelfTidy.
  */
-sec('§272 taking back only what was invented');
-{
-  const shelf = { a: { k: 'a', name: 'Aberlour A Bunadh',
-                       tnFrom: 'PEAT IS A POSTCODE',
-                       tn: { nose: 'the prompt text' } } };
-  const key = L.libKey('Aberlour A Bunadh');
-
-  /* Written by a lookup: it has a source, which a published prompt never
-     had, and the words differ from the prompt. Not ours to take back. */
-  eq('a note the fill wrote is left alone',
-    L.promptNotesInLibrary(shelf,
-      { [key]: { name: 'Aberlour A Bunadh', tn: { nose: 'sherry' },
-                 tnSrc: 'model' } }).length, 0);
-  eq('and so is one whose words differ from the prompt',
-    L.promptNotesInLibrary(shelf,
-      { [key]: { name: 'Aberlour A Bunadh',
-                 tn: { nose: 'something else entirely' } } }).length, 0);
-
-  /* The thing this exists for: the prompt itself, published before
-     libraryEntry was taught not to. */
-  eq('the prompt itself is still offered back',
-    L.promptNotesInLibrary(shelf,
-      { [key]: { name: 'Aberlour A Bunadh',
-                 tn: { nose: 'the prompt text' } } }).length, 1);
-
-  /* A shelf bottle with no prompt is never in question. */
-  eq('a shelf note that was never a prompt is not flagged',
-    L.promptNotesInLibrary(
-      { b: { k: 'b', name: 'Blue Spot', tn: { nose: 'mine' } } },
-      { [L.libKey('Blue Spot')]: { name: 'Blue Spot',
-                                   tn: { nose: 'mine' } } }).length, 0);
-  eq('and an empty library offers nothing back',
-    L.promptNotesInLibrary(shelf, {}).length, 0);
-}
 
 /* §273  a number as a spreadsheet writes it -------------------------
  *

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.61  Build 2026-12-06 09:39 PM ET
+     Version : v2.9.62  Build 2026-12-06 11:49 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.62  2026-12-06  What other people call you is asked in ONE place, an ask to a deleted account is refused, and the one repair the app could never make is gone.
 // v2.9.61  2026-12-06  Once a shelf is of ample size, the share decides which titles it has earned, and a shelf under that size is read by a shorter list of its own.
 // v2.9.60  2026-12-06  The install arrow now appears on an iPhone and says how, the dot on the Settings gear counts only what you can act on, and a share sheet somebody…
 // v2.9.59  2026-12-06  A verdict stamped on a library offer is kept only while the rule it names is still true, which clears five offers that had been stuck behind a…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.55  2026-12-06  Photographing a shelf, in four parts, then four things found by opening the app and one learned about the checks themselves.
 // v2.9.54  2026-12-06  Guests, in six parts: the people you pour for who have no account.
 // v2.9.53  2026-12-06  Guests, in six parts: the people you pour for who have no account.
-// v2.9.52  2026-12-06  Whose shelf counts on Taste now names the buddies.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3310,8 +3310,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.61';
-const BUILD_TIME  = '2026-12-06 09:39 PM ET';
+const APP_VERSION = '2.9.62';
+const BUILD_TIME  = '2026-12-06 11:49 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9753,7 +9753,7 @@ L.FEATURES = [
       + 'already chosen. It appears only when a real one-variable pair is '
       + 'open, so most bottles do not show one.' },
   { term: 'Replace flight-card notes', src: 'Shelf tools',
-    def: 'A note written on a flight card is a prompt to read aloud beside other pours \u2014 it describes the evening, not the whiskey. This replaces those notes in the library. It appears only when there are some.' },
+    def: 'A note written on a flight card is a prompt to read aloud beside other pours \u2014 it describes the evening, not the whiskey. This looks each one up and replaces it ON YOUR SHELF, then offers the result to the library, which takes it only for a bottling the library does not already hold. It appears only when there are some.' },
   { term: 'Sharing check', src: 'the admin page',
     def: 'Why one person can see a shelf and the other cannot. A share is four records \u2014 a grant and an index each way \u2014 and an accept can half land. This reads all four for everyone you share with, says which is missing, and repairs it by matching the index to the grant. It never hands out access.' },
   { term: 'Clear it', src: 'Running this, beside Copy the log',
@@ -18993,26 +18993,6 @@ L.libraryEntry = function (p, brands) {
   return out;
 };
 
-/* Which library entries are carrying a note we invented for a flight. */
-L.promptNotesInLibrary = function (catalog, lib) {
-  const out = [];
-  Object.values(catalog || {}).forEach(p => {
-    if (!p || !p.tnFrom) return;
-    const key = L.libKey(p.name);
-    const there = (lib || {})[key];
-    if (!there || !there.tn || !there.tn.nose) return;
-    /* The SHELF having a flight-card note does not mean the LIBRARY has one:
-       the bulk fill writes a real note there while the shelf keeps its
-       prompt. A recorded source (a published prompt never had one) or text
-       that differs from the prompt each prove the library's note is real. */
-    if (there.tnSrc) return;
-    const shelfNose = (p.tn && p.tn.nose) ? String(p.tn.nose).trim() : '';
-    if (shelfNose && String(there.tn.nose).trim() !== shelfNose) return;
-    out.push({ key: key, name: p.name });
-  });
-  return out.sort((a, b) => a.name.localeCompare(b.name));
-};
-
 // L.CORRECTABLE: the fields a correction may touch. A name change is a
 // different bottle, and a key change would orphan every reference to it.
 // A key Firebase will accept, derived from the name and stable across
@@ -19240,9 +19220,14 @@ L.liveOrphanFaults = function (wiped, nodes) {
       + ' to an account that has been deleted: '
       + orphans.slice(0, 4).map(L.livePath).join(', '),
     'A deleted account cannot sign in to clear up after itself, so nothing '
-      + 'here will. An ask under requests/ does clear itself, the next time '
-      + 'the person who sent it opens Buddies - so a count that keeps '
-      + 'growing means nobody is opening that screen.',
+      + 'here will - INCLUDING an ask addressed to it, which only an admin '
+      + 'can remove. The rules let somebody write their own ask and not read '
+      + 'it back, and the Buddies screen reads the asks sent TO you, so '
+      + 'nobody is watching the one they sent. The rules refuse a NEW one '
+      + 'now; these are the ones that arrived before that. No screen can '
+      + 'clear them - an admin may delete a named ask but may not LIST '
+      + 'either wiped or requests, so there is nothing to draw a list from. '
+      + 'Clear the paths above with the admin key.',
     gone.length + ' deleted accounts')];
 };
 
@@ -36673,6 +36658,32 @@ L.suggestName = function (user) {
   return L.cleanName(em.replace(/[._-]+/g, ' '));
 };
 
+/* WHAT OTHER PEOPLE CALL YOU, asked in ONE place.
+
+   SIX places asked it and they did not agree: a flight record, a pour, the
+   presence stamp and a buddy request all fell back to the Google account's
+   given name, while the published view and the directory entry read
+   S.displayName raw. So an account that has never typed a name publishes an
+   empty one - and buddyName answers "a buddy" for somebody the directory
+   knows by name, on every chip, sheet and host card his buddies draw. One
+   live account is in exactly that state, and another's asks carry the given
+   name while his own screen says something longer.
+
+   THE CAP COMES FOR FREE and has to: cleanName cuts at NAME_MAX, which is
+   the 24 the rules cap a request's name at, and suggestName cleans both of
+   its own branches. A name over the cap would be refused by the rules with
+   nothing said - the shape that refused 45 writes in a day.
+
+   NOT the same question as what to call YOU on your own screen, which is
+   "You" and is answered where it is asked. This is the name that travels. */
+L.myName = function (displayName, user) {
+  const typed = L.cleanName(displayName);
+  if (typed) return typed;
+  /* The suggestion, which is already what two of the four did. */
+  const from = L.suggestName(user);
+  return from;
+};
+
 // What a directory entry may contain. Written as a whitelist rather than
 // trimmed by hand, so adding a field to the profile cannot quietly widen
 // what everyone can see.
@@ -41850,7 +41861,7 @@ function pourNow(k, opts) {
   const uid = o.guest ? ((S.guests || {})[o.guest] || {}).uid : '';
   const sent = uid ? shareTasting(
     L.tastingRecord({ title: L.POUR_TITLE }, [k], S.catalog, [uid],
-      S.displayName || L.suggestName(FB.user), o.when || L.todayISO()),
+      L.myName(S.displayName, FB.user), o.when || L.todayISO()),
     'the pour you shared with ' + L.guestName(S.guests, o.guest)) : null;
 
   // Undo lives in the toast, because a one-tap control needs a one-tap
@@ -43944,9 +43955,25 @@ function putBottlesBack(btn) {
 
    EVERY CARD HERE CAN BE ACTED ON BY WHOEVER SEES IT. That is the entry
    condition, not a nice-to-have: a row that reports something and offers no
-   way to put it right is not a finding. Which is why the one finding
-   whose only repair was a library write is not here - see the note in
-   b7_tidy, and the report.
+   way to put it right is not a finding. Which is why NEITHER finding whose
+   only repair was a library write is here - see the note in b7_tidy, and
+   the report.
+
+   THE SECOND ONE LEFT ON 2026-12-06, and it had been drawing a button that
+   could not work. It reviewed library notes that came off a flight card and
+   took them back with an update to `bz-apps/whisky/shared`, which only an
+   admin may write - and this page must not know who is an admin, so for
+   everybody but one account every press was refused. The road is closed at
+   the source as well: the one door every publishing path goes through
+   deletes `tn` wherever `tnFrom` is set, so a flight-card note can no
+   longer reach the library at all. Measured the day it went: nought on all
+   six accounts, and no library entry of the 790 carries `tnFrom`. The only
+   question the admin page can ask without a shelf is "a note with no
+   recorded source", which is 131 of the 750 entries that carry a note - a
+   seeding backlog, not a finding, so it was not drawn there either. It
+   comes back the way the other one does, when the app can offer a
+   correction for an admin to accept: an offer today is an ADDITION, and
+   `libraryAccepts` refuses a key the library already holds.
 
    IT USES THE SCAN SCREEN, which the app still has and which nothing else
    opens any more. */
@@ -43966,10 +43993,8 @@ function openShelfTidy() {
     }
     host.innerHTML = '';
     const all = LIB.products || {};
-    /* WHAT YOU HOLD THAT THE LIBRARY DOES NOT, and the notes written for a
-       flight card that reached it. */
+    /* WHAT YOU HOLD THAT THE LIBRARY DOES NOT. */
     libraryShelfSteps(host, all, draw);
-    inventedNotesCard(host, all, draw);
     /* WHAT THIS DEVICE IS HOLDING THAT BELONGS TO EVERYBODY. */
     shelfFactsCard(host, draw);
     /* A FLIGHT ASKING FOR A BOTTLE YOU ALREADY OWN. Its repair writes YOUR
@@ -52049,105 +52074,6 @@ function libraryShelfSteps(box, all, after) {
   }
 }
 
-/* NOTES WRITTEN FOR A FLIGHT CARD, REVIEWED. Its own function since
-   2026-10-27: giving both cards on Tidy your shelf a heading took
-   libraryShelfSteps thirteen lines over the hundred-line ceiling, and the
-   ceiling does not move. They were never one thing - one offers
-   bottles the library has never held, this reviews sentences that reached
-   it pretending to describe a whiskey - they only shared a function
-   because they shared a page. */
-function inventedNotesCard(box, all, after) {
-  /* Notes written onto a flight card are prompts for that room, not
-     descriptions, and a published entry does not carry tnFrom - so only
-     the shelf it came from can find the ones that reached the library. */
-  const invented = L.promptNotesInLibrary(S.catalog, all);
-  if (invented.length) {
-    /* A CARD, like the one above it. This was a bare button under a card on
-       Tidy your shelf, which is the same fault one step along and the one a
-       reader meets second. */
-    const nc = el('div', 'sheet');
-    nc.appendChild(el('h3', null, 'Notes written for a flight card'));
-    nc.appendChild(el('div', 'sub',
-      'Sentences meant to be read aloud beside other pours, which reached '
-      + 'the library as though they described the whiskey. They came off '
-      + 'your shelf, so only your shelf can find them.'));
-    /* A LIST, not a yes-or-no: whether a sentence reads as a prompt or a
-       description cannot be judged unseen, so each shows its words and is
-       ticked on its own. */
-    const cb = el('button', 'btn wide', 'Review ' + invented.length
-      + ' invented note' + (invented.length === 1 ? '' : 's'));
-    cb.style.marginTop = '10px';
-    cb.onclick = () => {
-      const picked = {};
-      invented.forEach(x => { picked[x.key] = true; });
-      openModal('Notes written for a flight card', m => {
-        m.appendChild(el('div', 'sub',
-          'Written to be read aloud beside other pours, '
-          + 'not to describe the whiskey. Deselect any that '
-          + 'reads as a real note — only the note is removed, and the '
-          + 'rest of the entry stays.'));
-        const list = el('div', 'recent');
-        list.style.marginTop = '9px';
-        invented.forEach(x => {
-          const entry = all[x.key] || {};
-          const tn = entry.tn || {};
-          const r = el('button', 'item');
-          r.style.cssText = 'width:100%;text-align:left';
-          const left = el('div');
-          left.appendChild(el('div', 'nm oneline', x.name));
-          // The actual words, which is the whole of the decision.
-          const words = [tn.nose, tn.palate, tn.finish]
-            .filter(Boolean).join(' · ');
-          left.appendChild(el('div', 'sub',
-            words ? '\u201c' + words.slice(0, 140) + '\u201d'
-                  : '(no words on it)'));
-          const mine = (S.catalog[x.key] || {}).tnFrom;
-          if (mine) {
-            left.appendChild(el('div', 'src', 'from the card for '
-              + L.sentenceCase(String(mine))));
-          }
-          r.appendChild(left);
-          const tick = el('div', 'pf', '\u2713');
-          r.appendChild(tick);
-          r.onclick = () => {
-            picked[x.key] = !picked[x.key];
-            tick.textContent = picked[x.key] ? '\u2713' : '\u2014';
-          };
-          list.appendChild(r);
-        });
-        m.appendChild(list);
-        const go = el('button', 'btn wide btn-gold', 'Take back selected');
-        go.style.marginTop = '11px';
-        go.onclick = () => {
-          const take = invented.filter(x => picked[x.key]);
-          if (!take.length) { toast('Nothing selected'); return; }
-          const updates = { stamp: Date.now() };
-          take.forEach(x => {
-            updates['catalog/products/' + x.key + '/tn'] = null;
-            updates['catalog/products/' + x.key + '/tnSrc'] = null;
-          });
-          firebase.database().ref('bz-apps/whisky/shared').update(updates)
-            .then(() => {
-              appLog('library: took back ' + take.length
-                + ' flight-card notes');
-              LIB.products = null;
-              closeModal();
-              toast(take.length + ' taken back');
-              renderLibraryScreen();
-            })
-            .catch(e => toast(sayError(e)));
-        };
-        m.appendChild(go);
-        const no = el('button', 'btn ghost wide', 'Leave them');
-        no.onclick = closeModal;
-        m.appendChild(no);
-      });
-    };
-    nc.appendChild(cb);
-    box.appendChild(nc);
-  }
-}
-
 /* RESTING A WHOLE FINDING, or accepting it. A verdict is written where every
    admin reads it, because it is a judgment about a shared row rather than this
    device's opinion of it - and some findings ARE correct as stored, so a check
@@ -59025,7 +58951,7 @@ function runFlightNow(f, after, when, extra) {
      does not write to a guest. */
   if ((rec.with || []).length && FB.user) {
     shareTasting(L.tastingRecord(f, poured, S.catalog, rec.with,
-      S.displayName || L.suggestName(FB.user), when),
+      L.myName(S.displayName, FB.user), when),
       'the evening you shared with ' + rec.with.length
         + (rec.with.length === 1 ? ' buddy' : ' buddies'));
   }
@@ -60730,7 +60656,7 @@ function fbCheckInherited() {
 function fbTouchStats() {
   if (!FB.user) return;
   fbStatsRef().child(FB.user.uid).update({
-    name: S.displayName || L.suggestName(FB.user) || '',
+    name: L.myName(S.displayName, FB.user),
     at: Date.now(),
     version: APP_VERSION
   }).catch(e => appLog('presence not recorded: ' + ((e && e.message) || e)));
@@ -60940,7 +60866,8 @@ function fbSharedWithRef(){ return firebase.database().ref('bz-apps/whisky/share
 // flagging it hidden, because a hidden row is still a row somebody can read.
 function fbPublishName() {
   if (!FB.user) return Promise.resolve();
-  const entry = L.directoryEntry(FB.user.uid, S.displayName, S.findable);
+  const entry = L.directoryEntry(FB.user.uid,
+    L.myName(S.displayName, FB.user), S.findable);
   const ref = fbDirRef().child(FB.user.uid);
   return entry ? ref.set(entry) : ref.remove();
 }
@@ -60964,7 +60891,7 @@ function fbSendRequest(toUid, inv) {
   const ref = fbReqRef().child(toUid).child(FB.user.uid);
   const base = {
     from: FB.user.uid,
-    name: S.displayName || L.suggestName(FB.user),
+    name: L.myName(S.displayName, FB.user),
     at: Date.now()
   };
   const tok = String(inv || '').slice(0, L.INV_CAP);
@@ -61271,7 +61198,9 @@ function fbSharesMine() {
 /* What a buddy may see, written explicitly rather than by omission. */
 function fbBuildShared() {
   const out = {
-    name: S.displayName || '',
+    /* THROUGH THE ONE DOOR: a blank here is what makes a buddy read as
+       "a buddy" on every screen that names him. */
+    name: L.myName(S.displayName, FB.user),
     at: Date.now(),
     // Your shelf, and your corrections to the base. WITHOUT where each bottle
     // came from: a gift carries somebody's name, which is not the owner's to
@@ -62780,7 +62709,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.61</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.62</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

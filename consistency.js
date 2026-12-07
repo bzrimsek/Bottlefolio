@@ -932,6 +932,16 @@ const askBlock = (() => {
    relabels or clamps - but they are listed rather than reasoned about,
    because the point is to catch the NEXT one. */
 const TWO_DOORS_OK = [
+  /* A FALLBACK, NOT A SECOND ANSWER. L.cleanName stays the one place that
+     tidies a typed name and L.suggestName the one place that reads a name
+     off the Google account; myName is the order in which they are asked,
+     which is the whole of its job and the thing four call sites disagreed
+     about. Two of them fell back to the account and two did not, so an
+     account that had never typed a name published an empty one and every
+     screen that names that buddy said "a buddy" instead. Inlining either
+     half at a call site is what this check exists to catch. */
+  'myName>cleanName',
+  'myName>suggestName',
   /* A FILTER, NOT A SECOND ANSWER. L.guestList stays the one place that
      knows which guests are live, and both of these ask it. guestsHere then
      drops the ones who hold a buddy account, because being a buddy is
@@ -4148,13 +4158,79 @@ check('no fixed svg id is emitted by a repeated drawing',
 
   /* AND THE REQUEST STILL DEMANDS ONLY THE THREE. An id that became
      REQUIRED would refuse every request from an app build that sends none,
-     which is every installed copy until each one updates. */
+     which is every installed copy until each one updates.
+
+     IT READS TO THE CLOSING BRACKET AND NOT TO THE CLOSING QUOTE, because
+     the same .validate carries the tombstone clause below. Pinned on the
+     `)` straight after `'at'`, so a fourth name inside hasChildren still
+     fails here however the rest of the condition grows. */
   check('an invite id is optional on a request',
-    /"\.validate"\s*:\s*"newData\.hasChildren\(\['from','name','at'\]\)"/
+    /"\.validate"\s*:\s*"newData\.hasChildren\(\['from','name','at'\]\)/
       .test(rulesText) ? []
       : ['the buddy request no longer validates on exactly from, name and '
-         + 'at \u2014 if an invite id became required, every app build that '
+         + 'at — if an invite id became required, every app build that '
          + 'sends none is refused']);
+
+  /* AND AN ASK TO A DELETED ACCOUNT IS REFUSED. Two live accounts each sent
+     one to an account that was gone, the second two and a half months after
+     the wipe, and both sat unanswerable for ever: the rules let somebody
+     write their own ask and never read it back, so nobody watches the one
+     they sent and the person asked no longer exists to answer it. The
+     tombstone is the only thing that knows an account is gone.
+
+     IN .validate AND NOT IN .write, which is what keeps the rows already
+     there removable - .validate does not run on a delete, and an admin
+     clearing them is the one road there is. rulestest.js holds both halves
+     in the emulator, with a mutant each way. */
+  check('an ask to a deleted account is refused',
+    /hasChildren\(\['from','name','at'\]\) && !root\.child\('bz-apps\/whisky\/wiped'\)\.child\(\$toUid\)\.exists\(\)"/
+      .test(rulesText) ? []
+      : ['the buddy request no longer asks the tombstone — anybody '
+         + 'can go on asking an account that is gone, and nothing '
+         + 'anywhere says so']);
+}
+
+/* THE APP WRITES NOTHING INTO THE SHARED LIBRARY.
+ *
+ * BZ's rule - only an admin writes the shared library, everybody else offers
+ * - became true of the code on 2026-10-27 and was held by audit.py naming
+ * twenty-four moved functions. A name list cannot see a NEW write, and one
+ * survived the move: a card on Tidy your shelf took back library notes with
+ * an update to bz-apps/whisky/shared, which only an admin may make from a
+ * page that must not know who is an admin. Every press of it was refused for
+ * everybody but one account.
+ *
+ * So this asks the question by PATH rather than by name: no write of any
+ * kind, through a ref or through a composed update key, into shared. Reads
+ * are the whole of what the app does there - the library, removed, renamed,
+ * the brand registry - and every one of them is a .once or a query.
+ */
+{
+  const lines = blankComments(src).split('\n');
+  const bad = [];
+  lines.forEach((l, i) => {
+    /* A WRITE THROUGH A REF. The path and the write method can sit on one
+       line (ref('...shared').update) or the ref can be held in a const and
+       written later, so this reads the whole statement the ref opens: up to
+       four lines, which is longer than any of the app's own ref chains. */
+    const m = /ref\(\s*'bz-apps\/whisky\/shared(?:\/[^']*)?'\s*\)/.exec(l);
+    if (m) {
+      const stmt = lines.slice(i, i + 4).join(' ');
+      if (/\.(update|set|push|remove|transaction)\s*\(/.test(stmt)) {
+        bad.push((i + 1) + ': ' + l.trim().slice(0, 90));
+      }
+    }
+    /* AND A COMPOSED KEY. fbEncodePaths-style updates address shared by
+       string: an update whose key starts shared/ is the same write. */
+    if (/\[\s*'shared\//.test(l) || /'shared\/[^']*'\s*\]\s*=/.test(l)) {
+      bad.push((i + 1) + ': ' + l.trim().slice(0, 90));
+    }
+  });
+  check('the app writes nothing into the shared library',
+    bad.length === 0 ? []
+      : ['index.html writes into bz-apps/whisky/shared, which only an admin '
+         + 'may do - and the app cannot ask who is an admin, so the write is '
+         + 'refused for everybody else: ' + bad.join('; ')]);
 }
 
 /* A WRITE THE ACCOUNT REFUSES, AND NOBODY IS TOLD.
