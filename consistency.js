@@ -1824,14 +1824,16 @@ check('no fixed svg id is emitted by a repeated drawing',
        not be reached. Any of them and All of us draw only with two or more
        buddies picked, which `draws` sees because it reads the source. */
     'Just me', 'Any of them', 'All of us',
-    /* THE GUEST CONTROLS. Nobody in particular is the state the who control
-       opens in, so it is the one label a person sees before they have done
-       anything; Someone new and Add them are the sheet that takes a name;
+    /* THE GUEST CONTROLS. Just me is the state the who control opens in, so
+       it is the one label a person sees before they have done anything - and
+       it is the SAME word the spin's own control uses, declared once as
+       L.SOLO_SAY, which is why it is listed in both groups above rather than
+       spelt differently in each; Someone new and Add them take a name;
        Invite one to join is the buddy link, reached from the guest sheet and
        from a flight. Guests is the heading on the flight's own row and is
        looked up as one, since it sits beside Who was there and is not the
        same thing. */
-    'Nobody in particular', 'Someone new', 'Add them', 'Invite one to join',
+    'Just me', 'Someone new', 'Add them', 'Invite one to join',
     'Guests',
     /* THE ROOM, added 2026-12-07. The ladder follows ONE person and the pour
        reaches everybody, so these two are not the same control: Anyone else
@@ -1864,7 +1866,7 @@ check('no fixed svg id is emitted by a repeated drawing',
     /* AND THE ONE PLACE THE LIST IS KEPT, 2026-12-06. Inviting sat in the
        Who is here sheet, the buddy link on the pouring screen and Take off
        back in the sheet, so no one screen answered who you pour for. */
-    'Pours', 'Guests', 'Who you pour for', 'Invite to join',
+    'Pours', 'People', 'Who you pour for', 'Manage the list', 'Invite to join',
     'Take off the list',
     /* THE TWO ROADS TO A POUR FOR A GUEST, 2026-12-06. The screen had only
        the taste road, so the only way to a bottle you had already chosen was

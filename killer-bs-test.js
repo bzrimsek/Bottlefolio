@@ -725,6 +725,67 @@ eq('a verb still carries', L.scoreToast(5, 'Poured'),
   'Poured \u2014 top of the shelf');
 eq('a real score still reads', L.scoreOf('a', scH), 5);
 
+sec('a pour out reaches the room');
+/* The shape the away pour has to produce, and the shape it produced before:
+   L.tastingRecord answered null without a product key, so a pour out named
+   who was there and reached nobody. */
+const awCat = { lag16: { name: 'Lagavulin 16', dist: 'Lagavulin', proof: 86 } };
+const awRec = L.tastingRecord({ title: 'a pour' }, [{ name: 'Nikka From The Barrel' }],
+  awCat, ['u2'], 'Brian', '2026-12-08');
+eq('a keyless pour makes a record', !!awRec, true);
+/* Null-safe on purpose: a mutant that answers null must fail each of these
+   on its own, not crash the run before they are reached. */
+eq('and the row carries the name alone',
+  (awRec || {}).pours, [{ name: 'Nikka From The Barrel' }]);
+eq('with no k field at all',
+  'k' in (((awRec || {}).pours || [{}])[0]), false);
+eq('the room and the host travel',
+  [(awRec || {}).who, (awRec || {}).host, (awRec || {}).at],
+  [['u2'], 'Brian', '2026-12-08']);
+eq('a keyed pour out is still a keyed row',
+  L.tastingRecord({ title: 'a pour' }, ['lag16'], awCat, ['u2'], 'B', '2026-12-08')
+    .pours[0], { k: 'lag16', name: 'Lagavulin 16', dist: 'Lagavulin', proof: 86 });
+eq('a key the catalogue does not hold is still dropped',
+  L.tastingRecord({ title: 'a pour' }, ['nope'], awCat, ['u2'], 'B', '2026-12-08'),
+  null);
+eq('a nameless away row is dropped',
+  L.tastingRecord({ title: 'a pour' }, [{ name: '   ' }], awCat, ['u2'], 'B',
+    '2026-12-08'), null);
+eq('one bottle named twice is poured once',
+  ((L.tastingRecord({ title: 'a pour' },
+    [{ name: 'Nikka From The Barrel' }, { name: 'nikka from the barrel' }],
+    awCat, ['u2'], 'B', '2026-12-08') || {}).pours || []).length, 1);
+/* Deliberately NOT one pour. A flight may hold two bottlings the name door
+   would pair, so the key is the identity where there is one; collapsing by
+   name would drop a pour out of a shared evening. */
+eq('a keyed row is itself by its key, not its name',
+  L.tastingRecord({ title: 'a pour' }, ['lag16', { name: 'Lagavulin 16' }],
+    awCat, ['u2'], 'B', '2026-12-08').pours.length, 2);
+eq('nobody in the room, no record',
+  L.tastingRecord({ title: 'a pour' }, [{ name: 'X' }], awCat, [], 'B',
+    '2026-12-08'), null);
+/* THE RECEIVING HALF ALREADY RESOLVED IT, which is why only the sender had to
+   change: a keyless row matches the reader's own catalogue by name. */
+const awHeld = [{ k: 'ntb', status: 'open' }];
+const awMine = { ntb: { k: 'ntb', name: 'Nikka From The Barrel' } };
+eq('the reader resolves a keyless row off their own catalogue',
+  (L.tastingForGuest(awRec, awMine, awHeld) || {}).pours, [{ k: 'ntb',
+    name: 'Nikka From The Barrel' }]);
+eq('and offers it where they hold none of it',
+  ((L.tastingForGuest(awRec, awMine, []) || {}).offers || []).length, 1);
+eq('an offered row is not a pour',
+  ((L.tastingForGuest(awRec, awMine, []) || {}).pours || ['x']).length, 0);
+
+sec('who in the room gets a copy');
+const rsG = { nik: { name: 'Nik', uid: 'u1' }, mo: { name: 'Mo' },
+  ren: { name: 'Ren', uid: 'u3' } };
+eq('the guests who hold an account', L.roomShare(rsG, ['nik', 'mo'], []), ['u1']);
+eq('plus the buddies poured for',
+  L.roomShare(rsG, ['nik'], ['u9']), ['u1', 'u9']);
+eq('a buddy already named as a guest is named once',
+  L.roomShare(rsG, ['nik', 'ren'], ['u1', 'u3']), ['u1', 'u3']);
+eq('an empty room is empty', L.roomShare(rsG, [], []), []);
+
 sec('a wish, sent');
 const nE = { name: 'Lagavulin 16', k: 'lag16' };
 eq('a nudge carries the bottle and the key',
@@ -6455,13 +6516,20 @@ eq('a restricted spin still pays out',
 const LIVE3 = ['u1', 'u2', 'u3'];
 eq('nobody picked and no mode is just me',
   L.matchWhoList('', '', LIVE3).join(','), '');
-/* THE OLD MODE STILL MEANS WHAT IT MEANT. A stored `any` counted every
-   shared shelf, and must keep doing that rather than quietly become just me
-   on the build that adds the names. */
-eq('an old any counts everybody',
-  L.matchWhoList('', 'any', LIVE3).join(','), 'u1,u2,u3');
-eq('an old all counts everybody',
-  L.matchWhoList('', 'all', LIVE3).join(','), 'u1,u2,u3');
+/* NOBODY PICKED IS JUST ME, WHATEVER THE MODE - and these two assertions
+   used to demand the opposite, on the argument that a stored `any` had to
+   keep meaning every shared shelf. NOTHING IS STORED: matchWho and matchMode
+   are in neither L.SYNC_KEYS nor KEYS, so both reset to '' on every reload
+   and the old value the compatibility was for cannot exist. What the pair
+   did protect was the bug: inside one session, pressing Just me cleared the
+   names and the mode put all of them straight back, so with All of us on, a
+   bottle had to be open on every buddy's shelf at once and the spin found
+   nothing. An assertion guarding a case that cannot happen will happily
+   guard a fault instead. */
+eq('nobody picked is just me even with any left on',
+  L.matchWhoList('', 'any', LIVE3).join(','), '');
+eq('and even with all left on',
+  L.matchWhoList('', 'all', LIVE3).join(','), '');
 eq('a named subset is kept',
   L.matchWhoList('u1,u3', 'any', LIVE3).join(','), 'u1,u3');
 /* A SHARE CAN BE WITHDRAWN AT ANY TIME, and a pool naming a shelf that is no
@@ -6471,6 +6539,44 @@ eq('a buddy who stopped sharing falls out',
   L.matchWhoList('u1,u9', 'any', LIVE3).join(','), 'u1');
 eq('every name gone is just me, not everybody',
   L.matchWhoList('u9', 'any', LIVE3).join(','), '');
+/* WHY NOTHING LINED UP. The payline said "Spin to pour something" when
+   nothing could ever match, which reads as a broken machine. Which
+   constraint is responsible is measured, not guessed. */
+const EMPTY_CAT = { a: { k: 'a', name: 'Bottle A', sub: 'bourbon' },
+                    b: { k: 'b', name: 'Bottle B', sub: 'scotch' } };
+const EMPTY_BOT = [{ k: 'a', status: 'open' }, { k: 'b', status: 'open' }];
+const ANYREEL = {};
+L.REELS.forEach(r => { ANYREEL[r.id] = 'any'; });
+eq('a working payline has no gap to explain',
+  L.matchEmptyWhy(EMPTY_CAT, EMPTY_BOT, ANYREEL, [], {}), null);
+const gapB = L.matchEmptyWhy(EMPTY_CAT, EMPTY_BOT, ANYREEL, [],
+  { matchWith: [{ id: 'u1', name: 'Nik', map: {} }] });
+eq('a buddy holding none of yours is named as the reason',
+  [gapB.why, gapB.alone, gapB.names], ['buddies', 2, ['Nik']]);
+eq('and the sentence says how many you have and whose shelf',
+  L.matchEmptySay(gapB),
+  'You have 2 open, and none of them is open on Nik’s shelf.');
+const gapAll = L.matchEmptyWhy(EMPTY_CAT, EMPTY_BOT, ANYREEL, [],
+  { matchAll: true, matchWith: [{ id: 'u1', name: 'Nik', map: {} },
+    { id: 'u2', name: 'Mo', map: { 'bottle a': 1 } }] });
+eq('all of us names the count of shelves rather than one of them',
+  L.matchEmptySay(gapAll),
+  'You have 2 open, and none of them is open on all 2 of those shelves.');
+/* THE REELS, where they are the reason, so the sentence does not blame a
+   buddy for a hold. */
+const tight = {};
+L.REELS.forEach(r => { tight[r.id] = 'any'; });
+/* A REAL FACE NEITHER BOTTLE HAS, not an invented one: L.faceMatch does not
+   refuse a face it has never heard of, so a made-up string matched
+   everything and this assertion passed against the wrong branch. */
+tight.type = 'rye';
+const gapR = L.matchEmptyWhy(EMPTY_CAT, EMPTY_BOT, tight, [], {});
+eq('an unsatisfiable hold is the reels, not the buddies',
+  gapR && gapR.why, 'reels');
+eq('and says so', L.matchEmptySay(gapR),
+  'Nothing you have open matches the reels you are holding.');
+eq('no gap says nothing at all', L.matchEmptySay(null), '');
+
 /* THE CHANGE TAKES THE CLEANED LIST, never the stored string: re-reading it
    here would be a second answer to the question matchWhoList already
    answered, which is what the two-doors check caught. */
@@ -23833,6 +23939,144 @@ sec('\u00a7331 smoke concentrated in one house');
     'One Distillery, All Smoke');
 }
 
+sec('\u00a7331b a combined title describes bottles that exist');
+{
+  /* THE FAULT, BUILT AS A SHELF. Four heavily peated Islay bottlings and
+     four from one Kentucky house: both chips are honestly earned and the
+     overlap is ZERO, so "one distillery, all smoke" was a sentence about a
+     shelf nobody has. Three of BZ's twenty-one rotations read like this. */
+  const peaty = n => ({ k: 'lag' + n, name: 'Lagavulin ' + n,
+    dist: 'Lagavulin', sub: 'scotch', proof: 86 });
+  const bourbon = n => ({ k: 'bt' + n, name: 'Eagle Rare ' + n,
+    dist: 'Buffalo Trace', sub: 'bourbon', proof: 90 });
+  const cat = {};
+  [1, 2, 3, 4].forEach(n => { cat['lag' + n] = peaty(n); });
+  [1, 2, 3, 4].forEach(n => { cat['bt' + n] = bourbon(n); });
+  const bottles = Object.keys(cat).map(k => ({ k: k, status: 'open' }));
+  const chip = (id, n) => ({ id: id, n: n, lift: 1, why: id + ' ' + n,
+    title: id });
+  const made = L.portraitCtx(cat, bottles);
+  const env = { held: made.held, bottles: bottles,
+    hr: L.houseRegion(cat), house: 'Buffalo Trace', region: 'Islay' };
+
+  eq('four bottlings are heavily peated', made.owned
+    .filter(x => L.PORTRAIT_HAS.peat(x, env)).length, 4);
+  eq('four are from the top house', made.owned
+    .filter(x => L.PORTRAIT_HAS.house(x, env)).length, 4);
+  eq('and NOT ONE is both', L.portraitOverlap(['peat', 'house'],
+    made.owned, env), 0);
+
+  const earned = [chip('peat', 4), chip('house', 4)];
+  const kept = L.portraitSets(earned, made.owned, env);
+  eq('so the set is not offered', kept.filter(
+    g => g.ids.join('+') === 'peat+house').length, 0);
+  eq('and the picker falls back to a single chip',
+    (L.portraitPick(earned, 0, kept).from || []).length, 1);
+
+  /* AND THE SAME SHELF WITH THE OVERLAP PUT BACK MUST KEEP IT, or the gate
+     is just an off switch. Four Islay bottlings at cask strength. */
+  const cat2 = {}, b2 = [];
+  [1, 2, 3, 4].forEach(n => {
+    cat2['lag' + n] = Object.assign(peaty(n), { proof: 114 });
+    b2.push({ k: 'lag' + n, status: 'open' });
+  });
+  const made2 = L.portraitCtx(cat2, b2);
+  const env2 = { held: made2.held, bottles: b2, hr: L.houseRegion(cat2),
+    house: 'Lagavulin', region: 'Islay' };
+  eq('four at 110 proof or above', made2.owned
+    .filter(x => L.PORTRAIT_HAS.proof(x, env2)).length, 4);
+  eq('smoke and strength overlap on all four',
+    L.portraitOverlap(['peat', 'proof'], made2.owned, env2), 4);
+  eq('so smoke in one house IS offered here',
+    L.portraitSets([chip('peat', 4), chip('house', 4)], made2.owned, env2)
+      .filter(g => g.ids.join('+') === 'peat+house').length, 1);
+
+  /* THREE IS NOT ENOUGH AND FOUR IS, which is the whole of the rule: the
+     bar is the one the thinnest single chip already sets. */
+  eq('the bar is four', L.PORTRAIT_SET_FLOOR, 4);
+  const three = { held: made2.held, bottles: b2, hr: env2.hr,
+    house: 'Lagavulin', region: 'Islay' };
+  delete cat2.lag4.ppm;
+  cat2.lag4.name = 'Lagavulin 4 Unpeated';
+  const made3 = L.portraitCtx(cat2, b2);
+  eq('with one of the four no longer peated it is three',
+    L.portraitOverlap(['peat', 'house'], made3.owned, three), 3);
+  eq('and three does not earn the set',
+    L.portraitSets([chip('peat', 3), chip('house', 4)], made3.owned, three)
+      .filter(g => g.ids.join('+') === 'peat+house').length, 0);
+
+  /* A CALLER WITH NO SHELF TO TEST AGAINST GETS THE OLD ANSWER, which is
+     what every assertion above §331 relies on - and is honest: a picker
+     handed chips and nothing else cannot know what overlaps. */
+  eq('no sets argument means every earned set',
+    L.portraitPick([chip('peat', 38), chip('house', 24)], 0).title,
+    'One Distillery, All Smoke');
+
+  /* BREADTH HAS NO PER-BOTTLE MEANING and must not quietly answer false,
+     which would drop Off the Map on every shelf. */
+  eq('breadth is deliberately not a per-bottle trait',
+    L.PORTRAIT_HAS.breadth === undefined, true);
+  eq('so a set carrying it is judged on its other chips',
+    L.portraitOverlap(['breadth'], made2.owned, env2), 0);
+}
+
+sec('\u00a7331c one claim, said once');
+{
+  /* "When I cycle through my profile descriptions, a number seem to be
+     closely related." Three of his rotations were readings of one claim:
+     peat+region, peat+px+region and peat+proof+region are all smoke from
+     Islay. */
+  eq('nested either way round is one claim',
+    L.portraitNested(['peat', 'region'], ['peat', 'px', 'region']), true);
+  eq('and the other way round too',
+    L.portraitNested(['peat', 'px', 'region'], ['peat', 'region']), true);
+  eq('traits that merely share one are two claims',
+    L.portraitNested(['peat', 'px'], ['peat', 'region']), false);
+  eq('and nothing in common is two claims',
+    L.portraitNested(['peat', 'px'], ['house', 'rare']), false);
+
+  /* THE SHELF THAT MADE THE RULE, as the engine sees it. */
+  const E = require('./engine.js');
+  const his = E.shelf();
+  const hisCat = E.catalogFor(his);
+  const tH = L.tasteProfile(hisCat, his.bottles, {}, null, {});
+  const mH = L.portraitCtx(hisCat, his.bottles);
+  const envH = { held: mH.held, bottles: his.bottles,
+    hr: L.houseRegion(hisCat), house: (tH.houses[0] || {}).value,
+    region: (tH.regions[0] || {}).value };
+  const earnedH = L.portraitEarned(L.PORTRAIT_TITLES, tH, mH.ctx);
+  const keptH = L.portraitSets(earnedH, mH.owned, envH).map(g => g.title);
+
+  /* THE BROAD ONE WINS, WHICH IS THE WHOLE POINT. 26 bottlings of his are
+     peated AND from Islay; the two sets that add a trait to that describe
+     4 each. Preferring the richer set - the obvious rule - would have
+     dropped the 26 for a corner of itself. */
+  eq('smoke on Islay describes twenty-six and survives',
+    keptH.indexOf('Islay First') >= 0, true);
+  eq('and the narrower reading of it does not',
+    keptH.indexOf('Smoke and Sherry'), -1);
+  eq('nor the other narrower reading',
+    keptH.indexOf('Big Smoke'), -1);
+
+  /* AND A CLAIM THAT IS NOT NESTED WITH A SURVIVOR IS KEPT, which is why
+     the rule is greedy against survivors rather than a single sweep: peat+px
+     ties peat+px+region at 4 and loses to it, but THAT loses to peat+region
+     - and a sweep where anything may rule anything out lost the whole
+     smoke-and-PX reading. */
+  eq('smoke and PX is its own claim and stays',
+    keptH.indexOf('Sweet Smoke') >= 0, true);
+  eq('his shelf keeps five combined titles', keptH.length, 5);
+
+  /* NO TWO SURVIVORS SAY ONE THING, which is the invariant rather than a
+     list of titles - a fixture cannot satisfy this one by accident. */
+  const idsOf = t => L.PORTRAIT_SETS.filter(g => g.title === t)[0].ids;
+  let pairs = 0;
+  keptH.forEach(a => keptH.forEach(b => {
+    if (a !== b && L.portraitNested(idsOf(a), idsOf(b))) pairs++;
+  }));
+  eq('and no two of them are nested', pairs, 0);
+}
+
 sec('\u00a7332 the story argues the same case as the title');
 {
   /* BZ's card: "This is a broad shelf rather than a pointed one" under a
@@ -26313,8 +26557,27 @@ sec('a typed name is enough');
   eq('the categories come back biggest first, with their counts',
     L.pourTypes([of('irish'), of('scotch'), of('irish'), of('japanese'),
       of('irish'), of('scotch')]),
-    [{ sub: 'irish', n: 3 }, { sub: 'scotch', n: 2 },
-     { sub: 'japanese', n: 1 }]);
+    [{ sub: 'irish', n: 3, whisky: true }, { sub: 'scotch', n: 2, whisky: true },
+     { sub: 'japanese', n: 1, whisky: true }]);
+  /* WHISKEY BEFORE THE BAR, WHATEVER THE COUNTS SAY. One wheat whiskey
+     outranks five liqueurs: the shelf is a whiskey collection and the bar is
+     stock kept beside it. */
+  eq('one wheat whiskey comes before five liqueurs',
+    L.pourTypes([of('wheat')].concat(
+      [1, 2, 3, 4, 5].map(() => of('liqueur'))))
+      .map(k => k.sub), ['wheat', 'liqueur']);
+  eq('and each says which half it is in',
+    L.pourTypes([of('wheat'), of('liqueur')]).map(k => k.whisky),
+    [true, false]);
+  eq('japanese and world are whiskey',
+    L.pourTypes([of('liqueur'), of('liqueur'), of('japanese'), of('world')])
+      .map(k => k.sub), ['japanese', 'world', 'liqueur']);
+  eq('the comparator answers a sort, so ties fall through',
+    [L.whiskyFirst('wheat', 'liqueur'), L.whiskyFirst('liqueur', 'wheat'),
+     L.whiskyFirst('wheat', 'scotch'), L.whiskyFirst('rum', 'gin')],
+    [-1, 1, 0, 0]);
+  eq('an unfiled bottle counts as whiskey, as L.isWhisky says',
+    L.whiskyFirst('', 'rum'), -1);
   eq('and only the wide rungs get them',
     [L.POUR_WIDE.indexOf('road') >= 0, L.POUR_WIDE.indexOf('pond') >= 0,
      L.POUR_WIDE.indexOf('house') >= 0], [true, true, false]);
@@ -37549,13 +37812,40 @@ sec('\u00a7504 once a shelf is of ample size the share decides');
     mine.push(L.shelfPortrait(shelfCat, data.bottles, {}, i).title);
   }
   eq('his shelf is read by the eleven', his.owned >= L.PORTRAIT_AMPLE, true);
+  /* THE TEN SINGLE CHIPS, which is what this guard is about: a share
+     measured against the wrong denominator. The Sherry Cellar stood in this
+     list and does not belong in it - it is a SET (px + sherry + house), and
+     all three of its parts are named here in their own right. It is gone
+     from his rotation on purpose, asserted below. */
   ['Peat Head', 'Islay Regular', 'Deep on One House', 'Full Proof',
-    'Creature of Habit', 'Nobody Else\u2019s Shelf', 'The Sherry Cellar',
+    'Creature of Habit', 'Nobody Else\u2019s Shelf',
     'Been Everywhere', 'Unicorn Chaser', 'PX Lover', 'Sherry Bomb']
     .forEach(name => {
       eq('his shelf still earns ' + name, mine.indexOf(name) >= 0, true);
     });
   eq('and it still earns more than a dozen titles', mine.length > 12, true);
+
+  /* AND A COMBINED TITLE IS GONE WHEN NOTHING CARRIES BOTH TRAITS. His
+     shelf earns PX Lover, Sherry Bomb and Deep on One House separately and
+     owns NOT ONE bottling that is all three - the house is Buffalo Trace,
+     which finishes nothing in Pedro Ximenez. Three of his twenty-one
+     rotations read like that, and the first one drawn was one of them. */
+  const madeHis = L.portraitCtx(shelfCat, data.bottles);
+  const tHis = L.tasteProfile(shelfCat, data.bottles, {}, null, {});
+  const envHis = { held: madeHis.held, bottles: data.bottles,
+    hr: L.houseRegion(shelfCat), house: (tHis.houses[0] || {}).value,
+    region: (tHis.regions[0] || {}).value };
+  eq('his top house is the one that cannot be sherried',
+    envHis.house, 'Buffalo Trace');
+  eq('nothing of his is PX and sherried and from that house',
+    L.portraitOverlap(['px', 'sherry', 'house'], madeHis.owned, envHis), 0);
+  eq('so The Sherry Cellar is not in his rotation',
+    mine.indexOf('The Sherry Cellar'), -1);
+  /* AND THE TRUE ONES SURVIVE, or the gate is an off switch: 26 of his
+     bottlings are heavily peated AND from Islay. */
+  eq('Islay First describes twenty-six of his bottles',
+    L.portraitOverlap(['peat', 'region'], madeHis.owned, envHis) >= 26, true);
+  eq('and it is in his rotation', mine.indexOf('Islay First') >= 0, true);
 }
 
 sec('\u00a7503 the target a thumb aims at, and the pin next to it');

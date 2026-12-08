@@ -255,6 +255,23 @@ const SCREENS = [
        THE NAV IS MEASURED WITH WHATEVER SCREEN IS ON. It is fixed and sits
        outside .screen, so on.querySelectorAll cannot see it, and it holds
        the eight controls every other screen is reached through. */
+    /* MARKED HIDDEN AND STILL ON SCREEN. `hidden` is an attribute the app
+       sets to put a panel away, and [hidden]{display:none} is the browser's
+       own rule at (0,1,0) - so ANY author rule of equal specificity later in
+       the sheet beats it and the element never goes away. .chiprow{display:
+       flex} did exactly that to #histTabs: the Pours/Guests pair stood on
+       every sub-screen of the Taste tab and its Guests button did nothing,
+       while every guard read `.hidden`, the attribute, and passed. The app
+       had already hit this twice (nav button[hidden], .working[hidden]), so
+       the question is asked of every element on every screen rather than of
+       a named list. */
+    const ghost = [];
+    document.querySelectorAll('[hidden]').forEach(n => {
+      if (!n.getClientRects().length) return;
+      ghost.push((n.id || n.className || n.tagName)
+        + ' is marked hidden and renders ' + getComputedStyle(n).display);
+    });
+
     const MINTAP = 44;
     const small = [];
     /* Controls whose geometry carries the datum, gathered here and measured
@@ -475,6 +492,7 @@ const SCREENS = [
     return { page: doc.scrollWidth, view: window.innerWidth,
       pins: pins.slice(0, 6),
       small: small.slice(0, 6), smallN: small.length,
+      ghost: ghost.slice(0, 6), ghostN: ghost.length,
       nested: nested.slice(0, 4), edges: edges,
       parked: parked.slice(0, 6), tabs: tabsSeen, type: type,
       glyph: glyph, glyphN: glyphN,
@@ -584,6 +602,14 @@ const SCREENS = [
        which is how a selector that matched nothing looked like 38 passes.
        It now says how many it measured, and says nothing where there was
        nothing to measure. */
+    /* Reported either way, so the check is visible when it passes: one that
+       only prints on a finding cannot be seen to have stopped running. */
+    if (m.ghostN) {
+      bad(name + ' shows ' + m.ghostN + ' element(s) it marked hidden',
+        m.ghost.join(String.fromCharCode(10)));
+    } else {
+      ok(name + ' hides everything it marked hidden');
+    }
     if (m.parked.length) {
       bad(name + ' hides ' + m.parked.length + ' of its ' + m.tabs
         + ' tabs off the screen', m.parked.join(String.fromCharCode(10)));

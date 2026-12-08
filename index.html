@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.69  Build 2026-12-08 08:46 AM ET
+     Version : v2.9.70  Build 2026-12-08 10:04 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.70  2026-12-08  Nine faults found by opening the live app, and the portrait rotation now describes bottles that exist.
 // v2.9.69  2026-12-08  Pour it, rate it, share it - and fix what was already written down.
 // v2.9.68  2026-12-07  A pour now records who it was poured with and where, and a history row says so.
 // v2.9.67  2026-12-07  A pour now reaches everybody in the room, not just whoever answered the ladder's question.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.63  2026-12-07  One question and five rungs replace the three words, and what you say now changes what the app offers.
 // v2.9.62  2026-12-06  What other people call you is asked in ONE place, an ask to a deleted account is refused, and the one repair the app could never make is gone.
 // v2.9.61  2026-12-06  Once a shelf is of ample size, the share decides which titles it has earned, and a shelf under that size is read by a shorter list of its own.
-// v2.9.60  2026-12-06  The install arrow now appears on an iPhone and says how, the dot on the Settings gear counts only what you can act on, and a share sheet somebody…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2733,6 +2733,12 @@ button.bar.tappable:hover .track,button.bar.tappable:focus-visible .track{
    different is often at the END of its name - Gray Label Dovetail 16 Year,
    Single Barrel Cask Strength - and that is exactly what an ellipsis eats.
    Two lines, then stop, so rows stay near enough the same height. */
+/* The width a log row reserves for an action whether or not that row has
+   one. Measured off the buttons as the row actually draws them: Pour it
+   renders 64px and a rating 42px, so an empty slot reserves the same. */
+.recent .item .slot{display:flex;justify-content:flex-end;align-items:center}
+.recent .item .pourslot{min-width:64px}
+.recent .item .rateslot{min-width:42px}
 .oneline{display:-webkit-box;-webkit-box-orient:vertical;
   -webkit-line-clamp:2;line-clamp:2;overflow:hidden;
   /* break-word, not anywhere: a name breaks between words, and inside one
@@ -2748,6 +2754,27 @@ button.bar.tappable:hover .track,button.bar.tappable:focus-visible .track{
 body.giftonly > *:not(#giftScreen):not(#working){display:none}
 body.giftonly{padding:0}
 #giftScreen{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+
+/* ============================================================
+   `hidden` MEANS HIDDEN, AND THIS RULE IS LAST ON PURPOSE.
+
+   The browser's own [hidden]{display:none} is specificity (0,1,0), so ANY
+   author class of equal specificity later in the sheet beats it and the
+   element never goes away. The app has hit this four times:
+   nav button[hidden] and .working[hidden] were patched one at a time, and
+   two were live until 2026-12-08 - .chiprow{display:flex} left #histTabs
+   (the Pours/Guests pair) standing on EVERY sub-screen of the Taste tab,
+   where its Guests button did nothing because the panel it names is hidden
+   by `where`, and .matchpick{display:flex} left an empty "whose shelf
+   counts" box taking space for anybody with no buddies.
+
+   LAST, NOT !important: source order is what makes it beat an equal class,
+   and thirty places in this file set style.display by hand - an inline
+   style is more specific than any rule, so those still work. A class of
+   HIGHER specificity would still win, which is why shots.js asks every
+   screen whether anything marked hidden is still rendering rather than
+   trusting this rule to be the whole answer. */
+[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -3334,8 +3361,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.69';
-const BUILD_TIME  = '2026-12-08 08:46 AM ET';
+const APP_VERSION = '2.9.70';
+const BUILD_TIME  = '2026-12-08 10:04 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -4079,8 +4106,7 @@ L.shelfTypeTiles = function (catalog, counts) {
     // Whisky first, the bar at the end; ties break on name, so the order
     // never depends on key insertion.
     .sort((a, b) =>
-      (L.NOT_WHISKY.indexOf(a[0]) >= 0 ? 1 : 0)
-        - (L.NOT_WHISKY.indexOf(b[0]) >= 0 ? 1 : 0)
+      L.whiskyFirst(a[0], b[0])
       || b[1] - a[1] || a[0].localeCompare(b[0]));
   /* A shelf of books, so the spines vary. Height and thickness read off the
      count in five bands rather than a smooth scale, where 41 and 39 would
@@ -5058,6 +5084,18 @@ L.WHISKY_SUBS = L.TYPES.filter(t => L.NOT_WHISKY.indexOf(t) < 0);
    here is decided from a name. */
 L.NOT_GUESSED = ['malt'];
 
+/* WHISKEY BEFORE EVERYTHING ELSE, whatever the counts say. One wheat
+   whiskey outranks five liqueurs because the shelf is a whiskey collection
+   and the bar is stock kept beside it - "Wheat is a Whiskey, should be
+   before all non-whiskey". Through L.isWhisky, which is the one place that
+   says which is which: the book shelf spelled the same NOT_WHISKY lookup out
+   for itself (rule 30d). Answers a sort comparator, so it composes with
+   whatever a caller breaks ties on. */
+L.whiskyFirst = function (subA, subB) {
+  return (L.isWhisky({ sub: subA }) ? 0 : 1)
+    - (L.isWhisky({ sub: subB }) ? 0 : 1);
+};
+
 L.isWhisky = function (p) {
   /* BY ELIMINATION, ON PURPOSE. A bottle added a minute ago has no category
      yet and is still a whisky worth asking about, so this stays generous:
@@ -5131,10 +5169,18 @@ L.facesOf = function (p) {
    control used to mean: before this there was one select, and `any` or `all`
    counted every shared shelf. A stored `any` must keep answering what it
    answered yesterday rather than quietly becoming just me. */
+/* NOBODY PICKED MEANS JUST ME, WHATEVER THE MODE. It used to mean every
+   shared shelf once the mode had been touched, which is a leftover from when
+   the mode WAS the control and no name could be picked - so pressing Just me
+   cleared the names and the mode put all of them straight back. With All of
+   us still on, a bottle then had to be open on every buddy's shelf at once:
+   the spin found nothing, the row read "With 5 buddies", and the person had
+   just asked for their own shelf. The mode only answers a question that
+   exists once two names are picked, and the sheet only offers it then. */
 L.matchWhoList = function (stored, mode, live) {
   const have = live || [];
   const want = String(stored || '').split(',').filter(Boolean);
-  if (!want.length) return (mode === 'any' || mode === 'all') ? have.slice() : [];
+  if (!want.length) return [];
   return want.filter(u => have.indexOf(u) >= 0);
 };
 
@@ -5142,9 +5188,16 @@ L.matchWhoList = function (stored, mode, live) {
    COUNTED rather than listed: the control sits directly under Spin, and a
    label that grows with the names moves the machine down the screen - which
    is what the walk measures and why it is not a list of chips. */
+/* THE WORD FOR NOBODY ELSE, said once. Five places needed it - the spin's
+   own label, its picker chip, the picker's clear, the guest field and the
+   who-is-here sheet - and the walk reads it from here rather than spelling
+   it again, which is how the last rename of this word went red in a browser
+   instead of in a check. */
+L.SOLO_SAY = 'Just me';
+
 L.matchWhoSay = function (who, names) {
   const n = (who || []).length;
-  if (!n) return 'Just me';
+  if (!n) return L.SOLO_SAY;
   if (n === 1) return 'With ' + ((names || {})[who[0]] || 'a buddy');
   return 'With ' + n + ' buddies';
 };
@@ -5223,6 +5276,38 @@ L.reelMatches = function (catalog, bottles, reels, history, opts) {
   });
   hits.sort((a, b) => b.score - a.score || a.k.localeCompare(b.k));
   return hits;
+};
+
+/* WHY NOTHING LINED UP. The payline answered an empty payline with "Spin to
+   pour something" - an invitation, on a screen where nothing can ever match
+   however often it is spun. Which constraint is responsible is MEASURED
+   rather than guessed: count again without the buddy filter, and if that
+   finds something then the buddies are the reason and the reels are not.
+   Only asked when the payline is empty, so the second pass costs nothing on
+   a screen that is working. */
+L.matchEmptyWhy = function (catalog, bottles, reels, history, opts) {
+  const o = opts || {};
+  if (L.reelMatches(catalog, bottles, reels, history, o).length) return null;
+  const alone = L.reelMatches(catalog, bottles, reels, history,
+    Object.assign({}, o, { matchWith: null, matchAll: false })).length;
+  if (!alone) return { why: 'reels', alone: 0 };
+  return { why: 'buddies', alone: alone, all: !!o.matchAll,
+    names: (o.matchWith || []).map(x => x.name) };
+};
+
+/* The sentence for it. Says which shelves and offers the way out, because a
+   dead end that does not name its cause is indistinguishable from a bug. */
+L.matchEmptySay = function (gap) {
+  if (!gap) return '';
+  if (gap.why === 'reels') {
+    return 'Nothing you have open matches the reels you are holding.';
+  }
+  const n = (gap.names || []).length;
+  const who = n === 1 ? (gap.names[0] + '’s shelf')
+    : gap.all ? ('all ' + n + ' of those shelves')
+    : ('any of those ' + n + ' shelves');
+  return 'You have ' + gap.alone + ' open, and none of them is open on '
+    + who + '.';
 };
 
 // A tight filter fills fewer than three glasses: the honest signal that the
@@ -9724,10 +9809,18 @@ L.FEATURES = [
     def: 'A sixth way of choosing, and the only one that is not about distance. The five rungs ask how far from what they named: same house, same corner, same kind, and so on. This one asks what your notes say instead, so it can answer for something you have never owned and from a house you have nothing of. It shows what the two share, and only bottles you could actually pour. It is quiet when their whisky has too little written about it to compare. Your own taste is left out here on purpose: yours are ranked by how much of THEIR bottle they carry, rarest flavors counting for most, because you are pouring for them.' },
   { term: 'At home, Out, With a guest, History', src: 'Taste, under the title',
     def: 'One control with four states, one shown at a time. At home spins the machine against what you have open. Out is for a bar, a shop or someone\u2019s kitchen: photograph the shelf and it says which are worth your pour. With a guest picks for a visitor. History is what you have poured.' },
-  { term: 'Pours, Guests', src: 'Taste, History, at the top',
-    def: 'Two things a look backward is about. Pours is the dated record and the write-up above it. Guests is everybody you pour for, which had no home at all \u2014 inviting somebody sat inside the Who is here sheet, saying which buddy they are sat on the pouring screen, and taking them off sat back in the sheet, so no one place answered who you pour for. Each row of the dated record says the CONTEXT of the pour as well as the bottle \u2014 who was there, and where it was poured when it was not at home \u2014 on one line under the name, because a glass shared with two people is not remembered as a bottle on its own. A pour logged by a flight run takes the room from the evening rather than carrying its own copy of it.' },
-  { term: 'Who you pour for', src: 'Taste, History, Guests',
+  { term: 'Pours, People', src: 'Taste, History, at the top',
+    def: 'Two things a look backward is about. Pours is the dated record and the write-up above it. People is everybody you pour for, which had no home at all \u2014 inviting somebody sat inside the Who is here sheet, saying which buddy they are sat on the pouring screen, and taking them off sat back in the sheet, so no one place answered who you pour for. Each row of the dated record says the CONTEXT of the pour as well as the bottle \u2014 who was there, and where it was poured when it was not at home \u2014 on one line under the name, because a glass shared with two people is not remembered as a bottle on its own. A pour logged by a flight run takes the room from the evening rather than carrying its own copy of it.' },
+  { term: 'Who you pour for', src: 'Taste, History, People',
     def: 'Everybody you pour for, guests and buddies in one list, each marked as what they are \u2014 a buddy you have never poured for is on it too, since the question the page answers is who you pour for. The two records stay as separate as they have always been; only the page is shared. A row is a name and a line, and opens that person: everything they have had here, and the things you can do about them. The list grows, so what somebody has had is a click away rather than three chips deep on every row. Invite to join sends the buddy link, which carries no access and ends in an account they hold themselves \u2014 it carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name, and it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. This is one of my buddies joins a guest to an account you can already see, which the app can never do for you: a name is the most a name can prove. It is offered only when some buddy is not already standing in for a guest, because one account is one person. Take off the list leaves every pour in the log. Someone new asks for a name and nothing else \u2014 no number and no address. A buddy not on the guest list is offered none of these: there is no record of them to act on until you pour for one, which makes it.' },
+  { term: 'Manage the list', src: 'Taste, with a guest, in the Who is here sheet',
+    def: 'Opens the same Who you pour for list that History › People '
+      + 'shows, in a sheet over the screen you are pouring from. The sheet '
+      + 'could add somebody and invite them but never correct one: renaming '
+      + 'a guest and taking them off were on History only, so the screen you '
+      + 'actually pour from could create a misspelling and not fix it. The '
+      + 'same renderer draws in both places, so a person row offers exactly '
+      + 'the same things either way.' },
   { term: 'What you both taste', src: 'Buddies, one person, under the circles',
     def: 'The circles above show the bottles you both own. This shows the '
       + 'flavors, which is the more useful question between two people who '
@@ -12795,7 +12888,10 @@ L.guestBuddySay = function (guestName, buddyName) {
 /* THE TAB ROWS A SCREEN IS DIVIDED INTO, one table each. What a screen's
    halves are is a fact about the app rather than about its markup, and
    naming them here is what lets one function draw all three rows. */
-L.HIST_TABS = [['pours', 'Pours'], ['guests', 'Guests']];
+/* "People", not "Guests". The row above it already offers "With a guest",
+   which is WHERE YOU ARE, and this one is the LIST OF PEOPLE - two controls
+   a tap apart, both reading guest, and only one of them about tonight. */
+L.HIST_TABS = [['pours', 'Pours'], ['guests', 'People']];
 L.SHELF_TABS = [['shelf', 'Your shelf'], ['rate', 'Rate your shelf']];
 L.POUR_WHERE = [['home', 'At home'], ['guest', 'With a guest'],
   ['away', 'Out'], ['history', 'History']];
@@ -12885,6 +12981,16 @@ L.roomOf = function (who, others) {
    three is the kind of disagreement nobody can see from either side. A guest
    key with no uid is a name in this account's own note and travels nowhere.
    Deduplicated: two guest entries may be linked to one account. */
+/* WHO IN THIS ROOM GETS A COPY: the guests who hold an account, then the
+   buddies poured for off the Venn, deduplicated because a guest may be linked
+   to a buddy already named. Every pour writer asks this, so the two halves are
+   joined once rather than at each call site. */
+L.roomShare = function (guests, gkeys, uids) {
+  const out = L.roomUids(guests, gkeys);
+  (uids || []).forEach(u => { if (u && out.indexOf(u) < 0) out.push(u); });
+  return out;
+};
+
 L.roomUids = function (guests, keys) {
   const all = guests || {};
   const out = [];
@@ -28991,8 +29097,9 @@ L.pourTypes = function (list) {
     const s2 = String((p && p.sub) || '').toLowerCase();
     if (s2) n[s2] = (n[s2] || 0) + 1;
   });
-  return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b))
-    .map(k => ({ sub: k, n: n[k] }));
+  return Object.keys(n)
+    .sort((a, b) => L.whiskyFirst(a, b) || n[b] - n[a] || a.localeCompare(b))
+    .map(k => ({ sub: k, n: n[k], whisky: L.isWhisky({ sub: k }) }));
 };
 
 /* AND WHERE THE CHIPS BELONG: only where there is more than one answer. */
@@ -31857,6 +31964,11 @@ L.hardToGet = function (p) {
 };
 
 
+/* THE PROOF AT WHICH A WHISKY COUNTS AS STRONG. Named because two things
+   ask it now - the proof tally and the per-bottle trait a combined title is
+   judged on - and a second `>= 110` typed out is the rule written twice. */
+L.STRONG_PROOF = 110;
+
 L.proofProfile = function (products) {
   const ps = (products || []).map(p => p.proof)
     .filter(v => typeof v === 'number' && v > 0)
@@ -31867,7 +31979,7 @@ L.proofProfile = function (products) {
     n: ps.length,
     min: ps[0], max: ps[ps.length - 1],
     q25: at(0.25), median: at(0.5), q75: at(0.75),
-    strong: ps.filter(v => v >= 110).length,
+    strong: ps.filter(v => v >= L.STRONG_PROOF).length,
     gentle: ps.filter(v => v <= 90).length
   };
 };
@@ -34073,6 +34185,102 @@ L.PORTRAIT_SETS = [
   { title: 'Islay First', ids: ['peat', 'region'], lift: 0.9 }
 ];
 
+/* WHETHER ONE BOTTLE HAS A TRAIT, which is a different question from how
+   many on the shelf do - and the question a COMBINED title actually makes a
+   claim about. A set used to earn its title because each of its chips had
+   earned one separately, which never asks whether any single bottle has both:
+   "Islay Lifer" fired on 26 heavily peated bottles AND 28 from Buffalo Trace,
+   where the overlap is ZERO and Buffalo Trace is Kentucky bourbon. Three of
+   BZ's twenty-one rotations described a shelf he does not have, and the one
+   drawn first was one of them.
+
+   BOTTLINGS, ONE DENOMINATOR, DECLARED HERE. Some chips count bottles and
+   some count bottlings, and an intersection across two denominators is not a
+   number - getting that wrong is silent and cost 13 of 21 titles once with
+   every check green. So the overlap is always bottlings you own, and the
+   share below is of `owned`.
+
+   `breadth` HAS NO PER-BOTTLE MEANING and is deliberately absent: it is a
+   property of the whole shelf (how many categories and regions), so it
+   cannot narrow an intersection. A set carrying it is judged on its other
+   chips, with breadth standing as a precondition it has already met. */
+L.PORTRAIT_HAS = {
+  peat: (p) => L.peatLevel(p) === 3,
+  px: (p) => L.woodsOf(p).woods.some(w => /pedro ximenez|^px$/i.test(w)),
+  sherry: (p) => L.woodsOf(p).families.indexOf('sherry') >= 0,
+  region: (p, e) => !!e.region && L.regionOf(p, e.hr) === e.region,
+  house: (p, e) => !!e.house && L.houseSame(p.dist, e.house),
+  proof: (p) => Number(p.proof) >= L.STRONG_PROOF,
+  repeat: (p, e) => (e.held[p.k] || 0) > 1,
+  sealed: (p, e) => e.bottles.some(b => b.k === p.k && b.status !== 'open'),
+  rare: (p) => !!L.hardToGet(p),
+  obscure: (p) => p.obsc === 'obscure'
+};
+
+/* THE EVIDENCE A COMBINED TITLE NEEDS: ONE PLAIN COUNT, AND NO SHARE.
+   Every chip in a set has already earned its own title against its own
+   floor AND its own share of the shelf, both sized for the shelf. So the
+   set is not asking that again - it asks only whether the intersection is a
+   thing rather than a coincidence, and a count is what answers that.
+
+   A SECOND SHARE WAS TRIED AND WAS THE WRONG HALF. At 2% of owned it
+   demanded 6.7 bottlings on a 335-bottling shelf and dropped `house+rare`
+   at 6 and `peat+px` at 4 - four peated PX-finished whiskies IS a shelf
+   habit, and an intersection is necessarily smaller than either part, so
+   holding it to a shelf-wide share asks the impossible of a real one.
+
+   FOUR, which is the bar the thinnest single chip (`repeat`) already sets,
+   so the set never demands more evidence than the chips it is built from.
+   A shelf being small is not a worry here and the four cannot squeeze one:
+   below L.PORTRAIT_AMPLE a shelf is read by L.SMALL_TITLES, whose ids share
+   nothing with any set, so no combined title is reachable at all. */
+L.PORTRAIT_SET_FLOOR = 4;
+
+/* How many bottlings you own carry EVERY trait in a set. */
+L.portraitOverlap = function (ids, products, env) {
+  const tests = (ids || []).map(id => L.PORTRAIT_HAS[id]).filter(Boolean);
+  if (!tests.length) return 0;
+  return (products || []).filter(p => tests.every(fn => fn(p, env))).length;
+};
+
+/* WHETHER TWO SETS MAKE ONE CLAIM: their traits are nested, either way
+   round. peat+region and peat+px+region are both "smoke from Islay", and BZ
+   saw three readings of one claim in a single rotation. */
+L.portraitNested = function (a, b) {
+  if (!a || !b) return false;
+  return b.every(id => a.indexOf(id) >= 0) || a.every(id => b.indexOf(id) >= 0);
+};
+
+/* THE SETS A SHELF HAS EARNED AND CAN EVIDENCE. Earned is the old question -
+   every chip in it has its own title - and evidenced is the new one. `env`
+   carries the house and the region the CHIPS earned their titles on, taken
+   from the same tally rather than tallied again. */
+L.portraitSets = function (earned, owned, env) {
+  const have = {};
+  (earned || []).forEach(e => { have[e.id] = e; });
+  const mine = owned || [], e = env || {};
+  /* STRONGEST FIRST, THEN ONE PER CLAIM. Taken greedily against what has
+     already been kept, which is what makes the answer transitive: a pass
+     that let every set knock out every nested one lost the smoke-and-PX
+     reading altogether, because peat+px was beaten by peat+px+region and
+     THAT was beaten by peat+region. Only a survivor may rule one out.
+
+     DESCRIBING MORE OF THE SHELF IS WHAT WINS, and the more specific set
+     only on a tie - the obvious rule, always preferring the richer set,
+     would drop peat+region at 26 bottlings of BZ's for a 4-bottle corner
+     of itself. */
+  return L.PORTRAIT_SETS
+    .filter(g => g.ids.every(id => have[id]))
+    .map(g => ({ g: g, n: L.portraitOverlap(g.ids, mine, e) }))
+    .filter(x => x.n >= L.PORTRAIT_SET_FLOOR)
+    .sort((a, b) => b.n - a.n || b.g.ids.length - a.g.ids.length
+      || a.g.title.localeCompare(b.g.title))
+    .reduce((keep, x) => {
+      if (!keep.some(y => L.portraitNested(y.ids, x.g.ids))) keep.push(x.g);
+      return keep;
+    }, []);
+};
+
 /* How far past its own floor a chip sits. */
 L.LIFT_CAP = 4;
 
@@ -34108,11 +34316,15 @@ L.portraitLift = function (hit) {
 
    `at` 0 is the same answer as before: the best set, or the best single
    chip where no set is earned. */
-L.portraitPick = function (earned, at) {
+/* WHICH TITLE A ROTATION IS SHOWING. `sets` is the combinations this shelf
+   may claim: L.portraitSets answers it where the catalogue is in hand, and
+   the default is every earned combination, which is what a caller with no
+   shelf to test against can honestly say. */
+L.portraitPick = function (earned, at, sets0) {
   const have = {};
   (earned || []).forEach(e => { have[e.id] = e; });
 
-  const sets = L.PORTRAIT_SETS
+  const sets = (sets0 || L.PORTRAIT_SETS)
     .filter(g => g.ids.every(id => have[id]))
     .map(g => ({
       title: g.title, ids: g.ids, size: g.ids.length,
@@ -34286,6 +34498,11 @@ L.portraitCtx = function (catalog, bottles) {
   const unfin = owned.filter(p => !p.fin).length;
   return {
     ownedN: owned.length,
+    /* THE BOTTLINGS THEMSELVES, not just the counts. L.portraitSets asks
+       which of them carry two traits at once, and working out "what do I
+       own" a second time is the copy rule 30d is for. */
+    owned: owned,
+    held: held,
     ctx: {
       obscure: owned.filter(p => p.obsc === 'obscure').length,
       rare: owned.filter(L.hardToGet).length,
@@ -34370,7 +34587,10 @@ L.shelfPortrait = function (catalog, bottles, favs, at, scores) {
      the rest of what the shelf has earned. Picked HERE, above the lines,
      because the verdict sentence depends on the title and the lines depend
      on the verdict sentence. */
-  const pick = L.portraitPick(earned, at);
+  const pick = L.portraitPick(earned, at, L.portraitSets(earned, made.owned, {
+    held: made.held, bottles: bottles || [], hr: L.houseRegion(catalog || {}),
+    house: (t.houses[0] || {}).value, region: (t.regions[0] || {}).value
+  }));
   /* THE VERDICT, COMPUTED ONCE AND READ THREE TIMES - drawn on the card,
      asked whether it already said "deep", and asked whether the paragraph
      still needs an opening sentence. It was computed twice with different
@@ -38001,19 +38221,26 @@ L.tastingRecord = function (f, poured, catalog, who, host, when) {
   if (!keys.length || !(who || []).length) return null;
   const seen = {};
   const pours = [];
-  keys.forEach(k => {
-    const p = cat[k];
-    if (!p || seen[k]) return;
-    seen[k] = 1;
-    const row = { k: k, name: p.name };
-    if (p.dist) row.dist = p.dist;
-    if (p.proof) row.proof = p.proof;
-    if (p.fin) row.fin = p.fin;
-    if (p.sub) row.sub = p.sub;
+  keys.forEach(it => {
+    const k = typeof it === 'string' ? it : '';
+    const p = k ? cat[k] : null;
+    const nm = p ? p.name : String((it || {}).name || '').trim();
+    /* ONE BOTTLE ONCE, BY KEY WHERE THERE IS ONE. Not by display name: a
+       flight may hold two bottlings the name door would pair, and collapsing
+       them would drop a pour out of a shared evening. A keyless row has only
+       its name to be itself by. */
+    const id = k || L.shopNorm(nm);
+    if ((k && !p) || !nm || seen[id]) return;
+    seen[id] = 1;
+    const row = p ? { k: k, name: nm } : { name: nm };
+    if (p && p.dist) row.dist = p.dist;
+    if (p && p.proof) row.proof = p.proof;
+    if (p && p.fin) row.fin = p.fin;
+    if (p && p.sub) row.sub = p.sub;
     /* The note travels with its AUTHOR. A note nobody wrote silently becoming
        somebody's own is how a shelf fills with opinions no one holds, so tnSrc
        says where it came from and the host's name says who. */
-    if (p.tn && (p.tn.nose || p.tn.palate || p.tn.finish || p.tn.overall)) {
+    if (p && p.tn && (p.tn.nose || p.tn.palate || p.tn.finish || p.tn.overall)) {
       row.tn = p.tn;
       row.tnSrc = p.tnSrc || null;
       row.tnBy = host || null;
@@ -41892,13 +42119,21 @@ function openMatchPicker() {
     /* The body is held rather than found: a class to re-query would be a
        class nothing styles, and reopening the modal would reset the scroll
        and push a second history entry for one list. */
+    /* WHAT IT IS FOR, SAID IN THE SHEET. It said nothing at all: a title and
+       a grid of names, with a second row appearing out of nowhere once two
+       were ticked - "what is this questions? ... there is not note about
+       multiselect". The App use entry had the words all along, which is the
+       tell that the screen was relying on a help page nobody opens. */
+    m.appendChild(el('div', 'sub', 'Spin only across bottles you have open '
+      + 'that somebody else has open too. Tick as many as you like, or '
+      + L.SOLO_SAY + ' for your own shelf.'));
     const body = el('div', null);
     m.appendChild(body);
     const draw = () => {
       body.innerHTML = '';
       const { live, who } = matchWhoNow();
 
-      const mine = el('button', 'chip', 'Just me');
+      const mine = el('button', 'chip', L.SOLO_SAY);
       mine.setAttribute('aria-pressed', !who.length);
       mine.onclick = () => { S.matchWho = ''; draw(); after(); };
       const r1 = el('div', 'row');
@@ -41924,6 +42159,9 @@ function openMatchPicker() {
       if (who.length > 1) {
         const r3 = el('div', 'chiprow');
         r3.style.marginTop = '9px';
+        body.appendChild(el('div', 'src',
+          'Does a bottle have to be open on one of those shelves, or on '
+          + 'every one of them?'));
         [['any', 'Any of them'], ['all', 'All of us']].forEach(([v, label]) => {
           const b = el('button', 'chip', label);
           b.setAttribute('aria-pressed',
@@ -42193,7 +42431,24 @@ function renderPayline() {
      height every spin. */
   msg.style.display = 'block';
   if (!total) {
-    msg.textContent = 'Spin to pour something.';
+    /* SAY WHY, AND GIVE THE WAY OUT. "Spin to pour something" was an
+       invitation on a screen where spinning could never produce anything -
+       which reads as a broken machine, and was reported as one. */
+    const gap = L.matchEmptyWhy(S.catalog, S.bottles, S.reels, S.history,
+      matchOpts());
+    msg.textContent = L.matchEmptySay(gap) || 'Spin to pour something.';
+    if (gap && gap.why === 'buddies') {
+      const b2 = el('button', 'chip', L.SOLO_SAY);
+      b2.type = 'button';
+      b2.style.marginTop = '6px';
+      b2.onclick = () => {
+        S.matchWho = '';
+        renderMatchRow();
+        renderPayline();
+      };
+      msg.appendChild(document.createElement('br'));
+      msg.appendChild(b2);
+    }
   } else if (total > L.GLASSES) {
     msg.textContent = total + ' bottles line up \u2014 showing the top three.';
   } else {
@@ -42849,25 +43104,30 @@ function pourAway(k, o) {
   renderPayline(); renderHome();
   if (o.after) o.after();
 
-  /* IT DOES NOT REACH THEM, AND THAT IS NOT AN OVERSIGHT HERE. A pour out
-     has no product key, and L.tastingRecord answers null without one - every
-     row in a shared evening is built from the catalogue, and every reader of
-     `pours` reads `pr.k`. Carrying a keyless pour across accounts means
-     widening that door and fbReadTastings together, which is its own change
-     and not a line in this one. The record still names who was there, so
-     nothing is lost locally; what is missing is their copy. */
+  /* AND IT REACHES THEM, through the same door a pour off your shelf takes.
+     A pour out has no product key, so the row carries the NAME alone and the
+     reader resolves it: L.tastingForGuest matches a keyless row against their
+     own catalogue and offers it to their wishlist when they hold none of it,
+     which is what it already did for a bottling the host held and they did
+     not. The rules never required `k` on a pour row. */
+  const uids = L.roomShare(S.guests, who, withU);
+  const sent = uids.length ? shareTasting(
+    L.tastingRecord({ title: L.POUR_TITLE }, [entry.k || { name: entry.away }],
+      S.catalog, uids, L.myName(S.displayName, FB.user),
+      o.when || L.todayISO()),
+    'the pour you shared with ' + L.guestLine(pourNames(who, withU))) : null;
 
   /* THE TOAST NAMES THE PLACE, because this one was not typed in: a pour
      filed at the wrong bar has to be visible to be corrected. */
   toast('Poured ' + String(o.name).slice(0, 30)
     + ((who.length || withU.length)
         ? ' for ' + L.guestLine(pourNames(who, withU)) : '')
-    + (spot && L.placeLine(spot) ? ' at ' + L.placeLine(spot) : ''), {
+    + (spot && L.placeLine(spot) ? ' at ' + L.placeLine(spot) : '')
+    + (sent ? ' — it is on their record too' : ''), {
     label: 'Undo',
     /* THE SAME WAY BACK pourNow gives, which this door never had: the one
-       control pressed in a hurry is the one that needs it. Nothing to
-       unshare, for the reason written above. */
-    action: () => undoPour(entry, null, o.after)
+       control pressed in a hurry is the one that needs it. */
+    action: () => undoPour(entry, sent, o.after)
   });
   return entry;
 }
@@ -42918,8 +43178,7 @@ function pourNow(k, opts) {
      per head would be the same evening on their records twice over if two of
      them later met. L.roomUids is the one door that says who here holds an
      account. */
-  const uids = L.roomUids(S.guests, who)
-    .concat(withU.filter(u => L.roomUids(S.guests, who).indexOf(u) < 0));
+  const uids = L.roomShare(S.guests, who, withU);
   const sent = uids.length ? shareTasting(
     L.tastingRecord({ title: L.POUR_TITLE }, [k], S.catalog, uids,
       L.myName(S.displayName, FB.user), o.when || L.todayISO()),
@@ -54045,10 +54304,20 @@ function histRowActs(r, x, p, box) {
   when.setAttribute('aria-label', when.title);
   when.onclick = ev => { ev.stopPropagation(); editPour(x, back); };
   r.appendChild(when);
-  pourAgainBtn(r, p, back);
+  /* EVERY ROW GETS EVERY SLOT, FILLED OR NOT, so the columns line up down
+     the list. Each row is its own grid, so an `auto` column is sized by
+     that row alone - a row with nothing left to pour pulled its own date
+     72px out of line with the row above it, measured at 978px, and an away
+     pour and a flight row never have one. The slot carries the width; the
+     button still decides whether it is drawn, through the one door. */
+  const ps = el('span', 'slot pourslot');
+  pourAgainBtn(ps, p, back);
+  r.appendChild(ps);
+  const rs = el('span', 'slot rateslot');
   if (x.kind === 'pour' && L.scoreKey(x)) {
-    r.appendChild(scoreIcon(L.scoreKey(x), back, x.label));
+    rs.appendChild(scoreIcon(L.scoreKey(x), back, x.label));
   }
+  r.appendChild(rs);
   r.appendChild(histDropBtn(x));
 }
 
@@ -55803,7 +56072,7 @@ function guestWhoRow(card) {
   row.id = 'guestWho';
   row.appendChild(el('div', 'sub', 'Who is here'));
   const btn = el('button', 'field guestsel',
-    GUEST.who ? L.guestName(S.guests, GUEST.who) : 'Nobody in particular');
+    GUEST.who ? L.guestName(S.guests, GUEST.who) : L.SOLO_SAY);
   btn.type = 'button';
   btn.dataset.who = GUEST.who || '';
   btn.setAttribute('aria-label', 'Who you are pouring for');
@@ -55961,7 +56230,9 @@ function openGuestPicker() {
       c.onclick = () => { guestPick(key); closeModal(); };
       rr.appendChild(c);
     };
-    chip('', 'Nobody in particular');
+    /* "Just me", which is the app's word for this state on the spin's own
+       picker - one state, one name, rather than two phrasings of it. */
+    chip('', L.SOLO_SAY);
     /* WHICH OF THEM HOLD AN ACCOUNT. A linked guest stays on this list on
        purpose - a buddy in your room still gets a pour out of your bottle -
        and looked identical to one who had never been linked, so the link
@@ -55998,6 +56269,26 @@ function openGuestPicker() {
     add.style.marginTop = '11px';
     add.onclick = () => { closeModal(); guestAddAsk(); };
     m.appendChild(add);
+
+    /* AND KEEPING THE LIST, where the list is used. Renaming somebody and
+       taking them off were on History > Guests only, so the screen you pour
+       from could add a guest and never correct one. The same renderer draws
+       in here, so there is no second copy of what a person row offers. */
+    const edit = el('button', 'btn ghost wide', 'Manage the list');
+    edit.style.marginTop = '8px';
+    edit.onclick = () => {
+      closeModal();
+      openModal('Who you pour for', m2 => {
+        const into = el('div', null);
+        m2.appendChild(into);
+        renderGuestsPage(into);
+        const back = el('button', 'btn wide btn-gold', 'Done');
+        back.style.marginTop = '12px';
+        back.onclick = closeModal;
+        m2.appendChild(back);
+      });
+    };
+    m.appendChild(edit);
 
     /* TAKING SOMEBODY OFF THE LIST MOVED to Taste > History > Guests, with
        the rest of keeping the list. INVITING DID NOT: it is the one thing
@@ -56504,9 +56795,22 @@ function guestOwnPick(card) {
     let show = term.length >= 2
       ? mine.filter(p => L.matchesSearch(p, term)) : null;
     if (!show) {
+      /* TWO SECTIONS, NOT ONE ORDERED LIST: the bar is stock kept beside a
+         whiskey collection, and a row sorted by count alone put one wheat
+         whiskey after five liqueurs. Headed only where there is something
+         in both - a lone heading over the whole row names what the row
+         already is. */
       const kinds = L.pourTypes(mine);
-      const chips = el('div', 'chiprow');
-      kinds.forEach(k => {
+      const half = want => {
+        const some = kinds.filter(k => k.whisky === want);
+        if (!some.length) return;
+        if (kinds.some(k => k.whisky !== want)) {
+          const h = el('div', 'src', want ? 'Whiskey' : 'The bar');
+          h.style.marginTop = '9px';
+          list.appendChild(h);
+        }
+        const chips = el('div', 'chiprow');
+        some.forEach(k => {
         const c = el('button', 'chip',
           L.typeLabel(k.sub) + ' \u00b7 ' + k.n);
         c.type = 'button';
@@ -56515,9 +56819,12 @@ function guestOwnPick(card) {
           GUEST.ownType = GUEST.ownType === k.sub ? null : k.sub;
           draw();
         };
-        chips.appendChild(c);
-      });
-      list.appendChild(chips);
+          chips.appendChild(c);
+        });
+        list.appendChild(chips);
+      };
+      half(true);
+      half(false);
       if (!GUEST.ownType) return;
       show = mine.filter(p =>
         String(p.sub || '').toLowerCase() === GUEST.ownType);
@@ -56982,8 +57289,12 @@ function drawHistTab() {
    stay as separate as they have always been. A row is a NAME and one line:
    the list grows, so what somebody has had is a click away rather than three
    chips deep on every row. */
-function renderGuestsPage() {
-  const box = document.getElementById('guestsBody');
+/* `into` so the picker can draw the SAME card in a sheet rather than keep a
+   second copy of it: keeping the list is wanted where the list is used
+   ("seems like we should manage guests here") and on its own page. One
+   renderer, two entrances - the arrangement the invite button already has. */
+function renderGuestsPage(into) {
+  const box = into || document.getElementById('guestsBody');
   if (!box) return;
   box.innerHTML = '';
   const card = el('div', 'sheet');
@@ -56991,8 +57302,7 @@ function renderGuestsPage() {
     !!FB.user);
   card.appendChild(el('h3', null, 'Who you pour for'));
   if (!people.length) {
-    card.appendChild(el('div', 'empty',
-      'Nobody yet. Add one from With a guest.'));
+    card.appendChild(el('div', 'empty', 'Nobody yet.'));
   }
   people.forEach(g => card.appendChild(guestListRow(g)));
   const add = el('button', 'btn wide', 'Someone new');
@@ -64589,7 +64899,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.69</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.70</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

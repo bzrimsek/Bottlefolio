@@ -940,7 +940,10 @@ function step(n) {
       failures.push('guest: there is no way to say who is here');
     } else {
       const first = (await sel.textContent() || '').trim();
-      if (first !== 'Nobody in particular') {
+      /* ASKED OF THE ENGINE, not spelt here. This word was renamed and the
+         walk was the only thing that noticed, in a browser, 109 seconds in. */
+      const solo = await page.evaluate(() => L.SOLO_SAY);
+      if (first !== solo) {
         failures.push('guest: the who control opens at "' + first + '"');
       }
       /* THE SAME WIDTH WHATEVER THE NAME. The match row taught this: six
@@ -2280,6 +2283,84 @@ function step(n) {
       }
     }
 
+    /* AND SO DOES A POUR AT A BAR. pourAway named buddies and reached
+       nobody: the bottle has no product key, so the row carries its name
+       alone. The same recorder, because what is under test is the same
+       thing - that the door is reached, with the right person and the right
+       bottle, and that Undo takes it back. */
+    {
+      const away = await page.evaluate(() => {
+        const wasGuests = JSON.stringify(S.guests);
+        const wasHist = JSON.stringify(S.history);
+        const wasShelves = JSON.stringify(SHARED.shelves || {});
+        const wasUser = FB.user;
+        const realShare = window.shareTasting;
+        const realUn = window.unshareTasting;
+        const out = { sent: 0, who: '', name: '', hasK: null, took: 0,
+                      alone: 0, err: '' };
+        try {
+          if (!FB.user) FB.user = { uid: 'walk-away', displayName: 'Walker' };
+          window.shareTasting = tr => {
+            if (!tr) return null;
+            out.sent++;
+            out.who = (tr.who || []).join(',');
+            const row = (tr.pours || [])[0] || {};
+            out.name = row.name || '';
+            out.hasK = 'k' in row;
+            return 4321;
+          };
+          window.unshareTasting = () => { out.took++; };
+
+          /* NOBODY IN THE ROOM SENDS NOTHING, which is the half a check
+             that only counts sends cannot tell from a broken one. */
+          pourAway(null, { name: 'Walk Bar Dram' });
+          out.alone = out.sent;
+
+          const add = L.guestAdd(S.guests, 'Walk Mo', Date.now());
+          S.guests = L.guestLink(add.guests, add.key, 'uid-walk-away');
+          SHARED.shelves = Object.assign({}, SHARED.shelves || {},
+            { 'uid-walk-away': { name: 'Walk Mo' } });
+          pourAway(null, { name: 'Walk Bar Dram', guests: [add.key] });
+
+          const undo = [...document.querySelectorAll('#toast button')]
+            .filter(b => /Undo/.test(b.textContent))[0];
+          if (undo) undo.click();
+        } catch (e) { if (e) out.err = String(e && e.message || e); }
+        window.shareTasting = realShare;
+        window.unshareTasting = realUn;
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+        S.guests = JSON.parse(wasGuests);
+        S.history = JSON.parse(wasHist);
+        SHARED.shelves = JSON.parse(wasShelves);
+        FB.user = wasUser;
+        return out;
+      });
+      if (away.err) {
+        failures.push('guest: the pour at a bar could not be driven - '
+          + away.err);
+      } else if (away.alone !== 0) {
+        failures.push('guest: a pour at a bar with nobody there was sent '
+          + 'to somebody anyway');
+      } else if (away.sent !== 1) {
+        failures.push('guest: a pour at a bar for a linked buddy reached '
+          + 'nobody - it was sent ' + away.sent + ' time(s)');
+      } else if (away.who !== 'uid-walk-away') {
+        failures.push('guest: the bar pour was sent to "' + away.who
+          + '" rather than the account the guest is linked to');
+      } else if (away.name !== 'Walk Bar Dram') {
+        failures.push('guest: the bar pour reaches them as "' + away.name
+          + '" rather than the bottle that was poured');
+      } else if (away.hasK !== false) {
+        failures.push('guest: the bar pour carries a product key, which no '
+          + 'pour out has - the reader resolves it by name');
+      } else if (away.took !== 1) {
+        failures.push('guest: undoing a shared bar pour left it standing on '
+          + 'their record');
+      }
+    }
+
     /* THE TWO TABS AT THE TOP OF A LOOK BACKWARD. Two panels showing at
        once, or neither, is the failure a tabbed pair has; show(name) only
        moves a class, so this drives the chips themselves. */
@@ -2289,9 +2370,13 @@ function step(n) {
         const wasHist = POUR.hist;
         const out = { chips: 0, onGuests: '', onPours: '', err: '' };
         const seen = () => {
+          /* WHAT RENDERS, not what the attribute says. A hidden panel
+             measures as a box of zeros and `display:none` is not inherited,
+             so the attribute is the weaker question - and it was the one
+             that read a row as hidden while it was on the screen. */
           const up = id => {
             const e = document.getElementById(id);
-            return e && !e.hidden ? id : '';
+            return e && e.getClientRects().length ? id : '';
           };
           return [up('histBody'), up('recapBody'), up('guestsBody')]
             .filter(Boolean).join('+');
@@ -2303,10 +2388,17 @@ function step(n) {
           const chip = label => [...document.querySelectorAll('#histTabs .chip')]
             .filter(c => c.textContent.trim() === label)[0];
           out.chips = document.querySelectorAll('#histTabs .chip').length;
-          if (!chip('Guests') || !chip('Pours')) { out.err = 'no tabs'; throw 0; }
-          chip('Guests').click();
+          /* THE LABELS OFF L.HIST_TABS. Spelling them here is how renaming
+             Guests to People broke this step rather than a check. */
+          const say = {};
+          L.HIST_TABS.forEach(r => { say[r[0]] = r[1]; });
+          out.said = L.HIST_TABS.map(r => r[1]).join('/');
+          if (!chip(say.guests) || !chip(say.pours)) {
+            out.err = 'no tabs saying ' + out.said; throw 0;
+          }
+          chip(say.guests).click();
           out.onGuests = seen();
-          chip('Pours').click();
+          chip(say.pours).click();
           out.onPours = seen();
         } catch (e) { if (e) out.err = String(e && e.message || e); }
         POUR.where = wasWhere;

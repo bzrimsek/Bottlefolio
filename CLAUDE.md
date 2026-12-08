@@ -137,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,107 assertions
+node killer-bs-test.js    # 9,164 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 141 wiring checks, incl. rules copied twice
 node screens.js           # 43 screens draw
@@ -896,14 +896,33 @@ re-checked against the file that day rather than copied forward.
   - **`L.NUDGE_NOTE_MAX` IS ONE NUMBER**, and `consistency.js` fails if the
     rules' note cap disagrees - the same discipline the invite id has, for the
     same reason the slug cap refused 45 writes in a day.
-  - **AN AWAY POUR STILL DOES NOT REACH ANYBODY, and that is deliberate for
-    now.** `pourAway` named buddies and never called `shareTasting` - the
-    same fault the Venn's own Pour it had. It is NOT fixed here:
-    `L.tastingRecord` answers null without a product key, every row of a
-    shared evening is built from the catalogue and every reader of `pours`
-    reads `pr.k`, so carrying a keyless pour across accounts means widening
-    that door and `fbReadTastings` together. The record still names who was
-    there; what is missing is their copy.
+  - **AN AWAY POUR REACHES THEM TOO, and the deferral that said otherwise was
+    a mis-sizing.** `pourAway` named buddies and never called `shareTasting` -
+    the same fault the Venn's own Pour it had. v2.9.69 shipped without it on
+    the claim that `L.tastingRecord` and `fbReadTastings` had to be widened
+    together; **reading them showed only the SENDER was missing.**
+    `L.tastingForGuest` already resolves a row with no key against the
+    reader's own catalogue by NAME - which is what it had always done for a
+    bottling the host held and the reader did not - and the rules never
+    required `k` on a pour row. So the whole receiving half was already
+    correct and one row shape was the fix. **Size a deferral by reading the
+    code, never by asserting** (BZ, 2026-12-08: *"if you look at the time to
+    build v the time to push, adding to a build will always win"*).
+  - **ONE BOTTLE ONCE, BY KEY WHERE THERE IS ONE.** The dedup inside
+    `L.tastingRecord` is keyed on `k`, and a keyless row on its normalised
+    name. Collapsing everything by name was tried and reverted: **a flight
+    may hold two bottlings the name door would pair**, so one shared evening
+    would silently lose a pour. The assertion now states the behaviour that
+    protects the flight rather than the tidier rule.
+  - **`L.roomShare` IS THE ONE DOOR that says who in this room gets a copy** -
+    the linked guests, then the buddies poured for off the Venn, deduplicated.
+    `pourNow` spelled it out inline and called `L.roomUids` twice to do it;
+    `pourAway` would have been the second copy of the same two lines (30d).
+  - **A MUTANT THAT CRASHES THE SUITE PROVES NOTHING.** Putting the old shape
+    back made `L.tastingRecord` answer null, so the first assertion threw and
+    the seven after it were never reached - one `FAIL` line read as a check
+    that works. The away assertions are null-safe on purpose, and all eight
+    go red on that mutant.
 
 - **A POUR CAN BE EDITED, AND WHAT MAY MOVE DEPENDS ON THE RECORD.**
   `L.pourEditable` decides and `L.pourEdit` does it; delete-and-pour-again was

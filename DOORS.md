@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1195 |
-| tables | 267 |
-| carrying a stated purpose | 970 |
+| functions | 1202 |
+| tables | 268 |
+| carrying a stated purpose | 976 |
 
 ## Tables
 
@@ -104,7 +104,7 @@ QUESTION, not the name you were going to use.
 - **`L.GUIDE_REACH`** — HOW FAR A BOTTLE REACHES
 - **`L.GUIDE_TOOLS`** — Each one names the door in this app it goes through, so `consistency.js` can
 - **`L.HARD_GAPS`** — _no comment above it_
-- **`L.HIST_TABS`** — THE TAB ROWS A SCREEN IS DIVIDED INTO, one table each
+- **`L.HIST_TABS`** — "People", not "Guests"
 - **`L.HOUSE_DRESS`** — WHAT A NAME HAS BEEN DRESSED UP WITH
 - **`L.HOUSE_GAP_DIMS`** — IN ORDER OF HOW DIFFERENT A BOTTLE IT MAKES, which is also "further in
 - **`L.ID_SOFT_MARKS`** — THE MARKS WHOSE ABSENCE MEANS NOTHING, as against the ones that are a
@@ -180,10 +180,11 @@ QUESTION, not the name you were going to use.
 - **`L.PICK_HOUSES`** — A house earns a place here only if every bottle it sells really is one
 - **`L.PLACE_KINDS`** — WHERE OR HOW A POUR CAME ABOUT, in one list because you pick once:
 - **`L.POND_ORDER`** — WHO YOU MEET FIRST ONCE YOU HAVE CROSSED
+- **`L.PORTRAIT_HAS`** — `breadth` HAS NO PER-BOTTLE MEANING and is deliberately absent
 - **`L.PORTRAIT_SETS`** — WHAT A SHELF IS, rather than what it has most of.
 - **`L.PORTRAIT_TITLES`** — _no comment above it_
 - **`L.POUR_RUNGS`** — _no comment above it_
-- **`L.POUR_WHERE`** — THE TAB ROWS A SCREEN IS DIVIDED INTO, one table each
+- **`L.POUR_WHERE`** — "People", not "Guests"
 - **`L.POUR_WIDE`** — AND WHERE THE CHIPS BELONG
 - **`L.PRINTED`** — THE LISTS A PRINT IS KEPT FOR
 - **`L.PROOF_BANDS`** — _no comment above it_
@@ -237,7 +238,7 @@ QUESTION, not the name you were going to use.
 - **`L.SHELF_ENDS`** — _no comment above it_
 - **`L.SHELF_FACTS`** — THE HOLDER STILL LEADS, through fillBlanks, so this can fill a gap and never
 - **`L.SHELF_LEAN_BAND`** — THE FLAVOURS THAT SEPARATE THIS SHELF FROM ITSELF.
-- **`L.SHELF_TABS`** — THE TAB ROWS A SCREEN IS DIVIDED INTO, one table each
+- **`L.SHELF_TABS`** — "People", not "Guests"
 - **`L.SHOP_JUNK`** — A pasted page is not a title, and was being read as one.
 - **`L.SLOT_FOR`** — ONE rule for what a library entry is short of, and whether a value may
 - **`L.SMALL_NUMBER`** — WHAT A FLIGHT IS ABOUT, in a line, read off its own pours.
@@ -877,12 +878,14 @@ QUESTION, not the name you were going to use.
 - **`L.mashSum`** — WHAT THE PERCENTAGES ADD UP TO
 - **`L.mashTags`** — The mash bill as a row of tags, the way a finish is drawn
 - **`L.matchColumns`** — _no comment above it_
+- **`L.matchEmptySay`** — The sentence for it
+- **`L.matchEmptyWhy`** — WHY NOTHING LINED UP
 - **`L.matchesQuery`** — _no comment above it_
 - **`L.matchesSearch`** — A WHOLE SEARCH, and every search box asks this
 - **`L.matchFacts`** — WHAT A SIDE STATES, PLUS WHAT ITS NAME IMPLIES, so a bare name (read off
 - **`L.matchReceipts`** — _no comment above it_
-- **`L.matchWhoList`** — AN EMPTY LIST BESIDE AN OLD MODE MEANS EVERYBODY, which is what the
-- **`L.matchWhoSay`** — WHAT THE PICK READS AS, on one line of fixed width
+- **`L.matchWhoList`** — NOBODY PICKED MEANS JUST ME, WHATEVER THE MODE
+- **`L.matchWhoSay`** — _no comment above it_
 - **`L.matchWhoSet`** — One name on or off
 - **`L.matchWords`** — The words two names are compared by
 - **`L.mayReplace`** — MAY A LOOKUP WRITE HERE? A blank, or something a model put there
@@ -1042,7 +1045,10 @@ QUESTION, not the name you were going to use.
 - **`L.portraitCtx`** — WHISKEY ONLY, the same rule as L.tasteProfile and for the same reason:
 - **`L.portraitEarned`** — A HIT MAY NAME ITSELF
 - **`L.portraitLift`** — _no comment above it_
-- **`L.portraitPick`** — `at` 0 is the same answer as before
+- **`L.portraitNested`** — WHETHER TWO SETS MAKE ONE CLAIM
+- **`L.portraitOverlap`** — How many bottlings you own carry EVERY trait in a set.
+- **`L.portraitPick`** — WHICH TITLE A ROTATION IS SHOWING
+- **`L.portraitSets`** — THE SETS A SHELF HAS EARNED AND CAN EVIDENCE
 - **`L.pourable`** — _no comment above it_
 - **`L.pourAtRung`** — Everything on the shelf that sits at a given distance, nearest first
 - **`L.pourAvailable`** — _no comment above it_
@@ -1203,8 +1209,9 @@ QUESTION, not the name you were going to use.
 - **`L.roomHabit`** — Whether a trait is enough OF A SHELF to be called a habit on it.
 - **`L.roomNotes`** — _no comment above it_
 - **`L.roomOf`** — THE ROOM: everybody here, with the one whose answer the ladder follows
+- **`L.roomShare`** — WHO IN THIS ROOM GETS A COPY
 - **`L.roomTop`** — _no comment above it_
-- **`L.roomUids`** — WHO OF THESE HOLDS AN ACCOUNT
+- **`L.roomUids`** — _no comment above it_
 - **`L.rotate`** — _no comment above it_
 - **`L.roundWeight`** — HOW MUCH A NUMBER IS WORTH BEYOND THE BOTTLES IT REACHES.
 - **`L.rowCost`** — What the money column says on a shelf row
@@ -1458,6 +1465,7 @@ QUESTION, not the name you were going to use.
 - **`L.wheelSaid`** — WHAT THE SERVICE SAID IT FOUND, kept only where this app knows the word.
 - **`L.wheelTeach`** — _no comment above it_
 - **`L.whiskyEvidence`** — WHAT MAKES A LINE A WHISKY
+- **`L.whiskyFirst`** — WHISKEY BEFORE EVERYTHING ELSE, whatever the counts say
 - **`L.wholeFlight`** — A FLIGHT WITH THE LISTS IT IS ENTITLED TO.
 - **`L.wholeValue`** — A LIST TAKEN WHOLE FROM THE OTHER SIDE, or an empty one when the account
 - **`L.whyPt`** — HOW BIG THE REASONING CAN BE, so the host card stays on one page
