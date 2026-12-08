@@ -1889,12 +1889,11 @@ check('no fixed svg id is emitted by a repeated drawing',
     /* AND A BUDDY PICKED AS THE PERSON IN THE ROOM. The Who-is-here list was
        L.guestList only, so somebody holding an account could not be chosen at
        all - they had to be typed in as a stranger first. */
-    'Or a buddy',
     /* AND THE ONE PLACE THE LIST IS KEPT, 2026-12-06. Inviting sat in the
        Who is here sheet, the buddy link on the pouring screen and Take off
        back in the sheet, so no one screen answered who you pour for. */
     'Pours', 'People', 'Who you pour for', 'Manage the list', 'Invite to join',
-    'Take off the list',
+    'Take off the list', 'Pour for them',
     /* THE TWO ROADS TO A POUR FOR A GUEST, 2026-12-06. The screen had only
        the taste road, so the only way to a bottle you had already chosen was
        to search for it and hope. Both labels come from L.GUEST_ROADS, so a

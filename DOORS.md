@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1202 |
+| functions | 1206 |
 | tables | 269 |
-| carrying a stated purpose | 977 |
+| carrying a stated purpose | 979 |
 
 ## Tables
 
@@ -1020,6 +1020,9 @@ QUESTION, not the name you were going to use.
 - **`L.peopleRows`** — ONE ROW PER PERSON, WITH EVERYTHING KNOWN ABOUT THEM
 - **`L.permitKey`** — TTB permit numbers name the same plant two ways
 - **`L.permitNames`** — The spirits producers list
+- **`L.personChip`** — THE NAME AS IT IS PRESSED, mark and all.
+- **`L.personMark`** — _no comment above it_
+- **`L.personSay`** — THE SENTENCE AT THE TOP OF ONE PERSON'S CARD.
 - **`L.pickAxis`** — WHAT MOVES, WHEN HE HAS ONLY SAID WHAT IS HELD.
 - **`L.pickLine`** — _no comment above it_
 - **`L.pickRows`** — AND THOSE PICKS IN WORDS, so the screen words nothing itself (rule 30).
@@ -1168,7 +1171,7 @@ QUESTION, not the name you were going to use.
 - **`L.recordPrint`** — _no comment above it_
 - **`L.recordPrints`** — WHAT THIS DEVICE SENT, one print per record, kept beside the push.
 - **`L.redactSecrets`** — A SIGN-IN TOKEN NEVER REACHES THE LOG
-- **`L.reelMatches`** — top of this, ranked by the same scorer the shelf uses.
+- **`L.reelMatches`** — _no comment above it_
 - **`L.refBrandFor`** — The brand a bottle's name starts with - the longest one.
 - **`L.refBrands`** — Every brand: how its approvals split by category, its country when they
 - **`L.refConflictsOpen`** — _no comment above it_
@@ -1265,6 +1268,7 @@ QUESTION, not the name you were going to use.
 - **`L.serialQueue`** — ONE AT A TIME, AND ONLY ONCE EACH.
 - **`L.setState`** — _no comment above it_
 - **`L.settingsView`** — There was a switch here, S.admin, and this filtered the list by it
+- **`L.sharedPourable`** — WHAT OF YOURS THEY HAVE TOO, out of the same maps the Venn is drawn from.
 - **`L.shareHealth`** — WHAT A SHARE LOOKS LIKE FROM ALL FOUR SIDES
 - **`L.shareRepairOps`** — WHAT TO DO ABOUT A HALF-LANDED SHARE
 - **`L.sheetCare`** — WHAT GOES ON A SHEET ABOUT DRINKING IT.

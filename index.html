@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.74  Build 2026-12-08 03:04 PM ET
+     Version : v2.9.75  Build 2026-12-08 03:31 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.75  2026-12-08  Six faults found by opening the app, and the one check that would have caught the worst of them.
 // v2.9.74  2026-12-08  Four more figures in the app that disagreed with the code, found by sweeping for the fault class the build before this one turned up rather than by…
 // v2.9.73  2026-12-08  Four false things on the first screen a new user reads, found by opening the live site rather than by any of the twenty checks.
 // v2.9.72  2026-12-08  No rebuy title, and the profile card is one shape through the whole round.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.68  2026-12-07  A pour now records who it was poured with and where, and a history row says so.
 // v2.9.67  2026-12-07  A pour now reaches everybody in the room, not just whoever answered the ladder's question.
 // v2.9.66  2026-12-07  The shelf snapshot caught up with the account, and the live scan is green for the first time.
-// v2.9.65  2026-12-07  No tab row on a bare shelf, found by opening the live site signed out.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -814,7 +814,15 @@ label.withslots .instbtn.slot2{right:44px}
 .tabrow .tab.on{color:var(--ink);border-bottom-color:var(--gold);
   font-weight:600}
 .tabrow .tab:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-.chiprow .chip{flex:1 1 auto;min-width:0;text-align:center;padding:8px 8px}
+/* A CHIP IS AS WIDE AS ITS WORD. It used to grow (flex:1 1 auto), which
+   divides one line evenly and looks deliberate - and makes the LAST line of a
+   wrapped row a single chip stretched across the whole width. Ten types broke
+   nine and one, and the one read as a button somebody had meant to make
+   enormous ("why one huge Wheat button?"). Growing is right for exactly one
+   shape, a tab row dividing the width between its tabs, so that is where it
+   is said: .chiprow.tabs, put on by tabChips, which draws all three of them. */
+.chiprow .chip{flex:0 1 auto;min-width:0;text-align:center;padding:8px 10px}
+.chiprow.tabs .chip{flex:1 1 auto}
 /* The lit gold behind dark text: the brand gold gave 3.57:1, under the 4.5
    anything read needs. */
 .chiprow .chip[data-on="true"]{background:var(--gold-lit);
@@ -2620,6 +2628,12 @@ a.tocchip{border:1px solid rgba(0,0,0,.14);border-radius:999px;
 /* Scaled up to use a wide page, but not so far that a shelf of a dozen
    types spills one book onto a row of its own — a wrapped row is a full
    slot tall and reads as a mistake. */
+/* AND DOWN ON A PHONE, where ten whisky types measure 374px inside a 390px
+   screen and wrapped two books onto a shelf of their own - the same mistake
+   at the other end of the scale from the rule below. The bar gets its own
+   board either way (L.shelfTypeTiles marks the break); this is about the
+   whiskies fitting on theirs. */
+@media (max-width:480px){ .tiles.books{--scale:.86} }
 @media (min-width:700px){ .tiles.books{--scale:1.3} }
 @media (min-width:1000px){ .tiles.books{--scale:1.55} }
 /* The slot: full row height, no ink of its own, and exactly as wide as the
@@ -2631,6 +2645,9 @@ a.tocchip{border:1px solid rgba(0,0,0,.14);border-radius:999px;
    pin's radius is, so it is measured against its own rule in shots.js
    rather than a flat 44 - the spine stands 170px tall, so the target is a
    thumb's width by four times it. */
+/* The shelf break: a full-width item of no height, so the bar stands on its
+   own board. flex-basis rather than width, which a flex item ignores here. */
+.tiles.books > .brk{flex:0 0 100%;height:0}
 .tiles.books > .tile{background:none;border:0;padding:0;box-shadow:none;
   height:calc(var(--row) * 1px * var(--scale));
   display:flex;align-items:flex-end;justify-content:center}
@@ -3409,8 +3426,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.74';
-const BUILD_TIME  = '2026-12-08 03:04 PM ET';
+const APP_VERSION = '2.9.75';
+const BUILD_TIME  = '2026-12-08 03:31 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -4184,6 +4201,16 @@ L.shelfTypeTiles = function (catalog, counts) {
              height: height, width: 32 + band * 6,
              size: Math.round(size * 10) / 10 };
   });
+  /* WHERE A WRAP BELONGS, which is the one place the row already means
+     something: between the whiskies and the bar ("if a wrap is needed, can
+     we wrap at the non-whiskey break?"). Sixteen types overflowed any width
+     and put Brandy alone on a shelf of its own, which reads as a mistake
+     rather than as a second shelf. The whisky half may still wrap on a
+     phone; the bar always starts its own row. Marked here rather than
+     counted in the screen, because WHICH tile begins the bar is the same
+     question L.whiskyFirst sorted on. */
+  const bar = tiles.filter(t => !L.isWhisky({ sub: t.sub }))[0];
+  if (bar && bar !== tiles[0]) bar.brk = true;
   return {
     tiles: tiles,
     total: tiles.reduce((a, t) => a + t.n, 0),
@@ -5242,6 +5269,15 @@ L.matchWhoList = function (stored, mode, live) {
    it again, which is how the last rename of this word went red in a browser
    instead of in a check. */
 L.SOLO_SAY = 'Just me';
+/* NOBODY PICKED IS NOT THE SAME ANSWER AS ALONE, and reading one for the
+   other is what made the guest tab contradict itself: you chose With a guest
+   and the row under it said Just me ("odd to choose With a guest and then say
+   Just Me - should ask Who is with you"). On the spin's picker "Just me" is a
+   CHOICE between pouring alone and matching a buddy's shelf, and it is right
+   there. Here it is the unanswered state of a question the tab has already
+   decided the answer to, so it says so and invites the answer. */
+L.NOBODY_SAY = 'Nobody yet';
+L.WHO_ASK = 'Who is with you';
 
 /* HOW SOMEBODY GETS A SHELF INTO THE APP. Two screens ask this - the
  * welcome card on Home and the empty state on Shelf - and they answered
@@ -5304,16 +5340,18 @@ L.spinValid = function (current, held, catalog, bottles, rnd, opts) {
   // Find me a match: spin only across bottles somebody else also has open.
   // An option, never a badge: a mark on your usual bottle would work against
   // a machine built to push you off it.
-  const shared = o.matchWith && o.matchWith.length ? o.matchWith : null;
+  /* THROUGH L.sharedPourable, the one door that says what of yours the room
+     also has. The spin spelled the lookup out for itself with
+     L.shopNorm(p.name) where every map it is handed is keyed by L.shelfKeyOf,
+     so it asked one scheme a question in the other - and WHAT IT LANDS ON is
+     the half the payline then has to pay out. Two copies of one wrong lookup
+     (rule 30d), fixed in the one place both now read. */
+  const shared = o.matchWith && o.matchWith.length
+    ? L.sharedPourable(o.matchMine, o.matchWith, o.matchAll) : null;
 
   const pool = Object.values(catalog).filter(p => {
     if (!L.pourable(p.k, bottles) || p.drained) return false;
-    if (shared) {
-      const key = L.shopNorm(p.name);
-      const hits = shared.filter(s => s.map[key]).length;
-      // "anyone" needs one; "everyone" needs all of them.
-      if (o.matchAll ? hits < shared.length : hits < 1) return false;
-    }
+    if (shared && !shared[p.k]) return false;
     return heldIds.every(id => L.faceMatch(id, current[id], p));
   });
   if (!pool.length) return null;
@@ -5332,20 +5370,46 @@ L.spinValid = function (current, held, catalog, bottles, rnd, opts) {
 
 // Everything open that matches every reel. Three glasses get filled from the
 // top of this, ranked by the same scorer the shelf uses.
+/* WHAT OF YOURS THEY HAVE TOO, out of the same maps the Venn is drawn from.
+ *
+ * THE SPIN WAS BUILT BEFORE THE VENN AND KEYED ITS OWN WAY. It asked
+ * `s.map[L.shopNorm(p.name)]` where every one of those maps is keyed by
+ * L.shelfKeyOf - the library-aware key that follows a grave, reads a brand
+ * and gives an orphaned bottle a product. Two key schemes, so the lookup
+ * almost never hit: with two buddies on screen the payline said none of 356
+ * open bottles was on both shelves while the Venn, from the same shelves,
+ * drew 33 in the middle ("the venn is correct", "the venn output should
+ * power the spin").
+ *
+ * Answers with YOUR product keys, because the caller is filtering your own
+ * catalogue and `k` is what it holds. */
+L.sharedPourable = function (mine, theirs, all) {
+  const sets = (theirs || []).filter(s => s && s.map);
+  const map = (mine || {}).map || {};
+  const out = {};
+  if (!sets.length) return out;
+  const has = (m, k) => Object.prototype.hasOwnProperty.call(m, k);
+  Object.keys(map).forEach(key => {
+    const n = sets.filter(x => has(x.map, key)).length;
+    if (all ? n === sets.length : n > 0) {
+      const p = map[key];
+      if (p && p.k) out[p.k] = 1;
+    }
+  });
+  return out;
+};
+
 L.reelMatches = function (catalog, bottles, reels, history, opts) {
   const o = opts || {};
   // The payline obeys the same constraint as the spin, or glasses fill with
   // bottles nobody else has.
-  const shared = o.matchWith && o.matchWith.length ? o.matchWith : null;
+  const shared = o.matchWith && o.matchWith.length
+    ? L.sharedPourable(o.matchMine, o.matchWith, o.matchAll) : null;
   const hits = [];
   Object.values(catalog).forEach(p => {
     if (!L.pourable(p.k, bottles)) return;
     if (p.drained) return;
-    if (shared) {
-      const key = L.shopNorm(p.name);
-      const n = shared.filter(s => s.map[key]).length;
-      if (o.matchAll ? n < shared.length : n < 1) return;
-    }
+    if (shared && !shared[p.k]) return;
     const ok = L.REELS.every(reel => L.faceMatch(reel.id, reels[reel.id], p));
     if (!ok) return;
     const s = L.pourScore(p, {}, history);
@@ -9787,8 +9851,8 @@ L.FEATURES = [
   { term: 'With a guest', src: 'Taste, under the title',
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
-  { term: 'Who is here', src: 'Taste, with a guest, above the box',
-    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Anyone else here sits under it and takes as many as you like: the ladder still follows the one person you picked, but the pour is written for everybody ticked, and reaches the app of each of them who holds an account. Turning somebody on there also means a Pour it anywhere else \u2014 a bottle page, a shelf row \u2014 asks who it was for before it logs, with everyone ticked and the option to turn them all off and keep it yours. With nobody in the room it does not ask at all and a pour stays one tap. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. Or a buddy lists everybody sharing a shelf with you who is not already on the list, and picking one puts them on it under the name their own shelf publishes, with their account attached in the same move \u2014 a name you have typed in before is asked about rather than merged, because one account is one person. A guest linked to an account keeps every pour logged against them and moves out of Guests into Who was there; this screen says which buddy they are, and the list here keeps them, marked buddy. Keeping the list \u2014 inviting somebody, saying which buddy they are, taking them off \u2014 is all on History, under Guests. A buddy who has published no name is not offered to pick, since the only question the list asks is which person they are. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. A pour for somebody linked to an account reaches their app as well as your log, called a pour rather than a tasting; Undo takes it back off their record too.' },
+  { term: 'Who is with you', src: 'Taste, with a guest, above the box',
+    def: 'Who you are pouring for. It opens at Nobody yet, which is what the question has not been answered with \u2014 not Just me, which is the spin picker\u2019s word for a CHOICE to pour alone and read as a contradiction under a tab you had just chosen called With a guest. The rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Anyone else here sits under it and takes as many as you like: the ladder still follows the one person you picked, but the pour is written for everybody ticked, and reaches the app of each of them who holds an account. Turning somebody on there also means a Pour it anywhere else \u2014 a bottle page, a shelf row \u2014 asks who it was for before it logs, with everyone ticked and the option to turn them all off and keep it yours. With nobody in the room it does not ask at all and a pour stays one tap. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. It is ONE list and it is the same one the People tab holds \u2014 everybody you pour for, guests and buddies together, each marked buddy where they hold an account and so where the pour reaches their app too. There were two rows here, the guest list and a second one under it headed Or a buddy, with nothing on the sheet saying what divided them: the same person stood in whichever half depending on whether you had ever poured for them. Picking a buddy who is not on the list yet puts them on it under the name their own shelf publishes, with their account attached in the same move \u2014 a name you have typed in before is asked about rather than merged, because one account is one person. A guest linked to an account keeps every pour logged against them and moves out of Guests into Who was there; this screen says which buddy they are, and the list here keeps them, marked buddy. Keeping the list \u2014 inviting somebody, saying which buddy they are, taking them off \u2014 is all on History, under Guests. A buddy who has published no name is not offered to pick, since the only question the list asks is which person they are. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. A pour for somebody linked to an account reaches their app as well as your log, called a pour rather than a tasting; Undo takes it back off their record too.' },
   { term: 'Did that pour happen?', src: 'Buddies, above the tabs',
     def: 'Join me for a pour sends a text and nothing else \u2014 everyone pours whenever they get to it, so there is nothing true to log when it is sent. Proposing a pour from a bottle on the Venn sends the same text and is remembered the same way. This is the other half. It names the bottle and who you asked, with everybody ticked, and Log it writes the pour for whoever you leave ticked: only the people who actually poured get it on their record, because the ones who did not cannot see it to correct it. Not this time takes it off the list. It stops asking after a fortnight on its own, so a card nobody answers leaves rather than standing at the top of the tab being skipped.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
@@ -9886,10 +9950,10 @@ L.FEATURES = [
   { term: 'At home, Out, With a guest, History', src: 'Taste, under the title',
     def: 'One control with four states, one shown at a time. At home spins the machine against what you have open. Out is for a bar, a shop or someone\u2019s kitchen: photograph the shelf and it says which are worth your pour. With a guest picks for a visitor. History is what you have poured.' },
   { term: 'Pours, People', src: 'Taste, History, at the top',
-    def: 'Two things a look backward is about. Pours is the dated record and the write-up above it. People is everybody you pour for, which had no home at all \u2014 inviting somebody sat inside the Who is here sheet, saying which buddy they are sat on the pouring screen, and taking them off sat back in the sheet, so no one place answered who you pour for. Each row of the dated record says the CONTEXT of the pour as well as the bottle \u2014 who was there, and where it was poured when it was not at home \u2014 on one line under the name, because a glass shared with two people is not remembered as a bottle on its own. A pour logged by a flight run takes the room from the evening rather than carrying its own copy of it.' },
+    def: 'Two things a look backward is about. Pours is the dated record and the write-up above it. People is everybody you pour for, which had no home at all \u2014 inviting somebody sat inside the Who is with you sheet, saying which buddy they are sat on the pouring screen, and taking them off sat back in the sheet, so no one place answered who you pour for. Each row of the dated record says the CONTEXT of the pour as well as the bottle \u2014 who was there, and where it was poured when it was not at home \u2014 on one line under the name, because a glass shared with two people is not remembered as a bottle on its own. A pour logged by a flight run takes the room from the evening rather than carrying its own copy of it.' },
   { term: 'Who you pour for', src: 'Taste, History, People',
-    def: 'Everybody you pour for, guests and buddies in one list, each marked as what they are \u2014 a buddy you have never poured for is on it too, since the question the page answers is who you pour for. The two records stay as separate as they have always been; only the page is shared. A row is a name and a line, and opens that person: everything they have had here, and the things you can do about them. The list grows, so what somebody has had is a click away rather than three chips deep on every row. Invite to join sends the buddy link, which carries no access and ends in an account they hold themselves \u2014 it carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name, and it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. This is one of my buddies joins a guest to an account you can already see, which the app can never do for you: a name is the most a name can prove. It is offered only when some buddy is not already standing in for a guest, because one account is one person. Take off the list leaves every pour in the log. Someone new asks for a name and nothing else \u2014 no number and no address. A buddy not on the guest list is offered none of these: there is no record of them to act on until you pour for one, which makes it.' },
-  { term: 'Manage the list', src: 'Taste, with a guest, in the Who is here sheet',
+    def: 'Everybody you pour for, guests and buddies in one list, each marked as what they are \u2014 a buddy you have never poured for is on it too, since the question the page answers is who you pour for. The two records stay as separate as they have always been; only the page is shared. A row is a name and a line, and opens that person: everything they have had here, and the things you can do about them. The list grows, so what somebody has had is a click away rather than three chips deep on every row. Invite to join sends the buddy link, which carries no access and ends in an account they hold themselves \u2014 it carries an id made for that person, so letting them in afterwards says which guest it was rather than asking about a name, and it still asks, because whoever holds the link holds the id. A new invite replaces the last one, so a link handed out and regretted stops working. This is one of my buddies joins a guest to an account you can already see, which the app can never do for you: a name is the most a name can prove. It is offered only when some buddy is not already standing in for a guest, because one account is one person. Pour for them opens the guest half of Taste with that person in the room, and is offered for everybody \u2014 it is the one thing true of every row, and for a buddy not yet on the list it is also what makes the record the other controls act on. Take off the list leaves every pour in the log. Someone new asks for a name and nothing else \u2014 no number and no address. A buddy not on the guest list is offered none of the rest: there is no record of them to act on until you pour for one, which makes it. A row says what somebody is beside the name and what they have had here under it \u2014 the same two questions in the same two places for everybody, rather than a buddy row answering what they are where a guest row answered what they drank.' },
+  { term: 'Manage the list', src: 'Taste, with a guest, in the Who is with you sheet',
     def: 'Opens the same Who you pour for list that History › People '
       + 'shows, in a sheet over the screen you are pouring from. The sheet '
       + 'could add somebody and invite them but never correct one: renaming '
@@ -13018,6 +13082,43 @@ L.guestPeople = function (guests, shelves, signedIn) {
   });
   return rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
 };
+
+/* WHAT SOMEBODY IS, SAID IN ONE PLACE. Four wordings carried two facts -
+   "\u00b7 buddy" on a chip, "Or a buddy" over a second row of them, "One of
+   your buddies" and "A buddy \u2014 not poured for yet" on the list - and a
+   reader had to work out from four spellings that the same two questions were
+   behind all of them ("whats the relationship here? not obvious").
+
+   TWO FACTS, AND ONLY ONE OF THEM IS A MARK. Whether they hold an account is
+   what the mark says, because it is the half that changes what the app DOES:
+   a pour reaches their copy. Whether you have poured for them is already the
+   line under the name on every row, so it is not said twice. */
+L.PERSON_MARK = 'buddy';
+
+L.personMark = function (g) { return (g || {}).uid ? L.PERSON_MARK : ''; };
+
+/* THE NAME AS IT IS PRESSED, mark and all. */
+L.personChip = function (g) {
+  const r = g || {};
+  const m = L.personMark(r);
+  return L.guestClean(r.name) + (m ? ' \u00b7 ' + m : '');
+};
+
+/* THE SENTENCE AT THE TOP OF ONE PERSON'S CARD. */
+L.personSay = function (g) {
+  const r = g || {};
+  if (!r.uid) {
+    return 'A guest \u2014 your own note. Nothing about them is published.';
+  }
+  return L.guestBuddySay(r.name, r.buddy);
+};
+
+/* WHAT THE WHOLE LIST IS, for the sheet that opens it. Said because the
+   sheet used to define a guest and then show two buddies under the
+   definition, which is false of them: a pour DOES travel to a buddy. */
+L.PEOPLE_SAY = 'Everybody you pour for. A buddy holds an account, so the '
+  + 'pour reaches their app too; a guest is a name in your own notes and '
+  + 'nothing about them is published.';
 
 L.guestsHere = function (guests, buddyShelves) {
   const live = buddyShelves || {};
@@ -39806,6 +39907,18 @@ function favStar(k, after) {
   return b;
 }
 
+/* THE WHOLE SHELF OF BOOKS, broken where the engine says. A zero-height
+   full-width item is how a flex row is broken; which tile begins the bar is
+   L.shelfTypeTiles's answer, not this screen's. */
+function bookShelf(tiles) {
+  const row = el('div', 'tiles books');
+  tiles.forEach(spec => {
+    if (spec.brk) row.appendChild(el('div', 'brk'));
+    row.appendChild(bookTile(spec));
+  });
+  return row;
+}
+
 /* ONE BOOK ON THE SHELF OF BOOKS. Lifted out of renderShelf, which was over
    its line ceiling and does not get a bigger one (rule 30f). Every number in
    it - height, width, label, size - is already decided by L.shelfTypeTiles,
@@ -40745,9 +40858,7 @@ function renderShelf() {
     const total = grouped.total;
     // Books, not buttons. The geometry comes from L.shelfTypeTiles so it is
     // testable; this only puts it on the element (rule 30).
-    const tiles = el('div', 'tiles books');
-    grouped.tiles.forEach(spec => tiles.appendChild(bookTile(spec)));
-    card(tiles);
+    card(bookShelf(grouped.tiles));
     /* THE WAY INTO THE LIST, as a button that looks like one. */
     const all = el('button', 'btn wide btn-gold');
     /* One line: the action on the button, what it gets you under it, as
@@ -42454,7 +42565,15 @@ function matchOpts() {
     map: shelfSetOf(SHARED.shelves[u], true)
   }));
   if (!sets.length) return {};
-  return { matchWith: sets, matchAll: S.matchMode === 'all' && sets.length > 1 };
+  /* YOUR OWN SHELF AS A SET, keyed the same way theirs are - which is the
+     whole of what was wrong. OPEN ONLY on both sides, because the question
+     the payline asks is what you could pour together; the Venn asks what you
+     own, which is the same key and a wider door. */
+  return { matchWith: sets, matchMine: {
+      id: 'me', name: 'You',
+      map: shelfSetOf({ catalog: S.catalog, bottles: S.bottles }, true)
+    },
+    matchAll: S.matchMode === 'all' && sets.length > 1 };
 }
 
 /* TODAY'S QUESTION, out of the reference (L.quizNext). The badge is the
@@ -56278,9 +56397,9 @@ function guestRoom() {
 function guestWhoRow(card) {
   const row = el('div', 'actionrow');
   row.id = 'guestWho';
-  row.appendChild(el('div', 'sub', 'Who is here'));
+  row.appendChild(el('div', 'sub', L.WHO_ASK));
   const btn = el('button', 'field guestsel',
-    GUEST.who ? L.guestName(S.guests, GUEST.who) : L.SOLO_SAY);
+    GUEST.who ? L.guestName(S.guests, GUEST.who) : L.NOBODY_SAY);
   btn.type = 'button';
   btn.dataset.who = GUEST.who || '';
   btn.setAttribute('aria-label', 'Who you are pouring for');
@@ -56304,8 +56423,8 @@ function guestWhoRow(card) {
      guest, so the only sign the link landed was this button disappearing -
      a removal, which nobody sees. */
   if (mine.uid) {
-    card.appendChild(el('div', 'src',
-      L.guestBuddySay(mine.name, buddyName(mine.uid))));
+    card.appendChild(el('div', 'src', L.personSay(
+      { uid: mine.uid, name: mine.name, buddy: buddyName(mine.uid) })));
   }
 
   /* ANYONE ELSE HERE, LAST. Drawn only once somebody is named, because the
@@ -56422,56 +56541,55 @@ function guestLinkPick(key, choices) {
   });
 }
 
+/* PICKING SOMEBODY, WHEREVER THEY WERE PRESSED. A row with a key is a guest
+   record already; one without is a buddy nobody has poured for, and picking
+   them makes the record. Answers whether the pick landed, because the path
+   that makes a record may stop to ask a question first. */
+function personPick(g) {
+  if (g.key) { guestPick(g.key); return true; }
+  guestPickBuddy({ uid: g.uid, name: g.name });
+  return false;
+}
+
+/* POUR FOR THEM: the guest half of Taste, with them in the room. */
+function pourForPerson(g) {
+  const done = personPick(g);
+  POUR.where = 'guest';
+  renderPourWhere();
+  renderGuest();
+  goTo('pour');
+  if (done) closeModal();
+}
+
 function openGuestPicker() {
-  openModal('Who is here', m => {
-    m.appendChild(el('div', 'sub',
-      'A guest is your own note \u2014 a name, and what you have poured '
-      + 'them. Nothing is published and they need no account.'));
+  openModal(L.WHO_ASK, m => {
+    m.appendChild(el('div', 'sub', L.PEOPLE_SAY));
     const rr = el('div', 'chiprow');
     rr.style.marginTop = '9px';
-    const chip = (key, label) => {
+    const chip = (label, on, go) => {
       const c = el('button', 'chip', label);
       c.type = 'button';
-      c.dataset.on = (GUEST.who === key);
-
-      c.setAttribute('aria-pressed', GUEST.who === key ? 'true' : 'false');
-      c.onclick = () => { guestPick(key); closeModal(); };
+      c.dataset.on = on;
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      c.onclick = go;
       rr.appendChild(c);
     };
     /* "Just me", which is the app's word for this state on the spin's own
        picker - one state, one name, rather than two phrasings of it. */
-    chip('', L.SOLO_SAY);
-    /* WHICH OF THEM HOLD AN ACCOUNT. A linked guest stays on this list on
-       purpose - a buddy in your room still gets a pour out of your bottle -
-       and looked identical to one who had never been linked, so the link
-       appeared to have done nothing. A title attribute is no answer on a
-       phone, so it goes in the label. */
-    L.guestList(S.guests).forEach(g => chip(g.key,
-      g.uid ? g.name + ' \u00b7 buddy' : g.name));
+    chip(L.SOLO_SAY, !GUEST.who, () => { guestPick(''); closeModal(); });
+    /* ONE LIST, THE SAME ONE THE PEOPLE TAB READS. There were two here - the
+       guest list, then "Or a buddy" under it for everybody holding an account
+       who was not on it - with nothing on the sheet saying what divided them,
+       and a buddy standing in whichever half depending on whether he had ever
+       been poured for. L.guestPeople already answered "who do I pour for" for
+       the other screen, and two places deciding one question is the fault
+       (rule 30d). A row with no key still makes its record when pressed,
+       which is what guestPickBuddy has always done. */
+    L.guestPeople(S.guests, (SHARED && SHARED.shelves) || {}, !!FB.user)
+      .forEach(g => chip(L.personChip(g),
+        !!g.key && GUEST.who === g.key,
+        () => { if (personPick(g)) closeModal(); }));
     m.appendChild(rr);
-
-    /* AND THE BUDDIES, who could not be picked here at all: the list was
-       L.guestList only, so pouring for somebody holding an account meant
-       typing their name in as a stranger first. Only those not already
-       standing in for a guest - L.buddyUnlinked is the same door the link
-       offer reads, so neither can offer somebody twice. */
-    const free = FB.user
-      ? L.buddyUnlinked(S.guests, (SHARED && SHARED.shelves) || {})
-      : [];
-    if (free.length) {
-      const bl = el('div', 'sub', 'Or a buddy');
-      bl.style.marginTop = '11px';
-      m.appendChild(bl);
-      const br = el('div', 'chiprow');
-      br.style.marginTop = '9px';
-      free.forEach(b => {
-        const c = el('button', 'chip', b.name);
-        c.type = 'button';
-        c.onclick = () => guestPickBuddy(b);
-        br.appendChild(c);
-      });
-      m.appendChild(br);
-    }
 
     const add = el('button', 'btn wide', 'Someone new');
     add.style.marginTop = '11px';
@@ -57461,6 +57579,10 @@ function peopleChips(row, list, isOn, toggle) {
 function tabChips(rowId, table, on, pick) {
   const row = document.getElementById(rowId);
   if (!row) return;
+  /* A TAB ROW DIVIDES THE WIDTH, which an ordinary chip row does not; this
+     is the one door that draws all three, so the class is put on here rather
+     than typed beside three ids in the markup. */
+  row.classList.add('tabs');
   row.innerHTML = '';
   table.forEach(t => {
     const c = el('button', 'chip', t[1]);
@@ -57525,10 +57647,15 @@ function guestListRow(g) {
   const r = el('button', 'item');
   r.style.cssText = 'width:100%;text-align:left';
   const left = el('div');
-  left.appendChild(el('div', 'nm oneline', g.name));
-  left.appendChild(el('div', 'src', g.uid
-    ? (g.onList ? 'One of your buddies' : 'A buddy — not poured for yet')
-    : (L.guestHadLine(S.history, g.key, S.catalog, 2) || 'Nothing yet')));
+  /* ONE QUESTION PER LINE. The name carried the mark for a guest and not for
+     a buddy, and the line under it answered "what are you" for a buddy and
+     "what have you had" for a guest - so two rows side by side were answering
+     different questions and the reader had to notice which. The mark says
+     what they are (L.personChip) and the line always says what they have had
+     here, which is the question a list of people you pour for is about. */
+  left.appendChild(el('div', 'nm oneline', L.personChip(g)));
+  left.appendChild(el('div', 'src', (g.key
+    && L.guestHadLine(S.history, g.key, S.catalog, 2)) || 'Nothing yet'));
   r.appendChild(left);
   r.appendChild(el('div', 'pf', '›'));
   r.onclick = () => showPerson(g);
@@ -57559,9 +57686,7 @@ function renderPerson() {
   if (!box) return;
   box.innerHTML = '';
   const card = el('div', 'sheet');
-  card.appendChild(el('div', 'src', g.uid
-    ? L.guestBuddySay(g.name, g.buddy)
-    : 'A guest — your own note. Nothing about them is published.'));
+  card.appendChild(el('div', 'src', L.personSay(g)));
   card.appendChild(el('h3', null, 'What they have had here'));
   const line = g.key
     ? L.guestHadLine(S.history, g.key, S.catalog, 40) : '';
@@ -57582,6 +57707,15 @@ function personActs(card, g) {
     c.onclick = go;
     acts.appendChild(c);
   };
+  /* POUR FOR THEM, OFFERED FOR EVERYBODY, which is what makes this card the
+     same shape for all of them. A buddy who is not on the guest list has no
+     record for any of the rest of these to act on, so the card drew a name, a
+     sentence and NOTHING ELSE beside one carrying two buttons - which reads
+     as broken rather than as a different state ("inconsistent button
+     visibility"). Pouring is the one thing true of everybody on a list of
+     people you pour for, and for a buddy it is also what makes the record the
+     others need. */
+  act('Pour for them', () => pourForPerson(g));
   /* RENAME READS `onList`, which already says this is one of my guests - a
      flag of its own beside `drop` would be a second field holding one
      answer. A buddy who is not a guest has no key and is named by the
@@ -65107,7 +65241,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.74</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.75</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

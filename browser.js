@@ -1015,8 +1015,10 @@ function step(n) {
     } else {
       const first = (await sel.textContent() || '').trim();
       /* ASKED OF THE ENGINE, not spelt here. This word was renamed and the
-         walk was the only thing that noticed, in a browser, 109 seconds in. */
-      const solo = await page.evaluate(() => L.SOLO_SAY);
+         walk was the only thing that noticed, in a browser, 109 seconds in -
+         twice now, the second time when the unanswered state stopped sharing
+         a word with the spin picker's choice to pour alone. */
+      const solo = await page.evaluate(() => L.NOBODY_SAY);
       if (first !== solo) {
         failures.push('guest: the who control opens at "' + first + '"');
       }
@@ -2162,7 +2164,7 @@ function step(n) {
           out.free = L.buddyUnlinked(S.guests, SHARED.shelves).length;
           /* IT LIVES ON THE PERSON PAGE NOW - Taste > History > Guests, tap
              the person. It was offered only for the guest ALREADY picked and
-             only from inside the Who is here sheet, which picking one closes,
+             only from inside the Who is with you sheet, which picking one closes,
              so finding it took choosing them, reopening the sheet, and
              knowing to look inside it. The row has to be TAPPED to get
              there, which is also what proves the list reaches the page. */
@@ -2221,7 +2223,7 @@ function step(n) {
     }
 
     /* AND THE OTHER HALF: A BUDDY PICKED AS THE PERSON IN THE ROOM. The
-       Who-is-here list was L.guestList only, so somebody holding an account
+       Who-is-with-you list was L.guestList only, so somebody holding an account
        could not be chosen at all - they had to be typed in as a stranger
        first and linked afterwards, if the link was ever found. Screen code
        inside a modal, which no assertion can reach. */
@@ -2238,8 +2240,13 @@ function step(n) {
           SHARED.shelves = Object.assign({}, SHARED.shelves || {},
             { 'uid-walk-pick': { name: 'Walk Newbuddy' } });
           openGuestPicker();
+          /* THROUGH THE ENGINE'S OWN DOOR. Spelt here, the match broke the
+             day a mark was added beside the name - which is the one place
+             the walk must not hold its own copy of the wording. */
+          const want = L.personChip({ uid: 'uid-walk-pick',
+                                      name: 'Walk Newbuddy' });
           const chips = [...document.querySelectorAll('#modal .chip')]
-            .filter(c => c.textContent.trim() === 'Walk Newbuddy');
+            .filter(c => c.textContent.trim() === want);
           out.chips = chips.length;
           if (!out.chips) { out.err = ''; throw 0; }
           chips[0].click();
@@ -2262,7 +2269,7 @@ function step(n) {
           + 'driven - ' + pick.err);
       } else if (!pick.chips) {
         failures.push('guest: a buddy cannot be picked as the person in the '
-          + 'room at all - the Who is here sheet offers no buddy');
+          + 'room at all - the Who is with you sheet offers no buddy');
       } else if (!pick.who) {
         failures.push('guest: picking a buddy leaves nobody picked');
       } else if (pick.uid !== 'uid-walk-pick') {

@@ -1058,6 +1058,38 @@ eq('and case alone is not two names',
   'big bill holds an account — one of your buddies.');
 eq('nobody is nothing to say', L.guestBuddySay('', 'Pat'), '');
 
+/* AND ONE PLACE SAYS IT. Four wordings carried two facts across three
+   screens - "\u00b7 buddy" on a chip, "Or a buddy" over a second row of them,
+   "One of your buddies" and "A buddy \u2014 not poured for yet" on the list -
+   so a reader had to work out that the same two questions were behind all
+   four ("whats the relationship here? not obvious"). */
+eq('the mark says the one fact that changes what the app does',
+  [L.personMark({ uid: 'u1', name: 'Nik' }), L.personMark({ name: 'Mo' })],
+  ['buddy', '']);
+eq('and it is on the name wherever the name is pressed',
+  [L.personChip({ uid: 'u1', name: 'Nik' }), L.personChip({ name: 'Mo' })],
+  ['Nik \u00b7 buddy', 'Mo']);
+/* WHETHER THEY ARE ON THE LIST IS NOT A SECOND MARK. A buddy you have never
+   poured for and one you have are the same person to this question; what
+   they have had is the line under the name, on every row, and saying it
+   twice is what made two rows side by side answer different questions. */
+eq('a buddy reads the same whether or not a record exists yet',
+  L.personChip({ uid: 'u1', name: 'Nik', key: '', onList: false }),
+  L.personChip({ uid: 'u1', name: 'Nik', key: 'nik', onList: true }));
+eq('a guest card says it publishes nothing',
+  L.personSay({ name: 'Mo' }),
+  'A guest \u2014 your own note. Nothing about them is published.');
+eq('and a buddy card goes through the one door that names them',
+  L.personSay({ uid: 'u1', name: 'Big Bill', buddy: 'William Okafor' }),
+  L.guestBuddySay('Big Bill', 'William Okafor'));
+/* THE SHEET SAYS WHAT THE LIST IS. It used to define a guest - "nothing is
+   published" - and then show buddies under the definition, which is false of
+   them: a pour DOES reach a buddy's copy. */
+eq('the sheet names both kinds and what divides them',
+  [/buddy/.test(L.PEOPLE_SAY), /guest/.test(L.PEOPLE_SAY),
+   /reaches their app/.test(L.PEOPLE_SAY)],
+  [true, true, true]);
+
 /* WHAT ONE ROW OF A SHELF READ SAYS. It was a bits array built inside
    shelfBuildSheet, so the wording sat outside the suite. */
 eq('a row says the level, which is why the bottle arrives open',
@@ -6497,29 +6529,95 @@ const matchCat = {
 };
 const matchBot = [{ id: 'm1', k: 'a', status: 'open' },
                   { id: 'm2', k: 'b', status: 'open' }];
-const buddy = { id: 'x', map: { 'shared one': { name: 'Shared One' } } };
+/* EVERY SET IS BUILT BY L.shelfSet, which is the whole of what was wrong.
+   The spin keyed its own lookup with L.shopNorm(p.name) while every map it
+   was handed - the buddies' and, now, yours - is keyed by L.shelfKeyOf, the
+   library-aware key that follows a grave, reads a brand and gives an orphaned
+   bottle a product. Two key schemes, so the lookup almost never hit: with two
+   buddies on screen the payline said none of 356 open bottles was on both
+   shelves while the Venn, from those same shelves, drew 33 in the middle
+   ("the venn is correct"; "the spin was built before the venn but the venn
+   output should power the spin"). A fixture that spells its own keys cannot
+   see that, so these build every side through the one door. */
+/* WITH A LIBRARY, because without one L.shelfKeyOf falls through to
+   L.shopNorm and the two schemes AGREE - which is the degenerate fixture the
+   old lookup passed on for as long as it existed. Here 'Shared One' keys
+   id:lib:shared_one and 'Mine Only' keys on its name, so a lookup that asks
+   the wrong scheme finds nothing and every assertion below goes red. */
+const matchLib = { 'shared-one-bourbon': { name: 'Shared One',
+                                           dist: 'Buffalo Trace' } };
+const matchShelf = { catalog: matchCat, bottles: matchBot };
+const mineSet = { id: 'me', name: 'You',
+  map: L.shelfSet(matchShelf, true, matchLib, {}, null) };
+const buddy = { id: 'x', map: L.shelfSet(
+  { catalog: { a: matchCat.a }, bottles: [matchBot[0]] },
+  true, matchLib, {}, null) };
+eq('the fixture keys apart, or it proves nothing',
+  Object.keys(mineSet.map).indexOf(L.shopNorm(matchCat.a.name)), -1);
+/* THE DOOR ITSELF. It answers with YOUR product keys, because the caller is
+   filtering your own catalogue and `k` is what that holds - the maps on
+   either side are keyed by the shelf key, which is the whole point, and a
+   caller handed those back would be asking the wrong scheme all over again. */
+eq('it answers in your own product keys',
+  Object.keys(L.sharedPourable(mineSet, [buddy])), ['a']);
+eq('all of us needs every shelf, any of us needs one',
+  [Object.keys(L.sharedPourable(mineSet, [buddy, { id: 'y', map: {} }], true))
+     .length,
+   Object.keys(L.sharedPourable(mineSet, [buddy, { id: 'y', map: {} }]))
+     .length],
+  [0, 1]);
+/* NOTHING RATHER THAN EVERYTHING when a side is missing. A shelf of yours
+   that has not loaded, or a buddy set with no map, must not read as "you
+   share all of it" - that is the direction that pours what the room does not
+   have. */
+eq('a missing side shares nothing',
+  [Object.keys(L.sharedPourable(null, [buddy])).length,
+   Object.keys(L.sharedPourable(mineSet, [{ id: 'z' }])).length],
+  [0, 0]);
+eq('and nobody to match is not a filter at all',
+  Object.keys(L.sharedPourable(mineSet, [])).length, 0);
 const reels = { proof: 'any', type: 'any', obsc: 'any', price: 'any' };
 // The payline must obey the same constraint the spin did, or the machine
 // lands on a shared bottle and fills the glasses with ones nobody else has.
 const restricted = L.reelMatches(matchCat, matchBot, reels, [],
-  { matchWith: [buddy] });
+  { matchWith: [buddy], matchMine: mineSet });
 eq('the payline is restricted to shared bottles',
   restricted.map(x => x.k), ['a']);
 eq('unrestricted still shows everything',
   L.reelMatches(matchCat, matchBot, reels, []).length, 2);
+/* AND IT AGREES WITH THE VENN, which is the check that would have caught it:
+   both read the same maps, so what the payline may pour is exactly what the
+   diagram draws in the middle. Asserted as the AGREEMENT rather than as a
+   count, because a count is satisfied by any two numbers that happen to
+   match today. */
+const bothRegion = L.vennRegions([mineSet, buddy])
+  .filter(r => r.ids.length === 2)[0];
+eq('the payline pours what the Venn draws in the middle',
+  restricted.map(x => x.k).sort().join(','),
+  (bothRegion ? bothRegion.bottles : []).map(b => b.k).sort().join(','));
+eq('and the middle is not empty, or the pair above proves nothing',
+  restricted.length > 0, true);
 // Everyone rather than anyone.
 const other = { id: 'y', map: {} };
 eq('matching everyone drops what only one has',
   L.reelMatches(matchCat, matchBot, reels, [],
-    { matchWith: [buddy, other], matchAll: true }).length, 0);
+    { matchWith: [buddy, other], matchMine: mineSet, matchAll: true }).length, 0);
 eq('matching anyone keeps it',
   L.reelMatches(matchCat, matchBot, reels, [],
-    { matchWith: [buddy, other] }).length, 1);
+    { matchWith: [buddy, other], matchMine: mineSet }).length, 1);
+/* AND A SHELF OF YOUR OWN IS WHAT THE QUESTION IS ABOUT. Handed buddies and
+   no shelf, the old code filtered on a key scheme nobody used and let
+   everything through; answering nothing is the safe direction, since a
+   payline that pours what the room does not share is the fault. */
+eq('no shelf of yours shares nothing',
+  L.reelMatches(matchCat, matchBot, reels, [], { matchWith: [buddy] }).length,
+  0);
 // And a spin can never land somewhere the payline would then come up empty.
 const spun = L.spinValid(reels, {}, matchCat, matchBot, () => 0.5,
-  { matchWith: [buddy] });
+  { matchWith: [buddy], matchMine: mineSet });
 eq('a restricted spin still pays out',
-  L.reelMatches(matchCat, matchBot, spun, [], { matchWith: [buddy] }).length > 0,
+  L.reelMatches(matchCat, matchBot, spun, [],
+    { matchWith: [buddy], matchMine: mineSet }).length > 0,
   true);
 
 /* WHOSE SHELVES COUNT, which is a question the screen could not ask. One
