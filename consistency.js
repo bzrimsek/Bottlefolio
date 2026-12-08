@@ -429,6 +429,33 @@ const askBlock = (() => {
       : ['no set titles or chip ids found to check']);
 }
 
+/* THE TITLES THE WELCOME SCREEN NAMES ARE TITLES THE APP CAN DRAW.
+
+   The first screen a new user reads promised "PX Lover, Peat Head, Proof
+   Hunter" and Proof Hunter has never been a title - the strength one is
+   Full Proof. It sat there unread by every check in the project and was
+   found by opening the live site. The examples are the half of that
+   sentence a table can verify, so they are the half checked: the names
+   before the dash, against all three title tables.
+
+   It also catches a title RENAMED or REMOVED, which is how it came to be
+   written - no rebuy title means Creature of Habit must not be named here
+   either. */
+{
+  const say = (src.match(
+    /'A title your shelf has earned',[\s\S]{0,600}?'([^']*)'/) || [])[1] || '';
+  const examples = say.split('\\u2014')[0].split(',')
+    .map(x => x.trim()).filter(Boolean);
+  const known = ((src.match(/L\.PORTRAIT_TITLES = \[([\s\S]*?)\n\];/) || [])[1] || '')
+    + ((src.match(/L\.SMALL_TITLES = \[([\s\S]*?)\n\];/) || [])[1] || '')
+    + ((src.match(/L\.PORTRAIT_SETS = \[([\s\S]*?)\n\];/) || [])[1] || '');
+  const strays = examples.filter(t => known.indexOf("title: '" + t + "'") < 0);
+  check('the welcome screen names titles the app can actually draw',
+    examples.length >= 2 ? strays
+      : ['only ' + examples.length + ' example titles found, expected 2+']);
+}
+
+
 /* EVERY CHIP A PARAGRAPH CAN BE KEYED TO HAS AN OPENER.
 
    The same fault as a title with no line, one level down: each movement of
@@ -3476,6 +3503,8 @@ check('no fixed svg id is emitted by a repeated drawing',
     /^\s*\{\s*id:/);
   const nearAxes = countIn(/^L\.NEAR_AXES = \{([\s\S]*?)^\};/m,
     /^\s*[a-z]+:/);
+  const fpAxes = countIn(/^L\.FP_AXES = \[([\s\S]*?)^\];/m,
+    /^\s*\{\s*id:/);
   /* Which App use entry counts which set. */
   const OWNED = [
     ['The shape of your shelf', shelfAxes],
@@ -3496,7 +3525,50 @@ check('no fixed svg id is emitted by a repeated drawing',
         + pair[1]);
     }
   });
-  check('App use counts the axes the engine has', bad);
+  /* AND EVERYWHERE ELSE IN THE FILE, because a named list of places to read
+     IS the fault: this check read App use entries only, and three sentences
+     outside them were wrong. The WELCOME SCREEN - the first screen a new
+     user meets - promised six axes where the chart draws nine; the comment
+     above L.SHELF_AXES said six as well; and the payload handed to the
+     lookup service called itself "their taste profile as eight axes",
+     where it sends L.shelfAxes, which is nine, and the taste radar it named
+     is L.tasteFamilies, which is twelve. None of the three was an App use
+     term, so none was inside any check here. All were found by reading the
+     live app.
+
+     THE APP COUNTS FOUR DIFFERENT SETS OF AXES, so a flat comparison
+     against L.SHELF_AXES would be wrong in the other direction. Each
+     sentence is matched to the set it is about by a phrase only that
+     sentence carries, and checked against THAT table in the engine - an
+     allowance that merely excuses a number would have let the eight
+     through, since it read like one of these. Anything the table does not
+     claim is about L.SHELF_AXES, which is the common case and the default.
+     A new one goes here with its own anchor and its own engine count. */
+  const SETS = [
+    ['choose how the shelf beside a bottle is measured', nearAxes,
+      'L.NEAR_AXES, the dimension pills'],
+    ['with a weight for each', fpAxes, 'L.FP_AXES, the fingerprint'],
+    /* A NOTE ABOUT A FAULT THAT WAS FIXED, not a claim about today: four of
+       five axes once never reached the cards. It is the one entry here that
+       names no table, because the sentence is history. */
+    ['never reached the cards below', 5, 'a fixed fault, recorded']
+  ];
+  const every = [];
+  const re = /\b(three|four|five|six|seven|eight|nine|ten)\s+axes\b/gi;
+  let m;
+  while ((m = re.exec(src))) {
+    const near = src.slice(m.index, m.index + 160);
+    const set = SETS.filter(x => near.indexOf(x[0]) >= 0)[0];
+    every.push({ said: WORDS[m[1].toLowerCase()], saw: m[0],
+      want: set ? set[1] : shelfAxes,
+      of: set ? set[2] : 'L.SHELF_AXES, the shape of the shelf' });
+  }
+  every.filter(x => x.said !== x.want).forEach(x => {
+    bad.push('"' + x.saw + '" is about ' + x.of + ', which has ' + x.want);
+  });
+  check('every axis count in the app matches the engine',
+    every.length >= 6 ? bad
+      : ['only ' + every.length + ' axis counts found in the app, expected 6+']);
 }
 
 /* EACH SCREEN WEIGHS THE RIGHT PERSON'S TASTE (v2.5.66).

@@ -14,8 +14,8 @@ QUESTION, not the name you were going to use.
 | | |
 |---|---|
 | functions | 1202 |
-| tables | 268 |
-| carrying a stated purpose | 976 |
+| tables | 269 |
+| carrying a stated purpose | 977 |
 
 ## Tables
 
@@ -278,6 +278,7 @@ QUESTION, not the name you were going to use.
 - **`L.VAGUE_FRUIT`** — THE FRUIT CATEGORIES, which are not fruit anybody tastes
 - **`L.VARIABLES`** — _no comment above it_
 - **`L.VERDICT_ROWS`** — THE ORDER IS AN ARGUMENT
+- **`L.WAYS_IN`** — HOW SOMEBODY GETS A SHELF INTO THE APP
 - **`L.WHEEL_OF`** — _no comment above it_
 - **`L.WHEEL_RINGS`** — WHAT IS NOT HERE is which words belong to which group
 - **`L.WHISKEY`** — _no comment above it_

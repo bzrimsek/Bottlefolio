@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.72  Build 2026-12-08 02:21 PM ET
+     Version : v2.9.73  Build 2026-12-08 02:47 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.73  2026-12-08  Four false things on the first screen a new user reads, found by opening the live site rather than by any of the twenty checks.
 // v2.9.72  2026-12-08  No rebuy title, and the profile card is one shape through the whole round.
 // v2.9.71  2026-12-08  The other titles on the profile card can be pressed.
 // v2.9.70  2026-12-08  Nine faults found by opening the live app, and the portrait rotation now describes bottles that exist.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.66  2026-12-07  The shelf snapshot caught up with the account, and the live scan is green for the first time.
 // v2.9.65  2026-12-07  No tab row on a bare shelf, found by opening the live site signed out.
 // v2.9.64  2026-12-07  Rate your shelf, a second top tab on Shelf.
-// v2.9.63  2026-12-07  One question and five rungs replace the three words, and what you say now changes what the app offers.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3407,8 +3407,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.72';
-const BUILD_TIME  = '2026-12-08 02:21 PM ET';
+const APP_VERSION = '2.9.73';
+const BUILD_TIME  = '2026-12-08 02:47 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -5240,6 +5240,35 @@ L.matchWhoList = function (stored, mode, live) {
    it again, which is how the last rename of this word went red in a browser
    instead of in a check. */
 L.SOLO_SAY = 'Just me';
+
+/* HOW SOMEBODY GETS A SHELF INTO THE APP. Two screens ask this - the
+ * welcome card on Home and the empty state on Shelf - and they answered
+ * differently: Home offered two ways and called them "both at the top of
+ * the Shelf tab", which is not where Settings is, while Shelf offered
+ * three and led with the photograph. So the first screen a new user reads
+ * left out the route the other screen argues beats the rest.
+ *
+ * PHOTOGRAPHING IT COMES FIRST. Somebody standing in front of their
+ * bottles with nothing in the app either types every name or photographs
+ * them once. Order is part of the answer, so it lives here too.
+ *
+ * THE WORDS AND THE ORDER ONLY. An `act` field naming each route's function
+ * was written here first and read by nothing, which is worse than no field:
+ * it reads as a wiring the table enforces, and it enforces nothing. Each
+ * screen still calls the one function the route has - photographMyShelf,
+ * productForm, importDialog - and the one-door check on those is L.ACTIONS,
+ * where it belongs. */
+L.WAYS_IN = [
+  { id: 'photo',
+    say: 'Photograph your shelf \u2014 one photo and it reads what is '
+      + 'standing there; you pick which of the finds to keep.' },
+  { id: 'add',
+    say: 'The + bottle, top right of the Shelf \u2014 type a name and the '
+      + 'library fills in what it knows.' },
+  { id: 'import',
+    say: 'Settings \u203a Shelf \u2014 Import a collection, for a CSV from '
+      + 'Only Drams, a spreadsheet of your own, or a backup from here.' }
+];
 
 L.matchWhoSay = function (who, names) {
   const n = (who || []).length;
@@ -9530,7 +9559,7 @@ L.FEATURES = [
   { term: 'What Bottlefolio is', src: 'the short version',
     def: 'Know what you own. Know what you love. It starts with the collector\u2019s shelf: add the bottles you own, and it builds a living profile of your collection and your taste. It goes beyond inventory \u2014 discover, taste, compare, share and grow. Track what you own, explore what you might want next, create tasting flights, record what you love, and see how your preferences move over time. The result is a portfolio of bottles AND experiences, which turns a shelf full of bottles into a picture of who you are as a collector and where your taste is taking you next. It is not just what you have; it is what your collection says about you.' },
   { term: 'Getting started', src: 'the first thing to do',
-    def: 'Two ways in, both at the top of the Shelf. The bottle with a plus adds one: type a name and, if the library knows it, the proof, cask and tasting notes arrive with it. Settings › Shelf holds Import a shelf, for a CSV from Only Drams, your own spreadsheet or a backup. Sign in from Home first to keep the shelf on your account; anything added before signing in comes with you. Then log a pour from Taste, and use Shop once there are bottles to judge against.' },]},
+    def: 'Three ways in, drawn from one list so the welcome card on Home and the empty Shelf cannot disagree about them. Photograph your shelf reads what is standing there in one photo and lets you pick which finds to keep; it comes first because somebody in front of their bottles with nothing in the app either types every name or photographs them once. The bottle with a plus, top right of the Shelf, adds one: type a name and, if the library knows it, the proof, cask and tasting notes arrive with it. Settings › Shelf holds Import a shelf, for a CSV from Only Drams, your own spreadsheet or a backup. Sign in from Home first to keep the shelf on your account; anything added before signing in comes with you. Then log a pour from Taste, and use Shop once there are bottles to judge against.' },]},
 
 
  { section: 'The eight tabs',
@@ -27402,8 +27431,9 @@ L.GUIDE_TOOLS = [
             + 'reading of their collection - the title it has earned, what '
             + 'else it would answer to, and the lines that argue it; use it '
             + 'whenever they ask what their shelf says about them or to '
-            + 'describe it. "taste" is their taste profile as eight axes out '
-            + 'of a hundred. The rest are the far end of one quality, or '
+            + 'describe it. "taste" is the shape of their shelf as nine '
+            + 'axes out of a hundred. The rest are the far end of one '
+            + 'quality, or '
             + '"count" for plain totals.' }
       },
       required: ['quality']
@@ -27482,8 +27512,10 @@ L.shelfEnd = function (quality, catalog, bottles, favs, also) {
       alsoCalled: (p.also || []).map(a => a.title),
       story: p.story };
   }
-  /* AND THEIR TASTE, as the radar draws it: eight axes, nought to a hundred.
-     The numbers, not the shelf they were made from. */
+  /* THE SHAPE OF THE SHELF, nine axes, nought to a hundred - L.shelfAxes,
+     the same figures the chart draws. The numbers, not the shelf they
+     were made from. NOT the taste radar, which this said for as long as
+     it existed: that is L.tasteFamilies, which has twelve. */
   if (quality === 'taste') {
     return { quality: 'taste', owned: owned.length,
       axes: (L.shelfAxes(cat, bottles || []) || [])
@@ -32247,7 +32279,7 @@ L.tasteProfile = function (catalog, bottles, favs, answers, scores) {
   };
 };
 
-/* The shape of a shelf, on six axes, each measuring something the others
+/* The shape of a shelf, on nine axes, each measuring something the others
    do not. Every axis measures COVERAGE, never size: a forty-bottle shelf that
    has met every wood and strength outscores three hundred bourbons at one
    proof, deliberately. */
@@ -40501,31 +40533,18 @@ let _askDraw = null;
 function shelfEmptyCard() {
   const w = el('div', 'sheet');
   w.appendChild(el('h3', null, 'Nothing on the shelf yet'));
-  w.appendChild(el('div', 'sub', 'Three ways to start.'));
+  w.appendChild(el('div', 'sub',
+    L.titleCase(L.SMALL_NUMBER[L.WAYS_IN.length]) + ' ways to start.'));
 
-  /* PHOTOGRAPHING IT COMES FIRST, because a new shelf is the one case
-     where it beats the other two: somebody standing in front of their
-     bottles with nothing in the app yet either types every name or
-     photographs them once. It was reachable only from Settings, which
-     nobody on their first run has a reason to open. */
-  const one = el('div', 'portstep');
-  one.style.cursor = 'default';
-  one.textContent = '1. Photograph your shelf \u2014 one photo and it reads '
-    + 'what is standing there; you pick which of the finds to keep.';
-  w.appendChild(one);
-
-  const two = el('div', 'portstep');
-  two.style.cursor = 'default';
-  two.textContent = '2. The + bottle, top right \u2014 type a name and the '
-    + 'library fills in what it knows.';
-  w.appendChild(two);
-
-  const three = el('div', 'portstep');
-  three.style.cursor = 'default';
-  three.textContent = '3. Settings \u203a Shelf \u2014 Import a collection, for '
-    + 'a CSV from Only Drams, a spreadsheet of your own, or a backup from '
-    + 'here.';
-  w.appendChild(three);
+  /* NUMBERED HERE AND NOT ON HOME, which is the whole of the difference
+     between the two screens: the words and their order come from
+     L.WAYS_IN. */
+  L.WAYS_IN.forEach((way, i) => {
+    const step = el('div', 'portstep');
+    step.style.cursor = 'default';
+    step.textContent = (i + 1) + '. ' + way.say;
+    w.appendChild(step);
+  });
 
   const shot = el('button', 'btn wide btn-gold', 'Photograph your shelf');
   shot.style.marginTop = '11px';
@@ -43695,81 +43714,103 @@ function homePortrait(box) {
   if (port) box.appendChild(portraitCard(port));
 }
 
+/* THE FIRST SCREEN SOMEBODY SEES: what the app is, the ways in, and
+   what turns up once the shelf is filled. Its own function because
+   renderHome lays out a filled shelf and this draws instead of it -
+   and because the card reached the 100-line ceiling as it grew. */
+function homeWelcome() {
+  // `portrait` as well as `sheet`: the step and label styling is scoped
+  // to that class.
+  const w = el('div', 'sheet portrait');
+  /* What this is, and what turns up once the shelf is filled: nobody types
+     in a collection without knowing what they get back. */
+  w.appendChild(el('h3', null, 'Know what you own. Know what you love.'));
+  w.appendChild(el('div', 'portstory',
+    'Bottlefolio starts with your shelf. Add the bottles you own and it '
+    + 'builds a living profile of your shelf and your taste — not '
+    + 'just what you have, but what it says about you.'));
+  w.appendChild(el('div', 'sub',
+    'Discover what to buy next, build flights, record what you love and '
+    + 'watch your taste change. It all starts from your bottles. '
+    + L.SMALL_NUMBER[L.WAYS_IN.length] + ' ways in.'));
+
+  /* THE SAME WAYS IN, IN THE SAME ORDER, as the Shelf tab draws. This
+     card used to name two of the three and say both were at the top of
+     the Shelf tab, where Settings is not. */
+  L.WAYS_IN.forEach(way => {
+    const step = el('div', 'portstep');
+    step.style.cursor = 'default';
+    step.textContent = way.say;
+    w.appendChild(step);
+  });
+
+  /* A BUTTON FOR EVERY WAY NAMED ABOVE, led by the same one the Shelf
+     tab leads with. The photograph was named by neither card and
+     reachable only from Settings, which nobody on a first run opens;
+     naming it here without a control would have been the same fault
+     one step along. Each goes through the function L.WAYS_IN names, so
+     the card teaches the control rather than being a second door. */
+  const shot = el('button', 'btn wide btn-gold', 'Photograph your shelf');
+  shot.style.marginTop = '11px';
+  shot.onclick = () => photographMyShelf();
+  w.appendChild(shot);
+
+  const add = el('button', 'btn wide', 'Add a bottle');
+  add.style.marginTop = '9px';
+  // The same form the Shelf header opens, so the two agree.
+  add.onclick = () => productForm(null);
+  w.appendChild(add);
+
+  const imp = el('button', 'btn wide', 'Import a collection');
+  imp.style.marginTop = '9px';
+  imp.onclick = () => importDialog();
+  w.appendChild(imp);
+
+  // The payoff, named. Nobody types in a collection on faith.
+  w.appendChild(el('h3', null, 'What turns up here'));
+  [['A title your shelf has earned',
+    /* THE TITLES NAMED HERE MUST BE TITLES. Proof Hunter never was
+       one - the strength title is Full Proof - and the promise of a
+       number beside the title stopped being true when no title drew
+       one. consistency.js reads these names against L.PORTRAIT_TITLES
+       now: this is the first screen a new user reads, and nothing
+       checked a word of it. */
+    'PX Lover, Peat Head, Full Proof \u2014 and the story your '
+    + 'shelf adds up to.'],
+   ['The shape of the shelf',
+    'Nine axes, from what it is made of and where, through the wood '
+    + 'and the strength, to what it tastes of. Tap one to find '
+    + 'bottles for what it is thin on.'],
+   ['What you buy against what you drink',
+    'Once you start logging pours, the shelf and the log stop agreeing '
+    + 'and that is the interesting part.'],
+   ['Something to pour tonight',
+    'A flight where every bottle is already open.']
+  ].forEach(([t, d]) => {
+    const r = el('div', 'portline');
+    r.appendChild(el('div', 'nm', t));
+    r.appendChild(el('div', 'sub', d));
+    w.appendChild(r);
+  });
+
+  if (!FB.user) {
+    const si = el('button', 'btn wide ghost', 'Sign in to keep it');
+    si.style.marginTop = '9px';
+    si.onclick = guardTap(si, fbSignIn);
+    w.appendChild(si);
+    w.appendChild(el('div', 'src',
+      'Without signing in, the shelf lives only in this browser.'));
+  }
+  return w;
+}
+
 function renderHome() {
   const box = $('#homeBody'); box.innerHTML = '';
 
   // An empty shelf gets a first screen, not empty charts, with the two
   // things a new person must do: sign in, and get bottles in.
   if (!(S.bottles || []).length) {
-    // `portrait` as well as `sheet`: the step and label styling is scoped
-    // to that class.
-    const w = el('div', 'sheet portrait');
-    /* What this is, and what turns up once the shelf is filled: nobody types
-       in a collection without knowing what they get back. */
-    w.appendChild(el('h3', null, 'Know what you own. Know what you love.'));
-    w.appendChild(el('div', 'portstory',
-      'Bottlefolio starts with your shelf. Add the bottles you own and it '
-      + 'builds a living profile of your shelf and your taste — not '
-      + 'just what you have, but what it says about you.'));
-    w.appendChild(el('div', 'sub',
-      'Discover what to buy next, build flights, record what you love and '
-      + 'watch your taste change. It all starts from your bottles. Two ways in, '
-      + 'both at the top of the Shelf '
-      + 'tab.'));
-
-    const one = el('div', 'portstep');
-    one.style.cursor = 'default';
-    one.textContent = 'The + bottle, top right of the Shelf — type a name '
-      + 'and the library fills in what it knows.';
-    w.appendChild(one);
-
-    const two = el('div', 'portstep');
-    two.style.cursor = 'default';
-    two.textContent = 'Settings \u203a Shelf \u2014 Import a collection, for a '
-      + 'CSV from Only Drams, a spreadsheet of your own, or a backup from '
-      + 'here.';
-    w.appendChild(two);
-
-    const imp = el('button', 'btn wide btn-gold', 'Import a collection');
-    imp.style.marginTop = '11px';
-    imp.onclick = () => importDialog();
-    w.appendChild(imp);
-
-    const add = el('button', 'btn wide', 'Add a bottle');
-    add.style.marginTop = '9px';
-    // The same form the Shelf header opens, so the two agree.
-    add.onclick = () => productForm(null);
-    w.appendChild(add);
-
-    // The payoff, named. Nobody types in a collection on faith.
-    w.appendChild(el('h3', null, 'What turns up here'));
-    [['A title your shelf has earned',
-      'PX Lover, Peat Head, Proof Hunter \u2014 with the number that earned '
-      + 'it, and the story it adds up to.'],
-     ['The shape of the shelf',
-      'Six axes: breadth, origin, wood, strength, smoke, age. Tap one to '
-      + 'find bottles for what it is thin on.'],
-     ['What you buy against what you drink',
-      'Once you start logging pours, the shelf and the log stop agreeing '
-      + 'and that is the interesting part.'],
-     ['Something to pour tonight',
-      'A flight where every bottle is already open.']
-    ].forEach(([t, d]) => {
-      const r = el('div', 'portline');
-      r.appendChild(el('div', 'nm', t));
-      r.appendChild(el('div', 'sub', d));
-      w.appendChild(r);
-    });
-
-    if (!FB.user) {
-      const si = el('button', 'btn wide ghost', 'Sign in to keep it');
-      si.style.marginTop = '9px';
-      si.onclick = guardTap(si, fbSignIn);
-      w.appendChild(si);
-      w.appendChild(el('div', 'src',
-        'Without signing in, the shelf lives only in this browser.'));
-    }
-    box.appendChild(w);
+    box.appendChild(homeWelcome());
     return;
   }
 
@@ -65065,7 +65106,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.72</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.73</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
