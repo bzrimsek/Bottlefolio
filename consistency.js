@@ -3571,6 +3571,30 @@ check('no fixed svg id is emitted by a repeated drawing',
       : ['only ' + every.length + ' axis counts found in the app, expected 6+']);
 }
 
+/* AND THE SPREADSHEET SAYS HOW WIDE IT IS.
+
+   Same fault as the axes, found the same way: App use promised "26 columns,
+   one row per bottle" where L.EXPORT_COLS holds 42. Nothing read that
+   sentence, and a person who opens the file counts the columns themselves -
+   so the app is caught telling them something they can check in one glance.
+
+   The column list is the one in the engine because a CSV is a thing a test
+   can hold whole, so the count is there to be read. */
+{
+  const cols = ((src.match(/L\.EXPORT_COLS = \[([\s\S]*?)\n\];/) || [])[1] || '')
+    .split(',').filter(x => /'/.test(x)).length;
+  const at = src.indexOf("term: 'Export everything'");
+  const def = at < 0 ? '' : src.slice(at, src.indexOf("' }", at));
+  const said = (/\b(\d{1,3}) columns\b/.exec(def) || [])[1];
+  const bad = [];
+  if (!cols) bad.push('L.EXPORT_COLS not found');
+  else if (!said) bad.push('"Export everything" states no column count');
+  else if (Number(said) !== cols) {
+    bad.push('App use says ' + said + ' columns and L.EXPORT_COLS has ' + cols);
+  }
+  check('App use counts the spreadsheet columns the engine writes', bad);
+}
+
 /* EACH SCREEN WEIGHS THE RIGHT PERSON'S TASTE (v2.5.66).
  *
  * L.tastesLike breaks its ties toward whoever's weights it is handed, and the
