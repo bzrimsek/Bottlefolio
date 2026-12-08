@@ -137,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,012 assertions
+node killer-bs-test.js    # 9,037 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 140 wiring checks, incl. rules copied twice
 node screens.js           # 43 screens draw
@@ -778,6 +778,72 @@ re-checked against the file that day rather than copied forward.
     checks became 82. **The setup is NAMED, not passed as code**: `S`, `L`
     and `GUEST` are top-level consts and not on `window`, so a string run
     through `new Function` would resolve them in the wrong place.
+
+- **A HISTORY ROW CARRIES THE CONTEXT OF THE POUR, NOT JUST THE BOTTLE**
+  (*"In my history I'd expect to see who I poured with if available.
+  Similarly, if out, where I poured it. So more than just the bottle, the
+  context of the tasting."*). `L.pourWho` is the one door that answers who
+  was there and `L.pourContext` joins it to the place, in that order, on
+  ONE line - `with Nik and Mo Tanaka · The Aviary, Chicago` - which is
+  the shape he picked over two lines marked by kind. Either half may be
+  empty, and a pour alone off your own shelf has neither and says nothing,
+  which is most of them.
+  - **`with` CARRIES TWO MEANINGS AND BOTH ARE REAL.** A uid LIST written on
+    this device, and the HOST'S NAME, one string, on a record `fbReadTastings`
+    applied - so a string is already a name and a list is looked up.
+    `Array.isArray` is the guard, the same one `L.guestIn` needs, because
+    `indexOf` on a string is a SUBSTRING test.
+  - **A UID NOBODY CAN NAME IS STILL SOMEBODY.** `L.BUDDY_UNNAMED` is the one
+    spelling of that word and `buddyName` reads it, because a chip, a sheet
+    and a log row must not disagree; dropping the uid instead would hide that
+    the pour was shared at all.
+  - **A RUN'S POURS POINT AT THE EVENING AND DO NOT COPY IT.** Each pour a
+    flight run logs carries `fl`, the flight's title, and takes its context
+    from the flight entry. Stamping the room onto every glass as well would
+    count a guest ONCE PER POUR *and* once for the evening, because
+    `L.entryPours` opens a flight entry into its pours - so `L.guestHad`
+    would have said three people drank six bottles twice over. An orphaned
+    run pour reads itself rather than throwing.
+- **AND THE RECEIVING HALF WROTE A SHAPE NOTHING COULD READ.**
+  `fbReadTastings` applied an evening shared to you as
+  `L.logEntry('pour', { pours: [k], at, with })` - `pours` is a FLIGHT's
+  field, and a pour entry names its bottling in `k`. So `L.historyRows`
+  dropped the row (it keeps a pour only for a known `k` or an `away` name)
+  and `L.entryPours` counted it as nothing: **every tasting ever shared to an
+  account landed on it and was invisible on it.** Four records went out on
+  2026-12-07 alone and not one of them could ever have shown. The suite
+  cannot see `fbReadTastings` (rule 30), so the shape it must produce is
+  asserted instead - including the old shape, which must still come back
+  empty.
+
+- **THE SIXTH POUR WRITER WAS THE ONE OFF THE VENN, and it named nobody.**
+  `showPourChoice` - the sheet that opens from a bottle on a buddy's shelf or
+  a Venn region - had its own **Pour it** that pushed
+  `L.logEntry('pour', { k: p.k })` straight into the log: no guests, no
+  buddies, no share, no undo. Five doors were routed through `pourAsking` and
+  this was the sixth, which is the door a real pour for three people went
+  through on 2026-12-07: the record named nobody and nothing reached the other
+  two accounts. It goes through `pourAsking` now.
+  - **`who` IS UIDS, AND THE ROOM IS A SECOND QUESTION.** `who` is the
+    buddies whose shelves the list spans and gates the PROPOSAL, because the
+    message says all of you have it open and that is only true of a bottle
+    they hold. `room` is who is HERE, which is the pour's question: on a pair
+    panel a bottle of your own is still poured with the buddy you are looking
+    at. Passing names rather than uids is what made the two look like one.
+  - **`confirmDone` CLOSED THE MODAL AFTER CALLING `onDone`**, so a sheet
+    opened inside it was shut again immediately and the flow looked like it
+    did nothing. It closes first now. One caller, so the order was never
+    tested; it is a trap for the next one.
+  - **AN INVITE IS REMEMBERED THROUGH ONE DOOR.** `rememberPourAsk` - both
+    the group's *Join me for a pour* and a bottle on the Venn write through
+    it, rather than two copies of the same four lines (rule 30d).
+- **A PRE-FILL THAT SAYS NOTHING IS THE SILENT OPTION HE REJECTED.**
+  `stillThere` carries the bar forward from your last pour out within
+  `L.RECENT_AWAY_HOURS`, which is right - *"a blank place is how the second
+  Michter's lost Walden"* - but it filled the field without a word, so a pour
+  at the second bar of an evening was filed at the first. It says so now.
+  The away fallback inside `pourAway` has no Where field at all, so it asks
+  `L.recentAway` itself and the toast names the place it used.
 
 - **A described whisky has a nose AND a palate.** BZ decided it on
   2026-09-16; `L.slotOpen(p, 'notes')` holds the whole rule and every notes

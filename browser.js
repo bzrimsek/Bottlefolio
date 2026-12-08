@@ -1377,6 +1377,150 @@ function step(n) {
       }
     }
 
+    /* THE POUR OFF THE VENN, THROUGH THE SHEET THAT OPENS FROM A BUDDY'S
+       SHELF ROW. This is the door that wrote its own log entry - no guests,
+       no buddies, no share - for as long as it existed, while every other
+       Pour it in the app carried the room. It is the one a real pour for
+       three people went through, and the record named nobody.
+
+       DRIVEN THROUGH THE REAL MODALS rather than by calling pourNow: the
+       sheet, the date and the who-was-this-for ask are three screens deep,
+       and it was the wiring between them that was missing.
+
+       AND IT PUTS BACK EVERYTHING IT TOUCHES - the shelves, the log and the
+       toast - because a step that leaves state behind reports a later
+       step's measurement as its own fault. */
+    {
+      const open = await page.evaluate(() => {
+        const was = { shelves: JSON.stringify(SHARED.shelves),
+          hist: JSON.stringify(S.history || []),
+          who: GUEST.who, others: (GUEST.others || []).slice(),
+          scr: [...document.querySelectorAll('.screen.on')].map(s => s.id) };
+        /* THE ROOM FROM THE LADDER IS EMPTIED FIRST, and put back after. An
+           earlier step names a guest, and GUEST.who is read everywhere by
+           design - so without this the step measures that guest instead of
+           the Venn's own contribution, which is what it is here to measure.
+           It is a correct carry-over, asserted where it belongs. */
+        GUEST.who = ''; GUEST.others = [];
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+        SHARED.shelves = { 'walk-b1': { name: 'Nik' } };
+        document.querySelectorAll('.screen').forEach(s =>
+          s.classList.remove('on'));
+        document.getElementById('scr-buddies').classList.add('on');
+        /* A BOTTLE THIS SHELF ACTUALLY HOLDS, because the sheet only offers
+           Pour it for one you own (`held`). */
+        const k = Object.keys(S.catalog || {})
+          .filter(x => L.pourable(x, S.bottles))[0];
+        if (!k) return { was: was, k: '' };
+        showPourChoice(S.catalog[k], ['walk-b1']);
+        return { was: was, k: k, name: S.catalog[k].name };
+      });
+      if (!open.k) {
+        failures.push('venn pour: nothing pourable on the shelf to drive it');
+      } else {
+        /* THE PROPOSAL NAMES THE BUDDY, which is the half that proves `who`
+           arrives as a uid and is turned into a name by buddyName - a names
+           array would have read "Propose this pour to walk-b1". */
+        const prop = await page.locator('#modal button')
+          .filter({ hasText: 'Propose this pour to' }).first().textContent()
+          .catch(() => '');
+        if (!/Propose this pour to Nik/.test(prop || '')) {
+          failures.push('venn pour: the proposal reads "'
+            + (prop || '(none)').trim() + '"');
+        }
+        await page.locator('#modal button')
+          .filter({ hasText: /^Pour it$/ }).first().click();
+        await page.waitForTimeout(200);
+        // The date sheet.
+        await page.locator('#modal button')
+          .filter({ hasText: /^Log it$/ }).first().click();
+        await page.waitForTimeout(220);
+        /* AND NOW THE ASK, with the buddy already ticked: the Venn knows who
+           it is about, so nobody should have to be told. */
+        const asked = await page.evaluate(() => {
+          const open = document.getElementById('overlay')
+            .classList.contains('on');
+          const title = (document.querySelector('#modal h2') || {})
+            .textContent || '';
+          return { open: open, title: title.trim(),
+            on: [...document.querySelectorAll('#modal .chip')]
+              .filter(c => c.dataset.on === 'true')
+              .map(c => c.textContent.trim()).join(',') };
+        });
+        /* THE ASK HAS TO BE THERE AT ALL, said before the chips are read.
+           When this door wrote its own entry the pour was already in the log
+           and no ask followed - and a guard that only read the chips then
+           timed out on the next click, 30 seconds later, naming nothing. */
+        if (!asked.open || !/Who was this for/.test(asked.title)) {
+          failures.push('venn pour: no ask after Pour it \u2014 the sheet '
+            + 'logged it on its own (showing "' + asked.title + '")');
+        } else {
+          if (asked.on !== 'Nik') {
+            failures.push('venn pour: the ask opens with [' + asked.on
+              + '] ticked, not Nik');
+          }
+          await page.locator('#modal button')
+            .filter({ hasText: /^Pour it$/ }).first().click();
+          await page.waitForTimeout(260);
+        }
+        /* THE LOG IS THE PROOF, and the LAST entry is the one this click
+           made: a filter over the whole log cannot prove what one click did.
+           pourNow pushes, so the pour is at the end. */
+        const got = await page.evaluate(() => {
+          const h = (S.history || [])[(S.history || []).length - 1] || {};
+          const rows = L.historyRows(S.history, S.catalog, [], 'pour',
+            S.guests, buddyNames());
+          return { kind: h.kind, k: h.k || '', with: (h.with || []).join(','),
+                   ctx: (rows[0] || {}).ctx || '' };
+        });
+        if (got.kind !== 'pour' || got.k !== open.k) {
+          failures.push('venn pour: the last entry is a ' + got.kind
+            + ' of "' + got.k + '"');
+        }
+        if (got.with !== 'walk-b1') {
+          failures.push('venn pour: the pour was written for ['
+            + got.with + '], not the buddy the Venn is about');
+        }
+        /* AND THE HISTORY ROW SAYS SO. The record carrying it is half the
+           job; a row that prints the bottle alone is the other half
+           ("more than just the bottle, the context of the tasting"). */
+        if (got.ctx !== 'with Nik') {
+          failures.push('venn pour: the newest log row reads "'
+            + got.ctx + '"');
+        }
+        /* THE DRAWN ROW, not just the engine's answer: the two drawers are
+           screen code and the suite cannot see them (rule 30). */
+        const drawn = await page.evaluate(() => {
+          renderHistory();
+          const r = document.querySelector('#histBody .recent .item');
+          return r ? [...r.querySelectorAll('.sub')]
+            .map(x => x.textContent.trim()).join(' | ') : '(no row)';
+        });
+        if (!/with Nik/.test(drawn)) {
+          failures.push('venn pour: the row on the screen says ['
+            + drawn + ']');
+        }
+      }
+      // Put it all back.
+      await page.evaluate(w => {
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+        SHARED.shelves = JSON.parse(w.shelves);
+        S.history = JSON.parse(w.hist);
+        GUEST.who = w.who; GUEST.others = w.others;
+        document.querySelectorAll('.screen').forEach(s =>
+          s.classList.remove('on'));
+        w.scr.forEach(id => {
+          const e = document.getElementById(id);
+          if (e) e.classList.add('on');
+        });
+        try { renderHistory(); } catch (e) {}
+      }, open.was);
+    }
+
     /* A GUEST WHO IS A BUDDY NOW IS NAMED ONCE, NOT TWICE. L.guestsHere is
        asserted in the suite; this is the WIRING - that the Guests row and
        the flight record both hand it the live buddy list rather than asking

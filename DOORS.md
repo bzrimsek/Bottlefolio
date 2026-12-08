@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1184 |
+| functions | 1186 |
 | tables | 267 |
-| carrying a stated purpose | 962 |
+| carrying a stated purpose | 964 |
 
 ## Tables
 
@@ -672,7 +672,7 @@ QUESTION, not the name you were going to use.
 - **`L.healCollisions`** — _no comment above it_
 - **`L.hillNumber`** — q = 1 IS THE ONE THIS APP USES
 - **`L.histDropRun`** — Removing a RUN removes the pours it logged
-- **`L.historyRows`** — been deleted dropped rather than shown as a bare key.
+- **`L.historyRows`** — THE LOG, AS ROWS A SCREEN CAN DRAW
 - **`L.histRestore`** — _no comment above it_
 - **`L.histRestoreRun`** — the whole of what the X did.
 - **`L.holdDefault`** — WHAT A FRESH HOLD HOLDS AT - the value a switch takes the moment it is
@@ -1040,6 +1040,7 @@ QUESTION, not the name you were going to use.
 - **`L.pourable`** — _no comment above it_
 - **`L.pourAtRung`** — Everything on the shelf that sits at a given distance, nearest first
 - **`L.pourAvailable`** — _no comment above it_
+- **`L.pourContext`** — THE CONTEXT OF A POUR, one line
 - **`L.pourDrinks`** — _no comment above it_
 - **`L.pouredBefore`** — _no comment above it_
 - **`L.pourFitsBottle`** — _no comment above it_
@@ -1057,6 +1058,7 @@ QUESTION, not the name you were going to use.
 - **`L.pourSearch`** — WHEN YOU ALREADY KNOW WHAT YOU WANT
 - **`L.pourTypes`** — THE CATEGORIES IN A LIST, biggest first, for the chips that narrow the
 - **`L.pourView`** — _no comment above it_
+- **`L.pourWho`** — WHO WAS THERE, as one line of names
 - **`L.premium`** — _no comment above it_
 - **`L.premiumText`** — UNDER retail, a discount, and must not read as a premium.
 - **`L.prepareImport`** — _no comment above it_

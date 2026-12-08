@@ -515,6 +515,101 @@ eq('same-day order is last-logged first',
 eq('an empty log is safe', L.historyRows([], hCat, hFl), []);
 eq('a null log is safe', L.historyRows(null, hCat, hFl), []);
 
+/* --- the context of a pour: who was there, and where ------------------
+   More than the bottle is the memory of it. Every value below was worked out
+   by hand off the entries written here. */
+sec('the context of a pour');
+const ctxG = { mo: { name: 'Mo Tanaka' }, ren: { name: 'Ren' } };
+const ctxB = { u1: 'Nik', u2: 'Tyson' };
+
+eq('nobody there says nothing', L.pourWho({ kind: 'pour', k: 'a' }, ctxG, ctxB), '');
+eq('a guest', L.pourWho({ g: ['mo'] }, ctxG, ctxB), 'Mo Tanaka');
+eq('a buddy by uid', L.pourWho({ with: ['u1'] }, ctxG, ctxB), 'Nik');
+/* BOTH FIELDS AT ONCE, and SORTED: `g` keeps tap order, and one evening must
+   not read two ways on two days. */
+eq('a guest and a buddy together',
+  L.pourWho({ g: ['mo'], with: ['u1'] }, ctxG, ctxB), 'Mo Tanaka and Nik');
+eq('three in the room',
+  L.pourWho({ g: ['ren'], with: ['u1', 'u2'] }, ctxG, ctxB),
+  'Nik, Ren and Tyson');
+/* A UID NOBODY CAN NAME STILL COUNTS AS SOMEBODY. Dropping it would hide the
+   fact that the pour was shared at all. */
+eq('a buddy who has published no name',
+  L.pourWho({ with: ['u9'] }, ctxG, {}), L.BUDDY_UNNAMED);
+/* `with` CARRIES TWO MEANINGS: a uid LIST written on this device, and the
+   HOST'S NAME, one string, on a record shared to you. A string is already a
+   name. Array.isArray is the guard - indexOf on a string is a substring
+   test, so the unguarded read answered true for any uid inside a name. */
+eq('a shared record names its host',
+  L.pourWho({ with: 'Smokey Bill' }, ctxG, ctxB), 'Smokey Bill');
+eq('an empty host name says nothing',
+  L.pourWho({ with: '   ' }, ctxG, ctxB), '');
+eq('no maps at all is safe', L.pourWho({ g: ['mo'], with: ['u1'] }), L.BUDDY_UNNAMED);
+eq('a null entry is safe', L.pourWho(null, ctxG, ctxB), '');
+
+eq('neither half', L.pourContext('', ''), '');
+eq('who alone', L.pourContext('Nik', ''), 'with Nik');
+eq('where alone', L.pourContext('', 'Walden'), 'Walden');
+eq('both, in that order', L.pourContext('Nik and Mo Tanaka', 'Walden'),
+  'with Nik and Mo Tanaka \u00b7 Walden');
+
+/* THE WHOLE LINE A ROW PRINTS, off the log. */
+const ctxLog = [
+  { kind: 'pour', k: 'a', at: '2026-09-01' },
+  { kind: 'pour', k: 'a', at: '2026-09-02', g: ['mo'], with: ['u1'] },
+  { kind: 'pour', k: 'b', at: '2026-09-03', at2: { place: 'Walden' } },
+  { kind: 'pour', k: 'b', at: '2026-09-04', g: ['ren'],
+    at2: { place: 'The Aviary', city: 'Chicago' } }
+];
+const ctxRows = L.historyRows(ctxLog, hCat, hFl, 'pour', ctxG, ctxB);
+eq('a pour alone carries no context',
+  ctxRows.filter(x => x.at === '2026-09-01')[0].ctx, '');
+eq('who, with nowhere to say',
+  ctxRows.filter(x => x.at === '2026-09-02')[0].ctx, 'with Mo Tanaka and Nik');
+eq('where, with nobody to say',
+  ctxRows.filter(x => x.at === '2026-09-03')[0].ctx, 'Walden');
+eq('both halves on one line',
+  ctxRows.filter(x => x.at === '2026-09-04')[0].ctx,
+  'with Ren \u00b7 The Aviary, Chicago');
+
+/* A RUN'S POURS TAKE THE ROOM FROM THE EVENING, and do not copy it: the
+   flight entry records who was there ONCE, because L.entryPours opens that
+   entry into its pours and a copy on each glass would count a guest twice. */
+const runLog = [
+  { kind: 'flight', flight: 'PEAT IS A POSTCODE', at: '2026-10-01',
+    pours: ['a', 'b'], g: ['mo'], with: ['u1'] },
+  { kind: 'pour', k: 'a', at: '2026-10-01', fl: 'PEAT IS A POSTCODE' },
+  { kind: 'pour', k: 'b', at: '2026-10-01', fl: 'PEAT IS A POSTCODE' }
+];
+const runRows = L.historyRows(runLog, hCat, hFl, 'pour', ctxG, ctxB);
+eq('both pours of the run say who was there',
+  runRows.map(x => x.ctx), ['with Mo Tanaka and Nik', 'with Mo Tanaka and Nik']);
+eq('the guest is counted once for the evening, not once per glass',
+  L.guestHad(runLog, 'mo', 'a'), 1);
+/* AND A RUN POUR WHOSE EVENING IS NOT IN THE LOG FALLS BACK TO ITSELF rather
+   than throwing: a flight row removed by hand must not take the pours' own
+   reading with it. */
+/* THE SHAPE A RECEIVED TASTING MUST BE WRITTEN IN. fbReadTastings is screen
+   code the suite cannot see (rule 30), and it wrote `pours: [k]` - a FLIGHT's
+   field - so every evening shared to an account landed on it and was
+   invisible: dropped by historyRows and counted as nothing by entryPours.
+   These two hold the shape it has to produce. */
+const heard = { kind: 'pour', k: 'a', at: '2026-11-01', with: 'Smokey Bill' };
+eq('a pour heard from a host survives the log',
+  L.historyRows([heard], hCat, hFl, 'pour', ctxG, ctxB).length, 1);
+eq('and says whose evening it was',
+  L.historyRows([heard], hCat, hFl, 'pour', ctxG, ctxB)[0].ctx,
+  'with Smokey Bill');
+eq('and counts as a pour of that bottling', L.entryPours(heard), ['a']);
+/* THE OLD SHAPE IS THE PROOF IT MATTERED: nothing at all. */
+eq('the flight-field shape was invisible',
+  L.historyRows([{ kind: 'pour', pours: ['a'], at: '2026-11-01',
+    with: 'Smokey Bill' }], hCat, hFl, 'pour', ctxG, ctxB).length, 0);
+
+eq('an orphaned run pour reads itself',
+  L.historyRows([{ kind: 'pour', k: 'a', at: '2026-10-02', fl: 'GONE',
+    g: ['ren'] }], hCat, hFl, 'pour', ctxG, ctxB)[0].ctx, 'with Ren');
+
 sec('a guest, who is not a buddy');
 /* A GUEST IS A NAME AND WHAT WAS POURED TO IT. Every value below was worked
    out by hand off the log written here, not read back off the helper. */
