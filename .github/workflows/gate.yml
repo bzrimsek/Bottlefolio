@@ -124,8 +124,15 @@ jobs:
         # one apt step - 21 minutes, 9, and two 12-minute timeouts - downloading
         # the same hundred and fifty .debs from a slow mirror every time, while
         # the runner image already carries most of what these browsers need.
-        # What it does not carry, ios.js and browser.js prove loudly: a browser
-        # that cannot launch fails them by name.
+        # What it does not carry, the "Both browsers can actually start" step
+        # below proves loudly, by trying to launch each of them.
+        #
+        # IT USED TO SAY ios.js AND browser.js WOULD PROVE IT BY NAME, and on
+        # 2026-12-08 that was measured and was false: WebKit launched without
+        # libevent and ios.js reported "Target page, context or browser has
+        # been closed", which names neither the library nor the install. The
+        # claim that the check which USES a thing will report its absence
+        # well is only true where that check says what is missing.
         continue-on-error: true
         timeout-minutes: 6
         run: |
@@ -174,8 +181,13 @@ jobs:
       # the wait below.
       - name: Both browsers' system libraries, started in the background
         run: |
-          nohup sh -c 'npx playwright install-deps chromium-headless-shell;
-                       npx playwright install-deps webkit' \
+          # IT WRITES ITS OWN VERDICT. `nohup ... &` says only that something
+          # started; the wait below needs to know whether it WORKED, and on
+          # 2026-12-08 a hung install was indistinguishable from a finished
+          # one because nothing recorded either.
+          nohup sh -c 'npx playwright install-deps chromium-headless-shell \
+                         && npx playwright install-deps webkit;
+                       echo $? > /tmp/browser-deps.rc' \
             > /tmp/browser-deps.log 2>&1 &
           echo $! > /tmp/webkit-deps.pid
           echo "started as pid $(cat /tmp/webkit-deps.pid)"
@@ -247,15 +259,32 @@ jobs:
       #
       # IT CANNOT FAIL THE BUILD, as it could not before: ios.js is what proves
       # WebKit can launch, and it names the missing library when it cannot.
+      # NOT continue-on-error ANY MORE, AND THAT IS THE WHOLE FIX.
+      # It was, on the reasoning that a slow apt is not a broken build - and
+      # on 2026-12-08 that reasoning hid a HUNG one: the wait timed out after
+      # its eight minutes, printed nothing, was marked green, and the gate
+      # launched WebKit without its libraries. ios then said "Target page,
+      # context or browser has been closed", which names nothing, and the
+      # real line sat six deep in a browser log. Two pushes to diagnose.
+      #
+      # Fifteen minutes rather than eight, because the same install took 93
+      # seconds earlier the same morning: the runner's apt mirrors vary by
+      # an order of magnitude and the old ceiling was inside that range.
       - name: Wait for the browsers' libraries
-        continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 15
         run: |
           if [ -f /tmp/webkit-deps.pid ]; then
             pid=$(cat /tmp/webkit-deps.pid)
             while kill -0 "$pid" 2>/dev/null; do sleep 2; done
           fi
           tail -5 /tmp/browser-deps.log || true
+          rc=$(cat /tmp/browser-deps.rc 2>/dev/null || echo missing)
+          echo "install said: $rc"
+          if [ "$rc" != "0" ]; then
+            echo '--- the browsers libraries did NOT install; the whole log:'
+            cat /tmp/browser-deps.log || true
+            exit 1
+          fi
           # AND WHAT THE RUNNER ACTUALLY HAS. When ios fails on a missing
           # library the question is always which image this is and which
           # ICU is on it; printing it here means the next red says so
@@ -263,6 +292,37 @@ jobs:
           . /etc/os-release && echo "image: $PRETTY_NAME"
           echo "icu: $(ldconfig -p | grep -c libicudata) present"
           ldconfig -p | grep libicudata || echo 'icu: none at all'
+
+      # AND THEN THEY ARE ASKED TO ACTUALLY START, which is a different
+      # question from whether apt reported success: the install above can
+      # exit 0 and still leave a binary that cannot load a library it needs.
+      # IT DOES NOT INSTALL ANYTHING. The first draft of this step ran
+      # install-deps in the foreground when a launch failed, and that raced
+      # the background install still holding the dpkg lock - "Could not get
+      # lock /var/lib/dpkg/lock-frontend ... held by process 6000". One
+      # install, one wait, one verification.
+      - name: Both browsers can actually start
+        run: |
+          # IN THE WORKSPACE, NOT /tmp: it requires playwright, and node
+          # resolves node_modules from the script's own folder.
+          cat > canstart.js <<'EOF'
+          const pw = require('playwright');
+          (async () => {
+            for (const name of ['webkit', 'chromium']) {
+              const b = await pw[name].launch();
+              await b.close();
+              console.log(name + ' starts');
+            }
+          })().catch(e => {
+            console.error('cannot start: ' + String(e.message || e).slice(0, 300));
+            process.exit(1);
+          });
+          EOF
+          if node canstart.js; then rm -f canstart.js; exit 0; fi
+          rm -f canstart.js
+          echo '--- a browser cannot start on this runner; the install log:'
+          cat /tmp/browser-deps.log || true
+          exit 1
 
       - name: The gate - the browsers and the rules
         run: python3 gate.py --slow

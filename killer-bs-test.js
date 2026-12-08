@@ -24020,6 +24020,51 @@ sec('\u00a7331b a combined title describes bottles that exist');
     L.portraitOverlap(['breadth'], made2.owned, env2), 0);
 }
 
+sec('\u00a7331d the round, so a name can be pressed');
+{
+  /* A NAME ON THE CARD IS A POSITION IN THE ROUND. The card drew the other
+     titles as labels and the only way to reach one was to step past
+     everything between - fifteen titles deep on a real shelf. The picker
+     hands back the whole round so a name can send you straight there. */
+  const chip = (id, n) => ({ id: id, n: n, lift: 1, why: id + ' ' + n,
+    title: id });
+  const got = L.portraitPick([chip('peat', 38), chip('px', 19),
+    chip('rare', 20)], 0);
+  eq('the round is as long as it says it is', got.titles.length, got.n);
+  eq('and the title drawn is the one at the mark',
+    got.titles[got.at], got.title);
+
+  /* EVERY POSITION IS REACHABLE AND EACH IS ITSELF, which is what makes a
+     name a place: a round with a repeat in it would send two names to one
+     title and look like a dead press. */
+  const seen = {};
+  got.titles.forEach(t => { seen[t] = (seen[t] || 0) + 1; });
+  eq('no title appears twice in one round',
+    Object.keys(seen).filter(k => seen[k] > 1), []);
+  for (let i = 0; i < got.n; i++) {
+    eq('position ' + i + ' draws its own title',
+      L.portraitPick([chip('peat', 38), chip('px', 19), chip('rare', 20)], i)
+        .title, got.titles[i]);
+  }
+
+  /* THE REAL SHELF: every name the card draws is a position in the round,
+     which is the claim the pills rest on. */
+  const E = require('./engine.js');
+  const his = E.shelf();
+  const port = L.shelfPortrait(E.catalogFor(his), his.bottles, {}, 0);
+  eq('his round is fifteen long', port.portN, 15);
+  eq('and the card names four others', port.also.length, 4);
+  port.also.forEach(a => {
+    eq('the card can send you to ' + a.title,
+      port.portTitles.indexOf(a.title) >= 0, true);
+  });
+  /* AND A SHELF TOO SMALL FOR A TITLE STILL ANSWERS THE FIELD, because the
+     card reads it without asking whether there is a round. */
+  const tiny = L.shelfPortrait({ a: { name: 'One', sub: 'bourbon' } },
+    [{ k: 'a', status: 'open' }], {}, 0);
+  eq('an early shelf has an empty round', (tiny.portTitles || []).length, 0);
+}
+
 sec('\u00a7331c one claim, said once');
 {
   /* "When I cycle through my profile descriptions, a number seem to be

@@ -717,6 +717,80 @@ function step(n) {
       }
     }
 
+    /* A NAME ON THE CARD IS A CONTROL, AND ONLY A BROWSER CAN PRESS IT.
+       The other titles were labels, so the only way to reach one was the
+       step, one place at a time, through a round fifteen long. The suite can
+       prove the round is in order (§331d) and cannot prove a press reaches
+       it - this is screen code, which 9,178 assertions do not see (rule 30).
+
+       IT DRIVES THE REAL SCREEN rather than a detached box, because where
+       the pill is reachable IS the thing being tested. S.portAt is put back
+       afterwards: a step that leaves app state behind cannot be trusted
+       about what it measured, and neither can the steps after it. */
+    step('a name on the portrait card sends you to that title');
+    const pills = await page.evaluate(() => {
+      const had = LIB.products, hadDone = LIB_DONE, hadAsked = LIB_ASKED;
+      const hadAt = S.portAt, hadUser = FB.user;
+      const out = {};
+      try {
+        FB.user = FB.user || { uid: 'walkuid', displayName: 'Walker' };
+        LIB.products = had || { x: { name: 'X' } };
+        LIB_DONE = true; LIB_ASKED = true;
+        S.portAt = 0;
+        renderHome();
+        const title = () => (document.querySelector('.porttitle')
+          || {}).textContent;
+        const names = () => [...document.querySelectorAll(
+          '.portalso button.alsoname')].map(b => b.textContent.trim());
+        out.first = title();
+        out.names = names();
+        out.labels = document.querySelectorAll(
+          '.portalso span.alsoname').length;
+        if (out.names.length > 1) {
+          /* THE SECOND NAME, not the first: the first could be reached by
+             one press of the step, so landing on it would pass with the
+             pill wired to the step instead of to its own position. */
+          out.want = out.names[1];
+          [...document.querySelectorAll('.portalso button.alsoname')]
+            .filter(b => b.textContent.trim() === out.want)[0].click();
+          out.landed = title();
+          out.mark = S.portAt;
+          /* AND THE STEP STILL STEPS, from wherever the name left us. */
+          const turn = document.querySelector('.portalso .portturn');
+          out.hasTurn = !!turn;
+          if (turn) { turn.click(); out.stepped = title(); }
+        }
+      } catch (e) { out.err = String((e && e.message) || e); }
+      LIB.products = had; LIB_DONE = hadDone; LIB_ASKED = hadAsked;
+      S.portAt = hadAt; FB.user = hadUser;
+      try { renderHome(); } catch (e2) { /* nothing */ }
+      return out;
+    });
+    if (pills.err) {
+      failures.push('home: the portrait names threw - ' + pills.err);
+    } else if (pills.names.length < 2) {
+      failures.push('home: the card draws ' + pills.names.length
+        + ' pressable name(s), so nothing can be jumped to'
+        + (pills.labels ? ' (' + pills.labels + ' drawn as plain labels)'
+          : ''));
+    } else {
+      if (pills.landed !== pills.want) {
+        failures.push('home: pressing "' + pills.want + '" left the card '
+          + 'reading "' + pills.landed + '"');
+      }
+      if (pills.landed === pills.first) {
+        failures.push('home: pressing a name changed nothing - the card '
+          + 'still reads "' + pills.first + '"');
+      }
+      if (!pills.hasTurn) {
+        failures.push('home: the step is gone, so the eleven titles no name '
+          + 'is drawn for cannot be reached at all');
+      } else if (pills.stepped === pills.landed) {
+        failures.push('home: the step no longer moves after a name was '
+          + 'pressed - both read "' + pills.landed + '"');
+      }
+    }
+
     /* THE DOT ON THE GEAR COUNTS ONE POPULATION: what arrived on YOUR shelf
        since you last opened the tools. A second count stood beside it over
        the SHARED library, which only an admin may write and which nothing in

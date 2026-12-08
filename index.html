@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.70  Build 2026-12-08 10:04 AM ET
+     Version : v2.9.71  Build 2026-12-08 11:08 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.71  2026-12-08  The other titles on the profile card can be pressed.
 // v2.9.70  2026-12-08  Nine faults found by opening the live app, and the portrait rotation now describes bottles that exist.
 // v2.9.69  2026-12-08  Pour it, rate it, share it - and fix what was already written down.
 // v2.9.68  2026-12-07  A pour now records who it was poured with and where, and a history row says so.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.64  2026-12-07  Rate your shelf, a second top tab on Shelf.
 // v2.9.63  2026-12-07  One question and five rungs replace the three words, and what you say now changes what the app offers.
 // v2.9.62  2026-12-06  What other people call you is asked in ONE place, an ask to a deleted account is refused, and the one repair the app could never make is gone.
-// v2.9.61  2026-12-06  Once a shelf is of ample size, the share decides which titles it has earned, and a shelf under that size is read by a shorter list of its own.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2435,7 +2435,25 @@ a.tocchip{border:1px solid rgba(0,0,0,.14);border-radius:999px;
    line's size, not the target's. */
 .portrait .portalso{display:flex;flex-wrap:wrap;align-items:center;
   gap:6px;margin-top:9px;min-height:44px}
-.portrait .alsoname{font-size:12px;color:var(--ink);white-space:nowrap}
+/* A NAME ON THIS ROW SENDS YOU TO THAT READING OF THE SHELF, and it must
+   still read as a label beside the heading that introduces it - no capsule,
+   no border, the underline only on hover, the way the step shows its border
+   only on hover. It STRETCHES to the row, which already stands 44px for the
+   step's own target, so the words a thumb aims at get the full height
+   without the row growing a pixel. */
+.portrait .alsoname{font-size:12px;color:var(--ink);white-space:nowrap;
+  background:none;border:0;margin:0;padding:0 3px;font-family:inherit;
+  line-height:inherit;text-align:left}
+/* THE HEIGHT IS ON THE CONTROL, NOT ASKED OF THE ROW. `align-self:stretch`
+   was tried first and measured 17.4px: the row carries `align-items:center`
+   and a min-height rather than a height, so there is no definite cross size
+   to stretch to. A control's own target is its own business. */
+.portrait button.alsoname{min-height:44px;display:inline-flex;
+  align-items:center}
+.portrait button.alsoname{cursor:pointer}
+.portrait button.alsoname:hover{text-decoration:underline}
+.portrait button.alsoname:focus-visible{outline:2px solid var(--ink-deep);
+  outline-offset:1px}
 .portrait .alsoname + .alsoname::before{content:'·';margin-right:6px;
   color:var(--mute)}
 /* Beside a 12px line the bordered 24px circle read as a second title. The
@@ -3361,8 +3379,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.70';
-const BUILD_TIME  = '2026-12-08 10:04 AM ET';
+const APP_VERSION = '2.9.71';
+const BUILD_TIME  = '2026-12-08 11:08 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9546,7 +9564,7 @@ L.FEATURES = [
   { term: 'Deciding what to buy next', src: 'nothing in your hand',
     def: 'Worth looking for is the strongest opening on each axis of your shelf, with its position beside it — a distillery, 1 of 6. Something else moves you along it. Tap an opening to find real bottles that would fill it, easiest to buy and cheapest first, each tagged widely stocked, a hunt, or allocated. A distillery you own three of names what the library has from it that you do not — a cask, an age band, a strength, in that order, because a cask makes another drink and an age makes the same whisky kept longer. It names the gap and not the bottling, and a house the library can sell nothing from is not offered at all.' },
   { term: 'The story your shelf tells', src: 'the top of Home',
-    def: 'A title the shelf has earned, and under it one sentence saying what earning it says about you — The Sherry Cellar, then You let the cask do the deciding. The title is the shelf and the line is you, so neither repeats the other. On the Also answers to line, the other titles the same shelf earned and this one did not use, and on the end of that same line the arrow that steps to the next of them. Then the profile itself, written as three paragraphs rather than a list of facts, because a list leaves the joining to you and the joining is the profile. EACH PARAGRAPH OPENS ON YOU — one sentence naming a choice, with no figure in it — and then gives the figures that show it. One paragraph says what the shelf is FOR: how many kinds of whiskey are here in real numbers, whether two places are held in equal measure, how many houses it spans and how far across Scotland it reaches. One says what runs through it whatever the category — the wood that beat the others, how many houses you followed it across, what that tastes of, and how much of it carries smoke. One says what it took to put there: strength, what was hard to find, age, where it was bought, how many houses were worth going back to, and whether a house you own a lot from is one name or a whole portfolio, which is the difference between going deep and going wide. THE ONE THAT ARGUES THE TITLE COMES FIRST, and each of them leads on whichever sentence the title was earned from — including its opener, which is keyed to the same chip — so stepping to another title with the arrow moves the profile with it rather than only the words at the top. An opener and two sentences a paragraph, and a paragraph with nothing to show is left out rather than padded. Figures sit inside sentences that are doing work and some sentences carry none, and the numbers that earned the title appear beside it only where no sentence drawn below has already made them. A shelf that earns no title is called a generalist. WHICH TITLES ARE EVEN ON OFFER DEPENDS ON HOW BIG THE SHELF IS. At fifty owned whiskies and above, the eleven specific ones are, and each is decided by its SHARE of the shelf rather than a fixed count — so thirty-six bottles over 110 proof is a strength preference on a shelf of ninety-four and is not one on a shelf of four hundred, and the counts beside each title are only an evidence bar, enough that nothing is claimed off two bottles. Below fifty a shorter list is read instead, and none of the eleven: what the shelf is mostly made of, which region it keeps landing in, whether one house is already showing, whether it has been exploring, whether it is mostly still sealed, how much of it took looking for, and how much of it carries an age statement. Those say what the shelf IS and never what you are for, because a shelf of twenty cannot settle that and two bottles should not be able to swing it. Under twelve there is no title at all.' },
+    def: 'A title the shelf has earned, and under it one sentence saying what earning it says about you — The Sherry Cellar, then You let the cask do the deciding. The title is the shelf and the line is you, so neither repeats the other. On the Also answers to line, the other titles the same shelf earned and this one did not use — press any of them to read your shelf as that title instead — and on the end of that same line the arrow that steps to the next of them, which is how the titles no name is drawn for are reached. Then the profile itself, written as three paragraphs rather than a list of facts, because a list leaves the joining to you and the joining is the profile. EACH PARAGRAPH OPENS ON YOU — one sentence naming a choice, with no figure in it — and then gives the figures that show it. One paragraph says what the shelf is FOR: how many kinds of whiskey are here in real numbers, whether two places are held in equal measure, how many houses it spans and how far across Scotland it reaches. One says what runs through it whatever the category — the wood that beat the others, how many houses you followed it across, what that tastes of, and how much of it carries smoke. One says what it took to put there: strength, what was hard to find, age, where it was bought, how many houses were worth going back to, and whether a house you own a lot from is one name or a whole portfolio, which is the difference between going deep and going wide. THE ONE THAT ARGUES THE TITLE COMES FIRST, and each of them leads on whichever sentence the title was earned from — including its opener, which is keyed to the same chip — so stepping to another title with the arrow moves the profile with it rather than only the words at the top. An opener and two sentences a paragraph, and a paragraph with nothing to show is left out rather than padded. Figures sit inside sentences that are doing work and some sentences carry none, and the numbers that earned the title appear beside it only where no sentence drawn below has already made them. A shelf that earns no title is called a generalist. WHICH TITLES ARE EVEN ON OFFER DEPENDS ON HOW BIG THE SHELF IS. At fifty owned whiskies and above, the eleven specific ones are, and each is decided by its SHARE of the shelf rather than a fixed count — so thirty-six bottles over 110 proof is a strength preference on a shelf of ninety-four and is not one on a shelf of four hundred, and the counts beside each title are only an evidence bar, enough that nothing is claimed off two bottles. Below fifty a shorter list is read instead, and none of the eleven: what the shelf is mostly made of, which region it keeps landing in, whether one house is already showing, whether it has been exploring, whether it is mostly still sealed, how much of it took looking for, and how much of it carries an age statement. Those say what the shelf IS and never what you are for, because a shelf of twenty cannot settle that and two bottles should not be able to swing it. Under twelve there is no title at all.' },
   { term: 'How a bottle helps the chart', src: 'under any candidate',
     def: 'A bottle you are considering says what it would do to the shape. It clears a gap and the axis moves, with the percentage before and after; it counts toward one and says how many more are needed; or it says nothing, because most bottles change nothing on the chart. Covered means three. A line from a pasted email has only its name, so it speaks to region, category and wood and stays quiet about proof and age.' },
   { term: 'Can you find the caramel?', src: 'Flights, under what you could pour tonight',
@@ -10024,6 +10042,8 @@ L.FEATURES = [
     def: 'Shelf, Import. Takes a CSV from Only Drams, a spreadsheet of your own, or an export from here. Column names are matched loosely, and an ABV under 60 is read as an ABV and doubled. Nothing is written until you have seen what it found.' },
   { term: 'Another title for this shelf', src: 'Home, beside the title',
     def: 'Steps to the next of the titles your shelf has earned, ranked strongest first, and keeps stepping until it comes back round to the one you started on. Nothing is hidden and nothing needs undoing. Where you are follows your account to every device. It is offered only where the shelf has earned more than one title.' },
+  { term: 'Also answers to', src: 'Home, under the title',
+    def: 'The other titles this shelf has earned, up to four of them, and each one is pressable: it reads your shelf as that title, profile and all, rather than stepping you there one title at a time. Four is what fits the line, so a shelf earning more than five keeps the arrow beside them for the rest. A title the round does not carry is drawn as a plain word rather than something to press.' },
   { term: 'Removing a library entry', src: 'the admin page',
     def: 'Removes it for everyone, including devices that already had it, and it stays removed: nothing adds it back on its own. Your own bottle is not touched \u2014 it is left and counted. Renaming an entry moves the bottles with it. Undo restores the entry in full.' },
   { term: 'Count the shelf', src: 'Shelf tools › Manage',
@@ -34355,7 +34375,12 @@ L.portraitPick = function (earned, at, sets0) {
   /* Wrapped both ways, so a stored index outlives a shelf that has since
      earned fewer titles, and a negative one is still a position. */
   const i = ((Math.floor(Number(at) || 0) % n) + n) % n;
-  return Object.assign({}, list[i], { n: n, at: i });
+  /* THE WHOLE ROUND, IN ORDER, so a card can send somebody straight to a
+     title instead of only one step along. The names on the card are the
+     chips the title did not use, and they are positions in THIS list -
+     found by title, which is also what the dedup above keeps unique. */
+  return Object.assign({}, list[i], { n: n, at: i,
+    titles: list.map(c => c.title) });
 };/* One line, one line long: a wrapping story sentence reads as two thoughts.
    The budget is characters, roughly the portrait card at desktop width in
    the 13.5px face - a ceiling, not a promise for phones. Each line offers a
@@ -34612,6 +34637,7 @@ L.shelfPortrait = function (catalog, bottles, favs, at, scores) {
       title: t.owned <= 1 ? 'A shelf, begun' : 'Early days',
       why: t.owned + (t.owned === 1 ? ' bottle so far' : ' bottles so far'),
       also: [],
+      portTitles: [],
       line: t.owned <= 1
         ? 'One bottle is a start rather than a taste. Add a few more and '
           + 'this reads your shelf back to you.'
@@ -34651,6 +34677,7 @@ L.shelfPortrait = function (catalog, bottles, favs, at, scores) {
        where you are in the round. */
     portN: pick ? pick.n : 0,
     portAt: pick ? pick.at : 0,
+    portTitles: pick ? pick.titles : [],
     led: lead,
     also: rest.slice(0, 4),
     line: line,
@@ -43408,6 +43435,19 @@ function askForNote(p) {
    was added to it: that screen was at its line ceiling and the allowance
    does not go up. Templating only - every judgment and figure comes from
    L.shelfPortrait and L.palateShelf (rule 30). */
+/* ONE DOOR TO ANOTHER TITLE. The step and every name on the card do the
+   same three things - move the mark, keep it, redraw Home - and the names
+   became pressable after the step already existed, which is exactly how a
+   second copy of this comes to be written (rule 30d). It wraps, so a step
+   past the end comes round and a name is reachable by its own position. */
+function portraitGoTo(i, n, how) {
+  if (!n) return;
+  S.portAt = ((Math.floor(i) % n) + n) % n;
+  save_();
+  appLog('portrait: ' + how + ' ' + (S.portAt + 1) + ' of ' + n);
+  renderHome();
+}
+
 /* THE HEADER OF THE PROFILE CARD: who the shelf belongs to, what it is
    called, the other names it earned, and the step to the next of them. */
 function portraitHead(port) {
@@ -43438,13 +43478,8 @@ function portraitHead(port) {
     step.title = 'Another title for this shelf (' + at + ' of '
       + port.portN + ')';
     step.setAttribute('aria-label', step.title);
-    step.onclick = () => {
-      S.portAt = (port.portAt || 0) + 1;
-      save_();
-      appLog('portrait: stepped to ' + (((port.portAt || 0) + 1)
-        % port.portN + 1) + ' of ' + port.portN);
-      renderHome();
-    };
+    step.onclick = () => portraitGoTo((port.portAt || 0) + 1, port.portN,
+      'stepped to');
   }
   if (port.line) left.appendChild(el('div', 'portline1', port.line));
   if (port.why) left.appendChild(el('div', 'portwhy', port.why));
@@ -43465,9 +43500,25 @@ function portraitHead(port) {
     if (port.also.length) {
       also.appendChild(el('span', 'portlabel', 'Also answers to'));
     }
+    /* A NAME YOU CAN PRESS, which is what was asked for: the step moves one
+       place at a time and these names ARE places in the round. They do not
+       replace the step - only four of them are drawn and the round is
+       fifteen long, so dropping it would strand eleven titles.
+
+       A NAME THE ROUND DOES NOT CARRY IS DRAWN AS A LABEL, not as a dead
+       control: a name with nowhere to go is not something to press. It
+       cannot happen today, since the round holds every earned chip, and
+       that is the reason to say so here rather than to trust it. */
     port.also.forEach(a => {
-      const n = el('span', 'alsoname', a.title);
-      n.title = a.why;   // a label, not a control
+      const i = (port.portTitles || []).indexOf(a.title);
+      const n = i < 0 ? el('span', 'alsoname', a.title)
+        : el('button', 'alsoname', a.title);
+      n.title = a.why;
+      if (i >= 0) {
+        n.type = 'button';
+        n.setAttribute('aria-label', 'Read this shelf as ' + a.title);
+        n.onclick = () => portraitGoTo(i, port.portN, 'picked');
+      }
       also.appendChild(n);
     });
     /* THE STEP FOLLOWS THE LAST NAME. It is what you press to see another
@@ -64899,7 +64950,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.70</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.71</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
