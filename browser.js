@@ -1521,6 +1521,182 @@ function step(n) {
       }, open.was);
     }
 
+    /* POUR IT, RATE IT, SHARE IT - and editing what is already written down.
+       Every one of these is SCREEN code, which 9,095 assertions cannot see
+       (rule 30), and each puts back the guest, the score, the pour and the
+       toast it made: a harness step that changes app state cannot be trusted
+       about what it measures, and neither can the steps after it. */
+    {
+      const three = await page.evaluate(() => {
+        const was = { scores: JSON.stringify(S.scores || {}),
+          hist: JSON.stringify(S.history || []),
+          guests: JSON.stringify(S.guests || {}),
+          shelves: JSON.stringify(SHARED.shelves || {}),
+          scr: [...document.querySelectorAll('.screen.on')].map(e => e.id) };
+        const out = { was: was, err: '' };
+        try {
+          const k = Object.keys(S.catalog || {})
+            .filter(x => L.pourable(x, S.bottles))[0];
+          if (!k) { out.err = 'nothing pourable on the shelf'; return out; }
+          out.k = k;
+
+          /* RATING, FROM A ROW. scoreIcon says "Rate" until something is
+             said and the number afterwards, which is what makes a rated
+             bottle look different from an unrated one on a shelf row. */
+          S.scores = {};
+          out.iconBefore = scoreIcon(k, () => {}).textContent;
+          keepScore(k, 4);
+          out.iconAfter = scoreIcon(k, () => {}).textContent;
+          out.markedRung = [...scoreRow(k, () => {}).children]
+            .filter(c => c.dataset.on === '1').map(c => c.textContent);
+          /* AND THE WAY BACK, which only draws where there is something to
+             take back - and is a STAMP, so the key survives for the merge. */
+          out.clearDrawn = [...scoreRow(k, () => {}).children]
+            .some(c => c.textContent === 'Clear');
+          out.clearedOk = clearScore(k);
+          out.readsAs = L.scoreOf(k, S.scores);
+          out.keyKept = Object.prototype.hasOwnProperty.call(S.scores, k);
+          out.clearGoneWhenNothingSaid = ![...scoreRow('__walk none__',
+            () => {}).children].some(c => c.textContent === 'Clear');
+
+          /* EDITING A POUR. The place and the room move without the record's
+             identity moving; the night moves it, which is what has to be
+             tombstoned. */
+          S.guests = {};
+          const g1 = L.guestAdd(S.guests, 'Mo Tanaka', Date.now());
+          S.guests = g1.guests;
+          S.history = [L.logEntry('pour', { k: k }, '2026-10-01')];
+          const row = () => L.historyRows(S.history, S.catalog, allFlights(),
+            'pour', S.guests, buddyNames())[0];
+          const e0 = S.history[0];
+          const moved = L.pourEdit(e0, { at2: { place: 'The Aviary' },
+            g: [g1.key] });
+          out.editFields = moved ? moved.fields : null;
+          out.idHeld = moved ? (moved.was === moved.is) : null;
+          S.history[0] = moved.entry;
+          out.ctx = row().ctx;
+          const night = L.pourEdit(S.history[0], { at: '2026-10-05' });
+          out.idMovedOnNight = night ? (night.was !== night.is) : null;
+
+          /* RENAMING A GUEST. The key never moves, so the pour above still
+             names them - which is the whole reason this is not a re-add. */
+          const ren = L.guestRename(S.guests, g1.key, 'Mo');
+          out.renamedKeys = ren ? Object.keys(ren.guests) : null;
+          out.sameKey = ren ? (Object.keys(ren.guests)[0] === g1.key) : null;
+          S.guests = ren.guests;
+          out.ctxAfterRename = row().ctx;
+
+          /* SHARING. All three roads with a buddy, and only the pour without
+             one - which is the whole of what the sheet decides. */
+          SHARED.shelves = {};
+          shareBottle(Object.assign({}, S.catalog[k], { k: k }));
+          out.roadsAlone = [...document.querySelectorAll('#modal button')]
+            .map(b => b.textContent);
+          closeModal();
+          SHARED.shelves = { 'walk-b1': { name: 'Nik' } };
+          shareBottle(Object.assign({}, S.catalog[k], { k: k }));
+          out.roadsWithBuddy = [...document.querySelectorAll('#modal button')]
+            .map(b => b.textContent);
+          closeModal();
+
+          /* AND WHAT A BUDDY SUGGESTED, which lands as a WISH and not as a
+             list of its own. */
+          SHARED.nudges = { 'walk-b1': { lagavulin_16: {
+            from: 'walk-b1', bottle: 'Lagavulin 16', at: Date.now(),
+            note: 'neat' } } };
+          const box = document.createElement('div');
+          nudgesCard(box);
+          out.cardSays = box.textContent;
+          out.saidBy = L.nudgeSay(L.nudgeRows(SHARED.nudges)[0],
+            buddyName('walk-b1'));
+          const w0 = (S.wish || []).length;
+          S.wish = L.wishAdd(S.wish, L.nudgeWish(
+            L.nudgeRows(SHARED.nudges)[0], L.todayISO(),
+            buddyName('walk-b1')));
+          out.wishGrew = (S.wish || []).length - w0;
+          out.wishReason = (S.wish || [])
+            .filter(x => x.name === 'Lagavulin 16')[0].reason;
+        } catch (e) { out.err = String((e && e.message) || e); }
+        return out;
+      });
+
+      if (three.err) {
+        failures.push('pour/rate/share: ' + three.err);
+      } else {
+        const want = (what, got, wanted) => {
+          if (JSON.stringify(got) !== JSON.stringify(wanted)) {
+            failures.push('pour/rate/share: ' + what + ' is '
+              + JSON.stringify(got) + ', expected ' + JSON.stringify(wanted));
+          }
+        };
+        want('an unrated row\u2019s control', three.iconBefore, 'Rate');
+        want('a rated row\u2019s control', three.iconAfter, '4');
+        want('the rung marked as yours', three.markedRung, ['4 \u00b7 Good']);
+        want('Clear drawn where there is a score', three.clearDrawn, true);
+        want('and not where there is none',
+          three.clearGoneWhenNothingSaid, true);
+        want('clearing answers yes', three.clearedOk, true);
+        want('a cleared score reads as none', three.readsAs, null);
+        want('but the key survives for the merge', three.keyKept, true);
+        want('what an edit changed', three.editFields, ['place', 'guests']);
+        want('the record keeps its identity', three.idHeld, true);
+        want('the night moves it', three.idMovedOnNight, true);
+        want('the row says who and where', three.ctx,
+          'with Mo Tanaka \u00b7 The Aviary');
+        want('renaming leaves one guest', three.renamedKeys
+          && three.renamedKeys.length, 1);
+        want('under the key the pour names', three.sameKey, true);
+        want('so the row follows the new name', three.ctxAfterRename,
+          'with Mo \u00b7 The Aviary');
+        /* ONE ROAD ALONE, THREE WITH A BUDDY. A bottle you are looking at
+           could not be shared at all before this. */
+        if ((three.roadsAlone || []).filter(t => /Pour it with them/.test(t))
+            .length !== 1) {
+          failures.push('pour/rate/share: the share sheet does not offer '
+            + 'pouring it with somebody: '
+            + JSON.stringify(three.roadsAlone));
+        }
+        if ((three.roadsAlone || []).some(t => /buddy/.test(t))) {
+          failures.push('pour/rate/share: it offers a buddy road with no '
+            + 'buddies: ' + JSON.stringify(three.roadsAlone));
+        }
+        ['Pour it with them', 'Ask a buddy', 'Tell a buddy'].forEach(r => {
+          if (!(three.roadsWithBuddy || []).some(t => t === r)) {
+            failures.push('pour/rate/share: no "' + r + '" road: '
+              + JSON.stringify(three.roadsWithBuddy));
+          }
+        });
+        if (!/Nik says try Lagavulin 16/.test(three.cardSays || '')) {
+          failures.push('pour/rate/share: the suggestion card reads "'
+            + String(three.cardSays || '').slice(0, 90) + '"');
+        }
+        want('accepting one grows the wishlist', three.wishGrew, 1);
+        want('with the buddy\u2019s own word as the reason',
+          three.wishReason, 'Nik: neat');
+      }
+
+      // Put it all back.
+      await page.evaluate(w => {
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+        S.scores = JSON.parse(w.scores);
+        S.history = JSON.parse(w.hist);
+        S.guests = JSON.parse(w.guests);
+        SHARED.shelves = JSON.parse(w.shelves);
+        SHARED.nudges = {};
+        S.wish = (S.wish || []).filter(x => x.name !== 'Lagavulin 16');
+        document.querySelectorAll('.screen').forEach(s =>
+          s.classList.remove('on'));
+        w.scr.forEach(id => {
+          const e = document.getElementById(id);
+          if (e) e.classList.add('on');
+        });
+        try { renderHistory(); renderShelf(); } catch (e) {}
+      }, three.was);
+    }
+    step('pouring, rating and sharing reach every bottle');
+
     /* A GUEST WHO IS A BUDDY NOW IS NAMED ONCE, NOT TWICE. L.guestsHere is
        asserted in the suite; this is the WIRING - that the Guests row and
        the flight record both hand it the live buddy list rather than asking

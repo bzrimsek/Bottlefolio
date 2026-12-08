@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.68  Build 2026-12-07 11:06 PM ET
+     Version : v2.9.69  Build 2026-12-08 08:46 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.69  2026-12-08  Pour it, rate it, share it - and fix what was already written down.
 // v2.9.68  2026-12-07  A pour now records who it was poured with and where, and a history row says so.
 // v2.9.67  2026-12-07  A pour now reaches everybody in the room, not just whoever answered the ladder's question.
 // v2.9.66  2026-12-07  The shelf snapshot caught up with the account, and the live scan is green for the first time.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.62  2026-12-06  What other people call you is asked in ONE place, an ask to a deleted account is refused, and the one repair the app could never make is gone.
 // v2.9.61  2026-12-06  Once a shelf is of ample size, the share decides which titles it has earned, and a shelf under that size is read by a shorter list of its own.
 // v2.9.60  2026-12-06  The install arrow now appears on an iPhone and says how, the dot on the Settings gear counts only what you can act on, and a share sheet somebody…
-// v2.9.59  2026-12-06  A verdict stamped on a library offer is kept only while the rule it names is still true, which clears five offers that had been stuck behind a…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -147,6 +147,9 @@ body{
 h1,h2,h3{font-family:'Cinzel',Georgia,serif;font-weight:600;margin:0;
   line-height:1.2;letter-spacing:.01em;text-transform:uppercase}
 button{font:inherit;color:inherit;cursor:pointer}
+/* The date on a log row is a control: a dotted rule says so without adding
+   a way of setting type (the ceiling shots.js holds a screen to). */
+.item .pf.when{background:none;border:0;padding:5px 2px;text-decoration:underline dotted;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--ink-deep);outline-offset:2px}
 /* A dark ring on a dark ground is no ring: the nav and the dark cards. */
 nav :focus-visible,.felted :focus-visible,.verdict :focus-visible,
@@ -3331,8 +3334,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.68';
-const BUILD_TIME  = '2026-12-07 11:06 PM ET';
+const APP_VERSION = '2.9.69';
+const BUILD_TIME  = '2026-12-08 08:46 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9874,6 +9877,34 @@ L.FEATURES = [
     def: 'Shelf, the add icon in the header. It opens the same form Shop fills in, and nothing is looked up unless you ask \u2014 this is for a bottle in your hand whose details you know.' },
   { term: 'Pour it', src: '',
     def: 'Taste, tap a glass, then Pour it. The date defaults to today and takes any past date, for a flight written up the morning after. A bottle on a buddy\u2019s shelf, or inside a region of the Venn, has its own Pour it, and it asks who the pour was for with the buddies that list is about already ticked \u2014 so a glass reached from a shared shelf is written for everybody there and reaches each of their apps, rather than being logged as yours alone.' },
+  { term: 'Rate', src: 'a shelf row, a log row',
+    def: 'One to five, with Clear to take it back. The rung you already '
+      + 'chose is marked, so changing your mind reads as a correction '
+      + 'rather than a first answer. A pour out can be rated too \u2014 it '
+      + 'is filed under its own name, since there is no bottling to key it '
+      + 'to.' },
+  { term: 'Share it', src: 'a bottle\u2019s own page',
+    def: 'Three roads, and where the person is decides which. '
+      + 'Pour it with them writes the pour with them in the room. '
+      + 'Ask a buddy sends a text about their own bottle and remembers '
+      + 'having asked, so the card on Buddies can ask later who poured. '
+      + 'Tell a buddy puts it on their list with your name on it.' },
+  { term: 'Tell a buddy', src: 'Share it',
+    def: 'It waits on their account until they open the app. You can add a '
+      + 'word, and that word becomes the reason on their row.' },
+  { term: 'What a buddy suggested', src: 'Buddies',
+    def: 'A card, when somebody has told you to try something. '
+      + 'Want it puts it on your wishlist with their name as the reason; '
+      + 'No thanks clears it. Either answer takes the row away, because '
+      + 'answering it is what marks it read.' },
+  { term: 'Edit this pour', src: 'the date on a log row',
+    def: 'The night, where it was and who was there. A glass logged by a '
+      + 'flight run says which evening to edit instead, because it takes '
+      + 'all three from the evening rather than holding its own.' },
+  { term: 'Rename', src: 'a guest\u2019s own sheet',
+    def: 'Fixes the name. Every pour already logged for them follows it, '
+      + 'because a guest is held by the name they were first given and not '
+      + 'by the one on the screen.' },
   { term: 'Run a flight again', src: '',
     def: 'Remix, on any flight. It keeps the question \u2014 the variable and the flight\u2019s own constraints, so a Scotch flight stays Scotch \u2014 casts different bottles from what is open now, pushes anything you poured last time to the back, and saves it as a variant beside the original rather than replacing it.' },
   { term: 'Want a bottle without buying it', src: '',
@@ -10672,6 +10703,12 @@ L.SCORE_ASK = 'What do you make of it?';
 L.scoreToast = function (score, verb) {
   const n = Number(score);
   const said = verb || 'Noted';
+  /* TAKING IT BACK HAS ITS OWN SENTENCE. Three of the four screens drawing
+     the rungs toast whatever this answers, so saying it here is what lets a
+     cleared score travel through them all without one of them learning a
+     fourth thing about scoring (rule 30d). 0 is not a rung, which is exactly
+     how L.scoreClear stamps a cleared one. */
+  if (!L.scoreOk(score)) return 'Score cleared';
   if (n === L.SCORE_MAX) return said + ' \u2014 top of the shelf';
   if (n > L.SCORE_MID) return said + ' \u2014 one to come back to';
   if (n === L.SCORE_MIN) return said + ' \u2014 not one for you';
@@ -10766,6 +10803,18 @@ L.scoreRecord = function (v, when) {
 /* NEWEST WINS PER BOTTLE. favs holds a 1 and can only be added to, so the
    plain merge was always right for it; a score CHANGES, and an older copy
    arriving from the account must not undo a mind changed here. */
+/* TAKING AN OPINION BACK IS A STAMP, NEVER A DELETE. `scores` is in
+   SYNC_MERGE and a removed key comes straight back from the other device, so
+   the cleared value has to merge and win on its own: 0 is not a rung, so
+   L.scoreOk refuses it and L.scoreOf already answers null for it with no
+   change of its own, while L.scoreMerge carries it by ts like any other. */
+L.scoreClear = function (scores, key, when) {
+  if (!key || !(scores || {})[key]) return null;
+  const out = Object.assign({}, scores || {});
+  out[key] = { v: 0, at: L.validDate(when) ? when : L.todayISO(), ts: Date.now() };
+  return out;
+};
+
 L.scoreMerge = function (mine, theirs) {
   const out = {};
   const put = (k, rec) => {
@@ -12124,6 +12173,70 @@ L.pourWho = function (entry, guests, buddies) {
    More than the bottle is the memory of it ("the context of the tasting").
    Either half may be empty - a pour alone off your own shelf has neither and
    says nothing, which is the ordinary case. */
+/* WHAT MAY BE CHANGED ON A LOGGED POUR. A glass logged by a flight run takes
+   its night, its place and its room from the EVENING - L.pourWho reads the run
+   entry, not the glass - so editing it here would stamp the room onto the glass
+   as well and L.guestHad would count the same people twice (L.entryPours opens
+   an evening into its pours). The evening's own row is the one to edit. */
+L.pourEditable = function (entry) {
+  const e = entry || {};
+  const no = why => ({ night: false, place: false, people: false, why: why });
+  if (e.kind === 'flight') return { night: true, place: true, people: true, why: '' };
+  if (e.kind !== 'pour') return no('Only a pour or an evening can be edited.');
+  if (e.fl) return no('This glass belongs to ' + e.fl + '. Edit that evening.');
+  return { night: true, place: true, people: true, why: '' };
+};
+
+/* ONE DOOR FOR CHANGING A LOGGED POUR, and it answers null when nothing moved
+   so a screen never writes a record identical to the one it holds.
+
+   THE IDENTITY MAY MOVE UNDER IT: L.recordId reads the day, so changing the
+   night mints a new id and the old one has to be tombstoned or the sync merges
+   the original back. `was` and `is` are returned for exactly that, and they are
+   equal for a change of place or of people - which L.recordPrint still sees,
+   so the edit counts as this device's unsent work and wins until it is pushed. */
+L.pourEdit = function (entry, patch) {
+  const e = entry || {};
+  const p = patch || {};
+  const can = L.pourEditable(e);
+  const out = Object.assign({}, e);
+  const did = [];
+  const same = (a, b) => (a || []).join('\u0000') === (b || []).join('\u0000');
+  if (p.at !== undefined && can.night && L.validDate(p.at) && p.at !== e.at) {
+    out.at = p.at;
+    did.push('night');
+  }
+  if (p.at2 !== undefined && can.place
+      && L.placeLine(p.at2) !== L.placeLine(e.at2)) {
+    /* AN EMPTY PLACE TAKES THE FIELD OFF rather than storing a blank, because
+       L.pourContext prints whatever L.placeLine answers. */
+    if (L.placeLine(p.at2)) out.at2 = p.at2; else delete out.at2;
+    did.push('place');
+  }
+  if (p.g !== undefined && can.people && Array.isArray(p.g)) {
+    const g = p.g.filter(Boolean);
+    if (!same(g, e.g)) {
+      if (g.length) out.g = g; else delete out.g;
+      did.push('guests');
+    }
+  }
+  /* `with` IS LEFT ALONE WHERE IT IS A STRING. That is the host's name on an
+     evening somebody else shared onto this account, and this device may not
+     rewrite another person's record - the same two meanings L.guestIn and
+     L.pourWho both guard with Array.isArray. */
+  if (p.with !== undefined && can.people && Array.isArray(p.with)
+      && typeof e.with !== 'string') {
+    const w = p.with.filter(Boolean);
+    if (!same(w, Array.isArray(e.with) ? e.with : [])) {
+      if (w.length) out.with = w; else delete out.with;
+      did.push('buddies');
+    }
+  }
+  if (!did.length) return null;
+  return { entry: out, was: L.recordId('history', e),
+    is: L.recordId('history', out), fields: did };
+};
+
 L.pourContext = function (who, place) {
   return [who ? 'with ' + who : '', place || '']
     .filter(Boolean).join(' \u00b7 ');
@@ -12273,6 +12386,22 @@ L.guestAdd = function (guests, name, now) {
    Object.assign(local, remote), so a removed key comes straight back from
    the other device's copy, while a value saying "not any more" merges and
    wins. The same reason `asked` is stamped rather than cleared. */
+/* THE KEY NEVER MOVES. It is built out of the name but it IS the identity -
+   every pour and every flight names a guest by it - so renaming through
+   L.guestAdd would mint a second guest and strand everything the first one
+   drank. Two guests may share a display name on purpose ("Big Bill and smoky
+   bill"), so a collision is allowed rather than refused; L.guestMatch already
+   answers nothing where two guests match one name. */
+L.guestRename = function (guests, key, name) {
+  const had = (guests || {})[key];
+  if (!key || !had) return null;
+  const nm = L.guestClean(name);
+  if (nm.length < 2 || nm === had.name) return null;
+  const out = Object.assign({}, guests || {});
+  out[key] = Object.assign({}, had, { name: nm });
+  return { guests: out, key: key };
+};
+
 L.guestDrop = function (guests, key) {
   if (!key || !(guests || {})[key]) return guests || {};
   const out = Object.assign({}, guests);
@@ -12773,6 +12902,89 @@ L.roomUids = function (guests, keys) {
    to the weekend is still asked about, short enough that a card does not
    stand on the screen for a month being ignored. A card nobody ever answers
    teaches you to skip the place it stands in. */
+/* A WISH, SENT. The third road off a bottle, beside pouring it with somebody
+   who is here and inviting somebody who is not.
+
+   IT IS NOT A NEW KIND OF THING, which is the whole point of its shape. The
+   receiving end of "you should try this" already exists - the wishlist, whose
+   entries already carry a reason, already including ones like "Poured at The
+   Aviary, and you would again". A buddy's nudge is that reason with a name on
+   it, so it lands through L.wishAdd and shows up where they already shop
+   rather than in a second list of bottles somebody is interested in.
+
+   SENDER WRITES INTO THE READER'S INBOX, the one road the rules allow and the
+   same one a buddy request takes: nobody may write another account's wishlist,
+   so the nudge waits in a node of its own until the reader accepts it. Keyed by
+   the bottling, so nudging the same bottle twice corrects it instead of
+   stacking, and the reader may clear it because acting on it IS the stamp -
+   a database node, not a synced map, so the merge-adds-only trap does not
+   apply here the way it does to `guests` and `pourAsks`. */
+L.NUDGE_NOTE_MAX = 140;
+
+/* The record one nudge is written as: who sent it, the bottle, the key where
+   there is one, and the note. */
+L.nudgeRecord = function (entry, from, sayName, note, now) {
+  const nm = String((entry && entry.name) || '').replace(/\s+/g, ' ').trim();
+  if (!nm || !from) return null;
+  const out = { from: String(from), bottle: nm.slice(0, 120),
+    name: String(sayName || '').trim().slice(0, 40),
+    at: Number(now) || Date.now() };
+  /* THE KEY TRAVELS WHERE THERE IS ONE, so the reader can open the bottle and
+     not only read its name, and it is held to L.KEY_CAP - the one number the
+     rules are checked against. A pour out has no product key at all. */
+  const k = (entry && entry.k) || '';
+  if (k && String(k).length <= L.KEY_CAP) out.k = String(k);
+  const n = String(note || '').replace(/\s+/g, ' ').trim();
+  if (n) out.note = n.slice(0, L.NUDGE_NOTE_MAX);
+  return out;
+};
+
+/* NESTED UNDER THE SENDER, which is what stops Nik and Mo nudging you about
+   one bottle from overwriting each other: the slug alone is the bottling, so
+   it is idempotent per sender and per bottle and collides across senders.
+   THE SENDER IS READ OFF THE PATH rather than the field, because the path is
+   the half the rules prove (`from` must equal $fromUid). `id` is the path to
+   clear once it has been acted on. */
+L.nudgeRows = function (nudges) {
+  const out = [];
+  Object.keys(nudges || {}).forEach(from => {
+    const mine = (nudges || {})[from] || {};
+    Object.keys(mine).forEach(slug => {
+      const r = mine[slug] || {};
+      if (!r.bottle) return;
+      out.push(Object.assign({}, r, { id: from + '/' + slug, from: from }));
+    });
+  });
+  return out.sort((a, b) => (b.at || 0) - (a.at || 0));
+};
+
+/* THE NAME THE READER KNOWS THEM BY comes first, because buddyName is the
+   single place that says what to call a buddy and a chip, a sheet and this
+   row must not disagree. The name ON the record is the sender's own, written
+   once when they sent it, so it is only the fallback - it is all there is
+   for somebody who has since left the directory. */
+L.nudgeName = function (row, say) {
+  return String(say || '').trim()
+    || String((row || {}).name || '').trim()
+    || L.BUDDY_UNNAMED;
+};
+
+/* The sentence a nudge row says. */
+L.nudgeSay = function (row, say) {
+  return L.nudgeName(row, say) + ' says try ' + (row || {}).bottle;
+};
+
+/* WHAT IT BECOMES ONCE ACCEPTED, through the one wishlist door. The note is
+   the reason where there is one, because what a buddy actually said is worth
+   more on the row than a sentence this app wrote about them. */
+L.nudgeWish = function (row, today, say) {
+  const r = row || {};
+  if (!r.bottle) return null;
+  const who = L.nudgeName(r, say);
+  return { name: r.bottle, added: L.validDate(today) ? today : L.todayISO(),
+    reason: r.note ? who + ': ' + r.note : who + ' says try it' };
+};
+
 L.INVITE_DAYS = 14;
 
 /* AN INVITE OFF THE VENN. The text goes to people who are NOT in the room -
@@ -18032,6 +18244,74 @@ L.ACTIONS = [
         + 'working overlay',
       'a bottle story': 'fetched while the screen is already drawn'
     }
+  },
+  /* EVERY GLASS GOES IN THE LOG THE SAME WAY. Six functions wrote a pour and
+     only five carried the room: the sheet that opens from a bottle on a
+     buddy's shelf had its own L.logEntry('pour') with no guests, no buddies
+     and no share, so a pour for three people named nobody and reached no
+     other account. This action was not in this list until after that, which
+     is exactly why the guard below never saw it - the most common thing
+     anybody does with this app was the one thing undeclared. */
+  {
+    id: 'log a pour',
+    through: ['pourAsking', 'pourNow'],
+    inner: ['logEntry'],
+    pressed: [],
+    allow: {
+      awayPour: 'the engine door for a glass of something you do not own; '
+        + 'pourNow and the Out card both pour through it',
+      runFlightNow: 'an evening writes the flight AND one pour per glass, '
+        + 'stamped the same day so Undo takes the whole run back',
+      fbReadTastings: 'an evening somebody else hosted, arriving on your '
+        + 'account - their record, not a pour you made'
+    }
+  },
+  /* WHAT SOMEBODY MAKES OF A WHISKY IS WRITTEN IN ONE PLACE. Five screens
+     ask it and all five draw scoreRow, which writes through keepScore. */
+  {
+    id: 'score a bottle',
+    through: ['keepScore', 'clearScore'],
+    inner: ['scoreRecord', 'scoreClear'],
+    pressed: [],
+    allow: {}
+  },
+  /* CHANGING A POUR THAT IS ALREADY LOGGED. One sheet, because the identity
+     of the record moves when its night does and only L.pourEdit knows it. */
+  {
+    id: 'edit a logged pour',
+    through: ['editPour'],
+    inner: ['pourEdit'],
+    pressed: [],
+    allow: {}
+  },
+  /* FIXING A GUEST'S NAME. The key is the identity every pour names them by,
+     so the rename has to leave it alone - which is the whole of why this is
+     one door and not a re-add. */
+  {
+    id: 'rename a guest',
+    through: ['guestRenameAsk'],
+    inner: ['guestRename'],
+    pressed: [],
+    allow: {}
+  },
+  /* TELLING A BUDDY TO TRY A BOTTLE. It lands on their wishlist when they
+     accept it, so the record is written one way and read one way. */
+  {
+    id: 'tell a buddy about a bottle',
+    through: ['fbSendNudge'],
+    inner: ['nudgeRecord'],
+    pressed: [],
+    allow: {}
+  },
+  /* ASKING SOMEBODY TO POUR THEIR OWN. The Venn's sheet and the share sheet
+     both do it; a second copy is how the two come to word the text
+     differently. */
+  {
+    id: 'invite somebody to pour',
+    through: ['inviteToPour'],
+    inner: ['joinMeText'],
+    pressed: [],
+    allow: {}
   },
   {
     id: 'photograph a subject',
@@ -40228,7 +40508,7 @@ function renderShelf() {
     have.title = held.title;
     if (held.allSealed) have.classList.add('allsealed');
     b.appendChild(have);
-    b.appendChild(favStar(p.k, () => { renderShelfFilters(); renderShelf(); }));
+    rowOpinion(b, p.k);
     // Open bottles get a pour; a sealed one gets Open, because pouring from a
     // sealed bottle IS opening it.
     if (open) {
@@ -40736,12 +41016,8 @@ function showBottle(k) {
   fav.onclick = () => toggleFav(k, () => showBottle(k));
   _act.fav = fav;
 
-  if (L.pourable(k, S.bottles)) {
-    /* "Pour it", the one name for it. */
-    const pb = el('button', 'btn btn-sm btn-gold', 'Pour it');
-    pb.onclick = () => pourAsking(k, { after: () => showBottle(k) });
-    _act.pb = pb;
-  }
+  if (L.pourable(k, S.bottles)) _act.pb = pourBtn(k);
+  _act.shr = shareBtn(k, p);
   /* ADD TO THE LIST, drawn only when it would do something. Asks
      L.awayWishable like every other route, so they cannot disagree. */
   if (L.awayWishable(p.name, S.catalog, S.bottles, S.wish)) {
@@ -41021,6 +41297,7 @@ function showBottle(k) {
      down here could not say which one. */
   const bActs = el('div', 'sectionacts');
   if (_act.pb) bActs.appendChild(_act.pb);
+  if (_act.shr) bActs.appendChild(_act.shr);
   if (_act.find) bActs.appendChild(_act.find);
   bActs.appendChild(_act.spareBtn);
   bs.appendChild(bActs);
@@ -41356,10 +41633,22 @@ function openSealed(k, after) {
     m.appendChild(yes);
     const just = el('button', 'btn ghost wide', 'Just open it');
     just.onclick = () => {
+      /* THE STATUS IT HAD, not an assumed 'sealed': L.sealedPrompt picks the
+         next unopened bottle and only it knows which that was. */
+      const was = sealed[0].status;
       sealed[0].status = 'open';
       save_();
       closeModal();
-      toast('Opened');
+      /* A WAY BACK HERE AND NOT ON THE POUR PATH ABOVE, which says why: there
+         you have drunk it, so the bottle stays open. Nothing was poured here,
+         so taking the opening back leaves no record claiming otherwise. */
+      toast('Opened', { label: 'Undo', action: () => {
+        sealed[0].status = was;
+        save_();
+        renderShelf(); renderHome(); renderPayline();
+        if (after) after();
+        toast('Still sealed');
+      } });
       if (after) after();
     };
     m.appendChild(just);
@@ -42525,6 +42814,23 @@ function pourNames(keys, uids) {
    finds the bottle after all when the name matches something owned - and
    who was there is attached here rather than there, because the engine
    knows nothing about S.guests. */
+/* TAKING A POUR BACK. One door, because pourNow and pourAway both offer it
+   and consistency.js flagged the two bodies as one rule written out twice -
+   which is also how a careless edit removed the unshare from one of them. */
+function undoPour(entry, sent, after) {
+  const i = S.history.lastIndexOf(entry);
+  if (i >= 0) S.history.splice(i, 1);
+  /* Remembered as removed, or the next sync merges it back in. */
+  S.removed = L.tombstone(S.removed, L.recordId('history', entry));
+  /* AND OFF THEIR RECORD TOO. A pour undone must not stand on somebody
+     else's evening; their device may already have applied it, which is the
+     best this can do and better than leaving it. */
+  if (sent) unshareTasting(sent);
+  save_(); renderPayline(); renderHome();
+  if (after) after();
+  toast('Not poured after all');
+}
+
 function pourAway(k, o) {
   const who = (o.guests || []).filter(Boolean);
   const withU = (o.uids || []).filter(Boolean);
@@ -42542,12 +42848,27 @@ function pourAway(k, o) {
   save_();
   renderPayline(); renderHome();
   if (o.after) o.after();
+
+  /* IT DOES NOT REACH THEM, AND THAT IS NOT AN OVERSIGHT HERE. A pour out
+     has no product key, and L.tastingRecord answers null without one - every
+     row in a shared evening is built from the catalogue, and every reader of
+     `pours` reads `pr.k`. Carrying a keyless pour across accounts means
+     widening that door and fbReadTastings together, which is its own change
+     and not a line in this one. The record still names who was there, so
+     nothing is lost locally; what is missing is their copy. */
+
   /* THE TOAST NAMES THE PLACE, because this one was not typed in: a pour
      filed at the wrong bar has to be visible to be corrected. */
   toast('Poured ' + String(o.name).slice(0, 30)
     + ((who.length || withU.length)
         ? ' for ' + L.guestLine(pourNames(who, withU)) : '')
-    + (spot && L.placeLine(spot) ? ' at ' + L.placeLine(spot) : ''));
+    + (spot && L.placeLine(spot) ? ' at ' + L.placeLine(spot) : ''), {
+    label: 'Undo',
+    /* THE SAME WAY BACK pourNow gives, which this door never had: the one
+       control pressed in a hurry is the one that needs it. Nothing to
+       unshare, for the reason written above. */
+    action: () => undoPour(entry, null, o.after)
+  });
   return entry;
 }
 
@@ -42610,21 +42931,9 @@ function pourNow(k, opts) {
   toast('Poured ' + p.name.slice(0, 30)
     + ((who.length || withU.length)
         ? ' for ' + L.guestLine(pourNames(who, withU)) : '')
-    + (sent ? ' — it is on their record too' : ''), {
+    + (sent ? ' \u2014 it is on their record too' : ''), {
     label: 'Undo',
-    action: () => {
-      const i = S.history.lastIndexOf(entry);
-      if (i >= 0) S.history.splice(i, 1);
-      /* And remembered as removed, or the next sync merges it back in. */
-      S.removed = L.tombstone(S.removed, L.recordId('history', entry));
-      /* AND OFF THEIR RECORD TOO. A pour undone must not stand on somebody
-         else's evening; their device may already have applied it, which is
-         the best this can do and better than leaving it. */
-      if (sent) unshareTasting(sent);
-      save_(); renderPayline(); renderHome();
-      if (o.after) o.after();
-      toast('Not poured after all');
-    }
+    action: () => undoPour(entry, sent, o.after)
   });
 
   // Asked right after the pour, once per bottle, and skippable: a prompt
@@ -42660,13 +42969,43 @@ function pourNow(k, opts) {
 function scoreRow(k, after) {
   const row = el('div', 'chiprow');
   row.style.marginTop = '10px';
+  const had = L.scoreOf(k, S.scores);
   L.SCORES.forEach(n => {
     const c = el('button', 'chip', n + ' \u00b7 ' + L.SCORE_SAY[n]);
     c.type = 'button';
+    /* WHAT YOU ALREADY SAID, MARKED. Five screens drew these rungs with
+       nothing showing which one was yours, so a bottle you had scored looked
+       exactly like one you had not and changing your mind looked like a first
+       answer rather than a correction. */
+    if (had === n) c.dataset.on = '1';
     c.onclick = () => { keepScore(k, n); if (after) after(n); };
     row.appendChild(c);
   });
+  /* AND A WAY TO TAKE IT BACK, only where there is something to take back.
+     L.scoreClear stamps rather than deletes, because `scores` is in
+     SYNC_MERGE and a removed key comes straight back from the other device. */
+  if (had !== null) {
+    const off = el('button', 'chip', 'Clear');
+    off.type = 'button';
+    off.onclick = () => {
+      if (!clearScore(k)) return;
+      if (after) after(null);
+    };
+    row.appendChild(off);
+  }
   return row;
+}
+
+/* TAKING IT BACK, beside the door that writes it. keepScore cannot do this:
+   L.scoreRecord answers null for anything that is not a rung, which is
+   exactly how a cleared score is stamped, so a clear sent through it would be
+   refused as a bad value. */
+function clearScore(k) {
+  const next = k ? L.scoreClear(S.scores, k, L.todayISO()) : null;
+  if (!next) return false;
+  S.scores = next;
+  save_();
+  return true;
 }
 
 function keepScore(k, v) {
@@ -42706,6 +43045,58 @@ function askAfterPour(p, entry) {
 }
 
 // The pour button, for list rows and anywhere a bottle is.
+/* RATING, WHEREVER THE BOTTLE IS. Pouring reached eight surfaces and scoring
+   reached four, so a shelf row offered a pour in one tap and no way at all to
+   say what you made of it ("pour it, rate it, share it"). ONE control for every
+   row, drawing the same scoreRow the bottle page draws, so the rungs cannot
+   disagree from one screen to the next (rule 30d).
+
+   A WORD AND A NUMBER, not five chips: a row has no space for the ladder, and
+   the number you already gave is the thing worth showing on it. */
+/* WHAT A SHELF ROW SAYS YOU THINK OF IT: the favourite and the score, which
+   are the row's two opinion controls and redraw the same way. */
+function redrawShelf() { renderShelfFilters(); renderShelf(); }
+
+function rowOpinion(row, k) {
+  row.appendChild(favStar(k, redrawShelf));
+  row.appendChild(scoreIcon(k, redrawShelf));
+}
+
+function scoreIcon(k, after, say) {
+  const b = el('button', 'favstar');
+  b.type = 'button';
+  const had = L.scoreOf(k, S.scores);
+  b.textContent = had === null ? 'Rate' : String(had);
+  b.dataset.on = had !== null;
+  b.title = had === null ? L.SCORE_ASK
+    : 'You said ' + had + ' \u00b7 ' + L.SCORE_SAY[had];
+  b.setAttribute('aria-label', b.title);
+  b.onclick = ev => {
+    ev.stopPropagation();
+    /* THE NAME IS PASSED, not looked up: a pour out is keyed on its own name
+       and has no catalogue entry for prod() to find, so the sheet would open
+       with no bottle on it. */
+    askScore(k, after, say);
+  };
+  return b;
+}
+
+/* THE ASK ITSELF, one door, so the sheet is the same from a shelf row and a
+   history row. The name is drawn where there is one: an away pour is keyed on
+   its own name and has no catalogue entry to look up. */
+function askScore(k, after, say) {
+  openModal(L.SCORE_ASK, m => {
+    const nm = say || ((prod(k) || {}).name || '');
+    if (nm) m.appendChild(el('div', 'sub', nm));
+    m.appendChild(scoreRow(k, v => {
+      closeModal();
+      toast(L.scoreToast(v));
+      renderHome();
+      if (after) after(v);
+    }));
+  });
+}
+
 function pourIcon(k, after) {
   const b = el('button', 'pourglass');
   b.type = 'button';
@@ -47564,6 +47955,7 @@ function renderBuddiesTab() {
 
   waitingCard(box, rows, names);
 
+  nudgesCard(box);
   poursAskedCard(box);
 
   /* A tab needs their shelf to compare against: somebody who sees yours but
@@ -53176,6 +53568,237 @@ function renderReference() {
    have it open, which is only true of a bottle they hold. `room` is who is
    HERE, which is the pour's question and not the same one: on a pair panel a
    bottle of your own still gets poured with the buddy you are looking at. */
+/* INVITING SOMEBODY TO POUR ONE BOTTLE - the text, and the memory of having
+   asked. One door, because the Venn's own sheet and the share sheet both do
+   it and a second copy is how the two come to word it differently (rule 30d).
+
+   REMEMBERED, NOT LOGGED: nobody has poured anything at the moment the text
+   is sent, so the card on Buddies comes back and asks who actually did. */
+function inviteToPour(p, uids) {
+  const who = (uids || []).filter(Boolean);
+  if (!p || !who.length) return;
+  rememberPourAsk(p, who);
+  location.href = 'sms:?&body=' + encodeURIComponent(
+    L.joinMeText(p, S.catalog[p.k] || p, who.map(buddyName)));
+}
+
+/* TELLING A BUDDY TO TRY A BOTTLE. The sender writes into the reader's own
+   inbox, which is the one road the rules allow - nobody may write another
+   account's wishlist, so it waits there until they accept it and it lands
+   through L.wishAdd like any other wish. Keyed by sender and bottling, so
+   saying it twice corrects it rather than stacking. */
+function fbSendNudge(uid, p, note, then) {
+  if (!FB.user || !uid || !p) return;
+  const rec = L.nudgeRecord(p, FB.user.uid,
+    L.myName(S.displayName, FB.user), note, Date.now());
+  const slug = L.libKey(p.name);
+  if (!rec || !slug) return;
+  firebase.database()
+    .ref('bz-apps/whisky/nudges/' + uid + '/' + FB.user.uid + '/' + slug)
+    .set(L.fbEncode(rec))
+    .then(() => {
+      appLog('told a buddy to try ' + p.name);
+      fbWroteOk('nudge');
+      if (then) then();
+    })
+    .catch(e => fbWriteFailed('nudge',
+      'your note to ' + buddyName(uid) + ' about ' + p.name, e));
+}
+
+/* ONE READ OF MY OWN NODE, not a fan-out over every buddy's the way an
+   evening needs: a nudge is addressed, so it is already here. */
+function fbReadNudges() {
+  if (!FB.user) return;
+  firebase.database().ref('bz-apps/whisky/nudges/' + FB.user.uid).once('value')
+    .then(sn => {
+      SHARED.nudges = L.fbDecode(sn.val()) || {};
+      renderBuddiesTab();
+    })
+    .catch(e => appLog('could not read what buddies suggested: '
+      + ((e && e.message) || e)));
+}
+
+/* ACTING ON ONE CLEARS IT, on the account and here. A REMOVE IS SAFE HERE in
+   a way it is not for `guests` or `pourAsks`: this is a database node the
+   reader owns, not a synced map where Object.assign brings a deleted key
+   straight back from the other device. */
+function fbClearNudge(id) {
+  if (!FB.user || !id) return;
+  const cut = String(id).split('/');
+  if (cut.length !== 2) return;
+  if (SHARED.nudges && SHARED.nudges[cut[0]]) delete SHARED.nudges[cut[0]][cut[1]];
+  firebase.database()
+    .ref('bz-apps/whisky/nudges/' + FB.user.uid + '/' + id).remove()
+    .then(() => fbWroteOk('nudge'))
+    /* A REFUSED WRITE SAYS SO, through the one door. The card coming back on
+       the next read is not enough on its own: the row has already left the
+       screen by then, so nothing connects its return to a failure. */
+    .catch(e => fbWriteFailed('nudge',
+      'clearing what a buddy suggested', e));
+}
+
+/* SHARING A BOTTLE, which splits three ways and not one - and none of the
+   three is a new kind of thing. Where they are is what decides which:
+
+     they are here       -> a pour, with them in the room (pourAsking)
+     they are not here   -> an invite to pour their own (inviteToPour)
+     another night       -> a wish, sent (fbSendNudge)
+
+   The first two existed and were reachable only from the Buddies tab and the
+   Venn, so a bottle on your own shelf had no way to tell anybody about it. */
+/* "Pour it", the one name for it, on the bottle's own page. */
+function pourBtn(k) {
+  const b = el('button', 'btn btn-sm btn-gold', 'Pour it');
+  b.onclick = () => pourAsking(k, { after: () => showBottle(k) });
+  return b;
+}
+
+/* THE SHARE CONTROL ON A BOTTLE - the third of the three things you should be
+   able to do wherever a bottle appears. Not gated on holding it open: telling
+   a buddy about a bottle is worth doing whether or not there is any left.
+   The record is spread first and the key put on top, so a stale k on the
+   record cannot overrule the one being drawn. */
+function shareBtn(k, p) {
+  const b = el('button', 'btn btn-sm ghost', 'Share it');
+  b.onclick = () => shareBottle(Object.assign({}, p, { k: k }));
+  return b;
+}
+
+function shareBottle(p) {
+  if (!p || !p.name) return;
+  const buds = Object.keys((SHARED && SHARED.shelves) || {});
+  openModal('Share ' + p.name, m => {
+    /* THE SAME LADDER THE BOTTLE PAGE CLIMBS: pour what is open, offer to
+       open a sealed one, and say so when there is neither. pourNow guards
+       only on the bottle EXISTING, so every other Pour it in the app is
+       gated by L.pourable at the call site - without this the sheet would
+       log a pour of a bottle there is none of. */
+    const canPour = p.k && L.pourable(p.k, S.bottles);
+    const sealed = p.k && !canPour
+      ? L.sealedPrompt(p.k, S.bottles, p) : null;
+    if (canPour) {
+      const here = el('button', 'btn wide btn-gold', 'Pour it with them');
+      /* pourAsking ASKS WHO, and pours in one tap when the room is empty,
+         so this road needs no picker of its own. */
+      here.onclick = () => { closeModal(); pourAsking(p.k, {}); };
+      m.appendChild(here);
+    } else if (sealed && sealed.ok) {
+      const op = el('button', 'btn wide btn-gold', 'Open one and pour it');
+      op.onclick = () => { closeModal(); openSealed(p.k); };
+      m.appendChild(op);
+    } else {
+      m.appendChild(el('div', 'src',
+        'Nothing of this open to pour \u2014 the two roads below still work.'));
+    }
+
+    if (!buds.length) {
+      m.appendChild(el('div', 'src',
+        'Add a buddy and you can send this to somebody who is not here.'));
+    } else {
+      const inv = el('button', 'btn ghost wide', 'Ask a buddy');
+      inv.onclick = () => { closeModal(); nudgePick(p, buds, true); };
+      m.appendChild(inv);
+
+      const tell = el('button', 'btn ghost wide', 'Tell a buddy');
+      tell.onclick = () => { closeModal(); nudgePick(p, buds, false); };
+      m.appendChild(tell);
+    }
+
+    const close = el('button', 'btn ghost wide', 'Close');
+    close.onclick = closeModal;
+    m.appendChild(close);
+  });
+}
+
+/* WHO IT GOES TO, and a word to go with it. One picker for both roads, which
+   differ only in what happens at the end - an invite opens a text and a nudge
+   writes to their account - so the names are chosen the same way either way. */
+function nudgePick(p, buds, asInvite) {
+  const picked = [];
+  openModal(asInvite ? 'Ask who?' : 'Tell who?', m => {
+    m.appendChild(el('div', 'sub', p.name));
+    const row = el('div', 'actionrow');
+    const draw = () => {
+      row.innerHTML = '';
+      peopleChips(row, buds.map(u => ({ id: u, name: buddyName(u) })),
+        u => picked.indexOf(u) >= 0,
+        u => {
+          const i = picked.indexOf(u);
+          if (i >= 0) picked.splice(i, 1); else picked.push(u);
+          draw();
+        });
+    };
+    draw();
+    m.appendChild(row);
+
+    let note = null;
+    if (!asInvite) {
+      m.appendChild(el('h3', null, 'A word, if you like'));
+      note = el('input', 'field');
+      note.type = 'text';
+      note.placeholder = 'Worth it neat';
+      note.maxLength = L.NUDGE_NOTE_MAX;
+      m.appendChild(note);
+    }
+
+    const go = el('button', 'btn wide btn-gold',
+      asInvite ? 'Send the text' : 'Send it');
+    go.style.marginTop = '11px';
+    go.onclick = () => {
+      if (!picked.length) { toast('Pick somebody first'); return; }
+      const names = picked.map(buddyName);
+      closeModal();
+      if (asInvite) { inviteToPour(p, picked); return; }
+      const word = note ? note.value : '';
+      picked.forEach(u => fbSendNudge(u, p, word));
+      toast('Told ' + L.andList(names));
+    };
+    m.appendChild(go);
+
+    const close = el('button', 'btn ghost wide', 'Close');
+    close.onclick = closeModal;
+    m.appendChild(close);
+  });
+}
+
+/* WHAT BUDDIES HAVE SUGGESTED, on the tab where buddies live. Accepting lands
+   it through L.wishAdd - the one wishlist door - so it shows up where they
+   already shop rather than in a list of its own. */
+function nudgesCard(box) {
+  const rows = L.nudgeRows((SHARED && SHARED.nudges) || {});
+  if (!rows.length) return;
+  const card = el('div', 'card');
+  card.appendChild(el('h3', null, rows.length === 1
+    ? 'A buddy says try this' : 'Buddies say try these'));
+  const list = el('div', 'recent');
+  rows.forEach(r => {
+    const row = el('div', 'item');
+    const left = el('div');
+    const say = buddyName(r.from);
+    left.appendChild(el('div', 'nm oneline', L.nudgeSay(r, say)));
+    if (r.note) left.appendChild(el('div', 'sub', r.note));
+    row.appendChild(left);
+    const yes = el('button', 'chip', 'Want it');
+    yes.type = 'button';
+    yes.onclick = () => {
+      S.wish = L.wishAdd(S.wish, L.nudgeWish(r, L.todayISO(), say));
+      save_();
+      fbClearNudge(r.id);
+      renderBuddiesTab();
+      renderShelf();
+      toast('On your wishlist');
+    };
+    row.appendChild(yes);
+    const no = el('button', 'chip', 'No thanks');
+    no.type = 'button';
+    no.onclick = () => { fbClearNudge(r.id); renderBuddiesTab(); };
+    row.appendChild(no);
+    list.appendChild(row);
+  });
+  card.appendChild(list);
+  box.appendChild(card);
+}
+
 function showPourChoice(p, who, room) {
   openModal(p.name, m => {
     const tn = L.tastingNotes(p);
@@ -53194,15 +53817,9 @@ function showPourChoice(p, who, room) {
           p.sub ? L.typeLabel(p.sub) : null].filter(Boolean).join(' · ')));
     }
     if ((who || []).length) {
-      const names = who.map(buddyName);
       const prop = el('button', 'btn wide btn-gold',
-        'Propose this pour to ' + L.andList(names));
-      prop.onclick = () => {
-        closeModal();
-        rememberPourAsk(p, who);
-        location.href = 'sms:?&body='
-          + encodeURIComponent(L.joinMeText(p, S.catalog[p.k] || p, names));
-      };
+        'Propose this pour to ' + L.andList(who.map(buddyName)));
+      prop.onclick = () => { closeModal(); inviteToPour(p, who); };
       m.appendChild(prop);
     }
     /* WHETHER THIS IS A WHISKY YOU HOLD, asked once. The bottle page is your
@@ -53263,6 +53880,178 @@ function afterHistoryChange() {
 // The X on a log row. One shape for both logs, so they cannot drift into two
 // ideas of what removing means. stopPropagation, because the row itself
 // opens the bottle or the flight.
+/* WHO WAS THERE, on the edit sheet. Through peopleChips, the one door that
+   draws a people row, and the ROW is rebuilt rather than the sheet: redrawing
+   the sheet would throw away whatever is half-typed in the fields above it.
+
+   A BUDDY GOES IN `with`, A GUEST IN `g`, which is the two-field shape a pour
+   has always had. The buddy half is hidden where `with` is a STRING: that is
+   the host's name on an evening somebody else shared onto this account, and
+   L.pourEdit refuses to rewrite it. */
+function editPourPeople(m, entry, pend, shelves) {
+  const pick = (list, held, draw) => (id) => {
+    const i = held.indexOf(id);
+    if (i >= 0) held.splice(i, 1); else held.push(id);
+    draw();
+  };
+  const gl = L.guestsHere(S.guests, shelves);
+  if (gl.length) {
+    m.appendChild(el('h3', null, 'Guests'));
+    const gRow = el('div', 'actionrow');
+    const drawG = () => {
+      gRow.innerHTML = '';
+      peopleChips(gRow, gl.map(q => ({ id: q.key, name: q.name })),
+        key => pend.g.indexOf(key) >= 0, pick(gl, pend.g, () => drawG()));
+    };
+    drawG();
+    m.appendChild(gRow);
+  }
+  const buds = Object.keys(shelves);
+  if (!buds.length || typeof entry.with === 'string') return;
+  m.appendChild(el('h3', null, 'Buddies'));
+  const bRow = el('div', 'actionrow');
+  const drawB = () => {
+    bRow.innerHTML = '';
+    peopleChips(bRow, buds.map(uid => ({ id: uid, name: buddyName(uid) })),
+      uid => pend.with.indexOf(uid) >= 0,
+      pick(buds, pend.with, () => drawB()));
+  };
+  drawB();
+  m.appendChild(bRow);
+}
+
+/* WHAT IS HALF-TYPED SURVIVES A REDRAW, the way FLIGHT_GUESTS does for an
+   evening: ticking a name rebuilds the row it sits in, and a field read off
+   the DOM would be rebuilt with it. Keyed by the record, so two pours edited
+   one after the other do not inherit each other's answers. */
+const POUR_EDIT = {};
+
+/* EDITING A POUR THAT IS ALREADY LOGGED - the night, the place and who was
+   there, which are the three things a pour gets wrong and the three
+   L.pourEditable allows. Delete-and-pour-again was the only remedy before
+   this, and it loses the moment the record was made.
+
+   EVERY DECISION IS L.pourEdit'S. This draws the fields and writes what that
+   door answers, including whether the record's identity moved under it. */
+function editPour(x, after) {
+  const entry = S.history[x._i];
+  if (!entry) return;
+  const can = L.pourEditable(entry);
+  if (!can.night && !can.place && !can.people) { toast(can.why); return; }
+  const id = L.recordId('history', entry) || ('i:' + x._i);
+  if (!POUR_EDIT[id]) {
+    POUR_EDIT[id] = { at: entry.at, place: L.placeLine(entry.at2),
+      g: (entry.g || []).slice(),
+      with: (Array.isArray(entry.with) ? entry.with : []).slice() };
+  }
+  const pend = POUR_EDIT[id];
+  const shelves = (SHARED && SHARED.shelves) || {};
+
+  openModal(entry.kind === 'flight' ? 'Edit this evening'
+    : 'Edit this pour', m => {
+    m.appendChild(el('div', 'sub', x.label));
+
+    m.appendChild(el('h3', null, 'The night'));
+    const d = el('input', 'field');
+    d.type = 'date';
+    d.value = pend.at;
+    d.onchange = () => { pend.at = d.value; };
+    m.appendChild(d);
+
+    m.appendChild(el('h3', null, 'Where'));
+    const pl = el('input', 'field');
+    pl.type = 'text';
+    pl.placeholder = 'A bar, somebody\u2019s place \u2014 empty means home';
+    pl.value = pend.place;
+    pl.oninput = () => { pend.place = pl.value; };
+    m.appendChild(pl);
+
+    editPourPeople(m, entry, pend, shelves);
+
+    const save = el('button', 'btn wide btn-gold', 'Save');
+    save.style.marginTop = '11px';
+    save.onclick = () => {
+      const patch = {};
+      if (can.night) patch.at = pend.at;
+      if (can.place) {
+        /* A TYPED PLACE IS JUST A NAME. The city and the kind on an existing
+           one described the OLD place, so carrying them over would file a
+           pour moved to Walden as being in the first bar's city. */
+        patch.at2 = pend.place.trim() ? { place: pend.place.trim() } : null;
+      }
+      if (can.people) { patch.g = pend.g; patch.with = pend.with; }
+      const res = L.pourEdit(entry, patch);
+      closeModal();
+      delete POUR_EDIT[id];
+      if (!res) { toast('Nothing changed'); return; }
+      const before = Object.assign({}, entry);
+      /* THE IDENTITY MOVES WHEN THE NIGHT DOES (L.recordId reads the day), so
+         the record under the old id is remembered as removed or the next sync
+         merges the original back beside the edited one. */
+      if (res.was !== res.is && res.was) {
+        S.removed = L.tombstone(S.removed, res.was);
+      }
+      S.history[x._i] = res.entry;
+      afterHistoryChange();
+      if (after) after();
+      toast('Pour updated', { label: 'Undo', action: () => {
+        if (res.was !== res.is && res.was) {
+          const r2 = Object.assign({}, S.removed);
+          delete r2[res.was];
+          S.removed = r2;
+        }
+        S.history[x._i] = before;
+        afterHistoryChange();
+        if (after) after();
+        toast('Put back');
+      } });
+    };
+    m.appendChild(save);
+
+    const no = el('button', 'btn ghost wide', 'Cancel');
+    no.onclick = () => { delete POUR_EDIT[id]; closeModal(); };
+    m.appendChild(no);
+  });
+}
+
+/* EVERYTHING A LOG ROW LETS YOU DO: edit it, pour it again, say what you made
+   of it, take it out.
+
+   THE DATE IS THE WAY IN TO EDITING, because it is already on every row and it
+   is one of the three things being edited - a fourth control beside the pour,
+   the score and the removal would not fit a 390px row.
+
+   SAYING WHAT YOU MADE OF IT belongs here above all: the row that records
+   drinking something is the most natural place to be asked, and it had
+   nothing. L.scoreKey is the one door for the key - a catalogued pour is keyed
+   by its bottling and a pour out by its name, so a dram at a bar can be scored
+   too. An evening is not a bottling, so a flight row gets none.
+
+   REMOVAL ON THE LINE IT BELONGS TO, so a wrong entry three pours back does
+   not mean deleting two right ones. */
+/* POUR IT AGAIN, IF THERE IS ANY - one decision, because the full log and the
+   three-row glance both offer it and the pair was flagged as one rule written
+   out twice. */
+function pourAgainBtn(row, p, back) {
+  if (p && L.pourable(p.k, S.bottles)) row.appendChild(pourIcon(p.k, back));
+}
+
+function histRowActs(r, x, p, box) {
+  const back = () => renderHistory(box);
+  const when = el('button', 'pf when');
+  when.type = 'button';
+  when.textContent = L.showDate(x.at);
+  when.title = x.kind === 'flight' ? 'Edit this evening' : 'Edit this pour';
+  when.setAttribute('aria-label', when.title);
+  when.onclick = ev => { ev.stopPropagation(); editPour(x, back); };
+  r.appendChild(when);
+  pourAgainBtn(r, p, back);
+  if (x.kind === 'pour' && L.scoreKey(x)) {
+    r.appendChild(scoreIcon(L.scoreKey(x), back, x.label));
+  }
+  r.appendChild(histDropBtn(x));
+}
+
 function histDropBtn(x) {
   const b = el('button', 'dismiss');
   b.type = 'button';
@@ -54922,9 +55711,9 @@ function renderAway() {
       m.appendChild(scoreRow(L.scoreKey(entry), v => {
         closeModal();
         if (v > L.SCORE_MID && wishable) {
-          S.wish = S.wish || [];
-          S.wish.push({ name: nm, at: L.todayISO(),
-            why: place ? 'Poured at ' + place + ', and you would again'
+          /* L.wishAdd, not a raw push: `why` and `at` are not the fields a wish row is read on. */
+          S.wish = L.wishAdd(S.wish, { name: nm,
+            reason: place ? 'Poured at ' + place + ', and you would again'
               : 'Poured out, and you would again' });
           save_();
           renderShelf();
@@ -55261,6 +56050,51 @@ function guestPick(key) {
 /* `then` IS HANDED THE NEW KEY. The flight sheet needs to know who was
    just added and polling GUEST.who for it was a loop waiting on a modal -
    the callback is the answer the sheet already has. */
+/* FIXING A NAME. A guest's key is built from the name they were first given
+   and every pour since names them by it, so this goes through L.guestRename -
+   which moves the name and leaves the key alone. Typing them in again through
+   guestAddAsk would mint a second guest and strand everything the first one
+   drank. */
+function guestRenameAsk(key, then) {
+  const was = L.guestName(S.guests, key);
+  openModal('Rename ' + (was || 'this guest'), m => {
+    m.appendChild(el('div', 'sub',
+      'The pours already logged for them follow the new name.'));
+    const inp = document.createElement('input');
+    inp.className = 'field';
+    inp.style.marginTop = '9px';
+    inp.value = was;
+    inp.maxLength = L.GUEST_NAME_MAX;
+    m.appendChild(inp);
+    const ok = el('button', 'btn wide btn-gold', 'Save the name');
+    ok.style.marginTop = '9px';
+    const take = () => {
+      const res = L.guestRename(S.guests, key, inp.value);
+      if (!res) { toast('A name, two letters or more'); return; }
+      S.guests = res.guests;
+      save_();
+      closeModal();
+      if (then) then(key);
+      toast('Now ' + L.guestName(S.guests, key), {
+        label: 'Undo', action: () => {
+          const back = L.guestRename(S.guests, key, was);
+          if (back) { S.guests = back.guests; save_(); if (then) then(key); }
+          toast('Back to ' + was);
+        } });
+    };
+    ok.onclick = take;
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); take(); }
+    });
+    m.appendChild(ok);
+    const close = el('button', 'btn ghost wide', 'Close');
+    close.style.marginTop = '9px';
+    close.onclick = closeModal;
+    m.appendChild(close);
+    setTimeout(() => { try { inp.focus(); } catch (e) { /* no focus */ } }, 50);
+  });
+}
+
 function guestAddAsk(then) {
   openModal('Someone new', m => {
     m.appendChild(el('div', 'sub',
@@ -56230,6 +57064,16 @@ function personActs(card, g) {
     c.onclick = go;
     acts.appendChild(c);
   };
+  /* RENAME READS `onList`, which already says this is one of my guests - a
+     flag of its own beside `drop` would be a second field holding one
+     answer. A buddy who is not a guest has no key and is named by the
+     directory, so there is nothing here to rename. */
+  if (g.onList && g.key) {
+    act('Rename', () => guestRenameAsk(g.key, () => {
+      renderGuestsPage();
+      renderHistory();
+    }));
+  }
   if (g.invite) act('Invite to join', () => guestInviteNow(g.key));
   if (g.link) {
     act('This is one of my buddies', () => guestLinkPick(g.key,
@@ -56301,9 +57145,7 @@ function renderHistory(host, compact, withX) {
       r.appendChild(left);
       // No date: on a glance at the last three, the dates say nothing. The dated
       // record is on Taste.
-      if (p && L.pourable(p.k, S.bottles)) {
-        r.appendChild(pourIcon(p.k, () => renderHistory(box, true, withX)));
-      }
+      pourAgainBtn(r, p, () => renderHistory(box, true, withX));
       /* And a way to take it back: one tap to record is one tap to record by
          mistake, so removal lives wherever the log does. */
       if (withX) {
@@ -56358,14 +57200,7 @@ function renderHistory(host, compact, withX) {
     left.appendChild(nm);
     if (x.ctx) left.appendChild(el('div', 'sub', x.ctx));
     r.appendChild(left);
-    r.appendChild(el('div', 'pf', L.showDate(x.at)));
-    // Pour it again from here: this list IS the recent list.
-    if (p && L.pourable(p.k, S.bottles)) {
-      r.appendChild(pourIcon(p.k, () => renderHistory(box)));
-    }
-    // Removal on the line it belongs to, so a wrong entry three pours back
-    // does not mean deleting two right ones.
-    r.appendChild(histDropBtn(x));
+    histRowActs(r, x, p, box);
     r.onclick = () => { if (p) showBottle(p.k); };
     list.appendChild(r);
   });
@@ -56384,7 +57219,8 @@ function renderHistory(host, compact, withX) {
    tab can draw that direction too (cached when the buddies card loads it,
    so Home needs no fetch). `out` is its length rather than a second field,
    so the two can never disagree (rule 30d). */
-const SHARED = { shelves: {}, granted: {}, names: {}, loading: false,
+const SHARED = { shelves: {}, granted: {}, names: {}, nudges: {},
+  loading: false,
                  loadAt: 0, outList: [], out: 0, outSig: null };
 
 // Shelves shared WITH you. Nobody's shelf is fetched until you ask, and the
@@ -56669,16 +57505,16 @@ function showJoinMe(bottles, names, sets) {
       r.appendChild(el('div', 'pf', L.proofCell(mine)));
       r.onclick = () => {
         closeModal();
-        const uids = Object.keys(names).filter(x => x !== 'me');
-        const who = uids.map(x => names[x]);
-        /* REMEMBERED, NOT LOGGED. This is an invitation and says so - nobody
-           has poured anything at the moment the text is sent, and writing the
-           pour here would put it on the record of everyone who was merely
-           asked. The card on Buddies comes back and asks, with the names
-           ticked, so only the people who actually poured get it. */
-        rememberPourAsk(p, uids);
-        location.href = 'sms:?&body='
-          + encodeURIComponent(L.joinMeText(p, mine, who));
+        /* THROUGH THE ONE INVITE DOOR. This built the names out of the
+           group's own map where buddyName is the single place that says what
+           to call a buddy, and wrote the text itself - so a wording change
+           had to be made twice.
+
+           REMEMBERED, NOT LOGGED, which inviteToPour carries: nobody has
+           poured anything at the moment the text is sent, and writing the
+           pour here would put it on the record of everyone merely asked. The
+           card on Buddies comes back and asks, with the names ticked. */
+        inviteToPour(p, Object.keys(names).filter(x => x !== 'me'));
       };
       list.appendChild(r);
     });
@@ -61622,7 +62458,9 @@ function showTastingOffers(offers) {
         if (L.onWishlist(S.wish, o.row.name)) {
           return;
         }
-        S.wish.push({ name: o.row.name, why: o.where, at: L.todayISO() });
+        /* L.wishAdd, not a raw push: `why` and `at` are not the fields a
+           wish row is read on. The count above stays its own question. */
+        S.wish = L.wishAdd(S.wish, { name: o.row.name, reason: o.where });
         n++;
       });
       save_();
@@ -62746,6 +63584,7 @@ function fbAuthSignedIn(user) {
       fbFirstLoad();
       renderSettings();
       fbReadTastings();
+      fbReadNudges();
     });
 }
 
@@ -63750,7 +64589,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.68</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.69</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

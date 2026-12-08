@@ -232,6 +232,47 @@ async function suite(env) {
   await check('somebody without a share cannot read it', 'refused', () => get(r('carol', 'tastings/alice')));
   await check('nobody else can write your tastings', 'refused', () => set(r('bob', 'tastings/alice/t2'), tasting));
 
+  /* TELLING A BUDDY TO TRY A BOTTLE. The sender writes into the reader's own
+     inbox, nested under the sender so two buddies naming one bottle do not
+     overwrite each other. */
+  const nudge = { from: 'bob', bottle: 'Lagavulin 16', at: at() };
+  await check('you can tell a buddy to try something', 'ok',
+    () => set(r('bob', 'nudges/alice/bob/lagavulin_16'), nudge));
+  await check('you cannot write under somebody else\u2019s name', 'refused',
+    () => set(r('bob', 'nudges/alice/carol/lagavulin_16'),
+      { from: 'carol', bottle: 'Lagavulin 16', at: at() }));
+  /* THE FIELD MUST AGREE WITH THE PATH, because the reader trusts the path:
+     L.nudgeRows takes the sender off it and not off the record. */
+  await check('the from field must match the path it sits at', 'refused',
+    () => set(r('bob', 'nudges/alice/bob/lagavulin_16'),
+      { from: 'carol', bottle: 'Lagavulin 16', at: at() }));
+  await check('the person told can read it', 'ok',
+    () => get(r('alice', 'nudges/alice')));
+  await check('nobody else can read what you were told', 'refused',
+    () => get(r('carol', 'nudges/alice')));
+  await check('a word may ride along', 'ok',
+    () => set(r('bob', 'nudges/alice/bob/lagavulin_16'),
+      Object.assign({}, nudge, { note: 'worth it neat' })));
+  await check('a note longer than the app sends is refused', 'refused',
+    () => set(r('bob', 'nudges/alice/bob/lagavulin_16'),
+      Object.assign({}, nudge, { note: 'x'.repeat(141) })));
+  await check('a bottling key longer than the cap is refused', 'refused',
+    () => set(r('bob', 'nudges/alice/bob/lagavulin_16'),
+      Object.assign({}, nudge, { k: 'k'.repeat(121) })));
+  await check('and nothing else rides in with it', 'refused',
+    () => set(r('bob', 'nudges/alice/bob/lagavulin_16'),
+      Object.assign({}, nudge, { extra: 'x' })));
+  /* THE SLUG IS A SLUG, the same shape an offer is keyed by. */
+  await check('a key that is not a slug is refused', 'refused',
+    () => set(r('bob', 'nudges/alice/bob/Not A Slug'), nudge));
+  /* AND ACTING ON ONE CLEARS IT - the reader's own node, so the reader may
+     remove it. This is why a delete is safe here and a stamp is needed for a
+     synced map like `guests`. */
+  await check('the person told can clear one', 'ok',
+    () => remove(r('alice', 'nudges/alice/bob/lagavulin_16')));
+  await check('a stranger cannot clear it', 'refused',
+    () => remove(r('carol', 'nudges/alice/bob/lagavulin_16')));
+
   /* THE REST. */
   await check('you can mark your own account wiped', 'ok', () => set(r('alice', 'wiped/alice'), at()));
   await check('nobody else can', 'refused', () => set(r('bob', 'wiped/alice'), at()));
@@ -251,6 +292,11 @@ async function suite(env) {
   await check('an ask to a deleted account is refused', 'refused',
     () => set(r('carol', 'requests/alice/carol'),
       { from: 'carol', name: 'Carol', at: at() }));
+  /* AND SO IS TELLING ONE ABOUT A BOTTLE, for the same reason: a write
+     nobody will ever read is worse than a refusal. */
+  await check('telling a deleted account is refused', 'refused',
+    () => set(r('carol', 'nudges/alice/carol/lagavulin_16'),
+      { from: 'carol', bottle: 'Lagavulin 16', at: at() }));
   /* AND CLEARING THE ONES ALREADY THERE IS STILL POSSIBLE, which is why the
      tombstone is asked in .validate and not in .write: .validate does not
      run on a delete. Two such rows exist on the live account and an admin
@@ -394,6 +440,26 @@ function mutants() {
     "newData.hasChildren(['from','name','at','inv'])";
   out.push(['an invite id is required on every ask', d,
     'you can ask somebody']);
+
+  /* A NOTE WITH NO CAP, so the length check above is proven able to fail. A
+     nudge is written by the SENDER into somebody else's node, so an uncapped
+     field is a buddy writing as much as they like onto your account. */
+  d = base();
+  delete w(d).nudges.$toUid.$fromUid.$slug.note['.validate'];
+  out.push(['a buddy\u2019s note has no cap', d,
+    'a note longer than the app sends is refused']);
+  /* AND ONE WHERE THE FIELD NEED NOT AGREE WITH THE PATH. The reader takes
+     the sender off the path, so a record free to name anybody would let one
+     buddy's suggestion read as another's. */
+  d = base();
+  delete w(d).nudges.$toUid.$fromUid.$slug.from['.validate'];
+  out.push(['a nudge may name any sender', d,
+    'the from field must match the path it sits at']);
+  /* AND ONE ANYBODY MAY READ. What a buddy suggested to you is yours. */
+  d = base();
+  w(d).nudges.$toUid['.read'] = 'auth != null';
+  out.push(['anybody signed in may read your suggestions', d,
+    'nobody else can read what you were told']);
 
   /* A GIFT LINK THAT IGNORES ITS KILL SWITCH. */
   d = base();

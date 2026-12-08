@@ -610,6 +610,189 @@ eq('an orphaned run pour reads itself',
   L.historyRows([{ kind: 'pour', k: 'a', at: '2026-10-02', fl: 'GONE',
     g: ['ren'] }], hCat, hFl, 'pour', ctxG, ctxB)[0].ctx, 'with Ren');
 
+/* --- editing what is already logged -----------------------------------
+   Every expected value below was worked out by hand from L.recordId's own
+   shape, not read back off the door being tested. */
+sec('editing a logged pour');
+
+const edP = { kind: 'pour', k: 'a', at: '2026-10-01', ts: 7,
+  at2: { place: 'The Aviary', city: 'Chicago' }, g: ['ren'] };
+
+eq('a plain pour may be edited every way',
+  L.pourEditable(edP), { night: true, place: true, people: true, why: '' });
+eq('an evening may be edited every way',
+  L.pourEditable({ kind: 'flight', flight: 'Peat' }).people, true);
+eq('a glass from a run may not', L.pourEditable(
+  { kind: 'pour', k: 'a', fl: 'Peat night' }).people, false);
+eq('and it says which evening to edit instead', L.pourEditable(
+  { kind: 'pour', k: 'a', fl: 'Peat night' }).why,
+  'This glass belongs to Peat night. Edit that evening.');
+eq('a read is not a pour', L.pourEditable({ kind: 'read' }).night, false);
+
+eq('nothing moved is no edit', L.pourEdit(edP, {}), null);
+eq('and neither is the same place again',
+  L.pourEdit(edP, { at2: { place: 'The Aviary', city: 'Chicago' } }), null);
+
+/* THE IDENTITY ONLY MOVES WHEN THE DAY DOES - which is the whole reason
+   `was` and `is` are returned, and the reason a screen has to tombstone on
+   one of these and not the other. */
+const edPlace = L.pourEdit(edP, { at2: { place: 'Walden', city: 'Columbus' } });
+eq('a new place is an edit', edPlace.fields, ['place']);
+eq('and the record keeps its identity', edPlace.was === edPlace.is, true);
+eq('the place is stored', edPlace.entry.at2.place, 'Walden');
+
+const edWho = L.pourEdit(edP, { g: ['ren', 'mo'], with: ['u1'] });
+eq('people are an edit', edWho.fields, ['guests', 'buddies']);
+eq('and that keeps the identity too', edWho.was === edWho.is, true);
+eq('both lists are stored', [edWho.entry.g, edWho.entry.with],
+  [['ren', 'mo'], ['u1']]);
+
+const edNight = L.pourEdit(edP, { at: '2026-10-05' });
+eq('a new night is an edit', edNight.fields, ['night']);
+eq('AND IT MOVES THE IDENTITY', edNight.was === edNight.is, false);
+eq('the old id is the one to tombstone', edNight.was,
+  'h:pour|a|2026-10-01||7');
+eq('and the new one is where it lands', edNight.is, 'h:pour|a|2026-10-05||7');
+
+eq('a date that is not one is refused', L.pourEdit(edP, { at: 'soon' }), null);
+
+/* AN EMPTY PLACE TAKES THE FIELD OFF, so L.pourContext goes quiet rather
+   than printing a blank separator. */
+const edBare = L.pourEdit(edP, { at2: null });
+eq('an empty place is a removal', 'at2' in edBare.entry, false);
+eq('and the context says only who',
+  L.pourContext(L.pourWho(edBare.entry, { ren: { name: 'Ren' } }, {}),
+    L.placeLine(edBare.entry.at2)), 'with Ren');
+
+const edNoG = L.pourEdit(edP, { g: [] });
+eq('an empty guest list is a removal', 'g' in edNoG.entry, false);
+eq('falsy guests are dropped',
+  L.pourEdit(edP, { g: ['ren', '', null, 'mo'] }).entry.g, ['ren', 'mo']);
+
+eq('a run glass refuses every patch',
+  L.pourEdit({ kind: 'pour', k: 'a', at: '2026-10-01', fl: 'Peat' },
+    { at: '2026-10-09', g: ['ren'], at2: { place: 'X' } }), null);
+
+/* `with` AS A STRING IS SOMEBODY ELSE'S RECORD - the host's name on an
+   evening shared onto this account - and this device may not rewrite it. */
+eq('a host name is never rewritten',
+  L.pourEdit({ kind: 'pour', k: 'a', at: '2026-10-01', with: 'Nik' },
+    { with: ['u9'] }), null);
+
+sec('renaming a guest');
+const gR = { ren: { name: 'Ren', at: 5, off: false, uid: 'u1' },
+  bill: { name: 'Big Bill', at: 6, off: false } };
+
+eq('a guest is renamed', L.guestRename(gR, 'ren', 'Ren Takeda').guests.ren.name,
+  'Ren Takeda');
+/* THE KEY NEVER MOVES, because every pour names the guest by it. */
+eq('and the key does not move', Object.keys(
+  L.guestRename(gR, 'ren', 'Ren Takeda').guests).sort(), ['bill', 'ren']);
+eq('the link and the date survive', [
+  L.guestRename(gR, 'ren', 'Ren Takeda').guests.ren.uid,
+  L.guestRename(gR, 'ren', 'Ren Takeda').guests.ren.at], ['u1', 5]);
+eq('so every pour still reads the new name', L.guestName(
+  L.guestRename(gR, 'ren', 'Ren Takeda').guests, 'ren'), 'Ren Takeda');
+eq('an unknown guest is nothing', L.guestRename(gR, 'nobody', 'X'), null);
+eq('one letter is not a name', L.guestRename(gR, 'ren', 'R'), null);
+eq('the same name again is no change', L.guestRename(gR, 'ren', 'Ren'), null);
+/* TWO GUESTS MAY SHARE A DISPLAY NAME on purpose, so a collision is allowed:
+   L.guestMatch already answers nothing where two guests match one name. */
+eq('two guests may share a name',
+  L.guestRename(gR, 'bill', 'Ren').guests.bill.name, 'Ren');
+eq('and the other one is untouched',
+  L.guestRename(gR, 'bill', 'Ren').guests.ren.name, 'Ren');
+
+sec('taking a score back');
+const scH = { a: { v: 5, at: '2026-10-01', ts: 10 } };
+const scCleared = L.scoreClear(scH, 'a', '2026-10-02');
+eq('a cleared score reads as none', L.scoreOf('a', scCleared), null);
+/* A STAMP, NOT A DELETE: `scores` is in SYNC_MERGE and a removed key comes
+   straight back from the other device. */
+eq('but the key is still there', 'a' in scCleared, true);
+eq('and it is newer than what it clears', scCleared.a.ts > scH.a.ts, true);
+eq('so it wins the merge', L.scoreOf('a', L.scoreMerge(scCleared, scH)), null);
+eq('and the old value does not come back',
+  L.scoreOf('a', L.scoreMerge(scH, scCleared)), null);
+eq('nothing to clear is nothing', L.scoreClear(scH, 'b', '2026-10-02'), null);
+/* AND A CLEARED SCORE HAS ITS OWN SENTENCE, said here rather than learned by
+   each of the four screens that toast whatever this answers. */
+eq('what a clear says', L.scoreToast(0), 'Score cleared');
+eq('and so does nothing at all', L.scoreToast(null), 'Score cleared');
+eq('a rung still says its own thing', L.scoreToast(5),
+  'Noted \u2014 top of the shelf');
+eq('a verb still carries', L.scoreToast(5, 'Poured'),
+  'Poured \u2014 top of the shelf');
+eq('a real score still reads', L.scoreOf('a', scH), 5);
+
+sec('a wish, sent');
+const nE = { name: 'Lagavulin 16', k: 'lag16' };
+eq('a nudge carries the bottle and the key',
+  L.nudgeRecord(nE, 'u1', 'Nik', '', 99),
+  { from: 'u1', bottle: 'Lagavulin 16', name: 'Nik', at: 99, k: 'lag16' });
+eq('a note travels', L.nudgeRecord(nE, 'u1', 'Nik', '  worth it  neat ', 99)
+  .note, 'worth it neat');
+eq('a long note is capped', L.nudgeRecord(nE, 'u1', 'Nik',
+  'x'.repeat(400), 99).note.length, L.NUDGE_NOTE_MAX);
+eq('an over-cap key does not travel', 'k' in L.nudgeRecord(
+  { name: 'X', k: 'k'.repeat(L.KEY_CAP + 1) }, 'u1', 'Nik', '', 99), false);
+eq('a pour out has no key', 'k' in L.nudgeRecord(
+  { name: 'Something at a bar' }, 'u1', 'Nik', '', 99), false);
+eq('no bottle is no nudge', L.nudgeRecord({ name: ' ' }, 'u1', 'N', '', 9), null);
+eq('and no sender is no nudge', L.nudgeRecord(nE, '', 'N', '', 9), null);
+
+const nRows = L.nudgeRows({
+  u1: { a: { from: 'u1', bottle: 'A', at: 1 } },
+  u2: { b: { from: 'u2', bottle: 'B', at: 9 }, c: { from: 'u2', at: 5 } } });
+eq('newest first', nRows.map(r => r.bottle), ['B', 'A']);
+eq('a row with no bottle is not a row', nRows.length, 2);
+eq('the path to clear it comes with it', nRows[0].id, 'u2/b');
+/* TWO BUDDIES MAY NUDGE ONE BOTTLE and both are kept - the whole reason the
+   node nests under the sender instead of keying on the bottling alone. */
+eq('two buddies, one bottle, both kept', L.nudgeRows({
+  u1: { lag: { from: 'u1', bottle: 'Lagavulin 16', at: 1 } },
+  u2: { lag: { from: 'u2', bottle: 'Lagavulin 16', at: 2 } } }).length, 2);
+/* THE PATH IS WHAT THE RULES PROVE, so it beats the field if they disagree. */
+eq('a lying from field does not win', L.nudgeRows({
+  u1: { a: { from: 'u9', bottle: 'A', at: 1 } } })[0].from, 'u1');
+
+/* THE NAME THE READER KNOWS THEM BY WINS, because buddyName is the single
+   place that decides what to call a buddy; the name on the record is the
+   sender's own and is only the fallback. One door answers it, and both the
+   sentence and the wish row read through it. */
+eq('the reader’s name wins', L.nudgeName({ name: 'N' }, 'Nik'), 'Nik');
+eq('the record is next', L.nudgeName({ name: 'N' }, '  '), 'N');
+eq('and then nobody', L.nudgeName({}, ''), L.BUDDY_UNNAMED);
+eq('a blank record name is not a name', L.nudgeName({ name: ' ' }, ''),
+  L.BUDDY_UNNAMED);
+eq('what it says', L.nudgeSay({ name: 'Nik', bottle: 'Lagavulin 16' }),
+  'Nik says try Lagavulin 16');
+eq('the directory name wins over the record',
+  L.nudgeSay({ name: 'N', bottle: 'X' }, 'Nik'), 'Nik says try X');
+eq('the record is the fallback', L.nudgeSay({ name: 'Nik', bottle: 'X' }, ''),
+  'Nik says try X');
+eq('a buddy nobody can name is still somebody',
+  L.nudgeSay({ bottle: 'X' }), L.BUDDY_UNNAMED + ' says try X');
+eq('and that is the case a real nudge hits', L.nudgeSay(
+  { from: 'u1', bottle: 'X' }), L.BUDDY_UNNAMED + ' says try X');
+
+/* IT LANDS AS A WISH, through the one wishlist door, so it shows up where
+   they already shop rather than in a second list of its own. */
+eq('a nudge becomes a wish',
+  L.nudgeWish({ name: 'Nik', bottle: 'Lagavulin 16' }, '2026-10-02'),
+  { name: 'Lagavulin 16', added: '2026-10-02',
+    reason: 'Nik says try it' });
+eq('and the note is the reason where there is one',
+  L.nudgeWish({ name: 'Nik', bottle: 'X', note: 'neat' }, '2026-10-02').reason,
+  'Nik: neat');
+eq('the wish takes the directory name too',
+  L.nudgeWish({ name: 'N', bottle: 'X', note: 'neat' }, '2026-10-02',
+    'Nik').reason, 'Nik: neat');
+eq('it goes through wishAdd', L.wishAdd([],
+  L.nudgeWish({ name: 'Nik', bottle: 'X' }, '2026-10-02'))[0].reason,
+  'Nik says try it');
+eq('no bottle is no wish', L.nudgeWish({ name: 'Nik' }), null);
+
 sec('a guest, who is not a buddy');
 /* A GUEST IS A NAME AND WHAT WAS POURED TO IT. Every value below was worked
    out by hand off the log written here, not read back off the helper. */

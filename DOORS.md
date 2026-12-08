@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1186 |
+| functions | 1195 |
 | tables | 267 |
-| carrying a stated purpose | 964 |
+| carrying a stated purpose | 970 |
 
 ## Tables
 
@@ -616,7 +616,7 @@ QUESTION, not the name you were going to use.
 - **`L.guestBuddySay`** — THAT A GUEST IS A BUDDY, SAID OUT LOUD
 - **`L.guestByInvite`** — THIS GATE IS THE ONLY THING THAT RETIRES A USED TOKEN, and it has to be:
 - **`L.guestClean`** — THE NAME, SETTLED
-- **`L.guestDrop`** — DROPPING ONE IS A STAMP, NEVER A DELETE
+- **`L.guestDrop`** — _no comment above it_
 - **`L.guestFromBuddy`** — IT DOES NOT MERGE BY NAME, and that is the whole care in it
 - **`L.guestHad`** — HAS THIS GUEST HAD THIS BOTTLING - the word worth saying before you pour
 - **`L.guestHadLine`** — WHAT THEY HAVE HAD HERE, AS A SENTENCE
@@ -635,6 +635,7 @@ QUESTION, not the name you were going to use.
 - **`L.guestNameWords`** — Widening what is ASKED is not widening what is assumed
 - **`L.guestPeople`** — `invite` and `link` are offers and need an account of your own
 - **`L.guestPours`** — WHAT A GUEST HAS HAD HERE, newest first
+- **`L.guestRename`** — THE KEY NEVER MOVES
 - **`L.guestRoad`** — _no comment above it_
 - **`L.guestSeedName`** — WHERE THE LADDER STARTS FOR SOMEBODY YOU HAVE POURED FOR BEFORE
 - **`L.guestsHere`** — _no comment above it_
@@ -952,6 +953,11 @@ QUESTION, not the name you were going to use.
 - **`L.noteVague`** — A NOTE THAT NAMES A FRUIT CATEGORY AND NEVER SAYS WHICH.
 - **`L.noteWords`** — _no comment above it_
 - **`L.notInLibrary`** — _no comment above it_
+- **`L.nudgeName`** — THE NAME THE READER KNOWS THEM BY comes first, because buddyName is the
+- **`L.nudgeRecord`** — The record one nudge is written as
+- **`L.nudgeRows`** — NESTED UNDER THE SENDER, which is what stops Nik and Mo nudging you about
+- **`L.nudgeSay`** — The sentence a nudge row says.
+- **`L.nudgeWish`** — WHAT IT BECOMES ONCE ACCEPTED, through the one wishlist door
 - **`L.offerAdvice`** — The pair of verdicts as a recommendation
 - **`L.offerFacts`** — _no comment above it_
 - **`L.offerNames`** — _no comment above it_
@@ -1040,9 +1046,11 @@ QUESTION, not the name you were going to use.
 - **`L.pourable`** — _no comment above it_
 - **`L.pourAtRung`** — Everything on the shelf that sits at a given distance, nearest first
 - **`L.pourAvailable`** — _no comment above it_
-- **`L.pourContext`** — THE CONTEXT OF A POUR, one line
+- **`L.pourContext`** — _no comment above it_
 - **`L.pourDrinks`** — _no comment above it_
 - **`L.pouredBefore`** — _no comment above it_
+- **`L.pourEdit`** — THE IDENTITY MAY MOVE UNDER IT
+- **`L.pourEditable`** — WHAT MAY BE CHANGED ON A LOGGED POUR
 - **`L.pourFitsBottle`** — _no comment above it_
 - **`L.pourFor`** — _no comment above it_
 - **`L.pourForTaste`** — THE GENTLE END OF THE SHELF
@@ -1220,8 +1228,9 @@ QUESTION, not the name you were going to use.
 - **`L.saysBanned`** — One sentence against one list
 - **`L.scarOutOfName`** — _no comment above it_
 - **`L.scoreAxis`** — _no comment above it_
+- **`L.scoreClear`** — TAKING AN OPINION BACK IS A STAMP, NEVER A DELETE
 - **`L.scoreKey`** — THE KEY A SCORE IS FILED UNDER
-- **`L.scoreMerge`** — NEWEST WINS PER BOTTLE
+- **`L.scoreMerge`** — _no comment above it_
 - **`L.scoreOf`** — WHAT YOU LAST THOUGHT OF ONE BOTTLE
 - **`L.scoreOk`** — A score is 1..5 and a whole number, or it is not a score
 - **`L.scoreRecord`** — A SCORE SET, as the map stores it

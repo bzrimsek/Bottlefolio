@@ -1878,6 +1878,23 @@ check('no fixed svg id is emitted by a repeated drawing',
        Drawn only when the seed is one the host owns, which `draws` sees
        because it reads the source and not the screen. */
     'You have this one',
+    /* POUR IT, RATE IT, SHARE IT - 2026-12-08. Rating reached four screens
+       where pouring reached eight, and sharing a bottle could not be reached
+       from a bottle at all. Rate is scoreIcon's label before anything is
+       said and Clear is the way back, both drawn by one function for every
+       row. The three share roads are named because which one is right
+       depends on where the person is, which is the whole of what the sheet
+       is asking. 'Send it' and 'Save' are NOT listed - generic words that
+       other sheets already draw, so the guard would pass on somebody
+       else's button, the way 'Your shelf' would have. */
+    'Rate', 'Clear', 'Share it',
+    'Pour it with them', 'Ask a buddy', 'Tell a buddy',
+    /* WHAT A BUDDY SUGGESTED, and the two answers to it. */
+    'Want it', 'No thanks',
+    /* FIXING WHAT IS ALREADY WRITTEN DOWN. Rename keeps the guest's key, so
+       the pours follow; the date on a log row is the way in to editing one,
+       which is why it is looked up as 'Edit this pour'. */
+    'Rename',
     /* On the flight itself since 2026-10-26, where More used to be. */
     'Print papers', 'Log the flight',
     /* Added with the drinks budget, 2026-09-13. */
@@ -4161,6 +4178,24 @@ check('no fixed svg id is emitted by a repeated drawing',
       : Number(im[1]) === ENGINE.INV_CAP ? []
       : ['firebase-rules.json caps an invite id at ' + im[1]
          + ' and L.INV_CAP is ' + ENGINE.INV_CAP
+         + ' \u2014 the database refuses what the app sends']);
+
+  /* AND THE SAME FOR A BUDDY'S SUGGESTION. The note travels to another
+     account, so the rules decide whether it lands - and a cap written here
+     that disagreed with L.NUDGE_NOTE_MAX would refuse a note the app was
+     happy to send, which is the shape of the key cap that refused 45 writes
+     in a day. The engine is the number; the rules follow. */
+  const nudgePat =
+    /"note"\s*:\s*\{\s*"\.validate"\s*:\s*"newData\.isString\(\) && newData\.val\(\)\.length <= (\d+)"/;
+  const nm2 = nudgePat.exec(rulesText);
+  check('the rules cap a buddy\u2019s note where the engine does',
+    !nm2
+      ? ['firebase-rules.json has no note cap this check can read \u2014 the '
+         + 'field was reworded or removed, and nothing now holds the rules '
+         + 'to L.NUDGE_NOTE_MAX']
+      : Number(nm2[1]) === ENGINE.NUDGE_NOTE_MAX ? []
+      : ['firebase-rules.json caps a note at ' + nm2[1]
+         + ' and L.NUDGE_NOTE_MAX is ' + ENGINE.NUDGE_NOTE_MAX
          + ' \u2014 the database refuses what the app sends']);
 
   /* AND THE CAP HAS ROOM OVER THE TOKEN. A boundary with no headroom is how

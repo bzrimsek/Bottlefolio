@@ -1,6 +1,6 @@
 # Bottlefolio
 
-A whiskey collection app. One file, `index.html`, about 2.7 MB, plus a
+A whiskey collection app. One file, `index.html`, about 2.93 MB, plus a
 service worker and four Apps Script files. No build step, no framework, no
 bundler — what is in `index.html` is what runs.
 
@@ -137,9 +137,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,037 assertions
+node killer-bs-test.js    # 9,107 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 140 wiring checks, incl. rules copied twice
+node consistency.js       # 141 wiring checks, incl. rules copied twice
 node screens.js           # 43 screens draw
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -844,6 +844,106 @@ re-checked against the file that day rather than copied forward.
   at the second bar of an evening was filed at the first. It says so now.
   The away fallback inside `pourAway` has no Where field at all, so it asks
   `L.recentAway` itself and the toast names the place it used.
+
+- **POUR IT, RATE IT, SHARE IT - and the three are not equally reachable
+  unless somebody checks.** Pouring reached eight surfaces, rating four, and
+  sharing a bottle could not be reached from a bottle at all. `scoreIcon` and
+  `askScore` are the one door that carries rating onto a row - a shelf row and
+  a log row, which is where a pour is recorded and so the most natural place
+  there is to be asked. `scoreRow` now MARKS the rung you chose; five screens
+  drew those rungs with nothing showing which was yours, so a bottle you had
+  scored looked exactly like one you had not.
+  - **A SCORE IS CLEARED BY A STAMP, NEVER A DELETE.** `scores` is in
+    `SYNC_MERGE` and a removed key comes straight back from the other device,
+    so `L.scoreClear` writes `{v: 0}` - 0 is not a rung, `L.scoreOk` refuses
+    it and `L.scoreOf` already answered null for it with no change. `keepScore`
+    CANNOT do this: `L.scoreRecord` answers null for anything that is not a
+    rung, which is exactly how the clear is stamped, so `clearScore` is its own
+    door and both are declared in `L.ACTIONS`.
+  - **`L.scoreToast` ANSWERS FOR A CLEARED SCORE**, because three of the four
+    screens drawing the rungs toast whatever it says. Saying it there is what
+    let the clear travel through all of them without a fourth screen learning
+    anything new about scoring.
+
+- **SHARE SPLITS THREE WAYS, AND NONE OF THE THREE IS A NEW KIND OF THING.**
+  Asked directly whether sharing is a recommendation or a tasting, the answer
+  is both plus the case where somebody is standing there: *"3+ the case where
+  they are with you physically and you just pour it"*. So **where the person
+  is** decides which road, and each road is something the app already was -
+  **Pour it with them** is a pour with a room (`pourAsking`), **Ask a buddy**
+  is the invite (`inviteToPour`), and **Tell a buddy** is **a wish, sent**.
+  - **A NUDGE IS A WISH, NOT A NEW CONTENT TYPE.** The receiving end of "you
+    should try this" already existed: the wishlist, whose rows already carry a
+    reason, already including ones like *"Poured at The Aviary, and you would
+    again"*. So `L.nudgeWish` turns one into a row through `L.wishAdd` and it
+    shows up where somebody already shops. The first attempt built it as its
+    own content type with its own inbox, staleness rule and read-stamps, and
+    it immediately needed two date helpers that do not exist - which is the
+    tell that a feature is growing parallel machinery.
+  - **IT IS NOT A TASTING EITHER.** `tastings/$stamp` demands `flight` and
+    `pours`, so sending a nudge through it would mean faking both to satisfy
+    the validator - two meanings under one field, which is the trap `with`
+    already carries and which is worth knowing about rather than repeating.
+    So `nudges/$toUid/$fromUid/$slug` is its own node.
+  - **NESTED UNDER THE SENDER, and the sender is read off the PATH.** Keying
+    on the bottling alone would let Nik and Mo nudging you about one bottle
+    overwrite each other. `L.nudgeRows` takes `from` off the path because the
+    path is the half the rules prove (`from` must equal `$fromUid`); a mutant
+    rule set that lets a record name any sender is in `rulestest.js`.
+  - **A DELETE IS SAFE HERE and a stamp is not needed**, which is the opposite
+    of `guests` and `pourAsks`: this is a database node the reader owns, not a
+    synced map where `Object.assign` brings a removed key straight back.
+  - **`L.NUDGE_NOTE_MAX` IS ONE NUMBER**, and `consistency.js` fails if the
+    rules' note cap disagrees - the same discipline the invite id has, for the
+    same reason the slug cap refused 45 writes in a day.
+  - **AN AWAY POUR STILL DOES NOT REACH ANYBODY, and that is deliberate for
+    now.** `pourAway` named buddies and never called `shareTasting` - the
+    same fault the Venn's own Pour it had. It is NOT fixed here:
+    `L.tastingRecord` answers null without a product key, every row of a
+    shared evening is built from the catalogue and every reader of `pours`
+    reads `pr.k`, so carrying a keyless pour across accounts means widening
+    that door and `fbReadTastings` together. The record still names who was
+    there; what is missing is their copy.
+
+- **A POUR CAN BE EDITED, AND WHAT MAY MOVE DEPENDS ON THE RECORD.**
+  `L.pourEditable` decides and `L.pourEdit` does it; delete-and-pour-again was
+  the only remedy before, and it loses the moment the record was made.
+  - **THE IDENTITY MOVES WHEN THE NIGHT DOES.** `L.recordId` reads the day, so
+    changing the place or the room keeps the id and changing the night mints a
+    new one - which has to be tombstoned or the next sync merges the original
+    back beside the edited copy. `L.pourEdit` returns `was` and `is` for
+    exactly that.
+  - **AND AN IN-PLACE EDIT SURVIVES A SERVER-FIRST SYNC**, which was checked
+    before any of it was built: `L.recordPrint` flattens every field, so a
+    changed place or room marks the record dirty and `L.mergeRecords` keeps
+    this device's version until it is pushed. No sync work was needed.
+  - **A GLASS FROM A FLIGHT RUN IS NOT EDITABLE and says which evening to edit
+    instead.** It takes its night, place and room from the evening, so stamping
+    them onto the glass as well would have `L.guestHad` counting the same
+    people twice (`L.entryPours` opens an evening into its pours).
+  - **`with` AS A STRING IS LEFT ALONE.** That is the host's name on an evening
+    somebody else shared onto this account, and this device may not rewrite
+    another person's record - the same two meanings `L.guestIn` and `L.pourWho`
+    guard with `Array.isArray`.
+  - **THE DATE ON A LOG ROW IS THE WAY IN**, because a fourth control beside
+    the pour, the score and the removal does not fit a 390px row.
+
+- **A GUEST IS RENAMED, NEVER RE-ADDED.** `L.guestKey` builds the key out of
+  the name they were first given and every pour names them by it, so adding
+  them again under a new spelling mints a second guest and strands everything
+  the first one drank. `L.guestRename` moves the name and leaves the key. Two
+  guests MAY share a display name on purpose - *"Big Bill and smoky bill"* -
+  so a collision is allowed rather than refused, and `L.guestMatch` already
+  answers nothing where two guests match one name. Offered off `onList`, a
+  field that already says "this is one of mine", rather than a new flag beside
+  `drop` that would hold the same answer.
+
+- **TWO RAW WISHLIST PUSHES WROTE FIELDS NOTHING READS.** `S.wish.push({name,
+  why, at})` in two places, where `L.wishAdd` writes `reason` and `added` - so
+  `L.wishRows` sorted them below every proper row (no `added`) and the reason
+  never displayed. The sentence *"Poured at The Aviary, and you would again"*
+  had never once been shown. Both go through the one door now, and there are
+  no raw pushes left.
 
 - **A described whisky has a nose AND a palate.** BZ decided it on
   2026-09-16; `L.slotOpen(p, 'notes')` holds the whole rule and every notes

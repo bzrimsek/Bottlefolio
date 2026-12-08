@@ -10,7 +10,7 @@ Live at **https://bzrimsek.github.io/Bottlefolio/**.
 
 ## The shape of it
 
-**One file.** `index.html` is about 2.7 MB and is the whole app — markup,
+**One file.** `index.html` is about 2.93 MB and is the whole app — markup,
 CSS, engine and screens. No framework and no bundler.
 
 There is one build step, and it only deletes comments. `thin.py` writes the
@@ -79,9 +79,9 @@ Individually, in gate order:
 
 ```
 python audit.py index.html   # the named lock file matches index.html
-node killer-bs-test.js       # 9,037 assertions against the engine
+node killer-bs-test.js       # 9,107 assertions against the engine
 node lint.js                 # nothing undefined, twice-defined, unreachable
-node consistency.js          # 140 wiring checks
+node consistency.js          # 141 wiring checks
 node screens.js              # 43 screens draw
 node answers.js              # what the answers SAY, on a real shelf
 node shots.js                # every screen at 390px, photographed
