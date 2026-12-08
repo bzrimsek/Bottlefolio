@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1179 |
+| functions | 1184 |
 | tables | 267 |
-| carrying a stated purpose | 957 |
+| carrying a stated purpose | 962 |
 
 ## Tables
 
@@ -621,7 +621,7 @@ QUESTION, not the name you were going to use.
 - **`L.guestHad`** — HAS THIS GUEST HAD THIS BOTTLING - the word worth saying before you pour
 - **`L.guestHadLine`** — WHAT THEY HAVE HAD HERE, AS A SENTENCE
 - **`L.guestHadSay`** — THE SENTENCE, said only when there is something to say
-- **`L.guestIn`** — WAS THIS GUEST AT THIS ONE
+- **`L.guestIn`** — AND A BUDDY IS IN `with`, NOT IN `g`
 - **`L.guestInvite`** — STAMPING ONE ON A GUEST
 - **`L.guestKey`** — A KEY FROM A NAME, so one person typed on two devices is one guest
 - **`L.guestLike`** — WHAT THEY LIKE, REMEMBERED
@@ -750,7 +750,10 @@ QUESTION, not the name you were going to use.
 - **`L.inventoryList`** — A PHYSICAL INVENTORY
 - **`L.inventoryResult`** — What a half-finished walk means
 - **`L.inView`** — _no comment above it_
+- **`L.inviteClose`** — CLOSING ONE, STAMPED AND NEVER DELETED
+- **`L.inviteRecord`** — AN INVITE OFF THE VENN
 - **`L.inviterFromUrl`** — WHO AN INVITE LINK IS FROM, as well as which account
+- **`L.invitesLive`** — WHICH ONES STILL ASK
 - **`L.inviteText`** — this, and needs to know what it does not do as much as what it does.
 - **`L.inviteToken`** — THE RANDOMNESS COMES FROM THE CALLER
 - **`L.isBonded`** — BOTTLED IN BOND, from the flag or the name
@@ -1189,7 +1192,9 @@ QUESTION, not the name you were going to use.
 - **`L.roomFingerprintRows`** — THE SIDES ARRIVE WITH THEIR PROFILES ALREADY BUILT, by the same L.tasteProfile
 - **`L.roomHabit`** — Whether a trait is enough OF A SHELF to be called a habit on it.
 - **`L.roomNotes`** — _no comment above it_
+- **`L.roomOf`** — THE ROOM: everybody here, with the one whose answer the ladder follows
 - **`L.roomTop`** — _no comment above it_
+- **`L.roomUids`** — WHO OF THESE HOLDS AN ACCOUNT
 - **`L.rotate`** — _no comment above it_
 - **`L.roundWeight`** — HOW MUCH A NUMBER IS WORTH BEYOND THE BOTTLES IT REACHES.
 - **`L.rowCost`** — What the money column says on a shelf row

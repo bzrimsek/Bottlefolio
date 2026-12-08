@@ -73,11 +73,25 @@ const SCREENS = [
   ['buddies', 'renderBuddiesTab', 'scr-buddies'],
   ['flights', 'renderFlights', 'scr-flights'],
   ['guide', 'renderGuide', 'scr-guide'],
-  ['log', 'renderReels', 'scr-pour', 'history'],
+  ['log', 'drawHistTab', 'scr-pour', 'history'],
   ['map', 'renderMap', 'scr-map'],
   ['info', 'renderReference', 'scr-ref'],
   ['settings', 'renderSettings', 'scr-settings'],
-  ['library', 'renderLibraryScreen', 'scr-library']
+  ['library', 'renderLibraryScreen', 'scr-library'],
+  /* THE POUR TAB HAS FOUR STATES (L.POUR_WHERE) AND ONLY TWO WERE EVER
+     PHOTOGRAPHED. `pour` is the At home reel and `log` is History; With a
+     guest and Out were measured by nothing at phone size - the same shape
+     as the three tabs this file drove past until 2026-11-02, and as a panel
+     behind a closed tab. Last in the table on purpose: the room row leaves
+     guests in S, and a screen measured after it would be measuring this
+     row's fixture. */
+  ['guest', 'renderGuest', 'scr-pour', 'guest'],
+  ['away', 'renderAway', 'scr-pour', 'away'],
+  /* AND THE ROOM, which draws only once somebody is named: with nobody
+     picked the ladder has no "anyone else here" row at all, so the control
+     added on 2026-12-07 would have been measured by nothing on the one
+     screen it lives on. */
+  ['room', 'renderGuest', 'scr-pour', 'guest', null, 'room']
 ];
 
 (async () => {
@@ -486,8 +500,8 @@ const SCREENS = [
     ok('every tab the nav reaches is photographed');
   }
 
-  for (const [name, fn, id, where, tab] of SCREENS) {
-    const drew = await p.evaluate(([f, scrId, wh, tb]) => {
+  for (const [name, fn, id, where, tab, setup] of SCREENS) {
+    const drew = await p.evaluate(([f, scrId, wh, tb, set]) => {
       if (typeof window[f] !== 'function') return 'MISSING ' + f;
       document.querySelectorAll('.screen').forEach(s =>
         s.classList.remove('on'));
@@ -496,15 +510,55 @@ const SCREENS = [
       const scr = document.getElementById(scrId);
       if (!scr) return 'NO SCREEN ' + scrId;
       scr.classList.add('on');
-      if (wh && typeof POUR === 'object') POUR.where = wh;
+      /* SETTING POUR.where DRAWS NOTHING. renderPourWhere is what hides
+         and shows the four panels, and without it the At home reel stays up
+         - so three rows added on 2026-12-07 photographed that reel under
+         three other names and passed, and `log` had been doing it since it
+         was added. The road's own render is the fn; this is the switch. */
+      if (wh && typeof POUR === 'object') {
+        POUR.where = wh;
+        try { renderPourWhere(); }
+        catch (e) { return 'SWITCH THREW ' + e.message; }
+      }
       if (tb && typeof SHELF === 'object') SHELF.tab = tb;
+      /* A STATE THE SCREEN CANNOT REACH ON ITS OWN, named rather than
+         passed as code: S, L and GUEST are top-level consts and not on
+         window, so a string run through new Function would be resolving
+         them in the wrong place - the same trap the walk's probes hit. An
+         unknown name is the fault, not a reason to photograph the screen
+         without its fixture. */
+      if (set === 'room') {
+        const a = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
+        const b = L.guestAdd(a.guests, 'Mo Tanaka', Date.now());
+        if (!a || !b) return 'SETUP could not add the guests';
+        S.guests = b.guests;
+        GUEST.who = a.key;
+        GUEST.others = [b.key];
+      } else if (set) {
+        return 'SETUP unknown: ' + set;
+      }
       try { window[f](); } catch (e) { return 'THREW ' + e.message; }
       /* AND IT MUST HAVE DRAWN SOMETHING. A screen switched on and left
          empty is what the two wrong ids produced, and an empty box passes
          every measurement below. */
       if (!scr.innerText.trim()) return 'DREW NOTHING into ' + scrId;
+      /* AND THE ROAD'S OWN PANEL MUST BE THE ONE SHOWING. The test above
+         reads the WHOLE screen, which carries a masthead and a tab row
+         whatever road is up - so it passes on a screen whose panel never
+         opened, which is exactly how the wrong reel was measured four
+         times over. Named per road, and an unknown road is the fault. */
+      const PANEL = { home: 'pourHome', away: 'awayBody',
+                      guest: 'guestBody', history: 'histBody' };
+      if (wh) {
+        const pid = PANEL[wh];
+        if (!pid) return 'NO PANEL NAMED for road ' + wh;
+        const panel = document.getElementById(pid);
+        if (!panel) return 'NO PANEL ' + pid;
+        if (panel.hidden) return 'PANEL ' + pid + ' is still hidden';
+        if (!panel.innerText.trim()) return 'PANEL ' + pid + ' drew nothing';
+      }
       return 'ok';
-    }, [fn, id, where, tab]);
+    }, [fn, id, where, tab, setup || null]);
     if (drew !== 'ok') { bad(name + ' did not draw', drew); continue; }
     await p.waitForTimeout(120);
     await p.screenshot({ path: path.join(OUT, name + '.png') });

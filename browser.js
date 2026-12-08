@@ -1188,6 +1188,195 @@ function step(n) {
         if (t) { t.classList.remove('on'); t.innerHTML = ''; }
       });
     }
+    /* THREE IN THE ROOM, ONE ON THE LADDER. The ladder measures from ONE
+       person's answer and the pour reaches EVERYBODY - two different lists,
+       and until 2026-12-07 the app held only the first, so a bottle poured
+       for three people was recorded as whichever of them answered the
+       ladder's question. Screen code on both sides (the chip row and the
+       pour's opts), so the suite cannot see it: a mutant that drops the
+       second name from pourNow's list leaves all 9,009 assertions green.
+
+       IT READS THE ENTRY THE CLICK MADE, not a filter over the log: the
+       step above has already logged a pour carrying the first guest, so a
+       count of pours naming them would pass with the bug put back. */
+    {
+      const was = await page.evaluate(() => JSON.stringify(
+        { guests: S.guests, history: S.history,
+          who: GUEST.who, others: GUEST.others }));
+      const room = await page.evaluate(() => {
+        /* Two named people, added through the engine's own door so the step
+           measures the ROOM and not the add-a-guest sheet, which the step
+           above already drives. */
+        const a = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
+        const b = L.guestAdd(a.guests, 'Mo Tanaka', Date.now());
+        S.guests = b.guests;
+        GUEST.who = a.key;
+        GUEST.others = [];
+        renderGuest();
+        const chips = [...document.querySelectorAll('#guestElse .chip')]
+          .map(c => c.textContent.trim());
+        /* ONE PERSON'S FACTS STAY TOGETHER. Drawn above the picked
+           guest's own line, the chips put "Nothing poured for them here
+           yet" underneath somebody else's name, where it reads as being
+           about them. Found by opening the app; measured by position, not
+           by eye. */
+        const body = document.getElementById('guestBody');
+        const kids = [...body.querySelectorAll('*')];
+        const lineAt = kids.findIndex(n =>
+          /poured for them here yet|Has had/.test(n.textContent || '')
+          && !n.querySelector('*'));
+        const rowAt = kids.indexOf(document.getElementById('guestElse'));
+        return { key: a.key, other: b.key, chips: chips,
+                 lineAt: lineAt, rowAt: rowAt,
+                 /* THE SEED IS NEVER OFFERED AS SOMEBODY ELSE: a chip that
+                    cannot be turned off is not a choice. */
+                 seedOffered: chips.indexOf('Ren Takeda') >= 0 };
+      });
+      if (!room.chips.length) {
+        failures.push('guest: no way to say who else is in the room');
+      }
+      if (room.seedOffered) {
+        failures.push('guest: the person the ladder follows is offered as '
+          + 'somebody else in the room');
+      }
+      if (room.lineAt < 0 || room.rowAt < 0) {
+        failures.push('guest: could not find the guest line and the room '
+          + 'row to compare (' + room.lineAt + ', ' + room.rowAt + ')');
+      } else if (room.rowAt < room.lineAt) {
+        failures.push('guest: "anyone else here" is drawn above what the '
+          + 'picked guest has had, so that line reads as somebody else’s');
+      }
+      if (room.chips.indexOf('Mo Tanaka') < 0) {
+        failures.push('guest: a second guest is not offered as being here, '
+          + 'only [' + room.chips.join(', ') + ']');
+      } else {
+        await page.locator('#guestElse .chip', { hasText: 'Mo Tanaka' })
+          .click();
+        await page.waitForTimeout(140);
+        const on = await page.evaluate(() => {
+          const c = [...document.querySelectorAll('#guestElse .chip')]
+            .filter(x => x.textContent.trim() === 'Mo Tanaka')[0];
+          return { ticked: c && c.dataset.on === 'true',
+                   room: guestRoom().length };
+        });
+        if (!on.ticked) failures.push('guest: ticking somebody into the '
+          + 'room did not mark their chip');
+        if (on.room !== 2) failures.push('guest: the room holds '
+          + on.room + ' with two people in it');
+
+        /* NOW POUR, and read the entry the pour made. pourNow pushes, so
+           the entry it wrote is the LAST one. */
+        const got = await page.evaluate(() => {
+          const k = Object.keys(S.catalog).filter(x =>
+            L.pourable(x, S.bottles))[0];
+          if (!k) return { none: true };
+          const n = S.history.length;
+          pourNow(k, { guests: guestRoom() });
+          const e = S.history[S.history.length - 1];
+          return { made: S.history.length > n, g: (e && e.g) || [],
+                   kind: e && e.kind };
+        });
+        if (got.none) {
+          failures.push('guest: nothing pourable to test the room with');
+        } else if (!got.made || got.kind !== 'pour') {
+          failures.push('guest: pouring for a room logged nothing');
+        } else if (got.g.length !== 2) {
+          failures.push('guest: a pour for two people was written for '
+            + got.g.length + ' (' + got.g.join(', ') + ')');
+        } else if (got.g.indexOf(room.key) < 0
+                   || got.g.indexOf(room.other) < 0) {
+          failures.push('guest: the pour names the wrong people: '
+            + got.g.join(', '));
+        }
+      }
+      /* PUT BACK, and leave no toast standing: the pour above raises one
+         with an Undo in it, and a toast is only ever emptied by the next
+         one - which is how a 29x17 target went unfound for so long. */
+      await page.evaluate(w => {
+        const v = JSON.parse(w);
+        S.guests = v.guests; S.history = v.history;
+        GUEST.who = v.who; GUEST.others = v.others;
+        try { closeModal(); } catch (e) {}
+        const t = document.getElementById('toast');
+        if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+        try { renderGuest(); } catch (e) {}
+      }, was);
+    }
+
+    /* THE VENN ALREADY KNOWS WHO IT IS ABOUT, so a pour reached from there
+       should not have to be told. One person's panel is about that person;
+       the room is about everybody whose shelf you can see.
+
+       AND IT MUST NOT LEAK. BUD.panel keeps its value after you leave the
+       screen, so the dangerous direction is reading it anywhere - a buddy
+       quietly attached to a pour taken off the Shelf tab days later is
+       exactly the silent attribution the ask exists to prevent. Both halves
+       are asserted, because only the second one can fail quietly. */
+    {
+      const venn = await page.evaluate(() => {
+        const was = { shelves: SHARED.shelves, panel: BUD.panel,
+                      scr: [...document.querySelectorAll('.screen.on')]
+                        .map(s => s.id) };
+        SHARED.shelves = { 'walk-b1': { name: 'Nik' },
+                           'walk-b2': { name: 'Tyson' } };
+        document.querySelectorAll('.screen').forEach(s =>
+          s.classList.remove('on'));
+        document.getElementById('scr-buddies').classList.add('on');
+        BUD.panel = 'all';
+        const room = vennBuddies().slice().sort();
+        BUD.panel = 'walk-b2';
+        const one = vennBuddies().slice();
+        /* A PANEL FOR SOMEBODY WHO IS NOT A BUDDY ANY MORE is nobody, not a
+           uid nothing can name. */
+        BUD.panel = 'walk-gone';
+        const gone = vennBuddies().length;
+        /* OFF THE SCREEN, NOBODY. */
+        BUD.panel = 'all';
+        document.getElementById('scr-buddies').classList.remove('on');
+        document.getElementById('scr-shelf').classList.add('on');
+        const away = vennBuddies().length;
+        /* AND A BUDDY ALREADY IN THE ROOM AS A GUEST IS NOT OFFERED TWICE:
+           being there twice would share the pour to them twice over. */
+        document.getElementById('scr-shelf').classList.remove('on');
+        document.getElementById('scr-buddies').classList.add('on');
+        const add = L.guestAdd(S.guests, 'Nik', Date.now());
+        const wasG = S.guests, wasWho = GUEST.who, wasOth = GUEST.others;
+        S.guests = L.guestLink(add.guests, add.key, 'walk-b1');
+        GUEST.who = add.key; GUEST.others = [];
+        const both = pourPeople().map(x => x.id);
+        S.guests = wasG; GUEST.who = wasWho; GUEST.others = wasOth;
+        /* PUT THE SCREENS BACK EXACTLY AS THEY WERE. */
+        document.querySelectorAll('.screen').forEach(s =>
+          s.classList.remove('on'));
+        was.scr.forEach(id => {
+          const e = document.getElementById(id);
+          if (e) e.classList.add('on');
+        });
+        SHARED.shelves = was.shelves; BUD.panel = was.panel;
+        return { room: room.join(','), one: one.join(','), gone: gone,
+                 away: away, both: both.join(','), key: add.key };
+      });
+      if (venn.room !== 'walk-b1,walk-b2') {
+        failures.push('venn: the room is about [' + venn.room + ']');
+      }
+      if (venn.one !== 'walk-b2') {
+        failures.push('venn: one buddy\u2019s panel is about ['
+          + venn.one + ']');
+      }
+      if (venn.gone) {
+        failures.push('venn: a panel for somebody no longer sharing names '
+          + venn.gone + ' buddy');
+      }
+      if (venn.away) {
+        failures.push('venn: ' + venn.away + ' buddy(ies) still attached to '
+          + 'a pour with the screen closed');
+      }
+      if (venn.both !== venn.key + ',walk-b2') {
+        failures.push('venn: a buddy already in the room as a guest is '
+          + 'offered twice: [' + venn.both + ']');
+      }
+    }
+
     /* A GUEST WHO IS A BUDDY NOW IS NAMED ONCE, NOT TWICE. L.guestsHere is
        asserted in the suite; this is the WIRING - that the Guests row and
        the flight record both hand it the live buddy list rather than asking

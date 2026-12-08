@@ -137,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 8,970 assertions
+node killer-bs-test.js    # 9,012 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 140 wiring checks, incl. rules copied twice
 node screens.js           # 43 screens draw
@@ -717,6 +717,68 @@ re-checked against the file that day rather than copied forward.
     `profile.starred`, proved by swapping 46 favs for none and getting
     byte-identical output.
 
+- **THE LADDER FOLLOWS ONE PERSON; THE ROOM IS SEVERAL.** Two different
+  lists, and until 2026-12-07 the app held only the first - so three people
+  drinking one bottle were recorded as whichever of them answered the
+  ladder's question. The engine was already right: every reader of a pour's
+  `g` treats it as a list, and ONE line built a list of exactly one.
+  `GUEST.who` is the seed, `GUEST.others` is everyone else here, `L.roomOf`
+  joins them with the seed first, and **`guestRoom()` is the one door** -
+  the ladder draws it, every pour on that screen writes it, and a Pour it
+  anywhere else asks it. Per visit, like the type narrowing: a room is an
+  evening, not a setting.
+  - **A BUDDY GOES IN `with`, A GUEST IN `g` - ON A POUR AS WELL AS A
+    FLIGHT.** A buddy poured for off the Venn has no guest entry and must
+    not be given one behind your back, so there has to be somewhere else to
+    put them; it is the two-field shape `L.flightRunRecord` has always had.
+    **`L.guestIn` is the one door** that answers for both, which is why
+    widening it reached `L.guestPours`, `L.guestHadLine` and `L.guestHad` at
+    once instead of teaching three places about buddies. **It must guard on
+    `Array.isArray`**: `fbReadTastings` writes `with` as the HOST'S NAME, one
+    string, and `indexOf` on a string is a SUBSTRING test - so the unguarded
+    read answers true for any uid sitting inside a name. Two meanings under
+    one field is worth knowing about; re-shaping it would rewrite logs that
+    are already on devices.
+  - **ONE SHARED RECORD FOR THE WHOLE ROOM, never one per head.**
+    `L.roomUids` says who here holds an account, deduplicated because two
+    guest entries may be linked to one person, and `shareTasting` writes one
+    record carrying every uid - the way a flight run has always shared an
+    evening. Each reader filters `who` for themselves.
+  - **A POUR ELSEWHERE ASKS, BUT ONLY WITH SOMEBODY IN THE ROOM** ("3 but
+    not if I'm home just me"). `pourAsking` is the gate in front of
+    `pourNow`: an empty room pours in one tap exactly as before, which is the
+    whole reason `pourNow` has the shape it does. It is an ASK rather than a
+    default, because pouring one for yourself while two people sit in the
+    next room is an ordinary thing to do and a pour written onto somebody
+    else's record cannot be seen by them to be corrected. **Cooper's pour is
+    deliberately outside it** - a modal thrown over his thread is what
+    stopped it being a conversation.
+  - **"JOIN ME FOR A POUR" WROTE NOTHING AT ALL** - not for him, not for
+    them. It opens an SMS, and its own words are that everyone pours whenever
+    they get to it, so there was nothing true to log when it was sent.
+    Two steps now ("Two steps, invite then log if done"): the invite is
+    remembered in `S.pourAsks` and `poursAskedCard` on Buddies asks once,
+    with the names ticked. **Only the people ticked get the pour**, because
+    the ones who did not pour cannot see it to correct it. It stops asking
+    after `L.INVITE_DAYS`, and **`L.inviteClose` STAMPS rather than deletes**
+    - `pourAsks` is in `SYNC_MERGE` and a removed key comes straight back
+    from the other device. A card answered for a bottle the catalogue no
+    longer holds says so rather than closing the question and logging
+    nothing.
+  - **ONE FUNCTION DRAWS ALL THREE PEOPLE ROWS.** `peopleChips`, the way
+    `tabChips` draws all three tab rows: the flight's guest half, the
+    flight's buddy half and the room. The shapes were already close enough
+    that a fourth would have been flagged as a copy.
+  - **TWO OF THE POUR TAB'S FOUR STATES WERE MEASURED BY NOTHING.**
+    `L.POUR_WHERE` holds four and `shots.js` drove `home` and `history`
+    only, so With a guest and Out had never been photographed or measured at
+    phone size - the same shape as the three tabs it drove past until
+    2026-11-02. All four are in `SCREENS` now, plus a `room` row with a
+    setup, because the new chips draw only once somebody is named. 67 phone
+    checks became 82. **The setup is NAMED, not passed as code**: `S`, `L`
+    and `GUEST` are top-level consts and not on `window`, so a string run
+    through `new Function` would resolve them in the wrong place.
+
 - **A described whisky has a nose AND a palate.** BZ decided it on
   2026-09-16; `L.slotOpen(p, 'notes')` holds the whole rule and every notes
   question asks it. A person's note short of a part is added to, never
@@ -1067,7 +1129,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `snapshot.js` | **refetches the four sealed shelf files from the live database**, dry-run by default. Nothing had this before 2026-11-02 and the snapshot was 42 days old |
 | `popular.js` | the nightly what's-popular count (`.github/workflows/popular.yml`) |
 | `thin.py` | **the delivered app** — index.html with its comments removed, 43% smaller, every code token proved identical. Run by `audit.py` and by `gate.yml`; `--selftest` holds the five scanner cases the whole file cannot prove |
-| `shots.js` | **every tab the nav reaches**, at phone size, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47, and 67 once a panel behind a tab had its own row. **A panel it does not name is measured by nothing, and anything inside a hidden one measures as a box of zeros** — see what this app has learned the hard way. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), and a bar against 24px with its rows touching |
+| `shots.js` | **every tab the nav reaches**, at phone size, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47, 67 once a panel behind a tab had its own row, and 82 once the pour tab's four states were all driven rather than two. **A panel it does not name is measured by nothing, and anything inside a hidden one measures as a box of zeros** — see what this app has learned the hard way. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), and a bar against 24px with its rows touching |
 | `check.js` `checks.json` | **the one way to run the checks** — four at a time, longest first, only the ones a change can break; the table both it and `gate.py` read |
 | `cost.js` | **what the engine costs** — a synthetic load and a budget that ratchets down. Every other check proves the code RUNS; this one proves it runs fast enough |
 | `ios.js` | **the app in WebKit, the engine iOS ships** — every other browser check drives Chromium, so a WebKit-only fault was invisible until 2026-09-29 |

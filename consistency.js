@@ -1833,6 +1833,14 @@ check('no fixed svg id is emitted by a repeated drawing',
        same thing. */
     'Nobody in particular', 'Someone new', 'Add them', 'Invite one to join',
     'Guests',
+    /* THE ROOM, added 2026-12-07. The ladder follows ONE person and the pour
+       reaches everybody, so these two are not the same control: Anyone else
+       here is the second list, and Not this time is the Buddies card that
+       asks whether an invited pour happened. "Log it" on that card is NOT
+       listed - the flight's run sheet already draws those words, so the
+       guard would pass on somebody else's entry, the way 'Your shelf' would
+       have passed on the masthead. */
+    'Anyone else here', 'Not this time',
     /* TWO PLACES DRAW IT since the empty shelf started offering it: the
        Settings tool and the first-run card. One label, one function. */
     'Photograph your shelf',

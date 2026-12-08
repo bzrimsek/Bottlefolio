@@ -909,6 +909,135 @@ eq('a guest taken off the list is not somebody with an account',
 eq('a linked guest whose buddy is gone is still a guest',
   L.guestsHereNone({ ren: { name: 'Ren', uid: 'u1' } }, {}), '');
 
+/* --- §463 the room, and the invite that has to come back --------------
+   The ladder measures from ONE person's answer and always will; a POUR
+   reaches everybody in the room. Those are two different lists, and before
+   this section existed the app held only the first - so three people
+   drinking one bottle were recorded as whichever of them answered the
+   ladder's question. */
+
+eq('the room is the seed plus whoever else is here',
+  L.roomOf('ren', ['mo', 'kev']).join(','), 'ren,mo,kev');
+eq('the seed comes first, because the ladder measures from them',
+  L.roomOf('kev', ['ren']).join(','), 'kev,ren');
+eq('the seed is never in the room twice',
+  L.roomOf('ren', ['ren', 'mo']).join(','), 'ren,mo');
+eq('nobody else is just the seed', L.roomOf('ren', []).join(','), 'ren');
+eq('nobody at all is an empty room', L.roomOf('', []).length, 0);
+/* A ROOM WITH NO SEED IS STILL A ROOM: somebody may be here without being
+   the person the ladder is following. */
+eq('people with no seed are still in the room',
+  L.roomOf('', ['mo', 'kev']).join(','), 'mo,kev');
+eq('an empty key is not a person', L.roomOf('', ['', 'mo']).join(','), 'mo');
+
+const gRoom = { ren: { name: 'Ren', uid: 'u1' }, mo: { name: 'Mo' },
+                kev: { name: 'Kev', uid: 'u2' },
+                dup: { name: 'Ren T', uid: 'u1' } };
+eq('only the people who hold an account are written to',
+  L.roomUids(gRoom, ['ren', 'mo', 'kev']).join(','), 'u1,u2');
+/* ONE RECORD PER ACCOUNT. Two guest entries linked to one person would
+   otherwise put the same evening on their record twice. */
+eq('one account named twice is written to once',
+  L.roomUids(gRoom, ['ren', 'dup']).join(','), 'u1');
+eq('a guest with no account travels nowhere',
+  L.roomUids(gRoom, ['mo']).length, 0);
+eq('an empty room writes to nobody', L.roomUids(gRoom, []).length, 0);
+eq('an unknown key is not an account', L.roomUids(gRoom, ['nope']).length, 0);
+eq('no guests at all answers an empty list', L.roomUids(null, ['ren']).length, 0);
+
+/* THE INVITE OFF THE VENN. Nothing may be logged when the text is sent:
+   its own words are that everyone pours whenever they get to it. */
+eq('an invite remembers the bottle and who was asked',
+  JSON.stringify(L.inviteRecord('elijah_craig', ['u1', 'u2'],
+    'Elijah Craig', '2026-12-07')),
+  '{"k":"elijah_craig","who":["u1","u2"],"n":"Elijah Craig",'
+  + '"at":"2026-12-07"}');
+/* AND THE NAME, because a bottle does not stop existing when this shelf
+   stops holding it: a key that reaches nothing by the time the card is
+   answered is logged by name rather than lost. */
+eq('an invite remembers what the bottle is called',
+  L.inviteRecord('k1', ['u1'], 'Elijah Craig', '2026-12-07').n,
+  'Elijah Craig');
+eq('an invite to nobody is not an invite',
+  L.inviteRecord('Elijah Craig', [], 'Elijah Craig', '2026-12-07'), null);
+eq('an invite to no bottle is not an invite',
+  L.inviteRecord('', ['u1'], 'Elijah Craig', '2026-12-07'), null);
+/* AND A POUR OF SOMETHING OFF THE SHELF IS STILL A POUR. L.awayPour is the
+   one door that shapes it, and it finds the bottle after all when the name
+   matches something owned. */
+eq('a bottle this shelf does not hold still logs',
+  (L.awayPour('Some Lost Bottling', null, {}, '2026-12-07', null, []) || {})
+    .away, 'Some Lost Bottling');
+eq('and it carries no key, rather than a wrong one',
+  (L.awayPour('Some Lost Bottling', null, {}, '2026-12-07', null, []) || {}).k,
+  null);
+
+const asks = {
+  a: { k: 'Ardbeg Ten', who: ['u1'], at: '2026-12-06' },
+  b: { k: 'Weller', who: ['u1', 'u2'], at: '2026-12-01' },
+  old: { k: 'Stagg', who: ['u1'], at: '2026-10-01' },
+  done: { k: 'Lot 40', who: ['u1'], at: '2026-12-06', done: '2026-12-06' },
+  off: { k: 'Redbreast', who: ['u1'], at: '2026-12-06', off: '2026-12-06' },
+  empty: { k: 'Nikka', who: [], at: '2026-12-06' }
+};
+const liveIds = L.invitesLive(asks, '2026-12-07').map(v => v.id);
+eq('an answered invite stops asking', liveIds.indexOf('done'), -1);
+eq('a dismissed invite stops asking', liveIds.indexOf('off'), -1);
+eq('one past the window stops asking', liveIds.indexOf('old'), -1);
+eq('an invite to nobody is not asked about', liveIds.indexOf('empty'), -1);
+eq('the ones still open are asked', liveIds.join(','), 'a,b');
+/* NEWEST FIRST, because the evening you are most likely to be answering
+   about is the one that just happened. */
+eq('newest first', L.invitesLive(asks, '2026-12-07')[0].k, 'Ardbeg Ten');
+/* EXACTLY AT THE WINDOW IS STILL INSIDE IT: a fortnight means fourteen days
+   of asking, not thirteen. */
+eq('the last day of the window still asks',
+  L.invitesLive({ x: { k: 'A', who: ['u1'], at: '2026-11-23' } },
+    '2026-12-07').length, 1);
+eq('the day after it does not',
+  L.invitesLive({ x: { k: 'A', who: ['u1'], at: '2026-11-22' } },
+    '2026-12-07').length, 0);
+/* AN UNKNOWN AGE IS KEPT. A missed question is the dangerous direction and
+   an extra one is not - the rule the log watch follows for an unknown
+   `last`. */
+eq('an invite with no date keeps asking',
+  L.invitesLive({ x: { k: 'A', who: ['u1'] } }, '2026-12-07').length, 1);
+
+/* CLOSED, NEVER DELETED. pourAsks merges between devices the way guests
+   does, and mergeSyncValue ends in Object.assign(local, remote) - so a
+   removed key comes straight back from the other device and the card asks
+   again about an evening already answered. */
+const closed = L.inviteClose(asks, 'a', 'done', '2026-12-07');
+eq('closing stamps rather than removes', !!closed.a, true);
+eq('and the stamp says which way it went', closed.a.done, '2026-12-07');
+eq('a dismissal stamps its own field',
+  L.inviteClose(asks, 'a', 'off', '2026-12-07').a.off, '2026-12-07');
+eq('closing one leaves the others alone',
+  Object.keys(L.inviteClose(asks, 'a', 'done', '2026-12-07')).length,
+  Object.keys(asks).length);
+eq('the original map is not touched', asks.a.done, undefined);
+eq('closing something that is not there changes nothing',
+  L.inviteClose(asks, 'nope', 'done', '2026-12-07'), asks);
+eq('a closed invite drops out of the live list',
+  L.invitesLive(closed, '2026-12-07').map(v => v.id).join(','), 'b');
+
+/* A BUDDY IS IN `with`, A GUEST IS IN `g`, and L.guestIn is the one door
+   that answers for both - so widening it reached guestPours, guestHadLine
+   and guestHad at once rather than teaching three places about buddies. */
+eq('a guest is found in g', L.guestIn({ g: ['ren'] }, 'ren'), true);
+eq('a buddy is found in with', L.guestIn({ with: ['u1'] }, 'u1'), true);
+eq('somebody at neither is not there',
+  L.guestIn({ g: ['ren'], with: ['u1'] }, 'mo'), false);
+eq('a pour for one person does not name the other',
+  L.guestIn({ g: ['ren'] }, 'u1'), false);
+/* A POUR APPLIED FROM SOMEBODY ELSE'S EVENING CARRIES `with` AS A NAME -
+   one string, not a list - and indexOf on a string is a SUBSTRING test, so
+   the unguarded read answered true for any uid sitting inside a name. */
+eq('a host name in with is not a membership list',
+  L.guestIn({ with: 'Brian' }, 'ria'), false);
+eq('and such an entry still answers its guests',
+  L.guestIn({ with: 'Brian', g: ['mo'] }, 'mo'), true);
+
 /* AND THE ASK NAMES BOTH when the two names differ, because that pair is
    the whole of what the host is judging. */
 eq('a loose ask names the account and the guest',

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.66  Build 2026-12-07 09:33 AM ET
+     Version : v2.9.67  Build 2026-12-07 10:01 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.67  2026-12-07  A pour now reaches everybody in the room, not just whoever answered the ladder's question.
 // v2.9.66  2026-12-07  The shelf snapshot caught up with the account, and the live scan is green for the first time.
 // v2.9.65  2026-12-07  No tab row on a bare shelf, found by opening the live site signed out.
 // v2.9.64  2026-12-07  Rate your shelf, a second top tab on Shelf.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.60  2026-12-06  The install arrow now appears on an iPhone and says how, the dot on the Settings gear counts only what you can act on, and a share sheet somebody…
 // v2.9.59  2026-12-06  A verdict stamped on a library offer is kept only while the rule it names is still true, which clears five offers that had been stuck behind a…
 // v2.9.58  2026-12-06  One place for everybody you pour for, a pour that reaches a linked buddy's own app, and a buddy with no name no longer offered as somebody to pick.
-// v2.9.57  2026-12-06  A buddy can be the person in the room, the link to one is where you can see it, a shelf read off a photograph is open rather than sealed, and a…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3331,8 +3331,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.66';
-const BUILD_TIME  = '2026-12-07 09:33 AM ET';
+const APP_VERSION = '2.9.67';
+const BUILD_TIME  = '2026-12-07 10:01 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9624,7 +9624,9 @@ L.FEATURES = [
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Who is here', src: 'Taste, with a guest, above the box',
-    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. Or a buddy lists everybody sharing a shelf with you who is not already on the list, and picking one puts them on it under the name their own shelf publishes, with their account attached in the same move \u2014 a name you have typed in before is asked about rather than merged, because one account is one person. A guest linked to an account keeps every pour logged against them and moves out of Guests into Who was there; this screen says which buddy they are, and the list here keeps them, marked buddy. Keeping the list \u2014 inviting somebody, saying which buddy they are, taking them off \u2014 is all on History, under Guests. A buddy who has published no name is not offered to pick, since the only question the list asks is which person they are. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. A pour for somebody linked to an account reaches their app as well as your log, called a pour rather than a tasting; Undo takes it back off their record too.' },
+    def: 'Who you are pouring for. Nobody in particular is how it opens, and the rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Anyone else here sits under it and takes as many as you like: the ladder still follows the one person you picked, but the pour is written for everybody ticked, and reaches the app of each of them who holds an account. Turning somebody on there also means a Pour it anywhere else \u2014 a bottle page, a shelf row \u2014 asks who it was for before it logs, with everyone ticked and the option to turn them all off and keep it yours. With nobody in the room it does not ask at all and a pour stays one tap. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. Or a buddy lists everybody sharing a shelf with you who is not already on the list, and picking one puts them on it under the name their own shelf publishes, with their account attached in the same move \u2014 a name you have typed in before is asked about rather than merged, because one account is one person. A guest linked to an account keeps every pour logged against them and moves out of Guests into Who was there; this screen says which buddy they are, and the list here keeps them, marked buddy. Keeping the list \u2014 inviting somebody, saying which buddy they are, taking them off \u2014 is all on History, under Guests. A buddy who has published no name is not offered to pick, since the only question the list asks is which person they are. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. A pour for somebody linked to an account reaches their app as well as your log, called a pour rather than a tasting; Undo takes it back off their record too.' },
+  { term: 'Did that pour happen?', src: 'Buddies, above the tabs',
+    def: 'Join me for a pour sends a text and nothing else \u2014 everyone pours whenever they get to it, so there is nothing true to log when it is sent. This is the other half. It names the bottle and who you asked, with everybody ticked, and Log it writes the pour for whoever you leave ticked: only the people who actually poured get it on their record, because the ones who did not cannot see it to correct it. Not this time takes it off the list. It stops asking after a fortnight on its own, so a card nobody answers leaves rather than standing at the top of the tab being skipped.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
     def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for.' },
   { term: 'Yourself and your shelf', src: 'Home, below what you poured',
@@ -12248,9 +12250,26 @@ L.guestName = function (guests, key) {
    a flight: one bottle poured for two people is one pour both of them had,
    so a single-guest field would have been the wrong shape rather than a
    shorter one. */
+/* AND A BUDDY IS IN `with`, NOT IN `g`. A guest is a name in this account's
+   own note; a buddy holds an account and is named by uid, which is the same
+   split the flight record has always had. Asked through ONE door so that
+   widening it reaches everything downstream at once - L.guestPours,
+   L.guestHadLine and L.guestHad all ask this and nothing else - rather than
+   three places each learning about buddies separately (rule 30d). So `id` is
+   a guest key OR a uid: a person page holds one of the two and never both,
+   and the two spaces cannot collide, since a guest key is built by
+   L.guestKey out of a typed name and a uid is Firebase's. */
 L.guestIn = function (entry, key) {
   if (!entry || !key) return false;
-  return ((entry.g || [])).indexOf(key) >= 0;
+  /* ARRAY ONLY. A pour applied from somebody else's shared evening carries
+     `with` as that host's NAME - one string, written by fbReadTastings -
+     where a flight and a pour of your own carry a list of uids. indexOf on a
+     string is a SUBSTRING test, so the unguarded version would answer true
+     for any uid that happened to sit inside a name. Two meanings under one
+     field is worth knowing about; re-shaping it would rewrite logs that are
+     already on devices, so it is read defensively here instead. */
+  return (entry.g || []).indexOf(key) >= 0
+    || (Array.isArray(entry.with) && entry.with.indexOf(key) >= 0);
 };
 
 /* EVERY POUR AN ENTRY STANDS FOR. A pour entry is one; a flight entry is
@@ -12668,6 +12687,96 @@ L.guestLine = function (names) {
   if (list.length === 1) return list[0];
   if (list.length === 2) return list[0] + ' and ' + list[1];
   return list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1];
+};
+
+/* --- who is in the room ---------------------------------------------- */
+
+/* THE ROOM: everybody here, with the one whose answer the ladder follows
+   kept inside it rather than beside it. Pouring for somebody means they are
+   here, so a seed that sat outside the list would let two lists disagree
+   about whether the person named at the top of the screen was present. The
+   seed is first because it is the one the ladder is measuring from. */
+L.roomOf = function (who, others) {
+  const out = [];
+  if (who) out.push(who);
+  (others || []).forEach(k => { if (k && out.indexOf(k) < 0) out.push(k); });
+  return out;
+};
+
+/* WHO OF THESE HOLDS AN ACCOUNT. One door, because three places ask it now -
+   the pour, the invite sent off the Venn and the card that asks whether that
+   invite happened - and a pour that reaches four people under a toast naming
+   three is the kind of disagreement nobody can see from either side. A guest
+   key with no uid is a name in this account's own note and travels nowhere.
+   Deduplicated: two guest entries may be linked to one account. */
+L.roomUids = function (guests, keys) {
+  const all = guests || {};
+  const out = [];
+  (keys || []).forEach(k => {
+    const uid = (all[k] || {}).uid;
+    if (uid && out.indexOf(uid) < 0) out.push(uid);
+  });
+  return out;
+};
+
+/* --- an invite, and whether it happened -------------------------------- */
+
+/* HOW LONG AN UNANSWERED INVITE KEEPS ASKING. A fortnight, the same stretch
+   the library lists an automatic intake for: long enough that a pour put off
+   to the weekend is still asked about, short enough that a card does not
+   stand on the screen for a month being ignored. A card nobody ever answers
+   teaches you to skip the place it stands in. */
+L.INVITE_DAYS = 14;
+
+/* AN INVITE OFF THE VENN. The text goes to people who are NOT in the room -
+   "everyone pours whenever they get to it" - so nothing may be written when
+   it is sent: a pour logged for somebody who never poured is worse than one
+   never logged at all. It is remembered instead, and asked about once. */
+L.inviteRecord = function (k, uids, name, when) {
+  if (!k || !(uids || []).length) return null;
+  /* THE NAME AS WELL AS THE KEY. A bottle does not stop existing because
+     this shelf stopped holding it - a re-import or a retired entry between
+     the invite and the answer would otherwise leave the card holding a key
+     that reaches nothing, and the pour would be lost rather than logged by
+     name. */
+  return { k: String(k), who: (uids || []).slice(),
+           n: String(name || ''), at: when || '' };
+};
+
+/* WHICH ONES STILL ASK. Not answered, not dismissed, and inside the window.
+   An invite with no date is kept rather than dropped: an unknown age is the
+   dangerous direction, exactly as an unknown `last` is in the log watch. */
+L.invitesLive = function (invites, today, days) {
+  const all = invites || {};
+  const win = days == null ? L.INVITE_DAYS : days;
+  return Object.keys(all).map(id => {
+    const v = all[id] || {};
+    if (v.done || v.off || !v.k || !(v.who || []).length) return null;
+    /* L.lookupDaysSince is the project's ISO day gap - both ends pinned to
+       UTC midnight, so the answer is a count of calendar days and not an
+       accident of the hour. Named for the lookup ledger, which was its first
+       caller; its body knows nothing about lookups, and a second day-gap
+       function is the copy rule 30d exists to stop. */
+    const age = (v.at && today) ? L.lookupDaysSince(v.at, today) : null;
+    if (age != null && age > win) return null;
+    return { id: id, k: v.k, n: v.n || '', who: (v.who || []).slice(),
+             at: v.at || '' };
+  }).filter(Boolean).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+};
+
+/* CLOSING ONE, STAMPED AND NEVER DELETED. `pourAsks` merges between devices
+   the way `guests` does, and mergeSyncValue ends in Object.assign(local,
+   remote) - so a removed key comes straight back from the other device's copy
+   and the card asks again about an evening already answered. A value saying
+   "answered" merges and wins. */
+L.inviteClose = function (invites, id, how, when) {
+  const all = invites || {};
+  if (!id || !all[id]) return all;
+  const out = {};
+  Object.keys(all).forEach(key => { out[key] = all[key]; });
+  out[id] = Object.assign({}, all[id]);
+  out[id][how === 'off' ? 'off' : 'done'] = when || 1;
+  return out;
 };
 
 /* --- add / edit / delete -------------------------------------------- */
@@ -14051,7 +14160,7 @@ L.pushedFromRemote = function (keys, state, remote) {
    (61KB of edits to correct one proof). Naming the entries instead,
    edits/<key>, sends only the one that moved. */
 L.MAP_KEYS = ['edits', 'custom', 'deleted', 'favs', 'deadGaps', 'upcs',
-              'libLedger', 'tasteAB', 'scores'];
+              'libLedger', 'tasteAB', 'scores', 'pourAsks'];
 
 L.mapDelta = function (key, next, prevJson) {
   if (L.MAP_KEYS.indexOf(key) < 0) return null;
@@ -14772,6 +14881,10 @@ L.SYNC_KEYS = ['askStats', 'bottles', 'history', 'edits', 'custom', 'deleted',
   'customFlights', 'wish', 'displayName', 'findable',
   'deadGaps', 'proposals', 'favs', 'upcs',
   'libLedger', 'tastingsSeen',
+  /* The invites off the Venn that are still waiting on an answer. Kept with
+     the account rather than the device: the text was sent from the phone and
+     the question is just as fair on the laptop. */
+  'pourAsks',
   /* Which flavour he reached for when asked. His, not the device's. */
   'tasteAB',
   /* The last few walls you photographed. They follow the ACCOUNT: a read
@@ -14864,6 +14977,11 @@ L.SYNC_MERGE = ['deadGaps', 'favs',
      nobody. A drop survives the merge because L.guestDrop stamps `off`
      instead of removing the key. */
   'guests',
+  /* TWO DEVICES, TWO EVENINGS. Replacing would lose whichever pushed second,
+     and a lost invite is a pour nobody is ever asked about. A closed one
+     survives the merge because L.inviteClose stamps `done` or `off` rather
+     than removing the key - the same reason L.guestDrop stamps `off`. */
+  'pourAsks',
   'askStats', 'libLedger',
   /* Two devices, two nights. Union on the instant, newest three. */
   'reads',
@@ -38140,6 +38258,10 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
             // Tastings already applied, so an evening is not logged twice
             // on every load.
             tastingsSeen: {},
+            /* INVITES SENT OFF THE VENN, waiting to be told whether they
+               happened. It must survive the session: the text goes out
+               tonight and the bottle may be poured at the weekend. */
+            pourAsks: {},
             /* What has been written about each bottle. It MUST have an initial value:
                load() checks a stored value against the shape of S[k], so an
                undefined default discards the key on every load and silently
@@ -38326,7 +38448,7 @@ const KEYS = ['tasteAB',
                  next load knows which records are its own unsent work. Local
                  only - it describes this device and nothing else. */
               'sentPrints',
-              'tastingsSeen', 'wishShared', 'fxRate', 'showFill',
+              'tastingsSeen', 'pourAsks', 'wishShared', 'fxRate', 'showFill',
               'giftLinks',
               'pushedAt', 'removed',
               'asked', 'noteLedger', 'reviewed',
@@ -40570,7 +40692,7 @@ function showBottle(k) {
   if (L.pourable(k, S.bottles)) {
     /* "Pour it", the one name for it. */
     const pb = el('button', 'btn btn-sm btn-gold', 'Pour it');
-    pb.onclick = () => pourNow(k, { after: () => showBottle(k) });
+    pb.onclick = () => pourAsking(k, { after: () => showBottle(k) });
     _act.pb = pb;
   }
   /* ADD TO THE LIST, drawn only when it would do something. Asks
@@ -41099,7 +41221,16 @@ function sameHouseCard(body, p) {
   card.appendChild(el('div', 'sub', r.rows.length + ' other'
     + (r.rows.length === 1 ? '' : 's')
     + (r.narrowed ? ' under this brand' : ' from ' + (p.dist || 'this house'))
-    + ' · ' + (had ? had + ' on your shelf' : 'none on your shelf')));
+    + ' on record · '
+    + (had ? had + ' on your shelf' : 'none on your shelf')));
+  /* WHAT THE LIST IS NOT. The count is everything this app HOLDS of the
+     house, which a reader takes for everything the house MAKES - so a row
+     saying "not yours" reads as a complete release list with gaps marked,
+     and a house with two entries on record reads as a house with two
+     bottlings. Said in the card's own voice rather than left to be
+     inferred, because the gap between the two is invisible from here. */
+  card.appendChild(el('div', 'src', 'What is on record here, not everything '
+    + (r.narrowed ? 'under the brand' : 'the house makes') + '.'));
   const box = el('div', 'scrollbox');
   box.style.maxHeight = '38vh';
   const list = el('div', 'recent');
@@ -41173,7 +41304,7 @@ function openSealed(k, after) {
       closeModal();
       // pourNow carries its own undo toast, which removes the pour. The
       // bottle stays open on undo, which is right: you have opened it.
-      pourNow(k, { after: after });
+      pourAsking(k, { after: after });
     };
     m.appendChild(yes);
     const just = el('button', 'btn ghost wide', 'Just open it');
@@ -42234,16 +42365,167 @@ function showBarBottles(title, list, opts) {
    One tap. What to pour next and flight findings both depend on pours
    being logged, so logging must be cheap. */
 
+/* A POUR WITH PEOPLE IN THE ROOM, ASKED RATHER THAN ASSUMED. Say who is over
+   on Taste > With a guest and it holds for the visit, so a Pour it from the
+   bottle page or a shelf row knows there is somebody to ask about. Three
+   rules, and the first is the one that matters:
+
+   NOBODY IN THE ROOM, NO QUESTION. Almost every pour in this app is one
+   person on their own sofa, and logging must stay one tap or it stops
+   happening - which is the whole reason pourNow exists in the shape it does.
+   The ask appears only on an evening that already has people in it.
+
+   AND IT IS AN ASK, NOT A DEFAULT. Pouring one for yourself in the kitchen
+   while two people sit in the next room is an ordinary thing to do, and a
+   pour written onto somebody else's record because they were in the house
+   is worse than one never written: they cannot see it to correct it.
+
+   WHERE THE ROOM IS ALREADY ON SCREEN, IT IS NOT ASKED AGAIN. The ladder
+   draws the chips itself and the caller passes what they say, so the answer
+   is given before the pour rather than after it. */
+/* THE BUDDIES THE VENN IS CURRENTLY ABOUT. The screen already knows them -
+   one person's panel is about that person, and the room is about everybody
+   whose shelf you can see - so a pour reached from there should not have to
+   be told who you are comparing against.
+
+   ONLY WHILE THAT SCREEN IS SHOWING. BUD.panel keeps its value after you
+   leave, so reading it anywhere would quietly attach a buddy to a pour taken
+   off the Shelf tab days later - which is the silent attribution the ask
+   exists to prevent. */
+function vennBuddies() {
+  const scr = document.getElementById('scr-buddies');
+  if (!scr || !scr.classList.contains('on')) return [];
+  const live = (SHARED && SHARED.shelves) || {};
+  if (BUD.panel && BUD.panel !== 'all') {
+    return live[BUD.panel] ? [BUD.panel] : [];
+  }
+  return Object.keys(live);
+}
+
+/* EVERYBODY A POUR COULD BE FOR, RIGHT NOW. Guests from the room you named
+   on the ladder, buddies from the Venn you are standing on - one list, each
+   marked, because the two are written to different fields and a chip has to
+   know which it is. A buddy already named as a guest is dropped: being in
+   the room twice would share the pour to them twice over. */
+function pourPeople() {
+  const keys = guestRoom();
+  const mine = {};
+  keys.forEach(key => {
+    const uid = ((S.guests || {})[key] || {}).uid;
+    if (uid) mine[uid] = 1;
+  });
+  return keys.map(key => ({ id: key, uid: false,
+      name: L.guestName(S.guests, key) }))
+    .concat(vennBuddies().filter(u => !mine[u])
+      .map(u => ({ id: u, uid: true, name: buddyName(u) })));
+}
+
+function pourAsking(k, opts) {
+  const o = opts || {};
+  const people = pourPeople();
+  if (o.guests || o.uids || !people.length) return pourNow(k, o);
+  const p = S.catalog[k];
+  if (!p) return;
+  const on = people.map(x => x.id);
+  openModal('Who was this for?', m => {
+    m.appendChild(el('div', 'sub', p.name));
+    const row = el('div', 'chiprow');
+    row.style.marginTop = '10px';
+    /* Redrawn in place rather than by reopening the sheet, which would lose
+       the ticks made so far - and ONE draw, called by itself, because the
+       obvious alternative is a second copy of the chip loop inside the
+       handler (rule 30d). */
+    const draw = () => {
+      row.innerHTML = '';
+      peopleChips(row, people, id => on.indexOf(id) >= 0, id => {
+        const at = on.indexOf(id);
+        if (at >= 0) on.splice(at, 1); else on.push(id);
+        draw();
+      });
+    };
+    draw();
+    m.appendChild(row);
+    m.appendChild(el('div', 'src',
+      'Turn them all off and it is yours alone.'));
+    const go = el('button', 'btn wide btn-gold', 'Pour it');
+    go.style.marginTop = '11px';
+    go.onclick = () => {
+      closeModal();
+      const pick = x => people.filter(y => y.id === x)[0] || {};
+      pourNow(k, Object.assign({}, o, {
+        guests: on.filter(x => !pick(x).uid),
+        uids: on.filter(x => pick(x).uid)
+      }));
+    };
+    m.appendChild(go);
+    const no = el('button', 'btn ghost wide', 'Cancel');
+    no.onclick = closeModal;
+    m.appendChild(no);
+  });
+}
+
+/* WHAT TO CALL EVERYBODY A POUR WAS FOR. Guests by their key and buddies by
+   their uid, read the same way flightGuestNames reads the two halves of a
+   flight - because a toast, the sentence under a shared pour and the record
+   itself must not disagree about who was in the room. */
+function pourNames(keys, uids) {
+  return (keys || []).map(g => L.guestName(S.guests, g))
+    .concat((uids || []).map(buddyName));
+}
+
+/* THE SAME POUR, FOR A BOTTLE OFF THIS SHELF. L.awayPour is the one place
+   that decides the shape of a pour of something you do not own - it even
+   finds the bottle after all when the name matches something owned - and
+   who was there is attached here rather than there, because the engine
+   knows nothing about S.guests. */
+function pourAway(k, o) {
+  const who = (o.guests || []).filter(Boolean);
+  const withU = (o.uids || []).filter(Boolean);
+  const entry = L.awayPour(o.name, null, S.catalog, o.when || L.todayISO(),
+    null, S.bottles);
+  if (!entry) return;
+  if (who.length) entry.g = who.slice();
+  if (withU.length) entry.with = withU.slice();
+  S.history.push(entry);
+  save_();
+  renderPayline(); renderHome();
+  if (o.after) o.after();
+  toast('Poured ' + String(o.name).slice(0, 30)
+    + ((who.length || withU.length)
+        ? ' for ' + L.guestLine(pourNames(who, withU)) : ''));
+  return entry;
+}
+
 function pourNow(k, opts) {
   const o = opts || {};
   const p = S.catalog[k];
+  /* A BOTTLE THIS SHELF NO LONGER HOLDS IS STILL A BOTTLE. The catalogue is
+     what this app has on record, not what exists - so a key that has gone
+     (a shelf re-imported, an entry retired between an invite and the answer
+     to it) must not make the pour vanish. Logged by name through the away
+     door, which is the one place that decides what a pour of something you
+     do not own looks like. Without a name there is nothing to log and this
+     stays the silent return it has always been. */
+  if (!p && o.name) return pourAway(k, o);
   if (!p) return;
   /* WHO IT WAS POURED FOR, when it was not for you. A LIST on purpose: one
      bottle poured for two people is one pour both of them had. Absent is
-     yourself, which is almost every pour and must stay the cheap case. */
-  const entry = L.logEntry('pour',
-    o.guest ? { k: k, g: [o.guest] } : { k: k },
-    o.when || L.todayISO());
+     yourself, which is almost every pour and must stay the cheap case.
+     EVERY READER ALREADY TREATED IT AS A LIST - L.guestLine joins the names
+     and L.guestHadLine tests membership - and this was the one line building
+     one of exactly one, so three people in a room were recorded as the one
+     whose answer seeded the ladder. */
+  const who = (o.guests || (o.guest ? [o.guest] : [])).filter(Boolean);
+  /* AND BUDDIES BY UID, BESIDE THE GUESTS AND NOT MIXED IN. The same two
+     fields a flight record has always had: `g` is a name in this account's
+     own note, `with` is somebody who holds an account. A buddy poured for
+     off the Venn has no guest entry and must not be given one behind your
+     back, so there has to be somewhere else to put them. */
+  const withU = (o.uids || []).filter(Boolean);
+  const body = { k: k };
+  if (who.length) body.g = who.slice();
+  if (withU.length) body.with = withU.slice();
+  const entry = L.logEntry('pour', body, o.when || L.todayISO());
   S.history.push(entry);
   save_();
   renderPayline(); renderHome();
@@ -42254,17 +42536,25 @@ function pourNow(k, opts) {
      there was no way to link a guest to a buddy from this screen - the moment
      one is linked there is somewhere for the pour to go. The same road a
      flight run takes, through the same door, so the two cannot drift. */
-  const uid = o.guest ? ((S.guests || {})[o.guest] || {}).uid : '';
-  const sent = uid ? shareTasting(
-    L.tastingRecord({ title: L.POUR_TITLE }, [k], S.catalog, [uid],
+  /* ONE RECORD FOR THE WHOLE ROOM, not one per person: the record carries a
+     list of uids and every reader filters it for themselves, which is how a
+     flight run has always shared an evening with several buddies. Writing one
+     per head would be the same evening on their records twice over if two of
+     them later met. L.roomUids is the one door that says who here holds an
+     account. */
+  const uids = L.roomUids(S.guests, who)
+    .concat(withU.filter(u => L.roomUids(S.guests, who).indexOf(u) < 0));
+  const sent = uids.length ? shareTasting(
+    L.tastingRecord({ title: L.POUR_TITLE }, [k], S.catalog, uids,
       L.myName(S.displayName, FB.user), o.when || L.todayISO()),
-    'the pour you shared with ' + L.guestName(S.guests, o.guest)) : null;
+    'the pour you shared with ' + L.guestLine(pourNames(who, withU))) : null;
 
   // Undo lives in the toast, because a one-tap control needs a one-tap
   // way back and a confirmation would defeat the point of it.
   /* SAY IT REACHED THEM. A write nobody can see is a write nobody trusts. */
   toast('Poured ' + p.name.slice(0, 30)
-    + (o.guest ? ' for ' + L.guestName(S.guests, o.guest) : '')
+    + ((who.length || withU.length)
+        ? ' for ' + L.guestLine(pourNames(who, withU)) : '')
     + (sent ? ' — it is on their record too' : ''), {
     label: 'Undo',
     action: () => {
@@ -42368,7 +42658,7 @@ function pourIcon(k, after) {
   b.textContent = 'Pour it';
   b.title = 'Pour it';
   b.setAttribute('aria-label', 'Pour it');
-  b.onclick = ev => { ev.stopPropagation(); pourNow(k, { after: after }); };
+  b.onclick = ev => { ev.stopPropagation(); pourAsking(k, { after: after }); };
   return b;
 }
 
@@ -47061,6 +47351,81 @@ function goToSettingsTab(id) {
 /* THE BUDDIES TAB: settings behind the gear, the page does the work.
    Reuses nameCard and renderBuddies; two copies of a sharing control would
    drift. */
+/* DID THAT POUR HAPPEN. "Join me for a pour" sends a text and nothing more -
+   its own words are that everyone pours whenever they get to it, so there is
+   nothing true to log at the moment it is sent. This is the other half: it
+   comes back once, with the names ticked, and writes the pour for whoever
+   actually poured it.
+
+   TICKED, NOT ASSUMED. Three people are asked and one joins; logging the
+   whole invite would put a pour on two records that never happened, and
+   those two cannot see it to correct it.
+
+   AND IT STOPS ASKING. L.invitesLive drops anything past L.INVITE_DAYS, so
+   a card nobody answers leaves on its own rather than standing on the screen
+   teaching you to skip the top of this tab. */
+function poursAskedCard(box) {
+  const live = L.invitesLive(S.pourAsks, L.todayISO());
+  if (!live.length) return;
+  const card = el('div', 'sheet');
+  card.appendChild(el('h3', null, live.length === 1 ? 'Did that pour happen?'
+    : 'Did those pours happen?'));
+  live.forEach(v => {
+    const p = S.catalog[v.k] || { name: v.n || v.k };
+    const on = v.who.slice();
+    const wrap = el('div');
+    wrap.style.marginTop = '11px';
+    wrap.appendChild(el('div', 'nm oneline', p.name));
+    wrap.appendChild(el('div', 'sub', 'You asked '
+      + L.guestLine(v.who.map(buddyName))
+      + (v.at ? ' on ' + L.showDate(v.at) : '') + '.'));
+    const row = el('div', 'chiprow');
+    const draw = () => {
+      row.innerHTML = '';
+      peopleChips(row, v.who.map(u => ({ id: u, name: buddyName(u) })),
+        u => on.indexOf(u) >= 0,
+        u => {
+          const at = on.indexOf(u);
+          if (at >= 0) on.splice(at, 1); else on.push(u);
+          draw();
+        });
+    };
+    draw();
+    wrap.appendChild(row);
+
+    const acts = el('div', 'actionrow');
+    /* THE FLIGHT'S OWN WORD for confirming an evening happened, not a
+       second phrase for it: "I drank this" is the one phrase for recording
+       a glass already drunk, and this is the same act the run sheet's Log
+       it performs. */
+    const yes = el('button', 'btn btn-sm btn-gold', 'Log it');
+    yes.onclick = () => {
+      /* Through the same recorder every other pour uses, so this one cannot
+         drift from the rest: the uids go in `with`, the share goes out once
+         for the whole room, and the toast carries its own undo. */
+      S.pourAsks = L.inviteClose(S.pourAsks, v.id, 'done', L.todayISO());
+      save_();
+      /* THE NAME TRAVELS WITH IT, so a key this shelf no longer holds is
+         logged by name rather than lost: a bottle does not stop existing
+         because the catalogue stopped carrying it. */
+      pourNow(v.k, { uids: on.slice(), name: p.name,
+        after: renderBuddiesTab });
+    };
+    acts.appendChild(yes);
+    const no = el('button', 'btn btn-sm ghost', 'Not this time');
+    no.onclick = () => {
+      S.pourAsks = L.inviteClose(S.pourAsks, v.id, 'off', L.todayISO());
+      save_();
+      renderBuddiesTab();
+      toast('Taken off the list');
+    };
+    acts.appendChild(no);
+    wrap.appendChild(acts);
+    card.appendChild(wrap);
+  });
+  box.appendChild(card);
+}
+
 function renderBuddiesTab() {
   const box = $('#buddiesBody');
   box.innerHTML = '';
@@ -47142,10 +47507,9 @@ function renderBuddiesTab() {
   const names = { me: 'You' };
   rows.forEach(r => { names[r.uid] = r.name; });
 
-  /* WHO YOU ARE STILL WAITING ON, above the tabs: it belongs to the summary
-     of your sharing and not inside one buddy's panel, where it read as
-     something to do with them. */
   waitingCard(box, rows, names);
+
+  poursAskedCard(box);
 
   /* A tab needs their shelf to compare against: somebody who sees yours but
      has not shared back is a row with a red light and an Ask. A green light
@@ -52391,6 +52755,11 @@ function withdrawAsk(uid) {
     });
 }
 
+/* WHO YOU ARE STILL WAITING ON. Drawn above the tabs: it belongs to the
+   summary of your sharing and not inside one buddy's panel, where it read as
+   something to do with them. Beside it stands poursAskedCard - both are
+   things left open with somebody else, which is why they sit together and
+   above the per-person tabs. */
 function waitingCard(box, rows, names) {
   const known = {};
   (rows || []).forEach(r => { known[r.uid] = 1; });
@@ -54524,9 +54893,49 @@ function renderAway() {
    the list are in S.guests, which follows the account. */
 const GUEST = { seed: null, rung: 'type', type: null,
                 taste: null, phrase: '', who: '',
+                /* WHO ELSE IS HERE. The ladder follows ONE person's answer
+                   and always will - but a pour reaches everybody in the
+                   room, and before this list existed three people drinking
+                   one bottle were recorded as whichever of them answered
+                   the ladder's question. Per visit, like the type
+                   narrowing: a room is an evening, not a setting. */
+                others: [],
                 /* The pick road: which road is showing, the box over your
                    own shelf, and which type is open on it. */
                 road: 'pick', find: '', ownType: null };
+
+/* ANYONE ELSE IN THE ROOM, as chips. Several at once, which is the one
+   thing the ladder's own picker must never be: the ladder measures a
+   distance from ONE person's answer, and a pour reaches everybody. Offered
+   over the same list the flight's guest row offers - L.guestsHere, so a
+   guest who has become a buddy is named once rather than in both halves. */
+function guestElseRow(card) {
+  const here = L.guestsHere(S.guests, (SHARED && SHARED.shelves) || {})
+    .filter(g => g.key !== GUEST.who);
+  if (!here.length) return;
+  card.appendChild(el('div', 'sub', 'Anyone else here'));
+  /* THE ID IS ON THE CHIP ROW ITSELF, not on a wrapper round it: a guard
+     that has to reach past a container to find the chips is a guard that
+     dies the next time the container moves. */
+  const row = el('div', 'chiprow');
+  row.id = 'guestElse';
+  peopleChips(row, here.map(g => ({ id: g.key, name: g.name })),
+    key => GUEST.others.indexOf(key) >= 0,
+    key => {
+      const at = GUEST.others.indexOf(key);
+      if (at >= 0) GUEST.others.splice(at, 1); else GUEST.others.push(key);
+      renderGuest();
+    });
+  card.appendChild(row);
+}
+
+/* EVERYBODY IN THE ROOM, seed first. One door, because the ladder draws it,
+   every pour on this screen writes it, and a Pour it anywhere else in the app
+   asks it - and a room that reads three on screen and two in the log is the
+   disagreement nobody can see from either side. */
+function guestRoom() {
+  return L.roomOf(GUEST.who, GUEST.others);
+}
 
 /* WHO IS HERE. A summary and a sheet rather than a row of names: six
    guests wrapped the row and pushed the ladder off a phone, which is the
@@ -54564,8 +54973,17 @@ function guestWhoRow(card) {
   if (mine.uid) {
     card.appendChild(el('div', 'src',
       L.guestBuddySay(mine.name, buddyName(mine.uid))));
-    return;
   }
+
+  /* ANYONE ELSE HERE, LAST. Drawn only once somebody is named, because the
+     ladder has to be following a person before "who else" means anything.
+     BELOW everything said about that person, not above it: drawn between
+     their name and their own line, "Nothing poured for them here yet" sat
+     under somebody else's chip and read as being about them. One person's
+     facts stay together. The seed is left out of the row - they are in the
+     room by being the person the ladder is pouring for, and a chip that
+     cannot be turned off is not a choice. */
+  guestElseRow(card);
 }
 
 /* A BUDDY CHOSEN AS THE PERSON IN THE ROOM. L.guestFromBuddy decides which of
@@ -55007,7 +55425,7 @@ function guestTasteBox(box) {
        was the one list here that logged against NOBODY, silently, for a
        guest who was picked and showing at the top of the screen. Two lists
        doing one job and only one carrying the guest (rule 30d). */
-    b2.onclick = () => pourNow(p.k, { guest: GUEST.who, after: renderGuest });
+    b2.onclick = () => pourNow(p.k, { guests: guestRoom(), after: renderGuest });
     troll.appendChild(b2);
   });
   tc.appendChild(troll);
@@ -55337,7 +55755,7 @@ function guestPourRow(p, note) {
   /* A TAP POURS IT: this is the pour screen and the choice is made.
      pourNow is the same recorder every Pour button uses, and it is the one
      place a guest key reaches the log. */
-  b.onclick = () => pourNow(p.k, { guest: GUEST.who, after: renderGuest });
+  b.onclick = () => pourNow(p.k, { guests: guestRoom(), after: renderGuest });
   return b;
 }
 
@@ -55603,6 +56021,27 @@ function latelyBlock(host) {
    halves of Shelf - and each built its own chips, which is three places
    deciding what a tab looks like and how it says which one is on. The caller
    says which table, which one is on, and what a press does. */
+/* A ROW OF PEOPLE, TICKED ON AND OFF. Several people are picked at once -
+   unlike the ladder, which measures from ONE person's answer - and three
+   screens now draw that row: the flight's guest half, the flight's buddy
+   half and who else is in the room on the ladder. Each built its own loop
+   and the shapes were close enough that a fourth would have been flagged as
+   a copy (rule 30d). `list` is [{id, name}]; the caller owns the list it is
+   toggling, because a flight's is kept by title and the room's is per visit.
+*/
+function peopleChips(row, list, isOn, toggle) {
+  (list || []).forEach(x => {
+    const on = !!isOn(x.id);
+    const c = el('button', 'chip', x.name);
+    c.type = 'button';
+    c.dataset.on = on ? 'true' : 'false';
+    c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    c.onclick = () => toggle(x.id);
+    row.appendChild(c);
+  });
+  return row;
+}
+
 function tabChips(rowId, table, on, pick) {
   const row = document.getElementById(rowId);
   if (!row) return;
@@ -56144,8 +56583,20 @@ function showJoinMe(bottles, names, sets) {
       r.appendChild(el('div', 'pf', L.proofCell(mine)));
       r.onclick = () => {
         closeModal();
-        const who = Object.keys(names).filter(k => k !== 'me')
-          .map(k => names[k]);
+        const uids = Object.keys(names).filter(x => x !== 'me');
+        const who = uids.map(x => names[x]);
+        /* REMEMBERED, NOT LOGGED. This is an invitation and says so - nobody
+           has poured anything at the moment the text is sent, and writing the
+           pour here would put it on the record of everyone who was merely
+           asked. The card on Buddies comes back and asks, with the names
+           ticked, so only the people who actually poured get it. */
+        const rec = L.inviteRecord(p.k, uids, p.name, L.todayISO());
+        if (rec && uids.length) {
+          S.pourAsks = Object.assign({}, S.pourAsks || {});
+          S.pourAsks['' + Date.now()] = rec;
+          save_();
+          renderBuddiesTab();
+        }
         location.href = 'sms:?&body='
           + encodeURIComponent(L.joinMeText(p, mine, who));
       };
@@ -59241,19 +59692,15 @@ function flightWithRow(m, f, after) {
   m.appendChild(el('h3', null, 'Who was there'));
   const row = el('div', 'actionrow');
   const on = flightWith(f);
-  buddies.forEach(uid => {
-    const c = el('button', 'chip', buddyName(uid));
-    c.dataset.on = on.indexOf(uid) >= 0 ? 'true' : 'false';
-    c.onclick = () => {
+  peopleChips(row, buddies.map(uid => ({ id: uid, name: buddyName(uid) })),
+    uid => on.indexOf(uid) >= 0,
+    uid => {
       const now = (FLIGHT_WITH[title] || []).slice();
       const i = now.indexOf(uid);
-      if (i >= 0) { now.splice(i, 1); c.dataset.on = 'false'; }
-      else { now.push(uid); c.dataset.on = 'true'; }
+      if (i >= 0) now.splice(i, 1); else now.push(uid);
       FLIGHT_WITH[title] = now;
       if (after) after();
-    };
-    row.appendChild(c);
-  });
+    });
   m.appendChild(row);
 }
 
@@ -59291,21 +59738,16 @@ function flightGuestRow(m, f, after) {
   const none = L.guestsHereNone(S.guests, shelves);
   if (none) m.appendChild(el('div', 'src', none));
   const row = el('div', 'actionrow');
-  list.forEach(g => {
-    const on = flightGuests(f).indexOf(g.key) >= 0;
-    const c = el('button', 'chip', g.name);
-    c.type = 'button';
-    c.dataset.on = on;
-    c.setAttribute('aria-pressed', on ? 'true' : 'false');
-    c.onclick = () => {
+  const ticked = flightGuests(f);
+  peopleChips(row, list.map(g => ({ id: g.key, name: g.name })),
+    key => ticked.indexOf(key) >= 0,
+    key => {
       const now = (FLIGHT_GUESTS[title] || []).slice();
-      const at = now.indexOf(g.key);
-      if (at >= 0) now.splice(at, 1); else now.push(g.key);
+      const at = now.indexOf(key);
+      if (at >= 0) now.splice(at, 1); else now.push(key);
       FLIGHT_GUESTS[title] = now;
       if (after) after();
-    };
-    row.appendChild(c);
-  });
+    });
   m.appendChild(row);
 
   const add = el('button', 'btn ghost wide', 'Someone new');
@@ -63205,7 +63647,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.66</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.67</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
