@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.71  Build 2026-12-08 11:08 AM ET
+     Version : v2.9.72  Build 2026-12-08 02:21 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.72  2026-12-08  No rebuy title, and the profile card is one shape through the whole round.
 // v2.9.71  2026-12-08  The other titles on the profile card can be pressed.
 // v2.9.70  2026-12-08  Nine faults found by opening the live app, and the portrait rotation now describes bottles that exist.
 // v2.9.69  2026-12-08  Pour it, rate it, share it - and fix what was already written down.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.65  2026-12-07  No tab row on a bare shelf, found by opening the live site signed out.
 // v2.9.64  2026-12-07  Rate your shelf, a second top tab on Shelf.
 // v2.9.63  2026-12-07  One question and five rungs replace the three words, and what you say now changes what the app offers.
-// v2.9.62  2026-12-06  What other people call you is asked in ONE place, an ask to a deleted account is refused, and the one repair the app could never make is gone.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -720,6 +720,27 @@ body.typing nav{display:none}
 .brand .brandacts{display:flex;align-items:center;gap:8px;margin-left:auto}
 .brand .instbtn[hidden]{display:none}
 .brand img{width:52px;height:52px;flex:none}
+/* PRESSABLE, AND INDISTINGUISHABLE FROM THE MARKUP THEY REPLACED: a button
+   brings its own background, border, padding and font, and every one of
+   them would show. The icon is 52px square so its own target is already
+   past the floor; the word inherits the masthead's face and sits on the
+   same baseline, with the underline only on hover the way the other marks
+   show their border only on hover. */
+.brand .brandhome{background:none;border:0;padding:0;margin:0;font:inherit;
+  color:inherit;cursor:pointer;display:block;flex:none}
+/* THE ICON'S OWN SIZE, ON THE BUTTON. `flex:none` was on the img, and the
+   img stopped being the flex child the moment a button wrapped it: the
+   button shrank to 42x48 and took the one control on this masthead under
+   the 44px floor. A wrapper inherits none of what was set for the thing
+   it wraps. */
+.brand button.brandhome{width:52px;height:52px;display:flex;
+  align-items:center;justify-content:center}
+.brand button.brandword{width:auto;height:auto;display:block}
+.brand .brandword{letter-spacing:inherit;text-align:left;min-height:44px}
+.brand .brandhome:hover .brandword,
+.brand button.brandword:hover{text-decoration:underline}
+.brand .brandhome:focus-visible{outline:2px solid var(--gold);
+  outline-offset:2px}
 /* The name field with its scanner beside it: the field takes the room and
    the button keeps the size it has in the Shop header. TWO SLOTS, and only
    two, ever. Both in-field controls mean the same thing — the bottle is in
@@ -2800,11 +2821,18 @@ body.giftonly{padding:0}
 <!-- ======================= HOME ======================= -->
 <section id="scr-home" class="screen on">
   <div class="brand">
-    <img src="./mark.png" alt="" width="52" height="52">
+    <!-- THE ICON AND THE NAME GO HOME, like the mark in every other tab's
+         header. On this screen that is the scroll back to the top, which is
+         what `show` ends with and what a card, a chart and a map deep makes
+         worth having. They were plain markup, so the one screen you cannot
+         leave the top of was the one with nothing to press. -->
+    <button type="button" class="brandhome" title="Home" aria-label="Home">
+      <img src="./mark.png" alt="" width="52" height="52"></button>
     <!-- One word, with the line that says what it is under it. The
          span was the second half of a two-part name; it carries the
          tagline now, which is what that slot was always shaped for. -->
-    <div class="wm">Bottlefolio<span class="tagline">Know what you own. Know what you love.</span>
+    <div class="wm"><button type="button" class="brandhome brandword"
+            title="Home" aria-label="Home">Bottlefolio</button><span class="tagline">Know what you own. Know what you love.</span>
       <div class="hdr-sub" id="header-version"></div></div>
     <div class="actionrow" id="homeActions"></div>
     <span class="brandacts">
@@ -3379,8 +3407,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.71';
-const BUILD_TIME  = '2026-12-08 11:08 AM ET';
+const APP_VERSION = '2.9.72';
+const BUILD_TIME  = '2026-12-08 02:21 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9564,7 +9592,7 @@ L.FEATURES = [
   { term: 'Deciding what to buy next', src: 'nothing in your hand',
     def: 'Worth looking for is the strongest opening on each axis of your shelf, with its position beside it — a distillery, 1 of 6. Something else moves you along it. Tap an opening to find real bottles that would fill it, easiest to buy and cheapest first, each tagged widely stocked, a hunt, or allocated. A distillery you own three of names what the library has from it that you do not — a cask, an age band, a strength, in that order, because a cask makes another drink and an age makes the same whisky kept longer. It names the gap and not the bottling, and a house the library can sell nothing from is not offered at all.' },
   { term: 'The story your shelf tells', src: 'the top of Home',
-    def: 'A title the shelf has earned, and under it one sentence saying what earning it says about you — The Sherry Cellar, then You let the cask do the deciding. The title is the shelf and the line is you, so neither repeats the other. On the Also answers to line, the other titles the same shelf earned and this one did not use — press any of them to read your shelf as that title instead — and on the end of that same line the arrow that steps to the next of them, which is how the titles no name is drawn for are reached. Then the profile itself, written as three paragraphs rather than a list of facts, because a list leaves the joining to you and the joining is the profile. EACH PARAGRAPH OPENS ON YOU — one sentence naming a choice, with no figure in it — and then gives the figures that show it. One paragraph says what the shelf is FOR: how many kinds of whiskey are here in real numbers, whether two places are held in equal measure, how many houses it spans and how far across Scotland it reaches. One says what runs through it whatever the category — the wood that beat the others, how many houses you followed it across, what that tastes of, and how much of it carries smoke. One says what it took to put there: strength, what was hard to find, age, where it was bought, how many houses were worth going back to, and whether a house you own a lot from is one name or a whole portfolio, which is the difference between going deep and going wide. THE ONE THAT ARGUES THE TITLE COMES FIRST, and each of them leads on whichever sentence the title was earned from — including its opener, which is keyed to the same chip — so stepping to another title with the arrow moves the profile with it rather than only the words at the top. An opener and two sentences a paragraph, and a paragraph with nothing to show is left out rather than padded. Figures sit inside sentences that are doing work and some sentences carry none, and the numbers that earned the title appear beside it only where no sentence drawn below has already made them. A shelf that earns no title is called a generalist. WHICH TITLES ARE EVEN ON OFFER DEPENDS ON HOW BIG THE SHELF IS. At fifty owned whiskies and above, the eleven specific ones are, and each is decided by its SHARE of the shelf rather than a fixed count — so thirty-six bottles over 110 proof is a strength preference on a shelf of ninety-four and is not one on a shelf of four hundred, and the counts beside each title are only an evidence bar, enough that nothing is claimed off two bottles. Below fifty a shorter list is read instead, and none of the eleven: what the shelf is mostly made of, which region it keeps landing in, whether one house is already showing, whether it has been exploring, whether it is mostly still sealed, how much of it took looking for, and how much of it carries an age statement. Those say what the shelf IS and never what you are for, because a shelf of twenty cannot settle that and two bottles should not be able to swing it. Under twelve there is no title at all.' },
+    def: 'A title the shelf has earned, and under it one sentence saying what earning it says about you — The Sherry Cellar, then You let the cask do the deciding. The title is the shelf and the line is you, so neither repeats the other. On the Also answers to line, the other titles the same shelf earned and this one did not use — press any of them to read your shelf as that title instead — and on the end of that same line the arrow that steps to the next of them, which is how the titles no name is drawn for are reached. Then the profile itself, written as three paragraphs rather than a list of facts, because a list leaves the joining to you and the joining is the profile. EACH PARAGRAPH OPENS ON YOU — one sentence naming a choice, with no figure in it — and then gives the figures that show it. One paragraph says what the shelf is FOR: how many kinds of whiskey are here in real numbers, whether two places are held in equal measure, how many houses it spans and how far across Scotland it reaches. One says what runs through it whatever the category — the wood that beat the others, how many houses you followed it across, what that tastes of, and how much of it carries smoke. One says what it took to put there: strength, what was hard to find, age, where it was bought, how many houses were worth going back to, and whether a house you own a lot from is one name or a whole portfolio, which is the difference between going deep and going wide. THE ONE THAT ARGUES THE TITLE COMES FIRST, and each of them leads on whichever sentence the title was earned from — including its opener, which is keyed to the same chip — so stepping to another title with the arrow moves the profile with it rather than only the words at the top. An opener and two sentences a paragraph, and a paragraph with nothing to show is left out rather than padded. Figures sit inside sentences that are doing work and some sentences carry none, and the numbers that earned the title appear beside it only where no sentence drawn below has already made them. A shelf that earns no title is called a generalist. WHICH TITLES ARE EVEN ON OFFER DEPENDS ON HOW BIG THE SHELF IS. At fifty owned whiskies and above, the ten specific ones are, and each is decided by its SHARE of the shelf rather than a fixed count — so thirty-six bottles over 110 proof is a strength preference on a shelf of ninety-four and is not one on a shelf of four hundred, and the counts beside each title are only an evidence bar, enough that nothing is claimed off two bottles. Below fifty a shorter list is read instead, and none of the ten: what the shelf is mostly made of, which region it keeps landing in, whether one house is already showing, whether it has been exploring, whether it is mostly still sealed, how much of it took looking for, and how much of it carries an age statement. Those say what the shelf IS and never what you are for, because a shelf of twenty cannot settle that and two bottles should not be able to swing it. Under twelve there is no title at all.' },
   { term: 'How a bottle helps the chart', src: 'under any candidate',
     def: 'A bottle you are considering says what it would do to the shape. It clears a gap and the axis moves, with the percentage before and after; it counts toward one and says how many more are needed; or it says nothing, because most bottles change nothing on the chart. Covered means three. A line from a pasted email has only its name, so it speaks to region, category and wood and stays quiet about proof and age.' },
   { term: 'Can you find the caramel?', src: 'Flights, under what you could pour tonight',
@@ -10040,7 +10068,7 @@ L.FEATURES = [
     def: 'Finds what an import leaves behind: one bottle listed twice under two names, a proof or size stuck in a name, a distillery spelled two ways, and entries with little more than a name. It names every bottle and changes nothing on its own; where a screen fixes the problem, it takes you there.' },
   { term: 'Import a collection', src: '',
     def: 'Shelf, Import. Takes a CSV from Only Drams, a spreadsheet of your own, or an export from here. Column names are matched loosely, and an ABV under 60 is read as an ABV and doubled. Nothing is written until you have seen what it found.' },
-  { term: 'Another title for this shelf', src: 'Home, beside the title',
+  { term: 'The other titles, one at a time', src: 'Home, beside the title',
     def: 'Steps to the next of the titles your shelf has earned, ranked strongest first, and keeps stepping until it comes back round to the one you started on. Nothing is hidden and nothing needs undoing. Where you are follows your account to every device. It is offered only where the shelf has earned more than one title.' },
   { term: 'Also answers to', src: 'Home, under the title',
     def: 'The other titles this shelf has earned, up to four of them, and each one is pressable: it reads your shelf as that title, profile and all, rather than stepping you there one title at a time. Four is what fits the line, so a shelf earning more than five keeps the arrow beside them for the rest. A title the round does not carry is drawn as a plain word rather than something to press.' },
@@ -33998,7 +34026,7 @@ L.SUB_FINISH_NAMED = 5;
    ("Once a shelf is of ample size, the share should decide. If not large
    enough, we can't be so specific with tags.")
 
-   Below this the eleven titles below do not apply AT ALL - not because their
+   Below this the ten titles below do not apply AT ALL - not because their
    counts are wrong but because their claims are too specific for the
    evidence: a shelf of twenty cannot be read as a Peat Head or a Full Proof
    without one afternoon's shopping having decided it. L.SMALL_TITLES is what
@@ -34077,10 +34105,14 @@ L.PORTRAIT_TITLES = [
       /* BOTTLES: t.houses is weighted by bottle too. */
       return { n: h.n, why: h.n + ' bottles from ' + h.value };
     } },
-  { id: 'repeat', title: 'Creature of Habit', floor: 4,
-    share: { of: 'owned', min: 0.03 },
-    test: t => ({ n: t.repeats.length,
-      why: t.repeats.length + ' whiskies bought more than once' }) },
+  /* NO REBUY TITLE, AND NO SET THAT RESTS ON ONE ("rebuy is not headline
+     worthy"). It was the only chip with no story sentence - the same
+     standing ruling keeps a rebuy count out of the prose - so it was also
+     the only title whose figure had nowhere to go but a second line under
+     the headline, which is what made one card in the round a different
+     shape. Dropping it answers both at once. `L.repeatRows` still reads
+     rebuys for the recommendations, where buying a bottle again is
+     evidence about that bottle rather than a claim about a collector. */
   /* BZ'S STOCKING RULE: he buys a backup of anything he wants to keep
      having, so a mostly-sealed shelf is a deliberate posture. */
   { id: 'sealed', title: 'Buys Two', floor: 8,
@@ -34191,15 +34223,12 @@ L.PORTRAIT_SETS = [
   { title: 'Smoke and Sherry', ids: ['peat', 'px', 'region'], lift: 1.35 },
   { title: 'Big Smoke', ids: ['peat', 'proof', 'region'], lift: 1.1 },
   { title: 'The Sherry Cellar', ids: ['px', 'sherry', 'house'], lift: 1.25 },
-  { title: 'One House, Deep', ids: ['house', 'repeat', 'sealed'], lift: 1.3 },
   { title: 'The Hunter', ids: ['rare', 'obscure', 'sealed'], lift: 1.4 },
   { title: 'Off the Map', ids: ['obscure', 'breadth', 'rare'], lift: 1.35 },
 
   { title: 'Sweet Smoke', ids: ['peat', 'px'], lift: 1.3 },
   { title: 'One Distillery, All Smoke', ids: ['peat', 'house'], lift: 1.35 },
   { title: 'The Completist', ids: ['house', 'rare'], lift: 1.2 },
-  { title: 'Backup Bottle', ids: ['sealed', 'repeat'], lift: 1.2 },
-  { title: 'Same Order, Every Time', ids: ['house', 'repeat'], lift: 1.15 },
   { title: 'Barrel Proof', ids: ['proof', 'house'], lift: 1.1 },
   /* Lowest of the pairs on purpose: nearly one fact twice. */
   { title: 'Islay First', ids: ['peat', 'region'], lift: 0.9 }
@@ -34231,7 +34260,6 @@ L.PORTRAIT_HAS = {
   region: (p, e) => !!e.region && L.regionOf(p, e.hr) === e.region,
   house: (p, e) => !!e.house && L.houseSame(p.dist, e.house),
   proof: (p) => Number(p.proof) >= L.STRONG_PROOF,
-  repeat: (p, e) => (e.held[p.k] || 0) > 1,
   sealed: (p, e) => e.bottles.some(b => b.k === p.k && b.status !== 'open'),
   rare: (p) => !!L.hardToGet(p),
   obscure: (p) => p.obsc === 'obscure'
@@ -34527,7 +34555,6 @@ L.portraitCtx = function (catalog, bottles) {
        which of them carry two traits at once, and working out "what do I
        own" a second time is the copy rule 30d is for. */
     owned: owned,
-    held: held,
     ctx: {
       obscure: owned.filter(p => p.obsc === 'obscure').length,
       rare: owned.filter(L.hardToGet).length,
@@ -34613,7 +34640,7 @@ L.shelfPortrait = function (catalog, bottles, favs, at, scores) {
      because the verdict sentence depends on the title and the lines depend
      on the verdict sentence. */
   const pick = L.portraitPick(earned, at, L.portraitSets(earned, made.owned, {
-    held: made.held, bottles: bottles || [], hr: L.houseRegion(catalog || {}),
+    bottles: bottles || [], hr: L.houseRegion(catalog || {}),
     house: (t.houses[0] || {}).value, region: (t.regions[0] || {}).value
   }));
   /* THE VERDICT, COMPUTED ONCE AND READ THREE TIMES - drawn on the card,
@@ -34662,8 +34689,7 @@ L.shelfPortrait = function (catalog, bottles, favs, at, scores) {
   const lead = pick ? earned.filter(e => pick.from.indexOf(e.id) >= 0) : [];
   const rest = pick ? earned.filter(e => pick.from.indexOf(e.id) < 0) : earned;
   /* THE STORY KNOWS WHICH CHIPS EARNED THE TITLE, so the movement that
-     argues it can lead and the caption can drop only what a drawn sentence
-     actually made. */
+     argues it leads and its sentence is always drawn. */
   const told = L.shelfStory(t, ctx, L.palateShelf(catalog, bottles, scores),
     L.provenance(bottles || []),
     (L.houseLine(t, catalog, bottles) || {}).text, lead);
@@ -34718,7 +34744,6 @@ L.TITLE_LINES = {
   proof: 'You want it undiluted.',
   house: 'You go back to the doors that worked.',
   obscure: 'You go looking where most people do not.',
-  repeat: 'You know what you like, and you stay with it.',
   region: 'You start at Islay, and not by accident.',
   breadth: 'You buy things to compare them.',
   sealed: 'You buy the second bottle before you open the first.',
@@ -34902,7 +34927,12 @@ L.STORY_OPENERS = {
     house: 'You know when to commit and when to roam.',
     proof: 'Nothing on this shelf was the easy option.',
     rare: 'You went out of your way for a lot of this.',
-    obscure: 'You were not shopping from the front shelf.',
+    /* An opener may share no word with its chip's line below it and none
+       with its own title. Both traps are live here: "the front shelf" says
+       Nobody Else's Shelf back, and "looking" is already in that chip's
+       line. Buys Two rules out "buy" and "two" for sealed the same way. */
+    obscure: 'You were never after the obvious ones.',
+    sealed: 'You are stocked well past tonight.',
     '': 'Every one of these was a decision.'
   }
 };
@@ -34956,7 +34986,20 @@ L.shelfStory = function (t, ctx, pal, prov, depth, lead) {
        argued nowhere. Sentences are already strongest first, so this is a
        stable lift of the relevant one rather than a resort. */
     const sorted = rows.slice().sort((a, b) => mine(b) - mine(a));
-    const take = sorted.slice(0, k === first ? L.STORY_LEAD : L.STORY_REST);
+    /* THE CAP NEVER CUTS A SENTENCE THAT ARGUES THE TITLE. It is a floor of
+       two, not a ceiling of two: a title is up to three chips at once, and
+       where two of them land in one movement the third was dropped - which
+       left the card printing that chip's figure beside the title instead,
+       for that rotation only - "sometimes a profile has a data line under
+       the sentence and sometimes it does not". That is why no title draws a
+       figure beneath it any more: there is nothing left for one to say.
+       Every other sentence still obeys the cap. */
+    const argues = sorted.filter(mine);
+    const cap = k === first ? L.STORY_LEAD : L.STORY_REST;
+    const take = sorted.slice(0, Math.max(cap, argues.length));
+    /* WHICH CHIPS A DRAWN SENTENCE ARGUED. Nothing on a screen reads it:
+       it is how the suite proves every title's own chip reached the page,
+       which is the claim that replaced the caption. */
     take.forEach(r => (r.ids || []).forEach(i => { out.drew[i] = true; }));
     /* A MOVEMENT WITH NO EVIDENCE DRAWS NO OPENER: a claim about somebody's
        shelf with nothing under it is the trivia this replaced, inverted. */
@@ -34967,7 +35010,18 @@ L.shelfStory = function (t, ctx, pal, prov, depth, lead) {
        Sherry opened "You go looking for the smoke" over a sentence about
        sherry casks. The sentences are already in title order above, so
        their own order is the right one. */
-    const keys = take.reduce((a, r) => a.concat(r.ids || []), []);
+    /* WITHIN THE FIRST SENTENCE ONLY. The opener must be keyed to the
+       sentence it opens - sorting the whole list title-first was tried and
+       let a chip from the SECOND sentence name it, which opened Smoke and
+       Sherry on smoke over a sentence about sherry casks. But one sentence
+       can argue several chips at once: the habit movement's figures are one
+       row carrying proof, rare, obscure and sealed, in that fixed order, so
+       Nobody Else's Shelf opened on "Nothing on this shelf was the easy
+       option" - proof's opener, and a stutter on the word shelf. Only the
+       first row's own ids are lifted. */
+    const keys = take.reduce((a, r, i) => a.concat(i ? (r.ids || [])
+      : (r.ids || []).slice().sort((x, y) => (ids.indexOf(y) >= 0 ? 1 : 0)
+        - (ids.indexOf(x) >= 0 ? 1 : 0))), []);
     out.said[k] = [L.storyOpener(k, keys, wood)]
       .concat(take.map(r => r.s)).filter(Boolean).join(' ');
   });
@@ -34979,15 +35033,16 @@ L.storyParagraphs = function (st) {
   return (o.order || []).map(k => (o.said || {})[k]).filter(Boolean);
 };
 
-/* THE CAPTION IS WHAT THE STORY DID NOT SAY. It is the title's evidence in
- * figures, and a chip whose figures a drawn sentence has just made properly
- * reads as a stutter two inches under the title. Asked against the
- * sentences actually drawn, so a chip no sentence reached keeps its
- * evidence - which is the whole reason the caption still exists. */
+/* THE CAPTION IS WHAT THE STORY COULD NOT SAY, and it is a fallback rather
+ * than a summary: a figure a drawn sentence has just made properly reads as
+ * a stutter two inches under the title. It fires only where the movement
+ * that would argue the title had no evidence to draw at all, which on a
+ * filled-in shelf is no title at all - so the card keeps one shape - and on
+ * a sparse one is the difference between a title with evidence and a title
+ * with none. */
 L.captionOf = function (lead, st) {
   const drew = (st || {}).drew || {};
-  return (lead || []).filter(e => !drew[e.id]).map(e => e.why)
-    .join(' · ');
+  return (lead || []).filter(e => !drew[e.id]).map(e => e.why).join(' · ');
 };
 
 /* TWO THINGS HELD IN EQUAL MEASURE. Nobody arrives at Islay and Kentucky
@@ -35152,9 +35207,41 @@ L.storyHabit = function (t, ctx, prov, depth) {
   }
   if (c.rare >= L.HABIT_MARK) {
     marks.push({ id: 'rare', s: c.rare + ' that took real hunting' });
-  } else if (c.obscure >= L.HABIT_MARK) {
+  }
+  /* NOT `else if` ON RARE, WHICH IS WHAT IT WAS, and this reverses a
+     reasoned decision rather than fixing an oversight. The rule was "only
+     one of the two, because saying both counts says the same thing twice
+     from two fields".
+
+     THE TWO FIELDS ARE INDEPENDENT, which that rule's own fixture shows:
+     Natterjack is `obsc: 'obscure', alloc: 'common'` - unknown AND easy to
+     buy - and Eagle Rare is `known` AND `rare`. Hard to come by and nobody
+     has heard of it are different facts about different bottles, so a
+     shelf may honestly be both: BZ's is 72 and 44.
+     AND THE COST OF SUPPRESSING ONE WAS A TITLE WITH NOTHING UNDER IT.
+     Nobody Else's Shelf is earned on the obscure count, and that count was
+     said NOWHERE in the profile whenever the rare count also cleared. */
+  if (c.obscure >= L.HABIT_MARK) {
     marks.push({ id: 'obscure',
       s: c.obscure + ' most drinkers could not place' });
+  }
+  /* A CHIP THAT CAN EARN A TITLE NEEDS A SENTENCE UNDER IT, and obscure
+     above and sealed here had none - so the card printed their figure
+     beside the title instead, for those rotations only, which is the
+     inconsistency this was found by ("sometimes a profile has a data line
+     under the sentence and sometimes it does not").
+
+     REBUYS ARE DELIBERATELY NOT HERE, and there is no longer a title that
+     wants them. A rebuy says something about one bottle and nothing about a
+     palate: the count was added and removed twice before on that reasoning,
+     and the chip that earned a headline from it is gone ("rebuy is not
+     headline worthy"). §232 asserts the count stays out of the prose.
+
+     THE SAME FIGURE THE CHIP IS EARNED ON: the sealed chip reads
+     ctx.sealed, so counting it a second way would be the rule written
+     twice. */
+  if (c.sealed >= L.HABIT_MARK) {
+    marks.push({ id: 'sealed', s: c.sealed + ' still sealed' });
   }
   if (age.old >= L.HABIT_MARK) {
     marks.push({ id: '', s: age.old + ' at fifteen years or more' });
@@ -35169,10 +35256,13 @@ L.storyHabit = function (t, ctx, prov, depth) {
   }
   if (depth) out.push({ ids: ['house'], s: depth });
   const houses = t.houses || [];
-  const again = houses.filter(h => h.n >= 2).length;
-  if (again >= L.RETURNED_FLOOR && houses[0]) {
+  /* HOUSES REVISITED, which is not the bottlings bought twice above: one is
+     104 houses of which 55 were worth returning to, the other is 14 bottles
+     bought again. Named apart because they were both `again`. */
+  const revisited = houses.filter(h => h.n >= 2).length;
+  if (revisited >= L.RETURNED_FLOOR && houses[0]) {
     out.push({ ids: [], s: 'Of the ' + houses.length + ' houses here, '
-      + again + ' earned a second visit.' });
+      + revisited + ' earned a second visit.' });
   }
   /* Where it came from, once there is enough of it to be a habit rather
    * than two receipts. A shop that sold more than anywhere else is part of
@@ -39396,9 +39486,18 @@ function layOutHeaders() {
       home.title = 'Home';
       home.setAttribute('aria-label', 'Home');
       home.innerHTML = '<img src="./mark.png" alt="">';
-      home.onclick = () => { renderHome(); show('home'); };
+      home.onclick = goHome;
       hdr.insertBefore(home, hdr.firstChild);
     }
+
+    /* AND HOME'S OWN ICON AND NAME, wired by the same sweep that wires
+       every other header's mark. They are markup rather than built here,
+       because they carry the tagline and the version line with them - but
+       the handler belongs where the other one is, and the app uses no
+       inline onclick anywhere. */
+    document.querySelectorAll('.brandhome').forEach(b => {
+      if (!b.onclick) b.onclick = goHome;
+    });
 
     /* 2. The title, and anything that came after it stacked underneath. */
     const h1 = hdr.querySelector('h1');
@@ -39558,6 +39657,17 @@ window.addEventListener('popstate', ev => {
     _navBack = false;
   }
 });
+
+/* THE ONE WAY HOME. Every tab's header mark went here already and Home's
+   own icon and name did not - measured on 2026-12-08: eight tabs offered a
+   way home from the header and Home itself offered none, which is the one
+   screen long enough to need the scroll back to the top that `show` ends
+   with. Two things press it now, so it is a function rather than two copies
+   of one line (rule 30d). */
+function goHome() {
+  renderHome();
+  show('home');
+}
 
 function show(name, isReturn) {
   /* Headers are rebuilt by renders, so the layout is reapplied on every
@@ -43475,7 +43585,12 @@ function portraitHead(port) {
     step = el('button', 'portveto portturn', '↻');
     step.type = 'button';
     const at = (port.portAt || 0) + 1;
-    step.title = 'Another title for this shelf (' + at + ' of '
+    /* IT SAYS WHAT IT IS FOR NOW THE NAMES BESIDE IT ARE PRESSABLE. Asked
+       whether the arrow is still needed once a name can be pressed: four
+       names are drawn and the round is fifteen, and showing all fourteen
+       others measured 161px against 73px at 390px - so it keeps eleven
+       titles reachable for the 24px it already occupies. */
+    step.title = 'The other titles, one at a time (' + at + ' of '
       + port.portN + ')';
     step.setAttribute('aria-label', step.title);
     step.onclick = () => portraitGoTo((port.portAt || 0) + 1, port.portN,
@@ -43503,7 +43618,7 @@ function portraitHead(port) {
     /* A NAME YOU CAN PRESS, which is what was asked for: the step moves one
        place at a time and these names ARE places in the round. They do not
        replace the step - only four of them are drawn and the round is
-       fifteen long, so dropping it would strand eleven titles.
+       fourteen long, so dropping it would strand ten titles.
 
        A NAME THE ROUND DOES NOT CARRY IS DRAWN AS A LABEL, not as a dead
        control: a name with nowhere to go is not something to press. It
@@ -64950,7 +65065,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.71</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.72</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

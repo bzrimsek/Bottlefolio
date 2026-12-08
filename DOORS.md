@@ -400,7 +400,7 @@ QUESTION, not the name you were going to use.
 - **`L.canonOf`** — ONE DOOR FOR "WHERE DOES THIS NUMBER COME FROM"
 - **`L.canonSay`** — SAID IN A CLAUSE, for the end of a sentence the screen is already
 - **`L.canonSentence`** — THE SAME THING AS A SENTENCE OF ITS OWN
-- **`L.captionOf`** — THE CAPTION IS WHAT THE STORY DID NOT SAY
+- **`L.captionOf`** — THE CAPTION IS WHAT THE STORY COULD NOT SAY, and it is a fallback rather
 - **`L.cardsFrom`** — _no comment above it_
 - **`L.carriesCase`** — _no comment above it_
 - **`L.carryCustomToGraves`** — AN EMPTY ONE GOES

@@ -1857,7 +1857,7 @@ check('no fixed svg id is emitted by a repeated drawing',
        taste pairs; 'Your shelf' is the other chip on that row and is NOT
        here, because the masthead above it draws those same words and the
        check would pass on them whether the chip existed or not - the way
-       'Another title for this shelf' passed on its own App use entry. */
+       'The other titles, one at a time' passed on its own App use entry. */
     'Score what you own', 'Skip this one', 'Rate your shelf',
     /* AND A BUDDY PICKED AS THE PERSON IN THE ROOM. The Who-is-here list was
        L.guestList only, so somebody holding an account could not be chosen at
@@ -1926,12 +1926,17 @@ check('no fixed svg id is emitted by a repeated drawing',
        a rotation. One control replaced two, and it is named here - and the
        two that went are NOT on the list, which is how it should be.
 
-       ITS NAME IS BUILT, NOT WRITTEN: `'Another title for this shelf (' +
+       ITS NAME IS BUILT, NOT WRITTEN: `'The other titles, one at a time (' +
        at + ...`, because the control counts the titles it steps through. No
        whole literal of it exists in the app at all, so the check that asked
        for one found the App use entry instead and passed either way. That
-       is why the name is matched from its opening quote now. */
-    'Another title for this shelf',
+       is why the name is matched from its opening quote now.
+
+       v2.9.72: it was 'Another title for this shelf' until the names beside
+       it became pressable. Those names reach four titles and the round is
+       fifteen, so this is what reaches the rest - and the name says that
+       rather than describing a step. */
+    'The other titles, one at a time',
     /* v1.9.40 */
     /* THE WISHLIST'S OWN BUTTON. 'Text the list, or text a link' was the App
        use heading over two messages; the buttons are this one and 'Make a
@@ -2015,7 +2020,7 @@ check('no fixed svg id is emitted by a repeated drawing',
 
      THE FAULT THIS FIXES, 2026-11-06: the haystack was the whole file, App
      use included, so an App use entry naming its own control satisfied the
-     test for that control existing. 'Another title for this shelf' is the
+     test for that control existing. 'The other titles, one at a time' is the
      case that showed it - the only whole literal of that name in the file is
      the App use entry, because the control builds its name by concatenation
      - and the check passed whether the control was on screen or not. Every

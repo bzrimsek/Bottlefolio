@@ -5100,17 +5100,32 @@ sec('a shared trait has to be a habit, not an inventory');
       L.hardToGet({ alloc: 'rare', scar: 'exclusive' }),
       L.hardToGet({ alloc: 'common', scar: 'standard' }), L.hardToGet({})],
     [true, true, true, false, false]);
-  /* A FIGURE ALWAYS, AND ONLY ONE OF THE TWO. Suppressing the whole line
-     threw away a real number to avoid one false sentence; saying both
-     counts says the same thing twice from two fields. It lived in
-     L.labelLine, which drew a bullet and went when the bullets did, and
-     the rule is a mark of the habit movement now. */
+  /* BOTH COUNTS, AND THIS REVERSES THE RULE THAT SAID ONE. It was "only
+     one of the two, because saying both counts says the same thing twice
+     from two fields" - and the fixtures a few lines above disprove the
+     premise: Natterjack is `obsc: 'obscure', alloc: 'common'`, unknown AND
+     easy to buy, while Eagle Rare 10 is `known` AND `rare`. They are
+     different facts about different bottles, so a shelf is honestly both;
+     BZ's is 72 and 44.
+
+     AND SUPPRESSING ONE LEFT A TITLE WITH NOTHING UNDER IT. Nobody Else's
+     Shelf is earned on the obscure count, and that count appeared NOWHERE
+     in the profile whenever the rare count also cleared - so the card fell
+     back to printing the figure beside the title for that rotation only,
+     which is the inconsistency this was found by. */
   const hardT = { owned: 40, houses: [], proof: {}, age: {} };
   const hardSays = c => L.storyHabit(hardT, c).map(r => r.s).join(' ');
-  eq('what was hard to get is the figure where there is any',
+  eq('both what was hard to get and what nobody knows are figures',
     [/\b105\b/.test(hardSays({ rare: 105, obscure: 48 })),
-      /could not place/.test(hardSays({ rare: 105, obscure: 48 }))],
-    [true, false]);
+      /could not place/.test(hardSays({ rare: 105, obscure: 48 })),
+      /\b48\b/.test(hardSays({ rare: 105, obscure: 48 }))],
+    [true, true, true]);
+  /* AND NEITHER IS SAID WHERE IT IS NOT A HABIT, which is what keeps this
+     from being "say everything". */
+  eq('and under the mark neither is said',
+    [/\b9\b/.test(hardSays({ rare: 9, obscure: 9 })),
+      /could not place/.test(hardSays({ rare: 9, obscure: 9 }))],
+    [false, false]);
   eq('and the obscure count takes over where nothing was',
     [/\b48\b/.test(hardSays({ rare: 0, obscure: 48 })),
       /could not place/.test(hardSays({ rare: 0, obscure: 48 }))],
@@ -16203,16 +16218,19 @@ sec('§232 the portrait a shelf earns');
       /\{wood\}/.test(L.storyOpener('scope', ['breadth'], ''))],
     [L.STORY_OPENERS.scope[''], false]);
 
-  /* THE CAPTION IS WHAT THE STORY DID NOT SAY, asked against the sentences
+  /* THE CAPTION IS A FALLBACK, NOT A SUMMARY, asked against the sentences
      actually DRAWN rather than a table of chip names. Both directions are
      the point: a figure the prose has just made properly read as a stutter
-     two inches above it, and a chip no drawn sentence reached would
-     otherwise have lost its evidence altogether. This shelf earns PX Lover
-     and is too small for the signature movement, so it keeps its caption. */
-  eq('a title the story did not argue keeps its caption',
+     two inches above it, and a chip whose movement had no evidence at all
+     would otherwise lose its evidence altogether. This shelf earns PX Lover
+     and is too small for the signature movement, so it keeps its caption -
+     and a sparse shelf is the only case left where one is drawn. */
+  eq('a title whose movement said nothing keeps its caption',
     /8 whiskies finished in Pedro Ximenez/.test(pxP.why), true);
   eq('and the movement that would have argued it stayed silent',
     pxP.told.said.signature, '');
+  eq('and the shelf that earns no title still counts itself',
+    /\d+ whiskies and no single thing/.test(plain.why), true);
   eq('a chip no sentence argued keeps its caption whatever was said',
     L.captionOf([{ id: 'sealed', why: '20 of 30 still sealed' }],
       { drew: { sherry: true, proof: true } }),
@@ -16225,11 +16243,11 @@ sec('§232 the portrait a shelf earns');
       L.captionOf([{ id: 'sherry', why: '65 sherried' }], null)],
     ['65 sherried', '65 sherried']);
 
-  /* A SENTENCE THE BUDGET NEVER DREW MUST NOT SILENCE THE CAPTION, which is
-     the exact fault a chip-to-movement table had: Islay Regular is a scope
-     chip, scope's Scotland sentence is its third, and a movement that is
-     not leading draws one - so the table dropped the caption for a sentence
-     nobody ever read, and the title was left with no evidence anywhere. */
+  /* THE BUDGET MUST NOT CUT A SENTENCE THE TITLE NEEDS. Islay Regular is a
+     scope chip, scope's Scotland sentence is its third, and a movement that
+     is not leading draws one - so under a plain cap of two the title was
+     left with no evidence anywhere, which is what the caption used to
+     paper over. The cap is a floor for the title's own chips instead. */
   const scotT = wood => ({ owned: 300,
     styles: [{ value: 'bourbon', n: 40 }, { value: 'scotch', n: 30 },
       { value: 'irish', n: 20 }],
@@ -16242,11 +16260,17 @@ sec('§232 the portrait a shelf earns');
   eq('the Scotland sentence leads where the region earned the title',
     [/Scotland/.test(scotLed.said.scope), !!scotLed.drew.region],
     [true, true]);
-  eq('and where another movement led, the caption keeps that figure',
-    L.captionOf([{ id: 'region', why: '20 bottles from Islay' }],
-      L.shelfStory(scotT([{ value: 'sherry', n: 65, houses: ['a'] }]), {},
-        null, null, null, [{ id: 'sherry', why: '65 sherried' }])),
-    '20 bottles from Islay');
+  /* TWO CHIPS, TWO MOVEMENTS, AND THE SECOND ONE IS A THIRD-PLACE SENTENCE
+     IN A MOVEMENT THAT IS NOT LEADING. Both still have to reach the page:
+     this is the case a cap of two silently dropped. */
+  const scotBoth = L.shelfStory(
+    scotT([{ value: 'sherry', n: 65, houses: ['a'] }]), {}, null, null, null,
+    [{ id: 'sherry', why: '65 sherried' },
+      { id: 'region', why: '20 bottles from Islay' }]);
+  eq('both of a title’s chips are drawn, in whichever movement they fall',
+    [!!scotBoth.drew.sherry, !!scotBoth.drew.region,
+      /Scotland/.test(scotBoth.said.scope)],
+    [true, true, true]);
 
   /* NO REBUY COUNT, IN THE PARAGRAPH OR THE BULLETS. It is a standing
      ruling - "no real pattern to my rebuys and not real reason that should
@@ -16257,10 +16281,10 @@ sec('§232 the portrait a shelf earns');
      and to it leaving. A rebuy says something about one bottle and nothing
      about a palate, which is what these sentences are for.
 
-     The Creature of Habit title keeps its own line, which is the collector
-     half of a title the shelf earned rather than a figure presented as a
-     conclusion - that distinction is the ruling, so it is asserted here
-     too and not just assumed. */
+     THE CHIP IS GONE TOO ("rebuy is not headline worthy"), which is the
+     other half of the same ruling: a count kept out of the prose had
+     nowhere left to sit but a line under the title, and that made one card
+     in the round a different shape. §331d asserts none of them draws one. */
   /* ON A SHELF THAT ACTUALLY HAS REBUYS, which is the whole of whether this
      can fail: the first version of this assertion read the fixtures above,
      neither of which has a repeat, so putting the sentence back passed it.
@@ -23956,7 +23980,7 @@ sec('\u00a7331b a combined title describes bottles that exist');
   const chip = (id, n) => ({ id: id, n: n, lift: 1, why: id + ' ' + n,
     title: id });
   const made = L.portraitCtx(cat, bottles);
-  const env = { held: made.held, bottles: bottles,
+  const env = { bottles: bottles,
     hr: L.houseRegion(cat), house: 'Buffalo Trace', region: 'Islay' };
 
   eq('four bottlings are heavily peated', made.owned
@@ -24052,8 +24076,22 @@ sec('\u00a7331d the round, so a name can be pressed');
   const E = require('./engine.js');
   const his = E.shelf();
   const port = L.shelfPortrait(E.catalogFor(his), his.bottles, {}, 0);
-  eq('his round is fifteen long', port.portN, 15);
+  eq('his round is fourteen long', port.portN, 14);
   eq('and the card names four others', port.also.length, 4);
+  /* EVERY CARD IN THE ROUND IS THE SAME SHAPE - "sometimes a profile has a
+     data line under the sentence and sometimes it does not". One rotation
+     drew one, Creature of Habit, because a rebuy count may not go in the
+     prose and so had nowhere else to sit; the title is gone ("rebuy is not
+     headline worthy") and no other chip on a filled-in shelf leaves its
+     movement with nothing to say. Counted over the WHOLE round, because the
+     odd one out was the eighth of fifteen and reading only the first would
+     have passed throughout. */
+  const lined = [];
+  for (let i = 0; i < port.portN; i++) {
+    const r = L.shelfPortrait(E.catalogFor(his), his.bottles, {}, i);
+    if (r.why) lined.push(r.title + ': ' + r.why);
+  }
+  eq('no card in his round draws a figure under the title', lined, []);
   port.also.forEach(a => {
     eq('the card can send you to ' + a.title,
       port.portTitles.indexOf(a.title) >= 0, true);
@@ -37856,14 +37894,16 @@ sec('\u00a7504 once a shelf is of ample size the share decides');
   for (let i = 0; i < his.portN; i++) {
     mine.push(L.shelfPortrait(shelfCat, data.bottles, {}, i).title);
   }
-  eq('his shelf is read by the eleven', his.owned >= L.PORTRAIT_AMPLE, true);
-  /* THE TEN SINGLE CHIPS, which is what this guard is about: a share
+  eq('his shelf is read by the ten', his.owned >= L.PORTRAIT_AMPLE, true);
+  /* THE NINE SINGLE CHIPS, which is what this guard is about: a share
      measured against the wrong denominator. The Sherry Cellar stood in this
      list and does not belong in it - it is a SET (px + sherry + house), and
      all three of its parts are named here in their own right. It is gone
-     from his rotation on purpose, asserted below. */
+     from his rotation on purpose, asserted below. Creature of Habit was
+     the tenth and is gone from the app ("rebuy is not headline worthy").
+     */
   ['Peat Head', 'Islay Regular', 'Deep on One House', 'Full Proof',
-    'Creature of Habit', 'Nobody Else\u2019s Shelf',
+    'Nobody Else\u2019s Shelf',
     'Been Everywhere', 'Unicorn Chaser', 'PX Lover', 'Sherry Bomb']
     .forEach(name => {
       eq('his shelf still earns ' + name, mine.indexOf(name) >= 0, true);
