@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.83  Build 2026-12-09 02:53 PM ET
+     Version : v2.9.84  Build 2026-12-09 03:24 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.84  2026-12-09  The shelf row, rebuilt around the name - and the star and the score became one control.
 // v2.9.83  2026-12-09  Your shelf rows now carry the colour of the whisky in the bottle, where the cask and the years say what that colour is.
 // v2.9.82  2026-12-09  The first build of the v3.0 repaint, and it is the guard rather than the paint: nothing in this project measured contrast, so a new palette could…
 // v2.9.81  2026-12-09  Double-checking that a flight is still viable found that Open it never saved at all, and that nine screens left the flights answering from data that…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.77  2026-12-09  The host gets a participant sheet, always.
 // v2.9.76  2026-12-09  A spin may land on one bottle, and it now says so rather than looking broken.
 // v2.9.75  2026-12-08  Six faults found by opening the app, and the one check that would have caught the worst of them.
-// v2.9.74  2026-12-08  Four more figures in the app that disagreed with the code, found by sweeping for the fault class the build before this one turned up rather than by…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -438,6 +438,14 @@ body.typing nav{display:none}
   border:none;background:transparent;color:var(--mute);font-size:16px;
   line-height:1;cursor:pointer}
 .favstar[data-on="true"]{color:var(--gold)}
+/* FIVE STARS ARE ONE CONTROL, not five. Each rung at a tappable size would be
+   a 75px row of five targets; as a readout it is one target that opens the
+   sheet which already asks the question, and it still shows the answer at a
+   glance - which five screens of rungs did not, until they marked the one
+   chosen. The unfilled stars stay quiet so the filled ones carry the reading. */
+.favstar.stars{width:auto;min-width:44px;padding:0 4px;font-size:13px;
+  letter-spacing:1px;color:var(--line);white-space:nowrap}
+.favstar.stars[data-on="true"]{color:var(--gold)}
 /* Quiet until wanted: a finding is a suggestion, and the way to refuse one
    should not compete with the suggestion itself. */
 .dismiss{flex:none;width:26px;height:26px;padding:0;margin-left:6px;
@@ -1532,11 +1540,12 @@ nav button[aria-current="page"]{
 .item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
   background:var(--bar,var(--t-other))}
 /* The classes are t-*, set by typeClass. */
-.item.t-bourbon{--bar:var(--t-bourbon)}
-.item.t-scotch{--bar:var(--t-scotch)}
-.item.t-irish{--bar:var(--t-irish)}
-.item.t-rye{--bar:var(--t-rye)}
-.item.t-malt{--bar:var(--t-malt)}
+.t-bourbon{--bar:var(--t-bourbon)}
+.t-scotch{--bar:var(--t-scotch)}
+.t-irish{--bar:var(--t-irish)}
+.t-rye{--bar:var(--t-rye)}
+.t-malt{--bar:var(--t-malt)}
+.t-other{--bar:var(--t-other)}
 /* A sealed bottle is the same whisky, dimmed — not a different color. */
 .item.sealed::before{opacity:.38}
 /* A row with controls sizes to whatever it holds. Three fixed columns meant
@@ -1612,8 +1621,31 @@ nav button[aria-current="page"]{
      nobody and 408px of fixed width in a 356px row, so the name's 1fr
      resolved to 0px and every bottle read as just its house ("Which bunni?"). Sized to what each cell holds at 12px, so
      the columns still line up down the list and the name keeps the rest. */
-  .item.cols7{gap:4px;
-    grid-template-columns:minmax(0,1fr) 38px 36px 18px 34px 52px}
+  /* THE NAME GETS THE WIDTH AND EVERYTHING ELSE GETS THE LINE UNDER IT.
+     Six tracks were defined and seven things are drawn, so Pour it fell to a
+     grid line of its own: a 124px button alone under a name squeezed into
+     132px, which is why a shelf row stood 130px tall and under three bottles
+     reached the screen ("lots of white space", "even the pour
+     button takes lots of space"). The name had THREE clamped lines of about
+     sixteen characters; across the full width it has two of about forty-five,
+     so it both reads better and takes less room.
+
+     FLEX RATHER THAN MORE TRACKS, because the row is given however many
+     things a row is given - a seventh track would be wrong again the next
+     time a control is added, which is the fault being fixed. */
+  .item.cols7{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+  .item.cols7 > :first-child{flex:0 0 100%}
+  .item.cols7 .nm{-webkit-line-clamp:2;line-clamp:2}
+  /* The facts and the controls share the second line, controls to the right. */
+  .item.cols7 .favstar:first-of-type{margin-left:auto}
+  /* WHAT THE NUMBERS ARE. Stacked, 93.7 and 1 sit with nothing above them to
+     say which is which - the seven columns used to answer that by position,
+     and a title attribute answers nothing on a phone ("need some
+     clues: Proof: Price: Qty:"). The money keeps no label because the $ is
+     one, and the line has no room to spare. */
+  .item.cols7 > .pf:not(.money):not(.have)::before{content:'Proof ';
+    color:var(--mute);font-weight:400}
+  .item.cols7 .have::before{content:'Qty ';color:var(--mute);font-weight:400}
   .item .pf,.item .money,.item .have{flex:0 0 auto;text-align:right}
   .item .money,.item .have{font-size:12px}
   .item .favstar,.item .pourglass{flex:0 0 auto}
@@ -1925,11 +1957,14 @@ button.respline:hover{opacity:1;text-decoration:underline}
 .scroller::-webkit-scrollbar{display:none}
 .scroller .chip{flex:none}
 .sealed .nm{color:var(--mute)}
+/* THE DOT AND THE BAR SAY ONE THING. The dot carried five rules of its own, so
+   a row whose bar had been painted its whisky's own colour still had a dot
+   saying bourbon amber - two marks on one row answering one question
+   differently (rule 30d), and the dot is the one a reader actually sees: 7px
+   filled against a 3px edge. Both read --bar now, which the type sets and a
+   row that knows its own colour overrides. */
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:middle;
-  margin-right:6px;background:var(--t-other)}
-.t-bourbon .dot{background:var(--t-bourbon)} .t-scotch .dot{background:var(--t-scotch)}
-.t-irish .dot{background:var(--t-irish)}     .t-rye .dot{background:var(--t-rye)}
-.t-malt .dot{background:var(--t-malt)}       .t-other .dot{background:var(--t-other)}
+  margin-right:6px;background:var(--bar,var(--t-other))}
 /* Sealed reads as a ring rather than a fill: the bottle exists, it is not open. */
 .sealed .dot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
 .item .ty{font-weight:600}
@@ -3456,8 +3491,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.83';
-const BUILD_TIME  = '2026-12-09 02:53 PM ET';
+const APP_VERSION = '2.9.84';
+const BUILD_TIME  = '2026-12-09 03:24 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -11002,6 +11037,24 @@ L.SCORE_WEIGHT = { 1: 0, 2: 0.5, 3: 1, 4: 2, 5: 3 };
    it in L.GUIDE_VERDICT_ASK; two wordings of one question is how a person
    comes to think they are being asked two things. */
 L.SCORE_ASK = 'What do you make of it?';
+
+/* THE TOP RUNG IS THE FAVOURITE. A row carried two ways to say "I like this"
+   - a star to mark it and a 1-5 score beside it - which is one question with
+   two doors (rule 30d), and the two could disagree: a bottle starred and
+   scored 2 said both things at once. Measured before merging them, with 46
+   favourites set against none: what to buy did not move, the portrait title
+   did not move, and only tasteProfile changed - a field nothing a reader sees
+   reads. Scores reach the recommendations through palateShelf; the star
+   reached almost nothing. */
+L.SCORE_FAV = 5;
+
+/* The rungs drawn as a row of stars, filled up to the score. A readout, not
+   five controls: five taps of 16px would each sit under the 44px floor every
+   other control here is held to, so the row SHOWS this and opens the sheet. */
+L.scoreStars = function (v) {
+  const on = L.scoreOk(v) ? Number(v) : 0;
+  return L.SCORES.map(n => (n <= on ? '\u2605' : '\u2606')).join('');
+};
 
 /* WHAT TO SAY BACK. The verb differs because one caller has also just
    written the pour - "Logged" there, "Noted" where the pour was already in
@@ -40047,34 +40100,15 @@ const STATUS_FILTERS = [['open', 'Open'], ['sealed', 'Sealed'],
 // A favorite is a property of the WHISKY rather than of a bottle: three
 // bottles of the same thing are one favorite, and it survives finishing
 // one and opening the next.
-function isFav(k) { return !!(S.favs || {})[k]; }
-
-function toggleFav(k, after) {
-  if (!S.favs) S.favs = {};
-  /* Unstarring records a removal. favs merges by union, so without this
-     the star comes straight back from the other device. */
-  if (S.favs[k]) {
-    delete S.favs[k];
-    S.removed = L.tombstone(S.removed, 'v:' + k);
-  } else {
-    S.favs[k] = 1;
-    if (S.removed) delete S.removed['v:' + k];   // starred again
-  }
-  save_();
-  if (after) after();
+/* A FAVOURITE IS A FIVE. The star and the score were two answers to one
+   question, so the top rung is the mark now and nothing else sets it. The old
+   flag is still read, because marks already made on a device must not vanish
+   when the app that made them is updated. */
+function isFav(k) {
+  return L.scoreOf(k, S.scores) === L.SCORE_FAV || !!(S.favs || {})[k];
 }
 
-function favStar(k, after) {
-  const b = el('button', 'favstar');
-  b.type = 'button';
-  b.textContent = isFav(k) ? '\u2605' : '\u2606';
-  b.dataset.on = isFav(k);
-  b.title = isFav(k) ? 'A favorite' : 'Mark as a favorite';
-  b.setAttribute('aria-label', b.title);
-  b.setAttribute('aria-pressed', isFav(k));
-  b.onclick = ev => { ev.stopPropagation(); toggleFav(k, after); };
-  return b;
-}
+
 
 /* THE WHOLE SHELF OF BOOKS, broken where the engine says. A zero-height
    full-width item is how a flex row is broken; which tile begins the bar is
@@ -41692,9 +41726,12 @@ function showBottle(k) {
     find.onclick = () => window.open(findUrl, '_blank', 'noopener');
     _act.find = find;
   }
-  const fav = el('button', 'btn btn-sm', isFav(k) ? '\u2605 Favorite'
-    : '\u2606 Favorite');
-  fav.onclick = () => toggleFav(k, () => showBottle(k));
+  /* THE SAME QUESTION AS THE SHELF ROW. A Favorite toggle here and a 1-5
+     score on the row were two ways to say one thing, and they could
+     disagree - a bottle marked a favourite and scored 2 said both at once.
+     The top rung is the mark now, so this draws the rungs. */
+  const fav = scoreIcon(k, () => showBottle(k), p.name, true);
+  fav.classList.add('big');
   _act.fav = fav;
 
   if (L.pourable(k, S.bottles)) _act.pb = pourBtn(k);
@@ -43837,16 +43874,26 @@ function askAfterPour(p, entry) {
    are the row's two opinion controls and redraw the same way. */
 function redrawShelf() { renderShelfFilters(); renderShelf(); }
 
+/* ONE OPINION PER ROW. It was a star AND a Rate chip - two controls saying
+   one thing, and the pair pushed Pour it onto a line of its own. */
 function rowOpinion(row, k) {
-  row.appendChild(favStar(k, redrawShelf));
-  row.appendChild(scoreIcon(k, redrawShelf));
+  row.appendChild(scoreIcon(k, redrawShelf, undefined, true));
 }
 
-function scoreIcon(k, after, say) {
+/* The score as a row of stars, opening the sheet that already asks it. */
+
+/* THE SCORE ON A ROW, as a number or as five stars. Two functions drew it
+   and both spelled out the same title, which the copy check caught; `stars`
+   is the reading, not a second control. A row of five tappable rungs would
+   be five targets under the 44px floor, so the stars SHOW the answer and
+   open the sheet that already asks it. */
+function scoreIcon(k, after, say, stars) {
   const b = el('button', 'favstar');
   b.type = 'button';
   const had = L.scoreOf(k, S.scores);
-  b.textContent = had === null ? 'Rate' : String(had);
+  b.textContent = stars ? L.scoreStars(had)
+    : had === null ? 'Rate' : String(had);
+  if (stars) b.classList.add('stars');
   b.dataset.on = had !== null;
   b.title = had === null ? L.SCORE_ASK
     : 'You said ' + had + ' \u00b7 ' + L.SCORE_SAY[had];
@@ -52555,17 +52602,8 @@ function redrawNameHost() {
   if (st && st.classList.contains('on')) renderSettings();
 }
 
-/* The big star on a bottle's page, drawn for its current state.
-   switchRow (below): `sub` says what the setting means, because for a
+/* switchRow (below): `sub` says what the setting means, because for a
    privacy switch "Off" alone is half the information. */
-function drawFavStar(btn, k) {
-  btn.className = 'favstar big';
-  btn.textContent = isFav(k) ? '\u2605' : '\u2606';
-  btn.setAttribute('aria-label',
-    isFav(k) ? 'Remove from favorites' : 'Mark as a favorite');
-  btn.setAttribute('aria-pressed', isFav(k) ? 'true' : 'false');
-  return btn;
-}
 
 /* WHAT A GUEST MAY BE POURED. Off, and a standing answer rather than a
    switch on the guest card: BZ, 2026-09-20 - "i doubt I'd crack a bottle
@@ -59241,7 +59279,7 @@ function bottleTitle(h, p, k, fav) {
   const t = el('h2'); t.style.fontSize = '21px'; t.style.color = 'var(--ink-deep)';
   t.textContent = p.name;
   trow.appendChild(t);
-  trow.appendChild(drawFavStar(fav, k));
+  trow.appendChild(fav);
   h.appendChild(trow);
   if (!p.mine) return;
   const own = el('div'); own.style.marginTop = '6px';
@@ -65498,7 +65536,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.83</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.84</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

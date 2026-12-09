@@ -7197,6 +7197,20 @@ const lum = h => {
 eq('it darkens at every step', L.COLOUR_SCALE
   .filter((c, i) => i && lum(c.hex) >= lum(L.COLOUR_SCALE[i - 1].hex))
   .map(c => c.name), []);
+sec('the rungs drawn as stars, and the top rung as the favourite');
+eq('five stars, always', L.scoreStars(3).length, L.SCORES.length);
+eq('filled up to the score', L.scoreStars(3), '\u2605\u2605\u2605\u2606\u2606');
+eq('a five fills them all', L.scoreStars(5), '\u2605\u2605\u2605\u2605\u2605');
+eq('and no score fills none', L.scoreStars(null), '\u2606\u2606\u2606\u2606\u2606');
+// A VALUE THAT IS NOT A RUNG IS NOT A SCORE. scoreClear stamps a 0 rather
+// than deleting, because a removed key comes straight back from the other
+// device - so 0 has to read as none here too.
+eq('a cleared score shows none', L.scoreStars(0), L.scoreStars(null));
+eq('and nonsense shows none', L.scoreStars('yes'), L.scoreStars(null));
+eq('the favourite is the top rung',
+  L.SCORE_FAV, L.SCORES[L.SCORES.length - 1]);
+eq('which is a rung at all', L.scoreOk(L.SCORE_FAV), true);
+
 sec('what colour the whisky is, from its cask and its years');
 eq('a sherry cask reads as mahogany',
   L.liquidColour({ fin: 'Oloroso', age: 12 }).name, 'mahogany');

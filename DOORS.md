@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1210 |
+| functions | 1211 |
 | tables | 270 |
-| carrying a stated purpose | 983 |
+| carrying a stated purpose | 984 |
 
 ## Tables
 
@@ -1251,6 +1251,7 @@ QUESTION, not the name you were going to use.
 - **`L.scoreRecord`** — A SCORE SET, as the map stores it
 - **`L.scoreRun`** — ONE ROW PER BOTTLING, not per bottle
 - **`L.scoreSaid`** — A SCORE SAID OUT LOUD, as a number
+- **`L.scoreStars`** — The rungs drawn as a row of stars, filled up to the score
 - **`L.scoreToast`** — WHAT TO SAY BACK
 - **`L.scoreWeight`** — The weight a bottle carries, scored or not
 - **`L.scotchRegions`** — _no comment above it_
