@@ -24348,7 +24348,11 @@ sec('\u00a7331d the round, so a name can be pressed');
   const his = E.shelf();
   const port = L.shelfPortrait(E.catalogFor(his), his.bottles, {}, 0);
   eq('his round is fourteen long', port.portN, 14);
-  eq('and the card names four others', port.also.length, 4);
+  /* READ OFF THE CONSTANT, not spelled out again: a second copy of the
+     number is how the suite came to assert four while the card drew two. */
+  eq('and the card names as many others as L.ALSO_SHOW',
+    port.also.length, L.ALSO_SHOW);
+  eq('two is what fits one 44px line at 390px', L.ALSO_SHOW, 2);
   /* EVERY CARD IN THE ROUND IS THE SAME SHAPE - "sometimes a profile has a
      data line under the sentence and sometimes it does not". One rotation
      drew one, Creature of Habit, because a rebuy count may not go in the

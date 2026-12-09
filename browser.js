@@ -837,10 +837,34 @@ function step(n) {
             .filter(b => b.textContent.trim() === out.want)[0].click();
           out.landed = title();
           out.mark = S.portAt;
-          /* AND THE STEP STILL STEPS, from wherever the name left us. */
-          const turn = document.querySelector('.portalso .portturn');
+          /* AND THE STEP STILL STEPS, from wherever the name left us. It
+             lives on the title row rather than at the end of these names:
+             see the spot check below for why it was moved. */
+          const turn = document.querySelector('.porttop .portturn');
           out.hasTurn = !!turn;
           if (turn) { turn.click(); out.stepped = title(); }
+          /* AND IT DOES NOT MOVE WHEN IT IS PRESSED. It rode at the end of
+             the runner-up names, which wrap - so the one control on this
+             card a person presses over and over sat somewhere new after
+             every press ("the recycle button jumps all around"), because
+             pressing it changes the very names it was wrapping behind.
+             THE TITLES HAVE TO REALLY ROTATE OR THIS PROVES NOTHING: a
+             step that stopped working would hold its place perfectly. So
+             the distinct titles are counted beside the distinct spots and
+             reported first. */
+          const spots = [], seen = [];
+          for (let i = 0; i < 6; i++) {
+            const t2 = document.querySelector('.porttop .portturn');
+            if (!t2) break;
+            const b2 = t2.getBoundingClientRect();
+            if (!b2.height) break;
+            spots.push(Math.round(b2.left) + ',' + Math.round(b2.top));
+            seen.push(title());
+            t2.click();
+          }
+          out.took = spots.length;
+          out.spots = spots.filter((v, j) => spots.indexOf(v) === j).length;
+          out.turns = seen.filter((v, j) => seen.indexOf(v) === j).length;
         }
       } catch (e) { out.err = String((e && e.message) || e); }
       LIB.products = had; LIB_DONE = hadDone; LIB_ASKED = hadAsked;
@@ -865,11 +889,24 @@ function step(n) {
           + 'still reads "' + pills.first + '"');
       }
       if (!pills.hasTurn) {
-        failures.push('home: the step is gone, so the eleven titles no name '
-          + 'is drawn for cannot be reached at all');
+        failures.push('home: the step is gone, so every title no name is '
+          + 'drawn for cannot be reached at all');
       } else if (pills.stepped === pills.landed) {
         failures.push('home: the step no longer moves after a name was '
           + 'pressed - both read "' + pills.landed + '"');
+      }
+      if (!(pills.took >= 3)) {
+        failures.push('home: the step was pressable ' + pills.took
+          + ' time(s), which is too few to say whether it holds its place');
+      } else if (pills.turns < pills.took) {
+        failures.push('home: ' + pills.took + ' presses of the step gave only '
+          + pills.turns + ' distinct titles, so it is not rotating and the '
+          + 'place check below proves nothing');
+      } else if (pills.spots > 1) {
+        failures.push('home: the step sat in ' + pills.spots + ' different '
+          + 'places over ' + pills.took + ' presses - it is the control '
+          + 'pressed most often on this card and it must not move under '
+          + 'the thumb that is pressing it');
       }
     }
 

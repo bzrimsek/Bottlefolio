@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.86  Build 2026-12-09 04:33 PM ET
+     Version : v2.9.87  Build 2026-12-09 06:33 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.87  2026-12-09  The step through the portrait titles holds its place, and the runner-up names fit one line.
 // v2.9.86  2026-12-09  The filter chips on one scrolling row, which takes a quarter of the screen back.
 // v2.9.85  2026-12-09  A designed flight checks availability again when it is poured, and every screen that reads the shelf is redrawn in one place.
 // v2.9.84  2026-12-09  The shelf row, rebuilt around the name - and the star and the score became one control.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.80  2026-12-09  Five faults found by reading the screens, and the check that finds the first kind.
 // v2.9.79  2026-12-09  Three faults found by reading the screens, and the check that finds the first kind.
 // v2.9.78  2026-12-09  Four checks for the seams, and three faults they found on the way in.
-// v2.9.77  2026-12-09  The host gets a participant sheet, always.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2567,13 +2567,14 @@ a.tocchip{border:1px solid rgba(0,0,0,.14);border-radius:999px;
    border shows on hover, where it says the mark is pressable; 20px is the
    floor shots.js holds every one-glyph control to, and the 44px target
    under it does not move. */
-/* AT THE END OF THE NAMES, in the flow. It was pinned to the right edge
-   of the card, which put a whole line of empty space between the titles
-   and the control that steps through them. Being last in the row it can
-   only ever follow the last name; the row still stands 44px tall because
-   the target does, and wraps between names rather than inside one.
-   Measured at 360, 390, 430 and 760. */
-.portrait .portalso .portturn{font-size:20px;margin-left:0;
+/* THE TITLE AND THE CONTROL THAT REWRITES IT, ON ONE ROW. It rode at the
+   end of the runner-up names before, which wrap - so it moved every time the
+   titles it steps through changed length. flex:none keeps a long title from
+   squeezing it, and flex-start keeps it in the same place whether the title
+   runs to one line or three. Measured at 360, 390, 430 and 760. */
+.portrait .porttop{display:flex;align-items:flex-start;gap:8px}
+.portrait .porttop .porttitle{flex:1 1 auto;min-width:0}
+.portrait .porttop .portturn{flex:none;font-size:20px;margin:0;
   border-color:transparent}
 .portrait .porttitle{font-family:'Cinzel',Georgia,serif;font-size:24px;
   font-weight:600;color:var(--ink-deep);line-height:1.1;margin:3px 0 2px}
@@ -3504,8 +3505,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.86';
-const BUILD_TIME  = '2026-12-09 04:33 PM ET';
+const APP_VERSION = '2.9.87';
+const BUILD_TIME  = '2026-12-09 06:33 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -34990,6 +34991,14 @@ L.portraitEarned = function (table, t, ctx) {
   return out;
 };
 
+/* HOW MANY RUNNER-UP TITLES THE CARD NAMES. Two, because the row they sit
+   on is one line at 390px only at two: each name is a 44px tap target, so
+   four of them wrapped to 94px of mostly air ("Horroble use of space"), and
+   where they wrapped moved with the titles. The ones not named are not lost -
+   the step reaches every title in the round, which is the argument that put
+   it there. */
+L.ALSO_SHOW = 2;
+
 L.shelfPortrait = function (catalog, bottles, favs, at, scores) {
   const t = L.tasteProfile(catalog, bottles, favs, null, scores);
   if (!t.owned) return null;
@@ -35075,7 +35084,7 @@ L.shelfPortrait = function (catalog, bottles, favs, at, scores) {
     portAt: pick ? pick.at : 0,
     portTitles: pick ? pick.titles : [],
     led: lead,
-    also: rest.slice(0, 4),
+    also: rest.slice(0, L.ALSO_SHOW),
     line: line,
     /* The three movements, as paragraphs. The palate goes in here rather
        than being drawn beside the card: what the shelf tastes of is the
@@ -44022,7 +44031,6 @@ function portraitHead(port) {
   left.appendChild(el('div', 'portlabel',
     who ? who + '\u2019s Bottlefolio' : 'Your Bottlefolio'));
   const ptitle = el('h2', 'porttitle', port.title);
-  left.appendChild(ptitle);
   /* STEP TO THE NEXT TITLE, the way every other rewritable block on Home
      offers one (rule 30d: the same mark, the same place). This replaced a
      Not me button, which vetoed a title for good, synced the veto, and
@@ -44040,32 +44048,42 @@ function portraitHead(port) {
     step = el('button', 'portveto portturn', '↻');
     step.type = 'button';
     const at = (port.portAt || 0) + 1;
-    /* IT SAYS WHAT IT IS FOR NOW THE NAMES BESIDE IT ARE PRESSABLE. Asked
-       whether the arrow is still needed once a name can be pressed: four
-       names are drawn and the round is fifteen, and showing all fourteen
-       others measured 161px against 73px at 390px - so it keeps eleven
-       titles reachable for the 24px it already occupies. */
+    /* IT SAYS WHAT IT IS FOR NOW THE NAMES BELOW IT ARE PRESSABLE. Asked
+       whether the arrow is still needed once a name can be pressed:
+       L.ALSO_SHOW names are drawn and the round is fifteen, and showing all
+       fourteen others measured 161px against 73px at 390px - so it keeps the
+       rest reachable for the 24px it already occupies. */
     step.title = 'The other titles, one at a time (' + at + ' of '
       + port.portN + ')';
     step.setAttribute('aria-label', step.title);
     step.onclick = () => portraitGoTo((port.portAt || 0) + 1, port.portN,
       'stepped to');
   }
+  /* THE STEP SITS ON THE TITLE IT CHANGES, in a slot of its own that nothing
+     else can move. It rode at the end of the runner-up names, which wrap: so
+     it ended line one, line two or a line of its own depending on how long
+     tonight's titles happened to be, and pressing it changed the titles -
+     the one control on this card you press repeatedly was never twice in the
+     same place ("the recycle button jumps all around"). The title is also
+     what it rewrites, so this is where it belongs. The title flexes and the
+     step does not, so a long title wraps under itself rather than into it. */
+  const trow = el('div', 'porttop');
+  trow.appendChild(ptitle);
+  if (step) trow.appendChild(step);
+  left.appendChild(trow);
   if (port.line) left.appendChild(el('div', 'portline1', port.line));
   if (port.why) left.appendChild(el('div', 'portwhy', port.why));
   ph.appendChild(left);
-  /* THE OTHER TITLES SIT ON THE LABEL THAT NAMES THEM, and the step to the
-     next of them ends the same line. They were pills in a column of their
+  /* THE OTHER TITLES SIT ON THE LABEL THAT NAMES THEM. They were pills in a column of their
      own at the top right, which left four words an inch above and across
      from the label introducing them ("there is a disconnect between the
      pills and the Also Answers to statement"): a label and its values read
      as one thing only on one line. The pill chrome went with the move -
      a bordered capsule reads as a control and these are labels - and the
-     step came down to the line's own size.
-
-     Drawn when either half has something to show, so a shelf whose other
-     titles were all spent on the paragraphs still keeps its step. */
-  if (port.also.length || step) {
+     step came down to the line's own size, and then off this row entirely:
+     see porthd's own note. The row is drawn only for names now, because the
+     step no longer lives on it. */
+  if (port.also.length) {
     const also = el('div', 'portalso');
     if (port.also.length) {
       also.appendChild(el('span', 'portlabel', 'Also answers to'));
@@ -44097,12 +44115,6 @@ function portraitHead(port) {
       if (idx < port.also.length - 1) n.classList.add('alsomore');
       also.appendChild(n);
     });
-    /* THE STEP FOLLOWS THE LAST NAME. It is what you press to see another
-       title, so it belongs at the end of the titles rather than held in
-       the corner away from them. Last in the row, so it can never land
-       between two names however they wrap; it rides with the last name
-       because that name cannot break and the pair is held together. */
-    if (step) also.appendChild(step);
     left.appendChild(also);
   }
   return ph;
@@ -65613,7 +65625,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.86</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.87</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
