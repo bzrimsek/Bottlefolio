@@ -1,0 +1,16 @@
+{
+ "asOf": "2026-12-09",
+ "products": 821,
+ "known": [
+  "Aberlour 18 Year Old == Aberlour 18 Year Old Double Sherry Cask Finish Single Malt Scotch  (shelfKeyOf joins, shopNorm splits)",
+  "Alberta Premium Cask Strength Rye == Alberta Premium Cask Strength Rye Limited Edition  (shelfKeyOf joins, shopNorm splits)",
+  "Bardstown Bourbon Company Collaborative Series Silver Oak == Bardstown Silver Oak  (shelfKeyOf joins, shopNorm splits)",
+  "Barrell Craft Spirits Private Release == Barrell Craft Spirits Private Release Whiskey  (shopNorm joins, shelfKeyOf splits)",
+  "Dalwhinnie Distillers Edition == Dalwhinnie Edition  (shelfKeyOf joins, shopNorm splits)",
+  "Redbreast PX Edition == Redbreast Px  (shelfKeyOf joins, shopNorm splits)",
+  "Sazerac 100 Proof Straight Rye Whiskey == Sazerac Rye  (shopNorm joins, shelfKeyOf splits)",
+  "W.L. Weller 12 Year Old Kentucky Straight Wheated Bourbon == Weller 12 Year Old Kentucky Straight Wheated Bourbon Whiskey  (shelfKeyOf joins, shopNorm splits)",
+  "W.L. Weller Special Reserve == Weller Special Reserve  (shelfKeyOf joins, shopNorm splits)",
+  "Western Reserve Bourbon Finished in Sherry Casks == Western Reserve Sherry Finished Bourbon  (shelfKeyOf joins, shopNorm splits)"
+ ]
+}

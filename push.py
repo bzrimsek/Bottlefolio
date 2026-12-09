@@ -125,6 +125,11 @@ TOOLING = ['killer-bs-test.js', 'consistency.js', 'browser.js', 'screens.js',
            # 2026-09-15: the two checks that read what the screen SAYS and
            # how wide it is. Everything else here proves the code runs.
            'answers.js', 'shots.js',
+           # 2026-12-09: two doors contradicting each other on the real shelf,
+           # and every row a card can be drawn for. probe.js is NOT here on
+           # purpose - it asks the app questions and judges nothing, so it is
+           # no part of a build.
+           'agree.js', 'agree.json', 'instances.js',
            # 2026-10-03: what every ordinary screen SAYS, on BZ's real shelf;
            # an old worker meeting a new build; and what is wrong with the
            # shelf itself, which is a report and never a check.

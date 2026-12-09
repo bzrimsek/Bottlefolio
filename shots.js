@@ -489,7 +489,71 @@ const SCREENS = [
         }
       });
     }
-    return { page: doc.scrollWidth, view: window.innerWidth,
+    /* THE SHAPE A ROW COMES OUT IN, which is the one class of fault this
+       file walked past for as long as it existed. Every measurement above
+       asks whether a thing FITS; none asks what the row LOOKS LIKE once it
+       has wrapped. Both faults BZ found by eye on 2026-12-09 were correct
+       CSS meeting a particular count: ten type chips put Wheat alone on a
+       second line at full width, and sixteen books put Brandy on a shelf of
+       its own. A screenshot shows it instantly and a fitting test never
+       will, because nothing overflowed anything.
+
+       TWO RULES, because the two faults are different shapes. A STRETCHED
+       child is one item far wider than its siblings and alone on its line -
+       flex-grow filling a line nobody else is on. An ORPHANED line is a
+       full first line and a single item on the last, which is the books: no
+       item is stretched, the row just breaks in a place that reads as a
+       mistake.
+
+       FOUR CHILDREN IS THE FLOOR. A row of three that wraps 2+1 is an
+       ordinary narrow row, and every threshold below was measured against
+       the real shelf rather than picked: 2.2x the median separates a
+       stretched chip from the widest ordinary one, and 4:1 separates an
+       orphan from a row that simply ran out of space. */
+    /* RENDERED, not merely present: a child of a display:none panel computes
+       its own display and measures as a box of zeros, which is how every word
+       behind a closed tab was counted as type a reader meets. */
+    const seen = n => n.getClientRects().length > 0;
+    const shape = [];
+    [...document.querySelectorAll('*')].forEach(row => {
+      if (!seen(row)) return;
+      const cs = getComputedStyle(row);
+      if (cs.display.indexOf('flex') < 0 || cs.flexWrap !== 'wrap') return;
+      /* A CHILD COUNTS ONLY IF IT SHOWS SOMETHING. The first draft reported
+         Home, where an empty .actionrow is 332px wide and alone on its line -
+         true of the box and invisible to a reader, which is a check crying
+         wolf. The rule is about a row that READS as a mistake, so an empty
+         box is not one of its items. */
+      const shows = k => (k.textContent || '').trim()
+        || k.querySelector('img, svg, canvas');
+      const kids = [...row.children].filter(k => seen(k) && shows(k));
+      if (kids.length < 4) return;
+      const box = k => k.getBoundingClientRect();
+      const ws = kids.map(k => box(k).width).sort((x, y) => x - y);
+      const med = ws[Math.floor(ws.length / 2)];
+      const lines = {};
+      kids.forEach(k => {
+        const y = Math.round(box(k).top);
+        (lines[y] = lines[y] || []).push(k);
+      });
+      const ys = Object.keys(lines).map(Number).sort((x, y) => x - y);
+      if (ys.length < 2) return;
+      const where = row.id || row.className || row.tagName;
+      const say = k => (k.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+      kids.forEach(k => {
+        const w = box(k).width;
+        if (med > 0 && w > med * 2.2 && lines[Math.round(box(k).top)].length === 1)
+          shape.push(where + ': "' + say(k) + '" is ' + Math.round(w)
+            + 'px alone on its line, against a median ' + Math.round(med));
+      });
+      const first = lines[ys[0]].length, last = lines[ys[ys.length - 1]].length;
+      if (first >= 4 && last === 1 && first >= last * 4)
+        shape.push(where + ': ' + first + ' on the first line and "'
+          + say(lines[ys[ys.length - 1]][0]) + '" alone on the last');
+    });
+
+    return { shape: shape.slice(0, 6), shapeN: shape.length,
+      page: doc.scrollWidth, view: window.innerWidth,
       pins: pins.slice(0, 6),
       small: small.slice(0, 6), smallN: small.length,
       ghost: ghost.slice(0, 6), ghostN: ghost.length,
@@ -626,6 +690,15 @@ const SCREENS = [
         m.small.join(String.fromCharCode(10)));
     } else {
       ok(name + ' puts every control within a thumb');
+    }
+
+    /* HOW THE ROWS BROKE. Reported either way, so a selector that stops
+       matching cannot look like a pass. */
+    if (m.shapeN) {
+      bad(name + ' breaks ' + m.shapeN + ' row(s) into a shape that reads as a mistake',
+        m.shape.join(String.fromCharCode(10)));
+    } else {
+      ok(name + ' wraps every row into an even shape');
     }
 
     if (process.env.TYPE) {

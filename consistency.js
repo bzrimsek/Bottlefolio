@@ -329,6 +329,87 @@ const deadPlainIn = (text, where) => {
 const plainDead = deadPlainIn(src, '')
   .concat(ADMIN ? deadPlainIn(ADMIN, 'admin.html') : []);
 check('no plain function is defined and never called', plainDead);
+
+/* A MARKED STATE THE STYLESHEET CANNOT SEE. Every data-on rule in the file
+   reads [data-on="true"], so a writer that puts anything else there marks the
+   element in the DOM and changes nothing a reader sees. scoreRow wrote '1'
+   for the rung you chose and the chosen rung looked exactly like the four you
+   did not choose - the fault that marking was added to fix, shipped inside
+   the fix, and invisible to every check in the project because the attribute
+   WAS being set.
+
+   A BOOLEAN IS FINE: it stringifies to "true"/"false", which is what nineteen
+   of the twenty writers do. What this refuses is a literal that is neither.
+   Read off the stylesheet rather than written down, so a rule that moves to
+   another value takes this check with it. */
+/* A PHRASE THE APP ALREADY DECLARES, WRITTEN OUT AGAIN. The two-doors check
+   fires when one function calls another; the copy check reduces a function to
+   its shape. Neither sees a SENTENCE typed a second time, which is how one
+   fact came to be spelled four ways across four screens - a person's buddy
+   status read "buddy" on a chip, "Or a buddy" in a picker, "One of your
+   buddies" on a list and "A buddy - not poured for yet" on a card, every one
+   of them correct on its own.
+
+   WHAT IT CAN PROVE is the narrow half: a literal whose words are a declared
+   phrase's words. That is the copy that will drift, because changing the
+   constant leaves the literal behind. Punctuation and case are ignored, so
+   "Nobody yet." is caught against L.NOBODY_SAY.
+
+   WHAT IT CANNOT SEE is the same fact said in DIFFERENT words, which is the
+   wider half and is still found by reading. Stated so the next reader does
+   not take a green here for more than it is.
+
+   TEN CHARACTERS IS THE FLOOR: shorter literals are labels like 'Clear' or
+   'Any', where two screens using one word is agreement rather than a copy. */
+check('no screen writes out a phrase the engine declares', (() => {
+  const text = blankComments(src);
+  const DECL = new RegExp("L[.]([A-Z][A-Z_0-9]+)[ ]*=[ ]*'([^']{10,})'", 'g');
+  const says = {};
+  const norm = t => t.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/[ ]+/g, ' ').trim();
+  let d;
+  while ((d = DECL.exec(text))) says[norm(d[2])] = d[1];
+  const out = [];
+  const LIT = new RegExp("'([^']{10,})'", 'g');
+  let m;
+  while ((m = LIT.exec(text))) {
+    const name = says[norm(m[1])];
+    if (!name) continue;
+    /* A SENTENCE, NOT A LABEL. At two words the same words are routinely a
+       different fact: "Something else" on a suggestion button is not
+       L.PLACE_OTHER, which is where you poured it, and the first draft
+       reported three such coincidences against one real copy. Four words is
+       where a phrase stops colliding by accident. */
+    if (norm(m[1]).split(" ").length < 4) continue;
+    const before = text.slice(Math.max(0, m.index - 60), m.index);
+    if (/L[.][A-Z][A-Z_0-9]+[ ]*=[ ]*$/.test(before)) continue;
+    out.push('line ' + text.slice(0, m.index).split('\n').length
+      + ': writes out L.' + name + " \u2014 '" + m[1].slice(0, 44) + "'");
+  }
+  return out;
+})());
+
+check('every data-on mark is a value the stylesheet reads', (() => {
+  const wants = new Set();
+  (src.match(/\[data-on="([^"]*)"\]/g) || []).forEach(m =>
+    wants.add(m.split('"')[1]));
+  if (!wants.size) return ['no [data-on="..."] rule found - has the mark moved?'];
+  const bad = [];
+  const re = /\.dataset\.on\s*=\s*([^;\n]+)/g;
+  let m;
+  while ((m = re.exec(code))) {
+    const v = m[1].trim();
+    const lit = v.match(/^'([^']*)'$/) || v.match(/^"([^"]*)"$/);
+    /* Anything computed is a boolean or a String() of one; only a written
+       literal can be wrong in a way reading the file can prove. */
+    if (!lit) continue;
+    if (wants.has(lit[1]) || lit[1] === 'false') continue;
+    bad.push('line ' + code.slice(0, m.index).split('\n').length + ": writes '"
+      + lit[1] + "' where the stylesheet reads " + [...wants].map(w => '"' + w + '"').join(', '));
+  }
+  return bad;
+})());
+
 /* RETAINED ON PURPOSE, with the reason written down.
 
    L.parseUpcListing read a pasted distributor price list into barcode
@@ -5076,7 +5157,10 @@ check('no fixed svg id is emitted by a repeated drawing',
         + 'copies ' + siteFiles);
     }
 
-    const gc = text.match(/all (\w+)(?:,| must pass| of them)/);
+    /* A HYPHEN IS PART OF THE WORD. WORDS has carried 'twenty-two' all
+       along and this pattern could not reach it, so the count moving
+       past twenty read as the papers having stopped saying it. */
+    const gc = text.match(/all ([\w-]+)(?:,| must pass| of them)/);
     const saidChecks = gc && asNumber(gc[1]);
     if (!saidChecks) {
       bad.push(name + ' no longer says how many checks the gate runs');

@@ -21,7 +21,6 @@
     "ones that notice structural damage - something undefined, a rule written",
     "twice, a named lock that no longer matches the file it names."
   ],
-
   "kinds": {
     "engine": "index.html above the STATE + RENDER banner",
     "screens": "index.html below it",
@@ -32,60 +31,202 @@
     "admin": "admin.html, the admin page",
     "harness": "a check's own file - it runs itself"
   },
-
   "checks": [
-    { "name": "audit", "harness": "audit.py", "secs": 30, "always": true,
-      "note": "the named lock matches index.html, and it runs consistency and screens itself unless the gate says it has them" },
-    { "name": "lint", "harness": "lint.js", "secs": 1, "always": true },
-    { "name": "consistency", "harness": "consistency.js", "secs": 5, "always": true },
-
-    { "name": "tests", "harness": "killer-bs-test.js", "secs": 20,
-      "reaches": ["engine", "data"] },
-    { "name": "render", "harness": "render.js", "secs": 5,
-      "reaches": ["engine", "screens"] },
-    { "name": "answers", "harness": "answers.js", "secs": 2,
-      "reaches": ["engine", "data"] },
-    { "name": "cost", "harness": "cost.js", "secs": 3,
-      "reaches": ["engine"],
-      "alone": "It MEASURES TIME. Run in a lane beside the walk, sync and the two WebKit checks, it read shelfSet at 166ms against the 103-110 an idle machine gives, and went over a budget it normally sits at half of: 60.1x of 51, where six idle runs gave 25.0 to 43.9. A timing check sharing the machine with four browsers is measuring the other lanes. The budget is untouched - the ratchet only turns down." },
-    { "name": "twotab", "harness": "twotab.js", "secs": 8,
-      "reaches": ["engine"] },
-
-    { "name": "screens", "harness": "screens.js", "secs": 3,
-      "reaches": ["screens"] },
-    { "name": "sequence", "harness": "seq.js", "secs": 15,
-      "reaches": ["screens"] },
-    { "name": "papers", "harness": "papers.js", "secs": 21,
-      "args": ["index.html", "--all"],
-      "reaches": ["screens"] },
-    { "name": "shots", "harness": "shots.js", "secs": 4,
-      "reaches": ["screens"] },
-    { "name": "walk", "harness": "browser.js", "secs": 61,
-      "reaches": ["screens"] },
-    { "name": "ios", "harness": "ios.js", "secs": 9,
-      "reaches": ["screens"] },
-
-    { "name": "says", "harness": "says.js", "secs": 18,
-      "reaches": ["engine", "screens", "data"],
-      "note": "what every screen SAYS, on BZ's real shelf: a count that contradicts the shelf, a number with nothing to say what it counts, an empty state over a full shelf. Reaches data too, because the sentences are about the shelf the data describes" },
-
-    { "name": "sync", "harness": "sync.js", "secs": 62,
-      "reaches": ["engine", "screens", "worker"] },
-
-    { "name": "update", "harness": "update.js", "secs": 12,
-      "reaches": ["worker", "screens"],
-      "note": "an old worker installed and a new build landing, over 127.0.0.1 - the one origin a service worker will register on, which is why no other check can drive this at all" },
-
-    { "name": "admin", "harness": "admin.js", "secs": 3,
-      "reaches": ["engine", "screens", "admin"],
-      "note": "admin.html reads the engine, the config, the version and the SDK urls out of index.html, so index.html's two engine anchors are load-bearing in a second file now - this breaks each of them on purpose and demands the page SAY it cannot boot. It also drives Remove, the one irreversible thing on that page" },
-
-    { "name": "appsscript", "harness": "gscheck.js", "secs": 1,
-      "reaches": ["script", "engine"],
-      "note": "engine too: L.GS_BUILD and the service's build must move together" },
-
-    { "name": "rules", "harness": "rulestest.js", "secs": 40,
-      "reaches": ["rules"],
-      "note": "needs Java, so it runs in the cloud gate only" }
+    {
+      "name": "audit",
+      "harness": "audit.py",
+      "secs": 30,
+      "always": true,
+      "note": "the named lock matches index.html, and it runs consistency and screens itself unless the gate says it has them"
+    },
+    {
+      "name": "lint",
+      "harness": "lint.js",
+      "secs": 1,
+      "always": true
+    },
+    {
+      "name": "consistency",
+      "harness": "consistency.js",
+      "secs": 5,
+      "always": true
+    },
+    {
+      "name": "tests",
+      "harness": "killer-bs-test.js",
+      "secs": 20,
+      "reaches": [
+        "engine",
+        "data"
+      ]
+    },
+    {
+      "name": "render",
+      "harness": "render.js",
+      "secs": 5,
+      "reaches": [
+        "engine",
+        "screens"
+      ]
+    },
+    {
+      "name": "answers",
+      "harness": "answers.js",
+      "secs": 2,
+      "reaches": [
+        "engine",
+        "data"
+      ]
+    },
+    {
+      "name": "cost",
+      "harness": "cost.js",
+      "secs": 3,
+      "reaches": [
+        "engine"
+      ],
+      "alone": "It MEASURES TIME. Run in a lane beside the walk, sync and the two WebKit checks, it read shelfSet at 166ms against the 103-110 an idle machine gives, and went over a budget it normally sits at half of: 60.1x of 51, where six idle runs gave 25.0 to 43.9. A timing check sharing the machine with four browsers is measuring the other lanes. The budget is untouched - the ratchet only turns down."
+    },
+    {
+      "name": "twotab",
+      "harness": "twotab.js",
+      "secs": 8,
+      "reaches": [
+        "engine"
+      ]
+    },
+    {
+      "name": "screens",
+      "harness": "screens.js",
+      "secs": 3,
+      "reaches": [
+        "screens"
+      ]
+    },
+    {
+      "name": "sequence",
+      "harness": "seq.js",
+      "secs": 15,
+      "reaches": [
+        "screens"
+      ]
+    },
+    {
+      "name": "papers",
+      "harness": "papers.js",
+      "secs": 21,
+      "args": [
+        "index.html",
+        "--all"
+      ],
+      "reaches": [
+        "screens"
+      ]
+    },
+    {
+      "name": "shots",
+      "harness": "shots.js",
+      "secs": 4,
+      "reaches": [
+        "screens"
+      ]
+    },
+    {
+      "name": "walk",
+      "harness": "browser.js",
+      "secs": 61,
+      "reaches": [
+        "screens"
+      ]
+    },
+    {
+      "name": "ios",
+      "harness": "ios.js",
+      "secs": 9,
+      "reaches": [
+        "screens"
+      ]
+    },
+    {
+      "name": "says",
+      "harness": "says.js",
+      "secs": 18,
+      "reaches": [
+        "engine",
+        "screens",
+        "data"
+      ],
+      "note": "what every screen SAYS, on BZ's real shelf: a count that contradicts the shelf, a number with nothing to say what it counts, an empty state over a full shelf. Reaches data too, because the sentences are about the shelf the data describes"
+    },
+    {
+      "name": "sync",
+      "harness": "sync.js",
+      "secs": 62,
+      "reaches": [
+        "engine",
+        "screens",
+        "worker"
+      ]
+    },
+    {
+      "name": "update",
+      "harness": "update.js",
+      "secs": 12,
+      "reaches": [
+        "worker",
+        "screens"
+      ],
+      "note": "an old worker installed and a new build landing, over 127.0.0.1 - the one origin a service worker will register on, which is why no other check can drive this at all"
+    },
+    {
+      "name": "admin",
+      "harness": "admin.js",
+      "secs": 3,
+      "reaches": [
+        "engine",
+        "screens",
+        "admin"
+      ],
+      "note": "admin.html reads the engine, the config, the version and the SDK urls out of index.html, so index.html's two engine anchors are load-bearing in a second file now - this breaks each of them on purpose and demands the page SAY it cannot boot. It also drives Remove, the one irreversible thing on that page"
+    },
+    {
+      "name": "appsscript",
+      "harness": "gscheck.js",
+      "secs": 1,
+      "reaches": [
+        "script",
+        "engine"
+      ],
+      "note": "engine too: L.GS_BUILD and the service's build must move together"
+    },
+    {
+      "name": "rules",
+      "harness": "rulestest.js",
+      "secs": 40,
+      "reaches": [
+        "rules"
+      ],
+      "note": "needs Java, so it runs in the cloud gate only"
+    },
+    {
+      "name": "agree",
+      "harness": "agree.js",
+      "secs": 2,
+      "reaches": [
+        "engine",
+        "data"
+      ],
+      "note": "where two identity doors contradict each other on the real shelf - the spin said 0 and the Venn said 33, both right about what they asked"
+    },
+    {
+      "name": "instances",
+      "harness": "instances.js",
+      "secs": 7,
+      "reaches": [
+        "screens",
+        "engine"
+      ],
+      "note": "every row a card can be drawn for, not the one a fixture picked - one person card offered nothing to do"
+    }
   ]
 }

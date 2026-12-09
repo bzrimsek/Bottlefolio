@@ -43,7 +43,7 @@ names.
 
 Two shared rules, as they apply here:
 
-- **22b, the linter:** `lint.js` is one of the twenty checks below, and
+- **22b, the linter:** `lint.js` is one of the twenty-two checks below, and
   its `ALLOWED` list is empty.
 - **30f, the size ratchet:** it measures `index.html` AND `admin.html` by
   one definition since 2026-10-27 — a function that moves between them is
@@ -127,7 +127,7 @@ his app runs 769, with 53 of his owned bottlings invisible. `engine.js`
 warns past 21 days. Read what it says before trusting an answers.js or
 says.js verdict.
 
-The gate, all twenty, in this order — `gate.py` runs them in the cloud
+The gate, all twenty-two, in this order — `gate.py` runs them in the cloud
 with the clock pinned to UTC. Nothing depends on that any more: §351 used to
 fail on BZ's PC and pass in the cloud, because it stamped a date at midnight
 UTC and `L.todayISO` answers the LOCAL calendar day on purpose — so the one
@@ -139,10 +139,12 @@ check locally is worth removing: it teaches you to ignore red.
 python3 audit.py index.html  # the named lock matches index.html
 node killer-bs-test.js    # 9,204 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 143 wiring checks, incl. rules copied twice
+node consistency.js       # 145 wiring checks, incl. rules copied twice
 node screens.js           # 43 screens draw
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
+node agree.js             # where two identity doors contradict each other
+node instances.js         # every row a card can be drawn for, not one
 node seq.js               # screens in PAIRS: what the last one left behind
 node papers.js            # both papers, one landscape page each
 node render.js            # screens agree with the engine
@@ -162,7 +164,7 @@ node rulestest.js         # the Firebase rules, run in the emulator
 2026-09-16); on BZ's PC it prints SKIPPED, which is not a pass. It also runs
 the suite against rules broken on purpose and fails if it misses one.
 
-All twenty must pass. Report each one as it lands rather than running the
+All twenty-two must pass. Report each one as it lands rather than running the
 loop silently (rule 25c) — and read the whole output of each, not the last
 line; a check once sat broken for several builds because the failure was
 thirty lines above a blank final line.
@@ -1307,6 +1309,9 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `killer-bs-test.js` | the assertions |
 | `intake.js` | **the library's queue, worked nightly** (`.github/workflows/intake.yml`) - offers looked up within a budget, complete ones added, ones that add nothing dropped with the reason, and every entry's `ident` written. Dry run by default; `--selftest` holds the twelve cases a quiet queue cannot prove. The decisions are all engine calls, so it and the admin page cannot disagree |
 | `livescan.js` | **what the live DATABASE says about itself** — the only thing in the project that reads the account rather than a snapshot. Nightly, `.github/workflows/livescan.yml`; the judging is `L.liveFaults`, so the suite tests it. `--selftest` holds the fifteen cases a clean night cannot prove |
+| `agree.js` | **where two identity doors contradict each other**, on the real shelf. The spin said no bottle was shared with two buddies and the Venn drew 33 - at one moment, on one shelf, both right about what they asked, because one keyed with `L.shopNorm` and the other with `L.shelfKeyOf`. Every harness drives ONE door at a time and so cannot see two of them disagreeing. A RATCHET rather than a pass: most disagreements are the library doing its job (`W.L. Weller 12` IS `Weller 12`), and `agree.json` records which. A recorded one that STOPS happening fails too - a door that forgets the library is the original fault, and because `shelfKeyOf` falls through to `shopNorm`, breaking the shared half moves both doors in lockstep and shows only by subtraction |
+| `instances.js` | **every row a card can be drawn for**, not the one a fixture picked. One person's card offered Rename and Take off the list and another offered nothing at all, because every harness in the project draws a card ONCE with whichever row came first. It fails on the degenerate end only - an instance with no controls where another has some - and prints the shape of the variation either way |
+| `probe.js` | **ask the running app a question**, without writing a harness to do it; several questions from one boot. NOT a check and in no gate - it judges nothing. Sixteen harnesses each carry their own copy of the boot sequence and twelve throwaway files were written in one sitting before this existed. The boot is not the cost: launch is 405ms, the page 4.5s, the shelf 242ms - writing the file was |
 | `consistency.js` | the wiring checks |
 | `browser.js` | the walk |
 | `answers.js` | what the answers say, graded against the real shelf |

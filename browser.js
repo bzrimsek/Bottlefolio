@@ -1626,11 +1626,31 @@ function step(n) {
           out.iconBefore = scoreIcon(k, () => {}).textContent;
           keepScore(k, 4);
           out.iconAfter = scoreIcon(k, () => {}).textContent;
-          out.markedRung = [...scoreRow(k, () => {}).children]
-            .filter(c => c.dataset.on === '1').map(c => c.textContent);
+          /* WHAT A READER SEES, not what the DOM was told. This read
+             dataset.on === '1' - the exact value scoreRow was writing and
+             the exact value the stylesheet does NOT read, which is
+             [data-on="true"] - so the assertion was satisfied by the fault
+             it existed to catch and the chosen rung looked like the four
+             you did not choose for as long as marking existed. Querying
+             rather than walking children, because a scored bottle now gets
+             a wrapper holding the scale and Clear on separate rows. */
+          const rung = scoreRow(k, () => {});
+          document.body.appendChild(rung);
+          out.markedRung = [...rung.querySelectorAll('.chip[data-on="true"]')]
+            .map(c => c.textContent);
+          /* AND IT MUST LOOK DIFFERENT. A mark the stylesheet ignores is no
+             mark, and only a computed colour can say so. */
+          const chips = [...rung.querySelectorAll('.chip')];
+          const lit = chips.filter(c => c.dataset.on === 'true');
+          const dim = chips.filter(c => c.dataset.on !== 'true');
+          out.markLooksDifferent = !!(lit.length && dim.length
+            && getComputedStyle(lit[0]).backgroundColor
+               !== getComputedStyle(dim[0]).backgroundColor);
+          rung.remove();
           /* AND THE WAY BACK, which only draws where there is something to
              take back - and is a STAMP, so the key survives for the merge. */
-          out.clearDrawn = [...scoreRow(k, () => {}).children]
+          out.clearDrawn = [...scoreRow(k, () => {})
+            .querySelectorAll('button')]
             .some(c => c.textContent === 'Clear');
           out.clearedOk = clearScore(k);
           out.readsAs = L.scoreOf(k, S.scores);
@@ -1711,6 +1731,8 @@ function step(n) {
         want('an unrated row\u2019s control', three.iconBefore, 'Rate');
         want('a rated row\u2019s control', three.iconAfter, '4');
         want('the rung marked as yours', three.markedRung, ['4 \u00b7 Good']);
+        want('and the mark is one a reader can see', three.markLooksDifferent,
+          true);
         want('Clear drawn where there is a score', three.clearDrawn, true);
         want('and not where there is none',
           three.clearGoneWhenNothingSaid, true);

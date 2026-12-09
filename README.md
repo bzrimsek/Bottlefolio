@@ -57,7 +57,7 @@ served from a cache older than the policy.
 
 ## Running the checks
 
-Twenty of them, and all twenty must pass. `check.js` runs them four at a
+Twenty-two of them, and all twenty-two must pass. `check.js` runs them four at a
 time, which is the one way to run them:
 
 ```
@@ -81,7 +81,7 @@ Individually, in gate order:
 python audit.py index.html   # the named lock file matches index.html
 node killer-bs-test.js       # 9,204 assertions against the engine
 node lint.js                 # nothing undefined, twice-defined, unreachable
-node consistency.js          # 143 wiring checks
+node consistency.js          # 145 wiring checks
 node screens.js              # 43 screens draw
 node answers.js              # what the answers SAY, on a real shelf
 node shots.js                # every screen at 390px, photographed

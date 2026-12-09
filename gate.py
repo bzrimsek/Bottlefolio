@@ -41,6 +41,14 @@ FAST = [
     # reached BZ on 2026-09-15 with 4,700 assertions green.
     ('answers',     ['node', 'answers.js']),
     ('shots',       ['node', 'shots.js']),
+    # 2026-12-09: the two classes BZ kept finding by eye and no check asked
+    # about. agree.js reads where two identity doors contradict each other on
+    # his real shelf - the spin said no bottle was shared and the Venn drew 33,
+    # both right about what they asked. instances.js draws a card for EVERY row
+    # it can be drawn for rather than whichever one a fixture picked, because
+    # one person's card offered nothing to do and nothing had ever drawn it.
+    ('agree',       ['node', 'agree.js']),
+    ('instances',   ['node', 'instances.js']),
     # AND WHAT THE ORDINARY SCREENS SAY, added 2026-10-03 after Shop told BZ
     # he owned 7 bottles with every check green. answers.js reads one planning
     # answer; this opens every tab on his real shelf and fails a count that
