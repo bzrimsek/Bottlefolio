@@ -4657,10 +4657,55 @@ sec('a line about what a screen is showing');
   eq('the map says how far the shelf reaches and what it misses',
     L.mapLine(cat, bs, {}),
     '2 countries \u00b7 1 of the six Scotch regions');
+/* "6 OF THE SIX" measured a numeral against a word, which is how the map read
+   on a shelf reaching every region. A full set says all six. */
+eq('a shelf reaching every Scotch region says all six, not 6 of the six', (() => {
+  const every = {};
+  const owned = [];
+  L.SCOTCH_REGIONS.forEach((r, i) => {
+    every['sr' + i] = { k: 'sr' + i, name: 'Region ' + i, sub: 'scotch',
+      region: r, country: 'Scotland', dist: 'House ' + i };
+    owned.push({ k: 'sr' + i, status: 'open' });
+  });
+  const said = L.mapLine(every, owned, {});
+  return said.indexOf('all six Scotch regions') >= 0
+    && said.indexOf('of the six') < 0;
+})(), true);
+eq('and a shelf short of one still counts what it reaches', (() => {
+  const some = {};
+  const owned = [];
+  L.SCOTCH_REGIONS.slice(0, 2).forEach((r, i) => {
+    some['sr' + i] = { k: 'sr' + i, name: 'Region ' + i, sub: 'scotch',
+      region: r, country: 'Scotland', dist: 'House ' + i };
+    owned.push({ k: 'sr' + i, status: 'open' });
+  });
+  return L.mapLine(some, owned, {}).indexOf('2 of the six Scotch regions') >= 0;
+})(), true);
   eq('the flights line counts what is pourable and what waits on one bottle',
     L.flightsLine([{ title: 'A', core: [{ k: 'a' }, { k: 'c' }] },
       { title: 'B', core: [{ k: 'a' }, { k: 'b' }] }], cat, bs, []),
-    '1 of your 2 can be poured tonight without buying anything. 1 waits on one bottle each.');
+    '1 of your 2 can be poured tonight without buying anything. 1 waits on one bottle.');
+/* ONE OF THEM IS NOT "EACH". The verb was made plural-safe and the word after
+   it was not, and this assertion was written to match the sentence it got -
+   so a grammar fault was held in place by the check that read it. */
+eq('one flight waiting does not wait on one bottle each',
+  /each/.test(L.flightsLine([{ title: 'A', core: [{ k: 'a' }, { k: 'c' }] },
+    { title: 'B', core: [{ k: 'a' }, { k: 'b' }] }], cat, bs, [])), false);
+/* AND THE ARITHMETIC CLOSES. On the real shelf this read "38 of your 41 can
+   be poured tonight. 1 waits on one bottle" and the flights waiting on MORE
+   than one were in neither figure - a reader subtracts and comes up two
+   short. Every number the line prints is pulled back out and added up. */
+eq('the three figures add up to the flights there are', (() => {
+  const flights = [
+    { title: 'ready', core: [{ k: 'a' }, { k: 'c' }] },
+    { title: 'one away', core: [{ k: 'a' }, { k: 'b' }] },
+    { title: 'further off', core: [{ k: 'b' }, { k: 'd' }, { k: 'e' }] }];
+  const said = L.flightsLine(flights, cat, bs, []);
+  const got = (said.match(/\d+/g) || []).map(Number);
+  /* ready, total, oneAway, rest - and the total is the second figure. */
+  return got.length === 4 && got[1] === flights.length
+    && got[0] + got[2] + got[3] === flights.length;
+})(), true);
   eq('and with none ready it says what to do',
     /Open a few more bottles/.test(L.flightsLine([{ title: 'B', core: [{ k: 'b' }] }], cat, bs, [])), true);
   eq('the wishlist says what the wanting has in common',

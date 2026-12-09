@@ -552,7 +552,29 @@ const SCREENS = [
           + say(lines[ys[ys.length - 1]][0]) + '" alone on the last');
     });
 
-    return { shape: shape.slice(0, 6), shapeN: shape.length,
+    /* A SCREEN SAYING ITS OWN NAME TWICE. The Shelf read "Your shelf / Your
+       shelf / Rate your shelf" on the live site, the masthead's bare label
+       stuttering against the chip, and it was found by opening the app. The
+       same shape was on Buddies signed out, where a card headed Buddies sat
+       under the page's own Buddies heading - one screen out of sixteen, so
+       the rule is cheap and quiet.
+
+       HEADINGS ONLY, compared with case and punctuation dropped, because
+       that is what a reader meets as a title. Body text repeating a word is
+       ordinary writing; two titles carrying one word is the screen not
+       knowing what it is called. */
+    const titles = [...document.querySelectorAll('h1, h2, h3, .wm')]
+      .filter(seen)
+      .map(h => (h.textContent || '').trim().toLowerCase()
+        .replace(/[^a-z0-9 ]+/g, '').replace(/[ ]+/g, ' ').trim())
+      .filter(t => t.length > 2);
+    const twice = {};
+    titles.forEach(t => { twice[t] = (twice[t] || 0) + 1; });
+    const said = Object.keys(twice).filter(t => twice[t] > 1)
+      .map(t => '"' + t + '" is a heading ' + twice[t] + ' times over');
+
+    return { said: said, saidN: said.length,
+      shape: shape.slice(0, 6), shapeN: shape.length,
       page: doc.scrollWidth, view: window.innerWidth,
       pins: pins.slice(0, 6),
       small: small.slice(0, 6), smallN: small.length,
@@ -694,6 +716,12 @@ const SCREENS = [
 
     /* HOW THE ROWS BROKE. Reported either way, so a selector that stops
        matching cannot look like a pass. */
+    if (m.saidN) {
+      bad(name + ' says its own name twice', m.said.join(String.fromCharCode(10)));
+    } else {
+      ok(name + ' says each of its headings once');
+    }
+
     if (m.shapeN) {
       bad(name + ' breaks ' + m.shapeN + ' row(s) into a shape that reads as a mistake',
         m.shape.join(String.fromCharCode(10)));

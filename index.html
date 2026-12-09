@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.78  Build 2026-12-09 10:55 AM ET
+     Version : v2.9.80  Build 2026-12-09 11:21 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,8 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.80  2026-12-09  Five faults found by reading the screens, and the check that finds the first kind.
+// v2.9.79  2026-12-09  Three faults found by reading the screens, and the check that finds the first kind.
 // v2.9.78  2026-12-09  Four checks for the seams, and three faults they found on the way in.
 // v2.9.77  2026-12-09  The host gets a participant sheet, always.
 // v2.9.76  2026-12-09  A spin may land on one bottle, and it now says so rather than looking broken.
@@ -33,8 +35,6 @@ CHANGELOG
 // v2.9.73  2026-12-08  Four false things on the first screen a new user reads, found by opening the live site rather than by any of the twenty checks.
 // v2.9.72  2026-12-08  No rebuy title, and the profile card is one shape through the whole round.
 // v2.9.71  2026-12-08  The other titles on the profile card can be pressed.
-// v2.9.70  2026-12-08  Nine faults found by opening the live app, and the portrait rotation now describes bottles that exist.
-// v2.9.69  2026-12-08  Pour it, rate it, share it - and fix what was already written down.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2501,7 +2501,13 @@ a.tocchip{border:1px solid rgba(0,0,0,.14);border-radius:999px;
 .portrait button.alsoname:hover{text-decoration:underline}
 .portrait button.alsoname:focus-visible{outline:2px solid var(--ink-deep);
   outline-offset:1px}
-.portrait .alsoname + .alsoname::before{content:'·';margin-right:6px;
+/* THE SEPARATOR TRAILS THE NAME BEFORE IT, never leads the one after. As a
+   ::before it rode inside the next name's own nowrap box, so a row that
+   wrapped put the dot at the START of the second line - "· Peat Head · Deep
+   on One House", which reads as a typo. Hung off the preceding name it ends
+   a line instead, where a trailing separator reads as "continued". The
+   :not(:last-of-type) half is what keeps it off the end of the row. */
+.portrait .alsoname.alsomore::after{content:'·';margin-left:6px;
   color:var(--mute)}
 /* Beside a 12px line the bordered 24px circle read as a second title. The
    border shows on hover, where it says the mark is pressable; 20px is the
@@ -3444,8 +3450,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.78';
-const BUILD_TIME  = '2026-12-09 10:55 AM ET';
+const APP_VERSION = '2.9.80';
+const BUILD_TIME  = '2026-12-09 11:21 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -4342,7 +4348,10 @@ L.mapLine = function (catalog, bottles, regions) {
   const cn = Object.keys(countries).length;
   if (cn) bits.push(cn + (cn === 1 ? ' country' : ' countries'));
   const rn = Object.keys(have).length;
-  if (rn) bits.push(rn + ' of the six Scotch regions');
+  if (rn) {
+    bits.push(rn === L.SCOTCH_REGIONS.length ? 'all six Scotch regions'
+      : rn + ' of the six Scotch regions');
+  }
   if (rn && missing.length && missing.length <= 3) {
     bits.push('nothing from ' + L.fieldList(missing));
   }
@@ -4361,8 +4370,24 @@ L.flightsLine = function (flights, catalog, bottles, history) {
     ? ready + ' of your ' + all.length + ' can be poured tonight without '
       + 'buying anything.'
     : all.length + ' designed. Open a few more bottles and they become evenings.';
-  return said + (oneAway ? ' ' + oneAway + (oneAway === 1 ? ' waits' : ' wait')
-    + ' on one bottle each.' : '');
+  /* "EACH" NEEDS MORE THAN ONE OF THEM. The verb was made plural-safe and
+     the word after it was not, so one flight read "1 waits on one bottle
+     each".
+
+     AND THE ARITHMETIC HAS TO CLOSE. "38 of your 41 can be poured tonight.
+     1 waits on one bottle" leaves a reader subtracting and coming up two
+     short, because the flights waiting on MORE than one bottle were in
+     neither number and went unmentioned. Said now, so the three figures add
+     up to the total a reader can see at the top of the same screen.
+
+     FLOORED AT NOTHING rather than trusted: ready and oneAway are counted by
+     different functions, and a remainder below zero would print as a
+     sentence about minus one flight. */
+  if (!oneAway) return said;
+  const rest = Math.max(0, all.length - ready - oneAway);
+  return said + ' ' + oneAway + (oneAway === 1 ? ' waits' : ' wait')
+    + ' on one bottle' + (oneAway === 1 ? '' : ' each')
+    + (rest ? ', and ' + rest + ' on more.' : '.');
 };
 
 /* THE WISHLIST: what your wanting has in common. */
@@ -43863,7 +43888,7 @@ function portraitHead(port) {
        control: a name with nowhere to go is not something to press. It
        cannot happen today, since the round holds every earned chip, and
        that is the reason to say so here rather than to trust it. */
-    port.also.forEach(a => {
+    port.also.forEach((a, idx) => {
       const i = (port.portTitles || []).indexOf(a.title);
       const n = i < 0 ? el('span', 'alsoname', a.title)
         : el('button', 'alsoname', a.title);
@@ -43873,6 +43898,12 @@ function portraitHead(port) {
         n.setAttribute('aria-label', 'Read this shelf as ' + a.title);
         n.onclick = () => portraitGoTo(i, port.portN, 'picked');
       }
+      /* WHICH NAMES CARRY A SEPARATOR, said here rather than left to a
+         selector. :last-of-type counts by TAG, and the step that follows
+         these names is a button like most of them are - so the last NAME
+         was not the last button and took a dot that then sat between it and
+         the arrow. */
+      if (idx < port.also.length - 1) n.classList.add('alsomore');
       also.appendChild(n);
     });
     /* THE STEP FOLLOWS THE LAST NAME. It is what you press to see another
@@ -48563,6 +48594,14 @@ function poursAskedCard(box) {
   box.appendChild(card);
 }
 
+/* SIGNED OUT, THIS PAGE SAID ITS OWN NAME TWICE. The h1 says Buddies, so a
+   card headed Buddies under it read as the word twice - the same stutter the
+   Shelf masthead made against its chip. Its sub said "you can each see what
+   the other has open", which is the masthead's own clause word for word: two
+   sentences carrying one fact. The masthead says what the page IS and the
+   card says the part it does not.
+   The note lives out here because a block comment's continuation lines count
+   as code inside a function, and this one is at its ceiling (rule 30f). */
 function renderBuddiesTab() {
   const box = $('#buddiesBody');
   box.innerHTML = '';
@@ -48580,11 +48619,8 @@ function renderBuddiesTab() {
     box.appendChild(om);
 
     const e = el('div', 'sheet');
-    e.appendChild(el('h3', null, 'Buddies'));
     e.appendChild(el('div', 'sub',
-      'Share a shelf with someone and you can each see what the other has '
-      + 'open. '
-      + 'Sharing is one way, and you control your side of it.'));
+      'You control your side of it, and it goes one way.'));
     const si = el('button', 'btn wide btn-gold', 'Sign in');
     si.style.marginTop = '10px';
     si.onclick = guardTap(si, fbSignIn);
@@ -51958,8 +51994,8 @@ function accountCard() {
        guard at all, and fbSignIn now returns the popup so the guard holds the
        button until it settles rather than for 800ms. */
     inb.onclick = guardTap(inb, fbSignIn);
-    settingRow(grid, inb, 'Your shelf is stored under your own account. Nobody '
-      + 'else can read it unless you share it with a buddy.');
+    settingRow(grid, inb, 'Nobody else can read your shelf unless you share it '
+      + 'with a buddy.');
   }
   acct.appendChild(grid);
   /* DELETE IS NOT BESIDE SIGN OUT. It sat a thumb-width from the lightest
@@ -65346,7 +65382,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.78</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.80</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
