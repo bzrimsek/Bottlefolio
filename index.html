@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.76  Build 2026-12-09 09:18 AM ET
+     Version : v2.9.77  Build 2026-12-09 09:27 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.77  2026-12-09  The host gets a participant sheet, always.
 // v2.9.76  2026-12-09  A spin may land on one bottle, and it now says so rather than looking broken.
 // v2.9.75  2026-12-08  Six faults found by opening the app, and the one check that would have caught the worst of them.
 // v2.9.74  2026-12-08  Four more figures in the app that disagreed with the code, found by sweeping for the fault class the build before this one turned up rather than by…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.70  2026-12-08  Nine faults found by opening the live app, and the portrait rotation now describes bottles that exist.
 // v2.9.69  2026-12-08  Pour it, rate it, share it - and fix what was already written down.
 // v2.9.68  2026-12-07  A pour now records who it was poured with and where, and a history row says so.
-// v2.9.67  2026-12-07  A pour now reaches everybody in the room, not just whoever answered the ladder's question.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3439,8 +3439,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.76';
-const BUILD_TIME  = '2026-12-09 09:18 AM ET';
+const APP_VERSION = '2.9.77';
+const BUILD_TIME  = '2026-12-09 09:27 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9891,7 +9891,7 @@ L.FEATURES = [
   { term: 'Did that pour happen?', src: 'Buddies, above the tabs',
     def: 'Join me for a pour sends a text and nothing else \u2014 everyone pours whenever they get to it, so there is nothing true to log when it is sent. Proposing a pour from a bottle on the Venn sends the same text and is remembered the same way. This is the other half. It names the bottle and who you asked, with everybody ticked, and Log it writes the pour for whoever you leave ticked: only the people who actually poured get it on their record, because the ones who did not cannot see it to correct it. Not this time takes it off the list. It stops asking after a fortnight on its own, so a card nobody answers leaves rather than standing at the top of the tab being skipped.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
-    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for.' },
+    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it — INCLUDING YOU. The host card carries every answer, which is the one paper somebody tasting blind must not hold, so the host had nothing to write on as soon as anybody else was picked. Your sheet prints first, under the host card, and the rest are handed round; with nobody else picked it is the single blank sheet it always was. Your name on it is the name other people see, and it is blank if you have never set one. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for.' },
   { term: 'Yourself and your shelf', src: 'Home, below what you poured',
     def: 'The section holding the two cards that tell your taste apart from '
       + 'your collection: the radar, and the questions that shape it. '
@@ -28642,6 +28642,32 @@ L.SHEET_SAFE = ['strength', 'finish', 'finished', 'sherry', 'barrel', 'wheat',
   'release', 'still', 'proof', 'single', 'small', 'batch', 'straight',
   'bourbon', 'whiskey', 'whisky', 'scotch', 'irish', 'cask'];
 
+/* WHO GETS A SHEET, which is NOT the question flightGuestNames answers. That
+   one says who was THERE and goes on the record; this one says how many
+   pieces of paper come out of the printer, and the host is at their own
+   table drinking out of their own bottles. The host card carries every
+   answer - the colour, the nose, the palate, the proof - which is the one
+   sheet somebody tasting blind must not be holding, so the host had nothing
+   to write on the moment anybody else was picked ("for flights, we should
+   always print a participant sheet for the host").
+
+   THE HOST IS FIRST, not sorted in, so the host card and the host's own
+   sheet come off the printer together and the rest are handed round.
+
+   AN UNNAMED HOST STILL GETS ONE, blank where the name goes - which is what
+   every print did before guests existed, so a print with nobody picked is
+   still exactly one sheet and the page count a print harness measures is
+   unchanged.
+
+   DEDUPLICATED, because a host who is also on their own guest list under the
+   same name would otherwise be handed two sheets and write half their notes
+   on each. */
+L.sheetNames = function (guestNames, hostName) {
+  const host = L.guestClean(hostName);
+  const rest = (guestNames || []).map(n => L.guestClean(n)).filter(Boolean);
+  return [host].concat(rest.filter(n => n !== host));
+};
+
 L.sheetLeaks = function (card, flight, catalog, names) {
   /* Only the parts of the sheet that CHANGE with the flight - and the guest
      names, which are printed on the room's sheets. A guest called Weller at
@@ -44220,7 +44246,11 @@ function tastingPapers(f, which) {
   const host = L.hostCard(f, S.catalog, names);
   const part = L.participantCard(f, S.catalog);
 
-  const leaks = L.sheetLeaks(part, f, S.catalog, names);
+  /* WHO THE PAPER IS FOR, host included - and through the leak guard with
+     everybody else, because a host called Weller at a Weller flight gives the
+     answer away exactly as a guest of that name would. */
+  const sheetFor = L.sheetNames(names, L.myName(S.displayName, FB.user));
+  const leaks = L.sheetLeaks(part, f, S.catalog, sheetFor);
   if (which !== 'host' && leaks.length) {
     toast('Not printed: the sheet names ' + leaks[0]);
     return null;
@@ -44260,10 +44290,11 @@ function tastingPapers(f, which) {
   };
 
 
-  /* ONE SHEET PER GUEST, each with its own name, and one blank sheet when
-     nobody is picked - which is what every print did before guests existed,
-     so the page count a print harness measures is unchanged by default. */
-  const sheets = () => (names.length ? names : [''])
+  /* ONE SHEET PER PERSON AT THE TABLE, each with its own name, the host's
+     first. L.sheetNames decides who is on it; with nobody else picked that is
+     one blank-named sheet, which is what every print did before guests
+     existed. */
+  const sheets = () => sheetFor
     .map(n => participantSheet(part, esc, n)).join('');
 
   const body = which === 'host' ? hostHtml()
@@ -65291,7 +65322,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.76</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.77</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

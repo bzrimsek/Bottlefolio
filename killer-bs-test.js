@@ -7073,6 +7073,47 @@ eq('with proofs', host.pours.map(p => p.proof), [90, 100]);
 eq('and the notes as prompts', host.pours[0].nose, 'Anise');
 eq('and the reasoning', host.why.length, 1);
 
+sec('who gets a sheet');
+/* THE HOST IS AT THEIR OWN TABLE. The host card carries the colour, the
+   nose, the palate and the proof - the one paper somebody tasting blind must
+   not be holding - so the moment anybody else was picked the host had
+   nothing to write on. flightGuestNames answers who was THERE, for the
+   record; this answers how many pieces of paper come out of the printer. */
+eq('the host gets a sheet beside the room',
+  L.sheetNames(['Nik', 'Tyson'], 'Brian'), ['Brian', 'Nik', 'Tyson']);
+/* FIRST, NOT SORTED IN, so the host card and the host's own sheet come off
+   the printer together and the rest are handed round. Sorted, Brian would
+   still lead here - so the fixture names a host who would not. */
+eq('and it is first whatever the alphabet says',
+  L.sheetNames(['Ana', 'Bo'], 'Zoe')[0], 'Zoe');
+/* AN UNNAMED HOST STILL GETS ONE, blank where the name goes, which is what
+   participantSheet already draws for a nameless sheet - so a print with
+   nobody picked is exactly one page and the print harness is unchanged. */
+eq('an unnamed host still gets one, blank',
+  L.sheetNames([], ''), ['']);
+eq('and alone that is the single sheet it always was',
+  L.sheetNames([], 'Brian').length, 1);
+/* NOBODY IS HANDED TWO. A host who is also on their own guest list under the
+   same name would otherwise write half their notes on each. */
+eq('a host already in the room is not given two sheets',
+  L.sheetNames(['Nik', 'Brian'], 'Brian'), ['Brian', 'Nik']);
+/* THE SAME CLEANING AS EVERY OTHER NAME, through L.guestClean, so a name
+   typed with stray space is one person rather than two. */
+eq('names are cleaned the way every other name is',
+  L.sheetNames(['  Nik  '], '  Brian '), ['Brian', 'Nik']);
+eq('and an empty guest name is nobody, not a blank sheet',
+  L.sheetNames(['', '  ', 'Nik'], 'Brian'), ['Brian', 'Nik']);
+/* AND THE HOST'S NAME GOES UNDER THE LEAK GUARD WITH EVERYBODY ELSE'S. A
+   host called Weller at a Weller flight gives the answer away exactly as a
+   guest of that name would; the guard reads whatever list it is handed, so
+   what matters is that the papers hand it this one. */
+eq('a host named after the flight is caught like a guest',
+  L.sheetLeaks({ title: 'Four Ways', theme: '', given: '', rows: [],
+                 columns: [] },
+    { title: 'Four Ways', core: [{ k: 'w1' }] }, { w1: { name: 'Weller 12' } },
+    L.sheetNames([], 'Weller')).length > 0,
+  true);
+
 sec('the sheet must give nothing away');
 const sheet = L.participantCard(pFlight, pCat);
 eq('letters only', sheet.rows.map(r => r.letter), ['A', 'B']);

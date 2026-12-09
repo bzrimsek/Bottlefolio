@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1207 |
+| functions | 1208 |
 | tables | 269 |
-| carrying a stated purpose | 980 |
+| carrying a stated purpose | 981 |
 
 ## Tables
 
@@ -1275,6 +1275,7 @@ QUESTION, not the name you were going to use.
 - **`L.sheetCare`** — WHAT GOES ON A SHEET ABOUT DRINKING IT.
 - **`L.sheetColumns`** — _no comment above it_
 - **`L.sheetLeaks`** — _no comment above it_
+- **`L.sheetNames`** — DEDUPLICATED, because a host who is also on their own guest list under the
 - **`L.sheetRowHeight`** — HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
 - **`L.shelfAxes`** — _no comment above it_
 - **`L.shelfBare`** — IS THE SHELF BARE
