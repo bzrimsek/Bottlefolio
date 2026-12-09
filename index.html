@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.84  Build 2026-12-09 03:24 PM ET
+     Version : v2.9.85  Build 2026-12-09 03:47 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.85  2026-12-09  A designed flight checks availability again when it is poured, and every screen that reads the shelf is redrawn in one place.
 // v2.9.84  2026-12-09  The shelf row, rebuilt around the name - and the star and the score became one control.
 // v2.9.83  2026-12-09  Your shelf rows now carry the colour of the whisky in the bottle, where the cask and the years say what that colour is.
 // v2.9.82  2026-12-09  The first build of the v3.0 repaint, and it is the guard rather than the paint: nothing in this project measured contrast, so a new palette could…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.78  2026-12-09  Four checks for the seams, and three faults they found on the way in.
 // v2.9.77  2026-12-09  The host gets a participant sheet, always.
 // v2.9.76  2026-12-09  A spin may land on one bottle, and it now says so rather than looking broken.
-// v2.9.75  2026-12-08  Six faults found by opening the app, and the one check that would have caught the worst of them.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3491,8 +3491,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.84';
-const BUILD_TIME  = '2026-12-09 03:24 PM ET';
+const APP_VERSION = '2.9.85';
+const BUILD_TIME  = '2026-12-09 03:47 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -42341,6 +42341,35 @@ function stateChip(b, k, want, label) {
   return c;
 }
 
+/* OPENING THE NEXT SEALED BOTTLE OF A BOTTLING, with the way back. Lived
+   inside openSealed's sheet, so the only way to open a bottle without pouring
+   it was through that sheet - and the flight gate needs the same act with no
+   sheet of its own, because a modal opened over a modal is the trap
+   confirmDone already carries.
+
+   THE STATUS IT HAD, not an assumed 'sealed': L.sealedPrompt picks the next
+   unopened bottle and only it knows which that was. The undo is safe here and
+   not on the pour path, which says why: there you have drunk it, so the bottle
+   stays open. Nothing is poured here, so taking the opening back leaves no
+   record claiming otherwise. */
+function openNextSealed(k, after) {
+  const ask = L.sealedPrompt(k, S.bottles, prod(k) || {});
+  if (!ask.ok) { toast(ask.why); return false; }
+  const b = ask.next, was = b.status;
+  b.status = 'open';
+  save_();
+  redrawShelfScreens();
+  toast('Opened', { label: 'Undo', action: () => {
+    b.status = was;
+    save_();
+    redrawShelfScreens();
+    if (after) after();
+    toast('Still sealed');
+  } });
+  if (after) after();
+  return true;
+}
+
 function openSealed(k, after) {
   const p = prod(k) || {};
   const ask = L.sealedPrompt(k, S.bottles, p);
@@ -42361,25 +42390,7 @@ function openSealed(k, after) {
     };
     m.appendChild(yes);
     const just = el('button', 'btn ghost wide', 'Just open it');
-    just.onclick = () => {
-      /* THE STATUS IT HAD, not an assumed 'sealed': L.sealedPrompt picks the
-         next unopened bottle and only it knows which that was. */
-      const was = sealed[0].status;
-      sealed[0].status = 'open';
-      save_();
-      closeModal();
-      /* A WAY BACK HERE AND NOT ON THE POUR PATH ABOVE, which says why: there
-         you have drunk it, so the bottle stays open. Nothing was poured here,
-         so taking the opening back leaves no record claiming otherwise. */
-      toast('Opened', { label: 'Undo', action: () => {
-        sealed[0].status = was;
-        save_();
-        redrawShelfScreens();
-        if (after) after();
-        toast('Still sealed');
-      } });
-      if (after) after();
-    };
+    just.onclick = () => { closeModal(); openNextSealed(k, after); };
     m.appendChild(just);
     const no = el('button', 'btn ghost wide', 'Cancel');
     no.onclick = closeModal;
@@ -49339,8 +49350,8 @@ function proseBlock(text, foldLabel, cls, whole) {
    what is merely sealed is separated from what is not owned at all, and
    the wishlist takes the ones that need buying - through L.wishAdd, with
    the flight as the reason, so Shop can say why it is on the list. */
-function flightShopping(box, f) {
-  const missing = L.flightMissing(f, S.catalog, S.bottles);
+function flightShopping(box, f, onChange) {
+  const missing = flightShort(f);
   const card = el('div', 'sheet');
   if (!missing.length) return;
   card.appendChild(el('h3', null, 'To pour this you need'));
@@ -49353,6 +49364,16 @@ function flightShopping(box, f) {
       ? 'On your shelf, sealed \u2014 open it and this flight is ready'
       : 'Not on your shelf'));
     row.appendChild(left);
+    /* A SEALED BOTTLE IS A DECISION, AND THE CARD ONLY SAID SO. It read
+       "open it and this flight is ready" with nothing to press, which is a
+       finding with no way to act. */
+    if (m.sealed) {
+      const open = el('button', 'chip', 'Open it');
+      open.onclick = () => {
+        if (openNextSealed(m.k, null) && onChange) onChange();
+      };
+      row.appendChild(open);
+    }
     if (!m.have) {
       const add = el('button', 'chip');
       const on = () => (S.wish || []).some(w => L.sameName(w.name, m.name));
@@ -61652,7 +61673,50 @@ function flightGuestRow(m, f, after) {
   }
 }
 
+/* A DESIGNED FLIGHT IS CHECKED AGAIN WHEN IT IS POURED ("should a designed
+   flight double check availability upon pouring?"). It was not: runFlightNow
+   logged every core pour whose key was in the CATALOGUE, which is not the same
+   question as whether you can pour it - so a flight the Flights screen had
+   just called short would log all six pours into the history, the levels and
+   the evening shared onto a buddy's account.
+
+   TWO ROADS, and both of them act rather than report: open the sealed bottle,
+   or pick another flight. A bottle you own sealed is a decision and the card
+   now carries the button for it; one you do not own cannot be poured tonight
+   however the sheet is worded.
+
+   IT REDRAWS ITSELF rather than closing, because opening one of two sealed
+   bottles leaves the other, and it CLOSES BEFORE it proceeds - a sheet opened
+   inside a modal that closes afterwards is shut again immediately, which is
+   the trap confirmDone carries. */
+/* WHAT THIS FLIGHT IS SHORT OF, asked in one place. The shopping card, the
+   gate in front of a run and the gate's own redraw each spelled out the same
+   call against the same two pieces of state. */
+function flightShort(f) {
+  return L.flightMissing(f, S.catalog, S.bottles);
+}
+
+function flightNotReady(f, proceed) {
+  openModal('Not ready to pour', m => {
+    const draw = () => {
+      m.innerHTML = '';
+      const left = flightShort(f);
+      if (!left.length) { closeModal(); proceed(); return; }
+      m.appendChild(el('div', 'sub', L.sentenceCase(f.title)
+        + ' is short ' + L.flightMissingSay(left) + '.'));
+      flightShopping(m, f, draw);
+      const other = el('button', 'btn ghost wide', 'Pick another flight');
+      other.style.marginTop = '11px';
+      other.onclick = () => { closeModal(); show('flights'); };
+      m.appendChild(other);
+    };
+    draw();
+  });
+}
+
 function confirmRun(f, after, when) {
+  const short = flightShort(f);
+  if (short.length) { flightNotReady(f, () => confirmRun(f, after, when)); return; }
   const ext = (f.ext || []).filter(x => x.k || x.name);
   const buddies = Object.keys((SHARED && SHARED.shelves) || {});
   /* Nothing to ask about: no extensions designed, nobody to share with and
@@ -65536,7 +65600,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.84</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.85</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

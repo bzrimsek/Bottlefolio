@@ -357,6 +357,88 @@ function step(n) {
       + 'has - ' + fl.sample.join(', '));
   }
 
+  /* A DESIGNED FLIGHT CHECKS AGAIN BEFORE IT POURS. runFlightNow logged every
+     core pour whose key was in the CATALOGUE, which is not the question -
+     L.pourAvailable is - so a flight the Flights screen had just called short
+     logged all its pours into the history, the levels and the evening shared
+     onto a buddy's account. The gate and its two roads are SCREEN code, which
+     the suite cannot see (rule 30), so only the walk can say whether pressing
+     the thing does anything.
+
+     IT SEALS A BOTTLE ITSELF, because the real shelf cannot show this: none of
+     his 41 flights is short of a bottle he OWNS - the three that are short
+     name bottles that have left. A shelf imported from a photograph is nothing
+     but this case, since a photo import adds every bottle sealed.
+
+     AND IT PUTS EVERYTHING BACK - the statuses, the history, the modal and the
+     toast - because a step that changes what it measures cannot be trusted,
+     and neither can the steps after it. */
+  step('a flight checks again before it pours');
+  const gate = await page.evaluate(() => {
+    const ready = Object.values(S.customFlights || {})
+      .filter(f => !flightShort(f).length
+        && (f.core || []).some(p => L.pourKind(p) === 'shelf'));
+    if (!ready.length) return { why: 'no ready flight holds a shelf pour' };
+    const f = ready[0];
+    const pour = (f.core || []).filter(p => L.pourKind(p) === 'shelf')[0];
+    const was = S.bottles.filter(b => b.k === pour.k).map(b => [b, b.status]);
+    if (!was.length) return { why: 'that flight names no bottle on the shelf' };
+    const hist = S.history.length;
+    const out = { ran: true, title: f.title };
+    try {
+      was.forEach(pair => { pair[0].status = 'sealed'; });
+      out.shortWhenSealed = flightShort(f).length;
+      runFlight(f, null);
+      /* THE GATE, NOT ANY MODAL. With the gate taken out, confirmRun opens
+         its own sheet for this flight's eight extensions - so "a modal is
+         open" is true either way and the assertion could not fail. It reads
+         the sheet's own words instead. */
+      const sheet = document.querySelector('.modal, #modal');
+      const said = (sheet && sheet.textContent) || '';
+      out.gated = said.indexOf('To pour this you need') >= 0
+        && said.indexOf('Pick another flight') >= 0;
+      out.loggedWhileGated = S.history.length - hist;
+      const open = [...document.querySelectorAll('button')]
+        .filter(b => b.textContent === 'Open it');
+      out.openOffered = open.length;
+      open.forEach(b => b.click());
+      out.shortAfterOpening = flightShort(f).length;
+    } finally {
+      try { closeModal(); } catch (e) {}
+      S.history.length = hist;
+      was.forEach(pair => { pair[0].status = pair[1]; });
+      const t = document.getElementById('toast');
+      if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+      try { redrawShelfScreens(); } catch (e) {}
+    }
+    return out;
+  });
+  if (!gate.ran) {
+    failures.push('flight gate: nothing to drive - ' + gate.why
+      + ', so this check proves nothing');
+  } else {
+    if (gate.shortWhenSealed !== 1) {
+      failures.push('flight gate: sealing one bottling left '
+        + gate.shortWhenSealed + ' pours short, not 1 - the setup is wrong');
+    }
+    if (!gate.gated) {
+      failures.push('flight gate: ' + gate.title
+        + ' poured with a sealed core bottle and asked nothing');
+    }
+    if (gate.loggedWhileGated) {
+      failures.push('flight gate: ' + gate.loggedWhileGated
+        + ' entries logged while the flight was short');
+    }
+    if (!gate.openOffered) {
+      failures.push('flight gate: a bottle on the shelf sealed, and no way '
+        + 'to open it from the sheet');
+    }
+    if (gate.shortAfterOpening !== 0) {
+      failures.push('flight gate: opening it left the flight short '
+        + gate.shortAfterOpening);
+    }
+  }
+
   const tiles = await page.locator('#shelfList .tile').count();
   if (!tiles) failures.push('shelf: no type tiles');
   else {
