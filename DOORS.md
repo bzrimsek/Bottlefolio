@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1208 |
-| tables | 269 |
-| carrying a stated purpose | 981 |
+| functions | 1210 |
+| tables | 270 |
+| carrying a stated purpose | 983 |
 
 ## Tables
 
@@ -42,6 +42,7 @@ QUESTION, not the name you were going to use.
 - **`L.CANDIDATE_FIELDS`** — BZ'S EIGHT in his order, less brand and name, which are the row's title.
 - **`L.CANON`** — IN THE ENGINE RATHER THAN A canon.json
 - **`L.CASE_FIXED`** — casing are spelled out rather than guessed at.
+- **`L.CASK_COLOUR`** — MOST SPECIFIC FIRST
 - **`L.CASK_FAMILY`** — A named trait orders the rung
 - **`L.CASK_FILL`** — A WORD THAT ONLY NAMES A SPECIES IS NOT HERE
 - **`L.CASK_KIND`** — THE CASK ITSELF, and the family it lives in
@@ -826,6 +827,8 @@ QUESTION, not the name you were going to use.
 - **`L.likelyByFlavour`** — MORE OF WHAT THE SHELF ACTUALLY TASTES OF.
 - **`L.likelyLine`** — WHAT CARRIED IT, by band and fit together, because a strong showing on flavour
 - **`L.likelyToLike`** — _no comment above it_
+- **`L.liquidColour`** — The step as something a screen can paint with, or null
+- **`L.liquidStep`** — _no comment above it_
 - **`L.listLine`** — THE SHELF, AS FILTERED
 - **`L.liveFaults`** — JUDGE NOTHING THAT HAS NOT LOADED
 - **`L.liveFaultsSay`** — THE SCAN'S OWN REPORT, so the wording is written once and the harness and

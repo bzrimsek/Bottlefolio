@@ -7197,6 +7197,46 @@ const lum = h => {
 eq('it darkens at every step', L.COLOUR_SCALE
   .filter((c, i) => i && lum(c.hex) >= lum(L.COLOUR_SCALE[i - 1].hex))
   .map(c => c.name), []);
+sec('what colour the whisky is, from its cask and its years');
+eq('a sherry cask reads as mahogany',
+  L.liquidColour({ fin: 'Oloroso', age: 12 }).name, 'mahogany');
+eq('pedro ximenez goes darker still',
+  L.liquidStep({ fin: 'Pedro Ximenez' }) > L.liquidStep({ fin: 'Oloroso' }), true);
+eq('and a bourbon barrel is amber, not brown',
+  L.liquidColour({ fin: 'American Oak', age: 8 }).name, 'light amber');
+// WHAT IT REFUSES. `fin` is free text and some of it is not a cask at all, so
+// the field being filled in is not the same as the question being answerable.
+eq('a tasting note sitting in the cask field answers nothing',
+  L.liquidColour({ fin: 'lightly spiced, full-bodied', age: 10 }), null);
+eq('no cask, no colour', L.liquidColour({ age: 18 }), null);
+eq('an age alone is not enough, because ten years in a refill hogshead and '
+  + 'ten in an oloroso butt are nothing like each other',
+  L.liquidStep({ age: 10 }), null);
+eq('and nothing at all answers nothing', L.liquidColour({}), null);
+// THE CASK DECIDES AND THE AGE SHIFTS. Ten years is the pivot, so a bottling
+// with no age sits exactly where its cask puts it.
+eq('no age sits on the cask own step',
+  L.liquidStep({ fin: 'Port' }), 17);
+eq('older is darker', L.liquidStep({ fin: 'Port', age: 25 })
+  > L.liquidStep({ fin: 'Port', age: 10 }), true);
+eq('younger is lighter', L.liquidStep({ fin: 'Port', age: 4 })
+  < L.liquidStep({ fin: 'Port', age: 10 }), true);
+eq('and the shift stops at three steps however old it is',
+  L.liquidStep({ fin: 'Port', age: 90 }) - L.liquidStep({ fin: 'Port' }),
+  L.AGE_SHIFT_MAX);
+// MOST SPECIFIC FIRST: two casks in one field must not be read as the second.
+eq('two casks named, the more telling one wins',
+  L.liquidStep({ fin: 'Pedro Ximenez+Oloroso' }),
+  L.liquidStep({ fin: 'Pedro Ximenez' }));
+// NEVER OFF THE END OF THE STRIP, whatever the arithmetic says.
+eq('every answer is a step that exists',
+  [0, 1, 4, 10, 18, 25, 40, 90].map(age => L.liquidStep({ fin: 'Pedro Ximenez', age }))
+    .filter(n => n === null || !L.COLOUR_SCALE[n]).length, 0);
+eq('and it never names a colour the strip does not',
+  ['Oloroso', 'Port', 'Rum', 'American Oak', 'Mizunara', 'Wine']
+    .map(fin => L.liquidColour({ fin }))
+    .filter(c => !c || L.COLOUR_SCALE.indexOf(c) < 0).length, 0);
+
 eq('and it spans the whole range, clear to nearly black',
   [lum(L.COLOUR_SCALE[0].hex) > 230, lum(L.COLOUR_SCALE[24].hex) < 30],
   [true, true]);

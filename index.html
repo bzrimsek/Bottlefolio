@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.82  Build 2026-12-09 02:36 PM ET
+     Version : v2.9.83  Build 2026-12-09 02:53 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.83  2026-12-09  Your shelf rows now carry the colour of the whisky in the bottle, where the cask and the years say what that colour is.
 // v2.9.82  2026-12-09  The first build of the v3.0 repaint, and it is the guard rather than the paint: nothing in this project measured contrast, so a new palette could…
 // v2.9.81  2026-12-09  Double-checking that a flight is still viable found that Open it never saved at all, and that nine screens left the flights answering from data that…
 // v2.9.80  2026-12-09  Five faults found by reading the screens, and the check that finds the first kind.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.76  2026-12-09  A spin may land on one bottle, and it now says so rather than looking broken.
 // v2.9.75  2026-12-08  Six faults found by opening the app, and the one check that would have caught the worst of them.
 // v2.9.74  2026-12-08  Four more figures in the app that disagreed with the code, found by sweeping for the fault class the build before this one turned up rather than by…
-// v2.9.73  2026-12-08  Four false things on the first screen a new user reads, found by opening the live site rather than by any of the twenty checks.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1526,14 +1526,17 @@ nav button[aria-current="page"]{
 .item.stack{display:block}
 .item.stack .nm{overflow-wrap:normal;word-break:keep-all;margin-bottom:2px}
 .item.stack .sub{text-align:left}
+/* THE BAR IS ONE PROPERTY. It was a rule per type and a sixth would have been
+   the way to paint a row its whisky's own colour, which is a rule per bottling
+   - so the type sets --bar and a row that knows better overrides it inline. */
 .item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
-  background:var(--t-other)}
+  background:var(--bar,var(--t-other))}
 /* The classes are t-*, set by typeClass. */
-.item.t-bourbon::before{background:var(--t-bourbon)}
-.item.t-scotch::before{background:var(--t-scotch)}
-.item.t-irish::before{background:var(--t-irish)}
-.item.t-rye::before{background:var(--t-rye)}
-.item.t-malt::before{background:var(--t-malt)}
+.item.t-bourbon{--bar:var(--t-bourbon)}
+.item.t-scotch{--bar:var(--t-scotch)}
+.item.t-irish{--bar:var(--t-irish)}
+.item.t-rye{--bar:var(--t-rye)}
+.item.t-malt{--bar:var(--t-malt)}
 /* A sealed bottle is the same whisky, dimmed — not a different color. */
 .item.sealed::before{opacity:.38}
 /* A row with controls sizes to whatever it holds. Three fixed columns meant
@@ -3453,8 +3456,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.82';
-const BUILD_TIME  = '2026-12-09 02:36 PM ET';
+const APP_VERSION = '2.9.83';
+const BUILD_TIME  = '2026-12-09 02:53 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -28449,6 +28452,79 @@ L.COLOUR_SCALE = [
   { name: 'molasses', hex: '#241009' }
 ];
 
+/* WHAT COLOUR THE WHISKY IS, taken from the cask it was finished in and the
+   years it spent there. It answers a step of L.COLOUR_SCALE, which is BZ's own
+   printed strip, so a tint the app draws is a colour his sheet already names.
+
+   PROOF IS NOT THE ANSWER, and it was the obvious candidate: 355 of his 362
+   owned bottlings carry one, against 155 with a cask and 181 with an age. It is
+   still the wrong number, because proof is not what makes a whisky dark - a
+   cask-strength five-year-old out of a refill barrel is pale, and a tint taken
+   from its proof prints a lie on the row. Coverage is a reason to pick between
+   two true answers, never a reason to use a false one.
+
+   IT ANSWERS NULL RATHER THAN GUESSING. `fin` is free text: 90 distinct values
+   across those 155 bottlings, joined with '+', and some of them are not casks
+   at all - "lightly spiced, full-bodied" is a tasting note sitting in the
+   field. A value this cannot place gets no colour and the caller falls back to
+   the bottle's type, which is the colour those rows have always had.
+
+   THE CASK DECIDES THE STEP AND THE AGE ONLY SHIFTS IT, because age without a
+   cask cannot say what colour a whisky is: ten years in a refill hogshead and
+   ten in an oloroso butt are nothing like each other. So a bottling with an
+   age and no cask gets nothing.
+
+   MOST SPECIFIC FIRST. "oloroso sherry casks" holds both words and
+   "pedro ximenez+oloroso" holds two casks, so the list is ordered and the
+   first match wins rather than the last. */
+L.CASK_COLOUR = [
+  [['pedro ximenez', 'px ', 'px+', '+px', 'brown sherry'], 21],
+  [['oloroso', 'sherry', 'amontillado', 'fino'], 19],
+  [['madeira', 'marsala'], 18],
+  [['port', 'tawny'], 17],
+  [['bordeaux', 'burgundy', 'sauternes', 'cognac', 'armagnac', 'wine'], 15],
+  [['rum', 'maple', 'tequila', 'mezcal'], 12],
+  [['mizunara', 'hungarian oak', 'chinkapin', 'chestnut'], 11],
+  [['virgin oak', 'toasted', 'charred', 'char '], 10],
+  [['french oak', 'new oak', 'new charred'], 9],
+  [['american oak', 'bourbon', 'oak'], 8]
+];
+
+/* Ten years sits at the cask's own step; the shift is one step per five years
+   either side of it, and no more than three, because most of what a cask gives
+   it gives early and a 25-year-old is not three times the colour of an 8. */
+L.AGE_PIVOT = 10;
+L.AGE_PER = 5;
+L.AGE_SHIFT_MAX = 3;
+
+L.liquidStep = function (p) {
+  if (!p) return null;
+  const fin = String(p.fin || '').toLowerCase();
+  if (!fin) return null;
+  let base = null;
+  for (let i = 0; i < L.CASK_COLOUR.length && base === null; i++) {
+    const [words, step] = L.CASK_COLOUR[i];
+    if (words.some(w => fin.indexOf(w) >= 0)) base = step;
+  }
+  if (base === null) return null;
+  const age = Number(p.age);
+  let shift = 0;
+  if (age > 0) {
+    shift = Math.round((age - L.AGE_PIVOT) / L.AGE_PER);
+    if (shift > L.AGE_SHIFT_MAX) shift = L.AGE_SHIFT_MAX;
+    if (shift < -L.AGE_SHIFT_MAX) shift = -L.AGE_SHIFT_MAX;
+  }
+  const n = base + shift;
+  return n < 0 ? 0 : n > L.COLOUR_SCALE.length - 1 ? L.COLOUR_SCALE.length - 1 : n;
+};
+
+/* The step as something a screen can paint with, or null. One door, so a row,
+   a card and a page cannot disagree about what colour a bottling is. */
+L.liquidColour = function (p) {
+  const n = L.liquidStep(p);
+  return n === null ? null : L.COLOUR_SCALE[n];
+};
+
 /* HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
    A Letter page turned sideways inside a 12mm margin is 192mm tall, and the
    title, the strip, the header, the vocabulary row and the two footer lines
@@ -40012,6 +40088,22 @@ function bookShelf(tiles) {
   return row;
 }
 
+/* A ROW PAINTED ITS WHISKY'S OWN COLOUR, where the cask and the years say what
+   that colour is. L.liquidColour answers a step of the printed strip, and null
+   for the 63% of the shelf whose cask is unrecorded or is not a cask at all -
+   those keep the type colour the row has always had.
+
+   It is a helper rather than four lines in renderShelf because renderShelf is
+   at its ceiling and does not get a bigger one (rule 30f), and because the
+   bottle page will want the same answer and must not work it out again. */
+function rowBar(b, p) {
+  const liq = L.liquidColour(p);
+  if (!liq) return b;
+  b.style.setProperty('--bar', liq.hex);
+  b.dataset.liquid = liq.name;
+  return b;
+}
+
 /* ONE BOOK ON THE SHELF OF BOOKS. Lifted out of renderShelf, which was over
    its line ceiling and does not get a bigger one (rule 30f). Every number in
    it - height, width, label, size - is already decided by L.shelfTypeTiles,
@@ -41058,6 +41150,7 @@ function renderShelf() {
   }
   rows.forEach(({ p, open, owned }) => {
     const b = el('button', 'item cols7 ' + typeClass(p) + (open ? '' : ' sealed'));
+    rowBar(b, p);
     const left = el('div');
     const nm = el('div', 'nm'); nm.innerHTML = '<span class="dot"></span>';
     nm.appendChild(document.createTextNode(p.name));
@@ -65405,7 +65498,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.82</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.83</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
