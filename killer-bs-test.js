@@ -6620,6 +6620,39 @@ eq('a restricted spin still pays out',
     { matchWith: [buddy], matchMine: mineSet }).length > 0,
   true);
 
+/* AND A SPIN THAT NARROWS TO ONE BOTTLE IS THE MACHINE WORKING. L.spinValid
+   picks a pourable bottle and then opens each unheld reel or narrows it to
+   that bottle's own face on a coin flip, so all four landing narrow names one
+   exact whisky on purpose - the comment on that flip says so. Measured on a
+   real shelf, 4,000 spins: 2.9% land on one bottle, 3.5% on two. The question
+   asked of the screen was whether to allow it at all; the answer is that
+   forbidding it would mean the reels can never tell the truth about a narrow
+   corner of a shelf, and the fault was that the result was DRESSED as a
+   payout that failed. */
+eq('one pour sits in the middle slot, not at the left end',
+  L.glassSlots([{ k: 'a' }]).map(x => (x ? x.k : '-')).join(''), '-a-');
+/* TWO AND THREE FILL FROM THE LEFT, where nothing reads as a gap: a row that
+   centred two would leave the odd slot in the middle, between them. */
+eq('two fill from the left',
+  L.glassSlots([{ k: 'a' }, { k: 'b' }]).map(x => (x ? x.k : '-')).join(''),
+  'ab-');
+eq('and three fill every slot',
+  L.glassSlots([{ k: 'a' }, { k: 'b' }, { k: 'c' }])
+    .map(x => (x ? x.k : '-')).join(''), 'abc');
+eq('nothing is three empty slots, never a short row',
+  [L.glassSlots([]).length, L.glassSlots(null).length],
+  [L.GLASSES, L.GLASSES]);
+/* MORE THAN THREE IS STILL THREE. L.pourGlasses already slices, but this
+   answers the same shape whatever it is handed - a caller that forgot the
+   slice must not draw a fourth slot into a three-column row. */
+eq('more than fit is cut to the slots there are',
+  L.glassSlots([{ k: 'a' }, { k: 'b' }, { k: 'c' }, { k: 'd' }])
+    .map(x => (x ? x.k : '-')).join(''), 'abc');
+/* EVERY SLOT IS ANSWERED FOR, which is what lets the screen draw the mark
+   where there is no pour rather than deciding for itself how many to draw. */
+eq('a slot is a pour or it is nothing',
+  L.glassSlots([{ k: 'a' }]).filter(x => x === null).length, L.GLASSES - 1);
+
 /* WHOSE SHELVES COUNT, which is a question the screen could not ask. One
    select answered two things - who, and whether one hit or all of them - so
    with two buddies only the collapsed pairs were reachable and a named

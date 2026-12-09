@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.75  Build 2026-12-08 03:31 PM ET
+     Version : v2.9.76  Build 2026-12-09 09:18 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.76  2026-12-09  A spin may land on one bottle, and it now says so rather than looking broken.
 // v2.9.75  2026-12-08  Six faults found by opening the app, and the one check that would have caught the worst of them.
 // v2.9.74  2026-12-08  Four more figures in the app that disagreed with the code, found by sweeping for the fault class the build before this one turned up rather than by…
 // v2.9.73  2026-12-08  Four false things on the first screen a new user reads, found by opening the live site rather than by any of the twenty checks.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.69  2026-12-08  Pour it, rate it, share it - and fix what was already written down.
 // v2.9.68  2026-12-07  A pour now records who it was poured with and where, and a history row says so.
 // v2.9.67  2026-12-07  A pour now reaches everybody in the room, not just whoever answered the ladder's question.
-// v2.9.66  2026-12-07  The shelf snapshot caught up with the account, and the live scan is green for the first time.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2174,6 +2174,19 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
 /* The lit gold on the dark glass: the brand gold read at 2.39:1 there. */
 .glass .gp{font-size:14px;color:var(--gold-lit);font-weight:600;margin-top:3px}
 .glass.empty .gn{color:rgba(237,228,210,.42)}
+/* THE MARK IN A SLOT WITH NO POUR. Sized to the glass beside it and set back,
+   so the row reads as three places with pours in some of them rather than as
+   a payout that came up short. INVERTED because mark.png is near-black ink on
+   a transparent ground - it is drawn for the cream masthead, and on the
+   machine's dark green the ink would be invisible; inverting leaves the
+   transparent pixels alone and takes the ink to a pale cream. */
+.glass.mark{cursor:default}
+/* THE GLASS'S OWN FOOTPRINT - 44x62 and the same 96px cap the svg takes - so
+   the mark centres where a pour would stand rather than floating above it. */
+.glass.mark .bx{aspect-ratio:44 / 62;max-width:96px;margin:0 auto;
+  display:flex;align-items:center;justify-content:center}
+.glass.mark img{width:64%;height:auto;display:block;filter:invert(1);
+  opacity:.18}
 .glass:disabled{cursor:default}
 /* A DISABLED BUTTON MUST LOOK DISABLED. The inconsistency scan button
    does not seem to do anything. It was doing exactly what it was told -
@@ -3426,8 +3439,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.75';
-const BUILD_TIME  = '2026-12-08 03:31 PM ET';
+const APP_VERSION = '2.9.76';
+const BUILD_TIME  = '2026-12-09 09:18 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -5457,6 +5470,28 @@ L.GLASSES = 3;
 L.pourGlasses = function (catalog, bottles, reels, history, opts) {
   return L.reelMatches(catalog, bottles, reels, history, opts)
     .slice(0, L.GLASSES);
+};
+
+/* WHERE THE POURS SIT IN THE THREE SLOTS. A spin may narrow to one bottle on
+   purpose - L.spinValid picks a pourable bottle and then opens each unheld
+   reel or narrows it to that bottle's own face on a coin flip, so all four
+   landing narrow names one exact whisky, which is the machine at its most
+   precise rather than a payout that failed. Measured on a real shelf: 2.9% of
+   spins land on one bottle and 3.5% on two, and the restriction a room puts
+   on the pool only raises it.
+
+   SO ONE LANDS IN THE MIDDLE. Pushed to the left end it reads as two glasses
+   that came up empty beside it; in the middle it reads as the answer. Two or
+   three fill from the left, where there is no such ambiguity. Answers a slot
+   per position with null where there is no pour, so the screen can draw
+   something that belongs there rather than a dash. */
+L.glassSlots = function (hits) {
+  const list = (hits || []).slice(0, L.GLASSES);
+  const out = [];
+  for (let i = 0; i < L.GLASSES; i++) out.push(null);
+  const start = list.length === 1 ? Math.floor(L.GLASSES / 2) : 0;
+  list.forEach((h, i) => { out[start + i] = h; });
+  return out;
 };
 
 /* --- the map --------------------------------------------------------- */
@@ -9637,7 +9672,7 @@ L.FEATURES = [
   { term: 'Shop', src: 'buying, or thinking about it',
     def: 'It opens by asking where you are: in a store holding a bottle, deciding what to buy next, or looking at one on a website. The answer shapes the screen and is remembered; Back, at the top, returns to the question. The header counts what one bottle would close rather than naming an axis and a percentage — a percentage cannot be compared across axes, because fifty per cent of six buckets is not fifty per cent of eighteen. Deciding what to buy next shops along the same nine axes the chart draws, the pills ordered by what it costs to move them and the covered ones collapsed into one chip; a distillery and a price have their own row, because they move no axis. Gaps on the chart lists every gap with the axis it belongs to and what it costs, taking the cheapest from each axis before a second from any, so the widest axis cannot crowd out the rest. A gap is only listed where the library holds a bottling you do not own that would fill it: saying one short is a promise that one exists, and a class nobody bottles — blended grain, a country the library has never held — is not a gap in a shelf. The chart still counts it; the shopping list does not offer it. The suggestions under it come from what you buy again and the houses you go deep on; they say so, because they move no axis either.' },
   { term: 'Taste', src: 'deciding what to pour',
-    def: 'Four reels: proof band, type, how well known, and occasion. Tap a reel to choose a value, or tap Spin and let it pick. It fills up to three glasses from what is open and never lands on a combination nothing satisfies. Tap a glass to see the bottle or log the pour. At home is the reels; Out is a bar, a shop or a friend’s kitchen, where you photograph what is in front of you and log what you drank.' },
+    def: 'Four reels: proof band, type, how well known, and occasion. Tap a reel to choose a value, or tap Spin and let it pick. It fills up to three glasses from what is open and never lands on a combination nothing satisfies. Tap a glass to see the bottle or log the pour. It may land on ONE, and that is the machine at its most precise rather than a payout that failed: each reel it was not told to hold either opens up or narrows to the chosen bottle’s own face, so all four landing narrow names one exact whisky. A single pour stands in the MIDDLE glass, where it reads as the answer rather than as two beside it that came up empty, and a slot with no pour carries the Bottlefolio mark rather than a dash. At home is the reels; Out is a bar, a shop or a friend’s kitchen, where you photograph what is in front of you and log what you drank.' },
   { term: 'Buddies', src: 'other people',
     def: 'Everything about someone else in one place. One row per person: the switch is whether they can see your shelf, which you set; the light is whether you can see theirs. Green opens their panel; red means they have not shared back, and offers Ask. A shelf shared with you arrives the next time they open the app. Being findable or granting anyone publishes your shelf straight away. A person you can both see gets a tab: two circles, what each of you has and what you share. All holds the room — what all of you could pour. The gear holds your display name and whether anyone can find you by it.' },
   { term: 'Flights', src: 'your flights',
@@ -42681,18 +42716,33 @@ function renderPayline() {
   const hits = L.pourGlasses(S.catalog, S.bottles, S.reels, S.history, matchOpts());
   const total = L.reelMatches(S.catalog, S.bottles, S.reels, S.history, matchOpts()).length;
 
-  for (let i = 0; i < L.GLASSES; i++) {
-    const hit = hits[i];
-    const g = el('button', 'glass' + (hit ? '' : ' empty'));
-    g.type = 'button';
+  /* A SLOT WITH NO POUR GETS THE MARK, not a dash. An outlined empty glass
+     under a grey em dash is the shape of a slot machine that did not pay,
+     which is the opposite of what a narrow result means - the reels found
+     everything there was. It is not a control and is not a button: there is
+     nothing to press, and a disabled button in a row of live ones is one
+     more thing a reader has to rule out. */
+  L.glassSlots(hits).forEach(hit => {
     if (!hit) {
-      g.disabled = true;
-      g.innerHTML = glassSvg('none', 0);
-      g.style.color = 'rgba(237,228,210,.30)';
-      g.appendChild(el('div', 'gn', '\u2014'));
-      box.appendChild(g);
-      continue;
+      const m = el('div', 'glass mark');
+      /* A BOX THE SHAPE OF THE GLASS, with the mark centred in it. Dropped
+         straight in, the mark sat in the top half of the slot while the
+         glasses beside it ran its full height - a glass is 44x62 and the mark
+         is square, so same-width is not same-height. */
+      const bx = el('div', 'bx');
+      const img = document.createElement('img');
+      img.src = './mark.png';
+      img.alt = '';
+      bx.appendChild(img);
+      m.appendChild(bx);
+      /* THE SAME NAME SPACER AS A POURED GLASS, so a row of one sits at the
+         same height as a row of three and the box never jumps. */
+      m.appendChild(el('div', 'gn', ''));
+      box.appendChild(m);
+      return;
     }
+    const g = el('button', 'glass');
+    g.type = 'button';
     const p = prod(hit.k);
     const cls = typeClass(p);
     g.innerHTML = glassSvg(TYPE_HEX[cls], 1);
@@ -42701,7 +42751,7 @@ function renderPayline() {
     g.appendChild(el('div', 'gp', L.proofCell(p)));
     g.onclick = () => showPourChoice(p);
     box.appendChild(g);
-  }
+  });
 
   /* The line stays even when it has nothing to say, so the box is the same
      height every spin. */
@@ -65241,7 +65291,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.75</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.76</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

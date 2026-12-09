@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1206 |
+| functions | 1207 |
 | tables | 269 |
-| carrying a stated purpose | 979 |
+| carrying a stated purpose | 980 |
 
 ## Tables
 
@@ -607,6 +607,7 @@ QUESTION, not the name you were going to use.
 - **`L.giftShare`** — _no comment above it_
 - **`L.giftText`** — The same list as a message
 - **`L.giftToken`** — _no comment above it_
+- **`L.glassSlots`** — SO ONE LANDS IN THE MIDDLE
 - **`L.goesSay`** — IT ANSWERS NULL WITH NO TERMS, which is how the stock excludes itself:
 - **`L.goneKeys`** — WHAT YOU HAVE DRUNK
 - **`L.groupOf`** — _no comment above it_
