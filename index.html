@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.85  Build 2026-12-09 03:47 PM ET
+     Version : v2.9.86  Build 2026-12-09 04:33 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.86  2026-12-09  The filter chips on one scrolling row, which takes a quarter of the screen back.
 // v2.9.85  2026-12-09  A designed flight checks availability again when it is poured, and every screen that reads the shelf is redrawn in one place.
 // v2.9.84  2026-12-09  The shelf row, rebuilt around the name - and the star and the score became one control.
 // v2.9.83  2026-12-09  Your shelf rows now carry the colour of the whisky in the bottle, where the cask and the years say what that colour is.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.79  2026-12-09  Three faults found by reading the screens, and the check that finds the first kind.
 // v2.9.78  2026-12-09  Four checks for the seams, and three faults they found on the way in.
 // v2.9.77  2026-12-09  The host gets a participant sheet, always.
-// v2.9.76  2026-12-09  A spin may land on one bottle, and it now says so rather than looking broken.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1787,13 +1787,26 @@ button.respline:hover{opacity:1;text-decoration:underline}
    phone with favorites, a wishlist and a type filter all showing, the
    content came to 440px in a 362px bar — and Sort, which is the last thing
    on the row, sat in the 78px nobody can see. */
+/* ONE ROW THAT SCROLLS, NOT TWO THAT WRAP. Five controls need 449px of a
+   358px row, so wrapping cost a second 44px line of STICKY chrome at every
+   scroll position - a quarter of the screen was header before any bottle.
+   No label trim closes a 91px gap, and taking a control out of the bar buys
+   the line at the price of a tap. A single scrolling row is what Material
+   asks for filter chips and what the apps a phone already has do; the
+   overflow check allows it by name, because a box that says it scrolls is
+   meant to be wider than its frame. */
 .sortrow{display:flex;gap:8px;align-items:center;margin-top:7px;
-  flex-wrap:wrap;row-gap:8px}
+  flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  /* The row bleeds to both edges so a chip scrolled to the end is not cut
+     off mid-word by the screen padding, and the padding is put back inside. */
+  margin-left:-16px;margin-right:-16px;padding:0 16px}
+.sortrow::-webkit-scrollbar{display:none}
 .sortrow .chip{flex:none}
 .sortrow .chip[data-on="true"]{background:var(--gold-lit);border-color:var(--gold-lit);color:#1A1613}
 /* Sort keeps its own line when the chips have taken the first one, rather
    than being squeezed to nothing beside them. */
-.sortpick{flex:1 0 auto;display:flex;align-items:center;gap:8px;
+.sortpick{flex:0 0 auto;display:flex;align-items:center;gap:8px;
   font-size:12px;color:var(--mute);white-space:nowrap}
 .sortpick select{padding:8px 26px 8px 8px;font-size:14px}
 .facet{margin-top:8px}
@@ -3491,8 +3504,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.85';
-const BUILD_TIME  = '2026-12-09 03:47 PM ET';
+const APP_VERSION = '2.9.86';
+const BUILD_TIME  = '2026-12-09 04:33 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -65600,7 +65613,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.85</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.86</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
