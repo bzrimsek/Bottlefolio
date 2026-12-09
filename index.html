@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.80  Build 2026-12-09 11:21 AM ET
+     Version : v2.9.81  Build 2026-12-09 01:59 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.81  2026-12-09  Double-checking that a flight is still viable found that Open it never saved at all, and that nine screens left the flights answering from data that…
 // v2.9.80  2026-12-09  Five faults found by reading the screens, and the check that finds the first kind.
 // v2.9.79  2026-12-09  Three faults found by reading the screens, and the check that finds the first kind.
 // v2.9.78  2026-12-09  Four checks for the seams, and three faults they found on the way in.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.74  2026-12-08  Four more figures in the app that disagreed with the code, found by sweeping for the fault class the build before this one turned up rather than by…
 // v2.9.73  2026-12-08  Four false things on the first screen a new user reads, found by opening the live site rather than by any of the twenty checks.
 // v2.9.72  2026-12-08  No rebuy title, and the profile card is one shape through the whole round.
-// v2.9.71  2026-12-08  The other titles on the profile card can be pressed.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3450,8 +3450,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.80';
-const BUILD_TIME  = '2026-12-09 11:21 AM ET';
+const APP_VERSION = '2.9.81';
+const BUILD_TIME  = '2026-12-09 01:59 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -39551,8 +39551,7 @@ if (CAN_STORE) {
       appLog('another tab changed ' + _tabTook.join(', ') + '; took its copy');
       _tabTook = [];
       rebuildCatalog();
-      renderShelf(); renderShelfFilters(); renderHome();
-      renderFlights(); renderPayline();
+      redrawShelfScreens();
     }, 250);
   });
 }
@@ -41706,7 +41705,7 @@ function showBottle(k) {
   spareBtn.onclick = () => askStatus(p.name, st => {
     const nb = L.newBottle(S.bottles, k, st, null);
     S.bottles.push(nb);
-    save_(); showBottle(k); renderShelf(); renderHome();
+    save_(); showBottle(k); redrawShelfScreens();
     /* And ask where THIS one came from, because a second bottle of
        something is where provenance matters most: the first was bought,
        the second is often the gift or the lottery win. */
@@ -41731,7 +41730,7 @@ function showBottle(k) {
         S.removed = r2;
       }
       S.bottles = S.bottles.filter(b => b.k !== k);
-      save_(); rebuildCatalog(); renderShelf(); renderPayline(); renderHome();
+      save_(); rebuildCatalog(); redrawShelfScreens();
       show('shelf');
       toast('Removed ' + p.name.slice(0, 30), { label: 'Undo', action: () => {
         delete S.deleted[k];
@@ -41742,7 +41741,7 @@ function showBottle(k) {
         if (snap.custom) S.custom[k] = snap.custom;
         if (snap.edits) S.edits[k] = snap.edits;
         S.bottles = S.bottles.concat(snap.bottles);
-        save_(); rebuildCatalog(); renderShelf(); renderPayline(); renderHome();
+        save_(); rebuildCatalog(); redrawShelfScreens();
         toast('Back on the shelf');
       } });
     })();
@@ -42180,7 +42179,19 @@ function flightsUsingCard(body, k) {
   body.appendChild(u);
 }
 
-function openBottle(b, k) { b.status = 'open'; showBottle(k); renderShelf(); }
+/* OPEN IT NEVER SAVED, and it set the status past the engine's own door.
+   It wrote b.status directly, so a bottle that is GONE could be opened, and
+   nothing persisted it: of 15 sealed bottles driven through here, 14 lost the
+   opening on reload, and the one that kept it did so only because an unrelated
+   lookup happened to flush the shelf a moment later. A flight waiting on that
+   bottle stayed unpourable however many times you pressed Open it. */
+function openBottle(b, k) {
+  const res = L.setState(S.bottles, b.id, 'open');
+  if (!res.ok) { toast(res.why); return; }
+  save_();
+  showBottle(k);
+  redrawShelfScreens();
+}
 
 /* Opening a sealed bottle, from wherever you are. */
 /* ONE CHIP THAT PUTS A BOTTLE INTO A STATE. On the row of the bottle it
@@ -42191,8 +42202,7 @@ function stateChip(b, k, want, label) {
   c.onclick = () => {
     const res = L.setState(S.bottles, b.id, want);
     if (!res.ok) { toast(res.why); return; }
-    save_(); showBottle(k); renderShelf(); renderShelfFilters();
-    renderHome(); renderPayline();
+    save_(); showBottle(k); redrawShelfScreens();
     toast('Now ' + label.toLowerCase());
   };
   return c;
@@ -42231,7 +42241,7 @@ function openSealed(k, after) {
       toast('Opened', { label: 'Undo', action: () => {
         sealed[0].status = was;
         save_();
-        renderShelf(); renderHome(); renderPayline();
+        redrawShelfScreens();
         if (after) after();
         toast('Still sealed');
       } });
@@ -42314,7 +42324,7 @@ function retireBottle(b, k) {
         // bottle never resurfaces as a flight candidate.
         if (L.isDrain(reason)) { S.edits[k] = Object.assign({}, S.edits[k], { drained: true }); }
         appLog('retired ' + k + ': ' + reason + (who ? ' to ' + who : ''));
-        save_(); showBottle(k); renderShelf();
+        save_(); showBottle(k); redrawShelfScreens();
         /* Retiring can be undone: a reason picked by mistake was otherwise final. */
         toast('Retired — ' + reason, { label: 'Undo', action: () => {
           ['status', 'exit', 'exitDate', 'exitTo'].forEach(f2 => {
@@ -42325,7 +42335,7 @@ function retireBottle(b, k) {
             delete S.edits[k].drained;
           }
           appLog('retirement undone: ' + k);
-          save_(); showBottle(k); renderShelf();
+          save_(); showBottle(k); redrawShelfScreens();
         } });
         /* ANOTHER ONE? Asked here because every retirement lands here, and
            the moment a bottle is gone is when you know if you want it back. */
@@ -42742,6 +42752,20 @@ function showQuiz() {
     close.onclick = closeModal;
     m.appendChild(close);
   });
+}
+
+/* EVERY SCREEN THAT READS THE SHELF, REDRAWN IN ONE PLACE. Fourteen call
+   sites each spelled out their own list and they answered in FIVE different
+   ways - some redrew the flights, some the reels, some neither - so whether a
+   screen went stale depended on which button you pressed. Two of them were
+   wrong: pointing a bottle at a different catalogue entry changes which key is
+   pourable, and filling in a bottle's facts changes which bottles match the
+   Proof, Type, Recognition and Occasion reels, and neither redrew the reels.
+   Settings is NOT in here - only two sites want it, and it is not a screen
+   that reads the shelf. */
+function redrawShelfScreens() {
+  renderShelf(); renderShelfFilters(); renderHome();
+  renderFlights(); renderPayline();
 }
 
 function renderPayline() {
@@ -44986,7 +45010,7 @@ function shelfBuildSheet(plan, seen) {
            that answers "where is the thing I just added". */
         S.filters.sort = 'got';
       }
-      renderShelf(); renderShelfFilters(); renderHome(); renderPayline();
+      redrawShelfScreens();
       appLog('shelf build: added ' + n + ' from a photograph');
       closeModal();
       /* AND THE THIN ONES, OPTIONALLY. Offered rather than started, and only for
@@ -45138,7 +45162,7 @@ function inventoryFinish(res) {
       appLog('inventory: retired ' + n + ' as adjusted');
       closeModal();
       toast(n + ' retired');
-      renderShelfFilters(); renderShelf();
+      redrawShelfScreens();
     };
     m.appendChild(go);
     const no = el('button', 'btn ghost wide', 'Leave them');
@@ -45204,7 +45228,7 @@ function unseenBottlesSection(m) {
         appLog('shelf: pointed ' + k + ' at ' + c.name);
         toast('Pointed at ' + c.name);
         closeModal();
-        renderShelf(); renderShelfFilters(); renderHome();
+        redrawShelfScreens();
       };
       acts.appendChild(yes);
     }
@@ -45808,7 +45832,7 @@ function putBottlesBack(btn) {
   toast(moved + (moved === 1 ? ' bottle is' : ' bottles are')
     + ' back on your shelf');
   renderSettings();
-  renderShelf();
+  redrawShelfScreens();
 }
 
 /* AND THE TAB ITSELF. The library is read first either way: these tools judge
@@ -46363,7 +46387,7 @@ function showEnhance(queue) {
         + ' partial, ' + nothingNew + ' with nothing new');
       go.textContent = 'Start';
       go.disabled = true;
-      renderShelf(); renderShelfFilters(); renderHome();
+      redrawShelfScreens();
     };
   });
 }
@@ -46597,7 +46621,7 @@ function showImportPreview(out, prep) {
   go.onclick = () => {
     const added = runImport(prep);
     closeModal();
-    renderShelf(); renderShelfFilters(); renderHome(); renderPayline();
+    redrawShelfScreens();
     toast(added.products + ' whiskies, ' + added.bottles + ' bottles imported'
       + (added.updated ? ', ' + added.updated + ' updated' : ''));
   };
@@ -46775,7 +46799,7 @@ function showBulkStatus() {
       if (!keys.length) { toast('Nothing selected'); return; }
       const r = L.bulkStatus(S.bottles, keys, want);
       save_();
-      renderShelf(); renderShelfFilters(); renderHome(); renderPayline();
+      redrawShelfScreens();
       closeModal();
       appLog('bulk ' + want + ': ' + r.changed + ' bottles across '
         + r.whiskies + ' whiskies, ' + r.kept + ' keepers left alone');
@@ -51181,7 +51205,7 @@ function shopAnswer(top, bottom, q, hits) {
         askStatus(q.trim(), st => {
           S.bottles.push(L.withOrigin(L.newBottle(S.bottles, fit.own.key, st,
             cand.msrp), L.bottleOrigin(q, S.wish, S.shopSuggest)));
-          save_(); renderShelf(); renderHome(); renderShop();
+          save_(); redrawShelfScreens(); renderShop();
           toast(st === 'sealed' ? 'Sealed spare added' : 'Added, open');
         });
         return;
@@ -51209,7 +51233,7 @@ function shopAnswer(top, bottom, q, hits) {
       // Buying it ends wanting it, AFTER its story is read off the wish entry.
       unwish(q);
       save_(); rebuildCatalog();
-      renderShelf(); renderShelfFilters(); renderHome(); renderPayline();
+      redrawShelfScreens();
       toast('Added to the shelf');
       showBottle(np.k);
     };
@@ -51909,8 +51933,7 @@ function dataBackupButtons(dataRow) {
           + ' \u2014 ' + read.summary + everywhereSay(), () => {
           replaceEverywhere(read.keys, 'restored from a backup');
           save_(); rebuildCatalog();
-          renderShelf(); renderShelfFilters(); renderHome(); renderFlights();
-          renderPayline(); renderSettings();
+          redrawShelfScreens(); renderSettings();
           appLog('restored from a backup: ' + read.summary);
           toast('Restored');
         });
@@ -51928,8 +51951,7 @@ function dataBackupButtons(dataRow) {
     replaceEverywhere({ edits: {}, custom: {}, deleted: {}, customFlights: [],
       history: [] }, 'changes reset');
     save_(); rebuildCatalog();
-    renderShelf(); renderShelfFilters(); renderHome(); renderFlights();
-    renderPayline(); renderSettings();
+    redrawShelfScreens(); renderSettings();
     toast('Back to the shipped shelf');
   });
   dataRow(reset);
@@ -63313,7 +63335,7 @@ function fbCheckInherited() {
            findable, or having granted anybody, is an offer. */
         fbEnsureShared();
       }
-      renderShelf(); renderShelfFilters(); renderHome(); renderFlights();
+      redrawShelfScreens();
       // Said once, plainly, and not as a question.
       toast('Someone else\u2019s bottles were on your '
         + 'shelf. Cleared \u2014 the shelf is yours.');
@@ -64137,9 +64159,10 @@ function saveAndRedrawShelf(say) {
   save_();
   rebuildCatalog();
   appLog(say);
-  renderShelf();
-  renderShelfFilters();
-  renderHome();
+  /* THROUGH THE ONE DOOR, because this one redrew three screens and the
+     shelf's own data reaches five. Clearing the shelf left the reels offering
+     pours from bottles that were no longer there. */
+  redrawShelfScreens();
   /* AND THE NUMBER ON THE BADGE, because a heal is exactly what makes it
      wrong: a bottle of your own waiting to be published stops waiting the
      moment it joins a library entry. The badge said 1 and the press said
@@ -64246,7 +64269,7 @@ function fbSyncCatalog() {
           S.base = res.base;
           S.bottles = res.bottles;
           save_(); rebuildCatalog();
-          renderShelf(); renderShelfFilters(); renderHome();
+          redrawShelfScreens();
           appLog('library: ' + res.dropped + ' entr'
             + (res.dropped === 1 ? 'y' : 'ies') + ' withdrawn, '
             + res.moved + ' bottle' + (res.moved === 1 ? '' : 's')
@@ -64263,8 +64286,7 @@ function fbSyncCatalog() {
         + ((e && e.message) || e)));
     CAT_STAMP = newest || 0;
     rebuildCatalog();
-    renderShelf(); renderShelfFilters(); renderHome();
-    renderFlights(); renderPayline();
+    redrawShelfScreens();
     /* AND THE BADGE, which could not answer until now: showPending says 0
        against an unread library and nothing called it again, so on the PC
        that 0 stood all session. */
@@ -64553,8 +64575,7 @@ function fbLoadAfterWipeCheck() {
       if (remote.lookupUrl && !S.lookupUrl) S.lookupUrl = remote.lookupUrl;
       save_();
       rebuildCatalog();
-      renderShelf(); renderShelfFilters(); renderHome();
-      renderFlights(); renderPayline();
+      redrawShelfScreens();
       toast(winner === 'local'
         ? 'Kept this device\u2019s copy, and took anything new from the '
           + 'account'
@@ -64923,8 +64944,7 @@ function fbOnRemote(snap) {
     appLog('took ' + changed + ' change(s) from the account, live');
     /* Redrawn, but never over a form somebody is filling in. */
     if (!document.getElementById('overlay').classList.contains('on')) {
-      renderShelf(); renderShelfFilters(); renderHome();
-      renderFlights(); renderPayline();
+      redrawShelfScreens();
     }
 }
 
@@ -65382,7 +65402,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.80</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.81</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -330,6 +330,53 @@ const plainDead = deadPlainIn(src, '')
   .concat(ADMIN ? deadPlainIn(ADMIN, 'admin.html') : []);
 check('no plain function is defined and never called', plainDead);
 
+/* A SCREEN THAT CHANGES WHAT IS POURABLE MUST REDRAW EVERYTHING THAT READS
+   IT. Fourteen call sites each spelled out their own redraw list and answered
+   in five different ways, so whether a screen went stale depended on which
+   button you pressed: sealing a bottle left the Flights screen saying 38 of
+   your 41 could be poured tonight when the true answer was 36, an inventory
+   count retired bottles the flights went on offering, and filing bottles
+   properly rekeyed them under the reels' feet. The copy check could not see
+   it - a two-line redraw list is not a decision it recognises - so this names
+   the shape instead.
+
+   MUTATES means a bottle's state, its existence or its KEY, because those
+   three are what L.pourable and L.flightReady read. A function that redraws
+   the shelf for a FILTER change is not caught and must not be: the data has
+   not moved, only the view of it. */
+const POURABILITY = [
+  /\.\s*status\s*=\s*'(open|sealed|keep|gone)'/,
+  /L\.setState\(/,
+  /\.drained\s*=/,
+  /S\.bottles\.push\(/,
+  /S\.bottles\s*=\s*S\.bottles/,
+  /b\.k\s*=\s*p\.to/
+];
+const staleDraws = (() => {
+  /* COMMENTS BLANKED FIRST. The note above openBottle says "it wrote b.status
+     directly", which is the very pattern below - a guard that reads prose is
+     the shape that has gone vacuous here twice. */
+  const cut = src.indexOf('STATE + RENDER');
+  const lines = blankComments(src).slice(cut).split(String.fromCharCode(10));
+  let fn = '(top level)';
+  const mutates = {}, draws = {};
+  lines.forEach(ln => {
+    const m = ln.match(/^function ([A-Za-z0-9_]+)/);
+    if (m) fn = m[1];
+    if (POURABILITY.some(r => r.test(ln))) mutates[fn] = true;
+    if (ln.indexOf('redrawShelfScreens()') >= 0) (draws[fn] = draws[fn] || []).push('door');
+    else if (/renderShelf\(\)/.test(ln)) (draws[fn] = draws[fn] || []).push('own');
+  });
+  return Object.keys(mutates)
+    .filter(k => draws[k] && draws[k].indexOf('door') < 0
+      && draws[k].indexOf('own') >= 0)
+    .map(k => k + ' changes what is pourable and redraws the shelf itself '
+      + '— go through redrawShelfScreens(), or the flights and the reels '
+      + 'keep the old answer');
+})();
+check('a screen that changes what is pourable redraws through one door',
+  staleDraws);
+
 /* A MARKED STATE THE STYLESHEET CANNOT SEE. Every data-on rule in the file
    reads [data-on="true"], so a writer that puts anything else there marks the
    element in the DOM and changes nothing a reader sees. scoreRow wrote '1'
