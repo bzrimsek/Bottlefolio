@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.81  Build 2026-12-09 01:59 PM ET
+     Version : v2.9.82  Build 2026-12-09 02:36 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.82  2026-12-09  The first build of the v3.0 repaint, and it is the guard rather than the paint: nothing in this project measured contrast, so a new palette could…
 // v2.9.81  2026-12-09  Double-checking that a flight is still viable found that Open it never saved at all, and that nine screens left the flights answering from data that…
 // v2.9.80  2026-12-09  Five faults found by reading the screens, and the check that finds the first kind.
 // v2.9.79  2026-12-09  Three faults found by reading the screens, and the check that finds the first kind.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.75  2026-12-08  Six faults found by opening the app, and the one check that would have caught the worst of them.
 // v2.9.74  2026-12-08  Four more figures in the app that disagreed with the code, found by sweeping for the fault class the build before this one turned up rather than by…
 // v2.9.73  2026-12-08  Four false things on the first screen a new user reads, found by opening the live site rather than by any of the twenty checks.
-// v2.9.72  2026-12-08  No rebuy title, and the profile card is one shape through the whole round.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2099,7 +2099,10 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
 .matchsel,.guestsel{width:260px;max-width:100%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .matchpick{display:flex;flex-direction:column;align-items:center;gap:8px;
   margin-top:9px}
-.spin{background:var(--gold);border:2px solid var(--gold);border-radius:999px;
+/* THE LIT GOLD, BECAUSE NEAR-BLACK ON --gold IS 3.57:1 AND AA ASKS 4.5.
+   --gold is right as an accent and as text on the felt; as a GROUND for text it is too dark.
+   Bolding to 700 would make it large text and let 3 through, and 700 is not one of the two weights this app sets. --gold-lit measures 8.3. */
+.spin{background:var(--gold-lit);border:2px solid var(--gold-lit);border-radius:999px;
   color:#1A1613;font-family:'Cinzel',Georgia,serif;font-weight:600;
   font-size:20px;letter-spacing:.06em;padding:12px 46px;
   box-shadow:0 3px 0 #6E5320, 0 5px 14px rgba(26,22,19,.3)}
@@ -3450,8 +3453,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.81';
-const BUILD_TIME  = '2026-12-09 01:59 PM ET';
+const APP_VERSION = '2.9.82';
+const BUILD_TIME  = '2026-12-09 02:36 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -65402,7 +65405,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.81</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.82</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

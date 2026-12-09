@@ -573,6 +573,125 @@ const SCREENS = [
     const said = Object.keys(twice).filter(t => twice[t] > 1)
       .map(t => '"' + t + '" is a heading ' + twice[t] + ' times over');
 
+    /* CAN IT BE READ. Nothing in this project measured contrast until now -
+       the one figure anywhere in the app was a sentence in a comment saying
+       --mute measured 4.34 against the parchment, worked out by hand once. So
+       a repaint could have made every word on a screen unreadable with all
+       146 wiring checks and 130 phone checks green, which is exactly the
+       class of fault that cannot be found by asking whether the code runs.
+
+       THE GROUND IS WHAT IS BEHIND THE TEXT, and on this app that is often
+       artwork: a book spine is a linear-gradient, so its backgroundColor is
+       transparent and a naive walk runs straight past it to the cream page
+       and compares cream text against cream. The first draft did exactly
+       that and reported 21 invisible labels that are in fact perfectly
+       legible. Every colour stop of a gradient is a ground the text sits
+       over, so all of them are measured and the WORST one is the answer.
+
+       ARTWORK WITH NO STOPS IS COUNTED, NEVER SKIPPED. A url() background
+       cannot be read from computed style, and a silent skip is how a check
+       goes green for nothing - so those are returned as a number that has to
+       be looked at.
+
+       AA: 4.5, or 3 for large text, which is 24px or 18.66px at 700. */
+    const nums = str => {
+      const out = [];
+      let cur = '';
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if ((ch >= '0' && ch <= '9') || ch === '.') cur += ch;
+        else { if (cur) out.push(parseFloat(cur)); cur = ''; }
+      }
+      if (cur) out.push(parseFloat(cur));
+      return out;
+    };
+    const lumOf = rgb => {
+      const f = [0, 1, 2].map(i => {
+        const v = rgb[i] / 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+    };
+    const solid = col => {
+      const n = nums(col);
+      if (n.length < 3) return null;
+      const a = col.indexOf('rgba') >= 0 && n.length >= 4 ? n[3] : 1;
+      return a > 0.5 ? [n[0], n[1], n[2]] : null;
+    };
+    /* Every colour stop in a gradient, so text over artwork is measured
+       against the whole of what it sits on. color(srgb ...) carries 0-1
+       floats and rgb()/rgba() carry 0-255, hence the scale per marker. */
+    const stopsOf = img => {
+      const marks = [['color(srgb', 1], ['rgba(', 255], ['rgb(', 255]];
+      const out = [];
+      let i = 0;
+      while (i < img.length) {
+        let best = -1, scale = 255, len = 0;
+        marks.forEach(([mk, sc]) => {
+          const at = img.indexOf(mk, i);
+          if (at >= 0 && (best < 0 || at < best)) { best = at; scale = sc; len = mk.length; }
+        });
+        if (best < 0) break;
+        const end = img.indexOf(')', best);
+        if (end < 0) break;
+        const n = nums(img.slice(best + len, end));
+        if (n.length >= 3 && (n.length < 4 || n[3] > 0.5)) {
+          out.push([n[0] * scale, n[1] * scale, n[2] * scale]);
+        }
+        i = end + 1;
+      }
+      return out;
+    };
+    const groundFor = el => {
+      let n = el;
+      while (n && n !== document.documentElement) {
+        const cs = getComputedStyle(n);
+        const img = cs.backgroundImage;
+        if (img && img !== 'none') {
+          const st = stopsOf(img);
+          return st.length ? st : null;
+        }
+        const one = solid(cs.backgroundColor);
+        if (one) return [one];
+        n = n.parentElement;
+      }
+      return [[232, 225, 211]];
+    };
+    const dim = [];
+    const dimSeen = {};
+    let unread = 0;
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let tn;
+    while ((tn = walk.nextNode())) {
+      const txt = (tn.textContent || '').trim();
+      if (txt.length < 2) continue;
+      const el = tn.parentElement;
+      if (!el || !seen(el)) continue;
+      const cs = getComputedStyle(el);
+      const fg = solid(cs.color);
+      if (!fg) continue;
+      const grounds = groundFor(el);
+      if (!grounds) { unread++; continue; }
+      const size = parseFloat(cs.fontSize);
+      const weight = parseInt(cs.fontWeight, 10) || 400;
+      const need = (size >= 24 || (size >= 18.66 && weight >= 700)) ? 3 : 4.5;
+      const lf = lumOf(fg);
+      let worst = 99, onto = null;
+      grounds.forEach(g => {
+        const lg = lumOf(g);
+        const r = (Math.max(lf, lg) + 0.05) / (Math.min(lf, lg) + 0.05);
+        if (r < worst) { worst = r; onto = g; }
+      });
+      if (worst >= need) continue;
+      const key = cs.color + '|' + onto.join(',') + '|' + Math.round(size) + '|' + weight;
+      if (dimSeen[key]) continue;
+      dimSeen[key] = 1;
+      dim.push(Math.round(worst * 100) / 100 + ':1 (needs ' + need + ') '
+        + cs.color + ' on rgb(' + onto.map(v => Math.round(v)).join(', ') + ') at '
+        + Math.round(size) + 'px/' + weight + '  .'
+        + (el.className || el.tagName) + '  "' + txt.slice(0, 32) + '"');
+    }
+
     return { said: said, saidN: said.length,
       shape: shape.slice(0, 6), shapeN: shape.length,
       page: doc.scrollWidth, view: window.innerWidth,
@@ -584,7 +703,8 @@ const SCREENS = [
       glyph: glyph, glyphN: glyphN,
       glyphAt: Object.keys(glyphAt).sort().join(', '),
       geom: geom.slice(0, 6), geomN: geom.length,
-      wide: wide.slice(0, 6) };
+      wide: wide.slice(0, 6),
+      dim: dim, dimN: dim.length, unread: unread };
   });
 
   /* THE APP'S OWN LIST IS THE SOURCE. TAB_RENDER is what the nav drives,
@@ -720,6 +840,17 @@ const SCREENS = [
       bad(name + ' says its own name twice', m.said.join(String.fromCharCode(10)));
     } else {
       ok(name + ' says each of its headings once');
+    }
+
+    /* WHAT CANNOT BE READ. Reported either way, so a ground resolver that
+       stops resolving cannot look like a pass - and artwork whose colour
+       cannot be read from computed style is a number, not a silence. */
+    if (m.dimN) {
+      bad(name + ' sets ' + m.dimN + ' colour pair(s) below the contrast floor',
+        m.dim.join(String.fromCharCode(10)));
+    } else {
+      ok(name + ' reads at AA everywhere'
+        + (m.unread ? ' (' + m.unread + ' over artwork this cannot read)' : ''));
     }
 
     if (m.shapeN) {

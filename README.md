@@ -57,7 +57,7 @@ served from a cache older than the policy.
 
 ## Running the checks
 
-Twenty-two of them, and all twenty-two must pass. `check.js` runs them four at a
+Twenty-three of them, and all twenty-three must pass. `check.js` runs them four at a
 time, which is the one way to run them:
 
 ```
@@ -85,6 +85,7 @@ node consistency.js          # 146 wiring checks
 node screens.js              # 43 screens draw
 node answers.js              # what the answers SAY, on a real shelf
 node shots.js                # every screen at 390px, photographed
+node persists.js             # press a control, then ask the disk
 node seq.js                  # screens in pairs, for what one leaves behind
 node papers.js               # both papers, one landscape page each
 node render.js               # the screens agree with the engine

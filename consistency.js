@@ -5177,9 +5177,17 @@ check('no fixed svg id is emitted by a repeated drawing',
       fs.readFileSync(__dirname + '/checks.json', 'utf8')).checks.length;
   } catch (e) { bad.push('checks.json could not be read'); }
 
+  /* THE TABLE RAN OUT AT TWENTY-TWO and the papers reading 'twenty-three'
+     came back as the papers having STOPPED saying the count - the same
+     shape as the hyphen fault noted below, where a pattern that could not
+     reach the word read as the word being absent. It runs to thirty so the
+     next check added does not rediscover this. */
   const WORDS = { ten: 10, eleven: 11, twelve: 12, thirteen: 13,
     fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18,
-    nineteen: 19, twenty: 20, 'twenty-one': 21, 'twenty-two': 22 };
+    nineteen: 19, twenty: 20, 'twenty-one': 21, 'twenty-two': 22,
+    'twenty-three': 23, 'twenty-four': 24, 'twenty-five': 25,
+    'twenty-six': 26, 'twenty-seven': 27, 'twenty-eight': 28,
+    'twenty-nine': 29, thirty: 30 };
   const asNumber = w => WORDS[String(w).toLowerCase()];
 
   ['CLAUDE.md', 'README.md'].forEach(name => {

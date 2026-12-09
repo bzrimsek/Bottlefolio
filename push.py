@@ -124,7 +124,7 @@ TOOLING = ['killer-bs-test.js', 'consistency.js', 'browser.js', 'screens.js',
            'render.js', 'sync.js', 'twotab.js', 'lint.js', 'gscheck.js',
            # 2026-09-15: the two checks that read what the screen SAYS and
            # how wide it is. Everything else here proves the code runs.
-           'answers.js', 'shots.js',
+           'answers.js', 'shots.js', 'persists.js',
            # 2026-12-09: two doors contradicting each other on the real shelf,
            # and every row a card can be drawn for. probe.js is NOT here on
            # purpose - it asks the app questions and judges nothing, so it is

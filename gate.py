@@ -41,6 +41,11 @@ FAST = [
     # reached BZ on 2026-09-15 with 4,700 assertions green.
     ('answers',     ['node', 'answers.js']),
     ('shots',       ['node', 'shots.js']),
+    # DID THE CONTROL WRITE IT DOWN. Every other check grades the code,
+    # the engine or what a screen says; this one presses a control and
+    # asks whether the change reached the disk - and whether the CONTROL
+    # saved it, not whether something else flushed the shelf while it ran.
+    ('persists',    ['node', 'persists.js']),
     # 2026-12-09: the two classes BZ kept finding by eye and no check asked
     # about. agree.js reads where two identity doors contradict each other on
     # his real shelf - the spin said no bottle was shared and the Venn drew 33,
