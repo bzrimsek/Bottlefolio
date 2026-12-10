@@ -74,6 +74,9 @@ function bad(w, d) {
 const SCREENS = [
   ['home', 'renderHome', 'scr-home'],
   ['shelf', 'renderShelfTab', 'scr-shelf', null, 'shelf'],
+  /* AND THE SHELF AS A LIST, which is where every row-level mark lives.
+     The tab opens on its tiles, so the rows were measured by nothing. */
+  ['shelflist', 'renderShelfTab', 'scr-shelf', null, 'shelf', 'list'],
   ['rate', 'renderShelfTab', 'scr-shelf', null, 'rate'],
   ['shop', 'renderShop', 'scr-shop'],
   ['pour', 'renderReels', 'scr-pour'],
@@ -535,6 +538,25 @@ const SCREENS = [
         || k.querySelector('img, svg, canvas');
       const kids = [...row.children].filter(k => seen(k) && shows(k));
       if (kids.length < 4) return;
+      /* AND ONLY A ROW OF PEERS. Both faults this was written for are rows
+         of ONE kind of thing - ten type chips, sixteen books - where one
+         landing alone is plainly wrong. A shelf row's children are a name,
+         a distillery, a proof, a price and a button: different things,
+         deliberately stacked, and the name IS alone on its line by design.
+         Measured against the shelf's list it fired on 356 rows of 356,
+         which is what a rule crying wolf looks like - and a standing red
+         teaches you to ignore red.
+
+         PEERS MEANS ONE SHAPE DOMINATES: three quarters of the children
+         wearing the same class. Chips and books are 100%; a shelf row's
+         commonest class covers one child in seven. */
+      const byClass = {};
+      kids.forEach(k => {
+        const c = k.className || k.tagName;
+        byClass[c] = (byClass[c] || 0) + 1;
+      });
+      const most = Math.max(...Object.values(byClass));
+      if (most < kids.length * 0.75) return;
       const box = k => k.getBoundingClientRect();
       const ws = kids.map(k => box(k).width).sort((x, y) => x - y);
       const med = ws[Math.floor(ws.length / 2)];
@@ -948,7 +970,15 @@ async function drawScreen(p, entry) {
          them in the wrong place - the same trap the walk's probes hit. An
          unknown name is the fault, not a reason to photograph the screen
          without its fixture. */
-      if (set === 'room') {
+      /* THE SHELF'S LIST, WHICH AN UNTOUCHED SHELF DOES NOT SHOW. The tiles
+         are what the tab opens on, so every row-level mark - the proof
+         spine above all - was drawn by nobody when this file ran, and a
+         band painted the colour of its own card passed every check. The
+         wide pass had already learned this and turned the list on for
+         itself; the colour, type and tap passes had not. */
+      if (set === 'list') {
+        S.shelfSub = 'all';
+      } else if (set === 'room') {
         const a = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
         const b = L.guestAdd(a.guests, 'Mo Tanaka', Date.now());
         if (!a || !b) return 'SETUP could not add the guests';

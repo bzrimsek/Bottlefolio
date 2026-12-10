@@ -13408,6 +13408,29 @@ sec('§191 an addition is not an overwrite');
     L.autoFixPick([{ p: { name: 'A' }, diff: { name: { was: 'a', now: 'b' } } },
                    { p: { name: 'B' }, diff: { proof: { was: 80, now: 90 } } }])
       .length, 1);
+  /* WHICH PROOF BAND A BOTTLE IS IN. The app already HAD these bands - they
+     are the filter pills - and a ramp on eight edges of its own would have
+     coloured a 95-proof bottle "94 to 99" while the pill called it "the
+     90s": two answers to one question. */
+  eq('a band is taken at its floor, not above it',
+    [80, 90, 100, 110, 120].map(L.proofBand), [0, 1, 2, 3, 4]);
+  eq('and just under a floor is the band below',
+    [89.9, 99.9, 119.9].map(L.proofBand), [0, 1, 3]);
+  eq('the strongest thing on the shelf is the top band',
+    L.proofBand(149.66), L.PROOF_BANDS.length - 1);
+  /* NO PROOF IS NOT THE FIRST BAND. The palest stop would read as "a gentle
+     whisky" about a bottle nothing is known of. */
+  eq('no proof draws no mark at all',
+    [null, undefined, 0, '', 'cask strength', NaN].map(L.proofBand),
+    [null, null, null, null, null, null]);
+  eq('every band the pills offer can be coloured',
+    L.PROOF_BANDS.map(b => L.proofBand(b.lo === 0 ? 1 : b.lo)),
+    L.PROOF_BANDS.map((b, i) => i));
+  /* THE BANDS MEET WITHOUT A GAP. An edge list written with a hole would
+     drop a bottle into no band at all and draw it no mark, silently. */
+  eq('the bands are a ladder with no rung missing',
+    L.PROOF_BANDS.slice(1).every((b, i) => b.lo === L.PROOF_BANDS[i].hi), true);
+
   /* THE LIBRARY DECIDES WHAT A BOTTLE IS. data.json files a bottling under a
      short name and the library under a long one, so the join that overwrites
      by display name ADDS a second row instead - and a bottle then sits on

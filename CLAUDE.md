@@ -99,6 +99,47 @@ bar. **Ink flips at night; chrome does not**, so chrome is `--ink-ground`.
 Before theming anything else, check whether a token is used as both a colour
 and a background.
 
+**COLOUR READS PROOF, AND THE BANDS ALREADY EXISTED.** The row colour was
+the CASK's - `L.liquidStep` reads `p.fin` and answers null without one, so
+132 of BZ's 335 owned whiskies carried a colour and 203 were grey. Proof is
+on 335 of 335. The spine is a mark of its own rather than the dot, which
+already carries two meanings: its colour is the cask's liquid and its FILL
+says whether the bottle is open.
+
+- **AN EIGHT-EDGE RAMP WAS BUILT BEFORE ANYBODY LOOKED.** `L.PROOF_BANDS`
+  has been in the engine all along - five bands, and they are the FILTER
+  PILLS. A ramp of its own would have coloured a 95-proof bottle "94 to 99"
+  while the pill somebody presses calls it "the 90s": two answers to one
+  question (30d), disagreeing on the same screen. `L.proofBand` resolves
+  against that table and is the one place the `lo <= n < hi` test lives.
+- **TWO RAMPS, ONE PER THEME, AND THE BINDING GROUND SWAPS.** By day both
+  grounds are pale so every stop is dark and the binding ground is
+  `--paper`; at night both are dark, every stop is light, and it is
+  `--card`. Worst of all 20 pairs is 3.21 - not 3.00, because a value with
+  no headroom passes here and fails in the cloud. Deleting the night ramp
+  fails 3 of 5 bands, which is the mutant that proves it is two ramps and
+  not one.
+- **NO PROOF DRAWS NOTHING.** `L.proofBand` answers null, where the palest
+  stop would read as "a gentle whisky" about a bottle nothing is known of.
+- **THE SPINE GOES INSIDE THE FIRST CELL.** At phone width the row is a
+  SEVEN-TRACK GRID and an eighth child takes an eighth track even out of
+  flow - 356px of row holding 375px of tracks.
+
+**AND THE SHELF'S LIST WAS MEASURED BY NOTHING.** The tab opens on its
+TILES, so `shots.js` had never drawn a single row: 0 rows, and a band
+painted the colour of its own card passed every check. The wide pass had
+already learned this and turned the list on for itself; the colour, type
+and tap passes had not. `shelflist` is its own `SCREENS` row with a named
+`list` setup, and 210 checks became 223. It found four faults nobody had
+ever looked at - the unscored stars drawn in `--line`, a BORDER token
+standing in for a text colour at 1.59:1 by day and 1.27:1 at night; a
+13px type setting off the app's own scale, 356 times; and a shape rule
+firing on 356 rows of 356, which is **a rule crying wolf**: it exists for
+rows of PEERS, ten chips or sixteen books where one landing alone is
+plainly wrong, and a shelf row's children are a name, a proof, a price
+and a button, deliberately stacked. It asks for one shape to cover three
+quarters of the children now, and a stretched chip still fires it.
+
 **THE HEX RATCHET SKIPS BOTH THEME BLOCKS.** It is named "no new hard-coded
 colour outside the theme" and was counting the theme's own tokens, so a
 `:root` definition scored the same as a colour buried in a component rule.
@@ -181,7 +222,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,366 assertions
+node killer-bs-test.js    # 9,372 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1171,7 +1212,7 @@ re-checked against the file that day rather than copied forward.
   POUR ladder deliberately keeps them**: a buddy sitting in your room still
   gets a pour out of your bottle and your own log is the only record of it,
   so it is only where the two lists stand side by side that one has to
-  give. Both call sites are SCREEN code, which 9,366 assertions cannot see
+  give. Both call sites are SCREEN code, which 9,372 assertions cannot see
   (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
   with a linked guest and a real buddy, because a mutant that drops the
   buddy list survives the whole suite.
@@ -1428,7 +1469,7 @@ behind it.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
-9,366 assertions green: a Penelope question answered "nothing" above a card
+9,372 assertions green: a Penelope question answered "nothing" above a card
 offering "a stronger Penelope", and a Manzanilla ask said the bottle "may
 not exist". `answers.js` reads the sentences — it drives the planning
 answer with real questions against BZ's real shelf and fails on a screen

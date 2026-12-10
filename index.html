@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.98  Build 2026-12-10 03:25 PM ET
+     Version : v2.9.99  Build 2026-12-10 04:00 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.99  2026-12-10  Colour reads proof on every shelf row, in two ramps because one cannot serve both themes, and the shelf's list is measured at last.
 // v2.9.98  2026-12-10  A field draws its own words at night, the privacy policy says what the guide actually sends, and every service the app reaches is held to it.
 // v2.9.97  2026-12-10  The library decides what a bottle is and the catalogue takes it, a correction has a road out of the app at last, and every button on every screen is…
 // v2.9.96  2026-12-10  The mark takes the gold token in both themes, and the library badge is gone because the offering is automatic.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.92  2026-12-10  The library badge stops lying, and one offer is one offer.
 // v2.9.91  2026-12-10  A service that has changed is a new question, so an entry it once knew nothing about is asked again - once, and only about the facts a label must…
 // v2.9.90  2026-12-10  Pour it against its own younger self, the portrait shuttles both ways, and an unknown fact stops being reported as an absence.
-// v2.9.89  2026-12-09  The desktop gets measured, Cooper understands plurals, and the shelf stars stop running under Pour it.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -87,7 +87,21 @@ CHANGELOG
      so it was the one color that mattered. 4.81 now, and the two shades
      are near enough that nothing looks different. */
   --paper:#E4E7E3; --card:#FBFCFA; --ink:#151A17; --mute:#555E56;
-  --line:#C5CCC4; --ok:#1F5A41;
+  --line:#C5CCC4;
+  /* THE PROOF RAMP, AND IT TAKES TWO RAMPS - ONE PER THEME. A single ramp
+     from pale straw to near-black cherry fails WCAG 1.4.11 on 7 of 16
+     pairs: pale straw on a near-white card is 1.68:1 and burnt cherry on a
+     dark card 1.31:1, against a bar of 3.0. Holding one ramp at constant
+     luminance clears it but loses the pale end and crowds the hot end into
+     two reds that read alike.
+     By day both grounds are pale, so every stop is DARK and descends from
+     olive-gold to oxblood. The binding ground is --paper, not --card: the
+     paper is the darker of the two, so a stop that clears the card can
+     still fail the page behind it. Worst of all 32 pairs is 3.17, measured
+     - not 3.00, because a value with no headroom is how a thing passes
+     here and fails in the cloud. */
+  --proof-0:#8E7F37; --proof-1:#8B6A2A; --proof-2:#8A5220; --proof-3:#86371A;
+  --proof-4:#751B15; --ok:#1F5A41;
   /* Type colors are the liquid: the range your own flight cards name,
      pale gold through mahogany. They code the type column, not decorate it. */
   --t-bourbon:#B4762B;   /* deep amber   */
@@ -129,6 +143,14 @@ CHANGELOG
   :root{
     --paper:#0E120F; --card:#191E1A; --ink:#EBEFE8; --mute:#949D93;
     --line:#2A312B; --ink-deep:#EBEFE8;
+    /* AND THE PROOF RAMP RUNS THE OTHER WAY AT NIGHT. Both grounds are
+       dark, so every stop is LIGHT and climbs from straw to a pale
+       vermilion - the same journey along the hue, inverted in luminance.
+       The binding ground here is --card, the LIGHTER of the two, which is
+       the mirror of the daylight rule and the reason one ramp cannot serve
+       both themes. */
+    --proof-0:#796C2F; --proof-1:#A98132; --proof-2:#D8955B; --proof-3:#EBAF9A;
+    --proof-4:#F6CCCA;
     /* Raised rather than inverted - the chrome stays the dark thing it is,
        lifted just enough to sit above the card at night. */
     --ink-ground:#242C26;
@@ -508,8 +530,15 @@ body.typing nav{display:none}
    sheet which already asks the question, and it still shows the answer at a
    glance - which five screens of rungs did not, until they marked the one
    chosen. The unfilled stars stay quiet so the filled ones carry the reading. */
-.favstar.stars{width:auto;min-width:44px;padding:0 4px;font-size:13px;
-  letter-spacing:1px;color:var(--line);white-space:nowrap}
+/* THE UNSCORED RUNGS ARE QUIET, NOT ABSENT. They were drawn in --line, a
+   BORDER token standing in for a text colour: 1.59:1 by day and 1.27:1 at
+   night, against the 4.5 type is held to, so a row nobody has scored showed
+   five stars that could not be seen. --mute is the app's quiet-but-readable
+   colour and is what .favstar itself already uses. Measured by nothing
+   until the shelf's LIST got a row of its own - the tab opens on its tiles,
+   so every row-level mark was drawn by nobody when the checks ran. */
+.favstar.stars{width:auto;min-width:44px;padding:0 4px;font-size:12px;
+  letter-spacing:1px;color:var(--mute);white-space:nowrap}
 .favstar.stars[data-on="true"]{color:var(--gold)}
 /* Quiet until wanted: a finding is a suggestion, and the way to refuse one
    should not compete with the suggestion itself. */
@@ -2068,6 +2097,28 @@ button.respline:hover{opacity:1;text-decoration:underline}
    differently (rule 30d), and the dot is the one a reader actually sees: 7px
    filled against a 3px edge. Both read --bar now, which the type sets and a
    row that knows its own colour overrides. */
+/* THE PROOF DOWN THE LEFT EDGE OF A ROW.
+
+   IT IS NOT THE DOT, which already carries two meanings - its colour is the
+   cask's liquid (falling back to the type) and its FILL says whether the
+   bottle is open. A third meaning on a 7px circle is a circle that says
+   nothing.
+
+   IT IS ABSOLUTE, NOT A COLUMN. The shelf row is seven tracks and hiding a
+   column does not remove its track, so an eighth child would reserve width
+   for nobody at phone size. Out of flow it sits in the 15px the row already
+   pads by.
+
+   AND EVERY BAND IS A CLASS RATHER THAN AN INLINE STYLE. The repaint is
+   measured partly by how much paint is left in the screens - 465 inline
+   `.style.` assignments - and a ramp applied 356 times a render is exactly
+   how that number grows. */
+.proofspine{position:absolute;left:0;top:3px;bottom:3px;width:3px;
+  border-radius:var(--radius) 0 0 var(--radius);background:var(--proof-0)}
+.pb-1 .proofspine{background:var(--proof-1)}
+.pb-2 .proofspine{background:var(--proof-2)}
+.pb-3 .proofspine{background:var(--proof-3)}
+.pb-4 .proofspine{background:var(--proof-4)}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:middle;
   margin-right:6px;background:var(--bar,var(--t-other))}
 /* Sealed reads as a ring rather than a fill: the bottle exists, it is not open. */
@@ -3581,8 +3632,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.98';
-const BUILD_TIME  = '2026-12-10 03:25 PM ET';
+const APP_VERSION = '2.9.99';
+const BUILD_TIME  = '2026-12-10 04:00 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -5316,6 +5367,7 @@ L.TYPES = ['bourbon', 'tennessee', 'rye', 'wheat', 'malt',
    is added: a flavoured whiskey is a flavored SPIRIT whose base was whisky,
    not a whiskey. It is still a bottle on the shelf and still counted as
    one - that is inventory, which is a different question. */
+
 L.NOT_WHISKY = ['rum', 'vodka', 'gin', 'mezcal', 'tequila', 'liqueur',
   'flavored',
                 'brandy', 'other'];
@@ -34331,6 +34383,33 @@ L.SUB_COUNTRY = {
   japanese: 'Japan'
 };
 
+/* WHICH PROOF BAND A BOTTLE IS IN, and the ONE place that decides.
+
+   THE APP ALREADY HAD THESE BANDS. A proof ramp was built on eight edges of
+   its own before anybody looked, which would have put a 95-proof bottle in
+   "the 90s" for the filter pill and in "94 to 99" for its colour - two
+   answers to one question (rule 30d), and the colour would have disagreed
+   with the pill somebody can press to light those very rows.
+
+   COLOUR READS PROOF, NOT CASK. Measured on BZ's owned whiskies: a proof
+   on 335 of 335, a cask finish on 132. The row colour before this was the
+   cask's, so 203 rows of his own shelf carried no colour at all.
+
+   THE TEST IS `lo <= n < hi`, which was written out at the two call sites
+   that needed it; both ask here now. */
+L.proofBand = function (proof) {
+  const n = Number(proof);
+  /* NO PROOF IS NOT THE FIRST BAND. A bottle the library has never given a
+     proof draws NO mark, where the palest stop would read as "a gentle
+     whisky" about a bottle nothing is known of. */
+  if (!isFinite(n) || n <= 0) return null;
+  for (let i = 0; i < L.PROOF_BANDS.length; i++) {
+    const b = L.PROOF_BANDS[i];
+    if (n >= b.lo && n < b.hi) return i;
+  }
+  return null;
+};
+
 L.PROOF_BANDS = [
   { id: 'under90', label: 'under 90', lo: 0, hi: 90 },
   { id: '90s', label: 'the 90s', lo: 90, hi: 100 },
@@ -40868,6 +40947,45 @@ function bookShelf(tiles) {
    It is a helper rather than four lines in renderShelf because renderShelf is
    at its ceiling and does not get a bigger one (rule 30f), and because the
    bottle page will want the same answer and must not work it out again. */
+/* WRITTEN OUT, NOT BUILT FROM THE BAND. A class assembled as 'pb-' + n is
+   a class no reader of the stylesheet can find and no check can see: the
+   guard against a CSS rule nothing emits reported all seven as dead. */
+const PROOF_CLASS = ['pb-0', 'pb-1', 'pb-2', 'pb-3', 'pb-4'];
+
+/* THE PROOF ON A ROW: the spine down its edge AND the number it explains.
+
+   ONE HELPER FOR BOTH, because asking L.proofBand for the spine and
+   L.proofSay for the title is two doors onto one question - which is what
+   consistency.js said the moment they were separate functions. It is a
+   helper at all because renderShelf is at its line ceiling and does not get
+   a bigger one (rule 30f).
+
+   THE SPINE GOES INSIDE THE FIRST CELL, NOT BESIDE IT. At phone width the
+   row is a SEVEN-TRACK GRID, and an eighth child takes an eighth track even
+   out of flow - 356px of row holding 375px of tracks. Inside the cell it
+   still positions against the row, which is the containing block.
+
+   AND IT IS aria-hidden, because the row prints the proof already: a screen
+   reader meeting both would hear one fact twice, and the number is the
+   better telling. The band's NAME goes on that number instead, where it
+   explains the figure somebody is looking at.
+
+   NO PROOF DRAWS NOTHING. L.proofBand answers null, and the palest stop
+   would read as "a gentle whisky" about a bottle nothing is known of. */
+function proofMark(b, into, pf, p) {
+  const band = L.proofBand((p || {}).proof);
+  if (band !== null) {
+    b.classList.add(PROOF_CLASS[band]);
+    const sp = el('div', 'proofspine');
+    sp.setAttribute('data-ink', 'the proof spine');
+    sp.setAttribute('aria-hidden', 'true');
+    into.appendChild(sp);
+    pf.title = L.PROOF_BANDS[band].label + ' proof';
+  }
+  b.appendChild(pf);
+  return b;
+}
+
 function rowBar(b, p) {
   const liq = L.liquidColour(p);
   if (!liq) return b;
@@ -41950,7 +42068,7 @@ function renderShelf() {
 
     // Columns on every row, whether or not they have a value: most rows are
     // blank, and a dash tells an empty value from a missing feature.
-    b.appendChild(el('div', 'pf', L.proofCell(p)));
+    proofMark(b, left, el('div', 'pf', L.proofCell(p)), p);
 
     // Two prices: b.paid is what YOU paid (rarely known), p.msrp is the list
     // price (always known). What you paid wins when known, as the truer
@@ -66516,7 +66634,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.98</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.99</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
