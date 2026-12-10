@@ -2610,9 +2610,35 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('the colour scale is one table the counter can find',
     scale ? [] : ['L.COLOUR_SCALE is not where the hex ratchet looks for it '
       + '\u2014 its colours would be counted as theme debt']);
-  const counted = scale ? src.replace(scale[0], '') : src;
+  /* AND EXCEPT THE THEME ITSELF, which is what this check is named for and
+     was counting anyway. A hex inside `:root` or inside the dark block IS
+     where a theme change happens - it is the definition every `var()` in the
+     file resolves to - so counting it as debt scored a token exactly the
+     same as a colour buried in a component rule, which is the thing the
+     ratchet exists to hunt. Adding a dark theme made that visible: fifteen
+     token definitions, none of them reachable by any other means, tripped a
+     check whose own wording excludes them.
+
+     THE RATCHET IS NOT WEAKENED BY THIS, it is pointed at the debt, and the
+     allowance came DOWN rather than up: measured the same way, the file held
+     107 component colours before the repaint and holds 104 after it, so 104
+     is the new ceiling. Raising the allowance to 144 to accommodate a theme
+     block would have been exactly the move this check exists to prevent
+     (rule 28a) - what was wrong was the measurement, not the number. */
+  const themes = [];
+  const root = src.match(/\n:root\{[\s\S]*?\n\}/);
+  if (root) themes.push(root[0]);
+  const night = src.match(/@media \(prefers-color-scheme: dark\)\{[\s\S]*?\n  \}\n\}/);
+  if (night) themes.push(night[0]);
+  check('the theme blocks are where the counter expects them',
+    themes.length === 2 ? []
+      : ['found ' + themes.length + ' of the 2 theme blocks \u2014 a token '
+        + 'definition would be counted as component debt, or a component '
+        + 'colour would stop being counted at all']);
+  let counted = scale ? src.replace(scale[0], '') : src;
+  themes.forEach(t => { counted = counted.replace(t, ''); });
   const hexes = (counted.match(/#[0-9A-Fa-f]{6}\b/g) || []).length;
-  const HEX_TODAY = 129;
+  const HEX_TODAY = 104;
   /* And the excluded block holds colours and nothing else. */
   check('nothing hides inside the colour scale',
     scale && /(function|=>|document\.|S\.)/.test(scale[0])

@@ -699,7 +699,55 @@ const SCREENS = [
         + (el.className || el.tagName) + '  "' + txt.slice(0, 32) + '"');
     }
 
+    /* AND A MARK THAT IS NOT TYPE. The walk above is SHOW_TEXT, so it
+       measures every word and no drawing - and the repaint's whole premise
+       is colour CARRYING information rather than decorating it. A proof
+       spine that cannot be told from the card beside it states nothing, and
+       for as long as this only read text nothing would have looked at it.
+       WCAG 1.4.11 is the bar for a graphical object: 3:1 against what it
+       sits on.
+
+       IT MEASURES WHAT DECLARES ITSELF, `data-ink`, rather than a list of
+       selectors kept here. A list goes stale the moment somebody paints a
+       new mark, and the staleness is invisible - the check stays green
+       because it never looked. Declaring the attribute is how a mark gets
+       its colour, so a mark cannot be added without being judged.
+
+       THE MARK'S OWN COLOUR is its background, then its border, then its
+       fill - a spine is a background, a ring is a border, an SVG mark is a
+       fill. None of the three readable is counted out loud, never skipped,
+       for the same reason url() artwork is above. */
+    const ink = [];
+    const inkSeen = {};
+    let inkUnread = 0;
+    [].forEach.call(document.querySelectorAll('[data-ink]'), el => {
+      if (!seen(el)) return;
+      const cs = getComputedStyle(el);
+      const mine = solid(cs.backgroundColor)
+        || solid(cs.borderTopColor) || solid(cs.fill);
+      if (!mine) { inkUnread++; return; }
+      const grounds = groundFor(el.parentElement || el);
+      if (!grounds) { inkUnread++; return; }
+      const lf = lumOf(mine);
+      let worst = 99, onto = null;
+      grounds.forEach(g => {
+        const lg = lumOf(g);
+        const r = (Math.max(lf, lg) + 0.05) / (Math.min(lf, lg) + 0.05);
+        if (r < worst) { worst = r; onto = g; }
+      });
+      if (worst >= 3) return;
+      const key = el.getAttribute('data-ink') + '|' + mine.join(',')
+        + '|' + onto.join(',');
+      if (inkSeen[key]) return;
+      inkSeen[key] = 1;
+      ink.push(Math.round(worst * 100) / 100 + ':1 (needs 3) '
+        + el.getAttribute('data-ink') + ' rgb(' + mine.join(', ') + ') on rgb('
+        + onto.map(v => Math.round(v)).join(', ') + ')');
+    });
+
     return { said: said, saidN: said.length,
+      ink: ink, inkN: ink.length, inkUnread: inkUnread,
+      inkAll: document.querySelectorAll('[data-ink]').length,
       shape: shape.slice(0, 6), shapeN: shape.length,
       page: doc.scrollWidth, view: window.innerWidth,
       pins: pins.slice(0, 6),
@@ -804,6 +852,33 @@ async function drawScreen(p, entry) {
     await p.waitForTimeout(120);
     await p.screenshot({ path: path.join(OUT, name + '.png') });
     const m = await measure();
+    /* AND THE SAME SCREEN AT NIGHT. The app follows the phone's own setting,
+       so a dark theme that nothing drives is a theme that ships unmeasured -
+       and the whole of it is token values, which is exactly the kind of
+       change every other check here is blind to.
+
+       ONLY THE COLOUR CHECKS RE-RUN. Geometry, type and tap targets do not
+       move with a palette, so re-measuring them would double the run to say
+       the same thing twice. emulateMedia re-evaluates the media query on the
+       page that is already standing, which is why this costs a redraw rather
+       than a second boot. */
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.waitForTimeout(90);
+    const night = await measure();
+    await p.emulateMedia({ colorScheme: 'light' });
+    await p.waitForTimeout(90);
+    if (night.dimN) {
+      bad(name + ' sets ' + night.dimN + ' colour pair(s) below the contrast floor at night',
+        night.dim.join(String.fromCharCode(10)));
+    } else {
+      ok(name + ' reads at AA in the dark too'
+        + (night.unread ? ' (' + night.unread + ' over artwork this cannot read)' : ''));
+    }
+    if (night.inkN) {
+      bad(name + ' draws ' + night.inkN + ' mark(s) too close to their ground at night',
+        night.ink.join(String.fromCharCode(10)));
+    }
+
     if (m.page > m.view + 1) {
       bad(name + ' scrolls sideways on a phone',
         m.page + 'px of page in a ' + m.view + 'px screen\n'
@@ -868,6 +943,17 @@ async function drawScreen(p, entry) {
     } else {
       ok(name + ' reads at AA everywhere'
         + (m.unread ? ' (' + m.unread + ' over artwork this cannot read)' : ''));
+    }
+
+    /* THE MARKS, SAID EVERY TIME like the type count - a screen whose marks
+       drift toward its card reads exactly like one that was always clear,
+       unless the number is printed while it passes. */
+    if (m.inkN) {
+      bad(name + ' draws ' + m.inkN + ' mark(s) too close to what they sit on',
+        m.ink.join(String.fromCharCode(10)));
+    } else if (m.inkAll) {
+      ok(name + ' tells ' + m.inkAll + ' meaning-bearing mark(s) from their ground'
+        + (m.inkUnread ? ' (' + m.inkUnread + ' whose colour cannot be read)' : ''));
     }
 
     if (m.shapeN) {

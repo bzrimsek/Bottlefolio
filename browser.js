@@ -6661,8 +6661,23 @@ function step(n) {
           /* AND IT MUST STILL BE THERE. The first fix for the overlap
              reserved both sides and squeezed the shelf title to 0px, which
              is worse than the fault it cured. */
-          if (a.width < 40) {
-            out.push(t + ': title squeezed to ' + Math.round(a.width) + 'px');
+          /* SQUEEZED MEANS CUT OFF, NOT SHORT. A flat 40px floor measures
+             how long the word is and which face draws it: "Shop" is four
+             letters and renders 44px in one sans and 39.6px in another, so
+             this failed on a title that was complete, legible and never
+             squeezed at all - while a genuinely clamped long title on a wide
+             enough screen would have passed it. The question is whether the
+             box is smaller than the text it holds, which is the same test the
+             sideways-scroll scan uses, plus a floor low enough to catch only
+             the 0px collapse above. */
+          const h1s = ti.querySelector('h1') || ti;
+          if (a.width < 12) {
+            out.push(t + ': title collapsed to ' + Math.round(a.width) + 'px');
+          } else if (h1s.scrollWidth > h1s.clientWidth + 1
+                  || h1s.scrollHeight > h1s.clientHeight + 1) {
+            out.push(t + ': title is cut off - the box is '
+              + Math.round(h1s.clientWidth) + 'x' + Math.round(h1s.clientHeight)
+              + ' and the text wants ' + h1s.scrollWidth + 'x' + h1s.scrollHeight);
           }
           /* One row, always. */
           if (m && Math.abs((a.top + a.height / 2) - (m.top + m.height / 2)) > 12) {
@@ -7249,7 +7264,20 @@ function step(n) {
               const w = e => e ? e.getBoundingClientRect().width : 0;
               const r1 = h1.getBoundingClientRect();
               const page = document.documentElement.clientWidth;
-              const room = Math.max(w(mk), w(rg)) * 2 + r1.width <= page;
+              /* THE GAPS COUNT. Making the two sides equal means laying out
+                 side + gap + title + gap + side, and this asked whether
+                 side*2 + title fits - which is the same question with 24px
+                 missing on a header holding four children at gap:8px. It
+                 passed for as long as the title happened to be wide enough
+                 to fail the test for the wrong reason; a font change that
+                 narrowed the title by a few pixels put the sum 2px under the
+                 page width and the check demanded a centring that cannot be
+                 drawn. Measured on the shelf: 388 without the gaps, 412 with
+                 them, against 390. */
+              const kids = [...h.children].filter(c => c.getClientRects().length);
+              const gap = parseFloat(getComputedStyle(h).columnGap) || 0;
+              const gaps = gap * Math.max(0, kids.length - 1);
+              const room = Math.max(w(mk), w(rg)) * 2 + r1.width + gaps <= page;
               const off = (r1.left + r1.right) / 2 - page / 2;
               if (room && Math.abs(off) > 2) {
                 out.push(t + ': title is ' + Math.round(off) + 'px off centre'
