@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.94  Build 2026-12-10 12:35 PM ET
+     Version : v2.9.95  Build 2026-12-10 12:56 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.95  2026-12-10  THE ADMIN TAB HAD NO FAVICON and had never had one, so a browser drew its own generic page glyph for it - a blank document sitting among the other…
 // v2.9.94  2026-12-10  The mark check now measures something, and finding out what it measured found a bug underneath it.
 // v2.9.93  2026-12-10  The repaint: a cooler paper and a near-white card, the gold deepened, Instrument Serif in place of Cinzel and Archivo in place of IBM Plex, and one…
 // v2.9.92  2026-12-10  The library badge stops lying, and one offer is one offer.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.88  2026-12-09  A bottle somebody else brought still pours the flight.
 // v2.9.87  2026-12-09  The step through the portrait titles holds its place, and the runner-up names fit one line.
 // v2.9.86  2026-12-09  The filter chips on one scrolling row, which takes a quarter of the screen back.
-// v2.9.85  2026-12-09  A designed flight checks availability again when it is poured, and every screen that reads the shelf is redrawn in one place.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -794,6 +794,22 @@ body.typing nav{display:none}
 .brand .brandacts{display:flex;align-items:center;gap:8px;margin-left:auto}
 .brand .instbtn[hidden]{display:none}
 .brand img{width:52px;height:52px;flex:none}
+/* THE MARK IS A SILHOUETTE, SO NIGHT INVERTS IT. mark.png is one colour -
+   rgb(38, 33, 28), its brightest channel 39, with every one of its 5,609
+   opaque pixels dark and the whole shape carried in the alpha channel. On
+   the daylight paper that is 12.31:1; on the night paper it is 1.18:1, which
+   is not a logo anybody can see. An image cannot read a token, and inverting
+   a single-colour silhouette loses nothing: alpha is untouched, so the
+   antialiased edges stay, and rgb(217, 222, 227) against the night paper is
+   12.73:1. A second asset was the alternative and would mean another file in
+   the fifteen the site publishes, another entry in sw.js and two drawings of
+   one mark that must never disagree.
+
+   BOTH SITES, because the mark is drawn at 52px on the home masthead and at
+   30px in every other header. */
+@media (prefers-color-scheme: dark){
+  .brand img, .hdr .homemark img{filter:invert(1)}
+}
 /* PRESSABLE, AND INDISTINGUISHABLE FROM THE MARKUP THEY REPLACED: a button
    brings its own background, border, padding and font, and every one of
    them would show. The icon is 52px square so its own target is already
@@ -2981,7 +2997,7 @@ body.giftonly{padding:0}
          worth having. They were plain markup, so the one screen you cannot
          leave the top of was the one with nothing to press. -->
     <button type="button" class="brandhome" title="Home" aria-label="Home">
-      <img src="./mark.png" alt="" width="52" height="52"></button>
+      <img src="./mark.png" alt="" width="52" height="52" data-ink="the mark"></button>
     <!-- One word, with the line that says what it is under it. The
          span was the second half of a two-part name; it carries the
          tagline now, which is what that slot was always shaped for. -->
@@ -3563,8 +3579,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.94';
-const BUILD_TIME  = '2026-12-10 12:35 PM ET';
+const APP_VERSION = '2.9.95';
+const BUILD_TIME  = '2026-12-10 12:56 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -40251,7 +40267,7 @@ function layOutHeaders() {
       home.className = 'homemark';
       home.title = 'Home';
       home.setAttribute('aria-label', 'Home');
-      home.innerHTML = '<img src="./mark.png" alt="">';
+      home.innerHTML = '<img src="./mark.png" alt="" data-ink="the mark">';
       home.onclick = goHome;
       hdr.insertBefore(home, hdr.firstChild);
     }
@@ -66171,7 +66187,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.94</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.95</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

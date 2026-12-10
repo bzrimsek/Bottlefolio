@@ -928,7 +928,13 @@ const askBlock = (() => {
   const bad = [];
   if (fs.existsSync(f)) {
     const at = fs.readFileSync(f, 'utf8');
-    const css = at.slice(0, at.indexOf('</style>'));
+    /* FROM `<style`, NOT FROM BYTE 0, so the HEAD is not read as a
+       stylesheet. Slicing from the start of the file swept the head's own
+       markup in, and the first `href` ending in a file extension was
+       harvested as a selector: adding a favicon made the page "style .png
+       and emit it nowhere". */
+    const css = at.slice(Math.max(0, at.indexOf('<style')),
+      at.indexOf('</style>'));
     /* The MARKUP and the SCRIPT both emit classes - one in the shell's
        HTML, one through el('div', 'sheet'). Comments blanked, because the
        moved code's comments name classes it no longer emits. */
@@ -2630,6 +2636,20 @@ check('no fixed svg id is emitted by a repeated drawing',
   if (root) themes.push(root[0]);
   const night = src.match(/@media \(prefers-color-scheme: dark\)\{[\s\S]*?\n  \}\n\}/);
   if (night) themes.push(night[0]);
+  /* EVERY PAGE THE SITE SERVES SAYS WHAT IT IS IN A TAB. With no
+     `rel="icon"` a browser draws its own generic page glyph, and admin.html
+     carried none at all - so the admin tab sat among the others as a blank
+     document for as long as the page has existed. It is read off the file
+     rather than a list kept here, and a comment mentioning the attribute
+     does not count, which is why the tag is matched with its angle bracket. */
+  const PAGES = ['index.html', 'admin.html', 'privacy.html'];
+  check('every page the site serves names itself in a tab',
+    PAGES.filter(f => fs.existsSync(__dirname + '/' + f))
+      .filter(f => !/<link[^>]+rel="(?:shortcut )?icon"/i
+        .test(fs.readFileSync(__dirname + '/' + f, 'utf8')))
+      .map(f => f + ' declares no favicon \u2014 a browser draws its own '
+        + 'generic page glyph for it'));
+
   check('the theme blocks are where the counter expects them',
     themes.length === 2 ? []
       : ['found ' + themes.length + ' of the 2 theme blocks \u2014 a token '

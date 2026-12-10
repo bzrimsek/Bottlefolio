@@ -768,7 +768,34 @@ const SCREENS = [
          transparent spines as black against pale paper, 21:1, and reported
          them as passing on every screen. */
       let mines = null;
-      const said = (el.getAttribute('data-ink-color') || '').trim();
+      /* AN IMAGE CARRIES ITS COLOUR IN ITS PIXELS, where no computed style
+         can reach it. mark.png is one colour with its whole shape in the
+         alpha channel, 12.31:1 on the daylight paper and 1.18:1 on the night
+         one - a logo nobody could see, and invisible to every check here
+         because an `<img>` has no background, no border and no fill. So the
+         pixels are read, through a canvas whose 2d context takes the
+         element's own computed CSS filter: that is what reproduces the night
+         inversion rather than measuring the file and calling it the screen.
+         Only the OPAQUE pixels count - a silhouette is mostly transparent,
+         and averaging the holes in would measure the ground twice. */
+      if (el.tagName === 'IMG' && el.complete && el.naturalWidth) {
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = el.naturalWidth; cv.height = el.naturalHeight;
+          const cx = cv.getContext('2d');
+          const fil = cs.filter;
+          if (fil && fil !== 'none') { cx.filter = fil; }
+          cx.drawImage(el, 0, 0);
+          const px = cx.getImageData(0, 0, cv.width, cv.height).data;
+          let on = 0, r = 0, g = 0, b2 = 0;
+          for (let i = 0; i < px.length; i += 4) {
+            if (px[i + 3] < 128) continue;
+            on++; r += px[i]; g += px[i + 1]; b2 += px[i + 2];
+          }
+          if (on) mines = [[r / on, g / on, b2 / on]];
+        } catch (e) { /* tainted or undecodable: fall through to the paint */ }
+      }
+      const said = !mines && (el.getAttribute('data-ink-color') || '').trim();
       if (said) {
         const one = hexRgb(said) || solid(said);
         if (one) mines = [one];
@@ -934,9 +961,15 @@ async function drawScreen(p, entry) {
       ok(name + ' reads at AA in the dark too'
         + (night.unread ? ' (' + night.unread + ' over artwork this cannot read)' : ''));
     }
+    /* SYMMETRIC WITH THE WORDS, because a failure that ADDS a check rather
+       than replacing one makes the total move with the result - 194 passing
+       and 210 failing, off one mutant, which is a table nobody can read a
+       trend off. */
     if (night.inkN) {
       bad(name + ' draws ' + night.inkN + ' mark(s) too close to their ground at night',
         night.ink.join(String.fromCharCode(10)));
+    } else if (night.inkAll) {
+      ok(name + ' tells ' + night.inkAll + ' mark(s) from their ground in the dark too');
     }
 
     if (m.page > m.view + 1) {

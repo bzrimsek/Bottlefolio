@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bottlefolio admin</title>
+<!-- A FAVICON IS TAB IDENTITY, NOT AN INSTALL ICON. This page is desktop
+     only and deliberately carries no manifest, no install icons and no
+     entry in sw.js - but with no `rel="icon"` at all a browser draws its
+     own generic page glyph, so the admin tab sat among the others as a
+     blank document. icon-192.png carries its own cream ground, so it reads
+     on a light tab strip and a dark one alike, and it is already one of the
+     fifteen files the site publishes: no new asset, and nothing here
+     becomes installable. -->
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <!--
   THE ADMIN HALF, OUT OF THE APP (BZ, 2026-10-27: "we need to separate out
   admin functions and solve for that").
