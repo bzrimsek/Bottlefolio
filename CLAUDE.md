@@ -183,7 +183,7 @@ check locally is worth removing: it teaches you to ignore red.
 python3 audit.py index.html  # the named lock matches index.html
 node killer-bs-test.js    # 9,366 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 150 wiring checks, incl. rules copied twice
+node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -1408,6 +1408,19 @@ behind it.
   carries its meaning, `data-ink-color`, from the same expression that paints
   it - so the claim and the paint cannot drift apart.
 
+- **AND A CONTROL'S OWN WORDS ARE MEASURED BY NEITHER WALK** (2026-12-10).
+  A field's VALUE is not a text node, so the `SHOW_TEXT` walk never reaches
+  it, and a control is not a declared `data-ink` mark. `font:inherit`
+  carries the FACE and not the COLOUR, and the browser's own stylesheet
+  paints a field's text black - so `.field` followed the theme with its
+  ground and left its words behind, and anything typed into Cooper's ask
+  box was black on a dark card. **Found by opening the app at night and
+  typing into it**, which is the one state no check here held. The third
+  walk measures every `input`, `textarea` and `select` **even when empty**,
+  because the colour belongs to the field rather than to what somebody has
+  typed - an empty box is exactly where the fault is invisible and still
+  present.
+
 - **A selector takes in more shapes than the artwork.** The seven press
   targets are `circle` elements too, so a bare `circle` selector measured
   ten and could take its band from a 21px target inside the drawing. Say
@@ -1512,7 +1525,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 |---|---|
 | `index.html` | the app |
 | `admin.html` | **the admin page** — a desktop page beside the app that reads the engine out of `index.html` rather than copying it. See The admin half |
-| `privacy.html` | **the privacy policy** — a static page beside the app, no sign-in, no install, added 2026-11-02 for the stores. Every claim on it was read off the code, and writing it found two defects. Deliberately NOT in `sw.js`. See Store work |
+| `privacy.html` | **the privacy policy** — and `consistency.js` now holds it to the code: every host `index.html` contacts must map to a service the policy names, matched by suffix so a project subdomain needs no new entry. It said Anthropic receives "the bottle name or the photograph", which was true when a lookup was all there was; asking the in-app guide a question posts the whole `tool_result` back, which can carry this person's shelf and a buddy's name and counts. Prose cannot be checked — a host in no entry can, and the table forces a DECISION when a new address appears rather than letting it ship undeclared — a static page beside the app, no sign-in, no install, added 2026-11-02 for the stores. Every claim on it was read off the code, and writing it found two defects. Deliberately NOT in `sw.js`. See Store work |
 | `admin.js` | the admin page's check, including index.html's anchors broken on purpose |
 | `sw.js` | service worker, cache name bumps with the version |
 | `lookup.gs` `shelf.gs` `label.gs` `recap.gs` | the service |

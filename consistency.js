@@ -2647,6 +2647,75 @@ check('no fixed svg id is emitted by a repeated drawing',
      document for as long as the page has existed. It is read off the file
      rather than a list kept here, and a comment mentioning the attribute
      does not count, which is why the tag is matched with its angle bracket. */
+  /* EVERY SERVICE THE APP REACHES IS IN THE PRIVACY POLICY.
+
+     The policy is mandatory for the stores and its claims have to stay true
+     to the code, which until now was a thing a person remembered. It said
+     Anthropic receives "the bottle name or the photograph" - but asking the
+     in-app guide a question posts the whole tool_result back, which can
+     carry this person's shelf and a buddy's name and counts. The words were
+     written when a lookup was all there was, and the feature grew past
+     them.
+
+     PROSE CANNOT BE CHECKED, SO THIS CHECKS THE HOSTS. A service named in
+     the code and in no sentence of the policy is the failure that can be
+     caught, and the table forces a DECISION when a new host appears rather
+     than letting it ship undeclared. Each host names the phrase the policy
+     must carry, and a host that is ours names none. */
+  const SERVICE_SAID = {
+    'firebaseio.com': 'Firebase',
+    'script.google.com': 'Apps Script',
+    'overpass-api.de': 'Overpass',
+    'overpass.kumi.systems': 'Overpass',
+    'overpass.osm.ch': 'Overpass',
+    'overpass.private.coffee': 'Overpass',
+    'world.openfoodfacts.org': 'Open Food',
+    'fonts.googleapis.com': 'Fonts',
+    'fonts.gstatic.com': 'Fonts',
+    'www.gstatic.com': 'CDN',
+    'www.google.com': 'CDN',
+    'bzrimsek.github.io': ''
+  };
+  {
+    const policy = fs.existsSync(__dirname + '/privacy.html')
+      ? fs.readFileSync(__dirname + '/privacy.html', 'utf8') : '';
+    /* Comments carry example addresses and the odd note about a service
+       that is not contacted, so they are not evidence of a request. */
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, ' ')
+      .replace(/^(\s*)\/\/.*$/gm, '$1');
+    const hosts = [...new Set((code.match(/https:\/\/[a-z0-9.-]+/g) || [])
+      .map(u => u.slice(8)))];
+    const faults = [];
+    /* BY SUFFIX, LONGEST FIRST. The database lives at a project subdomain
+       of firebaseio.com and the fonts at one of gstatic.com, so an exact
+       match asks the table to list every subdomain anybody ever adds -
+       which is the named-list fault the dead-address guard already had. */
+    const keys = Object.keys(SERVICE_SAID)
+      .sort((a, b) => b.length - a.length);
+    const entryFor = h => keys.find(k => h === k || h.endsWith('.' + k));
+    hosts.forEach(h => {
+      const key = entryFor(h);
+      if (!key) {
+        faults.push(h + ' is contacted by the app and is in no privacy '
+          + 'policy entry \u2014 name it, or say here why it needs none');
+        return;
+      }
+      const said = SERVICE_SAID[key];
+      if (said && policy.toLowerCase().indexOf(said.toLowerCase()) < 0) {
+        faults.push(h + ' is contacted but privacy.html never says "'
+          + said + '"');
+      }
+    });
+    check('every service the app reaches is in the privacy policy ('
+      + hosts.length + ' hosts)', faults);
+    /* AND IT READS HOSTS RATHER THAN NOTHING. A rewrite that stopped
+       matching would pass every time. */
+    check('and that check found addresses to read',
+      hosts.length >= 8 ? []
+        : ['only ' + hosts.length + ' hosts found in index.html \u2014 the '
+           + 'addresses were reworded and this check has stopped reading them']);
+  }
+
   const PAGES = ['index.html', 'admin.html', 'privacy.html'];
   check('every page the site serves names itself in a tab',
     PAGES.filter(f => fs.existsSync(__dirname + '/' + f))

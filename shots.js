@@ -718,6 +718,55 @@ const SCREENS = [
         + (el.className || el.tagName) + '  "' + txt.slice(0, 32) + '"');
     }
 
+    /* AND A CONTROL'S OWN WORDS, which BOTH other walks miss.
+
+       A field's VALUE is not a text node, so SHOW_TEXT never reaches it,
+       and a control is not a declared mark. That blind spot hid a real
+       fault: `font:inherit` carries the FACE and not the COLOUR, and the
+       browser's own stylesheet paints a field's text black - so the dark
+       theme moved the ground and left the words behind, and anything
+       typed into the ask box was black on a dark card. Found by opening
+       the app at night and typing into it, which is the one state no
+       check here held.
+
+       IT MEASURES THE CONTROL EVEN WHEN EMPTY, because the colour is a
+       property of the field rather than of what somebody has typed - an
+       empty box is exactly where the fault is invisible and still
+       present. */
+    [].forEach.call(
+      document.querySelectorAll('input, textarea, select'), el => {
+        const type = (el.getAttribute('type') || '').toLowerCase();
+        /* A CHECKBOX, A RADIO AND A COLOUR WELL DRAW NO WORDS, and a
+           hidden field draws nothing at all. */
+        if (['checkbox', 'radio', 'color', 'range', 'hidden', 'file']
+          .indexOf(type) >= 0) return;
+        if (!seen(el)) return;
+        const cs = getComputedStyle(el);
+        const fg = solid(cs.color);
+        if (!fg) return;
+        const grounds = groundFor(el);
+        if (!grounds) { unread++; return; }
+        const size = parseFloat(cs.fontSize);
+        const weight = parseInt(cs.fontWeight, 10) || 400;
+        const need = (size >= 24 || (size >= 18.66 && weight >= 700)) ? 3 : 4.5;
+        const lf = lumOf(fg);
+        let worst = 99, onto = null;
+        grounds.forEach(g => {
+          const lg = lumOf(g);
+          const r = (Math.max(lf, lg) + 0.05) / (Math.min(lf, lg) + 0.05);
+          if (r < worst) { worst = r; onto = g; }
+        });
+        if (worst >= need) return;
+        const key = 'ctl|' + cs.color + '|' + onto.join(',');
+        if (dimSeen[key]) return;
+        dimSeen[key] = 1;
+        dim.push(Math.round(worst * 100) / 100 + ':1 (needs ' + need + ') '
+          + cs.color + ' on rgb(' + onto.map(v => Math.round(v)).join(', ')
+          + ') in a ' + el.tagName.toLowerCase()
+          + (type ? '[' + type + ']' : '') + '  .'
+          + (el.className || el.id || '?'));
+      });
+
     /* AND A MARK THAT IS NOT TYPE. The walk above is SHOW_TEXT, so it
        measures every word and no drawing - and the repaint's whole premise
        is colour CARRYING information rather than decorating it. A proof

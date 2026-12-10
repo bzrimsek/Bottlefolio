@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.97  Build 2026-12-10 03:02 PM ET
+     Version : v2.9.98  Build 2026-12-10 03:25 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.98  2026-12-10  A field draws its own words at night, the privacy policy says what the guide actually sends, and every service the app reaches is held to it.
 // v2.9.97  2026-12-10  The library decides what a bottle is and the catalogue takes it, a correction has a road out of the app at last, and every button on every screen is…
 // v2.9.96  2026-12-10  The mark takes the gold token in both themes, and the library badge is gone because the offering is automatic.
 // v2.9.95  2026-12-10  THE ADMIN TAB HAD NO FAVICON and had never had one, so a browser drew its own generic page glyph for it - a blank document sitting among the other…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.91  2026-12-10  A service that has changed is a new question, so an entry it once knew nothing about is asked again - once, and only about the facts a label must…
 // v2.9.90  2026-12-10  Pour it against its own younger self, the portrait shuttles both ways, and an unknown fact stops being reported as an absence.
 // v2.9.89  2026-12-09  The desktop gets measured, Cooper understands plurals, and the shelf stars stop running under Pour it.
-// v2.9.88  2026-12-09  A bottle somebody else brought still pours the flight.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1138,10 +1138,17 @@ nav button[aria-current="page"]{
    forms on a 390px phone: fields came out at 37 and chips at 31, which
    reads fine on a desktop and misses on a phone. The change is two or
    three pixels of padding and a floor. */
+/* A CONTROL DOES NOT INHERIT ITS COLOUR. font:inherit carries the face and
+   nothing else - the browser's own stylesheet sets a field's text to black,
+   so the ground followed the theme at night and the words did not, and
+   anything typed into the ask box was black on a dark card. The text walk
+   could not see it either: a field's VALUE is not a text node. */
 .field{width:100%;padding:12px 12px;border:1px solid var(--line);
-  border-radius:var(--radius);background:var(--card);font:inherit;min-height:44px;
+  border-radius:var(--radius);background:var(--card);color:var(--ink);
+  font:inherit;min-height:44px;
   /* 16px, or an iPhone zooms the page on every tap into a field. */
   font-size:16px}
+.field::placeholder{color:var(--ink);opacity:.55}
 /* THE LINE UNDER A HEADING, at one size. 268 elements wear .sub and the
    class carried no size of its own, so each one inherited the 16px body
    while nearly all the copy around it is explicitly 14 - a card's
@@ -3574,8 +3581,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.97';
-const BUILD_TIME  = '2026-12-10 03:02 PM ET';
+const APP_VERSION = '2.9.98';
+const BUILD_TIME  = '2026-12-10 03:25 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -66509,7 +66516,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.97</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.98</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
