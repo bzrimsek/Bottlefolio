@@ -1919,6 +1919,18 @@ async function contribAddMany(list, btn) {
      shelf on this page, so an offer is written as it was offered. Nothing
      is lost: an admin's own facts reach the library the way everybody
      else's do, by being offered from the shelf page. */
+  /* CORRECTIONS ARE NOT ADDITIONS AND LEAVE FIRST. Everything below writes
+     a whole entry, which is right for a bottle nobody has filed and exactly
+     wrong for a field on one everybody reads - and A.L.intakeToWrite would
+     refuse every correction anyway, as "already in the library", which is
+     the condition a correction exists under. The nightly job splits them
+     the same way and through the same door, so the page and the job cannot
+     disagree about what a correction does. */
+  const fixList = (list || []).filter(x => x.row && x.row.entry
+    && x.row.entry.fix);
+  list = (list || []).filter(x => !(x.row && x.row.entry && x.row.entry.fix));
+  if (fixList.length) await libraryFixWrite(fixList);
+
   const w = A.L.intakeToWrite(list, LIB.removed, LIB.graves, null,
     Date.now(), false, LIB.products);
   w.refused.forEach(r => appLog('library: not adding ' + r.name + ' \u2014 '
@@ -2425,6 +2437,58 @@ function libraryAddWrite(pending, list, removed, graves, library) {
     });
 }
 
+
+/* A CORRECTION LANDS AS A PATCH OF THE FIELDS IT NAMES, and the previous
+   values are written beside it so it can be taken back - the same promise
+   autoIn makes for an entry added on its own. A field changed with no
+   record of what it was is a change nobody can reverse, which is worse
+   than one nobody can make. */
+function libraryFixWrite(list) {
+  const f = A.L.intakeFixes(list.map(x => ({
+    product: x.row.entry, row: x.row.entry
+  })), LIB.products, LIB.removed, LIB.graves);
+  f.refused.forEach(r => appLog('library: not correcting ' + r.name
+    + ' \u2014 ' + r.why));
+  if (!f.fixes.length) return Promise.resolve(0);
+  /* SAID BEFORE IT LANDS, because the two halves are not the same act. A
+     blank being filled is something the library plainly gains; a value
+     being REPLACED is one person's reading beating another's, and on a
+     real shelf that was wrong three times out of four - a brand written
+     into the distillery field, a shop's price over a maker's. The nightly
+     job will not do the second half at all, so an admin pressing here is
+     the only way it happens and is owed the distinction. */
+  f.fixes.forEach(x => {
+    const fills = Object.keys(A.L.fixFills(x));
+    const over = Object.keys(x.patch).filter(k => fills.indexOf(k) < 0);
+    appLog('library: correcting ' + x.name
+      + (fills.length ? ' \u2014 filling ' + fills.join(', ') : '')
+      + (over.length ? ' \u2014 OVERRULING ' + over.map(k =>
+          k + ' (' + JSON.stringify(x.was[k]) + ')').join(', ') : ''));
+  });
+  const updates = {};
+  f.fixes.forEach(x => {
+    Object.keys(x.patch).forEach(field => {
+      updates['catalog/products/' + x.k + '/' + field] = x.patch[field];
+    });
+    updates['catalog/products/' + x.k + '/autoFix'] =
+      { at: Date.now(), was: x.was };
+  });
+  updates.stamp = Date.now();
+  /* The offers go once the patch has landed, not before: the other order
+     loses the correction if the write is refused. */
+  const rows = list.filter(x => x.row).map(x => x.row);
+  return ref(NODE.shared).update(A.L.fbEncodePaths(updates))
+    .then(() => Promise.all(rows.map(r =>
+      contribRef().child(r.uid).child(r.slug).remove().catch(e => {
+        appLog('library: corrected, but could not clear the offer '
+          + r.uid + '/' + r.slug + ' \u2014 ' + ((e && e.message) || e));
+      }))))
+    .then(() => {
+      LIB.products = null;                   // re-read, it has changed
+      appLog('library: ' + f.fixes.length + ' correction(s) applied');
+      return f.fixes.length;
+    });
+}
 
 /* WHAT THE INTAKE SPENDS AND WHERE IT SPENDS IT, in one card on the tab that
    holds the queue (2026-11-02). Two things were wrong before this.

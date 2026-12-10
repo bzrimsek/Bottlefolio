@@ -13367,6 +13367,163 @@ sec('§191 an addition is not an overwrite');
   eq('the default cap is the declared one',
     L.autoOfferPick(Array.from({ length: 80 }, () => autoAdd)).length,
     L.AUTO_OFFER_MAX);
+
+  /* AND THE OTHER KIND, which had no road out of the app at all until it
+     got an offer kind. The guards worth asserting are the ones that make a
+     correction safe to send without being asked: it may never carry the
+     name, it is refused where the entry does NOT exist (the mirror of an
+     addition), and it patches only what it names. */
+  /* THE CAP BOTH PICKERS READ. It is one function because it was one rule
+     written twice, and the floor matters as much as the default: a
+     negative or a zero must send nothing rather than fall back to the
+     default and send twenty-five. */
+  eq('the cap defaults where none is given', L.autoCap(), L.AUTO_OFFER_MAX);
+  eq('and where it is given, it is the number', L.autoCap(3), 3);
+  eq('nothing sends nothing, rather than falling back',
+    [L.autoCap(0), L.autoCap(-5)], [0, 0]);
+
+  eq('a correction may never rename a bottle',
+    L.fixFields({ name: { was: 'a', now: 'b' }, proof: { was: 80, now: 90 } }),
+    ['proof']);
+  eq('a correction naming nothing correctable is not a row',
+    L.fixRow({ name: 'X' }, null, { name: { was: 'a', now: 'b' } }), null);
+  eq('a correction is refused where the entry is absent',
+    L.fixAccepts('k', false, {}, {}).ok, false);
+  eq('and accepted where it is there', L.fixAccepts('k', true, {}, {}).ok, true);
+  eq('a correction does not walk back a removal or a merge',
+    [L.fixAccepts('k', true, { k: 1 }, {}).ok,
+     L.fixAccepts('k', true, {}, { k: 'other' }).ok], [false, false]);
+  const fixLib = { probe_dram: { name: 'Probe Dram', dist: 'House A', proof: 80 } };
+  const fixIn = L.intakeFixes([{ product:
+    { name: 'Probe Dram', dist: 'House B', proof: 90 }, row: { fix: 'proof' } }],
+    fixLib, {}, {});
+  eq('a correction patches only the field it named',
+    Object.keys(fixIn.fixes[0].patch), ['proof']);
+  eq('and records what the value was',
+    fixIn.fixes[0].was.proof, 80);
+  eq('a correction that changes nothing is refused',
+    L.intakeFixes([{ product: { name: 'Probe Dram', proof: 80 },
+      row: { fix: 'proof' } }], fixLib, {}, {}).fixes.length, 0);
+  eq('the picker sends only corrections with something correctable in them',
+    L.autoFixPick([{ p: { name: 'A' }, diff: { name: { was: 'a', now: 'b' } } },
+                   { p: { name: 'B' }, diff: { proof: { was: 80, now: 90 } } }])
+      .length, 1);
+  /* THE LIBRARY DECIDES WHAT A BOTTLE IS. data.json files a bottling under a
+     short name and the library under a long one, so the join that overwrites
+     by display name ADDS a second row instead - and a bottle then sits on
+     the shipped facts, which for a whole house carry the BRAND in the
+     distillery field. Measured on the real shelf: six fields taken, and
+     four disagreements fell to one. */
+  const canonLib = { a_long_filed_name:
+    { name: 'Probe Dram Single Barrel Bourbon', dist: 'Probe Distillery',
+      msrp: 40, proof: 130.1 } };
+  const shipped = { 'Probe Dram Bourbon':
+    { k: 'Probe Dram Bourbon', name: 'Probe Dram Single Barrel Bourbon',
+      dist: 'Probe Brand', msrp: 79.99, proof: 120 } };
+  const taken = L.takeLibraryCanon(shipped, canonLib, {})['Probe Dram Bourbon'];
+  eq('the catalogue takes the distillery from the library',
+    taken.dist, 'Probe Distillery');
+  eq('and the maker\u2019s price with it', taken.msrp, 40);
+  /* AND NOT THE ONES A BOTTLE IN YOUR HAND MAY OWN. A single barrel's proof
+     genuinely differs bottle to bottle, so a shelf reading its own label is
+     not a shelf that is wrong. */
+  eq('but never the proof, which is this bottle\u2019s own', taken.proof, 120);
+  /* AND THE LABEL NAME SURVIVES THE REPAIR. The shipped catalogue's `dist`
+     IS the brand for a whole class of rows, and 745 of the library's 800
+     entries carry a distiller with no brand of their own - so putting the
+     distillery right erases the only name anybody searches by unless the
+     old value moves across. Asking for penelope found nothing; answers.js
+     caught it and no other check could. */
+  const brandLib = { filed: { name: 'Probe Wheated Bourbon',
+    dist: 'Ross & Squibb Distillery' } };
+  const brandCat = { 'Probe Wheated Bourbon': { k: 'p',
+    name: 'Probe Wheated Bourbon', dist: 'Probe Bourbon' } };
+  const kept = L.takeLibraryCanon(brandCat, brandLib, {})['Probe Wheated Bourbon'];
+  eq('the distillery is put right', kept.dist, 'Ross & Squibb Distillery');
+  eq('and the name on the label becomes the brand', kept.brand, 'Probe Bourbon');
+  eq('a brand already there is not overwritten',
+    L.takeLibraryCanon({ x: { name: 'Probe Wheated Bourbon',
+      dist: 'Probe Bourbon', brand: 'Mine' } }, brandLib, {}).x.brand, 'Mine');
+
+  /* AND THE SHELF'S OWN EDITS TAKE THE SAME WAY, through the same list.
+     Taking is CLEARING your own field, not copying theirs in, so the row
+     follows the entry from then on instead of holding a copy that stops
+     following it the moment an admin corrects it. */
+  const clashSet = [{ k: 'a', field: 'dist', lib: 'Real', shelf: 'Wrong' },
+                    { k: 'a', field: 'proof', lib: 100, shelf: 120 }];
+  eq('only the library\u2019s own fields are taken from a shelf',
+    L.canonClashes(clashSet).map(c => c.field), ['dist']);
+  eq('taking one clears the shelf\u2019s field and keeps the rest',
+    L.shelfTakeLibrary({ a: { dist: 'Wrong', proof: 120, note: 'mine' } },
+      L.canonClashes(clashSet)).a, { proof: 120, note: 'mine' });
+  eq('a record with no clash is untouched',
+    L.shelfTakeLibrary({ b: { dist: 'Fine' } }, L.canonClashes(clashSet)).b,
+    { dist: 'Fine' });
+  eq('a clash with no shelf key cannot be acted on',
+    L.canonClashes([{ field: 'dist', lib: 'Real', shelf: 'Wrong' }]).length, 0);
+
+  eq('a product the library does not hold is left alone',
+    L.takeLibraryCanon({ x: { name: 'Nothing Like It', dist: 'Mine' } },
+      canonLib, {}).x.dist, 'Mine');
+  eq('an unread library changes nothing',
+    L.takeLibraryCanon(shipped, {}, {})['Probe Dram Bourbon'].dist,
+    'Probe Brand');
+  /* THE FIELD LIST IS SHARED WITH THE SHELF HALF, so the catalogue and a
+     shelf's own edits cannot come to disagree about what the library
+     decides. */
+  eq('proof and scarcity are never the library\u2019s to decide',
+    [L.LIBRARY_CANON.indexOf('proof'), L.LIBRARY_CANON.indexOf('scar')],
+    [-1, -1]);
+  eq('and the distillery always is',
+    L.LIBRARY_CANON.indexOf('dist') >= 0, true);
+
+  /* WHERE THE ENTRY IS ACTUALLY FILED, which is the one that cost the whole
+     feature. Looking the key up raw refused all four corrections on a real
+     shelf as "the library has no such entry" while every one of them sat
+     there under a longer name - Angel's Envy Kentucky Straight Bourbon
+     Whiskey Finished in Madeira Casks is filed as
+     angel_s_envy_bourbon_madeira_cask_finish. The half that FINDS a
+     correction has asked L.resolveLibKey since section 371; only the half
+     that applies one disagreed, and no assertion could see it. */
+  const filedElsewhere = { short_key:
+    { name: 'Probe Dram Madeira Cask Finish', proof: 80 } };
+  eq('a correction finds the entry wherever it is filed',
+    L.intakeFixes([{ product:
+      { name: 'Probe Dram Madeira Cask Finish', proof: 90 },
+      row: { fix: 'proof' } }], filedElsewhere, {}, {}).fixes.length, 1);
+  /* NULL-SAFE ON PURPOSE: the mutant this exists for empties `fixes`, and
+     an assertion that throws on it kills the run instead of failing it -
+     one crash reads as a check that works. */
+  eq('and it patches the key the library actually uses',
+    (L.intakeFixes([{ product:
+      { name: 'Probe Dram Madeira Cask Finish', proof: 90 },
+      row: { fix: 'proof' } }], filedElsewhere, {}, {}).fixes[0] || {}).k,
+    'short_key');
+
+  /* AND WHAT MAY LAND WITHOUT A PERSON. Measured on a real shelf, three of
+     four corrections would have made the library worse, so the automatic
+     half is blanks only - the line L.pendingSplit already draws. */
+  eq('a blank may be filled without anybody',
+    Object.keys(L.fixFills({ patch: { style: 'bourbon' }, was: { style: null } })),
+    ['style']);
+  eq('a value somebody already put there may not',
+    Object.keys(L.fixFills({ patch: { dist: 'Angel\u2019s Envy' },
+      was: { dist: 'Louisville Distilling' } })).length, 0);
+  eq('a blank is a blank however it is spelled',
+    Object.keys(L.fixFills({ patch: { a: 1, b: 2, c: 3 },
+      was: { a: null, b: '', c: undefined } })).length, 3);
+
+  /* THE SIGNATURE IS ASKED OF THE ROW THAT WOULD BE SENT, or a correction
+     signs as an addition and is answered "already offered" for something
+     this device never sent. */
+  const sigEntry = { name: 'Probe Dram', proof: 90 };
+  const addRow = L.offerRow(sigEntry, null);
+  const fixedRow = L.fixRow(sigEntry, null, { proof: { was: 80, now: 90 } });
+  eq('an addition and a correction of one bottle sign differently',
+    L.offerSig(addRow) === L.offerSig(fixedRow), false);
+  eq('and a correction is not called already-sent by an addition\u2019s stamp',
+    L.alreadyOffered(sigEntry, { probe_dram: L.offerSig(addRow) }, null,
+      fixedRow), false);
 }
 
 /* §192  null is not a value Firebase will keep -------------------------

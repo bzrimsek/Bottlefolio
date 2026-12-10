@@ -415,9 +415,24 @@ const dir = __dirname;
        Anything that is a button with no text needs something inside it a
        person can see. */
     const blind = [];
-    document.querySelectorAll('button').forEach(el2 => {
+    let looked = 0;
+    /* EVERY SCREEN, NOT WHICHEVER ONE WAS LEFT STANDING. This scanned the
+       document once, at the end, and skipped any button whose box had no
+       size - which is every button on a screen that is not `on`, so all
+       forty-two of the screens drawn above were checked by nothing and the
+       whole check rested on the last one drawn. The same blindness
+       shots.js had behind a closed tab.
+
+       `show` only moves the `on` class and does not redraw, so each screen
+       can be stood up, measured and put back. The count of what was
+       actually measured is reported with the verdict, because a scan that
+       silently looks at nothing passes exactly like a clean one. */
+    const scrn = [].slice.call(document.querySelectorAll('[id^="scr-"]'));
+    const wasOn = scrn.filter(x => x.classList.contains('on')).map(x => x.id);
+    const look = el2 => {
       const r2 = el2.getBoundingClientRect();
       if (!r2.width || !r2.height) return;
+      looked++;
       const hasText = el2.textContent.trim().length > 0;
       /* A MASK IS AN ICON. The mark is drawn as a masked element - the png
          supplies the shape and `background` the colour, which is what lets
@@ -440,9 +455,38 @@ const dir = __dirname;
          genuinely blank button through. */
       if (el2.id === 'syncDotMast') return;
       if (!hasText && !hasSvg) {
-        blind.push(el2.id || el2.className || 'button');
+        const where = el2.closest('[id^="scr-"]');
+        blind.push((where ? where.id + ' ' : '')
+          + (el2.id || el2.className || 'button'));
       }
+    };
+    scrn.forEach(sc => {
+      scrn.forEach(o => o.classList.remove('on'));
+      sc.classList.add('on');
+      sc.querySelectorAll('button').forEach(look);
     });
+    /* PUT IT BACK, because every check after this one reads the screen
+       this one borrowed. */
+    scrn.forEach(o => o.classList.remove('on'));
+    wasOn.forEach(id => {
+      const x = document.getElementById(id);
+      if (x) x.classList.add('on');
+    });
+    // The chrome outside any screen - the masthead and the nav.
+    document.querySelectorAll('button').forEach(el2 => {
+      if (!el2.closest('[id^="scr-"]')) look(el2);
+    });
+    /* THE FLOOR IS THE POINT. Standing each screen up took this from 68
+       buttons to 154 - 86 of them, more than half, had been measured by
+       nothing - and the failure mode of the old shape was to look at less
+       and still pass. Anything that quietly stops showing a screen lands
+       back near 68, so the floor sits above it rather than just above
+       zero. Raise it only alongside a real gain, never to fit a drop. */
+    const LOOK_FLOOR = 120;
+    r.buttonsLooked = looked < LOOK_FLOOR
+      ? 'EMPTY only ' + looked + ' button(s) measured, under the ' + LOOK_FLOOR
+        + ' this scan reaches when every screen is stood up'
+      : 'ok(' + looked + ')';
     r.blankButtons = blind.length ? 'THREW ' + blind.slice(0, 4).join(', ')
       : 'ok';
 

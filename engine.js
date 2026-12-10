@@ -156,8 +156,17 @@ module.exports.catalogFor = function (shelf, dir) {
     if (!e || !e.name) return;
     joined[e.name] = Object.assign({}, e, { k: e.name });
   });
-  return L.mergeCatalog(joined, shelf.edits || {}, shelf.custom || {},
-    shelf.deleted || {});
+  /* AND THE LIBRARY DECIDES WHAT A BOTTLE IS, exactly as rebuildCatalog
+     does in the page - the shipped catalogue files a bottling under a short
+     name and the library under a long one, so the join above ADDS a row
+     rather than overwriting it, and a bottle sits on the shipped facts.
+     setupState gets this for free because it calls rebuildCatalog; this is
+     the node-side twin and would otherwise grade a catalogue the app does
+     not have. */
+  return L.takeLibraryCanon(
+    L.mergeCatalog(joined, shelf.edits || {}, shelf.custom || {},
+      shelf.deleted || {}),
+    shelf.library || {}, shelf.graves || {});
 };
 
 /* HIS SHELF INTO A PAGE, ONE DOOR (2026-11-02).

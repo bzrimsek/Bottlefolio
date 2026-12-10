@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.96  Build 2026-12-10 01:41 PM ET
+     Version : v2.9.97  Build 2026-12-10 03:02 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.97  2026-12-10  The library decides what a bottle is and the catalogue takes it, a correction has a road out of the app at last, and every button on every screen is…
 // v2.9.96  2026-12-10  The mark takes the gold token in both themes, and the library badge is gone because the offering is automatic.
 // v2.9.95  2026-12-10  THE ADMIN TAB HAD NO FAVICON and had never had one, so a browser drew its own generic page glyph for it - a blank document sitting among the other…
 // v2.9.94  2026-12-10  The mark check now measures something, and finding out what it measured found a bug underneath it.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.90  2026-12-10  Pour it against its own younger self, the portrait shuttles both ways, and an unknown fact stops being reported as an absence.
 // v2.9.89  2026-12-09  The desktop gets measured, Cooper understands plurals, and the shelf stars stop running under Pour it.
 // v2.9.88  2026-12-09  A bottle somebody else brought still pours the flight.
-// v2.9.87  2026-12-09  The step through the portrait titles holds its place, and the runner-up names fit one line.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3574,8 +3574,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.96';
-const BUILD_TIME  = '2026-12-10 01:41 PM ET';
+const APP_VERSION = '2.9.97';
+const BUILD_TIME  = '2026-12-10 03:02 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -20865,10 +20865,154 @@ L.offerRow = function (entry, ref) {
    which is this question from the other end, and a row built by L.offerRow
    carries neither stamp it strips - so the two are the same signature by
    construction and not by agreement. */
-L.alreadyOffered = function (entry, offered, ref) {
+/* A CORRECTION'S ROAD OUT OF THE APP, which it did not have.
+
+   An offer adds a bottle the library has never held, and L.libraryAccepts
+   refuses one whose key is already there - which is every correction. So a
+   shelf that disagreed with the library about a proof or a distillery could
+   say so on Tidy your shelf and nowhere else: moveShelfFacts said as much
+   about itself ("offering a FACT about an entry that already exists would
+   need an offer kind this app has not got"), and the facts were typed into
+   admin.html by hand or not at all. Measured on BZ's shelf the day this was
+   built: 13 of 17 waiting were additions and 4 were corrections, and those
+   four had no way to travel.
+
+   IT RIDES THE SAME ROW, with the field names written on it. The row an
+   offer already carries IS the entry as this shelf believes it, so a
+   correction needs nothing new in it except a note of WHICH fields are
+   being claimed - everything else is the shape the queue already holds and
+   the rules already bound. The names travel as one capped string rather
+   than a list, because a string is one validation in firebase-rules.json
+   and L.FIX_CAP is then one number the rules and the engine must agree on,
+   the way L.KEY_CAP and L.NUDGE_NOTE_MAX already are.
+
+   AND THE NAME IS NEVER AMONG THEM. L.CORRECTABLE is the whitelist and it
+   does not hold `name` - correcting a name is a rename, which moves the key
+   and strands every shelf pointing at it. */
+L.FIX_CAP = 120;
+L.fixFields = function (diff) {
+  const ok = {};
+  L.CORRECTABLE.concat(['tn']).forEach(f => { ok[f] = 1; });
+  return Object.keys(diff || {}).filter(f => ok[f]).sort();
+};
+
+L.fixRow = function (entry, ref, diff) {
+  const fields = L.fixFields(diff);
+  if (!fields.length) return null;
+  const fix = fields.join(',');
+  if (fix.length > L.FIX_CAP) return null;
+  return Object.assign(L.offerRow(entry, ref), { fix: fix });
+};
+
+/* THE MIRROR OF L.libraryAccepts, and it exists because the question is the
+   opposite one: an addition is refused where the entry is already there, a
+   correction is refused where it is NOT. Everything else they refuse for the
+   same reasons - a removal and a merge are judgments a correction must not
+   walk back either. */
+L.fixAccepts = function (key, exists, removed, graves) {
+  if (!key) return { ok: false, why: 'no key' };
+  if (!exists) return { ok: false, why: 'the library has no such entry' };
+  if ((removed || {})[key]) return { ok: false, why: 'it was removed' };
+  const to = L.mergedInto(graves || {}, key);
+  if (to !== key) return { ok: false, why: 'merged into ' + to };
+  return { ok: true, why: '' };
+};
+
+/* WHAT A CORRECTION WOULD WRITE: only the fields it names, read off the row
+   it was sent with. A whole-entry write is what the intake does for an
+   addition and is exactly wrong here - it would carry every other field of
+   one person's shelf into an entry everybody reads.
+
+   THE PREVIOUS VALUES TRAVEL BACK with each patch, because an accepted
+   correction has to be undoable the way an automatic addition is: autoIn
+   stamps an entry and lists it with a take back for a fortnight, and a
+   change nobody can reverse is worse than one nobody can make. */
+L.intakeFixes = function (list, library, removed, graves) {
+  const out = [], refused = [];
+  (list || []).forEach(x => {
+    const row = x && x.row;
+    const p = x && x.product;
+    if (!row || !p || !row.fix) return;
+    /* WHERE IT IS ACTUALLY FILED, through the door that already answers
+       that. Looking the key up raw refused every correction BZ's own shelf
+       had - all four, as "the library has no such entry", while every one
+       of them was sitting in the library under a longer name: Angel's Envy
+       Kentucky Straight Bourbon Whiskey Finished in Madeira Casks is filed
+       as angel_s_envy_bourbon_madeira_cask_finish. The same fault section
+       371 added L.resolveLibKey for, one function along - and the half
+       that FINDS the correction has asked it all along, so only the half
+       that applies one disagreed. */
+    const key = L.resolveLibKey(library || {}, L.libKey(p.name), p.name)
+      || L.libKey(p.name);
+    const lib = (library || {})[key];
+    const v = L.fixAccepts(key, !!lib, removed, graves);
+    if (!v.ok) {
+      refused.push({ name: p.name, why: v.why, row: row });
+      return;
+    }
+    const ok = {};
+    L.CORRECTABLE.concat(['tn']).forEach(f => { ok[f] = 1; });
+    const patch = {}, was = {};
+    String(row.fix).split(',').forEach(f => {
+      const field = f.trim();
+      if (!ok[field]) return;
+      const now = p[field];
+      if (now === undefined || now === null || now === '') return;
+      if (now === lib[field]) return;
+      patch[field] = now;
+      was[field] = lib[field] === undefined ? null : lib[field];
+    });
+    if (!Object.keys(patch).length) {
+      refused.push({ name: p.name, why: 'nothing left to change', row: row });
+      return;
+    }
+    /* THE ROW TRAVELS WITH IT, because the caller has to clear the offer
+       it came from once the patch lands - and finding it again by name
+       afterwards is how one person's correction comes to clear another
+       person's offer of the same bottle. */
+    out.push({ k: key, name: p.name, patch: patch, was: was,
+               row: x.row || null });
+  });
+  return { fixes: out, refused: refused };
+};
+
+/* ASKED OF THE ROW THAT WOULD ACTUALLY BE SENT. It built an addition's row
+   to sign, which is the right question only while an addition is the only
+   kind there is: a correction's row carries `fix` and signs differently, so
+   signing the other shape would answer "already sent" for an offer this
+   device has never made, and the correction would never travel. The row is
+   handed in where the caller has one; where it does not, the addition's row
+   is still the question. */
+/* WHAT MAY LAND WITHOUT A PERSON, AND IT IS ONLY THE BLANKS.
+
+   Measured against BZ's real shelf the day this was built: of the four
+   corrections waiting, THREE would have made the library worse. Two said
+   dist "Louisville Distilling" should become "Angel's Envy" - but dist is
+   who MADE it and brand is the name on the label, so the library was right
+   and the shelf was carrying a brand in the distillery field. A third
+   replaced an Elmer T. Lee msrp of 40 with 79.99, which is a shop's price
+   and not a maker's. A shelf is one person's reading of a label, and the
+   library is read by everybody.
+
+   So the split is the one L.pendingSplit already names: filling a blank is
+   not correcting anybody. A field the library has nothing in can only be
+   improved by a value; a field it already holds is a disagreement between
+   two people, and that is the thing an admin is for. Automatic fills, by
+   press for the rest - which is what libfill already does nightly against
+   the lookup service, one door along. */
+L.fixFills = function (fix) {
+  const out = {};
+  Object.keys((fix || {}).patch || {}).forEach(f => {
+    const was = (fix.was || {})[f];
+    if (was === null || was === undefined || was === '') out[f] = fix.patch[f];
+  });
+  return out;
+};
+
+L.alreadyOffered = function (entry, offered, ref, row) {
   const key = L.libKey((entry || {}).name);
   if (!key || !offered || !offered[key]) return false;
-  return offered[key] === L.offerSig(L.offerRow(entry, ref));
+  return offered[key] === L.offerSig(row || L.offerRow(entry, ref));
 };
 
 L.pendingForLibrary = function (catalog, lib, graves, removed, offered,
@@ -21191,9 +21335,30 @@ L.pendingSplit = function (pend) {
    anything an admin has buried, so what is left is paced rather than
    filtered - the rest go on the next boot. */
 L.AUTO_OFFER_MAX = 25;
-L.autoOfferPick = function (pend, cap) {
+/* THE SAME QUESTION FOR THE OTHER KIND. It is its own function rather than
+   a flag on the one above because the two answer about different halves of
+   the split and a caller that passed the wrong flag would silently send
+   corrections where it meant additions. */
+/* HOW MANY ONE BOOT MAY SEND, in one place. Both pickers resolved the
+   default and the floor for themselves, which is the same rule written
+   twice (rule 30d) - and the two would drift the moment one of them grew a
+   cap of its own. */
+L.autoCap = function (cap) {
   const n = cap === null || cap === undefined ? L.AUTO_OFFER_MAX : cap;
-  if (!(n > 0)) return [];
+  return n > 0 ? n : 0;
+};
+
+L.autoFixPick = function (pend, cap) {
+  const n = L.autoCap(cap);
+  if (!n) return [];
+  return (L.pendingSplit(pend || []).changes || [])
+    .filter(x => x && x.diff && L.fixFields(x.diff).length)
+    .slice(0, n);
+};
+
+L.autoOfferPick = function (pend, cap) {
+  const n = L.autoCap(cap);
+  if (!n) return [];
   return (L.pendingSplit(pend || []).adds || []).slice(0, n);
 };
 
@@ -24022,13 +24187,132 @@ L.shelfFactsPlan = function (edits, custom, library, graves, removed) {
         /* A NUMBER THAT ROUNDS THE SAME IS NOT A DISAGREEMENT. */
         if (!isNaN(Number(a)) && !isNaN(Number(b))
             && Math.abs(Number(a) - Number(b)) < 0.05) return;
-        clashes.push({ key: key, field: f, lib: a, shelf: b, name: entry.name });
+        /* THE SHELF RECORD'S OWN KEY TRAVELS TOO. `key` is where the
+           LIBRARY files it, which is what a reader of the library needs and
+           is no use at all to anything acting on the shelf - and taking the
+           library's value means clearing the shelf's own field, which can
+           only be found under `k`. A finding with no way to act is not a
+           finding. */
+        clashes.push({ key: key, k: k, field: f, lib: a, shelf: b,
+                       name: entry.name });
       });
     });
   });
   /* THROUGH THE ONE DOOR that turns a keyed library into rows, so this cannot
      come to disagree with every other reader about what a row is. */
   return { fresh: L.libraryRows(fresh), fills: fills, clashes: clashes };
+};
+
+/* WHAT THE LIBRARY DECIDES, AND WHAT A BOTTLE IN YOUR HAND MIGHT.
+
+   "incorrect shelves should take from library to be correct". The library is
+   already canon here - shelfFactsPlan has always said so about a clash, and
+   left it standing anyway, so a shelf could carry a wrong fact for ever with
+   a card naming it and nothing acting.
+
+   BUT NOT EVERY FIELD IS THE LIBRARY'S TO DECIDE. A bottling has ONE
+   distillery, one region, one style, one maker's price - those are what the
+   bottle IS, they are the same for every bottle of it, and a shelf
+   disagreeing is a shelf that is wrong. PROOF AND SCARCITY ARE NOT LIKE
+   THAT: a single barrel or a batched release genuinely differs bottle to
+   bottle, so a shelf saying 120 where the library says 130.1 may be reading
+   the label in its own hand correctly. Measured on a real shelf, three of
+   four clashes were the first kind and one was the second - a brand written
+   into the distillery field twice, a shop's price over a maker's, and a
+   Barrell Private Release whose proof is its own.
+
+   So the canon list is what may be taken without asking, and everything
+   else is left exactly as it was. */
+L.LIBRARY_CANON = ['dist', 'region', 'style', 'sub', 'fin', 'msrp', 'age',
+  'obsc'];
+
+/* AND THE CATALOGUE TAKES THEM TOO, which is where the wrong facts actually
+   were. data.json files a bottling under a SHORT name and the library under
+   a long one - "Angel's Envy Bourbon Madeira Cask Finish" against "Angel's
+   Envy Kentucky Straight Bourbon Whiskey Finished in Madeira Casks" - so
+   the join that overwrites by display name does not overwrite at all, it
+   adds a second entry. A bottle then sits on the shipped one, which says
+   dist "Angel's Envy": the BRAND in the distillery field, which the library
+   gets right and the shipped catalogue has always got wrong.
+
+   So "take from library" is not only about a shelf's own edits. Wherever a
+   catalogue product RESOLVES to a library entry, the fields the library
+   decides come from it - and only those, so a proof read off the bottle in
+   your hand is still yours.
+
+   AN INDEX, NOT A LOOKUP PER PRODUCT. This runs inside rebuildCatalog on
+   every change, and asking L.entryFor 800 times would put a resolve on the
+   hot path for the sake of a few dozen rows. */
+L.takeLibraryCanon = function (cat, library, graves) {
+  const lib = library || {};
+  if (!Object.keys(lib).length) return cat || {};
+  const out = {};
+  let moved = 0;
+  Object.keys(cat || {}).forEach(k => {
+    const p = cat[k];
+    const name = (p || {}).name || k;
+    /* THROUGH THE DOOR THAT ALREADY ANSWERS "where is this filed", not an
+       exact-key index. An index matched the two Angel's Envy rows and
+       missed Elmer T. Lee entirely, which the library holds as
+       elmer_t_lee_single_barrel_sour_mash_kentucky_straight_bourbon_whiskey
+       against a shipped "Elmer T. Lee Single Barrel Bourbon" - the same
+       long-name filing that L.resolveLibKey exists for, and the same
+       mistake the correction half made one function along. */
+    const at = L.resolveLibKey(lib, L.libKey(name), name);
+    const e = at ? lib[at] : null;
+    if (!e) { out[k] = p; return; }
+    let rec = p;
+    L.LIBRARY_CANON.forEach(f => {
+      const theirs = e[f];
+      if (theirs === null || theirs === undefined || theirs === '') return;
+      if (rec[f] === theirs) return;
+      if (rec === p) rec = Object.assign({}, p);
+      /* THE NAME ON THE LABEL IS NOT LOST WHEN THE DISTILLERY IS PUT RIGHT.
+         The shipped catalogue's `dist` IS the brand for a whole class of
+         rows - "Penelope Bourbon", "Angel's Envy" - and the library holds
+         the real distiller, with no brand of its own on 745 of its 800
+         entries. Overwriting dist alone therefore ERASES the only name
+         anybody searches by: asking for penelope found nothing, which
+         answers.js caught and no other check could. L.houseHas reads either
+         field, so moving the old value across keeps the question working
+         and gains the true distiller beside it. */
+      if (f === 'dist' && !rec.brand && rec.dist) rec.brand = rec.dist;
+      rec[f] = theirs;
+      moved++;
+    });
+    out[k] = rec;
+  });
+  L.takeLibraryCanon.moved = moved;
+  return out;
+};
+
+L.canonClashes = function (clashes) {
+  const ok = {};
+  L.LIBRARY_CANON.forEach(f => { ok[f] = 1; });
+  return (clashes || []).filter(c => c && ok[c.field] && c.k && c.field);
+};
+
+/* TAKING IT IS CLEARING YOUR OWN, not copying theirs in. The catalogue joins
+   the library underneath a shelf's edits, so a field the shelf no longer
+   overrides already reads as the library's - and writing the value in as
+   well would make a second copy that stops following the entry the moment
+   an admin corrects it. */
+L.shelfTakeLibrary = function (box, clashes) {
+  const drop = {};
+  (clashes || []).forEach(c => {
+    if (!drop[c.k]) drop[c.k] = {};
+    drop[c.k][c.field] = 1;
+  });
+  const out = {};
+  Object.keys(box || {}).forEach(k => {
+    if (!drop[k]) { out[k] = box[k]; return; }
+    const rec = {};
+    Object.keys(box[k] || {}).forEach(f => {
+      if (!drop[k][f]) rec[f] = box[k][f];
+    });
+    out[k] = rec;
+  });
+  return out;
 };
 
 /* AND WHAT IS LEFT OF A SHELF RECORD once its shared facts have gone: the fields
@@ -39881,9 +40165,12 @@ function rebuildCatalog() {
      L.catalogWithOwned. The shelf lists products, so a key missing here is a
      bottle on no screen at all. */
   const lib = libNow();
-  S.catalog = L.catalogWithOwned(
+  /* THE LIBRARY DECIDES WHAT A BOTTLE IS, wherever one resolves to an
+     entry - the shipped catalogue has the brand in the distillery field
+     for a whole house, and before this nothing ever overrode it. */
+  S.catalog = L.takeLibraryCanon(L.catalogWithOwned(
     L.mergeCatalog(S.base, S.edits, S.custom, S.deleted),
-    S.bottles, lib.products, lib.graves, S.edits);
+    S.bottles, lib.products, lib.graves, S.edits), lib.products, lib.graves);
   sayIfLost();
 }
 
@@ -55631,28 +55918,54 @@ function renderRecap(box) {
    AND NOT AGAINST A LIBRARY NOBODY HAS READ, which is the oldest fault in
    this app's family: against an empty library every bottle on the shelf
    looks new, so this would offer the whole shelf. */
+/* AND THE TRAFFIC THE OTHER WAY, which is the half that was missing.
+   "incorrect shelves should take from library to be correct". A shelf fact
+   that disagrees with the library on something the library decides is
+   simply wrong, and leaving it standing meant a card naming it for ever
+   while nothing acted. Taking it is CLEARING the shelf's own field, so the
+   row follows the entry from then on instead of holding a copy that stops
+   following it. Fields a bottle in your hand may genuinely own - proof,
+   scarcity - are not touched. */
+function takeLibraryFacts() {
+  if (!libraryIsRead()) return 0;
+  const plan = L.shelfFactsPlan(S.edits, S.custom, LIB.products,
+    LIB.graves, LIB.removed);
+  const take = L.canonClashes(plan.clashes);
+  if (!take.length) return 0;
+  S.edits = L.shelfTakeLibrary(S.edits, take);
+  S.custom = L.shelfTakeLibrary(S.custom, take);
+  appLog('shelf: took ' + take.length + ' fact(s) from the library \u2014 '
+    + take.slice(0, 4).map(c => c.name + ' ' + c.field + ' ' + c.shelf
+      + ' \u2192 ' + c.lib).join('; '));
+  saveAndRedrawShelf('shelf: ' + take.length
+    + ' fact(s) taken from the library');
+  return take.length;
+}
+
 function offerWhatTheLibraryLacks() {
   if (!FB.user) return;
+  /* BEFORE ANYTHING IS OFFERED, or a fact this shelf is about to drop as
+     wrong would be sent up as a correction in the same breath. */
+  takeLibraryFacts();
   let pend = [];
   try {
     pend = LIB.products ? pendingForLibrary() : [];
   } catch (e) { return; }
   const batch = L.autoOfferPick(pend);
-  /* Said with its population, so the log can be read against one number:
-     what was sent, what was waiting, and what is left that nobody can offer
-     because it is a correction. */
-  const changes = L.pendingSplit(pend).changes.length;
-  if (!batch.length) {
-    if (changes) {
-      appLog('auto-offer: nothing to send, ' + changes
-        + ' correction(s) left, which only an admin can type in');
-    }
-    return;
-  }
-  appLog('auto-offer: sending ' + batch.length + ' of ' + pend.length
-    + ' waiting, ' + changes + ' of them correction(s) that cannot be offered, '
-    + 'out of ' + Object.keys(LIB.products || {}).length + ' entries read');
+  /* AND THE CORRECTIONS, which until they had an offer kind could only be
+     typed into admin.html by hand. They are capped together with the
+     additions rather than separately, because the cap is about what one
+     account may put into a shared queue in one boot and the queue does not
+     care which kind a row is. */
+  const fixes = L.autoFixPick(pend, L.AUTO_OFFER_MAX - batch.length);
+  if (!batch.length && !fixes.length) return;
+  /* Said with its population, so the log can be read against one number. */
+  appLog('auto-offer: sending ' + batch.length + ' addition(s) and '
+    + fixes.length + ' correction(s) of ' + pend.length + ' waiting, out of '
+    + Object.keys(LIB.products || {}).length + ' entries read');
   batch.forEach(x => offerToLibrary(x, 'offered automatically from a shelf'));
+  fixes.forEach(x => offerToLibrary(x.p || x,
+    'a correction offered automatically from a shelf', x.diff));
 }
 function pickFields(m, b) {
   const wrap = el('div');
@@ -63654,7 +63967,12 @@ function offerLookupToLibrary(name, raw) {
    that went into the library, which nothing here can do since the admin
    branch left. So no caller could tell a filed offer from a refused one, and
    all three that looked were reporting a result it had never given them. */
-function offerToLibrary(entry, how) {
+/* ONE DOOR, TWO KINDS. A correction is an offer: same queue, same row, same
+   signature, same refusals - the only differences are that it is refused
+   where the entry does NOT exist and that it carries the field names it
+   claims. Giving it a door of its own would have been a second copy of
+   every guard below (rule 30d), and the guards are the whole value. */
+function offerToLibrary(entry, how, diff) {
   if (!FB.user || !entry || !entry.name) {
     return Promise.resolve(L.OFFER_SAID.no);
   }
@@ -63691,7 +64009,9 @@ function offerToLibrary(entry, how) {
      come back round through the queue - it would be reviewed again and cost
      somebody the same decision twice. */
   const inLib = !!(LIB.products && LIB.products[key]);
-  const verdict = L.libraryAccepts(key, inLib, LIB.removed, LIB.graves);
+  const verdict = diff
+    ? L.fixAccepts(key, inLib, LIB.removed, LIB.graves)
+    : L.libraryAccepts(key, inLib, LIB.removed, LIB.graves);
   if (!verdict.ok) {
     appLog('library: not offering ' + entry.name + ' \u2014 ' + verdict.why);
     return Promise.resolve(L.OFFER_SAID.no);
@@ -63713,11 +64033,18 @@ function offerToLibrary(entry, how) {
      sent exactly it - the same question the badge asks, which is what stops
      the two disagreeing about a bottle sitting in the queue. The bookkeeping
      is added here because only this side knows who is sending and when. */
-  if (L.alreadyOffered(entry, FB.offered, refBrands())) {
+  const base = diff ? L.fixRow(entry, refBrands(), diff)
+                    : L.offerRow(entry, refBrands());
+  // L.fixRow answers null where the diff names no correctable field.
+  if (!base) return Promise.resolve(L.OFFER_SAID.no);
+  const row = Object.assign(base, { by: S.displayName || '', at: Date.now() });
+  /* ASKED OF THE ROW THAT WOULD BE SENT. L.offerSig ignores `by` and `at`,
+     so stamping first costs the question nothing - and a correction signs
+     differently from an addition of the same bottle, which is what stops
+     one being answered "already offered" because of the other. */
+  if (L.alreadyOffered(entry, FB.offered, refBrands(), row)) {
     return Promise.resolve(L.OFFER_SAID.already);
   }
-  const row = Object.assign(L.offerRow(entry, refBrands()),
-    { by: S.displayName || '', at: Date.now() });
   /* SIGNED BY THE SAME DOOR that decided the row was new, so what is stored
      cannot be a signature the check above would not recognise. */
   const sig = L.offerSig(row);
@@ -66182,7 +66509,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.96</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.97</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

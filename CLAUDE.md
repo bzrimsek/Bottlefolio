@@ -181,10 +181,10 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,333 assertions
+node killer-bs-test.js    # 9,366 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 149 wiring checks, incl. rules copied twice
-node screens.js           # 43 screens draw
+node consistency.js       # 150 wiring checks, incl. rules copied twice
+node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
 node persists.js          # press a control, then ask the DISK
@@ -364,9 +364,107 @@ admin writes the shared library, everybody else offers.
 - **Tidy your shelf**, on Settings › Shelf, is the shelf-crossing half of
   the old Clean up page, drawn for every user: bottles the library has never
   held, facts of yours that belong in it, invented flight notes that reached
-  it, and a flight asking for a bottle you own. The badge on Home counts one
-  population now — what your shelf holds that the library does not — and
-  anybody can act on it.
+  it, and a flight asking for a bottle you own.
+
+**THE BADGE ON HOME IS GONE AND THE OFFERING IS AUTOMATIC** (2026-12-10).
+  It counted what your shelf holds that the library does not and asked for a
+  press — but `L.pendingSplit` separates ADDITIONS from CORRECTIONS, and a
+  correction had no offer kind at all, so part of what it counted could
+  never be settled from that screen. `offerWhatTheLibraryLacks` sends them
+  on its own at the one moment the shelf and the library can first be
+  compared, through `offerToLibrary` — so every guard that protected the
+  press still holds. `L.autoOfferPick` and `L.autoFixPick` are the
+  decisions and the suite tests them; `L.autoCap` is the one place the cap
+  is resolved, and `L.AUTO_OFFER_MAX` paces a photographed shelf of
+  hundreds so one account cannot fill the queue in a morning.
+
+**THE LIBRARY DECIDES WHAT A BOTTLE IS, AND THE CATALOGUE TAKES IT**
+(2026-12-10). *"incorrect shelves should take from library to be correct"*.
+`shelfFactsPlan` had always said the library wins a clash and left it
+standing anyway, so a wrong fact could sit on a shelf for ever with a card
+naming it and nothing acting.
+
+- **AND THE WRONG FACTS WERE NOT ON THE SHELF AT ALL — they are in
+  `data.json`.** The shipped catalogue files a bottling under a SHORT name
+  and the library under a long one — "Angel's Envy Bourbon Madeira Cask
+  Finish" against "Angel's Envy Kentucky Straight Bourbon Whiskey Finished
+  in Madeira Casks" — so the join that overwrites by display name does not
+  overwrite, it ADDS a second row. A bottle then sits on the shipped facts,
+  which for a whole house carry the BRAND in the distillery field. Found by
+  running the thing against the real shelf and reading what it would write;
+  the shelf-edits version was built first and that population is EMPTY.
+- **`L.takeLibraryCanon` is the overlay**, in `rebuildCatalog` and in
+  `engine.js`'s `catalogFor` — the two spellings of the join — so a harness
+  cannot grade a catalogue the app does not have. `setupState` gets it free
+  because it calls `rebuildCatalog`.
+- **`L.LIBRARY_CANON` is the split, and it is a real distinction.** A
+  bottling has ONE distillery, region, style, sub-type, finish, maker's
+  price and age — a shelf disagreeing is a shelf that is wrong. **PROOF AND
+  SCARCITY ARE NOT LIKE THAT**: a single barrel genuinely differs bottle to
+  bottle, so a shelf reading the label in its own hand is not wrong. On the
+  real shelf: six fields taken, four disagreements fell to one, and the one
+  left is a Barrell Private Release whose proof is its own.
+- **AND IT RESOLVES THROUGH `L.resolveLibKey`, NOT AN EXACT KEY.** An index
+  matched the two Angel's Envy rows and missed Elmer T. Lee, which the
+  library holds under a far longer name — the same long-name filing §371
+  added that door for, and the same mistake made twice in one build.
+- **PUTTING THE DISTILLERY RIGHT ERASED THE BRAND, and only `answers.js`
+  could see it.** The library carries a distiller with NO brand on 745 of
+  its 800 entries, so overwriting `dist` deleted the only name anybody
+  searches by: "what am i missing from penelope" answered nothing, because
+  Penelope Bourbon had become Ross & Squibb Distillery with no label name
+  left. The shipped `dist` IS the brand for that class of row, so it moves
+  to `brand` as the real distiller moves in; `L.houseHas` reads either, so
+  the question keeps working and gains the true distiller beside it.
+
+**A CORRECTION HAS A ROAD OUT OF THE APP, AND ONLY ITS BLANKS TRAVEL
+ALONE** (2026-12-10). `L.libraryAccepts` refuses an offer whose key the
+library already holds, which is every correction — so a shelf disagreeing
+with the library about a proof or a distillery could say so on Tidy your
+shelf and nowhere else. `moveShelfFacts` said as much about itself:
+*"offering a FACT about an entry that already exists would need an offer
+kind this app has not got"*. It has one now.
+
+- **It rides the SAME row through the SAME door.** `offerToLibrary(entry,
+  how, diff)` — one door, two kinds — because a door of its own would
+  have been a second copy of every guard on it (30d), and the guards are
+  the value: a duplicate, a bottle not worth contributing, one an admin
+  buried and one this device already sent are all still refused. `L.fixRow`
+  adds the only thing new, a capped string naming the fields claimed, so
+  the rules bound ONE field and `L.FIX_CAP` is one number `consistency.js`
+  holds them to — the discipline `L.KEY_CAP` and `L.NUDGE_NOTE_MAX` have.
+- **`L.fixAccepts` IS THE MIRROR of `L.libraryAccepts`**: an addition is
+  refused where the entry exists, a correction where it does NOT. A removal
+  and a merge stop both, because those are judgments a correction must not
+  walk back either.
+- **IT PATCHES ONLY WHAT IT NAMES, AND IT CAN NEVER RENAME.** A whole-entry
+  write is what an addition does and is exactly wrong here — it would
+  carry one shelf's view of every other field into a row everybody reads.
+  `name` is not in `L.CORRECTABLE`, so a correction cannot move a key and
+  strand the shelves pointing at it. The previous values travel with the
+  patch as `autoFix`, so it can be taken back the way `autoIn` can.
+- **AND THREE OF FOUR WOULD HAVE MADE THE LIBRARY WORSE**, measured on the
+  real shelf before any of it shipped. Two said `dist` should go from
+  "Louisville Distilling" to "Angel's Envy" — but dist is who MADE it and
+  brand is the name on the label, so the library was right and the shelf
+  was carrying a brand in the distillery field. A third put an Elmer T. Lee
+  `msrp` of 79.99 over 40, which is a shop's price and not a maker's. So
+  the automatic half is **blanks only**, which is the line `L.pendingSplit`
+  already draws: *filling a blank is not correcting anybody*. `L.fixFills`
+  is that split. A disagreement between two people waits for an admin, and
+  `admin.html` logs what it is about to OVERRULE with the old value, since
+  a press there is the only way it happens.
+- **AND THE KEY IS RESOLVED, NOT LOOKED UP RAW.** This refused all four
+  corrections as "the library has no such entry" while every one of them
+  sat there under a longer name — Angel's Envy Kentucky Straight Bourbon
+  Whiskey Finished in Madeira Casks is filed as
+  `angel_s_envy_bourbon_madeira_cask_finish`. `L.resolveLibKey` is the door
+  and §371 added it for exactly this; the half that FINDS a correction
+  has asked it all along, so only the half that applies one disagreed. **No
+  check could see it** — it was found by running the thing against the
+  real shelf and reading what it would write.
+- **The nightly job and the admin page both judge through `L.intakeFixes`**,
+  so the page and the job cannot disagree about what a correction does.
 
 **One finding did not survive and it is worth knowing which.**
 `shelfJoinFinding` — "this bottle is not filed under the entry it reads as"
@@ -1073,7 +1171,7 @@ re-checked against the file that day rather than copied forward.
   POUR ladder deliberately keeps them**: a buddy sitting in your room still
   gets a pour out of your bottle and your own log is the only record of it,
   so it is only where the two lists stand side by side that one has to
-  give. Both call sites are SCREEN code, which 9,333 assertions cannot see
+  give. Both call sites are SCREEN code, which 9,366 assertions cannot see
   (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
   with a linked guest and a real buddy, because a mutant that drops the
   buddy list survives the whole suite.
@@ -1317,7 +1415,7 @@ behind it.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
-9,333 assertions green: a Penelope question answered "nothing" above a card
+9,366 assertions green: a Penelope question answered "nothing" above a card
 offering "a stronger Penelope", and a Manzanilla ask said the bottle "may
 not exist". `answers.js` reads the sentences — it drives the planning
 answer with real questions against BZ's real shelf and fails on a screen

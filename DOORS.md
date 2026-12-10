@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1218 |
-| tables | 273 |
-| carrying a stated purpose | 994 |
+| functions | 1228 |
+| tables | 274 |
+| carrying a stated purpose | 1000 |
 
 ## Tables
 
@@ -127,6 +127,7 @@ QUESTION, not the name you were going to use.
 - **`L.LESSONS`** — THE SHAPES A SHELF CAN TEACH, said the way the designer says them.
 - **`L.LIB_IMPORT_FIELDS`** — THE EXPORT, READ BACK IN
 - **`L.LIBRARY_BOOKKEEPING`** — A LIBRARY ROW AS THIS SHELF'S COPY OF IT ("is it not as
+- **`L.LIBRARY_CANON`** — So the canon list is what may be taken without asking, and everything
 - **`L.LIBRARY_COLS`** — BRAND SITS BESIDE DISTILLERY AND IS NOT IT
 - **`L.LIBRARY_GAPS`** — It is still FILLED, at no cost
 - **`L.LIBRARY_OWN`** — AND WHAT THE LIBRARY WRITES ABOUT ITS OWN ROWS
@@ -315,7 +316,7 @@ QUESTION, not the name you were going to use.
 - **`L.allReserved`** — IS EVERY WORD OF THIS SPOKEN FOR? ALL of them, never any of them
 - **`L.allVerdicts`** — ONE JUDGEMENT, HOWEVER IT WAS MADE.
 - **`L.alreadyNamed`** — _no comment above it_
-- **`L.alreadyOffered`** — L.offerSig signs it, rather than a second signer written here
+- **`L.alreadyOffered`** — _no comment above it_
 - **`L.alreadyRun`** — Was this flight already logged today?
 - **`L.andList`** — _no comment above it_
 - **`L.appleDevice`** — AN APPLE HANDHELD, WHICH TWO QUESTIONS NEED
@@ -338,7 +339,9 @@ QUESTION, not the name you were going to use.
 - **`L.auditText`** — THE WHOLE LIST, AS TEXT, to copy or print
 - **`L.auditVerdict`** — _no comment above it_
 - **`L.autoAddedRecently`** — WHAT WENT IN ON ITS OWN, and can still be taken back
-- **`L.autoOfferPick`** — THE CAP IS THE POINT OF THE FUNCTION
+- **`L.autoCap`** — HOW MANY ONE BOOT MAY SEND, in one place
+- **`L.autoFixPick`** — _no comment above it_
+- **`L.autoOfferPick`** — _no comment above it_
 - **`L.autoSpelledRecently`** — WHAT THE APP RESPELLED ON ITS OWN, and can still be put back - the same
 - **`L.awayPour`** — _no comment above it_
 - **`L.awayWishable`** — _no comment above it_
@@ -405,6 +408,7 @@ QUESTION, not the name you were going to use.
 - **`L.canDeleteProduct`** — them. Retire the bottles first.
 - **`L.candFill`** — WHAT A NAME LEAVES OUT, FILLED FROM THE CATALOG, so a bottle judged from
 - **`L.candidateFits`** — finished bottling "from Buffalo Trace" came back as three other houses.
+- **`L.canonClashes`** — _no comment above it_
 - **`L.canonOf`** — ONE DOOR FOR "WHERE DOES THIS NUMBER COME FROM"
 - **`L.canonSay`** — SAID IN A CLAUSE, for the end of a sentence the screen is already
 - **`L.canonSentence`** — THE SAME THING AS A SENTENCE OF ITS OWN
@@ -550,6 +554,10 @@ QUESTION, not the name you were going to use.
 - **`L.fitTwoWays`** — _no comment above it_
 - **`L.fitUnlocks`** — Completing a flight that is short is the strongest reason to buy.
 - **`L.fitVerdict`** — _no comment above it_
+- **`L.fixAccepts`** — THE MIRROR OF L.libraryAccepts, and it exists because the question is the
+- **`L.fixFields`** — AND THE NAME IS NEVER AMONG THEM
+- **`L.fixFills`** — So the split is the one L.pendingSplit already names
+- **`L.fixRow`** — _no comment above it_
 - **`L.flavorGap`** — Smoke is what stops it closing
 - **`L.flavorPlace`** — _no comment above it_
 - **`L.flavorsOf`** — WHAT IT TASTES OF, in the coarse labels
@@ -742,6 +750,7 @@ QUESTION, not the name you were going to use.
 - **`L.intakeDroppedSay`** — WHAT A DROP ACTUALLY DID, counted from the writes rather than the list,
 - **`L.intakeExpired`** — A DROPPED OFFER IS HELD, NOT ERASED
 - **`L.intakeFilled`** — ============ AN OFFER, AFTER THE LOOKUP ============================
+- **`L.intakeFixes`** — THE PREVIOUS VALUES TRAVEL BACK with each patch, because an accepted
 - **`L.intakeHouse`** — Is this house one the list already knows, and under which spelling?
 - **`L.intakeIndex`** — EVERY NAME, BY THE WORDS IN IT, so an offer is compared only against
 - **`L.intakeMergeOffers`** — _no comment above it_
@@ -1327,6 +1336,7 @@ QUESTION, not the name you were going to use.
 - **`L.shelfSubLine`** — WHAT GOES UNDER A SHELF ROW'S NAME
 - **`L.shelfSummary`** — What the shelf adds up to, as NUMBERS, so the harness can test them
 - **`L.shelfSummaryLine`** — The line the shelf prints, beside the numbers so a screen never formats
+- **`L.shelfTakeLibrary`** — TAKING IT IS CLEARING YOUR OWN, not copying theirs in
 - **`L.shelfTodo`** — IS THERE ANYTHING NEW BEHIND THE GEAR? Not "anything to do"
 - **`L.shelfTypeTiles`** — _no comment above it_
 - **`L.shelfUntouched`** — Nothing searched or filtered
@@ -1393,6 +1403,7 @@ QUESTION, not the name you were going to use.
 - **`L.syncSig`** — One signature for "is this the same data", used by every side of the
 - **`L.syncWriteUp`** — ONE KEY'S WORTH, whichever shape it is
 - **`L.takeFor`** — `which` is 'all' for a bottle somebody is looking at
+- **`L.takeLibraryCanon`** — AN INDEX, NOT A LOOKUP PER PRODUCT
 - **`L.tapRadius`** — A target is never smaller than its own dot, and never reaches more than
 - **`L.tasteAsk`** — _no comment above it_
 - **`L.tasteAxes`** — _no comment above it_

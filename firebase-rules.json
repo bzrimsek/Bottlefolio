@@ -194,6 +194,9 @@
               "by": {
                 ".validate": "newData.isString() && newData.val().length <= 200"
               },
+              "fix": {
+                ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().matches(/^[a-z]+(,[a-z]+)*$/)"
+              },
               "vetted": {
                 ".validate": false
               },

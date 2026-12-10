@@ -125,6 +125,31 @@ async function suite(env) {
   await check('and one longer than that is refused', 'refused',
     () => set(r('alice', 'contrib/alice/' + 'a'.repeat(121)), offer));
   await check('you cannot offer in somebody else’s name', 'refused', () => set(r('bob', 'contrib/alice/y'), offer));
+
+  /* A CORRECTION TRAVELS ON THE SAME ROW, which is the point of the shape:
+     an addition is refused where the entry exists and a correction only
+     makes sense where it does, but the DATABASE cannot tell those apart -
+     it holds a queue, not a library - so what it has to bound is the field
+     list itself. Anything but lowercase names separated by single commas is
+     a way to say something else in that field. */
+  await check('you can offer a correction', 'ok',
+    () => set(r('alice', 'contrib/alice/fix_ok'),
+      Object.assign({ fix: 'proof,dist' }, offer)));
+  await check('one field is a correction too', 'ok',
+    () => set(r('alice', 'contrib/alice/fix_one'),
+      Object.assign({ fix: 'proof' }, offer)));
+  await check('a correction field list over the cap is refused', 'refused',
+    () => set(r('alice', 'contrib/alice/fix_long'),
+      Object.assign({ fix: 'a'.repeat(121) }, offer)));
+  await check('a correction naming nothing is refused', 'refused',
+    () => set(r('alice', 'contrib/alice/fix_empty'),
+      Object.assign({ fix: '' }, offer)));
+  await check('a correction that is not a field list is refused', 'refused',
+    () => set(r('alice', 'contrib/alice/fix_junk'),
+      Object.assign({ fix: 'proof, dist' }, offer)));
+  await check('a correction with a trailing comma is refused', 'refused',
+    () => set(r('alice', 'contrib/alice/fix_comma'),
+      Object.assign({ fix: 'proof,' }, offer)));
   await check('you cannot drop your own offer as if an admin', 'refused', () => set(r('alice', 'contrib/alice/springbank_10/dropped'), { why: 'x', at: at() }));
   await check('an admin can drop it', 'ok', () => set(r('admin', 'contrib/alice/springbank_10/dropped'), { why: 'adds nothing', at: at() }));
   await check('an admin can read every offer', 'ok', () => get(r('admin', 'contrib')));
@@ -418,6 +443,15 @@ function mutants() {
   d = base();
   delete w(d).contrib.$uid.$slug.vetted;
   out.push(['an offer may carry its own verdict', d, 'an offer cannot carry its own verdict']);
+  /* THE CORRECTION FIELD LIST, UNBOUNDED. contrib/$uid/$slug has no
+     $other:false, so deleting this rule does not refuse the field - it
+     accepts anything in it, which is what an unvalidated field on a node
+     everybody writes to actually means. */
+  d = base();
+  delete w(d).contrib.$uid.$slug.fix;
+  out.push(['a correction may say anything in its field list', d,
+    'a correction that is not a field list is refused']);
+
   /* THE CAP THAT SHIPPED, kept as a mutant so the check above is proven
      able to fail. */
   d = base();

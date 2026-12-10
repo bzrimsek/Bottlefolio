@@ -131,7 +131,15 @@ async function main() {
      answers held here. */
   const verdicts = JSON.parse(JSON.stringify(store || {}));
   let rows = withVerdicts(contrib, verdicts);
-  say(rows.length + ' offer(s) waiting');
+  /* CORRECTIONS LEAVE THE STREAM FIRST, and they have to: everything below
+     is built to ADD a bottle, and L.intakeWork would clear every one of
+     them as "already in the library" - which is true, and is exactly the
+     condition a correction exists under. They are told apart by the field
+     the app writes on the row, not by comparing against the library, so a
+     row that claims nothing correctable is simply not one. */
+  const fixRows = rows.filter(x => x.row && x.row.entry && x.row.entry.fix);
+  rows = rows.filter(x => !(x.row && x.row.entry && x.row.entry.fix));
+  say(rows.length + ' offer(s) waiting, ' + fixRows.length + ' correction(s)');
 
   const today = L.todayISO();
   let spent = 0, settled = 0, dropped = 0, added = 0;
@@ -268,6 +276,61 @@ async function main() {
     }
   }
 
+  /* THE CORRECTIONS, APPLIED AS A PATCH OF THE FIELDS THEY NAME. A whole
+     entry is what an addition writes and is the one thing a correction must
+     never do - it would carry every other field of one shelf into a row
+     everybody reads.
+
+     STAMPED WITH WHAT IT WAS, so it can be taken back the way an automatic
+     addition can. autoIn lists an added entry with a Put back for a
+     fortnight; a changed field with no record of its previous value is a
+     change nobody can reverse, which is worse than one nobody can make. */
+  if (fixRows.length) {
+    const f = L.intakeFixes(fixRows.map(x => ({
+      product: x.row.entry, row: x.row.entry, uid: x.row.uid,
+      slug: x.row.slug
+    })), library, opts.removed, graves);
+    for (const r of f.refused) {
+      say('  not correcting ' + String(r.name).slice(0, 38) + ' — ' + r.why);
+    }
+    if (!WRITE) {
+      f.fixes.forEach(x => say('  would correct ' + x.name.slice(0, 38)
+        + ' — ' + Object.keys(x.patch).join(', ')));
+    } else if (f.fixes.length) {
+      const up = {};
+      f.fixes.forEach(x => {
+        Object.keys(x.patch).forEach(field => {
+          up['catalog/products/' + x.k + '/' + field] = x.patch[field];
+        });
+        up['catalog/products/' + x.k + '/autoFix'] =
+          { at: Date.now(), was: x.was };
+      });
+      up.stamp = Date.now();
+      await send('PATCH', 'shared', L.fbEncodePaths(up));
+      say(fills.length + ' blank(s) filled from a shelf on their own');
+      /* ONLY THE OFFERS WHOSE WHOLE CLAIM LANDED LEAVE THE QUEUE. A row
+         that also asked to overrule a value still has something waiting
+         on it, and clearing it would lose that half silently. */
+      for (const x of fills.filter(y =>
+          Object.keys(y.patch).length
+            === Object.keys((f.fixes.find(z => z.k === y.k) || {}).patch || {})
+              .length)) {
+        const row = fixRows.find(y => y.row.entry === x.row);
+        if (!row) continue;
+        await send('DELETE', 'contrib/' + row.row.uid + '/' + row.row.slug);
+      }
+    }
+    /* The refusals are cleared the same way an addition's are, so a
+       correction that can never land stops being judged every night. */
+    for (const r of f.refused) {
+      const row = fixRows.find(y => y.row.entry === r.row);
+      if (!row || !WRITE) continue;
+      await send('PUT', 'contrib/' + row.row.uid + '/' + row.row.slug
+        + '/dropped', { why: r.why, at: Date.now() });
+      dropped++;
+    }
+  }
+
   /* AND THE IDENTITY EVERY ENTRY IS COMPARED BY. L.identBackfill answers
      only where the stored one differs, so an entry that already agrees is
      not rewritten - the library is read by everybody and rewriting all of
@@ -305,8 +368,12 @@ async function main() {
    library that did not load, because against nothing every offer looks new
    and every one of them would go in. */
 function selftest() {
-  let bad = 0;
+  let bad = 0, ran = 0;
+  /* COUNTED RATHER THAN TYPED. The verdict named a figure written by hand,
+     so eight cases were added and it went on saying twelve - a number that
+     cannot go stale is the only kind worth printing. */
   const is = (name, got, want) => {
+    ran++;
     const a = JSON.stringify(got), b = JSON.stringify(want);
     if (a === b) return;
     bad++;
@@ -361,6 +428,52 @@ function selftest() {
       plan.in.concat(plan.fill).filter(L.intakeReadyToAdd),
       {}, {}, null, 1, true, {}).pending).length, 0);
 
+  /* A CORRECTION PATCHES WHAT IT NAMES AND NOTHING ELSE, which is the whole
+     difference between it and an addition. The entry offered here carries a
+     dist the library has too; only the proof is named, so only the proof
+     may travel - a whole-entry write would take one shelf's view of every
+     other field into a row everybody reads. */
+  const libOne = { nikka_from_the_barrel:
+    { name: 'Nikka From The Barrel', dist: 'Nikka', proof: 102 } };
+  const fixOffer = [{ product: { name: 'Nikka From The Barrel',
+    dist: 'Somebody Else', proof: 102.8 }, row: { fix: 'proof' },
+    uid: 'u', slug: 's' }];
+  const fx = L.intakeFixes(fixOffer, libOne, {}, {});
+  is('a correction is accepted where the entry exists', fx.fixes.length, 1);
+  is('and it patches only the field it named',
+    Object.keys(fx.fixes[0].patch).join(','), 'proof');
+  is('and it carries what the value was, so it can be taken back',
+    fx.fixes[0].was.proof, 102);
+  is('a correction against an absent entry is refused',
+    L.intakeFixes(fixOffer, {}, {}, {}).refused.length, 1);
+  is('a correction of a removed entry is refused',
+    L.intakeFixes(fixOffer, libOne,
+      { nikka_from_the_barrel: 1 }, {}).refused.length, 1);
+  is('a correction that changes nothing is refused',
+    L.intakeFixes([{ product: { name: 'Nikka From The Barrel', proof: 102 },
+      row: { fix: 'proof' } }], libOne, {}, {}).refused.length, 1);
+  is('a row naming no correctable field is not a correction',
+    L.intakeFixes([{ product: { name: 'Nikka From The Barrel', proof: 90 },
+      row: { fix: 'name' } }], libOne, {}, {}).fixes.length, 0);
+  /* AND THE ONE THAT KEEPS THE LIBRARY HONEST. Three of four corrections
+     on a real shelf would have made it worse - a brand in the distillery
+     field, a shop's price over a maker's - so this job fills blanks and
+     leaves disagreements to a person. */
+  is('a blank is filled on its own',
+    Object.keys(L.fixFills({ patch: { style: 'bourbon' }, was: { style: null } })),
+    ['style']);
+  is('a value the library already holds is not overruled on its own',
+    Object.keys(L.fixFills({ patch: { msrp: 79.99 }, was: { msrp: 40 } })).length,
+    0);
+  is('and an empty string counts as a blank',
+    Object.keys(L.fixFills({ patch: { fin: 'port' }, was: { fin: '' } })).length,
+    1);
+
+  /* THE SAME GUARD THE SPENDING HALF HAS. A correction costs no lookup, but
+     it WRITES to the shared library, so a run that says what it would do
+     must still not do it. */
+  is('a dry run writes no correction', WRITE, false);
+
   /* AND THE IDENTITY FILL PROPOSES NOTHING WITHOUT THE REGISTRY, because a
      blank costs only the work of redoing it and a wrong one is read by
      everybody as the truth. */
@@ -369,7 +482,8 @@ function selftest() {
       null)).length, 0);
 
   console.log(bad ? '  ✖ ' + bad + ' selftest case(s) failed'
-    : '  ✓ intake selftest: 12 cases, incl. an empty library adding nothing');
+    : '  ✓ intake selftest: ' + ran + ' cases, incl. an empty library '
+      + 'adding nothing and a correction patching only what it named');
   return bad;
 }
 

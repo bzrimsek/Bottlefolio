@@ -219,7 +219,12 @@ check('an offer to the library is built by one door', (() => {
   while ((m = stamp.exec(bare))) {
     /* The call this row was built from sits just above the stamp. */
     const before = bare.slice(Math.max(0, m.index - 260), m.index);
-    if (/L\.offerRow\s*\(/.test(before)) continue;
+    /* L.fixRow IS THE SAME DOOR one layer up - it builds through L.offerRow
+       and adds the field list a correction claims - so a row built by it is
+       built by the one builder. Named here rather than matched loosely,
+       because the whole value of this check is that it knows which
+       functions may produce an offer row. */
+    if (/L\.(offerRow|fixRow)\s*\(/.test(before)) continue;
     found.push('line ' + lineAt(m.index)
       + ': an offer row stamped with who sent it is not built by L.offerRow'
       + ' \u2014 two builders sign the same bottle differently');
@@ -2759,6 +2764,13 @@ check('no fixed svg id is emitted by a repeated drawing',
   lines.forEach((l, i) => {
     if (!/catalog\/products\/'/.test(l)) return;
     if (/\+ '\/'/.test(l)) return;                         // field update
+    /* A TRAILING SEGMENT IS A FIELD, NOT AN ENTRY. This named five fields
+       and so had to be edited every time a write touched a sixth - the
+       shape of allowance that rots, the way the dead-address guard's list
+       of six files did. A creation writes the entry path and stops there;
+       anything with a field after it is writing INTO an entry that must
+       already exist, which is a different act with a different guard. */
+    if (/catalog\/products\/' \+ [^;]*\+ '\/[a-zA-Z]+'/.test(l)) return;
     if (/\/(style|dist|tn|tnSrc|name)'/.test(l)) return;   // named field
     if (/\]\s*=\s*null|:\s*null/.test(l)) return;          // a delete
     /* A READ IS NOT A CREATION. `ref.child('catalog/products/' + key)
@@ -4496,6 +4508,25 @@ check('no fixed svg id is emitted by a repeated drawing',
       : Number(im[1]) === ENGINE.INV_CAP ? []
       : ['firebase-rules.json caps an invite id at ' + im[1]
          + ' and L.INV_CAP is ' + ENGINE.INV_CAP
+         + ' \u2014 the database refuses what the app sends']);
+
+  /* AND THE SAME FOR A CORRECTION'S FIELD LIST, which is the one of these
+     that rides an EXISTING node rather than a new one. contrib/$uid/$slug
+     had no $other:false, so an unbounded `fix` would have been accepted by
+     the database and bounded by nothing - the looseness that makes a cap
+     worth writing down in the first place. L.FIX_CAP is the number; the
+     rules follow. */
+  const fixPat =
+    /"fix"\s*:\s*\{\s*"\.validate"\s*:\s*"newData\.isString\(\) && newData\.val\(\)\.length <= (\d+)/;
+  const fm = fixPat.exec(rulesText);
+  check('the rules cap a correction\u2019s field list where the engine does',
+    !fm
+      ? ['firebase-rules.json has no fix cap this check can read \u2014 the '
+         + 'field was reworded or removed, and nothing now holds the rules '
+         + 'to L.FIX_CAP']
+      : Number(fm[1]) === ENGINE.FIX_CAP ? []
+      : ['firebase-rules.json caps a correction at ' + fm[1]
+         + ' and L.FIX_CAP is ' + ENGINE.FIX_CAP
          + ' \u2014 the database refuses what the app sends']);
 
   /* AND THE SAME FOR A BUDDY'S SUGGESTION. The note travels to another
