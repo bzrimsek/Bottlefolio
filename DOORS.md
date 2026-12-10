@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1212 |
-| tables | 271 |
-| carrying a stated purpose | 985 |
+| functions | 1214 |
+| tables | 272 |
+| carrying a stated purpose | 988 |
 
 ## Tables
 
@@ -86,6 +86,7 @@ QUESTION, not the name you were going to use.
 - **`L.FLAVOUR_FORMS_MEMO`** — THE WORDS THAT COUNT AS ONE FLAVOUR WORD, worked out once per word rather
 - **`L.FLAVOUR_WORDS`** — Flights built around a FLAVOR.
 - **`L.FLIGHT_RULES`** — standard the validators check against.
+- **`L.FLIGHT_RUNGS`** — HOW NEAR A PAIRING IS, nearest first - the same ladder shape as
 - **`L.FLIGHT_SHAPES`** — THE SEVEN FLIGHTS, AND WHY THESE SEVEN.
 - **`L.FLIGHT_SORTS`** — state and contents, sortable.
 - **`L.FP_AXES`** — `on` READS ONE BOTTLE'S VALUES on the axis, and must answer in the vocabulary
@@ -386,6 +387,7 @@ QUESTION, not the name you were going to use.
 - **`L.buddyLink`** — AND AN INVITE ID WHEN THE LINK IS FOR SOMEBODY ALREADY ON THE GUEST LIST,
 - **`L.buddyPlaces`** — A pour at somebody's house, where the somebody is on the app.
 - **`L.buddyRows`** — WHO IS IN THE ROOM, BOTH DIRECTIONS AT ONCE
+- **`L.buddyShelves`** — OWNED ONLY, AND WHISKY COUNTED APART
 - **`L.buddyUnlinked`** — THE BUDDIES A GUEST COULD TURN OUT TO BE
 - **`L.builtName`** — WHAT A FLIGHT THE DESIGNER BUILT IS CALLED.
 - **`L.bulkRowSay`** — WHAT A ROW SAYS UNDER ITS NAME
@@ -1287,6 +1289,7 @@ QUESTION, not the name you were going to use.
 - **`L.shelfBare`** — IS THE SHELF BARE
 - **`L.shelfBooksLine`** — THE LINE UNDER THE BOOKS
 - **`L.shelfBuild`** — WHAT A PHOTOGRAPH OF A SHELF OFFERS TO ADD, and the level it read for each.
+- **`L.shelfCount`** — BY TYPE MEANS BY WHISKY TYPE, over owned whiskies only
 - **`L.shelfCountLine`** — How many whiskies are listed, against how many are owned.
 - **`L.shelfCountText`** — AND BOTH OF ITS NUMBERS, FROM ONE SET
 - **`L.shelfEnd`** — _no comment above it_

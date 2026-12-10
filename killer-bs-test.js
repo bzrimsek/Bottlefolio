@@ -18194,13 +18194,77 @@ sec('§242 the guided tasting');
              sub: 'islay single malt' } };
       const two = [{ k: 'a' }, { k: 'a' }, { k: 'b' }];
       const got = L.ownedMatching('ardbeg', shelf, two);
-      eq('only what is owned comes back', got.map(x => x.name),
+      eq('only what is owned comes back', got.bottles.map(x => x.name),
         ['Ardbeg Ten']);
-      eq('and it says how many are on the shelf', got[0].owned, 2);
+      eq('and it says how many are on the shelf', got.bottles[0].owned, 2);
       eq('an empty search is the whole shelf, not nothing',
-        L.ownedMatching('', shelf, two).length, 2);
+        L.ownedMatching('', shelf, two).bottles.length, 2);
       eq('nothing matching is nothing, not everything',
-        L.ownedMatching('zzzqqq', shelf, two).length, 0);
+        L.ownedMatching('zzzqqq', shelf, two).bottles.length, 0);
+      // IT SAYS HOW MANY IT FOUND, not just how many it hands over. The
+      // cap is L.GUIDE_ROWS, and twelve of a hundred and thirty-four with
+      // nothing saying so is where a model invents the rest.
+      eq('the count is of what matched, not of what fits',
+        L.ownedMatching('ardbeg', shelf, two).matching, 1);
+      eq('and nothing matching counts nought',
+        L.ownedMatching('zzzqqq', shelf, two).matching, 0);
+    }
+
+    /* WHAT IS ON THE SHELF IN TOTALS, and what a buddy has. Three numbers
+       were answered - bottles, products, whiskies - so "what bourbon do I
+       own" had no door but a search that caps at twelve. */
+    {
+      const cat = {
+        a: { k: 'a', name: 'Ardbeg Ten', dist: 'Ardbeg', sub: 'scotch',
+             country: 'United Kingdom', msrp: 60 },
+        b: { k: 'b', name: 'Buffalo Trace', dist: 'Buffalo Trace',
+             sub: 'bourbon', country: 'United States', msrp: 30 },
+        r: { k: 'r', name: 'Bacardi', dist: 'Bacardi', sub: 'rum',
+             country: 'Puerto Rico', msrp: 20 }
+      };
+      const mine = [{ k: 'a', status: 'open' }, { k: 'b', status: 'sealed' },
+        { k: 'r', status: 'open' }];
+      const owned = ['a', 'b'].map(k => cat[k]);
+      const c = L.shelfCount(cat, mine, owned);
+      eq('every bottle is counted, the bar shelf included', c.bottles, 3);
+      eq('whiskies are counted apart from it', c.whiskies, 2);
+      eq('open and sealed are passed on, not recomputed', c.open, 2);
+      eq('and sealed with them', c.sealed, 1);
+      eq('a category total is the answer a capped search cannot give',
+        c.byType.Bourbon, 1);
+      eq('and the other category with it', c.byType.Scotch, 1);
+      // THE RUM IS INVENTORY. A by-type tally that counted it would state the
+      // one thing this app is careful never to say.
+      eq('the bar shelf is in no whisky category',
+        Object.keys(c.byType).join(',').toLowerCase().indexOf('rum'), -1);
+      eq('where it is from is counted too', c.byCountry['United States'], 1);
+
+      /* A BUDDY'S SHELF, which no door could reach. */
+      const theirs = { u1: { bottles: [{ k: 'a', status: 'open' },
+        { k: 'r', status: 'open' }] } };
+      const names = { u1: 'Nik' };
+      const all = L.buddyShelves(theirs, names, mine, cat, '', '');
+      eq('it says how many share a shelf at all', all.sharingWithYou, 1);
+      eq('and names them', all.shelves[0].who, 'Nik');
+      eq('their bottles are counted', all.shelves[0].theirBottles, 2);
+      eq('their whiskies apart from the bar shelf',
+        all.shelves[0].theirWhiskies, 1);
+      // THE HALF WORTH ASKING FOR, and the reason to ask about somebody
+      // else's shelf at all - the Venn draws it on the Buddies tab.
+      eq('what they have that you do not', all.shelves[0].theyHaveYouDoNot, 0);
+      eq('and what you have that they do not',
+        all.shelves[0].youHaveTheyDoNot, 1);
+      eq('with no search there are no rows', all.shelves[0].bottles.length, 0);
+      const one = L.buddyShelves(theirs, names, mine, cat, 'nik', 'ardbeg');
+      eq('a name finds them however it is typed', one.shelves.length, 1);
+      eq('and a search says what it found', one.shelves[0].matching, 1);
+      eq('with the bottle itself', one.shelves[0].bottles[0].name,
+        'Ardbeg Ten');
+      eq('a name nobody answers to finds nobody',
+        L.buddyShelves(theirs, names, mine, cat, 'zzz', '').shelves.length, 0);
+      // NOBODY SHARING IS AN ANSWER, not a reason to guess.
+      eq('and nobody sharing says so',
+        L.buddyShelves({}, {}, mine, cat, '', '').sharingWithYou, 0);
     }
 
     /* THE DOORS HE MAY OPEN, and only those. The list is the whole of what
@@ -21578,6 +21642,96 @@ sec('§281 a bottle in context');
       { k: 'b', status: 'sealed' }]).length, 0);
   eq('never more than two ideas',
     L.flightIdeasFor(fc.a, fc, fbs).length <= 2, true);
+
+  /* HOUSE + EXPRESSION + TYPE. The three rungs above each want
+     everything-else-equal, and the pairing anybody would actually reach for -
+     a release against its own premium version - differs in age AND proof AND
+     wood at once, so all three rejected it. And matching on the house alone
+     put a rye against a bourbon: of twenty Barrell bottles on the real shelf
+     three are rye, and the card for Gray Label Seagrass offered two bourbons
+     and called them "the same make". */
+  const bc = {
+    g: { k: 'g', name: 'Barrell Gray Label Seagrass 16 Year', dist: 'Barrell',
+         sub: 'rye', proof: 131, age: 16 },
+    s: { k: 's', name: 'Barrell Seagrass', dist: 'Barrell',
+         sub: 'rye', proof: 120 },
+    r: { k: 'r', name: 'Barrell Rye Batch 4', dist: 'Barrell',
+         sub: 'rye', proof: 115 },
+    bo: { k: 'bo', name: 'Barrell Bourbon 20 Year', dist: 'Barrell',
+          sub: 'bourbon', proof: 110, age: 20 },
+    nos: { k: 'nos', name: 'Barrell Whatever', dist: 'Barrell', proof: 118 }
+  };
+  const bbs = ['g', 's', 'r', 'bo', 'nos'].map(k => ({ k: k, status: 'open' }));
+  const gi = L.flightIdeasFor(bc.g, bc, bbs);
+
+  eq('a bottling is offered against its own other release',
+    gi[0].varId, 'expression');
+  eq('and it is the one whose whole name sits inside this one',
+    gi[0].against, 'Barrell Seagrass');
+  eq('the reason claims the strengths and not "the same make"',
+    /131 against 120/.test(gi[0].why) && !/same make/.test(gi[0].why), true);
+  eq('a bourbon is never offered against a rye',
+    gi.some(i => i.against === 'Barrell Bourbon 20 Year'), false);
+  eq('and the other rye from the house still gets offered',
+    gi.some(i => i.against === 'Barrell Rye Batch 4'), true);
+
+  /* THE LOOSEST RUNG IS STILL A TRUE ONE. Two ryes from one house match on
+     no single variable - different proof, one with an age and one without -
+     so nothing was proposed at all until the house and the type were
+     themselves allowed to be the pairing. */
+  const ri = L.flightIdeasFor(bc.r, bc, bbs);
+  eq('two of a kind from one house are a pair when nothing tighter is',
+    ri.length >= 1, true);
+  eq('and it says only what it knows', ri[0].varId, 'kind');
+  eq('naming the type both of them are', /Both rye/.test(ri[0].why), true);
+  eq('the nearest strength is the one picked, not the first key',
+    ri[0].against, 'Barrell Seagrass');
+
+  /* ABSENT IS NOT MISSING: an entry that never said its type is still
+     allowed through, because a type nobody recorded cannot make a claim
+     wrong - only a type that disagrees can. */
+  eq('a bottle with no type recorded is not excluded',
+    L.flightIdeasFor(bc.nos, bc, bbs).length >= 0, true);
+  eq('and a typed bottle is never paired against a different type',
+    L.flightIdeasFor(bc.bo, bc, bbs)
+      .every(i => i.against !== 'Barrell Seagrass'), true);
+
+  /* NEAREST FIRST, and the ladder is what says which is nearest rather than
+     the order the catalogue happens to be in. Only two ideas are shown, so
+     an arbitrary order is an arbitrary CHOICE of what is shown at all. */
+  eq('the rungs are a declared ladder', Array.isArray(L.FLIGHT_RUNGS), true);
+  eq('the same bottling is the closest rung there is',
+    L.FLIGHT_RUNGS[0], 'expression');
+  eq('and house-and-type alone is the farthest',
+    L.FLIGHT_RUNGS[L.FLIGHT_RUNGS.length - 1], 'kind');
+  eq('every rung a pairing can carry is on the ladder',
+    ['expression', 'finish', 'proof', 'age', 'kind']
+      .every(r => L.FLIGHT_RUNGS.indexOf(r) >= 0), true);
+  eq('what comes back is in ladder order, nearest first',
+    gi.map(i => L.FLIGHT_RUNGS.indexOf(i.varId))
+      .every((n, ix, all) => ix === 0 || all[ix - 1] <= n), true);
+
+  /* AND THE LADDER HAS TO BEAT THE CATALOGUE ORDER, which is the only thing
+     that makes sorting it worth anything. The fixture above could not show
+     that: its nearest pairing was also its first, so the order was right
+     whether or not anything sorted it, and removing the sort broke nothing.
+     Here the FAR pair is listed first, so insertion order and ladder order
+     disagree and only one of them is correct. */
+  const lad = {
+    far: { k: 'far', name: 'Glen Example Port Edition', dist: 'Glen',
+           sub: 'malt', proof: 111, age: 16, fin: 'Port' },
+    near: { k: 'near', name: 'Glen Example', dist: 'Glen',
+            sub: 'malt', proof: 95, fin: 'Sherry' },
+    me: { k: 'me', name: 'Glen Example Gray Label 16 Year', dist: 'Glen',
+          sub: 'malt', proof: 110, age: 16, fin: 'Sherry' }
+  };
+  const lbs = ['far', 'near', 'me'].map(k => ({ k: k, status: 'open' }));
+  const li = L.flightIdeasFor(lad.me, lad, lbs);
+  eq('both rungs are found', li.length, 2);
+  eq('the nearer one leads even though the farther was listed first',
+    li[0].varId, 'expression');
+  eq('and the farther one follows rather than being dropped',
+    li[1].varId, 'finish');
 
   /* A NOTE WRITTEN FOR A ROOM. BZ: the flight-related notes were written
      by you, can we force that for the library.

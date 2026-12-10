@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.89  Build 2026-12-09 11:32 PM ET
+     Version : v2.9.90  Build 2026-12-10 12:10 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.90  2026-12-10  Pour it against its own younger self, the portrait shuttles both ways, and an unknown fact stops being reported as an absence.
 // v2.9.89  2026-12-09  The desktop gets measured, Cooper understands plurals, and the shelf stars stop running under Pour it.
 // v2.9.88  2026-12-09  A bottle somebody else brought still pours the flight.
 // v2.9.87  2026-12-09  The step through the portrait titles holds its place, and the runner-up names fit one line.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.83  2026-12-09  Your shelf rows now carry the colour of the whisky in the bottle, where the cask and the years say what that colour is.
 // v2.9.82  2026-12-09  The first build of the v3.0 repaint, and it is the guard rather than the paint: nothing in this project measured contrast, so a new palette could…
 // v2.9.81  2026-12-09  Double-checking that a flight is still viable found that Open it never saved at all, and that nine screens left the flights answering from data that…
-// v2.9.80  2026-12-09  Five faults found by reading the screens, and the check that finds the first kind.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2533,7 +2533,6 @@ a.tocchip{border:1px solid rgba(0,0,0,.14);border-radius:999px;
    green; gold at low weight keeps them as marks rather than borders. */
 .portrait.felted .portlines > *{border-left-color:rgba(217,169,62,.55);
   color:#DDD6C7}
-.portrait.felted .alsoname{color:#CFE0D8}
 .portrait.felted .radar .web,
 .portrait.felted .radar .spoke{stroke:#4A6B60}
 /* The head is one column: who it belongs to, the title, the verdict, then
@@ -2547,35 +2546,9 @@ a.tocchip{border:1px solid rgba(0,0,0,.14);border-radius:999px;
    row wraps between names rather than inside one. The line is 44px tall
    because the step is a tap target; the glyph inside it is drawn at the
    line's size, not the target's. */
-.portrait .portalso{display:flex;flex-wrap:wrap;align-items:center;
-  gap:6px;margin-top:9px;min-height:44px}
-/* A NAME ON THIS ROW SENDS YOU TO THAT READING OF THE SHELF, and it must
-   still read as a label beside the heading that introduces it - no capsule,
-   no border, the underline only on hover, the way the step shows its border
-   only on hover. It STRETCHES to the row, which already stands 44px for the
-   step's own target, so the words a thumb aims at get the full height
-   without the row growing a pixel. */
-.portrait .alsoname{font-size:12px;color:var(--ink);white-space:nowrap;
-  background:none;border:0;margin:0;padding:0 3px;font-family:inherit;
-  line-height:inherit;text-align:left}
-/* THE HEIGHT IS ON THE CONTROL, NOT ASKED OF THE ROW. `align-self:stretch`
-   was tried first and measured 17.4px: the row carries `align-items:center`
-   and a min-height rather than a height, so there is no definite cross size
-   to stretch to. A control's own target is its own business. */
-.portrait button.alsoname{min-height:44px;display:inline-flex;
-  align-items:center}
-.portrait button.alsoname{cursor:pointer}
-.portrait button.alsoname:hover{text-decoration:underline}
-.portrait button.alsoname:focus-visible{outline:2px solid var(--ink-deep);
-  outline-offset:1px}
-/* THE SEPARATOR TRAILS THE NAME BEFORE IT, never leads the one after. As a
-   ::before it rode inside the next name's own nowrap box, so a row that
-   wrapped put the dot at the START of the second line - "· Peat Head · Deep
-   on One House", which reads as a typo. Hung off the preceding name it ends
-   a line instead, where a trailing separator reads as "continued". The
-   :not(:last-of-type) half is what keeps it off the end of the row. */
-.portrait .alsoname.alsomore::after{content:'·';margin-left:6px;
-  color:var(--mute)}
+/* The runner-up names were drawn here. The arrows on the title row reach
+   every title now, so the row and its styling went together rather than
+   leaving rules for a class nothing emits. */
 /* Beside a 12px line the bordered 24px circle read as a second title. The
    border shows on hover, where it says the mark is pressable; 20px is the
    floor shots.js holds every one-glyph control to, and the 44px target
@@ -2585,7 +2558,15 @@ a.tocchip{border:1px solid rgba(0,0,0,.14);border-radius:999px;
    titles it steps through changed length. flex:none keeps a long title from
    squeezing it, and flex-start keeps it in the same place whether the title
    runs to one line or three. Measured at 360, 390, 430 and 760. */
-.portrait .porttop{display:flex;align-items:flex-start;gap:8px}
+/* CAPPED, so the arrows sit beside the title rather than out at the edge of
+   a desktop-wide card ("the recycle is way to far from the relative
+   content"). They cannot simply follow the title: the walk fails this
+   control in more than one spot, because riding the title's own width is
+   how it came to move on every press. His fifteen titles measure 124 to 290
+   wide, so 340 clears the longest and is wider than the card at 390px -
+   which is why the phone sees no change at all. */
+.portrait .porttop{display:flex;align-items:flex-start;gap:8px;max-width:340px}
+.portrait .portnav{flex:none;display:flex;gap:2px}
 .portrait .porttop .porttitle{flex:1 1 auto;min-width:0}
 .portrait .porttop .portturn{flex:none;font-size:20px;margin:0;
   border-color:transparent}
@@ -3518,8 +3499,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.89';
-const BUILD_TIME  = '2026-12-09 11:32 PM ET';
+const APP_VERSION = '2.9.90';
+const BUILD_TIME  = '2026-12-10 12:10 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9783,7 +9764,18 @@ L.FEATURES = [
       + 'is different, so there is no score and no correction. After you '
       + 'answer he shows what the bottle\u2019s own notes say, which is a '
       + 'comparison and not a mark. What you find is kept as your note and the '
-      + 'pour is logged, whether or not the bottle is yours. The tab is off '
+      + 'pour is logged, whether or not the bottle is yours. '
+      + 'Ask him anything and he reads what this app knows before he '
+      + 'answers: the Learn entries, every bottle in the library, and '
+      + 'your own shelf \u2014 how many bottles and whiskies you own, how '
+      + 'many of each category, how many are open, what the shelf is '
+      + 'worth at list, the far end of any one quality, what this app '
+      + 'makes of your collection and what it judges to be missing. He '
+      + 'can read the shelves your buddies share with you too \u2014 what '
+      + 'each of them has, by category, and what they own that you do '
+      + 'not. He says how many matched, not just the handful he names, '
+      + 'and when a door comes back empty he says so rather than '
+      + 'guessing. The tab is off '
       + 'until you switch it on in Settings.' },
   { term: 'Learn', src: 'this tab',
     def: 'Four groups: this one, the tasting vocabulary, how whiskey is made, and what every field in your data means. The search crosses all four. The library sits at the top of the tab, because this is where what the app knows is read rather than changed — Open the library to search every whisky it holds.' } ] },
@@ -10295,10 +10287,10 @@ L.FEATURES = [
     def: 'Finds what an import leaves behind: one bottle listed twice under two names, a proof or size stuck in a name, a distillery spelled two ways, and entries with little more than a name. It names every bottle and changes nothing on its own; where a screen fixes the problem, it takes you there.' },
   { term: 'Import a collection', src: '',
     def: 'Shelf, Import. Takes a CSV from Only Drams, a spreadsheet of your own, or an export from here. Column names are matched loosely, and an ABV under 60 is read as an ABV and doubled. Nothing is written until you have seen what it found.' },
-  { term: 'The other titles, one at a time', src: 'Home, beside the title',
-    def: 'Steps to the next of the titles your shelf has earned, ranked strongest first, and keeps stepping until it comes back round to the one you started on. Nothing is hidden and nothing needs undoing. Where you are follows your account to every device. It is offered only where the shelf has earned more than one title.' },
-  { term: 'Also answers to', src: 'Home, under the title',
-    def: 'The other titles this shelf has earned, up to four of them, and each one is pressable: it reads your shelf as that title, profile and all, rather than stepping you there one title at a time. Four is what fits the line, so a shelf earning more than five keeps the arrow beside them for the rest. A title the round does not carry is drawn as a plain word rather than something to press.' },
+  { term: 'The previous title', src: 'Home, beside the title',
+    def: 'Steps back one place through the titles your shelf has earned. It wraps, so stepping back from the first reaches the last. Nothing is hidden and nothing needs undoing. Where you are follows your account to every device. It is offered only where the shelf has earned more than one title.' },
+  { term: 'The next title', src: 'Home, beside the title',
+    def: 'Steps forward one place through the titles your shelf has earned, ranked strongest first, and keeps stepping until it comes back round to the one you started on. With the arrow beside it every title is reachable in either direction, which is why the runner-up names are no longer listed under the card. It is offered only where the shelf has earned more than one title.' },
   { term: 'Removing a library entry', src: 'the admin page',
     def: 'Removes it for everyone, including devices that already had it, and it stays removed: nothing adds it back on its own. Your own bottle is not touched \u2014 it is left and counted. Renaming an entry moves the bottles with it. Undo restores the entry in full.' },
   { term: 'Count the shelf', src: 'Shelf tools › Manage',
@@ -12108,6 +12100,15 @@ L.contextLine = function (c) {
   return line.charAt(0).toUpperCase() + line.slice(1) + '.';
 };
 
+/* HOW NEAR A PAIRING IS, nearest first - the same ladder shape as
+   L.POUR_RUNGS, and for the same reason: only two ideas are shown, so what
+   survives has to be decided by how close the pair is and not by which key
+   the catalogue happened to list first ("should go from close to far, much
+   like the guest pour options"). The same bottling in another release is the
+   closest thing there is; the house and the type alone is the farthest that
+   is still true. */
+L.FLIGHT_RUNGS = ['expression', 'finish', 'proof', 'age', 'kind'];
+
 /* THE FLIGHT THIS BOTTLE MAKES. Derived, so it cannot invent a pairing: the
    bottle on the shelf differing from this one in exactly ONE of the things
    a flight can be about. */
@@ -12122,10 +12123,19 @@ L.flightIdeasFor = function (p, catalog, bottles) {
   const mine = brand(p);
   /* L.houseSame, NOT ===, matching the house line above (rule 30d): raw
      strings let ANGELS ENVY and Angel's Envy disagree on one card. */
+  /* AND THE SAME TYPE. A rye and a bourbon are not two versions of one
+     thing, and matching on the house alone said they were: of twenty Barrell
+     bottles on this shelf three are rye, and the card for Gray Label Seagrass
+     offered two BOURBONS and told him "the same make, 16 years against 8".
+     They are not the same make. Absent is not missing, so an entry that does
+     not say its type is still allowed through rather than silently dropped -
+     the claim is what has to be right, and a type nobody recorded cannot
+     make one wrong. */
+  const kinType = o => !p.sub || !o.sub || p.sub === o.sub;
   const kin = Object.keys(cat)
     .filter(k => open[k] && k !== p.k
       && L.houseSame(cat[k].dist, p.dist)
-      && brand(cat[k]) === mine)
+      && brand(cat[k]) === mine && kinType(cat[k]))
     .map(k => cat[k]);
   if (!kin.length) return [];
 
@@ -12138,6 +12148,22 @@ L.flightIdeasFor = function (p, catalog, bottles) {
   };
 
   kin.forEach(o => {
+    /* THE SAME BOTTLING AT ANOTHER TIER. The rungs below each want
+       everything-else-equal, and a release against its own premium version
+       differs in age AND proof AND wood at once, so every one of them
+       rejected it: asked what to pour against Gray Label Seagrass the card
+       offered a different whisky and never its own younger self. L.nameInside
+       is the test, not brand(), which takes only the FIRST word of a name and
+       so reduces every Barrell bottling to `barrell` - the word that makes
+       these two a pair is the one it never looks at. */
+    if (L.nameInside(o.name, p.name) || L.nameInside(p.name, o.name)) {
+      add('expression', o, p.age && o.age && p.age !== o.age
+        ? 'The same bottling, ' + p.age + ' years against ' + o.age + '.'
+        : (p.proof && o.proof && Math.abs(p.proof - o.proof) >= 5
+            ? 'The same bottling, ' + Math.round(p.proof) + ' against '
+              + Math.round(o.proof) + '.'
+            : 'The same bottling, another release.'));
+    }
     /* THE WOOD, everything else the same. The cleanest test there is: two
        bottles from one house at the same strength and a different cask. */
     if (p.fin !== o.fin && p.proof && o.proof
@@ -12161,6 +12187,27 @@ L.flightIdeasFor = function (p, catalog, bottles) {
         + o.age + '.');
     }
   });
+  /* AND FAILING ALL OF THOSE, the house and the type are themselves a
+     pairing. The four rungs above each need everything-else-equal, which two
+     ryes from one house rarely are - different proof, one with an age and one
+     without - so a shelf holding three Barrell ryes offered no rye at all
+     ("id think barrell rye would be recommended"). Last, because it is the
+     loosest thing here that is still true, and it claims only what it knows:
+     the house and the type, never "the same make". */
+  if (out.length < 2) {
+    /* THE NEAREST IN STRENGTH, not the first in catalogue order. With nothing
+       to choose between them this reached for whichever key sorted first,
+       which is not a comparison anybody asked for; the closest proof is the
+       pour that isolates the most. */
+    const same = kin.filter(o => p.sub && p.sub === o.sub
+      && !out.some(x => x.against === o.name));
+    same.sort((x, y) => Math.abs((x.proof || 0) - (p.proof || 0))
+      - Math.abs((y.proof || 0) - (p.proof || 0)));
+    if (same[0]) add('kind', same[0], 'Both ' + p.sub + ' from the same house.');
+  }
+
+  out.sort((x, y) => L.FLIGHT_RUNGS.indexOf(x.varId)
+    - L.FLIGHT_RUNGS.indexOf(y.varId));
   return out.slice(0, 2);
 };
 
@@ -27308,13 +27355,20 @@ L.ownedMatching = function (q, catalog, bottles) {
   const cat = catalog || {};
   const held = L.ownedCounts(bottles || []);
   const want = String(q || '').trim();
-  return Object.keys(cat).filter(k => held[k])
+  const all = Object.keys(cat).filter(k => held[k])
     .map(k => cat[k])
     .filter(p => p && (!want || L.matchesSearch(p, want)))
-    .sort((a, b) => String(a.name).localeCompare(String(b.name)))
-    .slice(0, L.GUIDE_ROWS)
-    .map(p => L.guideRow(p, held))
-    .filter(r => r.name);
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  /* HOW MANY WERE FOUND, beside the few handed over. It answered with
+     L.GUIDE_ROWS rows and nothing saying there were more, so asked what
+     bourbon was owned he saw twelve of a hundred and thirty-four and had
+     no way to know it. A silence is where a model invents - which is the
+     same reason guideRow states a nought rather than leaving owned out.
+     The far-end door already answers this way (`matching`); this one did
+     not, and they are the same question asked of the same shelf. */
+  return { matching: all.length,
+    bottles: all.slice(0, L.GUIDE_ROWS)
+      .map(p => L.guideRow(p, held)).filter(r => r.name) };
 };
 
 /* WHAT HE IS ALLOWED TO READ BEFORE HE ANSWERS ("well versed
@@ -27692,6 +27746,30 @@ L.GUIDE_TOOLS = [
     }
   },
   {
+    name: 'read_a_buddy_shelf',
+    door: 'buddyShelves',
+    description: 'What the people who share their shelves with them '
+      + 'actually have. With no name it answers for everyone sharing - '
+      + 'how many bottles each, by category, and how many they have that '
+      + 'this person does not. With a name it answers for that person. '
+      + 'Add "about" to look for something on their shelves. Use it '
+      + 'whenever they ask what a buddy has, who could pour something, '
+      + 'or what somebody else owns that they do not. It reads only '
+      + 'shelves already shared with them; if nobody shares one it says '
+      + 'so, and that is the answer rather than a reason to guess.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        whose: { type: 'string',
+          description: 'Whose shelf, by name. Leave it out for everyone '
+            + 'who shares one.' },
+        about: { type: 'string',
+          description: 'What to look for on their shelves: a distillery, '
+            + 'a name, a style or a cask. Leave it out for totals only.' }
+      }
+    }
+  },
+  {
     name: 'read_their_shelf',
     door: 'shelfStats',
     description: 'Facts about the shelf they actually own: how many bottles '
@@ -27739,6 +27817,83 @@ L.SHELF_ENDS = {
       String(p.fin || '').toLowerCase().indexOf(w) >= 0) ? 1 : 0 }
 };
 
+/* WHAT IS ON THE SHELF, IN TOTALS. Three numbers were answered - bottles,
+   products, whiskies - so asked what bourbon somebody owned the only other
+   door was a search that hands back L.GUIDE_ROWS rows: twelve of a hundred
+   and thirty-four, with nothing saying so. A total per category is the
+   answer to that question, and it is the one shape a search cannot give.
+
+   Open and sealed were already counted by L.shelfStats and simply were not
+   passed on. Worth comes from L.shelfValue, which is the one place that
+   prices a shelf, and the tally is L.countBy - nothing here counts for
+   itself (rule 30d).
+
+   BY TYPE MEANS BY WHISKY TYPE, over owned whiskies only: the rum and the
+   gin are inventory and L.isWhisky is the one place that says which is
+   which, so a bourbon tally that counted them would state the thing this
+   app is careful never to say. `bottles` counts every bottle including the
+   bar shelf, and the two numbers are named apart for that reason. */
+L.shelfCount = function (catalog, bottles, owned) {
+  const st = L.shelfStats(catalog || {}, bottles || []);
+  const val = L.shelfValue(catalog || {}, bottles || []);
+  return { bottles: st.bottles, products: st.products,
+    whiskies: (owned || []).length, open: st.open, sealed: st.sealed,
+    worthAtList: Math.round(val.msrp || 0),
+    byType: L.countBy(owned || [], p => p.sub ? L.typeLabel(p.sub) : null),
+    byCountry: L.countBy(owned || [], p => p.country || null) };
+};
+
+/* WHAT A BUDDY HAS, which nothing could reach. Five doors answered about
+   the library and the shelf of whoever is asking, and the shelves other
+   people share sat in SHARED.shelves with no door over them at all - so
+   asked what Nik has, or who could pour a Springbank, he had nothing to
+   open and said so.
+
+   NAMED OR NOT. With no name it answers for everyone sharing, one row
+   each, which is the question "who has what"; with a name it answers for
+   the people whose name holds it, because a host types what they call
+   somebody and a loose match is kinder than none (the rung L.guestMatch
+   follows). Two people matching answers for both rather than picking one.
+
+   WHAT THEY HAVE THAT YOU DO NOT is the half worth asking for - the Venn
+   draws it on the Buddies tab and it is the reason to ask about somebody
+   else's shelf at all. Keyed through L.ownedCounts on both sides, so the
+   two shelves are compared the one way this app compares them.
+
+   OWNED ONLY, AND WHISKY COUNTED APART. A shared snapshot carries what
+   they have retired as well, and the bar shelf is inventory on their shelf
+   exactly as it is on yours (L.isWhisky). */
+L.buddyShelves = function (shelves, names, mine, catalog, whose, about) {
+  const sh = shelves || {};
+  const cat = catalog || {};
+  const held = L.ownedCounts(mine || []);
+  const want = String(whose || '').trim().toLowerCase();
+  const ask = String(about || '').trim();
+  const uids = Object.keys(sh).filter(u => !want
+    || String((names || {})[u] || '').toLowerCase().indexOf(want) >= 0);
+  return {
+    sharingWithYou: Object.keys(sh).length,
+    shelves: uids.map(u => {
+      const theirs = L.ownedCounts((sh[u] || {}).bottles || []);
+      const keys = Object.keys(theirs).filter(k => cat[k]);
+      const prods = keys.map(k => cat[k]);
+      const whisky = prods.filter(L.isWhisky);
+      const found = ask ? prods.filter(x => L.matchesSearch(x, ask)) : [];
+      return {
+        who: (names || {})[u] || L.BUDDY_UNNAMED,
+        theirBottles: keys.length,
+        theirWhiskies: whisky.length,
+        byType: L.countBy(whisky, x => x.sub ? L.typeLabel(x.sub) : null),
+        theyHaveYouDoNot: keys.filter(k => !held[k]).length,
+        youHaveTheyDoNot: Object.keys(held).filter(k => !theirs[k]).length,
+        matching: ask ? found.length : null,
+        bottles: ask
+          ? found.sort((a, b) => String(a.name).localeCompare(String(b.name)))
+            .slice(0, L.GUIDE_ROWS).map(x => L.guideRow(x, theirs))
+          : [] };
+    }) };
+};
+
 L.shelfEnd = function (quality, catalog, bottles, favs, also) {
   const cat = catalog || {};
   const with_ = also || {};
@@ -27753,9 +27908,8 @@ L.shelfEnd = function (quality, catalog, bottles, favs, also) {
        gin are bottles and are not whisky (L.isWhisky). Answering 'how many
        whiskies' with the product count would have him state the one thing
        this app is careful never to say. */
-    const st = L.shelfStats(cat, bottles || []);
-    return { quality: 'count', bottles: st.bottles, products: st.products,
-      whiskies: owned.length };
+    return Object.assign({ quality: 'count' },
+      L.shelfCount(cat, bottles || [], owned));
   }
   /* WHAT THIS APP MAKES OF THE SHELF, which is the thing worth saying about
      it. Asked to describe a shelf he described its size, because counting was
@@ -44093,19 +44247,26 @@ function portraitHead(port) {
      no button. */
   let step = null;
   if (port.portN > 1) {
-    step = el('button', 'portveto portturn', '↻');
-    step.type = 'button';
     const at = (port.portAt || 0) + 1;
-    /* IT SAYS WHAT IT IS FOR NOW THE NAMES BELOW IT ARE PRESSABLE. Asked
-       whether the arrow is still needed once a name can be pressed:
-       L.ALSO_SHOW names are drawn and the round is fifteen, and showing all
-       fourteen others measured 161px against 73px at 390px - so it keeps the
-       rest reachable for the 24px it already occupies. */
-    step.title = 'The other titles, one at a time (' + at + ' of '
-      + port.portN + ')';
-    step.setAttribute('aria-label', step.title);
-    step.onclick = () => portraitGoTo((port.portAt || 0) + 1, port.portN,
-      'stepped to');
+    /* BACK AND FORWARD, not a recycle. One glyph could only go one way, so
+       overshooting a title you liked meant going round the whole round of
+       fifteen to reach it again. Two arrows make it reversible, and they say
+       there are others either side where a recycle only says something will
+       change. portraitGoTo already wrapped and already took any index, so
+       going back needed no new door (rule 30d). */
+    const arrow = (glyph, delta, how) => {
+      const b = el('button', 'portveto portturn port' + how, glyph);
+      b.type = 'button';
+      b.title = (delta < 0 ? 'The previous title' : 'The next title')
+        + ' (' + at + ' of ' + port.portN + ')';
+      b.setAttribute('aria-label', b.title);
+      b.onclick = () => portraitGoTo((port.portAt || 0) + delta, port.portN,
+        delta < 0 ? 'stepped back to' : 'stepped to');
+      return b;
+    };
+    step = el('div', 'portnav');
+    step.appendChild(arrow('\u2039', -1, 'prev'));
+    step.appendChild(arrow('\u203a', 1, 'next'));
   }
   /* THE STEP SITS ON THE TITLE IT CHANGES, in a slot of its own that nothing
      else can move. It rode at the end of the runner-up names, which wrap: so
@@ -44122,49 +44283,15 @@ function portraitHead(port) {
   if (port.line) left.appendChild(el('div', 'portline1', port.line));
   if (port.why) left.appendChild(el('div', 'portwhy', port.why));
   ph.appendChild(left);
-  /* THE OTHER TITLES SIT ON THE LABEL THAT NAMES THEM. They were pills in a column of their
-     own at the top right, which left four words an inch above and across
-     from the label introducing them ("there is a disconnect between the
-     pills and the Also Answers to statement"): a label and its values read
-     as one thing only on one line. The pill chrome went with the move -
-     a bordered capsule reads as a control and these are labels - and the
-     step came down to the line's own size, and then off this row entirely:
-     see porthd's own note. The row is drawn only for names now, because the
-     step no longer lives on it. */
-  if (port.also.length) {
-    const also = el('div', 'portalso');
-    if (port.also.length) {
-      also.appendChild(el('span', 'portlabel', 'Also answers to'));
-    }
-    /* A NAME YOU CAN PRESS, which is what was asked for: the step moves one
-       place at a time and these names ARE places in the round. They do not
-       replace the step - only four of them are drawn and the round is
-       fourteen long, so dropping it would strand ten titles.
-
-       A NAME THE ROUND DOES NOT CARRY IS DRAWN AS A LABEL, not as a dead
-       control: a name with nowhere to go is not something to press. It
-       cannot happen today, since the round holds every earned chip, and
-       that is the reason to say so here rather than to trust it. */
-    port.also.forEach((a, idx) => {
-      const i = (port.portTitles || []).indexOf(a.title);
-      const n = i < 0 ? el('span', 'alsoname', a.title)
-        : el('button', 'alsoname', a.title);
-      n.title = a.why;
-      if (i >= 0) {
-        n.type = 'button';
-        n.setAttribute('aria-label', 'Read this shelf as ' + a.title);
-        n.onclick = () => portraitGoTo(i, port.portN, 'picked');
-      }
-      /* WHICH NAMES CARRY A SEPARATOR, said here rather than left to a
-         selector. :last-of-type counts by TAG, and the step that follows
-         these names is a button like most of them are - so the last NAME
-         was not the last button and took a dot that then sat between it and
-         the arrow. */
-      if (idx < port.also.length - 1) n.classList.add('alsomore');
-      also.appendChild(n);
-    });
-    left.appendChild(also);
-  }
+  /* THE RUNNER-UP TITLES ARE NOT DRAWN. They were a labelled row under the
+     title, and the arrows above make it redundant: stepping reaches every
+     title in the round, where the row only ever showed two of fifteen
+     ("we dont then need the Also Answers to and we get space back"). The
+     names were pressable so that the ones it listed were reachable, and the
+     arrows reach all of them, so nothing was lost but the height.
+     L.shelfPortrait still ANSWERS `also` - it is what `alsoCalled` sends the
+     writer - so this is a screen that stopped drawing a field, not a field
+     that stopped existing. */
   return ph;
 }
 
@@ -48517,9 +48644,8 @@ function guideOpen(name, input) {
     /* THEIR SHELF, OR EVERY BOTTLE THERE IS. Asked what Woodford he had, he
        could only search the library and had to say he could not answer - so the same door takes both populations. */
     if (arg.mine) {
-      return { onTheirShelf: true,
-        bottles: L.ownedMatching(String(arg.about || ''), S.catalog,
-          S.bottles) };
+      return Object.assign({ onTheirShelf: true },
+        L.ownedMatching(String(arg.about || ''), S.catalog, S.bottles));
     }
     /* The bottles only: he was given every entry in the book before he was
        asked anything, so handing him entries again is handing him his own
@@ -48576,6 +48702,13 @@ function guideOpen(name, input) {
         none: !v || v.ok === false }))
       .catch(e => ({ variable: arg.variable,
         refused: String((e && e.message) || e) }));
+  }
+  if (name === 'read_a_buddy_shelf') {
+    /* ONLY WHAT IS ALREADY SHARED WITH THEM. SHARED.shelves is written by
+       the fetch the Buddies tab makes, and the rules refuse a shelf that
+       was not shared - so a stale entry fails closed rather than open. */
+    return L.buddyShelves(SHARED.shelves, SHARED.names, S.bottles,
+      S.catalog, String(arg.whose || ''), String(arg.about || ''));
   }
   if (name === 'read_their_shelf') {
     /* THE SAME MATERIAL THE SHOP TAB WORKS FROM: the flights he could
@@ -65778,7 +65911,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.89</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.90</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

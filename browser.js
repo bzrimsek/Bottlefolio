@@ -943,7 +943,7 @@ function step(n) {
        the pill is reachable IS the thing being tested. S.portAt is put back
        afterwards: a step that leaves app state behind cannot be trusted
        about what it measured, and neither can the steps after it. */
-    step('a name on the portrait card sends you to that title');
+    step('the portrait arrows shuttle both ways through the titles');
     const pills = await page.evaluate(() => {
       const had = LIB.products, hadDone = LIB_DONE, hadAsked = LIB_ASKED;
       const hadAt = S.portAt, hadUser = FB.user;
@@ -956,39 +956,35 @@ function step(n) {
         renderHome();
         const title = () => (document.querySelector('.porttitle')
           || {}).textContent;
-        const names = () => [...document.querySelectorAll(
-          '.portalso button.alsoname')].map(b => b.textContent.trim());
+        const nextBtn = () => document.querySelector('.portnav .portnext');
+        const prevBtn = () => document.querySelector('.portnav .portprev');
         out.first = title();
-        out.names = names();
-        out.labels = document.querySelectorAll(
-          '.portalso span.alsoname').length;
-        if (out.names.length > 1) {
-          /* THE SECOND NAME, not the first: the first could be reached by
-             one press of the step, so landing on it would pass with the
-             pill wired to the step instead of to its own position. */
-          out.want = out.names[1];
-          [...document.querySelectorAll('.portalso button.alsoname')]
-            .filter(b => b.textContent.trim() === out.want)[0].click();
-          out.landed = title();
-          out.mark = S.portAt;
-          /* AND THE STEP STILL STEPS, from wherever the name left us. It
-             lives on the title row rather than at the end of these names:
-             see the spot check below for why it was moved. */
-          const turn = document.querySelector('.porttop .portturn');
-          out.hasTurn = !!turn;
-          if (turn) { turn.click(); out.stepped = title(); }
-          /* AND IT DOES NOT MOVE WHEN IT IS PRESSED. It rode at the end of
-             the runner-up names, which wrap - so the one control on this
-             card a person presses over and over sat somewhere new after
-             every press ("the recycle button jumps all around"), because
-             pressing it changes the very names it was wrapping behind.
-             THE TITLES HAVE TO REALLY ROTATE OR THIS PROVES NOTHING: a
-             step that stopped working would hold its place perfectly. So
-             the distinct titles are counted beside the distinct spots and
-             reported first. */
+        out.hasNext = !!nextBtn();
+        out.hasPrev = !!prevBtn();
+        /* THE ROW OF RUNNER-UP NAMES IS GONE, and this says so rather than
+           leaving a selector that quietly matches nothing for ever. */
+        out.alsoRow = document.querySelectorAll('.portalso').length;
+        if (out.hasNext && out.hasPrev) {
+          /* FORWARD, THEN BACK TO WHERE IT STARTED. A recycle could only go
+             one way, so overshooting meant going round all fifteen; back is
+             the whole reason for two arrows and is what has to be proved. */
+          nextBtn().click();
+          out.after1 = title();
+          nextBtn().click();
+          out.after2 = title();
+          prevBtn().click();
+          out.backTo = title();
+
+          /* AND THEY DO NOT MOVE WHEN PRESSED. The control a person presses
+             over and over on this card sat somewhere new after every press
+             while it rode the wrapping names ("the recycle button jumps all
+             around"). THE TITLES HAVE TO REALLY ROTATE OR THIS PROVES
+             NOTHING: an arrow that stopped working would hold its place
+             perfectly, so distinct titles are counted beside distinct spots
+             and reported first. */
           const spots = [], seen = [];
           for (let i = 0; i < 6; i++) {
-            const t2 = document.querySelector('.porttop .portturn');
+            const t2 = nextBtn();
             if (!t2) break;
             const b2 = t2.getBoundingClientRect();
             if (!b2.height) break;
@@ -1007,37 +1003,40 @@ function step(n) {
       return out;
     });
     if (pills.err) {
-      failures.push('home: the portrait names threw - ' + pills.err);
-    } else if (pills.names.length < 2) {
-      failures.push('home: the card draws ' + pills.names.length
-        + ' pressable name(s), so nothing can be jumped to'
-        + (pills.labels ? ' (' + pills.labels + ' drawn as plain labels)'
-          : ''));
+      failures.push('home: the portrait arrows threw - ' + pills.err);
+    } else if (!pills.hasNext || !pills.hasPrev) {
+      failures.push('home: the card draws '
+        + (pills.hasNext ? '' : 'no forward arrow')
+        + (!pills.hasNext && !pills.hasPrev ? ' and ' : '')
+        + (pills.hasPrev ? '' : 'no back arrow')
+        + ', so the other titles cannot be reached');
     } else {
-      if (pills.landed !== pills.want) {
-        failures.push('home: pressing "' + pills.want + '" left the card '
-          + 'reading "' + pills.landed + '"');
+      if (pills.alsoRow) {
+        failures.push('home: the runner-up name row is drawn again - the '
+          + 'arrows replaced it and it costs 53px at both widths');
       }
-      if (pills.landed === pills.first) {
-        failures.push('home: pressing a name changed nothing - the card '
+      if (pills.after1 === pills.first) {
+        failures.push('home: the forward arrow changed nothing - the card '
           + 'still reads "' + pills.first + '"');
       }
-      if (!pills.hasTurn) {
-        failures.push('home: the step is gone, so every title no name is '
-          + 'drawn for cannot be reached at all');
-      } else if (pills.stepped === pills.landed) {
-        failures.push('home: the step no longer moves after a name was '
-          + 'pressed - both read "' + pills.landed + '"');
+      if (pills.after2 === pills.after1) {
+        failures.push('home: the forward arrow stopped moving at "'
+          + pills.after1 + '"');
+      }
+      if (pills.backTo !== pills.after1) {
+        failures.push('home: the back arrow did not go back - after two '
+          + 'forward it read "' + pills.after2 + '", and back gave "'
+          + pills.backTo + '" where "' + pills.after1 + '" was expected');
       }
       if (!(pills.took >= 3)) {
-        failures.push('home: the step was pressable ' + pills.took
+        failures.push('home: the arrow was pressable ' + pills.took
           + ' time(s), which is too few to say whether it holds its place');
       } else if (pills.turns < pills.took) {
-        failures.push('home: ' + pills.took + ' presses of the step gave only '
+        failures.push('home: ' + pills.took + ' presses gave only '
           + pills.turns + ' distinct titles, so it is not rotating and the '
           + 'place check below proves nothing');
       } else if (pills.spots > 1) {
-        failures.push('home: the step sat in ' + pills.spots + ' different '
+        failures.push('home: the arrow sat in ' + pills.spots + ' different '
           + 'places over ' + pills.took + ' presses - it is the control '
           + 'pressed most often on this card and it must not move under '
           + 'the thumb that is pressing it');

@@ -588,6 +588,11 @@ function writeBottle_(r) {
     '3. NEVER state a fact not in the data below — no history of the',
     '   distillery, no release years, no awards, no tasting notes. If you',
     '   are not certain from what you were given, do not say it.',
+    '3b. UNKNOWN IS NOT NONE. A fact shown as "unknown" or "?" is one',
+    '    this app does not have. Never turn it into an absence: a bottle',
+    '    whose finish is unknown is NOT an unfinished bottle, must never',
+    '    be described as having no finish, and must never be used as the',
+    '    unfinished half of a comparison. Say nothing about it instead.',
     '4. One or two sentences. No heading, no preamble, no markdown.',
     '   Address them as "you". Plain language.',
     '5. If there is nothing interesting to say, say one plain sentence',
@@ -600,7 +605,7 @@ function writeBottle_(r) {
   lines.push('  distillery: ' + (b.distillery || 'unknown')
     + ' \u00b7 proof: ' + (b.proof || '?')
     + ' \u00b7 age: ' + (b.age || 'none stated')
-    + ' \u00b7 finish: ' + (b.finish || 'none')
+    + ' \u00b7 finish: ' + (b.finish || 'unknown')
     + ' \u00b7 category: ' + (b.category || '?')
     + (b.region ? ' \u00b7 region: ' + b.region : ''));
   lines.push('');

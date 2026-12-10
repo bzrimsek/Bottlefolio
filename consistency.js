@@ -2089,8 +2089,17 @@ check('no fixed svg id is emitted by a repeated drawing',
        v2.9.72: it was 'Another title for this shelf' until the names beside
        it became pressable. Those names reach four titles and the round is
        fifteen, so this is what reaches the rest - and the name says that
-       rather than describing a step. */
-    'The other titles, one at a time',
+       rather than describing a step.
+
+       AND NOW THERE ARE TWO, because one glyph could only go one way: a
+       recycle that overshot a title meant going round the whole round of
+       fifteen to reach it again. The runner-up names went with the change -
+       the arrows reach every title in either direction, so the row under the
+       card listed two of fifteen and cost 53px at both widths for it. Both
+       names are built rather than written, the same way, so both are matched
+       from their opening quote. */
+    'The previous title',
+    'The next title',
     /* v1.9.40 */
     /* THE WISHLIST'S OWN BUTTON. 'Text the list, or text a link' was the App
        use heading over two messages; the buttons are this one and 'Make a

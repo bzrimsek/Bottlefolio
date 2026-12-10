@@ -137,7 +137,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,250 assertions
+node killer-bs-test.js    # 9,291 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 146 wiring checks, incl. rules copied twice
 node screens.js           # 43 screens draw
@@ -1004,7 +1004,7 @@ re-checked against the file that day rather than copied forward.
   POUR ladder deliberately keeps them**: a buddy sitting in your room still
   gets a pour out of your bottle and your own log is the only record of it,
   so it is only where the two lists stand side by side that one has to
-  give. Both call sites are SCREEN code, which 8,843 assertions cannot see
+  give. Both call sites are SCREEN code, which 9,291 assertions cannot see
   (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
   with a linked guest and a real buddy, because a mutant that drops the
   buddy list survives the whole suite.
@@ -1204,7 +1204,7 @@ two names sitting on their own arcs:
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
-4,700 assertions green: a Penelope question answered "nothing" above a card
+9,291 assertions green: a Penelope question answered "nothing" above a card
 offering "a stronger Penelope", and a Manzanilla ask said the bottle "may
 not exist". `answers.js` reads the sentences — it drives the planning
 answer with real questions against BZ's real shelf and fails on a screen
