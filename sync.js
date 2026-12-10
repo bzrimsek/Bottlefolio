@@ -444,40 +444,59 @@ function check(name, got, want) {
                        status: 'open' }];
         save_(); rebuildCatalog(); renderHome();
       });
-      /* OFFERED, NOT PUBLISHED (2026-10-27). This pressed "Publish N" on
-         the admin's Clean up page; that page is admin.html's now and
-         nothing in the app writes the library. Everybody offers, and the
-         offer is made from Tidy your shelf.
+      /* NOBODY PRESSES ANYTHING, and that is the finding this scenario was
+         rewritten around. It used to open Tidy your shelf and click "Offer N
+         to the library", and it passed - but fbContribute runs four seconds
+         after load and had ALREADY offered the bottle, so the press was a
+         SECOND write of the same offer. It only looked like work because the
+         two writers signed the row differently: one through L.offerRow (the
+         library entry plus `src` and `fromLookup`), one through
+         L.libraryEntry alone, which is a different signature for 400 of 400
+         of the library's entries - so FB.offered never matched and the
+         bottle was offered again on every turn.
 
-         Called directly rather than clicked through: the door it goes
-         through is not the thing under test, and a walk that breaks when a
-         control moves is testing the furniture (the lesson this scenario
-         already carried once, when the Library moved off the masthead). */
+         So the drive is: let the app do it, then ask BOTH writers again and
+         prove nothing moves. Measured here before this was changed: by the
+         time Tidy opened, FB.offered and the queue both already held
+         `elmer_t_lee_single_barrel` and pendingForLibrary() answered 0. */
       await page.evaluate(() => openShelfTidy());
       await page.waitForTimeout(900);
-      const before = await page.locator('#scanBody button',
-        { hasText: /^Offer \d+ to the library$/ }).count();
-      if (!before) return { before: 0 };
-      await page.locator('#scanBody button',
-        { hasText: /^Offer \d+ to the library$/ }).first().click();
-      await page.waitForTimeout(400);
-      await page.locator('.modal button',
-        { hasText: 'Offer marked' }).first().click();
-      await page.waitForTimeout(1600);
-      return page.evaluate(() => {
+      const first = await page.evaluate(() => {
         const w = firebase.__store.data['bz-apps'].whisky;
+        const q = (w.contrib || {}).testuid || {};
         return {
-          before: 1,
-          /* WHAT REACHED THE QUEUE, under the slug an offer uses. */
-          offered: Object.keys((w.contrib || {}).testuid || {}).sort(),
-          /* AND THE LIBRARY IS UNTOUCHED, which is the whole point: an
-             offer is not a write to the shared list. */
+          /* THE CARD DREW, so an empty offer list is an answer rather than
+             an absent screen - which is the shape of a check that is green
+             because nothing rendered. */
+          drew: ((document.getElementById('scanBody') || {})
+            .childElementCount || 0) > 0,
+          offered: Object.keys(q).sort(),
+          at: (q.elmer_t_lee_single_barrel || {}).at || 0,
+          pending: pendingForLibrary().length,
           library: Object.keys(w.shared.catalog.products || {}).sort()
         };
       });
+      /* NOTHING LEFT TO OFFER BY HAND: the automatic path has done it. */
+      first.byHand = await page.locator('#scanBody button',
+        { hasText: /^Offer \d+ to the library$/ }).count();
+      /* ASK AGAIN, BOTH WAYS. */
+      first.said = await page.evaluate(() => {
+        fbContribute();
+        return offerToLibrary(S.catalog['Elmer T. Lee Single Barrel'],
+          'the same bottle, again');
+      });
+      await page.waitForTimeout(1400);
+      const late = await page.evaluate(() => {
+        const q = (firebase.__store.data['bz-apps'].whisky.contrib
+          || {}).testuid || {};
+        return { again: Object.keys(q).sort(),
+          againAt: (q.elmer_t_lee_single_barrel || {}).at || 0 };
+      });
+      return Object.assign(first, late);
     });
 
-    check('there was something to offer', r.before, 1);
+    /* THE AUTOMATIC PATH OFFERED IT, with no press. */
+    check('the tidy card drew', r.drew, true);
     /* ONE KEY, AND IT IS THE LIBRARY'S OWN (changed 2026-11-01). "Elmer T.
        Lee Single Barrel" is here because a name with a full stop in it is
        the hazard that cost an afternoon on Octomore 16.1, and that half is
@@ -489,11 +508,11 @@ function check(name, got, want) {
        whether the library already had it. Two key schemes for one bottle,
        four lines apart, so a bottle the library held could sit in the queue
        under a name nothing ever asked for and be dropped as "already in the
-       library" for ever (BZ, 2026-11-01: "I've offered the same new bottle
-       multiple times"). It is L.libKey on both sides now, which is also the
-       key admin.js pins when the offer is accepted - the two halves finally
+       library" for ever ("I've offered the same new bottle multiple
+       times"). It is L.libKey on both sides now, which is also the key
+       admin.js pins when the offer is accepted - the two halves finally
        name the same row. */
-    check('the offer reaches the queue under the library’s own key',
+    check('the offer reaches the queue under the library\u2019s own key',
       r.offered, ['elmer_t_lee_single_barrel']);
     /* AND NOTHING WAS PUBLISHED. The app may not write the library at all
        since the admin split, and an offer that quietly wrote one would be
@@ -501,6 +520,19 @@ function check(name, got, want) {
        escaped library key is pinned. */
     check('and the library is untouched - an offer is not a write',
       r.library, ['ardbeg_10']);
+    /* SO THERE IS NOTHING TO DO BY HAND, and the badge agrees. Both of
+       these read 1 before 2026-12-10, on a bottle already in the queue. */
+    check('nothing is left to offer by hand', r.byHand, 0);
+    check('and the badge counts nothing waiting', r.pending, 0);
+    /* AND NEITHER WRITER SENDS IT A SECOND TIME. The stamp is the witness:
+       a rewrite moves `at`, and a bottle offered twice is exactly what
+       moved it. */
+    check('the one-bottle door says it is already offered', r.said,
+      'already');
+    check('the queue still holds one record for it', r.again,
+      ['elmer_t_lee_single_barrel']);
+    check('and its stamp did not move - nothing was written again',
+      r.againAt, r.at);
   }
 
   /* ===================================================================

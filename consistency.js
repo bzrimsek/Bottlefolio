@@ -194,6 +194,39 @@ check('the share verdict comes from L.shareHealth', (() => {
   return found;
 })());
 
+check('an offer to the library is built by one door', (() => {
+  /* TWO WRITERS BUILT THE OFFER ROW and signed it differently - one through
+     L.offerRow (the library entry plus `src` and `fromLookup`), one through
+     L.libraryEntry alone. JSON.stringify keeps a null, so the two signatures
+     differed for 400 of 400 of the library's entries, and FB.offered - the
+     one map that exists to stop a bottle being offered twice - held whichever
+     wrote last. Each writer then read the other's signature as a changed
+     offer and sent it again.
+
+     THE SUITE CANNOT SEE THIS. Both writers are screen code (rule 30), and
+     once both build through L.offerRow an engine assertion that they agree
+     proves only that they share a builder. So the guard is here: a row
+     stamped with who sent it and when is an OFFER, and an offer is built by
+     L.offerRow. */
+  const found = [];
+  const bare = src
+    .replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '))
+    .replace(/^(\s*)\/\/.*$/gm, '$1');
+  const lineAt = at => bare.slice(0, at).split('\n').length;
+  /* The bookkeeping an offer carries and nothing else does. */
+  const stamp = /by:\s*S\.displayName/g;
+  let m;
+  while ((m = stamp.exec(bare))) {
+    /* The call this row was built from sits just above the stamp. */
+    const before = bare.slice(Math.max(0, m.index - 260), m.index);
+    if (/L\.offerRow\s*\(/.test(before)) continue;
+    found.push('line ' + lineAt(m.index)
+      + ': an offer row stamped with who sent it is not built by L.offerRow'
+      + ' \u2014 two builders sign the same bottle differently');
+  }
+  return found;
+})());
+
 check('no label is dressed as a chip', (() => {
   const found = [];
   const re = /el\(\s*'(div|span|p|li)'\s*,\s*'([^']*\bchip\b[^']*)'/g;

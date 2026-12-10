@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1214 |
-| tables | 272 |
-| carrying a stated purpose | 988 |
+| functions | 1217 |
+| tables | 273 |
+| carrying a stated purpose | 993 |
 
 ## Tables
 
@@ -162,6 +162,7 @@ QUESTION, not the name you were going to use.
 - **`L.NOTE_WORDS_MEMO`** — THE WORDS OF A NOTE, split once
 - **`L.OAK_BY_LAW`** — DELIBERATELY NARROWER THAN IT LOOKS, and the exclusions are the point.
 - **`L.OFFER_GENERIC`** — WHAT EVERY BOTTLE SHARES, and so identifies none
+- **`L.OFFER_SAID`** — WHAT AN OFFER DID, in one vocabulary
 - **`L.OLD_AXIS`** — ONE VOCABULARY
 - **`L.ORDINALS`** — THE SAME MEASURE, AS A PROSPECT
 - **`L.ORIGIN`** — WHERE A FLAVOUR CAME FROM, off the three origin discs he
@@ -314,6 +315,7 @@ QUESTION, not the name you were going to use.
 - **`L.allReserved`** — IS EVERY WORD OF THIS SPOKEN FOR? ALL of them, never any of them
 - **`L.allVerdicts`** — ONE JUDGEMENT, HOWEVER IT WAS MADE.
 - **`L.alreadyNamed`** — _no comment above it_
+- **`L.alreadyOffered`** — L.offerSig signs it, rather than a second signer written here
 - **`L.alreadyRun`** — Was this flight already logged today?
 - **`L.andList`** — _no comment above it_
 - **`L.appleDevice`** — AN APPLE HANDHELD, WHICH TWO QUESTIONS NEED
@@ -439,7 +441,7 @@ QUESTION, not the name you were going to use.
 - **`L.compSay`** — HOW A SHELF COMPARISON IS SAID ("It's the shelf comps that
 - **`L.contextLine`** — The same thing as a line somebody would read
 - **`L.contradictions`** — _no comment above it_
-- **`L.contribDelta`** — _no comment above it_
+- **`L.contribDelta`** — ONE SIGNER FOR THE WHOLE MAP
 - **`L.contribSig`** — What is worth OFFERING, given what has already been offered.
 - **`L.cooperAsk`** — _no comment above it_
 - **`L.correctionFor`** — What somebody's edit says the library has wrong
@@ -970,10 +972,12 @@ QUESTION, not the name you were going to use.
 - **`L.nudgeSay`** — The sentence a nudge row says.
 - **`L.nudgeWish`** — WHAT IT BECOMES ONCE ACCEPTED, through the one wishlist door
 - **`L.offerAdvice`** — The pair of verdicts as a recommendation
+- **`L.offerBatchSay`** — WHAT TO SAY ABOUT A BATCH OF THEM
 - **`L.offerFacts`** — _no comment above it_
 - **`L.offerNames`** — _no comment above it_
 - **`L.offerOne`** — ONE PASTED LISTING, judged on its page's facts and said in the shop
 - **`L.offerPrice`** — _no comment above it_
+- **`L.offerRow`** — `by` and `at` are left off
 - **`L.offerSig`** — WHAT AN OFFER LOOKS LIKE, for knowing whether a verdict still fits it:
 - **`L.offerTitle`** — The name of the thing being sold, when the paste is one listing.
 - **`L.offName`** — _no comment above it_

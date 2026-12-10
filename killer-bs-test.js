@@ -38521,6 +38521,102 @@ sec('\u00a7503 the target a thumb aims at, and the pin next to it');
     [L.tapRadius(5, 22, 0), L.tapRadius(5, 22, undefined)], [22, 22]);
 }
 
+sec('\u00a7505 one offer, one signature, one badge');
+{
+  /* THE BADGE SAID 1 AFTER AN OFFER ("offered yet it remains a 1"). It counts
+     what the library has not got, and an offer in the queue IS that - so
+     offering changed nothing it could see, and the only way to clear it was
+     to wait for the nightly intake. L.alreadyOffered is the one door both it
+     and the offer itself ask. */
+  const p = { k: 'oak', name: 'Oak Run Single Barrel', dist: 'Oak Run',
+    sub: 'bourbon', proof: 110 };
+  const cat = { oak: p };
+  eq('a bottle the library has not got is counted',
+    L.pendingForLibrary(cat, {}, {}, {}, {}, null).length, 1);
+  /* THE SIGNATURE OF THE OFFER THIS WOULD MAKE, built by the door that
+     builds the real one - not spelled out here, which is how the two writers
+     came to disagree in the first place. */
+  const sent = { [L.libKey(p.name)]: L.offerSig(L.offerRow(p, null)) };
+  eq('and is not counted once this device has offered exactly it',
+    L.pendingForLibrary(cat, {}, {}, {}, sent, null), []);
+  /* A DIFFERENT OFFER IS STILL AN OFFER. The queue holds last week's
+     version; the proof has moved since, so there is something to send. */
+  const moved = Object.assign({}, p, { proof: 112 });
+  eq('a bottle whose facts moved since the offer is counted again',
+    L.pendingForLibrary({ oak: moved }, {}, {}, {}, sent, null).length, 1);
+  /* AND NO MAP AT ALL ANSWERS AS IT ALWAYS DID, which every existing caller
+     of this function relies on. */
+  eq('with no offered map nothing is skipped',
+    L.pendingForLibrary(cat, {}, {}, {}).length, 1);
+  eq('alreadyOffered refuses a nameless entry rather than keying on nothing',
+    [L.alreadyOffered({}, sent, null), L.alreadyOffered(null, sent, null)],
+    [false, false]);
+  eq('and answers false against an empty map',
+    L.alreadyOffered(p, {}, null), false);
+
+  /* --- THE THREE SIGNERS, WHICH DISAGREED ON 400 OF 400 --------------
+     offerToLibrary signed L.libraryEntry + src + fromLookup; the save-time
+     push signed L.libraryEntry alone. JSON.stringify keeps a null, so
+     `{"fromLookup":null,"src":null}` present or absent is a different
+     string for EVERY bottle - and FB.offered, the one map that exists to
+     stop a bottle being offered twice, held whichever of the two wrote
+     last. Each writer then read the other's signature as a changed offer
+     and sent it again. One row builder, one signer. */
+  const stored = L.offerSig(Object.assign(L.offerRow(p, null),
+    { by: 'BZ', at: 1 }));
+  const pushed = L.contribDelta(
+    { x: Object.assign(L.offerRow(p, null), { by: 'BZ', at: 2 }) }, {}).sigs.x;
+  const asked = L.offerSig(L.offerRow(p, null));
+  eq('the offer, the push and the badge sign one bottle one way',
+    [stored === pushed, stored === asked], [true, true]);
+  /* AND THE ROW IS WHY THEY CAN. All three above build through L.offerRow,
+     so agreeing proves only that they share a builder - state what the
+     builder ADDS, which is the half the second writer left off and the half
+     that made every bottle sign differently. */
+  const bare = L.offerSig(L.libraryEntry(p, null));
+  eq('a row built from the library entry alone signs differently',
+    [bare === asked, 'src' in L.offerRow(p, null),
+      'fromLookup' in L.offerRow(p, null)], [false, true, true]);
+  /* AND THE BOOKKEEPING IS WHAT THEY IGNORE, which is the reason they can:
+     who sent it and when are not facts about the whisky. */
+  eq('who offered it and when do not change the signature',
+    L.offerSig(Object.assign(L.offerRow(p, null),
+      { by: 'somebody else', at: 999999 })) === asked, true);
+  /* A ROW ALREADY IN THE QUEUE carries a verdict stamp, and L.offerSig
+     strips it - so a vetted offer still matches the offer it was. */
+  eq('a stamped offer still signs as the offer it was',
+    L.offerSig(Object.assign(L.offerRow(p, null),
+      { vetted: { why: 'ok' }, dropped: null })) === asked, true);
+  /* THE DELTA SENDS WHAT CHANGED AND NOTHING ELSE. */
+  const row = Object.assign(L.offerRow(p, null), { by: 'BZ', at: 3 });
+  eq('a row already sent is not sent again',
+    Object.keys(L.contribDelta({ x: row }, { x: asked }).send), []);
+  eq('and one never sent is',
+    Object.keys(L.contribDelta({ x: row }, {}).send), ['x']);
+
+  /* --- WHAT A BATCH SAYS IT DID -------------------------------------
+     "Offer marked" turned every answer into true before counting it, so it
+     said "4 offered - an admin accepts them next" whether four were filed,
+     four were already in the queue, or four writes were refused. */
+  const W = L.OFFER_SAID;
+  eq('all four offered reads as all four offered',
+    L.offerBatchSay([W.went, W.went, W.went, W.went]),
+    '4 offered \u2014 an admin accepts them next');
+  eq('and none of them does not',
+    L.offerBatchSay([W.already, W.already]),
+    'None offered \u2014 2 already offered');
+  eq('a mixed batch says what became of the rest',
+    L.offerBatchSay([W.went, W.already, W.no, W.failed]),
+    '1 offered; 1 already offered, 1 the library already has, '
+      + '1 could not be sent');
+  eq('nothing marked says so', L.offerBatchSay([]), 'Nothing marked');
+  eq('and a missing list does not throw',
+    L.offerBatchSay(null), 'Nothing marked');
+  /* EVERY VERDICT HAS A WORD, so a new one cannot arrive unnamed. */
+  eq('the four verdicts are spelled once',
+    Object.keys(W).sort(), ['already', 'failed', 'no', 'went']);
+}
+
 queueSection()
   .catch(e => {
     console.log('\n  \u2717 the queue section threw: '

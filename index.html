@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.91  Build 2026-12-10 12:38 AM ET
+     Version : v2.9.92  Build 2026-12-10 09:45 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.92  2026-12-10  The library badge stops lying, and one offer is one offer.
 // v2.9.91  2026-12-10  A service that has changed is a new question, so an entry it once knew nothing about is asked again - once, and only about the facts a label must…
 // v2.9.90  2026-12-10  Pour it against its own younger self, the portrait shuttles both ways, and an unknown fact stops being reported as an absence.
 // v2.9.89  2026-12-09  The desktop gets measured, Cooper understands plurals, and the shelf stars stop running under Pour it.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.85  2026-12-09  A designed flight checks availability again when it is poured, and every screen that reads the shelf is redrawn in one place.
 // v2.9.84  2026-12-09  The shelf row, rebuilt around the name - and the star and the score became one control.
 // v2.9.83  2026-12-09  Your shelf rows now carry the colour of the whisky in the bottle, where the cask and the years say what that colour is.
-// v2.9.82  2026-12-09  The first build of the v3.0 repaint, and it is the guard rather than the paint: nothing in this project measured contrast, so a new palette could…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3499,8 +3499,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.91';
-const BUILD_TIME  = '2026-12-10 12:38 AM ET';
+const APP_VERSION = '2.9.92';
+const BUILD_TIME  = '2026-12-10 09:45 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -15142,11 +15142,51 @@ L.contribSig = function (entry) {
   return L.syncSig(e);
 };
 
+/* WHAT AN OFFER DID, in one vocabulary. Three readers each had their own idea
+   of it and all three were wrong: the batch behind "Offer marked" turned every
+   answer into true and so counted every PICK as an offer, and two toasts said
+   "Added to the library" for a write this app has not been able to make since
+   the admin split. The door answered false on every path, including success,
+   so nothing could have reported it correctly. */
+L.OFFER_SAID = { went: 'offered', already: 'already', no: 'refused',
+  failed: 'failed' };
+
+/* WHAT TO SAY ABOUT A BATCH OF THEM. Here rather than on the screen, so the
+   suite can read the sentence (rule 30) - the old one was built inline and
+   could only ever say the happy half. */
+L.offerBatchSay = function (said) {
+  const rows = said || [];
+  if (!rows.length) return 'Nothing marked';
+  const n = {};
+  rows.forEach(v => { n[v] = (n[v] || 0) + 1; });
+  const went = n[L.OFFER_SAID.went] || 0;
+  if (went === rows.length) {
+    return went + ' offered \u2014 an admin accepts them next';
+  }
+  const rest = [];
+  if (n[L.OFFER_SAID.already]) {
+    rest.push(n[L.OFFER_SAID.already] + ' already offered');
+  }
+  if (n[L.OFFER_SAID.no]) {
+    rest.push(n[L.OFFER_SAID.no] + ' the library already has');
+  }
+  if (n[L.OFFER_SAID.failed]) {
+    rest.push(n[L.OFFER_SAID.failed] + ' could not be sent');
+  }
+  return (went ? went + ' offered; ' : 'None offered \u2014 ') + rest.join(', ');
+};
+
+/* ONE SIGNER FOR THE WHOLE MAP. This signed with L.contribSig while
+   offerToLibrary stamped FB.offered with L.offerSig, so even once both
+   writers built the same row the two could have come to disagree about how
+   to sign it - and the map they share exists only so a bottle is not offered
+   twice. They are the same signature for a row carrying no verdict stamp,
+   which an unsent row never does; this makes it so by construction. */
 L.contribDelta = function (entries, sent) {
   const was = sent || {};
   const send = {}, sigs = {};
   Object.keys(entries || {}).forEach(slug => {
-    const sig = L.contribSig(entries[slug]);
+    const sig = L.offerSig(entries[slug]);
     sigs[slug] = sig;
     if (was[slug] !== sig) send[slug] = entries[slug];
   });
@@ -20726,7 +20766,40 @@ L.libraryLists = function (products, ledger, today, build) {
 };
 
 
-L.pendingForLibrary = function (catalog, lib, graves, removed) {
+/* ALREADY OFFERED, ASKED IN ONE PLACE. The offer door kept this as an inline
+   compare against a signature it had just built for itself, so nothing else
+   could ask the question - and the badge, which counts what the library has
+   not got, went on counting a bottle whose offer was already sitting in the
+   queue ("offered yet it remains a 1"). The badge and the offer door read one
+   answer now, so the number cannot disagree with what a press would do.
+
+   PER DEVICE, because `offered` is this device's own record of what it sent.
+   An offer made on a phone leaves a desktop's badge standing until the intake
+   accepts it and the next library read brings the entry back - which is the
+   following night, and is what makes the gap acceptable rather than silent.
+
+   `by` and `at` are left off: L.contribSig strips both, so the row this
+   builds signs identically to the row the offer actually writes. */
+L.offerRow = function (entry, ref) {
+  return Object.assign(L.libraryEntry(entry, ref), {
+    src: L.provStamps((entry || {}).src),
+    fromLookup: L.fromLookup(entry) || null
+  });
+};
+
+/* L.offerSig signs it, rather than a second signer written here. It already
+   answers "this offer, without the bookkeeping written onto it afterwards",
+   which is this question from the other end, and a row built by L.offerRow
+   carries neither stamp it strips - so the two are the same signature by
+   construction and not by agreement. */
+L.alreadyOffered = function (entry, offered, ref) {
+  const key = L.libKey((entry || {}).name);
+  if (!key || !offered || !offered[key]) return false;
+  return offered[key] === L.offerSig(L.offerRow(entry, ref));
+};
+
+L.pendingForLibrary = function (catalog, lib, graves, removed, offered,
+    ref) {
   const library = lib || {};
   const out = [];
   Object.values(catalog || {}).forEach(p => {
@@ -20743,6 +20816,13 @@ L.pendingForLibrary = function (catalog, lib, graves, removed) {
        merged INTO and offer the loser back as a correction to the winner -
        which is the round trip this guard exists to stop (section 402). */
     if (!L.libraryAccepts(key, false, removed, graves).ok) return;
+    /* ALREADY IN THE QUEUE, so there is nothing left for THIS person to do
+       about it. Counting it anyway is what kept the badge at 1 after an
+       offer: the badge asks what the library has not got, and a bottle in
+       the queue is exactly that until an admin or the nightly intake
+       accepts it. One door answers (L.alreadyOffered), so the count and
+       the press behind it cannot disagree. */
+    if (L.alreadyOffered(p, offered, ref)) return;
     const at = L.resolveLibKey(library, key, p.name);
     const there = at ? library[at] : null;
     if (!there) {
@@ -53203,8 +53283,12 @@ function pendingForLibrary() {
   if (!libraryIsRead()) return [];
   /* What YOU have that the library does not. LIB.graves, so a key that lost
      a merge is not offered back. */
+  /* AND WHAT THIS DEVICE HAS ALREADY OFFERED, so the badge stops counting a
+     bottle whose offer is in the queue. FB.offered is the same map the offer
+     door compares against, and refBrands() the same registry it signs with,
+     because a different registry would sign the same bottle differently. */
   return L.pendingForLibrary(ownedCatalog(), LIB.products, LIB.graves,
-    LIB.removed);
+    LIB.removed, FB.offered, refBrands());
 }
 
 // Reviewed before it is sent. A batch you cannot see is a batch you cannot
@@ -53292,16 +53376,18 @@ function reviewBatch(pend, after) {
          offer - already in, removed, merged away - and files it. It answers
          false for an offer filed rather than written, so what is counted
          here is what actually reached the queue. */
+      /* WHAT EACH ONE ACTUALLY DID. `.then(() => true)` threw the answer
+         away and counted every PICK as an offer, so this said "4 offered -
+         an admin accepts them next" for four the queue already held, four
+         the library already has, or four refused writes alike. The words
+         are L.offerBatchSay's, so the suite can read them. */
       Promise.all(picked.map(p => offerToLibrary(p, 'a correction from a shelf')
-        .then(() => true).catch(() => false)))
-        .then(got => {
-          const n = got.filter(Boolean).length;
+        .catch(() => L.OFFER_SAID.failed)))
+        .then(said => {
+          const n = said.filter(v => v === L.OFFER_SAID.went).length;
           appLog('offered ' + n + ' of ' + picked.length
             + ' shelf correction(s) to the library');
-          toast(n === picked.length
-            ? n + ' offered \u2014 an admin accepts them next'
-            : n + ' of ' + picked.length + ' offered; the rest the library '
-              + 'already has');
+          toast(L.offerBatchSay(said));
           showPending();
           if (after) after();
         });
@@ -55406,8 +55492,12 @@ function showPending() {
   } catch (e) {}
   /* Said with its population, so the badge and the sheet can be reconciled
      against one number rather than against each other. */
+  /* Said with its population AND with what this device has already sent, so
+     a badge of 0 over a shelf the library has not caught up with can be read
+     as "offered, waiting" rather than as a miscount. */
   appLog('library badge: ' + mine + ' of your bottles the library has not, '
-    + 'out of ' + Object.keys(LIB.products || {}).length + ' entries read');
+    + 'out of ' + Object.keys(LIB.products || {}).length + ' entries read, '
+    + Object.keys(FB.offered || {}).length + ' already offered from here');
   b.hidden = !mine;
   if (!mine) {
     /* AND THE NUMBER GOES WITH IT. The badge is drawn from data-n, and
@@ -55917,9 +56007,13 @@ function awayReadBottle() {
       box.focus({ preventScroll: true });
     }
     offerToLibrary(entry, 'from an away pour label')
-      .then(added => {
-        if (added) {
-          toast('Added ' + nm + ' to the library');
+      /* OFFERED, NOT ADDED. `added` was never true - the door answered
+         false on every path - so this toast could not fire at all, and had
+         it fired it would have claimed a library write the app cannot
+         make. It says what happened now. */
+      .then(said => {
+        if (said === L.OFFER_SAID.went) {
+          toast('Offered ' + nm + ' to the library');
         }
       })
       .catch(e => appLog('library: could not add ' + nm + ' \u2014 '
@@ -63435,9 +63529,17 @@ function offerLookupToLibrary(name, raw) {
    everybody else offers to the queue, silently by design. An admin's write
    reads the node first, because this device's copy of the library may not
    be loaded and an update against an unseen entry would overwrite its
-   fields. Resolves true only when the bottle went into the library itself. */
+   fields.
+
+   IT SAYS WHAT IT DID, in L.OFFER_SAID's words. It answered `false` on every
+   path - success included - under a docstring promising true for a bottle
+   that went into the library, which nothing here can do since the admin
+   branch left. So no caller could tell a filed offer from a refused one, and
+   all three that looked were reporting a result it had never given them. */
 function offerToLibrary(entry, how) {
-  if (!FB.user || !entry || !entry.name) return Promise.resolve(false);
+  if (!FB.user || !entry || !entry.name) {
+    return Promise.resolve(L.OFFER_SAID.no);
+  }
   /* NOT AGAINST A LIBRARY NOBODY HAS READ. worthContributing below refuses a
      bottle the library already names, and it is asked of LIB.products - which is
      empty until the read lands, so against it every bottle looks new. Sixty-two
@@ -63449,16 +63551,16 @@ function offerToLibrary(entry, how) {
      the read is empty. The same trap, one function along. */
   if (!libraryIsRead()) {
     appLog('not offering ' + entry.name + ' \u2014 the library is not read yet');
-    return Promise.resolve(false);
+    return Promise.resolve(L.OFFER_SAID.no);
   }
   /* The same bar a contribution from the shelf has to clear, asked of
      everything that already knows the bottle rather than of this device's
      catalog alone (L.knownHere). */
   if (!L.worthContributing(entry, L.knownHere(LIB.products, S.base))) {
-    return Promise.resolve(false);
+    return Promise.resolve(L.OFFER_SAID.no);
   }
   const key = L.libKey(entry.name);
-  if (!key) return Promise.resolve(false);
+  if (!key) return Promise.resolve(L.OFFER_SAID.no);
 
   /* THE ADMIN BRANCH LEFT ON 2026-10-27. It read the entry and its removal
      back, judged them, and wrote the bottle straight into the library - for
@@ -63474,7 +63576,7 @@ function offerToLibrary(entry, how) {
   const verdict = L.libraryAccepts(key, inLib, LIB.removed, LIB.graves);
   if (!verdict.ok) {
     appLog('library: not offering ' + entry.name + ' \u2014 ' + verdict.why);
-    return Promise.resolve(false);
+    return Promise.resolve(L.OFFER_SAID.no);
   }
   /* THE KEY THE LIBRARY ITSELF USES, and that is the whole fix ("I've offered the same new bottle multiple times").
      This built its own slug out of shopNorm while the line above asks
@@ -63487,15 +63589,20 @@ function offerToLibrary(entry, how) {
      writes the library row under, so this makes that land where readers
      look. */
   const slug = key;
-  if (!slug) return Promise.resolve(false);
-  const row = Object.assign(L.libraryEntry(entry, refBrands()), {
-    by: S.displayName || '', at: Date.now(),
-    /* Provenance and the flag travel as two things, not one. */
-    src: L.provStamps(entry.src),
-    fromLookup: L.fromLookup(entry) || null
-  });
-  const sig = L.contribSig(row);
-  if (FB.offered[slug] === sig) return Promise.resolve(false);
+  if (!slug) return Promise.resolve(L.OFFER_SAID.no);
+  /* THE ROW AND THE SIGNATURE, THROUGH ONE DOOR. L.offerRow builds what an
+     offer IS and L.alreadyOffered answers whether this device has already
+     sent exactly it - the same question the badge asks, which is what stops
+     the two disagreeing about a bottle sitting in the queue. The bookkeeping
+     is added here because only this side knows who is sending and when. */
+  if (L.alreadyOffered(entry, FB.offered, refBrands())) {
+    return Promise.resolve(L.OFFER_SAID.already);
+  }
+  const row = Object.assign(L.offerRow(entry, refBrands()),
+    { by: S.displayName || '', at: Date.now() });
+  /* SIGNED BY THE SAME DOOR that decided the row was new, so what is stored
+     cannot be a signature the check above would not recognise. */
+  const sig = L.offerSig(row);
   return fbContribRef().child(FB.user.uid).child(slug)
     .update(L.fbEncode(row))
     .then(() => {
@@ -63503,12 +63610,12 @@ function offerToLibrary(entry, how) {
       saveOffered();
       fbWroteOk('offer');
       appLog('offered ' + entry.name + ' to the library ' + (how || ''));
-      return false;
+      return L.OFFER_SAID.went;
     })
     .catch(e => {
       fbWriteFailed('offer', 'your offer of ' + entry.name
         + ' to the library', e);
-      return false;
+      return L.OFFER_SAID.failed;
     });
 }
 
@@ -63678,9 +63785,16 @@ function fbContribute() {
         + wentTo);
       return;
     }
-    send[offerKey] =
-      Object.assign(L.libraryEntry(p, refBrands()),
-                    { by: S.displayName || '', at: Date.now() });
+    /* L.offerRow, THE SAME SHAPE offerToLibrary SENDS. This built the row
+       out of L.libraryEntry alone, without `src` and `fromLookup` - so the
+       two writers signed the same bottle differently (400 of 400 of BZ's
+       library entries, measured), each one's write made the other read the
+       offer as changed, and both re-sent it on their next turn. One offer,
+       two spellings, in the one map that exists to stop a bottle being
+       offered twice ("I've offered the same new bottle
+       multiple times"). */
+    send[offerKey] = Object.assign(L.offerRow(p, refBrands()),
+      { by: S.displayName || '', at: Date.now() });
   });
   // Only what has actually changed since the last offer. Without this the
   // queue is rebuilt on every save and an accepted contribution reappears
@@ -65952,7 +66066,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.91</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.92</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
@@ -66203,9 +66317,10 @@ function shopReadBottle() {
   renderShop();
   toast('Read \u2014 ' + nm + (code ? ', learned its barcode' : ''));
   offerToLibrary(entry, 'from a label read')
-    .then(added => {
-      if (added) {
-        toast('Added ' + nm + ' to the library');
+    /* OFFERED, NOT ADDED - see the away-pour label read. */
+    .then(said => {
+      if (said === L.OFFER_SAID.went) {
+        toast('Offered ' + nm + ' to the library');
       }
     })
     .catch(e => {
