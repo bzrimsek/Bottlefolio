@@ -419,7 +419,21 @@ const dir = __dirname;
       const r2 = el2.getBoundingClientRect();
       if (!r2.width || !r2.height) return;
       const hasText = el2.textContent.trim().length > 0;
-      const hasSvg = !!el2.querySelector('svg, img');
+      /* A MASK IS AN ICON. The mark is drawn as a masked element - the png
+         supplies the shape and `background` the colour, which is what lets
+         it take a theme token instead of being a picture no theme can
+         reach - so it is neither text nor an <img>, and this read the
+         masthead's home button as blank. Recognised by the technique
+         rather than excused by name: a genuinely blank button has no mask
+         either, so the rule is not weakened the way "or has a background"
+         would weaken it. */
+      const masked = [el2].concat([].slice.call(el2.querySelectorAll('*')))
+        .some(n => {
+          const cs2 = getComputedStyle(n);
+          const m = cs2.maskImage || cs2.webkitMaskImage || 'none';
+          return m && m !== 'none';
+        });
+      const hasSvg = !!el2.querySelector('svg, img') || masked;
       /* The sync dot is a colored circle by design — it IS the icon, drawn
          in CSS, and it carries an aria-label. Excluded by name rather than
          by weakening the rule to "or has a background", which would let a

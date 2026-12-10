@@ -13344,6 +13344,29 @@ sec('§191 an addition is not an overwrite');
   eq('an empty batch splits into nothing',
     [L.pendingSplit([]).adds.length, L.pendingSplit(null).changes.length],
     [0, 0]);
+
+  /* WHAT GOES WITHOUT BEING ASKED. The badge that used to ask for a press
+     is gone and the additions are offered on their own, so this decides
+     what one account sends to a queue everybody shares - which is why the
+     cap and the refusal to send a correction are asserted rather than
+     trusted. A correction rewrites a field on an entry other people read
+     and there is no offer kind for one, so it must never ride along. */
+  const autoAdd = { p: { name: 'New one' }, diff: { proof: { was: null, now: 90 } } };
+  const autoChg = { p: { name: 'Known one' }, diff: { proof: { was: 80, now: 90 } } };
+  eq('only additions are offered without being asked',
+    L.autoOfferPick([autoAdd, autoChg, autoAdd]).length, 2);
+  eq('a correction is never offered without being asked',
+    L.autoOfferPick([autoChg, autoChg]).length, 0);
+  eq('the cap is what one boot may send',
+    L.autoOfferPick([autoAdd, autoAdd, autoAdd], 2).length, 2);
+  eq('a cap of none sends none',
+    [L.autoOfferPick([autoAdd, autoAdd], 0).length,
+     L.autoOfferPick([autoAdd], -1).length], [0, 0]);
+  eq('nothing waiting sends nothing',
+    [L.autoOfferPick([]).length, L.autoOfferPick(null).length], [0, 0]);
+  eq('the default cap is the declared one',
+    L.autoOfferPick(Array.from({ length: 80 }, () => autoAdd)).length,
+    L.AUTO_OFFER_MAX);
 }
 
 /* §192  null is not a value Firebase will keep -------------------------

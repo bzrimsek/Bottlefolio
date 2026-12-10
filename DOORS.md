@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1217 |
+| functions | 1218 |
 | tables | 273 |
-| carrying a stated purpose | 993 |
+| carrying a stated purpose | 994 |
 
 ## Tables
 
@@ -338,6 +338,7 @@ QUESTION, not the name you were going to use.
 - **`L.auditText`** — THE WHOLE LIST, AS TEXT, to copy or print
 - **`L.auditVerdict`** — _no comment above it_
 - **`L.autoAddedRecently`** — WHAT WENT IN ON ITS OWN, and can still be taken back
+- **`L.autoOfferPick`** — THE CAP IS THE POINT OF THE FUNCTION
 - **`L.autoSpelledRecently`** — WHAT THE APP RESPELLED ON ITS OWN, and can still be put back - the same
 - **`L.awayPour`** — _no comment above it_
 - **`L.awayWishable`** — _no comment above it_

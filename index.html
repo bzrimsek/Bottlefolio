@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.95  Build 2026-12-10 12:56 PM ET
+     Version : v2.9.96  Build 2026-12-10 01:41 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.96  2026-12-10  The mark takes the gold token in both themes, and the library badge is gone because the offering is automatic.
 // v2.9.95  2026-12-10  THE ADMIN TAB HAD NO FAVICON and had never had one, so a browser drew its own generic page glyph for it - a blank document sitting among the other…
 // v2.9.94  2026-12-10  The mark check now measures something, and finding out what it measured found a bug underneath it.
 // v2.9.93  2026-12-10  The repaint: a cooler paper and a near-white card, the gold deepened, Instrument Serif in place of Cinzel and Archivo in place of IBM Plex, and one…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.89  2026-12-09  The desktop gets measured, Cooper understands plurals, and the shelf stars stop running under Pour it.
 // v2.9.88  2026-12-09  A bottle somebody else brought still pours the flight.
 // v2.9.87  2026-12-09  The step through the portrait titles holds its place, and the runner-up names fit one line.
-// v2.9.86  2026-12-09  The filter chips on one scrolling row, which takes a quarter of the screen back.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -389,6 +389,7 @@ body.typing nav{display:none}
   background:none;cursor:pointer;display:flex;align-items:center;
   justify-content:center}
 .hdr .homemark img{width:30px;height:30px;display:block}
+.hdr .homemark .markimg{width:30px;height:30px}
 /* A BARREL FOR HOME. Three answers to one question, and the third is the
    right one. */
 /* Everything on the right, in one group: the screen's own icons first,
@@ -793,23 +794,25 @@ body.typing nav{display:none}
    slid left and moved again whenever a conditional button appeared. */
 .brand .brandacts{display:flex;align-items:center;gap:8px;margin-left:auto}
 .brand .instbtn[hidden]{display:none}
-.brand img{width:52px;height:52px;flex:none}
-/* THE MARK IS A SILHOUETTE, SO NIGHT INVERTS IT. mark.png is one colour -
-   rgb(38, 33, 28), its brightest channel 39, with every one of its 5,609
-   opaque pixels dark and the whole shape carried in the alpha channel. On
-   the daylight paper that is 12.31:1; on the night paper it is 1.18:1, which
-   is not a logo anybody can see. An image cannot read a token, and inverting
-   a single-colour silhouette loses nothing: alpha is untouched, so the
-   antialiased edges stay, and rgb(217, 222, 227) against the night paper is
-   12.73:1. A second asset was the alternative and would mean another file in
-   the fifteen the site publishes, another entry in sw.js and two drawings of
-   one mark that must never disagree.
+/* THE MARK TAKES A TOKEN, because mark.png is a SILHOUETTE: one colour,
+   rgb(38, 33, 28), with every one of its 5,609 opaque pixels dark and the
+   whole shape carried in the alpha channel. Painted as an <img> it could
+   read no token at all - 12.31:1 on the daylight paper and 1.18:1 on the
+   night one, a logo nobody could see - and inverting it at night made it
+   white beside a gold wordmark. Drawn as a MASK the file supplies the shape
+   and `background` supplies the colour, so the mark is --gold in both
+   themes, matches the word beside it, and can never again be the one thing
+   on the screen that a theme cannot reach.
 
-   BOTH SITES, because the mark is drawn at 52px on the home masthead and at
-   30px in every other header. */
-@media (prefers-color-scheme: dark){
-  .brand img, .hdr .homemark img{filter:invert(1)}
-}
+   The ground, not the glyph: a masked element's colour IS its background,
+   which is also what the contrast walk reads off it with no special case.
+   Measured on --gold: 5.98:1 on the daylight paper and 7.52:1 on the night
+   one, against the 3:1 a graphical object needs. */
+.markimg{display:block;background:var(--gold);
+  -webkit-mask:url(./mark.png) center/contain no-repeat;
+  mask:url(./mark.png) center/contain no-repeat}
+.brand .markimg{width:52px;height:52px;flex:none}
+.brand img{width:52px;height:52px;flex:none}
 /* PRESSABLE, AND INDISTINGUISHABLE FROM THE MARKUP THEY REPLACED: a button
    brings its own background, border, padding and font, and every one of
    them would show. The icon is 52px square so its own target is already
@@ -851,14 +854,6 @@ label.withslots .instbtn.slot2{right:44px}
 .instbtn.scanfield::before{content:'';position:absolute;z-index:-1;
   width:34px;height:34px;border-radius:var(--radius);border:1px solid var(--line);
   background:var(--card)}
-/* The count, on the corner of the pending icon. A number rather than a
-   dot, because "three waiting" and "one waiting" are different amounts of
-   work and the difference is the whole point of showing it. */
-#pendingBtn{position:relative}
-#pendingBtn::after{content:attr(data-n);position:absolute;top:1px;right:1px;
-  min-width:15px;height:15px;border-radius:var(--radius);background:var(--rust);
-  color:#FDFAF4;font-size:12px;font-weight:600;line-height:15px;
-  text-align:center;padding:0 4px}
 /* The masthead dot: where the shelf is being kept, beside the gear. */
 /* An 11px DOT with a 44px reach. Measured on a phone at 390px: the dot was
    an 11 by 11 tap target, which is a quarter of the 44 that a finger needs
@@ -2997,7 +2992,7 @@ body.giftonly{padding:0}
          worth having. They were plain markup, so the one screen you cannot
          leave the top of was the one with nothing to press. -->
     <button type="button" class="brandhome" title="Home" aria-label="Home">
-      <img src="./mark.png" alt="" width="52" height="52" data-ink="the mark"></button>
+      <span class="markimg" data-ink="the mark" aria-hidden="true"></span></button>
     <!-- One word, with the line that says what it is under it. The
          span was the second half of a two-part name; it carries the
          tagline now, which is what that slot was always shaped for. -->
@@ -3017,12 +3012,12 @@ body.giftonly{padding:0}
          stuff, the icon on home is no longer needed. Right — it opened a
          screen that is now the Buddies tab, and a second route to a tab is
          a second thing to keep working. -->
-    <!-- Something is waiting for an ADMIN. Hidden for everybody else and
-         hidden when the queue is empty, so it only ever appears when there
-         is a decision for somebody to make. An icon for admins at the
-         top of Home indicating pending items. -->
-    <button class="instbtn" id="pendingBtn" hidden
-            title="Waiting for you" aria-label="Waiting for you">▤</button>
+    <!-- THE PENDING BADGE STOOD HERE and went once the offering became
+         automatic. It counted what this shelf holds that the library does
+         not and asked for a press, but a correction has no offer kind - so
+         part of what it counted could never be settled from this screen at
+         all. offerWhatTheLibraryLacks sends the additions on its own now.
+         "If we automate it may not be needed." -->
     <!-- A QUESTION IS WAITING. At the top, because a card at the foot of
          Home is a card nobody scrolls to, and with the
          same gold dot every other waiting thing uses. -->
@@ -3579,8 +3574,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.95';
-const BUILD_TIME  = '2026-12-10 12:56 PM ET';
+const APP_VERSION = '2.9.96';
+const BUILD_TIME  = '2026-12-10 01:41 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10037,8 +10032,6 @@ L.FEATURES = [
   { term: 'Add to wishlist', src: 'on a bottle',
     def: 'Puts this whiskey on your wishlist. It appears only when it would do something: not for a whiskey already on the list, or one with a sealed spare on the shelf. It is the plain way to say: this one, '
       + 'please.' },
-  { term: 'Waiting for you', src: 'Home, top right',
-    def: 'A count of the bottles on your shelf that the library has never held. Pressing it lists them, so you can look before anything is sent, and Offer marked sends the ones you keep ticked. It is not a publish: an admin accepts offers on the admin page, and until then nothing of yours changes. The number only appears once the library has actually loaded, because against a library nobody has read every bottle you own looks new.' },
   { term: 'Tidy your shelf', src: 'Settings \u203a Shelf',
     def: 'Where your shelf and the library disagree, with what to do about each: bottles the library has never held, offered in one go; facts of your own that belong in the library rather than on your shelf; notes written to be read aloud beside a flight that reached the library by mistake; and flights asking for a bottle you already own under another name, which can be pointed at it. Nothing here is sent without you pressing something, and nothing is sent that an admin has not accepted.' },
   { term: 'Offer marked', src: 'the waiting list, and Tidy your shelf',
@@ -21178,6 +21171,30 @@ L.pendingSplit = function (pend) {
     (overwrites ? changes : adds).push(x);
   });
   return { adds: adds, changes: changes };
+};
+
+/* WHAT MAY BE OFFERED WITHOUT ASKING, and it is the ADDITIONS ONLY.
+   A badge on Home counted everything this shelf holds that the library does
+   not and asked somebody to press it - but an addition and a correction do
+   not have the same road out of the app. An addition is a bottle nobody has
+   filed, which `offerToLibrary` already files into the queue for an admin
+   to vet; a CORRECTION rewrites a field on an entry other people read, and
+   there is no offer kind for one ("offering a FACT about an entry that
+   already exists would need an offer kind this app has not got"). So the
+   badge was asking for a press that could only ever settle part of what it
+   counted, and the rest it could not act on at all.
+
+   THE CAP IS THE POINT OF THE FUNCTION. A shelf imported from a photograph
+   is hundreds of bottles the library has never seen, and sending them all
+   on first boot would be one account filling the queue in a single morning.
+   `offerToLibrary` refuses a duplicate, a bottle not worth contributing and
+   anything an admin has buried, so what is left is paced rather than
+   filtered - the rest go on the next boot. */
+L.AUTO_OFFER_MAX = 25;
+L.autoOfferPick = function (pend, cap) {
+  const n = cap === null || cap === undefined ? L.AUTO_OFFER_MAX : cap;
+  if (!(n > 0)) return [];
+  return (L.pendingSplit(pend || []).adds || []).slice(0, n);
 };
 
 // Searching it. The library is 325 today and could be thousands, so this
@@ -40267,7 +40284,8 @@ function layOutHeaders() {
       home.className = 'homemark';
       home.title = 'Home';
       home.setAttribute('aria-label', 'Home');
-      home.innerHTML = '<img src="./mark.png" alt="" data-ink="the mark">';
+      home.innerHTML = '<span class="markimg" data-ink="the mark" '
+        + 'aria-hidden="true"></span>';
       home.onclick = goHome;
       hdr.insertBefore(home, hdr.firstChild);
     }
@@ -53509,7 +53527,7 @@ function reviewBatch(pend, after) {
           appLog('offered ' + n + ' of ' + picked.length
             + ' shelf correction(s) to the library');
           toast(L.offerBatchSay(said));
-          showPending();
+          offerWhatTheLibraryLacks();
           if (after) after();
         });
     };
@@ -53731,7 +53749,7 @@ function renderLibrary(box) {
       /* The badge needs the loaded library (pendingForLibrary compares against
          it), so it is recomputed here, not only when the contribution count
          arrives. */
-      showPending();
+      offerWhatTheLibraryLacks();
     }).catch(() => {
       card.innerHTML = '';
       card.appendChild(el('h3', null, 'The library'));
@@ -55597,65 +55615,44 @@ function renderRecap(box) {
   box.appendChild(card);
 }
 
-/* What is waiting for an admin, in the masthead. Shown only to an admin,
-   and only when the count is above zero, so it is never decoration: if it
-   is there, there is something to decide. */
-function showPending() {
-  const b = document.getElementById('pendingBtn');
-  if (!b) return;
-  /* ONLY ONCE THE LIBRARY HAS ACTUALLY LOADED. Against an unread library
-     every bottle on the shelf looks new, so this would say the whole shelf
-     is waiting - the oldest fault in this app's family, and the reason
-     pendingForLibrary refuses to answer at all until the read lands. */
-  let mine = 0;
-  try {
-    mine = LIB.products ? pendingForLibrary().length : 0;
-  } catch (e) {}
-  /* Said with its population, so the badge and the sheet can be reconciled
-     against one number rather than against each other. */
-  /* Said with its population AND with what this device has already sent, so
-     a badge of 0 over a shelf the library has not caught up with can be read
-     as "offered, waiting" rather than as a miscount. */
-  appLog('library badge: ' + mine + ' of your bottles the library has not, '
-    + 'out of ' + Object.keys(LIB.products || {}).length + ' entries read, '
-    + Object.keys(FB.offered || {}).length + ' already offered from here');
-  b.hidden = !mine;
-  if (!mine) {
-    /* AND THE NUMBER GOES WITH IT. The badge is drawn from data-n, and
-       returning here without clearing it left the old count on the element -
-       so anything that defeats `hidden` paints a number nothing can act on
-       ("the 1 is still there", with every count reading
-       zero). An author `display:flex` beats the browser's own [hidden]. */
-    b.removeAttribute('data-n');
-    b.title = 'Waiting for you';
-    return;
-  }
-  b.dataset.n = mine;
-  b.title = mine + (mine === 1 ? ' bottle of yours to offer the library'
-                               : ' bottles of yours to offer the library');
-  b.setAttribute('aria-label', b.title);
-  b.onclick = () => pendingActions();
-}
+/* OFFERED WITHOUT BEING ASKED. This was a badge in the masthead counting
+   what this shelf holds that the library does not, and it asked for a press
+   - which is a nag for a job the app can simply do, and a nag that could
+   settle only part of what it counted: a correction has no offer kind, so
+   two of BZ's own sat there with no road out of the app at all. "If we
+   automate it may not be needed."
 
-/* WHAT IS WAITING, AND THE DOING OF IT ("that badge needs to
-   have the needed actions behind it"). It used to open the library screen,
-   which is where the list lives but not what it needs done - and on a long
-   screen that is a number sending somebody hunting.
+   EVERY GUARD THAT PROTECTED THE PRESS STILL PROTECTS THIS, because it goes
+   through the same door. `offerToLibrary` refuses a bottle the library
+   already names, one not worth contributing, one an admin has buried, and
+   one this device has already sent - so automatic does not mean unchecked,
+   it means nobody has to press it.
 
-   ONE ROUTE SINCE 2026-10-27. It offered a choice of two because an admin had
-   two queues; everybody has one, so the press goes straight to the review and
-   the review offers them. */
-function pendingActions() {
+   AND NOT AGAINST A LIBRARY NOBODY HAS READ, which is the oldest fault in
+   this app's family: against an empty library every bottle on the shelf
+   looks new, so this would offer the whole shelf. */
+function offerWhatTheLibraryLacks() {
+  if (!FB.user) return;
   let pend = [];
-  try { pend = pendingForLibrary(); } catch (e) { pend = []; }
-  if (!pend.length) {
-    /* RECOUNT, don't just complain: the number that sent them here is stale,
-       and leaving it up sends them again. */
-    showPending();
-    toast('Nothing of yours is waiting any more');
+  try {
+    pend = LIB.products ? pendingForLibrary() : [];
+  } catch (e) { return; }
+  const batch = L.autoOfferPick(pend);
+  /* Said with its population, so the log can be read against one number:
+     what was sent, what was waiting, and what is left that nobody can offer
+     because it is a correction. */
+  const changes = L.pendingSplit(pend).changes.length;
+  if (!batch.length) {
+    if (changes) {
+      appLog('auto-offer: nothing to send, ' + changes
+        + ' correction(s) left, which only an admin can type in');
+    }
     return;
   }
-  reviewBatch(pend, () => { showPending(); renderLibraryScreen(); });
+  appLog('auto-offer: sending ' + batch.length + ' of ' + pend.length
+    + ' waiting, ' + changes + ' of them correction(s) that cannot be offered, '
+    + 'out of ' + Object.keys(LIB.products || {}).length + ' entries read');
+  batch.forEach(x => offerToLibrary(x, 'offered automatically from a shelf'));
 }
 function pickFields(m, b) {
   const wrap = el('div');
@@ -64952,7 +64949,7 @@ function saveAndRedrawShelf(say) {
      wrong: a bottle of your own waiting to be published stops waiting the
      moment it joins a library entry. The badge said 1 and the press said
      nothing was waiting. */
-  showPending();
+  offerWhatTheLibraryLacks();
   /* MOVED 2026-10-27: an admin's corrections used to publish straight into
      the library here, on every save, with nothing on screen to say so.
      Everybody offers now - through the badge this line has just recounted -
@@ -65072,10 +65069,8 @@ function fbSyncCatalog() {
     CAT_STAMP = newest || 0;
     rebuildCatalog();
     redrawShelfScreens();
-    /* AND THE BADGE, which could not answer until now: showPending says 0
-       against an unread library and nothing called it again, so on the PC
-       that 0 stood all session. */
-    try { showPending(); } catch (e) { /* the masthead is not up yet */ }
+    // The first moment the shelf and the library can be compared at all.
+    try { offerWhatTheLibraryLacks(); } catch (e) { /* shelf not up yet */ }
     appLog('library: took ' + items.length
       + (since ? ' changed' : ' on first run'));
     if (since) toast(items.length + ' added to the library');
@@ -65387,7 +65382,7 @@ function fbLoadAfterWipeCheck() {
     // delay the thing you opened the app for.
     fbSyncCatalog();
     /* MOVED: the offered-queue count. admin.html counts its own. */
-    showPending();
+    offerWhatTheLibraryLacks();
     // Arrived by an invite link: ask on their behalf, then clear the id from
     // the address bar so a reload does not ask twice. FB.user, not `user`:
     // there is no `user` in this scope, and a throw here stops the shelf
@@ -66187,7 +66182,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.95</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.96</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
