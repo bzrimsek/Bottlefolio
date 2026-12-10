@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.88  Build 2026-12-09 07:04 PM ET
+     Version : v2.9.89  Build 2026-12-09 11:32 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.89  2026-12-09  The desktop gets measured, Cooper understands plurals, and the shelf stars stop running under Pour it.
 // v2.9.88  2026-12-09  A bottle somebody else brought still pours the flight.
 // v2.9.87  2026-12-09  The step through the portrait titles holds its place, and the runner-up names fit one line.
 // v2.9.86  2026-12-09  The filter chips on one scrolling row, which takes a quarter of the screen back.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.82  2026-12-09  The first build of the v3.0 repaint, and it is the guard rather than the paint: nothing in this project measured contrast, so a new palette could…
 // v2.9.81  2026-12-09  Double-checking that a flight is still viable found that Open it never saved at all, and that nine screens left the flights answering from data that…
 // v2.9.80  2026-12-09  Five faults found by reading the screens, and the check that finds the first kind.
-// v2.9.79  2026-12-09  Three faults found by reading the screens, and the check that finds the first kind.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -425,6 +425,11 @@ body.typing nav{display:none}
   border:1px solid var(--line);border-radius:8px;background:transparent;
   color:var(--gold);font-size:12px;line-height:1;cursor:pointer;
   white-space:nowrap;align-self:center}
+/* IT WRAPS INSIDE THE SEVEN-COLUMN ROW and nowhere else. Two words over two
+   lines need 46px where one line needs 58, and those 12px are what let the
+   stars beside it have the width they always needed. line-height goes back
+   up because two lines at 1 touch. */
+.item.cols7 .pourglass{white-space:normal;min-width:0;line-height:1.2}
 .pourglass:active{background:var(--gold);color:var(--paper)}
 /* Hollow until it is one, so a shelf of 325 is not a wall of gold. */
 /* 40px SQUARE. The tap sweep found three controls under the size at
@@ -1490,7 +1495,15 @@ nav button[aria-current="page"]{
    space, the rest size to their content. The rows that really are shelf rows
    say so with `cols7`. */
 .shelfgrid,.item.cols7{display:grid;gap:8px;
-  grid-template-columns:1fr 96px 52px 58px 52px 32px 58px;
+  /* THE OPINION TRACK HOLDS FIVE STARS, not one. It was 32px, sized when
+     that cell drew a single star or the word Rate; five stars measure 63px
+     at 13px, so they painted 19px past the track and straight under Pour it
+     ("stars overrun"). The button pays for it by wrapping to two lines,
+     which costs 12 of the 32: the name column is 1fr and everything taken
+     here comes out of it. Measured on the real shelf at 1024: name 504 to
+     480, nothing overlapping and nothing clipped. PHONE IS NOT THIS - under 560px .item.cols7
+     is a wrapping flex row and this template does not apply. */
+  grid-template-columns:1fr 96px 52px 58px 52px 68px 46px;
   padding-left:15px;padding-right:11px}
 /* FLEX, NOT A SECOND GRID. Two tracks broke any row holding THREE things -
    the third had no column and spilled 46px past the row at 360px - and a
@@ -3505,8 +3518,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.88';
-const BUILD_TIME  = '2026-12-09 07:04 PM ET';
+const APP_VERSION = '2.9.89';
+const BUILD_TIME  = '2026-12-09 11:32 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -27108,12 +27121,40 @@ L.ASK_STOP = ['the', 'and', 'for', 'tell', 'told', 'show', 'know', 'mean',
    and "smoky" shares no run of letters with "smoke" long enough to find it.
    One ending only, and never down to something so short it matches the whole
    book: four letters is the floor. */
+/* HOW ENGLISH MAKES A PLURAL, in all three shapes rather than one.
+   Stripping a bare -s answered 14 of 22 whisky plurals and left eight,
+   whiskies among them - which is the likeliest word there is to type into
+   this app. scotches, finishes, batches, sherries, distilleries, glasses
+   and boxes went the same way, each reaching a stem that matches nothing.
+
+   A PLURAL MAY STEM TO THREE LETTERS AND A GUESS MAY NOT. One floor of
+   four threw away every plural of a three-letter word, so ryes reached no
+   bottle while rye reached twelve; oak and age went with it. The -y and
+   -ing and -ed strips keep the higher floor because they are guesses at a
+   root rather than plurals: at three they would admit ver, eas and onl.
+
+   Order is the rule, not a convenience: -ies and -es must both be tried
+   before the bare -s that would otherwise eat them.
+   [ending, shortest word it may apply to, letters cut, letters added,
+    shortest stem worth keeping] */
+L.ASK_STEMS = [
+  [/ing$/, 5, 3, '', 4],
+  [/ed$/, 4, 2, '', 4],
+  [/ies$/, 4, 3, 'y', 4],
+  [/(?:ch|sh|ss|x|z)es$/, 4, 2, '', 3],
+  [/s$/, 3, 1, '', 3],
+  [/y$/, 3, 1, '', 4]
+];
+
 L.askStem = function (w) {
   const t = String(w || '').toLowerCase();
-  const cut = t.length > 5 && /ing$/.test(t) ? t.slice(0, -3)
-    : t.length > 4 && /ed$/.test(t) ? t.slice(0, -2)
-      : t.length > 3 && /(?:s|y)$/.test(t) ? t.slice(0, -1) : t;
-  return cut.length >= 4 && cut !== t ? cut : '';
+  for (let i = 0; i < L.ASK_STEMS.length; i++) {
+    const r = L.ASK_STEMS[i];
+    if (t.length <= r[1] || !r[0].test(t)) continue;
+    const cut = t.slice(0, -r[2]) + r[3];
+    return cut.length >= r[4] && cut !== t ? cut : '';
+  }
+  return '';
 };
 
 /* THE WORDS A QUESTION IS ABOUT: its own, less the filler, plus the stems that
@@ -48317,7 +48358,7 @@ let cooperThinking = false;
    entries out himself, exactly as he did before, and says nothing about it:
    a worse answer is still an answer. */
 function cooperAnswers(q) {
-  const ground = L.guideGround(q, S.base);
+  const ground = L.guideGround(q, S.base, S.bottles);
   const done = () => {
     cooperThinking = false;
     guideBackToStep();
@@ -65737,7 +65778,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.88</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.89</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

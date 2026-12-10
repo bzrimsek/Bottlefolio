@@ -23,6 +23,13 @@ const path = require('path'), fs = require('fs');
 const dir = __dirname;
 const OUT = path.join(dir, 'shots');
 const PHONE = { width: 390, height: 844 };      // iPhone 14/15, portrait
+/* AND A DESKTOP, because nothing in this project had ever measured one. Every
+   check in this file drove 390px, so a shelf column sized when it held ONE
+   star and now holding five painted 19px under the Pour it button on 356 rows
+   with every check green. 1024 is the narrowest ordinary laptop and is past
+   the 560px breakpoint where the shelf becomes a seven-column table, which is
+   the layout that went unmeasured. */
+const DESK = { width: 1024, height: 900 };
 
 let fails = 0, checks = 0;
 function ok(w) { checks++; console.log('  ✓ ' + w); }
@@ -724,8 +731,14 @@ const SCREENS = [
     ok('every tab the nav reaches is photographed');
   }
 
-  for (const [name, fn, id, where, tab, setup] of SCREENS) {
-    const drew = await p.evaluate(([f, scrId, wh, tb, set]) => {
+/* DRAWING A SCREEN IS ONE ACT, so the phone pass and the desktop pass
+   cannot disagree about how a screen is reached. It was inline in the
+   phone loop; a second copy for desktop would be sixty lines holding every
+   panel switch and named fixture twice (rule 30d), and the copy would be
+   the one that went stale. */
+async function drawScreen(p, entry) {
+  const [, fn, id, where, tab, setup] = entry;
+    return p.evaluate(([f, scrId, wh, tb, set]) => {
       if (typeof window[f] !== 'function') return 'MISSING ' + f;
       document.querySelectorAll('.screen').forEach(s =>
         s.classList.remove('on'));
@@ -783,6 +796,10 @@ const SCREENS = [
       }
       return 'ok';
     }, [fn, id, where, tab, setup || null]);
+}
+
+  for (const [name, fn, id, where, tab, setup] of SCREENS) {
+    const drew = await drawScreen(p, [name, fn, id, where, tab, setup]);
     if (drew !== 'ok') { bad(name + ' did not draw', drew); continue; }
     await p.waitForTimeout(120);
     await p.screenshot({ path: path.join(OUT, name + '.png') });
@@ -935,10 +952,87 @@ const SCREENS = [
     }
   }
 
+  /* THE SAME SCREENS AT A DESKTOP WIDTH, through the same drawScreen - so a
+     screen added to SCREENS is measured at both widths or at neither. The
+     phone pass asks what a phone SHOWS; this asks the one thing a wide layout
+     gets wrong, which is content given a box it does not fit in. Narrow by
+     comparison: a desktop has room, so the faults that survive there are
+     tracks sized for content they no longer hold. */
+  await p.setViewportSize(DESK);
+  for (const entry of SCREENS) {
+    const name = entry[0];
+    const drew = await drawScreen(p, entry);
+    if (drew !== 'ok') {
+      bad(name + ' did not draw at ' + DESK.width + 'px', drew);
+      continue;
+    }
+    const d = await p.evaluate(scrId => {
+      const scr = document.getElementById(scrId);
+      if (!scr) return { err: 'NO SCREEN ' + scrId };
+      /* THE SHELF'S DESKTOP LAYOUT IS THE TABLE, and the table is only drawn
+         once the list is on - the tiles are what an untouched shelf shows.
+         Measuring the tiles would have missed the very fault this pass was
+         written for. Put back below, because a pass that leaves app state
+         behind cannot be trusted and neither can what runs after it. */
+      const wasSub = S.shelfSub;
+      if (scrId === 'scr-shelf') { S.shelfSub = 'all'; renderShelf(); }
+      const seen = e => e.getClientRects().length > 0;
+      const clip = [], lap = [];
+      scr.querySelectorAll('*').forEach(e => {
+        if (!seen(e)) return;
+        /* SVG LAYS ITSELF OUT and answers scrollWidth by its own rules, so
+           the radar and the map read as clipped on every screen they are on.
+           Excluded out loud rather than quietly tuned away. */
+        if (e instanceof SVGElement || e.closest('svg')) return;
+        const cs = getComputedStyle(e);
+        if (cs.overflowX !== 'visible') return;
+        const over = e.scrollWidth - e.clientWidth;
+        if (over > 1) {
+          clip.push(String(e.className || e.tagName).slice(0, 28)
+            + ' needs ' + over + 'px more than it was given');
+        }
+      });
+      /* AND NOTHING SITS ON TOP OF WHAT COMES AFTER IT. A clipped box and an
+         overlapping one are different faults: a grid track too small clips,
+         and a painted glyph wider than its track laps the next column. */
+      scr.querySelectorAll('.item, .listhead').forEach(r => {
+        if (!seen(r)) return;
+        const kids = [...r.children].filter(seen);
+        for (let i = 0; i < kids.length - 1; i++) {
+          const x = kids[i].getBoundingClientRect();
+          const y = kids[i + 1].getBoundingClientRect();
+          if (x.right > y.left + 1.5) {
+            lap.push(String(kids[i].className || '?').slice(0, 22) + ' laps '
+              + String(kids[i + 1].className || '?').slice(0, 22)
+              + ' by ' + Math.round(x.right - y.left) + 'px');
+          }
+        }
+      });
+      if (scrId === 'scr-shelf') { S.shelfSub = wasSub; renderShelf(); }
+      const uniq = a => [...new Set(a)];
+      return { clip: uniq(clip).slice(0, 5), clipN: clip.length,
+               lap: uniq(lap).slice(0, 5), lapN: lap.length,
+               page: document.documentElement.scrollWidth };
+    }, entry[2]);
+    if (d.err) { bad(name + ' could not be measured at a desktop', d.err); }
+    else if (d.clipN || d.lapN) {
+      bad(name + ' gives everything on it room at ' + DESK.width + 'px',
+        d.clip.concat(d.lap).join('\n')
+        + (d.clipN + d.lapN > 5
+            ? '\n(' + (d.clipN + d.lapN) + ' in all)' : ''));
+    } else {
+      ok(name + ' gives everything on it room at ' + DESK.width + 'px');
+    }
+  }
+  await p.setViewportSize(PHONE);
+
   if (threw.length) bad('the page threw while drawing', threw.join('\n'));
   await b.close();
   console.log('\n  ' + SCREENS.length + ' screenshots in shots/');
-  console.log(fails ? '✖ ' + fails + ' of ' + checks + ' phone checks '
-    + 'found something' : '✓ all ' + checks + ' phone checks pass');
+  /* LAYOUT, not phone: these run at 390 AND at 1024 now, and a tally that
+     says phone is how a desktop fault comes to look like somebody else's
+     problem. */
+  console.log(fails ? '✖ ' + fails + ' of ' + checks + ' layout checks '
+    + 'found something' : '✓ all ' + checks + ' layout checks pass');
   process.exit(fails ? 1 : 0);
 })();

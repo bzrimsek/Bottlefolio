@@ -7219,6 +7219,32 @@ const lum = h => {
 eq('it darkens at every step', L.COLOUR_SCALE
   .filter((c, i) => i && lum(c.hex) >= lum(L.COLOUR_SCALE[i - 1].hex))
   .map(c => c.name), []);
+sec('the words a question is about, when somebody types a plural');
+// PEOPLE USE PLURALS, and English makes them three ways. Stripping a bare -s
+// answered 14 of 22 whisky plurals: "ryes" stemmed to nothing because the
+// floor was four and "rye" is three, so asking for four ryes reached one
+// bottle where asking for rye reached twelve.
+eq('a plural of a three-letter word survives', L.askStem('ryes'), 'rye');
+eq('and so does oak', L.askStem('oaks'), 'oak');
+eq('-ies becomes -y', L.askStem('whiskies'), 'whisky');
+eq('which is the word most likely to be typed here',
+  L.askStem('distilleries'), 'distillery');
+eq('-ches loses the -es', L.askStem('batches'), 'batch');
+eq('-shes too', L.askStem('finishes'), 'finish');
+eq('and -sses keeps its double s', L.askStem('glasses'), 'glass');
+eq('a plain -s still goes', L.askStem('casks'), 'cask');
+// A GUESS AT A ROOT KEEPS THE HIGHER FLOOR. At three the -y strip admits
+// ver, eas and onl, which match nothing and rank bottles for nobody.
+eq('a four-letter -y word is not stemmed', L.askStem('very'), '');
+eq('nor is easy', L.askStem('easy'), '');
+eq('but a longer one still is', L.askStem('smoky'), 'smok');
+eq('-ed still goes', L.askStem('peated'), 'peat');
+eq('-ing still goes', L.askStem('finishing'), 'finish');
+// ORDER IS THE RULE, NOT A CONVENIENCE: a bare -s tried first would eat
+// "whiskies" into "whiskie" and "batches" into "batche", which is what it did.
+eq('-ies is tried before the bare -s', L.askStem('sherries'), 'sherry');
+eq('a word that is already a root is left alone', L.askStem('rye'), '');
+
 sec('the rungs drawn as stars, and the top rung as the favourite');
 eq('five stars, always', L.scoreStars(3).length, L.SCORES.length);
 eq('filled up to the score', L.scoreStars(3), '\u2605\u2605\u2605\u2606\u2606');

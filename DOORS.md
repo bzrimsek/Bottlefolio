@@ -14,7 +14,7 @@ QUESTION, not the name you were going to use.
 | | |
 |---|---|
 | functions | 1212 |
-| tables | 270 |
+| tables | 271 |
 | carrying a stated purpose | 985 |
 
 ## Tables
@@ -27,6 +27,7 @@ QUESTION, not the name you were going to use.
 - **`L.AGE_TIERS`** — THE ASSERTED AGES, kept as the FALLBACK rather than the answer
 - **`L.ALLOCATED`** — How hard a bottle is to actually buy
 - **`L.ASK_ORDER`** — WHICH GROUP ANSWERS FIRST
+- **`L.ASK_STEMS`** — Order is the rule, not a convenience
 - **`L.ASK_STOP`** — Function words and the generic verbs questions are built out of
 - **`L.AXIS_ASK`** — An axis gap as a search the finder can run
 - **`L.AXIS_CANON`** — WHICH AXIS'S DENOMINATOR IS FILED WHERE, so the arithmetic line can name
@@ -324,7 +325,7 @@ QUESTION, not the name you were going to use.
 - **`L.askLabel`** — _no comment above it_
 - **`L.askScore`** — What each ask has actually produced.
 - **`L.askState`** — _no comment above it_
-- **`L.askStem`** — THE STEM OF A WORD, roughly, because the reference is searched by substring
+- **`L.askStem`** — _no comment above it_
 - **`L.askToSignIn`** — A status of `off` - the SDK never loaded - deliberately says nothing, since
 - **`L.askWords`** — Lowercased here, which the stop list and every later `includes` both need
 - **`L.asUids`** — WHO IS WORTH READING BY NAME (probeCandidates), bounded in two tiers.
