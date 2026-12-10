@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.0  Build 2026-12-10 05:00 PM ET
+     Version : v2.10.1  Build 2026-12-10 05:53 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.1  2026-12-10  A kept conversation needs a way to put it down, or it is the one thing in the app nobody can undo.
 // v2.10.0  2026-12-10  Seven things found by opening the app, and four blind spots in the checking that let them through.
 // v2.9.99  2026-12-10  Colour reads proof on every shelf row, in two ramps because one cannot serve both themes, and the shelf's list is measured at last.
 // v2.9.98  2026-12-10  A field draws its own words at night, the privacy policy says what the guide actually sends, and every service the app reaches is held to it.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.94  2026-12-10  The mark check now measures something, and finding out what it measured found a bug underneath it.
 // v2.9.93  2026-12-10  The repaint: a cooler paper and a near-white card, the gold deepened, Instrument Serif in place of Cinzel and Archivo in place of IBM Plex, and one…
 // v2.9.92  2026-12-10  The library badge stops lying, and one offer is one offer.
-// v2.9.91  2026-12-10  A service that has changed is a new question, so an entry it once knew nothing about is asked again - once, and only about the facts a label must…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3686,8 +3686,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.0';
-const BUILD_TIME  = '2026-12-10 05:00 PM ET';
+const APP_VERSION = '2.10.1';
+const BUILD_TIME  = '2026-12-10 05:53 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10107,7 +10107,12 @@ L.FEATURES = [
       + 'each of them has, by category, and what they own that you do '
       + 'not. He says how many matched, not just the handful he names, '
       + 'and when a door comes back empty he says so rather than '
-      + 'guessing. The tab is off '
+      + 'guessing. Your conversation is kept, so coming back to the tab '
+      + 'picks it up where you left it \u2014 the last forty turns, on this '
+      + 'device only: it is not copied to your account or your other '
+      + 'phones, and deleting your account erases it. '
+      + 'Start a new conversation clears it, and asks first because '
+      + 'nothing else keeps a copy. The tab is off '
       + 'until you switch it on in Settings.' },
   { term: 'Learn', src: 'this tab',
     def: 'Four groups: this one, the tasting vocabulary, how whiskey is made, and what every field in your data means. The search crosses all four. The library sits at the top of the tab, because this is where what the app knows is read rather than changed — Open the library to search every whisky it holds.' } ] },
@@ -28864,6 +28869,14 @@ L.GUIDE_THREAD_MAX = 40;
    is how two of them come to disagree. */
 L.guideFresh = function () {
   return { stage: 'chat', thread: [], answers: {} };
+};
+
+/* WHETHER THERE IS A CONVERSATION TO CLEAR. Cooper opens every empty
+   thread with a line of his own, so a thread of one is a thread nobody has
+   said anything into - and offering to clear it would be offering to
+   destroy a greeting. */
+L.guideCanClear = function (thread) {
+  return (thread || []).some(t => t && t.who === 'you');
 };
 
 L.guideThread = function (thread, who, text) {
@@ -49303,6 +49316,16 @@ function guideWrote(who, text) {
   save_(true);
 }
 
+/* PUTTING THE CONVERSATION DOWN. Through L.guideFresh like every other
+   reset, and saved at once rather than on the next turn - a thread cleared
+   and then abandoned must not come back on the next load. */
+function startNewGuideChat() {
+  S.guide = L.guideFresh();
+  save_(true);
+  renderGuide();
+  toast('Started again');
+}
+
 function cooperSay(text) { guideWrote('cooper', text); }
 
 function youSaid(text) { guideWrote('you', text); }
@@ -49355,6 +49378,20 @@ function guideReplies(row, g) {
     b.onclick = () => cooperHears('taste one with me');
     row.appendChild(b);
     any = true;
+    /* AND A WAY TO PUT IT DOWN. The thread is kept on this device now, so
+       without this it is the one thing here somebody cannot undo - and it
+       is a conversation, which is exactly the kind of thing a person wants
+       to start again. It asks first, because the words are gone for good
+       and nothing else keeps a copy. */
+    if (L.guideCanClear(g.thread)) {
+      const c = el('button', 'chip', 'Start a new conversation');
+      c.type = 'button';
+      c.onclick = () => confirmAsk(
+        'Clear what you and ' + L.GUIDE_NAME + ' have said? '
+          + 'It is kept on this device only, so it cannot be brought back.',
+        startNewGuideChat, 'Yes, start again');
+      row.appendChild(c);
+    }
   }
   if (g.stage === 'picking' && (g.picks || []).length) {
     g.picks.forEach(x => {
@@ -66951,7 +66988,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.0</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.1</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

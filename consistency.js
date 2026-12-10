@@ -2071,6 +2071,11 @@ check('no fixed svg id is emitted by a repeated drawing',
        to search for it and hope. Both labels come from L.GUEST_ROADS, so a
        renamed road fails here rather than silently leaving App use wrong. */
     'Pick a bottle', 'Ask what they like',
+    /* PUTTING COOPER'S CONVERSATION DOWN. The thread is kept on the device
+       now, so without this it is the one thing in the app somebody cannot
+       undo. It draws only once you have said something - L.guideCanClear -
+       which `draws` sees because it reads the source. */
+    'Start a new conversation',
     /* THE BOTTLE THEY NAMED, 2026-12-06. A heading rather than a button, like
        Guests above it, and on the list for the same reason: it is the only
        door to pouring the bottle a person went looking for, since the ladder

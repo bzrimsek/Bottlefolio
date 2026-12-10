@@ -1901,6 +1901,19 @@ eq('and with an empty thread', fresh.thread.length, 0);
 eq('each one is its own object, so two cannot share a thread',
   L.guideFresh().thread === L.guideFresh().thread, false);
 
+sec('putting the conversation down');
+/* The thread is kept on the device now, so without a way to clear it it is
+   the one thing in the app somebody cannot undo. */
+eq('nothing to clear before you have said anything',
+  L.guideCanClear([{ who: 'cooper', text: 'Ask me anything.' }]), false);
+eq('an empty thread has nothing to clear', L.guideCanClear([]), false);
+eq('nothing at all has nothing to clear', L.guideCanClear(null), false);
+eq('once you have spoken there is a conversation to put down',
+  L.guideCanClear([{ who: 'cooper', text: 'Ask me anything.' },
+    { who: 'you', text: 'what is a sherry bomb' }]), true);
+eq('and clearing it gives back an empty one',
+  L.guideCanClear(L.guideFresh().thread), false);
+
 sec('a tap on the land');
 /* At world zoom the United States is most of the map and the pin on it is
    a dot - so tapping the shaded shape did nothing, because only the dot

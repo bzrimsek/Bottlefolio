@@ -6751,6 +6751,51 @@ function step(n) {
      drives the conversation and reads what came back, which stays true however
      many times the input is destroyed and remade - so nothing could see the
      one thing a phone cares about. */
+  step('the conversation can be put down');
+  /* The thread is kept on the device now, so without this it is the one
+     thing in the app nobody can undo. Driven as a CLICK on the real chip,
+     because a named control is a thing somebody presses. */
+  {
+    const out = await page.evaluate(async () => {
+      const chips = () => [...document.querySelectorAll('#guideChips .chip')]
+        .map(c => c.textContent);
+      S.guide = L.guideFresh();
+      renderGuide();
+      const quiet = chips().indexOf('Start a new conversation') >= 0;
+      youSaid('what is a sherry bomb');
+      cooperSay('A sherry-cask whisky.');
+      renderGuide();
+      const offered = [...document.querySelectorAll('#guideChips .chip')]
+        .filter(c => c.textContent === 'Start a new conversation')[0];
+      if (!offered) return { quiet: quiet, offered: false };
+      offered.click();
+      const yes = [...document.querySelectorAll('.modal button')]
+        .filter(b => /start again/i.test(b.textContent))[0];
+      if (!yes) return { quiet: quiet, offered: true, asked: false };
+      yes.click();
+      await new Promise(r => setTimeout(r, 30));
+      const raw = localStorage.getItem('kb.guide');
+      const disk = raw ? JSON.parse(raw) : null;
+      return { quiet: quiet, offered: true, asked: true,
+        mine: (disk && disk.thread || []).filter(t => t.who === 'you').length,
+        stillOffered: chips().indexOf('Start a new conversation') >= 0 };
+    });
+    if (out.quiet) {
+      failures.push('it offered to clear a conversation nobody had started');
+    }
+    if (!out.offered) { failures.push('no way to put the conversation down'); }
+    else if (!out.asked) { failures.push('it cleared without asking first'); }
+    else {
+      if (out.mine !== 0) {
+        failures.push('cleared, and the disk still holds ' + out.mine
+          + ' of your own turn(s)');
+      }
+      if (out.stillOffered) {
+        failures.push('it still offers to clear an empty conversation');
+      }
+    }
+  }
+
   step('a stored null does not become the state');
   /* typeof null is 'object', so a stored null passed every test in load()
      and replaced an object default with nothing - leaving the next reader

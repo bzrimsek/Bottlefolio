@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1235 |
+| functions | 1236 |
 | tables | 274 |
-| carrying a stated purpose | 1004 |
+| carrying a stated purpose | 1005 |
 
 ## Tables
 
@@ -660,6 +660,7 @@ QUESTION, not the name you were going to use.
 - **`L.guestsHereNone`** — WHY THE GUEST LIST AT A FLIGHT IS EMPTY, which is two different facts and
 - **`L.guideBook`** — BUILT, NOT STORED
 - **`L.guideBookRef`** — A NAME FOR THE BOOK, so it can be sent once and referred to after
+- **`L.guideCanClear`** — WHETHER THERE IS A CONVERSATION TO CLEAR
 - **`L.guideChoices`** — WHAT TO OFFER AT A STEP, when somebody would rather tick than type.
 - **`L.guideCost`** — _no comment above it_
 - **`L.guideDoor`** — THE DOOR HE ASKED FOR, by name, or nothing

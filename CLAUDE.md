@@ -222,7 +222,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,409 assertions
+node killer-bs-test.js    # 9,414 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1212,7 +1212,7 @@ re-checked against the file that day rather than copied forward.
   POUR ladder deliberately keeps them**: a buddy sitting in your room still
   gets a pour out of your bottle and your own log is the only record of it,
   so it is only where the two lists stand side by side that one has to
-  give. Both call sites are SCREEN code, which 9,409 assertions cannot see
+  give. Both call sites are SCREEN code, which 9,414 assertions cannot see
   (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
   with a linked guest and a real buddy, because a mutant that drops the
   buddy list survives the whole suite.
@@ -1520,6 +1520,14 @@ moment and the device rather than to the shelf. `privacy.html` says so now.
   hole under every key, not just this one. **The suite cannot see `load()`**
   (rule 30), so the walk is the only thing that can check it, and a mutant
   proves it does.
+- **AND A KEPT CONVERSATION NEEDS A WAY TO PUT IT DOWN**, or it is the one
+  thing in the app nobody can undo. **Start a new conversation** draws only
+  once you have said something - `L.guideCanClear`, because Cooper opens
+  every empty thread himself and offering to clear a greeting is offering
+  nothing - and it asks first, since the device is the only place the words
+  are. The walk drives the real chip rather than the function: a named
+  control is a thing somebody presses, and a mutant that clears without
+  asking and one that offers on an untouched thread both go red.
 - **`L.guideFresh` IS THE ONE DOOR** to an empty conversation. The shape was
   about to be written in three places - the state's default, the screen's
   first draw and the walk's reset, which it already was, ten times.
@@ -1552,7 +1560,7 @@ the screen's job to be unambiguous"*. `L.joinMeSay` names the room.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
-9,409 assertions green: a Penelope question answered "nothing" above a card
+9,414 assertions green: a Penelope question answered "nothing" above a card
 offering "a stronger Penelope", and a Manzanilla ask said the bottle "may
 not exist". `answers.js` reads the sentences — it drives the planning
 answer with real questions against BZ's real shelf and fails on a screen
