@@ -2353,7 +2353,7 @@ async function contribFillFirst(pending, thin) {
       + (closes.length ? 'FILLED ' + closes.join(',') : 'nothing came back'));
     if (!closes.length) {
       empty++;
-      A.ledger = A.L.recordLookup(A.ledger, x.k, 'empty', today);
+      A.ledger = A.L.recordLookup(A.ledger, x.k, 'empty', today, A.L.GS_BUILD);
       continue;
     }
     const built = A.L.libraryFillWrite([{ k: x.k, name: x.name, got: got,
@@ -2367,7 +2367,7 @@ async function contribFillFirst(pending, thin) {
       }
     });
     filled++;
-    A.ledger = A.L.recordLookup(A.ledger, x.k, 'found', today);
+    A.ledger = A.L.recordLookup(A.ledger, x.k, 'found', today, A.L.GS_BUILD);
   }
   return { filled: filled, empty: empty, stopped: stopped };
 }
@@ -3421,7 +3421,7 @@ function libraryFillRun(snap, todo, after) {
 
       if (!closes.length) {
         f.parked++;
-        A.ledger = A.L.recordLookup(A.ledger, x.k, 'empty', today);
+        A.ledger = A.L.recordLookup(A.ledger, x.k, 'empty', today, A.L.GS_BUILD);
         return next(i);
       }
       /* Written against the SNAPSHOT the gap was decided from. A live cache here
@@ -3432,12 +3432,12 @@ function libraryFillRun(snap, todo, after) {
       if (!built.names.length) {
         // Nothing to put in, per the snapshot: a miss, from the run's view.
         f.parked++;
-        A.ledger = A.L.recordLookup(A.ledger, x.k, 'empty', today);
+        A.ledger = A.L.recordLookup(A.ledger, x.k, 'empty', today, A.L.GS_BUILD);
         return next(i);
       }
       libRef().update(A.L.fbEncodePaths(built.updates)).then(() => {
         f.wrote++;
-        A.ledger = A.L.recordLookup(A.ledger, x.k, 'found', today);
+        A.ledger = A.L.recordLookup(A.ledger, x.k, 'found', today, A.L.GS_BUILD);
         // Keep the snapshot honest, so a later bottle sees what was written.
         Object.keys(built.updates).forEach(path => {
           const bits = path.split('/');

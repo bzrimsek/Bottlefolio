@@ -133,10 +133,18 @@ async function main() {
   const ledger = (await (await fetch(at(LEDGER))).json()) || {};
   const rows = L.libraryRows(products);
   const today = L.todayISO();
-  const lists = L.libraryLists(rows, ledger, today);
+  /* THE SERVICE'S OWN BUILD, so an entry given up on is asked again the first
+     time the service differs from the one that gave the empty answers - and
+     only about what a label must state. Nothing to set and nothing to
+     remember: the re-ask is a property of the service changing. */
+  const lists = L.libraryLists(rows, ledger, today, L.GS_BUILD);
 
+  const again = lists.todo.filter(r => r.again).length;
   say(rows.length + ' entries, ' + lists.done.length + ' complete, '
-    + lists.todo.length + ' due, ' + lists.waiting.length + ' resting');
+    + lists.todo.length + ' due, ' + lists.waiting.length + ' resting'
+    + (lists.stopped ? ', ' + lists.stopped + ' given up on' : '')
+    + (again ? ' - ' + again + ' of them asked again, on service '
+      + L.GS_BUILD : ''));
   if (!lists.todo.length) { say('nothing to ask'); return; }
 
   /* The thinnest first: L.libraryLists scores each row, and an entry that is
@@ -145,6 +153,27 @@ async function main() {
     .slice(0, BUDGET);
   say('asking about ' + due.length + ' of them'
     + (DRY ? ' (dry run, nothing written)' : ''));
+
+  /* A DRY RUN SPENDS NOTHING. This guard used to sit BELOW the asking, so
+     every lookup had already been made and charged for by the time the run
+     printed "nothing written": the one command for finding out what a run
+     would cost cost exactly as much as the run. The same fault intake.js was
+     fixed for, and the reason the size of a re-ask could not be measured
+     without paying for it. */
+  if (DRY) {
+    const by = {};
+    due.forEach(r => (r.missing || []).forEach(g => { by[g] = (by[g] || 0) + 1; }));
+    Object.keys(by).sort((x, y) => by[y] - by[x]).forEach(g => {
+      say('  would ask ' + by[g] + ' about ' + g);
+    });
+    due.filter(r => r.again).slice(0, 10).forEach(r => say('  again: '
+      + String(r.name).slice(0, 42) + ' - ' + (r.missing || []).join(', ')
+      + ' (' + r.misses + ' empty answer' + (r.misses === 1 ? '' : 's')
+      + ' from an older service)'));
+    say('dry run: ' + due.length + ' lookup(s) would be spent, nothing asked '
+      + 'and nothing written');
+    return;
+  }
 
   let filled = 0, empty = 0, failed = 0, kept = 0;
   const wrote = {};
@@ -167,7 +196,7 @@ async function main() {
         needIdentity: false });
     } catch (e) {
       failed++;
-      ledger[row.k] = L.recordLookup(ledger, row.k, 'empty', today)[row.k];
+      ledger[row.k] = L.recordLookup(ledger, row.k, 'empty', today, L.GS_BUILD)[row.k];
       continue;
     }
     /* WHAT MAY BE WRITTEN: what the entry does not already say, and nothing
@@ -184,14 +213,14 @@ async function main() {
     const settled = L.keptVague(Object.assign({}, p, add || {}));
     if (!add || !Object.keys(add).length) {
       empty++;
-      ledger[row.k] = L.recordLookup(ledger, row.k, 'empty', today)[row.k];
+      ledger[row.k] = L.recordLookup(ledger, row.k, 'empty', today, L.GS_BUILD)[row.k];
       if (settled) { wrote[row.k] = settled; kept++; }
       continue;
     }
     filled++;
     wrote[row.k] = settled ? Object.assign({}, add, settled) : add;
     if (settled) kept++;
-    ledger[row.k] = L.recordLookup(ledger, row.k, 'found', today)[row.k];
+    ledger[row.k] = L.recordLookup(ledger, row.k, 'found', today, L.GS_BUILD)[row.k];
   }
   if (kept) say(kept + ' vague note(s) kept after their one try');
 
@@ -204,7 +233,6 @@ async function main() {
     say('fields written: ' + Object.keys(fields).sort()
       .map(f => f + ' ' + fields[f]).join(', '));
   }
-  if (DRY) { say('dry run: nothing written'); return; }
 
   /* One PATCH per entry, of exactly the fields that were absent. A whole-entry
      write would put back whatever this job happened to read at the start, and

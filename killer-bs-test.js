@@ -17025,6 +17025,83 @@ sec('§235 what is worth looking up twice');
   eq('an unreadable date means ask again',
     L.shouldLookUp({ f: { ok: 0, no: 1, at: 'whenever' } }, 'f', today), true);
 
+  /* ASKED AGAIN ONLY BY A SERVICE THAT HAS CHANGED. Three empty answers stop
+     an entry for good, which is right while the thing being asked is the same
+     thing - and wrong once the service answers through a different model and
+     a different prompt. The build on the record is what tells those apart;
+     a date cannot. */
+  const stopped = { s1: { ok: 0, no: 3, at: today, gs: '2.6.14' } };
+  eq('the same service is not asked twice',
+    L.shouldLookUp(stopped, 's1', today, '2.6.14'), false);
+  eq('a changed service reopens it',
+    L.shouldLookUp(stopped, 's1', today, '2.6.15'), true);
+  /* THE OLD BEHAVIOUR IS WHAT EVERY EXISTING CALLER GETS. The note ledger
+     shares this door and passes no build, so a fourth argument that changed
+     the three-argument answer would quietly reopen every given-up note. */
+  eq('no build named, no reopening',
+    L.shouldLookUp(stopped, 's1', today), false);
+  /* A MISS RECORDED BEFORE THE FIELD EXISTED reads as older than any build,
+     so it is worth one more ask and no more - the next empty answer stamps
+     the current service and stops it again. */
+  eq('a miss with no service on it is asked once more',
+    L.shouldLookUp({ s2: { ok: 0, no: 3, at: today } }, 's2', today, '2.6.14'),
+    true);
+  /* AND A RESTING ENTRY IS REOPENED TOO, for the same reason as a given-up
+     one: a rest is a rest from a service that has now changed. Measured on
+     the live ledger, this is the whole population - 0 entries had reached the
+     give-up cap and 92 were resting, so a rule that reopened only the
+     given-up ones would have had nothing at all to do. A second miss rests
+     180 days, which is how long that would have parked the work for. */
+  eq('a resting entry is reopened when the service moves',
+    L.shouldLookUp({ s3: { ok: 0, no: 2, at: today } }, 's3', today, '2.6.99'),
+    true);
+  eq('and it still rests while the service is the same',
+    L.shouldLookUp({ s3b: { ok: 0, no: 2, at: today, gs: '2.6.14' } }, 's3b',
+      today, '2.6.14'), false);
+  eq('an untouched entry is asked whatever the build',
+    L.shouldLookUp({}, 's4', today, '2.6.14'), true);
+
+  /* THE SERVICE THAT GAVE THE ANSWER IS WRITTEN DOWN, or nothing above can
+     be decided. */
+  eq('a miss records the service that produced it',
+    L.recordLookup({}, 'r1', 'empty', today, '2.6.14').r1.gs, '2.6.14');
+  eq('a caller that names no service leaves it empty',
+    L.recordLookup({}, 'r2', 'empty', today).r2.gs, '');
+  eq('and the miss is still counted',
+    L.recordLookup({}, 'r3', 'empty', today, '2.6.14').r3.no, 1);
+
+  /* A REVIVAL ASKS ONLY WHAT A LABEL MUST STATE. An entry reaches three
+     misses mostly by being asked for a grain bill, and 236 of this library's
+     261 gapped entries are short of nothing else - so a revival that asked
+     about everything would spend its whole budget re-asking the one question
+     whose blank means NONE rather than UNKNOWN. */
+  const revive = [
+    { k: 'v1', name: 'Label Gap', proof: null, dist: 'H', sub: 'bourbon',
+      tn: { nose: 'a', palate: 'b' },
+      mash: '75% corn, 21% rye, 4% malted barley' },
+    { k: 'v2', name: 'Mash Gap Only', proof: 90, dist: 'H2', sub: 'bourbon',
+      tn: { nose: 'a', palate: 'b' } }
+  ];
+  const stale = { v1: { ok: 0, no: 3, at: today, gs: 'old' },
+                  v2: { ok: 0, no: 3, at: today, gs: 'old' } };
+  const rev = L.libraryLists(revive, stale, today, '2.6.14');
+  eq('the label gap is revived', rev.todo.length, 1);
+  eq('and it is the one short of a label fact', rev.todo[0].k, 'v1');
+  eq('it is asked only about the label', JSON.stringify(rev.todo[0].missing),
+    JSON.stringify(['proof']));
+  eq('the row says it is a second asking', rev.todo[0].again, true);
+  eq('and carries what it already answered', rev.todo[0].misses, 3);
+  /* THE MASH-ONLY ENTRY IS NOT REVIVED AT ALL, and it is still counted as
+     given up rather than quietly dropped. */
+  eq('the mash-only entry keeps resting',
+    rev.waiting.filter(r => r.k === 'v2').length, 1);
+  eq('and the same list still reports it as given up', rev.stopped, 1);
+  /* AND THE SAME SERVICE REVIVES NOTHING. */
+  const fresh = { v1: { ok: 0, no: 3, at: today, gs: '2.6.14' },
+                  v2: { ok: 0, no: 3, at: today, gs: '2.6.14' } };
+  eq('nothing is revived by the service that gave up',
+    L.libraryLists(revive, fresh, today, '2.6.14').todo.length, 0);
+
   /* The plan is the estimate AND the work, so the number approved and the
      number run cannot disagree. */
   const products = [
@@ -20248,8 +20325,17 @@ sec('§269 the library in three lists');
   eq('and a tenth is still a year', L.restDays(10), 365);
   const gone = L.libraryLists([{ k: 's', name: 'Stopped' }, { k: 'r', name: 'Resting' }],
     { s: { no: 3, at: today }, r: { no: 1, at: today } }, today);
+  /* NAMED RATHER THAN INDEXED BLIND. This read `gone.waiting[1].dueIn`, so a
+     change that emptied the waiting bucket threw here and took the whole
+     suite's summary with it - every assertion after this line, and the
+     reported failures of every one before it, were lost to a TypeError. A
+     sentinel rather than `(... || {}).dueIn`, because JSON.stringify writes
+     undefined as null and the absent row would have compared EQUAL to the
+     null this is asserting. */
   eq('a stopped entry waits last, with no date, and is counted',
-    [gone.waiting.map(x => x.k).join(''), gone.waiting[1].dueIn, gone.stopped], ['rs', null, 1]);
+    [gone.waiting.map(x => x.k).join(''),
+      gone.waiting[1] ? gone.waiting[1].dueIn : 'no second row',
+      gone.stopped], ['rs', null, 1]);
   {
     const two = [{ k: 'a' }, { k: 'b', stopped: true }];
     eq('it counts the entries and names the ones given up on',

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.90  Build 2026-12-10 12:10 AM ET
+     Version : v2.9.91  Build 2026-12-10 12:38 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.91  2026-12-10  A service that has changed is a new question, so an entry it once knew nothing about is asked again - once, and only about the facts a label must…
 // v2.9.90  2026-12-10  Pour it against its own younger self, the portrait shuttles both ways, and an unknown fact stops being reported as an absence.
 // v2.9.89  2026-12-09  The desktop gets measured, Cooper understands plurals, and the shelf stars stop running under Pour it.
 // v2.9.88  2026-12-09  A bottle somebody else brought still pours the flight.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.84  2026-12-09  The shelf row, rebuilt around the name - and the star and the score became one control.
 // v2.9.83  2026-12-09  Your shelf rows now carry the colour of the whisky in the bottle, where the cask and the years say what that colour is.
 // v2.9.82  2026-12-09  The first build of the v3.0 repaint, and it is the guard rather than the paint: nothing in this project measured contrast, so a new palette could…
-// v2.9.81  2026-12-09  Double-checking that a flight is still viable found that Open it never saved at all, and that nine screens left the flights answering from data that…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3499,8 +3499,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.90';
-const BUILD_TIME  = '2026-12-10 12:10 AM ET';
+const APP_VERSION = '2.9.91';
+const BUILD_TIME  = '2026-12-10 12:38 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -20602,7 +20602,7 @@ L.sealedPrompt = function (key, bottles, product) {
 /* A bottle that came back empty is asked about again only after a good
    chunk of time. See L.MISS_REST. */
 
-L.recordLookup = function (ledger, key, outcome, today) {
+L.recordLookup = function (ledger, key, outcome, today, build) {
   if (!key) return ledger || {};
   const out = Object.assign({}, ledger || {});
   const was = out[key] || { ok: 0, no: 0 };
@@ -20610,7 +20610,15 @@ L.recordLookup = function (ledger, key, outcome, today) {
   out[key] = {
     ok: was.ok + (outcome === 'found' ? 1 : 0),
     no: outcome === 'found' ? 0 : was.no + 1, // a hit clears the doubt
-    at: today || ''
+    at: today || '',
+    /* WHICH SERVICE SAID SO. The date cannot tell "this exact machine has
+       already answered this" from "the service has changed since it did", and
+       those want opposite answers: the first must never be paid for twice and
+       the second is the only honest reason to re-ask. A caller that passes no
+       build leaves this empty, which reads as older than any build - so the
+       misses recorded before this field existed are each worth one more ask
+       and no more. */
+    gs: build || ''
   };
   return out;
 };
@@ -20627,9 +20635,22 @@ L.lookupDaysSince = function (then, today) {
    months. Look up now on the Still missing list can still ask one. */
 L.MISS_GIVE_UP = 3;
 
-L.shouldLookUp = function (ledger, key, today) {
+L.shouldLookUp = function (ledger, key, today, build) {
   const st = (ledger || {})[key];
   if (!st || !st.no) return true;
+  /* A SERVICE THAT HAS CHANGED IS A NEW QUESTION, and that is the whole of
+     the rule - it reopens an entry whether it was resting or given up on.
+     Both states exist for one reason: asking the SAME deployment the same
+     question again cannot produce a new answer. Once the deployment differs
+     that reason is gone, and keeping a two-miss entry asleep for its 180 days
+     parks real work for half a year against a service that no longer exists.
+
+     `build` is opt-in, so with none this answers exactly as it always did -
+     which the note ledger and every existing caller rely on. An entry whose
+     record names no service reads as older than any build, so it is worth one
+     more ask and no more: the next empty answer stamps the current service
+     and the rest begins again. */
+  if (build && String(st.gs || '') !== String(build)) return true;
   if (st.no >= L.MISS_GIVE_UP) return false;
   /* Rested for as long as the number of misses has earned: a week, then
      six months, then a year. See L.MISS_REST. */
@@ -20644,7 +20665,7 @@ L.shouldLookUp = function (ledger, key, today) {
    list. */
 /* The library in three lists: done, needs doing, and waiting to try again.
    Exhaustive and non-overlapping, which is asserted. */
-L.libraryLists = function (products, ledger, today) {
+L.libraryLists = function (products, ledger, today, build) {
   const done = [], todo = [], waiting = [];
   /* Houses that have already said, three times, that they do not publish a
      grain bill. Computed once for the whole run rather than per entry. */
@@ -20660,9 +20681,29 @@ L.libraryLists = function (products, ledger, today) {
     if (!open.length) { done.push({ k: p.k, name: p.name, score: 100 }); return; }
     const row = { k: p.k, name: p.name, missing: open,
                   score: L.entryScore(p) };
-    if (L.shouldLookUp(ledger, p.k, today)) { todo.push(row); return; }
     const st = (ledger || {})[p.k] || {};
+    /* ON EVERY ROW, not only the ones left waiting: a revived row is in the
+       queue, and how many times it has already come back empty is the whole
+       of what a report about it has to say. */
     row.misses = st.no || 0;
+    if (L.shouldLookUp(ledger, p.k, today)) { todo.push(row); return; }
+    /* GIVEN UP ON, BUT THE SERVICE HAS CHANGED - SO ASK, AND ONLY ABOUT WHAT
+       A LABEL MUST STATE. The same door answers, with the build this time,
+       rather than this place deciding the rule a second time (30d). The
+       narrowing is the point: an entry reaches three misses mostly by being
+       asked for a grain bill, and L.GAPS_ON_THE_LABEL is the list of facts
+       whose absence means UNKNOWN rather than NONE - re-asking the rest is
+       how numbers get invented. Nothing left on the label means nothing to
+       revive it for, so it keeps resting. */
+    if (L.shouldLookUp(ledger, p.k, today, build)) {
+      const onLabel = open.filter(g => L.GAPS_ON_THE_LABEL.indexOf(g) >= 0);
+      if (onLabel.length) {
+        row.missing = onLabel;
+        row.again = true;
+        todo.push(row);
+        return;
+      }
+    }
     row.stopped = row.misses >= L.MISS_GIVE_UP;
     row.rest = L.restDays(st.no);
     row.since = L.lookupDaysSince(st.at, today);
@@ -65911,7 +65952,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.90</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.91</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
