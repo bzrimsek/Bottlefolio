@@ -222,7 +222,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,372 assertions
+node killer-bs-test.js    # 9,409 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1212,7 +1212,7 @@ re-checked against the file that day rather than copied forward.
   POUR ladder deliberately keeps them**: a buddy sitting in your room still
   gets a pour out of your bottle and your own log is the only record of it,
   so it is only where the two lists stand side by side that one has to
-  give. Both call sites are SCREEN code, which 9,372 assertions cannot see
+  give. Both call sites are SCREEN code, which 9,409 assertions cannot see
   (rule 30) - the walk drives `flightGuestRow` and `flightGuests` directly
   with a linked guest and a real buddy, because a mutant that drops the
   buddy list survives the whole suite.
@@ -1449,7 +1449,90 @@ behind it.
   carries its meaning, `data-ink-color`, from the same expression that paints
   it - so the claim and the paint cannot drift apart.
 
-- **AND A CONTROL'S OWN WORDS ARE MEASURED BY NEITHER WALK** (2026-12-10).
+- **ONE TOKEN WAS DRAWING BOTH A HAIRLINE AND A CONTROL'S SHAPE.** `--line`
+is right for a divider, where faint is the point, and far too faint for the
+edge of a card or a button - 1.59:1 by day and **1.27:1 at night**, against
+the 3:1 WCAG 1.4.11 asks of a control. A row of toggles, the spin filters
+and the four "what are you doing" frames all came out as smudges on a
+phone. The same fault `--ink-deep` had, and again only a second theme made
+it visible. `--edge` is the boundary and `--line` stays the hairline; 27
+whole borders moved. **Solved against the ground that BINDS** - the paper
+by day, since a card sits on it, and the card at night: 3.82/3.15 and
+3.17/3.54.
+
+**AND THE CONTRAST WALK SKIPPED EVERY ONE-CHARACTER LABEL.** `txt.length <
+2` passed over `+`, `-`, the reset glyph, the gear and a star. The map's
+zoom buttons were **1.14:1, white on white, for as long as the dark theme
+has existed**: the button hard-codes a light ground on purpose, because the
+map is a light illustration in both themes, and its glyph was `--ink-deep`,
+which FLIPS. Ink flips at night and chrome does not, so the glyph is
+`--ink-ground`. One character is still a word somebody has to read.
+
+**THE MASTHEAD HELD TWO CONTROLS WITH ONE DESTINATION.** A 44px status dot
+beside a 44px gear, both opening Settings, one of them a light that had to
+be explained. The gear carries the status now - and it says it in words in
+the title and the aria-label, because colour alone fails 1.4.1 and because
+"saved in this browser only" was never going to fit in a dot. It took four
+hard-coded hexes with it: the ratchet came down 104 to 97.
+
+**THE MAP'S PLACE LIST WAS TEN TYPED PLACES.** The world, the US, Kentucky,
+Bardstown, Tennessee, Scotland, Islay, Speyside, Ireland, Midleton - a
+world beside two towns beside two countries, and no connection to any
+shelf. Somebody owning nothing from Bardstown still got Bardstown; eight
+Colorado bottles got nowhere to go. **The names are canon and the geometry
+is derived**: countries from `countryPos`, US states from `stateOf`, Scotch
+regions from `L.SCOTCH_REGIONS`, and a place is framed by the box its own
+pins make or by the canon polygon where there is one. Nothing in
+`L.mapPlaces` is a coordinate somebody typed. **And it nests** - eight
+countries plus fifteen states plus six regions is a row nobody reads, so a
+country opens its own places.
+
+- **A POLYGON THAT PLACES NOTHING IS NOT A POLYGON.** The canon carries
+  District of Columbia as an EMPTY array, which is truthy - so the state
+  holding three of his bottles took the polygon road, got no box, and
+  dropped off the row entirely.
+- **EVERY PIN DREW ITS NAME AND NOTHING ASKED WHETHER TWO LANDED TOGETHER.**
+  Scotland at distillery zoom was a pile - Bunnahabhain over Bruichladdich
+  over Bowmore. `L.labelPick` keeps the biggest pin's name and measures from
+  the CHARACTER COUNT rather than `getBBox`: this runs on every frame of a
+  pinch, and it keeps the decision in the engine, where a box of zeros on a
+  hidden screen cannot make it vacuous.
+- **AND THE SHADED LAND WAS DEAD GROUND.** US states have been shaded and
+  clickable all along, and at world zoom the United States is most of the
+  map with a dot on it - tapping the country did nothing. `L.nearestPin`
+  answers which pin a tap meant, within `L.LAND_TAP` of the view, so the
+  ocean stays dead. **The drag test is in SCREEN PIXELS**: during a pan the
+  view moves with the finger, so the map coordinate under the pointer barely
+  changes - which is why panning works, and why a drag measured that way
+  reads as no travel and every pan would have opened a country.
+
+**COOPER'S CONVERSATION WAS KEPT BY NOTHING.** `L.guideThread` has capped it
+at forty turns since it was written, under a comment saying it survives "a
+redraw, a reload, coming back tomorrow" - and `guide` was never added to
+`KEYS`, so every word died with the page. The cap was trimming a transcript
+with nowhere to go. It is local and not synced: a thread is forty turns of
+prose, `SYNC_KEYS` pushes on every save, and a conversation belongs to the
+moment and the device rather than to the shelf. `privacy.html` says so now.
+
+- **A STORED `null` IS NOT A SHAPE, AND `typeof null` IS `'object'`** - so a
+  stored null passed every test in `load()` and replaced an object default
+  with nothing, leaving the next reader to throw on a field of it. That is a
+  hole under every key, not just this one. **The suite cannot see `load()`**
+  (rule 30), so the walk is the only thing that can check it, and a mutant
+  proves it does.
+- **`L.guideFresh` IS THE ONE DOOR** to an empty conversation. The shape was
+  about to be written in three places - the state's default, the screen's
+  first draw and the walk's reset, which it already was, ten times.
+
+**AND THE JOIN-ME BUTTON COUNTED A DIFFERENT ROOM FROM THE VENN ABOVE IT.**
+The Venn is drawn for the buddies switched ON; the button is drawn for
+everyone whose shelf has landed. So a screen read **33** in the centre of a
+diagram and **1 to choose from** directly beneath it - both true, and
+together a mistake. The room panel's own comment says this of the region
+cells it already removed for it: *"the reader is right every time: it is
+the screen's job to be unambiguous"*. `L.joinMeSay` names the room.
+
+**AND A CONTROL'S OWN WORDS ARE MEASURED BY NEITHER WALK** (2026-12-10).
   A field's VALUE is not a text node, so the `SHOW_TEXT` walk never reaches
   it, and a control is not a declared `data-ink` mark. `font:inherit`
   carries the FACE and not the COLOUR, and the browser's own stylesheet
@@ -1469,7 +1552,7 @@ behind it.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
-9,372 assertions green: a Penelope question answered "nothing" above a card
+9,409 assertions green: a Penelope question answered "nothing" above a card
 offering "a stronger Penelope", and a Manzanilla ask said the bottle "may
 not exist". `answers.js` reads the sentences — it drives the planning
 answer with real questions against BZ's real shelf and fails on a screen

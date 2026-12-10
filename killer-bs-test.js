@@ -1882,19 +1882,148 @@ eq('clampZoom takes no layer any more', L.clampZoom.length, 1);
 
 sec('flying to a place');
 const worldFull = { x: -100, y: -70, w: 200, h: 140 };
-const isl = L.MAP_PLACES.find(p => p.id === 'islay');
+const isl = { id: 'islay', label: 'Islay', lon: -6.2, lat: 55.75, span: 0.7 };
 const islayView = L.viewFor(isl, worldFull);
 eq('the view is centered on the place',
   Math.round((islayView.x + islayView.w / 2) * 100) / 100,
   Math.round(L.project(isl.lon, isl.lat)[0] * 100) / 100);
 eq('a tighter span means a smaller window',
   L.viewFor(isl, worldFull).w < L.viewFor(
-    L.MAP_PLACES.find(p => p.id === 'scotland'), worldFull).w, true);
-eq('the world view fills the map',
-  L.viewFor(L.MAP_PLACES.find(p => p.id === 'world'), worldFull).w, 200);
-eq('every place has a span', L.MAP_PLACES.every(p => p.span > 0), true);
-eq('every place has coordinates',
-  L.MAP_PLACES.every(p => isFinite(p.lon) && isFinite(p.lat)), true);
+    { lon: -4.2, lat: 57.2, span: 8 }, worldFull).w, true);
+eq('the world view fills the map', L.viewFor(L.MAP_WORLD, worldFull).w, 200);
+
+sec('a conversation with nothing in it yet');
+/* The shape was about to be spelled out in three places - the state's
+   default, the screen's first draw and the walk's reset. */
+const fresh = L.guideFresh();
+eq('a fresh conversation starts in chat', fresh.stage, 'chat');
+eq('and with an empty thread', fresh.thread.length, 0);
+eq('each one is its own object, so two cannot share a thread',
+  L.guideFresh().thread === L.guideFresh().thread, false);
+
+sec('a tap on the land');
+/* At world zoom the United States is most of the map and the pin on it is
+   a dot - so tapping the shaded shape did nothing, because only the dot
+   carried the handler. */
+const landPins = [{ x: 0, y: 0 }, { x: 10, y: 0 }];
+eq('a tap on a pin finds it', L.nearestPin(landPins, 0.5, 0, 2), 0);
+eq('a tap nearer the second finds the second',
+  L.nearestPin(landPins, 9, 0, 2), 1);
+eq('a tap in the ocean finds nothing',
+  L.nearestPin(landPins, 5, 0, 2), -1);
+eq('no reach means nothing is ever found',
+  L.nearestPin(landPins, 0, 0, 0), -1);
+eq('a pin with no coordinates is skipped',
+  L.nearestPin([{ x: NaN, y: NaN }, { x: 1, y: 0 }], 1, 0, 2), 1);
+eq('nothing to pick from finds nothing', L.nearestPin([], 0, 0, 5), -1);
+eq('the reach is a fraction of the view, not a constant',
+  L.LAND_TAP > 0 && L.LAND_TAP < 0.5, true);
+
+sec('which names the map can show');
+/* Every pin drew its name the moment the zoom passed 2 and nothing asked
+   whether two landed on the same spot - Bunnahabhain over Bruichladdich
+   over Bowmore, three names in one place and none readable. */
+const farApart = [{ x: 0, y: 0, n: 5, label: 'Aaa' },
+  { x: 100, y: 0, n: 3, label: 'Bbb' }];
+eq('two names with room between them both show',
+  L.labelPick(farApart, 1).length, 2);
+const onTopOf = [{ x: 0, y: 0, n: 3, label: 'Bruichladdich' },
+  { x: 0.2, y: 0, n: 9, label: 'Bowmore' }];
+const won = L.labelPick(onTopOf, 1);
+eq('two names on one spot leave one standing', won.length, 1);
+eq('and the bigger pin is the one that keeps its name', won[0], 1);
+eq('a tie goes to draw order, so the answer cannot wobble',
+  L.labelPick([{ x: 0, y: 0, n: 4, label: 'Aaa' },
+    { x: 0.1, y: 0, n: 4, label: 'Bbb' }], 1)[0], 0);
+eq('a longer name takes more room, so it clashes where a short one does not',
+  L.labelPick([{ x: 0, y: 0, n: 2, label: 'Glenfarclas' },
+    { x: 3, y: 0, n: 1, label: 'Oban' }], 1).length, 1);
+eq('the same pair of short names does not clash',
+  L.labelPick([{ x: 0, y: 0, n: 2, label: 'Ar' },
+    { x: 3, y: 0, n: 1, label: 'Ob' }], 1).length, 2);
+eq('names stacked vertically clear each other',
+  L.labelPick([{ x: 0, y: 0, n: 2, label: 'Aaa' },
+    { x: 0, y: 9, n: 1, label: 'Bbb' }], 1).length, 2);
+eq('no font size means nothing is placed', L.labelPick(farApart, 0).length, 0);
+eq('no items means nothing is placed', L.labelPick([], 1).length, 0);
+
+sec('what the join-me button says');
+/* It sits under a Venn counting a DIFFERENT room: the Venn is the buddies
+   switched on, the button is everyone whose shelf has landed. */
+eq('past two shelves it names the room it counted',
+  L.joinMeSay(1, 6), 'Join me for a pour \u2014 1 that all 6 of you own');
+eq('two shelves need no naming - the Venn counts the same pair',
+  L.joinMeSay(12, 2), 'Join me for a pour \u2014 12 to choose from');
+eq('one bottle across three is still named',
+  L.joinMeSay(1, 3), 'Join me for a pour \u2014 1 that all 3 of you own');
+eq('a missing count reads as none', L.joinMeSay(null, 4),
+  'Join me for a pour \u2014 0 that all 4 of you own');
+
+sec('the places this shelf is in');
+/* The list is DERIVED now. It was ten typed places - a world, two towns,
+   two US states, three countries and two Scotch regions - with no
+   connection to any shelf. */
+const placeCat = {
+  a: { k: 'a', name: 'A', dist: 'Heaven Hill', sub: 'bourbon', region: null },
+  b: { k: 'b', name: 'B', dist: 'Lagavulin', sub: 'scotch', region: 'Islay' },
+  c: { k: 'c', name: 'C', dist: 'Caol Ila', sub: 'scotch', region: 'Islay' },
+  d: { k: 'd', name: 'D', dist: 'Nikka', sub: 'japanese', region: null }
+};
+const placeBottles = [{ k: 'a' }, { k: 'b' }, { k: 'c' }, { k: 'd' }];
+const placeMap = {
+  usDistilleries: { 'Heaven Hill': [-85.7, 37.7] },
+  distilleries: { 'Lagavulin': [-6.12, 55.63], 'Caol Ila': [-6.11, 55.85] },
+  ieDistilleries: {},
+  states: { 'Kentucky': [[[-89, 36.5], [-82, 36.5], [-82, 39], [-89, 39]]],
+    'District of Columbia': [] },
+  stateOf: { 'Heaven Hill': 'Kentucky' },
+  countryPos: { 'United States': [-98.5, 39.5], 'Japan': [138, 36] },
+  subCountry: { bourbon: 'United States', scotch: 'Scotland',
+    japanese: 'Japan' },
+  worldDist: {}
+};
+const top = L.mapPlaces(placeCat, placeMap, placeBottles, null);
+eq('the world leads the row', top[0].id, 'world');
+eq('a country this shelf owns nothing in is not offered',
+  top.some(p => p.label === 'Ireland'), false);
+eq('a country with a distillery layer opens its own places',
+  (top.find(p => p.label === 'United States') || {}).opens, 'United States');
+eq('a country placed only by the canon position does not open',
+  (top.find(p => p.label === 'Japan') || {}).opens, null);
+eq('a country with no pins still gets the canon span',
+  (top.find(p => p.label === 'Japan') || {}).span, L.PLACE_SPAN);
+eq('every derived place carries a span',
+  top.every(p => p.span > 0), true);
+eq('every derived place carries coordinates',
+  top.every(p => isFinite(p.lon) && isFinite(p.lat)), true);
+const inUS = L.mapPlaces(placeCat, placeMap, placeBottles, 'United States');
+eq('a state is named out of the canon', inUS[0].label, 'Kentucky');
+eq('the state is framed by its canon polygon, not its one pin',
+  inUS[0].span > 5, true);
+const inScot = L.mapPlaces(placeCat, placeMap, placeBottles, 'Scotland');
+eq('a region holding nothing is not offered', inScot.length, 1);
+eq('the region is named out of L.SCOTCH_REGIONS', inScot[0].label, 'Islay');
+eq('the region counts both its bottles', inScot[0].total, 2);
+/* AN EMPTY POLYGON IS TRUTHY, and the canon carries District of Columbia
+   as one - so the state took the polygon road, got no box and dropped off
+   the row with bottles behind it. */
+const dcCat = Object.assign({}, placeCat,
+  { e: { k: 'e', name: 'E', dist: 'Dc Co', sub: 'bourbon', region: null } });
+const dcMap = Object.assign({}, placeMap, {
+  usDistilleries: Object.assign({}, placeMap.usDistilleries,
+    { 'Dc Co': [-77.03, 38.9] }),
+  stateOf: Object.assign({}, placeMap.stateOf,
+    { 'Dc Co': 'District of Columbia' })
+});
+const dc = L.mapPlaces(dcCat, dcMap, placeBottles.concat([{ k: 'e' }]),
+  'United States');
+eq('a state whose canon polygon is empty is still placed',
+  dc.some(p => p.label === 'District of Columbia'), true);
+eq('and it is placed by its own pin',
+  dc.find(p => p.label === 'District of Columbia').span > 0, true);
+eq('a box round nothing is nothing', L.placeBox([]), null);
+eq('a box ignores a point that is not finite',
+  L.placeBox([[1, 1], [NaN, 2]]).lon, 1);
 
 sec('culling to the window');
 const cullWin = { x: -10, y: -10, w: 20, h: 20 };

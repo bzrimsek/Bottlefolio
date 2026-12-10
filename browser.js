@@ -6751,6 +6751,34 @@ function step(n) {
      drives the conversation and reads what came back, which stays true however
      many times the input is destroyed and remade - so nothing could see the
      one thing a phone cares about. */
+  step('a stored null does not become the state');
+  /* typeof null is 'object', so a stored null passed every test in load()
+     and replaced an object default with nothing - leaving the next reader
+     to throw on a field of it. The suite cannot see load(), which is screen
+     code, so this is the only check that can. */
+  {
+    const out = await page.evaluate(() => {
+      const before = localStorage.getItem('kb.guide');
+      localStorage.setItem('kb.guide', 'null');
+      load();
+      const kind = S.guide === null ? 'null'
+        : (S.guide && Array.isArray(S.guide.thread)) ? 'a conversation'
+        : 'something else';
+      const dropped = (typeof DISCARDED !== 'undefined'
+        && DISCARDED.indexOf('guide') >= 0);
+      if (before === null) localStorage.removeItem('kb.guide');
+      else localStorage.setItem('kb.guide', before);
+      load();
+      return { kind: kind, dropped: dropped };
+    });
+    if (out.kind !== 'a conversation') {
+      failures.push('a stored null became ' + out.kind);
+    }
+    if (!out.dropped) {
+      failures.push('a stored null was taken rather than discarded');
+    }
+  }
+
   step('a turn of conversation leaves the box alone');
   {
     /* FULL HEIGHT, which is the condition the fault needs. The app holds its
@@ -6765,7 +6793,7 @@ function step(n) {
       S.guideOn = true;
       try { showGuideTab(); } catch (e) {}
       show('guide');
-      S.guide = null;
+      S.guide = L.guideFresh();
       try { setAppHeight(); } catch (e) {}
       renderGuide();
       const before = document.getElementById('guideSay');
@@ -6910,7 +6938,7 @@ function step(n) {
          appears (nothing is thought about) and the fallback case passes on a
          REMEMBERED answer rather than a fresh reading (2026-09-28). */
       S.guideSaid = {};
-      S.guide = null; renderGuide();
+      S.guide = L.guideFresh(); renderGuide();
       window.postWithRetry = () => Promise.resolve(reply({ said: 'Aye, peat.' }));
       cooperHears('what is peat?');
       await wait();
@@ -6922,7 +6950,7 @@ function step(n) {
          appears (nothing is thought about) and the fallback case passes on a
          REMEMBERED answer rather than a fresh reading (2026-09-28). */
       S.guideSaid = {};
-      S.guide = null; renderGuide();
+      S.guide = L.guideFresh(); renderGuide();
       let calls = 0, sentBack = null;
       window.postWithRetry = (url, body) => {
         calls++;
@@ -6949,7 +6977,7 @@ function step(n) {
          and a service that has lost it must be able to ask for it back, or
          the conversation simply stops working one day. */
       S.guideSaid = {};
-      S.guide = null; renderGuide();
+      S.guide = L.guideFresh(); renderGuide();
       const sent = [];
       let asked = 0;
       window.postWithRetry = (url, body) => {
@@ -6981,7 +7009,7 @@ function step(n) {
          through guideRound - and one that would otherwise reach the model as
          "[object Promise]" and be answered from without complaint. */
       S.guideSaid = {};
-      S.guide = null; renderGuide();
+      S.guide = L.guideFresh(); renderGuide();
       let slowCalls = 0, slowBack = null;
       window.postWithRetry = (url, body) => {
         slowCalls++;
@@ -7023,7 +7051,7 @@ function step(n) {
          appears (nothing is thought about) and the fallback case passes on a
          REMEMBERED answer rather than a fresh reading (2026-09-28). */
       S.guideSaid = {};
-      S.guide = null; renderGuide();
+      S.guide = L.guideFresh(); renderGuide();
       let holdOff = null;
       window.postWithRetry = () => new Promise(f => { holdOff = f; });
       cooperHears('what is peat?');
@@ -7045,7 +7073,7 @@ function step(n) {
          opened two doors and asked for a third with none left, and the
          answer was lost (2026-09-29). */
       S.guideSaid = {};
-      S.guide = null; renderGuide();
+      S.guide = L.guideFresh(); renderGuide();
       const toolsOn = [];
       window.postWithRetry = (url, body) => {
         const b = JSON.parse(body);
@@ -7073,7 +7101,7 @@ function step(n) {
          was a thing you could only watch finish. What arrives afterwards is
          dropped, or it lands on top of the next question. */
       S.guideSaid = {};
-      S.guide = null; renderGuide();
+      S.guide = L.guideFresh(); renderGuide();
       let release = null;
       window.postWithRetry = () => new Promise(f => { release = f; });
       cooperHears('what is peat and how does it get there?');
@@ -7092,7 +7120,7 @@ function step(n) {
          not answer and kept it to itself, so every failure reached the log
          as 'the service answered nothing' (BZ's log, 2026-09-29). */
       S.guideSaid = {};
-      S.guide = null; renderGuide();
+      S.guide = L.guideFresh(); renderGuide();
       window.postWithRetry = () => Promise.resolve(
         reply({ said: '', why: 'API 503 overloaded_error' }));
       cooperHears('why is some scotch smoky?');
@@ -7106,7 +7134,7 @@ function step(n) {
          appears (nothing is thought about) and the fallback case passes on a
          REMEMBERED answer rather than a fresh reading (2026-09-28). */
       S.guideSaid = {};
-      S.guide = null; renderGuide();
+      S.guide = L.guideFresh(); renderGuide();
       window.postWithRetry = () => Promise.reject(new Error('no signal'));
       cooperHears('what is peat?');
       await wait();

@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1229 |
+| functions | 1235 |
 | tables | 274 |
-| carrying a stated purpose | 1000 |
+| carrying a stated purpose | 1004 |
 
 ## Tables
 
@@ -135,7 +135,7 @@ QUESTION, not the name you were going to use.
 - **`L.MAKE_FINER`** — WHICH PAIRS COUNT IS WRITTEN DOWN, not worked out from the strings
 - **`L.MAKE_OF`** — _no comment above it_
 - **`L.MAP_KEYS`** — A map key writes only the entries that changed
-- **`L.MAP_PLACES`** — Places to fly to
+- **`L.MAP_WORLD`** — THE WHOLE MAP
 - **`L.MAP_ZOOM`** — by the tightest cluster
 - **`L.MARK_SAYS`** — WHAT A SPECIAL CLASS IS CALLED
 - **`L.MARKET`** — WHAT THE MARKET MOSTLY MAKES - UNSOURCED, AND MARKED AS SUCH.
@@ -663,6 +663,7 @@ QUESTION, not the name you were going to use.
 - **`L.guideChoices`** — WHAT TO OFFER AT A STEP, when somebody would rather tick than type.
 - **`L.guideCost`** — _no comment above it_
 - **`L.guideDoor`** — THE DOOR HE ASKED FOR, by name, or nothing
+- **`L.guideFresh`** — A CONVERSATION WITH NOTHING IN IT YET
 - **`L.guideGround`** — _no comment above it_
 - **`L.guideHeard`** — Everything else depends on where they are
 - **`L.guideKey`** — _no comment above it_
@@ -791,6 +792,7 @@ QUESTION, not the name you were going to use.
 - **`L.isSealed`** — What a bottle's status MEANS, in one place
 - **`L.isWhisky`** — _no comment above it_
 - **`L.joinHits`** — TWO READINGS OF ONE QUERY, JOINED, FIRST ONE WINNING ORDER
+- **`L.joinMeSay`** — The room panel's own comment says this of the region cells it already
 - **`L.joinMeText`** — and what to look for.
 - **`L.joinParts`** — PARTS JOINED INTO A SENTENCE, without doubling a stop
 - **`L.judgeListing`** — _no comment above it_
@@ -806,6 +808,7 @@ QUESTION, not the name you were going to use.
 - **`L.labelGaps`** — _no comment above it_
 - **`L.labelGuard`** — THE BARCODE, READ LOCALLY BEFORE ANY PAID CALL (zxing is precached and
 - **`L.labelLabel`** — _no comment above it_
+- **`L.labelPick`** — _no comment above it_
 - **`L.labelSame`** — _no comment above it_
 - **`L.labelShow`** — The value as a person reads it, not as stored
 - **`L.labelTake`** — Step three: the edit, built from what was agreed to. `name` never
@@ -886,6 +889,7 @@ QUESTION, not the name you were going to use.
 - **`L.mapFont`** — Type sizes are map units too, for the same reason.
 - **`L.mapLine`** — THE MAP: how far the shelf reaches, and where it does not.
 - **`L.mapPins`** — limits the categories placed, so one function serves every layer.
+- **`L.mapPlaces`** — AND IT NESTS
 - **`L.markReset`** — _no comment above it_
 - **`L.mashbill`** — _no comment above it_
 - **`L.mashByLaw`** — _no comment above it_
@@ -948,6 +952,7 @@ QUESTION, not the name you were going to use.
 - **`L.nearbyLine`** — THE TEXT A TAP PUTS IN THE FIELD, in the shape L.parsePlace reads back -
 - **`L.nearestBy`** — _no comment above it_
 - **`L.nearestGap`** — THE SHORTEST WALK, named once at the top of the chooser rather than by
+- **`L.nearestPin`** — WHICH PIN A TAP ON THE LAND MEANT
 - **`L.nearlyNamed`** — THE SAME BOTTLE BY NAME, allowing the small differences a shop page and a
 - **`L.needsEnhancing`** — DOES THIS BOTTLE STILL NEED NOTES? L.slotOpen holds the whole rule,
 - **`L.needsSignIn`** — _no comment above it_
@@ -1052,6 +1057,7 @@ QUESTION, not the name you were going to use.
 - **`L.pickTaste`** — THE LINE THE CARD PRINTS, every time ("Always name the taste fit").
 - **`L.pinRadius`** — _no comment above it_
 - **`L.pinsInView`** — _no comment above it_
+- **`L.placeBox`** — A BOX ROUND SOME POINTS, in the shape viewFor wants
 - **`L.placeKind`** — A kind is either one of ours or whatever somebody typed instead.
 - **`L.placeLine`** — How it reads back
 - **`L.plainError`** — _no comment above it_
@@ -1106,7 +1112,7 @@ QUESTION, not the name you were going to use.
 - **`L.priceVerdict`** — Is this a good price, for THIS shelf.
 - **`L.probeCandidates`** — _no comment above it_
 - **`L.project`** — _no comment above it_
-- **`L.proofBand`** — THE TEST IS `lo <= n < hi`, which was written out at the two call sites
+- **`L.proofBand`** — _no comment above it_
 - **`L.proofBands`** — THE STRENGTH SPOKE'S ARITHMETIC, lifted for the same reason as the age
 - **`L.proofCell`** — _no comment above it_
 - **`L.proofFaultSay`** — _no comment above it_

@@ -712,7 +712,13 @@ const SCREENS = [
     let tn;
     while ((tn = walk.nextNode())) {
       const txt = (tn.textContent || '').trim();
-      if (txt.length < 2) continue;
+      /* ONE CHARACTER IS STILL A WORD somebody has to read. This skipped
+         anything under two, which is every single-glyph control in the app
+         - the map's + and - and reset, the gear, the ask box's return key,
+         a star. The map's zoom buttons were white on white at night for as
+         long as the dark theme existed and this walk looked straight past
+         them, because "+" is one character. */
+      if (!txt) continue;
       const el = tn.parentElement;
       if (!el || !seen(el)) continue;
       const cs = getComputedStyle(el);
