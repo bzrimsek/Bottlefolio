@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.87  Build 2026-12-09 06:33 PM ET
+     Version : v2.9.88  Build 2026-12-09 07:04 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.88  2026-12-09  A bottle somebody else brought still pours the flight.
 // v2.9.87  2026-12-09  The step through the portrait titles holds its place, and the runner-up names fit one line.
 // v2.9.86  2026-12-09  The filter chips on one scrolling row, which takes a quarter of the screen back.
 // v2.9.85  2026-12-09  A designed flight checks availability again when it is poured, and every screen that reads the shelf is redrawn in one place.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.81  2026-12-09  Double-checking that a flight is still viable found that Open it never saved at all, and that nine screens left the flights answering from data that…
 // v2.9.80  2026-12-09  Five faults found by reading the screens, and the check that finds the first kind.
 // v2.9.79  2026-12-09  Three faults found by reading the screens, and the check that finds the first kind.
-// v2.9.78  2026-12-09  Four checks for the seams, and three faults they found on the way in.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3505,8 +3505,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.87';
-const BUILD_TIME  = '2026-12-09 06:33 PM ET';
+const APP_VERSION = '2.9.88';
+const BUILD_TIME  = '2026-12-09 07:04 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -38777,15 +38777,22 @@ L.tastingForGuest = function (rec, catalog, bottles) {
   };
 };
 
+/* THE IDENTITY OF A POUR ON A FLIGHT: its key where it has one, its name
+   where it has none - a wish pour names a bottling the catalogue has never
+   held, so there is no key to carry. It was spelled out inside
+   flightRunRecord, which is where a run's `pours` list is built, so anything
+   else asking which pour this is was asking a second way (rule 30d). */
+L.pourId = function (p) {
+  return (p && (p.k || p.name)) || '';
+};
+
 L.flightRunRecord = function (f, chosen, riffs, who, guestKeys) {
   const flight = f || {};
   const pick = chosen || {};
-  const coreKeys = (flight.core || [])
-    .map(x => x.k || x.name || '').filter(Boolean);
+  const coreKeys = (flight.core || []).map(L.pourId).filter(Boolean);
 
   // Extensions are unticked by default: designed is not the same as poured.
-  const extKeys = (flight.ext || [])
-    .map(x => x.k || x.name || '').filter(Boolean)
+  const extKeys = (flight.ext || []).map(L.pourId).filter(Boolean)
     .filter(k => pick[k]);
 
   const riffKeys = (riffs || []).filter(Boolean);
@@ -49375,8 +49382,19 @@ function proseBlock(text, foldLabel, cls, whole) {
    what is merely sealed is separated from what is not owned at all, and
    the wishlist takes the ones that need buying - through L.wishAdd, with
    the flight as the reason, so Shop can say why it is on the list. */
-function flightShopping(box, f, onChange) {
+/* `pouring` says a glass is about to be filled rather than a shelf planned.
+   Only then is somebody-brought-it a real answer: on the flight's own page
+   the question is what to buy, and nobody has brought anything yet. */
+function flightShopping(box, f, onChange, pouring) {
   const missing = flightShort(f);
+  /* Read once into a map rather than asked per row: three rows below want
+     the same answer, and three copies of it is three places deciding. */
+  const got = {};
+  flightBrought(f).forEach(k => { got[k] = 1; });
+  /* The row carries the same identity the marks are kept under, which for a
+     wish pour is its NAME: it names a bottling with no catalogue key, and
+     keying on k alone silently marked nothing at all. */
+  const idOf = m => L.pourId(m);
   const card = el('div', 'sheet');
   if (!missing.length) return;
   card.appendChild(el('h3', null, 'To pour this you need'));
@@ -49385,9 +49403,11 @@ function flightShopping(box, f, onChange) {
     const row = el('div', 'item scanrow');
     const left = el('div');
     left.appendChild(el('div', 'nm', m.name));
-    left.appendChild(el('div', 'sub', m.sealed
-      ? 'On your shelf, sealed \u2014 open it and this flight is ready'
-      : 'Not on your shelf'));
+    left.appendChild(el('div', 'sub', got[idOf(m)]
+      ? 'Somebody else is bringing this one'
+      : m.sealed
+        ? 'On your shelf, sealed \u2014 open it and this flight is ready'
+        : 'Not on your shelf'));
     row.appendChild(left);
     /* A SEALED BOTTLE IS A DECISION, AND THE CARD ONLY SAID SO. It read
        "open it and this flight is ready" with nothing to press, which is a
@@ -49399,7 +49419,7 @@ function flightShopping(box, f, onChange) {
       };
       row.appendChild(open);
     }
-    if (!m.have) {
+    if (!m.have && !got[idOf(m)]) {
       const add = el('button', 'chip');
       const on = () => (S.wish || []).some(w => L.sameName(w.name, m.name));
       const paint = () => {
@@ -49416,10 +49436,25 @@ function flightShopping(box, f, onChange) {
       paint();
       row.appendChild(add);
     }
+    /* A BOTTLE THAT IS NOT YOURS CAN STILL BE IN THE GLASS. Somebody brought
+       it, so the flight is not short of it tonight - it is not bought, not
+       wished for, and not a reason to pick another flight. It TOGGLES and
+       the row stays on the list, because a mark made by a mis-tap has to be
+       takeable back and a row that vanished cannot be pressed again. */
+    if (!m.have && pouring) {
+      const mine = el('button', 'chip',
+        got[idOf(m)] ? 'Brought' : 'Someone brought it');
+      mine.onclick = () => {
+        markBrought(f, idOf(m));
+        appLog('flight: ' + m.name + ' brought by somebody else');
+        if (onChange) onChange();
+      };
+      row.appendChild(mine);
+    }
     card.appendChild(row);
   });
   /* One press for the lot, which is the point of a shopping list. */
-  const buy = missing.filter(m => !m.have);
+  const buy = missing.filter(m => !m.have && !got[idOf(m)]);
   if (buy.length > 1) {
     const all = el('button', 'btn wide');
     all.style.marginTop = '9px';
@@ -61592,6 +61627,30 @@ const FLIGHT_GUESTS = {};
    people. */
 const FLIGHT_WITH = {};
 
+/* AND WHICH BOTTLES SOMEBODY ELSE BROUGHT, by flight title, with the same
+   lifetime and for the same reason. A bottle you do not own is short on your
+   shelf for ever and is in the glass tonight, so this is a fact about THIS
+   EVENING and never about the flight, which gets poured again on other
+   nights and from other shelves. */
+const FLIGHT_BROUGHT = {};
+
+/* Only keys this flight actually pours, so a title reused for another
+   design cannot carry a mark over to it. */
+function flightBrought(f) {
+  const core = ((f || {}).core || []).map(L.pourId).filter(Boolean);
+  return (FLIGHT_BROUGHT[(f || {}).title] || [])
+    .filter(k => core.indexOf(k) >= 0);
+}
+
+function markBrought(f, k) {
+  const title = (f || {}).title;
+  if (!title || !k) return;
+  const now = (FLIGHT_BROUGHT[title] || []).slice();
+  const at = now.indexOf(k);
+  if (at >= 0) now.splice(at, 1); else now.push(k);
+  FLIGHT_BROUGHT[title] = now;
+}
+
 /* ONLY THE ONES WHO ARE STILL BUDDIES. A grant revoked between printing and
    pouring must not be named on the record - the same shape as
    flightGuests, and the same reason. */
@@ -61721,15 +61780,44 @@ function flightShort(f) {
   return L.flightMissing(f, S.catalog, S.bottles);
 }
 
+/* WHAT STILL STOPS IT BEING POURED, which is a different question from what
+   the flight is short of and so has a door of its own: a bottle somebody
+   else brought is missing from this shelf and present in the glass. Asked by
+   the gate in front of a run AND by the gate's own sheet, which is why it is
+   not spelled out at either (rule 30d). */
+function flightBlocking(f) {
+  const got = flightBrought(f);
+  return flightShort(f).filter(m => got.indexOf(L.pourId(m)) < 0);
+}
+
 function flightNotReady(f, proceed) {
   openModal('Not ready to pour', m => {
     const draw = () => {
       m.innerHTML = '';
       const left = flightShort(f);
       if (!left.length) { closeModal(); proceed(); return; }
-      m.appendChild(el('div', 'sub', L.sentenceCase(f.title)
-        + ' is short ' + L.flightMissingSay(left) + '.'));
-      flightShopping(m, f, draw);
+      const stop = flightBlocking(f);
+      /* THE SENTENCE FOLLOWS WHAT IS ACTUALLY STOPPING IT. Saying the flight
+         is short two to buy above a Pour it button is a screen contradicting
+         itself, which is the fault answers.js exists to catch. */
+      m.appendChild(el('div', 'sub', stop.length
+        ? L.sentenceCase(f.title) + ' is short '
+          + L.flightMissingSay(stop) + '.'
+        : L.sentenceCase(f.title) + ' is covered \u2014 '
+          + (left.length - stop.length)
+          + ' of its bottles are coming from somebody else.'));
+      flightShopping(m, f, draw, true);
+      /* EVERY GLASS ACCOUNTED FOR, so the evening can be logged - and it is
+         a PRESS, never automatic. Opening a sealed bottle is a fact this
+         device can see, so that still closes the sheet by itself; somebody
+         bringing one is a claim it cannot check, and a mis-tap would
+         otherwise pour the whole flight with nobody asked. */
+      if (!stop.length) {
+        const go = el('button', 'btn wide btn-gold', 'Pour it');
+        go.style.marginTop = '11px';
+        go.onclick = () => { closeModal(); proceed(); };
+        m.appendChild(go);
+      }
       const other = el('button', 'btn ghost wide', 'Pick another flight');
       other.style.marginTop = '11px';
       other.onclick = () => { closeModal(); show('flights'); };
@@ -61740,7 +61828,7 @@ function flightNotReady(f, proceed) {
 }
 
 function confirmRun(f, after, when) {
-  const short = flightShort(f);
+  const short = flightBlocking(f);
   if (short.length) { flightNotReady(f, () => confirmRun(f, after, when)); return; }
   const ext = (f.ext || []).filter(x => x.k || x.name);
   const buddies = Object.keys((SHARED && SHARED.shelves) || {});
@@ -61831,8 +61919,15 @@ function runFlightNow(f, after, when, extra) {
      believes those bottles were never opened. */
   const rec = L.flightRunRecord(f, more.picked, more.riffs, more.who,
     more.guests);
+  /* A GLASS SOMEBODY ELSE BROUGHT IS NOT A POUR OFF THIS SHELF. It leaves
+     the shelf list here and is written below through the away door, which is
+     the one place that decides what a pour of something you do not own looks
+     like: no key, the name instead, so nothing counts a glass against a
+     bottle this shelf has never held. */
+  const brought = flightBrought(f);
   const poured = (f.core || [])
-    .filter(p => L.pourKind(p) === 'shelf' && S.catalog[p.k])
+    .filter(p => L.pourKind(p) === 'shelf' && S.catalog[p.k]
+      && brought.indexOf(L.pourId(p)) < 0)
     .map(p => p.k)
     .concat((rec.ext || []).filter(k => S.catalog[k]))
     .concat((rec.riffs || []).filter(k => S.catalog[k]));
@@ -61852,6 +61947,19 @@ function runFlightNow(f, after, when, extra) {
     S.history.push(e);
     return e;
   });
+  /* THE SAME EVENING, through the away door. Each carries `fl` like every
+     other glass a run logs, so its row takes the room and the place off the
+     flight entry rather than copying them - stamping them on as well would
+     have L.entryPours counting a guest once per glass AND once for the
+     evening. */
+  const broughtAdded = brought.map(k => {
+    const e = L.awayPour((S.catalog[k] || {}).name || k, null, S.catalog,
+      when, null, S.bottles);
+    if (!e) return null;
+    e.fl = rec.flight;
+    S.history.push(e);
+    return e;
+  }).filter(Boolean);
   save_();
   renderFlights(); renderHome(); renderPayline();
   if (after) after();
@@ -61859,13 +61967,17 @@ function runFlightNow(f, after, when, extra) {
      it. Under the host's OWN uid: see L.tastingRecord for why the host
      does not write to a guest. */
   if ((rec.with || []).length && FB.user) {
-    shareTasting(L.tastingRecord(f, poured, S.catalog, rec.with,
+    shareTasting(L.tastingRecord(f,
+      poured.concat(broughtAdded.map(e => e.k || { name: e.away })),
+      S.catalog, rec.with,
       L.myName(S.displayName, FB.user), when),
       'the evening you shared with ' + rec.with.length
         + (rec.with.length === 1 ? ' buddy' : ' buddies'));
   }
 
-  const said = poured.length + ' pours logged'
+  const said = (added.length + broughtAdded.length) + ' pours logged'
+    + (broughtAdded.length
+        ? ', ' + broughtAdded.length + ' somebody else brought' : '')
     + ((rec.riffs || []).length ? ', ' + rec.riffs.length + ' off the list' : '')
     + ((rec.with || []).length ? ', shared with ' + rec.with.length : '')
     + ((rec.g || []).length
@@ -61875,7 +61987,7 @@ function runFlightNow(f, after, when, extra) {
     action: () => {
       // Drop exactly what was just added: the flight by identity, the pours by
       // set membership (not by date, which would take a separate pour).
-      const mine = new Set(added);
+      const mine = new Set(added.concat(broughtAdded));
       /* Every pour being removed gets a tombstone, or the account puts
          them back the next time these two devices meet. */
       S.history.forEach(x => {
@@ -65625,7 +65737,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.87</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.88</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

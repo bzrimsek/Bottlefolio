@@ -1674,6 +1674,28 @@ eq('guests with no buddies is a flight nothing is published for',
   L.flightRunRecord(gFlight, {}, [], [], ['ren-takeda']).hasOwnProperty('with'),
   false);
 
+/* WHICH POUR THIS IS. Its key where it has one, its NAME where it has none:
+   a wish pour names a bottling the catalogue has never held. Keying one of
+   those on k alone marks nothing at all, silently, which is how the first
+   brought-it control toggled back and forth doing nothing - his own flight
+   short of Pappy Van Winkle 15 is exactly that shape. */
+eq('a shelf pour is its key', L.pourId({ k: 'ard10', name: 'Ardbeg Ten' }),
+  'ard10');
+eq('a wish pour is its name',
+  L.pourId({ kind: 'wish', name: 'Pappy Van Winkle 15 Year' }),
+  'Pappy Van Winkle 15 Year');
+eq('a blend is its name', L.pourId({ kind: 'blend', name: "Poor Man's Pappy",
+  parts: ['a', 'b'] }), "Poor Man's Pappy");
+eq('nothing has no identity', L.pourId(null), '');
+eq('and neither has an empty pour', L.pourId({}), '');
+/* AND A RUN'S OWN LIST IS BUILT FROM IT, which is the reason it exists
+   rather than a second answer beside it. */
+eq('a run names its pours by the same door',
+  L.flightRunRecord({ title: 't', core: [{ k: 'ard10' },
+    { kind: 'wish', name: 'Pappy Van Winkle 15 Year' }] }, {}, [], [], [])
+    .pours.join('|'),
+  'ard10|Pappy Van Winkle 15 Year');
+
 /* THE PAPERS. The host card names who is coming; the room's sheets each
    carry one name, and the leak guard reads them because a guest called
    Weller at a Weller flight gives the answer away. */

@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1211 |
+| functions | 1212 |
 | tables | 270 |
-| carrying a stated purpose | 984 |
+| carrying a stated purpose | 985 |
 
 ## Tables
 
@@ -1070,6 +1070,7 @@ QUESTION, not the name you were going to use.
 - **`L.pourForTaste`** — THE GENTLE END OF THE SHELF
 - **`L.pourFrom`** — WHO BRINGS ONE POUR
 - **`L.pourGlasses`** — shelf lacks what the reels ask for.
+- **`L.pourId`** — THE IDENTITY OF A POUR ON A FLIGHT
 - **`L.pourKind`** — _no comment above it_
 - **`L.pourKinship`** — _no comment above it_
 - **`L.pourLabel`** — What to call it on a card or a ladder.

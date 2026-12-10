@@ -439,6 +439,140 @@ function step(n) {
     }
   }
 
+  /* AND A BOTTLE SOMEBODY ELSE BROUGHT GETS THE EVENING POURED. The gate
+     blocks a flight short of a bottle that is not on this shelf, which is
+     right and was the whole of it: an evening where a guest brought one
+     could not be logged as that flight at all. Driven on a flight that is
+     REALLY short of a bottle he does not own - his shelf has them, so
+     nothing is manufactured here - and every glass, the room and the
+     history are put back afterwards.
+
+     THE BROUGHT GLASS MUST NOT CARRY HIS KEY. That is the fault the whole
+     gate exists for, one layer along: logging it as an ordinary pour would
+     count a glass against a bottle this shelf has never held. It is written
+     through the away door, so the row carries the NAME and no key. */
+  step('a bottle somebody else brought still pours the flight');
+  const bro = await page.evaluate(() => {
+    const out = {};
+    const hist = S.history.slice();
+    const marks = JSON.parse(JSON.stringify(
+      typeof FLIGHT_BROUGHT === 'undefined' ? {} : FLIGHT_BROUGHT));
+    try {
+      const f = Object.values(S.customFlights || {}).filter(x =>
+        flightShort(x).some(m => !m.have))[0];
+      if (!f) return { why: 'no flight is short of a bottle he does not own' };
+      out.ran = true;
+      out.title = f.title;
+      out.shortBefore = flightShort(f).length;
+      runFlight(f, null);
+      const sheet = () => document.querySelector('.modal, #modal');
+      const words = () => ((sheet() || {}).textContent) || '';
+      out.gated = words().indexOf('To pour this you need') >= 0;
+      /* Pressing every brought control the sheet offers, redrawing between
+         each: the list is rebuilt on every press, so a handle kept from
+         before one is a handle on a node that has left the page. */
+      for (let i = 0; i < 8; i++) {
+        const b = [...(sheet() || document).querySelectorAll('button')]
+          .filter(x => x.textContent === 'Someone brought it')[0];
+        if (!b) break;
+        b.click();
+      }
+      /* WHAT THE SHEET ACTUALLY OFFERED, so a failure here names it
+         instead of leaving the next reader to guess. */
+      out.saw = [...(sheet() || document).querySelectorAll('button')]
+        .map(x => x.textContent).slice(0, 12);
+      out.sheets = document.querySelectorAll('.modal, #modal').length;
+      out.blocking = flightBlocking(f).length;
+      out.stillShort = flightShort(f).length;
+      /* IT DOES NOT POUR ITSELF: the sheet must still be standing, with a
+         press to make. A mark that ran the evening on its own would read as
+         a pass here if this only checked the log afterwards. */
+      /* THE GATE ITSELF IS STILL STANDING, not merely some sheet. Made to
+         auto-proceed on a mark, this flight opens its CONFIRM sheet instead
+         and writes nothing until Log it - so "a modal is open" and "nothing
+         logged yet" were both still true and the rule went unproven. Its own
+         words are what distinguish the two. */
+      out.gateStands = words().indexOf('To pour this you need') >= 0;
+      out.loggedBeforePress = S.history.length - hist.length;
+      const go = [...(sheet() || document).querySelectorAll('button')]
+        .filter(x => x.textContent === 'Pour it')[0];
+      out.offered = !!go;
+      if (go) {
+        go.click();
+        /* The confirm sheet may follow it for extensions and guests; its
+           own Log it is what writes the evening. */
+        const log = [...(sheet() || document).querySelectorAll('button')]
+          .filter(x => x.textContent === 'Log it')[0];
+        if (log) log.click();
+      }
+      const made = S.history.slice(hist.length);
+      out.logged = made.length;
+      out.flights = made.filter(x => x.kind === 'flight').length;
+      const pours = made.filter(x => x.kind === 'pour');
+      out.pours = pours.length;
+      out.away = pours.filter(x => !x.k && x.away).length;
+      out.named = pours.filter(x => !x.k && x.away && x.fl === f.title).length;
+      /* The key he does not own must appear on NO pour row. */
+      const owe = flightShort(f).filter(m => !m.have).map(m => m.k);
+      out.wrong = pours.filter(x => x.k && owe.indexOf(x.k) >= 0).length;
+    } catch (e) { out.err = String((e && e.message) || e); }
+    try { closeModal(); } catch (e2) { /* nothing */ }
+    S.history.length = 0;
+    hist.forEach(x => S.history.push(x));
+    if (typeof FLIGHT_BROUGHT !== 'undefined') {
+      Object.keys(FLIGHT_BROUGHT).forEach(k => { delete FLIGHT_BROUGHT[k]; });
+      Object.keys(marks).forEach(k => { FLIGHT_BROUGHT[k] = marks[k]; });
+    }
+    const t = document.getElementById('toast');
+    if (t) { t.classList.remove('on'); t.innerHTML = ''; }
+    try { renderFlights(); renderHome(); renderPayline(); } catch (e3) { /* nothing */ }
+    return out;
+  });
+  if (bro.err) {
+    failures.push('brought: the step threw - ' + bro.err);
+  } else if (!bro.ran) {
+    failures.push('brought: proved nothing - ' + bro.why);
+  } else {
+    if (!bro.gated) {
+      failures.push('brought: ' + bro.title + ' poured without the gate, so '
+        + 'there was nothing to answer');
+    }
+    if (bro.blocking) {
+      failures.push('brought: ' + bro.blocking + ' bottle(s) still block the '
+        + 'flight after every brought control was pressed - the sheet ('
+        + bro.sheets + ' in the page) offered [' + (bro.saw || []).join(' | ')
+        + ']');
+    }
+    if (bro.stillShort !== bro.shortBefore) {
+      failures.push('brought: marking a bottle brought changed what the '
+        + 'flight is SHORT of (' + bro.shortBefore + ' to ' + bro.stillShort
+        + ') - it is a fact about tonight, not about the shelf');
+    }
+    if (!bro.gateStands || bro.loggedBeforePress) {
+      failures.push('brought: the mark carried the evening on by itself - '
+        + 'the gate ' + (bro.gateStands ? 'stood' : 'closed') + ' and '
+        + bro.loggedBeforePress + ' entries were logged before any press');
+    }
+    if (!bro.offered) {
+      failures.push('brought: every glass accounted for and no way to pour it');
+    }
+    if (!bro.flights) {
+      failures.push('brought: pressing Pour it logged no flight');
+    }
+    if (!bro.away) {
+      failures.push('brought: the glass was logged with a key, against a '
+        + 'bottle this shelf has never held');
+    }
+    if (bro.away && !bro.named) {
+      failures.push('brought: the brought glass does not point at the '
+        + 'evening, so its row stands with no room and no place');
+    }
+    if (bro.wrong) {
+      failures.push('brought: ' + bro.wrong + ' pour(s) carry the key of a '
+        + 'bottle he does not own');
+    }
+  }
+
   const tiles = await page.locator('#shelfList .tile').count();
   if (!tiles) failures.push('shelf: no type tiles');
   else {
