@@ -489,7 +489,11 @@ no ordinary user could offer. Eighteen checks were green throughout,
 correctly: the app was right, the database disagreed with it, and nothing
 asked the database.
 
-Three nightly jobs ask it now, and they ask different questions:
+Five scheduled jobs ask it now, and they ask different questions. This
+paper said THREE until 2026-12-10 and named `logwatch`, `intake` and
+`livescan`; `libfill` appeared in no paper at all, which is the one that
+matters, because it SPENDS LOOKUPS AND WRITES TO THE SHARED LIBRARY every
+night. A job nothing documents is a job nobody checks:
 
 - **`logwatch.js`** reads what every account's LOG says went wrong. A log
   line exists only because a device wrote one.
@@ -523,6 +527,26 @@ Three nightly jobs ask it now, and they ask different questions:
   uid, because the repository is public, and the live counts come back through
   `shallow=true`, so counting 390 bottles does not pull 390 bottles into a
   cloud runner.
+
+- **`libfill.js`** FILLS THE GAPS IN ENTRIES THE LIBRARY ALREADY HOLDS, which
+  is the half the intake does not do: the intake handles offers ARRIVING, and
+  an entry already in with something missing waited for an admin to press
+  "Look up N due". Nightly at 04:00 UTC, within `LIBFILL_BUDGET` (default
+  100). Every decision is an engine call - `L.libraryLists`, `L.lookupUrl`,
+  `L.parseLookup`, `L.enhanceDiff`, `L.recordLookup` - so the button and the
+  job cannot disagree. It never overwrites: the write is a PATCH of exactly
+  the fields that were absent. **The run is `runFill`, with the asking handed
+  in**, because the whole night used to be welded around a bare `fetch` and
+  this was the one money-spending job with no `--selftest`. It holds
+  seventeen cases now, and the one that earns its place is that **a dry run
+  asks nobody anything** - that guard sat BELOW the asking until 2026-12-09,
+  so the one command for finding out what a run would cost cost exactly what
+  the run cost.
+- **`refdata.js`** is the odd one out: monthly rather than nightly (the 2nd,
+  `refdata.yml`), and it reads the PUBLIC registries rather than the account -
+  Wikidata for distilleries, the TTB label approvals for brand to category.
+  `node refdata.js load` writes the canon the library files houses by. Its
+  `refcache/` is kept between runs as an artifact and is never pushed.
 
 `L.liveFaults` is the judging, in the engine, so the assertion suite tests
 it; `livescan.js` reads and prints, and `node livescan.js --selftest` holds
@@ -1319,6 +1343,8 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `map.json` | regions and distillery geography |
 | `killer-bs-test.js` | the assertions |
 | `intake.js` | **the library's queue, worked nightly** (`.github/workflows/intake.yml`) - offers looked up within a budget, complete ones added, ones that add nothing dropped with the reason, and every entry's `ident` written. Dry run by default; `--selftest` holds the twelve cases a quiet queue cannot prove. The decisions are all engine calls, so it and the admin page cannot disagree |
+| `libfill.js` | **the gaps in entries the library already holds, filled nightly** (`.github/workflows/libfill.yml`) - the half the intake does not do. `runFill` is the night with the asking handed in, so `--selftest` can hold the seventeen cases a quiet queue cannot prove, above all that a dry run asks nobody anything. Every decision is an engine call and the write is a PATCH of only the absent fields |
+| `refdata.js` | **the canon, from the public registries**, monthly (`.github/workflows/refdata.yml`) - Wikidata distilleries and TTB label approvals, shaped by `L.refHouses` / `L.refBrands` / `L.refFill`. `refcache/` is an artifact and is never pushed |
 | `livescan.js` | **what the live DATABASE says about itself** — the only thing in the project that reads the account rather than a snapshot. Nightly, `.github/workflows/livescan.yml`; the judging is `L.liveFaults`, so the suite tests it. `--selftest` holds the fifteen cases a clean night cannot prove |
 | `agree.js` | **where two identity doors contradict each other**, on the real shelf. The spin said no bottle was shared with two buddies and the Venn drew 33 - at one moment, on one shelf, both right about what they asked, because one keyed with `L.shopNorm` and the other with `L.shelfKeyOf`. Every harness drives ONE door at a time and so cannot see two of them disagreeing. A RATCHET rather than a pass: most disagreements are the library doing its job (`W.L. Weller 12` IS `Weller 12`), and `agree.json` records which. A recorded one that STOPS happening fails too - a door that forgets the library is the original fault, and because `shelfKeyOf` falls through to `shopNorm`, breaking the shared half moves both doors in lockstep and shows only by subtraction |
 | `instances.js` | **every row a card can be drawn for**, not the one a fixture picked. One person's card offered Rename and Take off the list and another offered nothing at all, because every harness in the project draws a card ONCE with whichever row came first. It fails on the degenerate end only - an instance with no controls where another has some - and prints the shape of the variation either way |

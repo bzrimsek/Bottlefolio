@@ -74,6 +74,14 @@ jobs:
       - name: Install
         run: npm ci --no-audit --no-fund --ignore-scripts
 
+      # BEFORE IT READS ANYTHING, the way logwatch and livescan do. A complete
+      # library asks nothing and writes nothing, which looks identical whether
+      # this file is right or wrong - and this one SPENDS MONEY, so the case
+      # that must hold is that a dry run asks nobody anything. That guard sat
+      # below the asking until 2026-12-09.
+      - name: The cases a quiet queue cannot prove
+        run: node libfill.js --selftest
+
       - name: Fill what is due
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
