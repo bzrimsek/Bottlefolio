@@ -63,6 +63,50 @@ Two shared rules, as they apply here:
 
 ---
 
+## The paint
+
+**ONE CORNER FOR THE WHOLE APP.** `--radius`, 4px, on 53 card corners -
+61 were written out across four values with nothing saying which was the
+app's. The 18 shapes whose roundness MEANS something keep their own: a pill
+is 999px because it is a pill, a circle is 50% because it is a circle. A
+chip is neither - it is a control, and it takes the app's corner.
+
+**TWO FACES, AND THE DISPLAY FACE IS LARGE OR IT IS NOT USED.** Instrument
+Serif ships ONE weight and no caps variant, so the old inscriptional face
+set uppercase at 600 has no equivalent in it. It is set on the two things
+that are genuinely large - the portrait title and the wordmark - and every
+heading is Archivo. Set on `h1,h2` it was the eighth type setting on three
+screens and the ratchet refused it, correctly: an h1 here is 24px in one
+place and 16px in another, and at 16px a high-contrast serif goes spindly.
+
+**NIGHT FOLLOWS THE PHONE AND HAS NO CONTROL.** `@media
+(prefers-color-scheme: dark)` redefines ONLY token values. A rule written
+inside that block exists in one theme and is how a page comes to draw one
+theme's text on the other's ground. There is no setting, because the device
+already knows and a setting would be a named control to document (9z), guard
+and sync for a question nothing asks.
+
+**`--felt` IS RAISED AT NIGHT, NOT INVERTED.** The app's one dark surface is
+the darkest thing on a daylight screen; beneath a darker card at night it
+reads as a HOLE and the ghost button drawn on it disappears. Emphasis in the
+dark is what comes FORWARD.
+
+**AND ONE TOKEN WAS DOING TWO JOBS, which only a second theme could show.**
+`--ink-deep` was the darkest text colour in 34 places and a dark GROUND in 9
+- the nav bar, the gold button, your own chat bubble - and daylight hid it
+because both wanted the same value. Inverting it put white text on a pale
+bar. **Ink flips at night; chrome does not**, so chrome is `--ink-ground`.
+Before theming anything else, check whether a token is used as both a colour
+and a background.
+
+**THE HEX RATCHET SKIPS BOTH THEME BLOCKS.** It is named "no new hard-coded
+colour outside the theme" and was counting the theme's own tokens, so a
+`:root` definition scored the same as a colour buried in a component rule.
+Measured the same way it came DOWN rather than up, 107 to 104. Never raise
+`HEX_TODAY` to fit a token block - the measurement was wrong, not the number.
+
+---
+
 ## Shape of the file
 
 `index.html` is two halves, and which half code belongs in is not a matter
@@ -1231,6 +1275,41 @@ two names sitting on their own arcs:
   is measured by nothing unless it is named in `SCREENS`**: moving the 1-5
   rungs behind a tab would have taken them out of every phone measurement
   in the file, which is why `SHELF_TABS`' second half is its own row there.
+**AND A COLOUR CHECK CAN BE BLIND TO EVERYTHING OVER ARTWORK**, which is
+how the one check in this project that reads colour went years without
+measuring a gradient (2026-12-10). `stopsOf` applied x1 to `color(srgb ...)`,
+which carries 0-1 floats, and x255 to `rgb()`, which carries 0-255 bytes -
+the exact opposite of its own comment, which had been right all along. The
+shelf's wood board, `rgb(107, 75, 42)`, resolved to
+`[27285, 19125, 10710]`: a ground 255x too bright, whose relative luminance
+pins at 1, so **every dark mark and every dark word sitting on a gradient
+cleared any ratio ever asked of it.** `groundFor` opens a gradient with that
+reader, so it blinded the TEXT walk as much as the new mark check. Two real
+AA failures on the book spines, both older than the repaint, were sitting
+behind it.
+
+- **THREE MUTANTS PASSING IN A ROW IS THE FINDING.** Each was read as a bad
+  mutant and the third one was - a near-white spine against a dark board IS
+  visible. The first two were the parser. A mutant that does not fire is
+  either wrong or standing on a bug, and deciding which costs less than
+  trusting the green.
+- **`fill` ON AN HTML ELEMENT IS NOT ABSENT, it is `rgb(0, 0, 0)`** - the
+  property's initial value. A fallback chain ending in `cs.fill` therefore
+  never falls through: seventeen transparent book spines measured as black
+  against pale paper, 21:1, and were reported as PASSING on every screen.
+  Read `fill` only where `el.ownerSVGElement` says it means something.
+- **A GRADIENT WITH A TRANSPARENT REGION IS NOT THE WHOLE GROUND.** The books
+  row paints a board 5px tall at the foot of a 170px row and is transparent
+  for the other 165, so its one opaque stop made the whole row read as wood -
+  and every spine was judged against the plank it stands ON rather than the
+  card BEHIND it, failing six at 1.18:1. What a mark must be told apart from
+  is what sits behind it.
+- **AND DECORATION CANNOT BE TOLD FROM MEANING BY READING PAINT.** A spine is
+  a gradient with a near-white gloss band and a near-black fore-edge, so "any
+  stop clears 3:1" can never fail it. The mark declares the colour that
+  carries its meaning, `data-ink-color`, from the same expression that paints
+  it - so the claim and the paint cannot drift apart.
+
 - **A selector takes in more shapes than the artwork.** The seven press
   targets are `circle` elements too, so a bare `circle` selector measured
   ten and could take its band from a 21px target inside the drawing. Say

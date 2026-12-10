@@ -629,11 +629,19 @@ const SCREENS = [
        against the whole of what it sits on. color(srgb ...) carries 0-1
        floats and rgb()/rgba() carry 0-255, hence the scale per marker. */
     const stopsOf = img => {
-      const marks = [['color(srgb', 1], ['rgba(', 255], ['rgb(', 255]];
+      /* THE SCALES WERE THE WRONG WAY ROUND, which the comment above had
+         right all along: `color(srgb ...)` carries 0-1 floats and needs
+         x255, `rgb()` carries 0-255 and needs x1. Reversed, a wood shelf of
+         rgb(107, 75, 42) resolved to [27285, 19125, 10710] - a ground 255x
+         too bright, whose luminance pins at 1, so EVERY dark mark and every
+         dark word over a gradient cleared any ratio asked of it. That is
+         three mutants on the book spine passing in a row, and it reached the
+         text walk too, because `groundFor` opens a gradient with this. */
+      const marks = [['color(srgb', 255], ['rgba(', 1], ['rgb(', 1]];
       const out = [];
       let i = 0;
       while (i < img.length) {
-        let best = -1, scale = 255, len = 0;
+        let best = -1, scale = 1, len = 0;
         marks.forEach(([mk, sc]) => {
           const at = img.indexOf(mk, i);
           if (at >= 0 && (best < 0 || at < best)) { best = at; scale = sc; len = mk.length; }
@@ -656,7 +664,18 @@ const SCREENS = [
         const img = cs.backgroundImage;
         if (img && img !== 'none') {
           const st = stopsOf(img);
-          return st.length ? st : null;
+          /* A GRADIENT WITH A TRANSPARENT REGION IS NOT THE WHOLE GROUND.
+             The shelf of books paints a board 5px tall at the foot of a
+             170px row and is transparent for the other 165, so taking its
+             one opaque stop made the WHOLE row read as wood - and every
+             book spine was then measured against the plank it stands on
+             rather than the card behind it, failing six of them at 1.18:1.
+             What a mark must be told apart from is what sits behind it.
+             A fully opaque gradient is still the ground, artwork included. */
+          if (st.length && !/transparent|rgba\([^)]*,\s*0\s*\)/.test(img)) {
+            return st;
+          }
+          if (!st.length) return null;
         }
         const one = solid(cs.backgroundColor);
         if (one) return [one];
@@ -720,28 +739,69 @@ const SCREENS = [
     const ink = [];
     const inkSeen = {};
     let inkUnread = 0;
+    /* A HEX THE MARK NAMED. The declared colour comes from the app's own
+       table and is written #RRGGBB, which no computed-style reader parses. */
+    const hexRgb = v => {
+      const m = /^#([0-9a-f]{6})$/i.exec(String(v).trim());
+      if (!m) return null;
+      const h = parseInt(m[1], 16);
+      return [(h >> 16) & 255, (h >> 8) & 255, h & 255];
+    };
     [].forEach.call(document.querySelectorAll('[data-ink]'), el => {
       if (!seen(el)) return;
       const cs = getComputedStyle(el);
-      const mine = solid(cs.backgroundColor)
-        || solid(cs.borderTopColor) || solid(cs.fill);
-      if (!mine) { inkUnread++; return; }
       const grounds = groundFor(el.parentElement || el);
       if (!grounds) { inkUnread++; return; }
-      const lf = lumOf(mine);
-      let worst = 99, onto = null;
+      /* THE MARK MAY NAME THE COLOUR THAT CARRIES ITS MEANING, and where it
+         does, that is the only colour read. Decoration cannot be told from
+         meaning by reading paint: a book spine is a gradient holding a
+         near-white gloss band and a near-black fore-edge, so "any stop
+         clears 3:1" can never fail it - the fore-edge clears everything,
+         which is how a mutant painting every spine the colour of the card
+         passed twice. So the mark declares it, from the same expression that
+         paints it.
+
+         WITHOUT A DECLARATION it falls back to the paint: every stop of a
+         gradient, then the flat background, then the border, and `fill` ONLY
+         on SVG - on an HTML element `fill` is not absent but `rgb(0, 0, 0)`,
+         the property's initial value, so the first draft measured seventeen
+         transparent spines as black against pale paper, 21:1, and reported
+         them as passing on every screen. */
+      let mines = null;
+      const said = (el.getAttribute('data-ink-color') || '').trim();
+      if (said) {
+        const one = hexRgb(said) || solid(said);
+        if (one) mines = [one];
+      }
+      if (!mines) {
+        mines = (stopsOf(cs.backgroundImage || '') || []).slice();
+        const flat = solid(cs.backgroundColor) || solid(cs.borderTopColor)
+          || (el.ownerSVGElement ? solid(cs.fill) : null);
+        if (flat) mines.push(flat);
+      }
+      if (!mines.length) { inkUnread++; return; }
+      /* A MARK IS TOLD APART IF ANY COLOUR IT CARRIES IS, against each
+         ground it crosses - so the ground it disappears into is the one
+         reported. With a declared colour there is only one to try. */
+      let worst = 99, onto = null, used = null;
       grounds.forEach(g => {
         const lg = lumOf(g);
-        const r = (Math.max(lf, lg) + 0.05) / (Math.min(lf, lg) + 0.05);
-        if (r < worst) { worst = r; onto = g; }
+        let best = 0, pick = null;
+        mines.forEach(m => {
+          const lf = lumOf(m);
+          const r = (Math.max(lf, lg) + 0.05) / (Math.min(lf, lg) + 0.05);
+          if (r > best) { best = r; pick = m; }
+        });
+        if (best < worst) { worst = best; onto = g; used = pick; }
       });
       if (worst >= 3) return;
-      const key = el.getAttribute('data-ink') + '|' + mine.join(',')
+      const key = el.getAttribute('data-ink') + '|' + (used || []).join(',')
         + '|' + onto.join(',');
       if (inkSeen[key]) return;
       inkSeen[key] = 1;
       ink.push(Math.round(worst * 100) / 100 + ':1 (needs 3) '
-        + el.getAttribute('data-ink') + ' rgb(' + mine.join(', ') + ') on rgb('
+        + el.getAttribute('data-ink') + ' rgb('
+        + (used || []).map(v => Math.round(v)).join(', ') + ') on rgb('
         + onto.map(v => Math.round(v)).join(', ') + ')');
     });
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.9.93  Build 2026-12-10 11:50 AM ET
+     Version : v2.9.94  Build 2026-12-10 12:35 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.9.94  2026-12-10  The mark check now measures something, and finding out what it measured found a bug underneath it.
 // v2.9.93  2026-12-10  The repaint: a cooler paper and a near-white card, the gold deepened, Instrument Serif in place of Cinzel and Archivo in place of IBM Plex, and one…
 // v2.9.92  2026-12-10  The library badge stops lying, and one offer is one offer.
 // v2.9.91  2026-12-10  A service that has changed is a new question, so an entry it once knew nothing about is asked again - once, and only about the facts a label must…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.87  2026-12-09  The step through the portrait titles holds its place, and the runner-up names fit one line.
 // v2.9.86  2026-12-09  The filter chips on one scrolling row, which takes a quarter of the screen back.
 // v2.9.85  2026-12-09  A designed flight checks availability again when it is poured, and every screen that reads the shelf is redrawn in one place.
-// v2.9.84  2026-12-09  The shelf row, rebuilt around the name - and the star and the score became one control.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3563,8 +3563,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.9.93';
-const BUILD_TIME  = '2026-12-10 11:50 AM ET';
+const APP_VERSION = '2.9.94';
+const BUILD_TIME  = '2026-12-10 12:35 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -40551,7 +40551,14 @@ function rowBar(b, p) {
 /* ONE BOOK ON THE SHELF OF BOOKS. Lifted out of renderShelf, which was over
    its line ceiling and does not get a bigger one (rule 30f). Every number in
    it - height, width, label, size - is already decided by L.shelfTypeTiles,
-   so what is left here is assembly, which is what a screen is for. */
+   so what is left here is assembly, which is what a screen is for.
+   ONE SOURCE for the colour the spine is painted and the colour it DECLARES
+   as carrying its meaning. Its width is the type's count, so a spine is a
+   mark and not an ornament and is measured against its ground like a map
+   pin - but it is painted as a gradient with a near-white gloss band and a
+   near-black fore-edge, so what the mark IS cannot be read back off its
+   paint: "any stop clears 3:1" can never fail a shape with a dark edge. It
+   says so instead, from the same expression that paints it. */
 function bookTile({ sub, n, height, width, label, size }) {
     // The button is the SLOT, one row tall; the book stands inside it.
     const t = el('button', 'tile');
@@ -40560,7 +40567,10 @@ function bookTile({ sub, n, height, width, label, size }) {
     bk.style.setProperty('--bw', width);
     bk.style.setProperty('--bh', height);
     // The type column's liquid palette, not a second set of colors.
-    bk.style.setProperty('--spine', TYPE_HEX[typeClass({ sub: sub })]);
+    const spine = TYPE_HEX[typeClass({ sub: sub })];
+    bk.style.setProperty('--spine', spine);
+    bk.dataset.ink = 'book spine';
+    bk.dataset.inkColor = spine;
     const nameEl = el('div', 'l', label);
     nameEl.style.fontSize = 'calc(' + size + 'px * var(--scale))';
     bk.appendChild(nameEl);
@@ -42981,8 +42991,29 @@ const TYPE_CLASS = {
 function typeClass(p) {
   return TYPE_CLASS[(p.sub || '').toLowerCase()] || 't-other';
 }
-const TYPE_HEX = { 't-bourbon': '#B4762B', 't-scotch': '#5C6B63', 't-irish': '#8C8034',
-                   't-rye': '#9C4A22', 't-malt': '#7A6142', 't-other': '#6B3550' };
+/* THE BOOK SPINES, AND THEY ARE ONE LUMINANCE ON PURPOSE. A spine is a
+   filled shape carrying its type's name at 10px/600 in cream AND standing
+   against the paper, so it is squeezed from both sides: the label needs
+   4.5:1, which caps how light a spine may be, and the night paper needs
+   3:1, which sets a floor on how dark. That window is narrow - a relative
+   luminance between 0.117 and 0.161 - and four of the six colours sat
+   outside it: bourbon at 3.50:1 and irish at 3.71:1 could not carry their
+   own labels, and the plum fell to 2.02:1 against the night paper. All six
+   sit at 0.138 now, so hue carries the type and every spine reads in both
+   themes - label 5.19, card 5.43, night paper 3.38. The width still carries
+   the count and the label still names the type, so colour is never the only
+   thing saying which book this is.
+
+   MEASURED BY NOTHING UNTIL 2026-12-10: `stopsOf` had its colour scales
+   reversed, so the shelf board resolved 255x too bright and every spine and
+   every word on one cleared any ratio asked of it.
+
+   NOT the same values as the `--t-*` tokens, which paint a 3px row stripe
+   that carries no type and sits only on a card. One number cannot serve a
+   bare stripe and a labelled shape on two grounds; these answer different
+   questions and are measured against different floors. */
+const TYPE_HEX = { 't-bourbon': '#8E5D22', 't-scotch': '#5C6B63', 't-irish': '#72692A',
+                   't-rye': '#A64F24', 't-malt': '#7D6344', 't-other': '#9D4E75' };
 
 function faceText(reelId, v) {
   const reel = L.REELS.find(r => r.id === reelId);
@@ -43612,6 +43643,13 @@ function shortName(s) {
     .replace(/ (Company|Distilling|Spirits|Whiskey)$/, '').replace(/^The /, '');
 }
 
+/* A PIN IS A MARK THAT CARRIES MEANING AND IS NOT TYPE, so the dot declares
+   itself to the contrast walk with `data-ink`: its RADIUS is the house's
+   bottle count, which only works if the dot can be told from the sea behind
+   it - 3:1, what WCAG 1.4.11 asks of a graphical object. The walk reads text
+   nodes and measures no drawing, so without the mark it was never measured;
+   it names its own colour because a declaration beats a selector list kept
+   in the harness. */
 function addPin(svg, xy, n, label, fill, maxN, onTap) {
   const g = svgEl('g');
   g.setAttribute('class', 'pin');
@@ -43619,6 +43657,8 @@ function addPin(svg, xy, n, label, fill, maxN, onTap) {
   const c = svgEl('circle');
   c.setAttribute('cx', xy[0]); c.setAttribute('cy', xy[1]);
   c.setAttribute('fill', fill);
+  c.dataset.ink = 'map pin';
+  c.dataset.inkColor = fill;
   g.appendChild(c);
   const t = svgEl('text');
   t.setAttribute('x', xy[0]); t.setAttribute('y', xy[1]);
@@ -66131,7 +66171,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.93</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.9.94</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
