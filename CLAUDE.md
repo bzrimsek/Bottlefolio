@@ -1,6 +1,6 @@
 # Bottlefolio
 
-A whiskey collection app. One file, `index.html`, about 2.93 MB, plus a
+A whiskey collection app. One file, `index.html`, about 3.01 MB, plus a
 service worker and four Apps Script files. No build step, no framework, no
 bundler — what is in `index.html` is what runs.
 
@@ -223,8 +223,9 @@ that the path does not belong in the repo, not a record of a deletion.
 also asks for.
 
 **The site serves `index.html` with its comments removed.** Since 2026-11-02
-`thin.py` writes the delivered copy: **2,808KB to 1,599KB raw, 944KB to
-455KB gzipped**, which roughly halves a first visit. `index.html` itself is
+`thin.py` writes the delivered copy: **3,086KB to 1,695KB raw, 1,047KB to
+484KB gzipped** (measured 2026-12-10 at v2.9.92; 492KB over the wire from
+the live site), which roughly halves a first visit. `index.html` itself is
 never touched — it stays the source, the file every check tests, and the
 file the named lock is cut from.
 
@@ -275,7 +276,7 @@ stores, where the people installing it are strangers.
 **It keeps no second copy of anything.** At boot it fetches `index.html`
 and slices four things out of it: the `L.` engine (between `const L = {};`
 and the `STATE + RENDER` banner, the same two anchors `engine.js` uses), the
-Firebase config, `APP_VERSION`, and the three SDK urls. So 32,052 engine
+Firebase config, `APP_VERSION`, and the three SDK urls. So 36,037 engine
 lines stay written in one place and the two pages can never disagree about a
 rule — and **`index.html`'s engine anchors are now load-bearing in a second
 file**. It slices a fifth thing since build 2: the lookup address.
@@ -355,7 +356,7 @@ how it comes to be changed in one place only.
 
 One thing it says twice on purpose: the `bz-apps/whisky` node paths. They
 are gathered in one `NODE` map at the top of `admin.html` rather than
-scattered, because `index.html` names them too — 67 sites across 25 distinct
+scattered, because `index.html` names them too — 40 sites across 25 distinct
 paths, with no shared table to read from. One shared path table in the engine is
 the fix and is its own job; half-migrating 67 call sites would leave two
 doors, which is worse than one flagged copy.
@@ -1131,11 +1132,20 @@ re-checked against the file that day rather than copied forward.
   `Object.assign(local, remote)`, so a removed key comes straight back from
   the other device's copy. A value saying "not any more" merges and wins.
   The same reason `asked` is stamped rather than cleared.
-- **A signed-in account's own node is deliberately unbounded.**
-  `bz-apps/whisky/$uid` bounds who writes and not what shape, because a
-  `.validate` on a node whose shape changes with every feature would break
-  weekly. Accepted with its eyes open (REVIEW.md §1.3, 2026-09-03), and the
-  only unbounded write in the app.
+- **Three nodes bound who writes and not what shape, not one.**
+  `bz-apps/whisky/$uid` is the one that was accepted with its eyes open
+  (REVIEW.md §1.3, 2026-09-03): a `.validate` on a node whose shape changes
+  with every feature would break weekly. This paper said it was **the only**
+  such write, and reading all 40 read and write rules on 2026-12-10 found
+  **three** in that class — `$uid`, `view/$uid` and `diagnostics/$uid`, each
+  owner-written with no shape rule. `view/$uid` is the one worth knowing
+  about, because it is the node a BUDDY READS: an account may put anything of
+  any size there and every buddy of theirs fetches it. Three more are
+  unvalidated but admin-only, which is a different risk: `shared`,
+  `shared/stamp` and `shared/catalog`. Everything else is bounded, and the
+  one node every signed-in person can read is tight — `directory/$uid`
+  requires exactly `uid`, `name` and `key`, each 2 to 24 characters, with
+  `$other: false` refusing a fourth field.
 
 ---
 
