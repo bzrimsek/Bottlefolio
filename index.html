@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.3  Build 2026-12-10 08:58 PM ET
+     Version : v2.10.4  Build 2026-12-10 09:38 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.4  2026-12-10  Every screen in the app is measured now, and a bottle's controls are two instead of four.
 // v2.10.3  2026-12-10  Seven CSS rules were drawn by nobody, and the bottle page was measured by nothing.
 // v2.10.2  2026-12-10  Five CSS rules were cancelled by later rules of the same weight, and the gold button was the worst of them.
 // v2.10.1  2026-12-10  A kept conversation needs a way to put it down, or it is the one thing in the app nobody can undo.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.97  2026-12-10  The library decides what a bottle is and the catalogue takes it, a correction has a road out of the app at last, and every button on every screen is…
 // v2.9.96  2026-12-10  The mark takes the gold token in both themes, and the library badge is gone because the offering is automatic.
 // v2.9.95  2026-12-10  THE ADMIN TAB HAD NO FAVICON and had never had one, so a browser drew its own generic page glyph for it - a blank document sitting among the other…
-// v2.9.94  2026-12-10  The mark check now measures something, and finding out what it measured found a bug underneath it.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1861,7 +1861,11 @@ nav button[aria-current="page"]{
 .sheet > .item{grid-template-columns:minmax(0,1fr) auto}
 /* A LIST OF BOTTLES with Age, Price and Proof under headers that sort. */
 .item.bcols,.listhead.bcols{display:grid;gap:8px;
-  grid-template-columns:minmax(0,1fr) 34px 48px 44px;
+  /* 44, NOT 34, FOR AGE. The header cells are sort controls and the head
+     must carry the SAME columns as a row, so a column narrower than the tap
+     floor makes a control narrower than the tap floor. It costs the name
+     10px at phone width. */
+  grid-template-columns:minmax(0,1fr) 44px 48px 44px;
   padding-left:15px;padding-right:11px}
 .listhead.bcols .sorthead:not(:first-child){text-align:right}
 /* The header must carry the SAME columns as a row or the labels stop
@@ -1877,8 +1881,14 @@ nav button[aria-current="page"]{
 .listhead b,.listhead .sorthead{font-weight:600;text-align:right}
 .listhead b:nth-child(1),.listhead b:nth-child(2),
 .listhead .sorthead:nth-child(1),.listhead .sorthead:nth-child(2){text-align:left}
+/* A COLUMN HEADER IS A SORT CONTROL, so it carries the tap floor. At 17px
+   it was under every rule the rest of the app is held to, and only a
+   buddy's shelf showed it on a phone: .listhead.bcols weighs 0,2,0 and the
+   560px rule that hides .listhead weighs 0,1,0, so the hide never applied
+   there. The shelf tab sorts by its chips when the head is hidden; a
+   buddy's shelf has no other sort control, so the head has to work. */
 .sorthead{background:none;border:0;padding:0;font-size:12px;color:var(--mute);
-  cursor:pointer;font-family:inherit}
+  min-height:44px;cursor:pointer;font-family:inherit}
 .sorthead:hover{color:var(--ink-deep)}
 .sorthead[data-on="true"]{color:var(--ink-deep);font-weight:600}
 .sorthead .mk{margin-left:3px}
@@ -3745,8 +3755,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.3';
-const BUILD_TIME  = '2026-12-10 08:58 PM ET';
+const APP_VERSION = '2.10.4';
+const BUILD_TIME  = '2026-12-10 09:38 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10294,8 +10304,8 @@ L.FEATURES = [
      for at the point of choice; the loop is said here, once. */
   { term: 'Whose shelf counts', src: 'Taste, under Spin',
     def: 'One line under Spin saying whose shelves a suggestion has to be open on. It reads Just me, or With Bill, or With 3 buddies, and tapping it opens the names to tick — buddies only, since the question is about a shelf and a typed name has none. Pick one or several. With two or more picked it asks a second question, Any of them or All of us: whether a suggestion needs to be open on one of those shelves or on every one of them. Just me is the default and clears the rest, and a buddy who stops sharing drops out of the pick on its own. Several names are counted rather than listed because the control sits above the machine and must not grow and push it down. It is not a reel because it changes which bottles are in the running, not which is picked.' },
-  { term: 'Giving a bottle away', src: 'the bottle, Retire',
-    def: 'Retire, on any bottle, sealed or open. Gifted, traded and sold ask who got it: a buddy is one tap, anyone else can be typed, or you can skip it. A sealed bottle is not offered finished or drain poured. The bottle leaves your shelf and its page says what became of it — gifted to Kevrin, Sep 10.' },
+  { term: 'Finish it', src: 'on the row of a bottle you own',
+    def: 'One control for a bottle leaving, sealed or open, and it asks why: finished, drain poured, gifted, traded, sold or broken. Gifted, traded and sold ask who got it — a buddy is one tap, anyone else can be typed, or you can skip it. A sealed bottle is not offered finished or drain poured. The bottle leaves your shelf and its page says what became of it — gifted to Kevrin, Sep 10. If it was the LAST one of that bottling it then asks whether the entry comes off your shelf too, so removing something is one journey rather than two.' },
   { term: 'Import an edited library', src: 'the admin page, Library',
     def: 'Export the library, edit it in a spreadsheet, bring it back. It merges rather than replaces: rows left out are untouched, and a blank cell keeps what is there. A name it does not know becomes a new entry, not a rename. It shows what would change, field by field, before anything is written.' },
   { term: 'You and them, together', src: 'Buddies, each buddy',
@@ -10527,8 +10537,8 @@ L.FEATURES = [
       + 'fills the name so the pour is one press from being logged.' },
   { term: 'Worth it?', src: 'after any pour',
     def: 'One question, one tap: again, fine, or not for me. Asked once per bottle, and you can skip it. Again marks it a favorite, which the recommendations read, so the shelf learns from what you drink as well as what you bought.' },
-  { term: 'Do not open', src: 'under a bottle you own',
-    def: 'Open or sealed, on the bottle, sets ONE bottle at a time - a second bottle is a different bottle, and the one you are putting away is not always the one that is open. A third state beside open and sealed: sealed means not yet, do not open means a keeper \u2014 a birth year, an unrepeatable release, a gift. It counts as owned and toward what the shelf is worth, and it is never pourable: the reels cannot land on it and no flight uses it.' },
+  { term: 'Open, Sealed, Do not open', src: 'on the row of a bottle you own',
+    def: 'One picker with three rungs, marked on the one the bottle is in, and it sets ONE bottle at a time - a second bottle is a different bottle, and the one you are putting away is not always the one that is open. Sealed means not yet; do not open means a keeper \u2014 a birth year, an unrepeatable release, a gift. A keeper counts as owned and toward what the shelf is worth, and it is never pourable: the reels cannot land on it and no flight uses it. It is on the bottle\u2019s own row because with two on the shelf a control anywhere else could not say which one it meant.' },
   { term: 'The recap', src: 'Taste › History',
     def: 'What your log holds over a stretch you pick: the last month, the last three months or the last year. Pours, different whiskies, the most poured, the top house, where you went out, away against at home, and how many you rate Good or better against how many below Fine. With a lookup service set, a written summary sits above the counts.' },
   { term: 'Where it came from', src: 'adding a bottle, or tapping one you own',
@@ -10557,12 +10567,13 @@ L.FEATURES = [
     def: 'They act on the WHISKEY: what it is, who made it, what it costs. Look '
       + 'up appears only when something is missing and names what it would go '
       + 'and get. Delete refuses while you still hold a bottle of it \u2014 '
-      + 'retire those first.' },
+      + 'finish those first, and finishing the last one offers the removal '
+      + 'itself.' },
   { term: 'Poured, Find it, Another bottle', src: 'under Your bottle',
     def: 'They act on the BOTTLES you own. Find it searches for somewhere '
-      + 'selling another one, with the name already typed. Open it and Retire '
-      + 'stay on the row of the bottle they act on, because with two on the '
-      + 'shelf a single button could not say which.' },
+      + 'selling another one, with the name already typed. The state picker '
+      + 'and Finish it stay on the row of the bottle they act on, because '
+      + 'with two on the shelf a single control could not say which.' },
   { term: 'Add or edit tasting notes', src: 'on the tasting notes card',
     def: 'Color, nose, palate and finish. Anything you write is marked as '
       + 'yours, so it never passes for a note off a flight card.' } ] },
@@ -42820,6 +42831,58 @@ function tastingCard(p, tn) {
   return tb;
 }
 
+/* TAKING A BOTTLING OFF THE SHELF, by a press or by the shelf running out
+   of it. The Delete button does it at once, with an undo; finishing the
+   last bottle ASKS first, because nobody pressed anything. One function,
+   because the guard is one rule - a shelf still holding one of something
+   keeps its entry - and spelling it in both callers is exactly the copy
+   rule 30d exists for. `ask` is the whole difference between the two, and
+   `instead` is what happens when the shelf says no or the question is
+   declined: a press wants to be told why, a finish wants to carry on to
+   its next question. */
+function removeBottling(k, ask, instead) {
+  const p = prod(k);
+  if (!p) return;
+  if (!L.canDeleteProduct(k, S.bottles)) {
+    if (instead) instead();
+    else toast('Finish its bottles before deleting it');
+    return;
+  }
+  /* No "are you sure?": an undo, holding everything the
+     deletion takes. */
+  const snap = { custom: S.custom[k], edits: S.edits[k],
+    bottles: S.bottles.filter(b => b.k === k) };
+  const go = () => {
+    S.deleted[k] = true; delete S.custom[k]; delete S.edits[k];
+    /* Clear any earlier lift: the merge honors tombstones over the map, so a
+       stale 'd:' mark would cancel this deletion on the next sync.
+       Delete, un-delete, delete again must end deleted. */
+    if (S.removed && S.removed['d:' + k]) {
+      const r2 = Object.assign({}, S.removed);
+      delete r2['d:' + k];
+      S.removed = r2;
+    }
+    S.bottles = S.bottles.filter(b => b.k !== k);
+    save_(); rebuildCatalog(); redrawShelfScreens();
+    show('shelf');
+    toast('Removed ' + p.name.slice(0, 30), { label: 'Undo', action: () => {
+      delete S.deleted[k];
+      /* The lift, under 'd:', is how an un-deletion reaches the other
+         devices: the merge honours it over the deletion (see mergeMap-
+         WithRemovals). */
+      S.removed = L.tombstone(S.removed, 'd:' + k);
+      if (snap.custom) S.custom[k] = snap.custom;
+      if (snap.edits) S.edits[k] = snap.edits;
+      S.bottles = S.bottles.concat(snap.bottles);
+      save_(); rebuildCatalog(); redrawShelfScreens();
+      toast('Back on the shelf');
+    } });
+  };
+  if (!ask) { go(); return; }
+  confirmAsk('That was your last one. Take ' + p.name
+    + ' off your shelf as well?', go, 'Take it off', instead);
+}
+
 function showBottle(k) {
   S.lastList = 'shelf';
   const p = prod(k);
@@ -43025,39 +43088,7 @@ function showBottle(k) {
   });
   _act.spareBtn = spareBtn;
   const delBtn = el('button', 'btn btn-sm ghost danger', 'Delete');
-  delBtn.onclick = () => {
-    if (!L.canDeleteProduct(k, S.bottles)) { toast('Retire its bottles before deleting it'); return; }
-    /* No "are you sure?": an undo, holding everything the
-       deletion takes. */
-    const snap = { custom: S.custom[k], edits: S.edits[k],
-      bottles: S.bottles.filter(b => b.k === k) };
-    (() => {
-      S.deleted[k] = true; delete S.custom[k]; delete S.edits[k];
-      /* Clear any earlier lift: the merge honors tombstones over the map, so a
-         stale 'd:' mark would cancel this deletion on the next sync.
-         Delete, un-delete, delete again must end deleted. */
-      if (S.removed && S.removed['d:' + k]) {
-        const r2 = Object.assign({}, S.removed);
-        delete r2['d:' + k];
-        S.removed = r2;
-      }
-      S.bottles = S.bottles.filter(b => b.k !== k);
-      save_(); rebuildCatalog(); redrawShelfScreens();
-      show('shelf');
-      toast('Removed ' + p.name.slice(0, 30), { label: 'Undo', action: () => {
-        delete S.deleted[k];
-        /* The lift, under 'd:', is how an un-deletion reaches the other
-           devices: the merge honours it over the deletion (see mergeMap-
-           WithRemovals). */
-        S.removed = L.tombstone(S.removed, 'd:' + k);
-        if (snap.custom) S.custom[k] = snap.custom;
-        if (snap.edits) S.edits[k] = snap.edits;
-        S.bottles = S.bottles.concat(snap.bottles);
-        save_(); rebuildCatalog(); redrawShelfScreens();
-        toast('Back on the shelf');
-      } });
-    })();
-  };
+  delBtn.onclick = () => removeBottling(k);
   _act.delBtn = delBtn;
   const h = el('div', 'sheet');
   /* The name and the star on one line: a favorite is a mark ON the bottle,
@@ -43161,35 +43192,40 @@ function showBottle(k) {
     /* The fill level lives on the rail down the left of the page; a slider
        here too would be two controls for one number. */
     r.appendChild(lab);
-    /* A sealed bottle can leave without being opened: gifted, traded,
-       sold and broken happen to sealed bottles, and opening it first would
-       record something false that cannot be taken back. So a sealed row
-       gets Open it AND Retire. */
-    /* AND ITS STATE, ON ITS OWN ROW. A sheet listing the bottles
-       again was a second copy of this list, and a button under the
-       page said nothing about WHICH bottle (BZ, 2026-10-12: 'Where
-       is it. Not obvious'). Open it keeps its own flow, which asks
-       about pouring; the rest are a state and go through one door. */
-    const flip = (want, label) => r.appendChild(stateChip(b, k, want, label));
-    if (L.isOpen(b)) flip('sealed', 'Seal it');
-    if (L.isSealed(b)) {
-      const open = el('button', 'chip', 'Open it');
-      open.onclick = () => openBottle(b, k);
-      r.appendChild(open);
-      flip('keep', 'Do not open');
-    }
-    if (L.isKeeper(b)) flip('sealed', 'Allow opening');
-    /* A sealed bottle can leave without being opened: gifted,
-       traded, sold and broken happen to sealed bottles, and opening
-       it first would record something false. */
-    const out = el('button', 'chip', 'Retire');
+    /* ONE QUESTION WITH THREE ANSWERS, not three buttons. Open, Sealed and
+       Do not open were drawn as two or three separate chips depending on
+       which state the bottle was already in - so the row's controls moved
+       about as you used them, and a sealed bottle showed four controls
+       beside its label, which is what crowded them off a phone. It is the
+       state table itself now, marked on the state the bottle is in.
+       L.setState already allowed any of the three to follow any other; the
+       buttons were the only thing that made it a ladder.
+
+       THROUGH tabChips, which is the one door that draws a row of chips
+       where exactly one is on - the three tab rows and now this. A fourth
+       copy of that loop is what the shape check is for (rule 30d). */
+    const pick = el('div', 'chiprow statepick');
+    r.appendChild(pick);
+    tabChips(pick, L.BOTTLE_STATES, b.status, want => {
+      const res = L.setState(S.bottles, b.id, want);
+      if (!res.ok) { toast(res.why); return; }
+      save_(); showBottle(k); redrawShelfScreens();
+      toast('Now ' + (L.stateNamed(want) || ['', want])[1].toLowerCase());
+    });
+    /* FINISH IT, which is the whole of a bottle leaving. A sealed bottle can
+       leave without being opened - gifted, traded, sold and broken all
+       happen to sealed bottles - so the reason is asked rather than assumed,
+       and the last one of a bottling ends by asking whether the entry goes
+       too. Delete used to refuse until every bottle was retired, which made
+       one idea into two steps in two vocabularies. */
+    const out = el('button', 'chip', 'Finish it');
     out.onclick = () => retireBottle(b, k);
     r.appendChild(out);
     bs.appendChild(r);
   });
-  /* What you DO with the bottle you own. Retire and Open it stay on the
-     row of the bottle they act on — with two on the shelf, a single Retire
-     down here could not say which one. */
+  /* What you DO with the bottle you own. The state picker and Finish it
+     stay on the row of the bottle they act on — with two on the shelf, a
+     single control down here could not say which one. */
   const bActs = el('div', 'sectionacts');
   if (_act.pb) bActs.appendChild(_act.pb);
   if (_act.shr) bActs.appendChild(_act.shr);
@@ -43495,28 +43531,6 @@ function flightsUsingCard(body, k) {
    opening on reload, and the one that kept it did so only because an unrelated
    lookup happened to flush the shelf a moment later. A flight waiting on that
    bottle stayed unpourable however many times you pressed Open it. */
-function openBottle(b, k) {
-  const res = L.setState(S.bottles, b.id, 'open');
-  if (!res.ok) { toast(res.why); return; }
-  save_();
-  showBottle(k);
-  redrawShelfScreens();
-}
-
-/* Opening a sealed bottle, from wherever you are. */
-/* ONE CHIP THAT PUTS A BOTTLE INTO A STATE. On the row of the bottle it
-   acts on, because with two on the shelf a control anywhere else cannot say
-   which one it means - the same reason Retire and Open it live there. */
-function stateChip(b, k, want, label) {
-  const c = el('button', 'chip', label);
-  c.onclick = () => {
-    const res = L.setState(S.bottles, b.id, want);
-    if (!res.ok) { toast(res.why); return; }
-    save_(); showBottle(k); redrawShelfScreens();
-    toast('Now ' + label.toLowerCase());
-  };
-  return c;
-}
 
 /* OPENING THE NEXT SEALED BOTTLE OF A BOTTLING, with the way back. Lived
    inside openSealed's sheet, so the only way to open a bottle without pouring
@@ -43605,6 +43619,12 @@ function askRebuy(k, reason) {
   });
 }
 
+/* FINISHING A BOTTLE: the reason it is leaving, who got it where that is a
+   person, and then - if it was the last of its bottling - whether the entry
+   goes too, which removeBottling asks. Delete used to refuse with "Retire
+   its bottles before deleting it": a dead end naming the next step and
+   declining to take it, so removing a bottling was two journeys in two
+   vocabularies. */
 function retireBottle(b, k) {
   openModal('Why is it leaving?', m => {
   const box = m;
@@ -43658,12 +43678,12 @@ function retireBottle(b, k) {
           appLog('retirement undone: ' + k);
           save_(); showBottle(k); redrawShelfScreens();
         } });
-        /* ANOTHER ONE? Asked here because every retirement lands here, and
-           the moment a bottle is gone is when you know if you want it back. */
-        if (L.awayWishable(prod(k) ? prod(k).name : '', S.catalog,
-            S.bottles, S.wish)) {
-          setTimeout(() => askRebuy(k, reason), 350);
-        }
+        // Another one? The moment a bottle is gone is when you know.
+        const after = () => {
+          if (L.awayWishable(prod(k) ? prod(k).name : '', S.catalog,
+              S.bottles, S.wish)) askRebuy(k, reason);
+        };
+        setTimeout(() => removeBottling(k, true, after), 350);
       };
       if (!needsWho) { done(null); return; }
       openModal(L.titleCase(reason) + ' to whom?', m => {
@@ -59225,8 +59245,15 @@ function peopleChips(row, list, isOn, toggle) {
   return row;
 }
 
+/* AN ID OR THE ELEMENT ITSELF. The three tab rows are in the markup and are
+   found by id; a bottle's state picker is BUILT, one per bottle, and is not
+   in the document yet when it is drawn - so the id lookup silently returned
+   and the picker was never drawn at all. Every one of 299 layout checks
+   passed on that, because they measure what IS on a screen and cannot ask
+   for what should be. */
 function tabChips(rowId, table, on, pick) {
-  const row = document.getElementById(rowId);
+  const row = typeof rowId === 'string'
+    ? document.getElementById(rowId) : rowId;
   if (!row) return;
   /* A TAB ROW DIVIDES THE WIDTH, which an ordinary chip row does not; this
      is the one door that draws all three, so the class is put on here rather
@@ -61576,13 +61603,19 @@ function confirmDone(title, blurb, onDone) {
 // A question with a yes and a no, where neither answer is destructive.
 // confirmDelete says "cannot be undone" and offers a red button, which is
 // the wrong shape for asking whether you meant to log something twice.
-function confirmAsk(question, onYes, yesLabel) {
+/* onNo IS OPTIONAL AND ONLY THE CANCEL BUTTON RUNS IT. A question can have
+   a real second answer rather than a dead end - finishing the last bottle
+   asks whether the entry goes too, and "no" means keep it AND ask about
+   buying another, which "yes" must not. Escape and the overlay still just
+   close: losing an optional follow-up question is harmless, and making
+   every dismissal mean "no" would make them mean something. */
+function confirmAsk(question, onYes, yesLabel, onNo) {
   openModal(question, m => {
     const yes = el('button', 'btn wide btn-gold', yesLabel || 'Yes, log it');
     yes.onclick = () => { closeModal(); onYes(); };
     m.appendChild(yes);
     const no = el('button', 'btn ghost wide', 'Cancel');
-    no.onclick = closeModal;
+    no.onclick = () => { closeModal(); if (onNo) onNo(); };
     m.appendChild(no);
   });
 }
@@ -67047,7 +67080,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.3</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.4</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

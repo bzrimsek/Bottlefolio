@@ -120,7 +120,17 @@ const SCREENS = [
      text inside it and the words painted across the button beside them.
      Drawn with the fill rail up, because the rail takes the left of the page
      and the narrow row is where it goes wrong. */
-  ['bottle', 'showBottle', 'scr-detail', null, null, 'bottle']
+  ['bottle', 'showBottle', 'scr-detail', null, null, 'bottle'],
+  /* AND THE LAST FIVE SCREENS THE NAV DOES NOT REACH. The app holds
+     seventeen and this file drove twelve: a flight being designed, the
+     diagnostics page, a person, a buddy's shelf and Tidy your shelf were
+     measured by nothing at all - which is how the bottle page came to carry
+     five faults nobody had ever looked for. All seventeen now. */
+  ['design', 'flightBuilder', 'scr-design'],
+  ['diag', 'renderDiag', 'scr-diag'],
+  ['tidy', 'openShelfTidy', 'scr-scan'],
+  ['person', 'renderPerson', 'scr-person', null, null, 'person'],
+  ['theirs', 'renderTheirShelf', 'scr-theirs', null, null, 'theirs']
 ];
 
 (async () => {
@@ -1070,6 +1080,26 @@ async function drawScreen(p, entry) {
         S.guests = b.guests;
         GUEST.who = a.key;
         GUEST.others = [b.key];
+      } else if (set === 'person') {
+        /* A PERSON IS A ROW OUT OF L.guestPeople, and the screen returns
+           without drawing when PERSON is unset - so the fixture is the
+           screen. A guest who has had something poured to them, because a
+           person with no pours is the empty state and not this page. */
+        const a = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
+        if (!a) return 'SETUP could not add the guest';
+        S.guests = a.guests;
+        PERSON = L.guestPeople(S.guests, {}, false)
+          .filter(r => r.key === a.key)[0];
+        if (!PERSON) return 'SETUP could not find the person it just added';
+      } else if (set === 'theirs') {
+        /* A BUDDY'S SHELF IS A LIST HANDED IN, so the fixture is a real
+           list off the real catalogue rather than a made-up one: the row
+           that goes wrong is the one with a long name and a price. */
+        const all = Array.isArray(S.catalog) ? S.catalog
+          : Object.values(S.catalog || {});
+        const list = all.slice(0, 40);
+        if (list.length < 10) return 'SETUP had no catalogue to show';
+        THEIRS = { title: 'Nik\u2019s shelf', list: list, opts: {} };
       } else if (set === 'bottle') {
         /* THE WORST ROW THERE IS: two bottles, one open and one sealed, so
            the sealed one draws three controls (Open it, Do not open, Retire)

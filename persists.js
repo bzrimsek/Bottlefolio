@@ -45,26 +45,40 @@ const dir = path.dirname(file);
    BEFORE the snapshot is taken, so a case that needs something on the shelf to
    act on does not measure its own preparation. */
 const CASES = [
+  /* ONE CASE WHERE THERE WERE TWO. Open it and Seal it were separate
+     buttons - openBottle and stateChip, the same write with a different
+     toast - and are one picker now, so there is one control to press.
+     It drives the REAL chip out of the DOM rather than calling a function,
+     because the fault this replaced was a picker that was never drawn at
+     all: a call cannot tell you whether anybody can reach it.
+
+     THE PAGE IS DRAWN IN setup, NOT IN act. showBottle queues a lookup and
+     spendLookups flushes the shelf behind it - the very accident this
+     harness exists to catch - so drawing the page inside the measured act
+     would move the disk for a reason that is not the press. */
   {
-    what: 'Open it, on the bottle page',
+    what: 'the state picker, on the bottle page',
     keys: ['bottles'],
-    by: 'openBottle',
-    act: "(function () {"
-      + " var b = (S.bottles || []).filter(function (x) {"
-      + "   return x.status === 'sealed'; })[0];"
-      + " if (!b) return 'no sealed bottle on the shelf';"
-      + " openBottle(b, b.k); return null; })()"
-  },
-  {
-    what: 'Seal it, the state chip',
-    keys: ['bottles'],
-    by: 'stateChip',
-    act: "(function () {"
+    by: 'the chip somebody presses',
+    setup: "(function () {"
       + " var b = (S.bottles || []).filter(function (x) {"
       + "   return x.status === 'open' && !x.drained; })[0];"
       + " if (!b) return 'no open bottle on the shelf';"
-      + " stateChip(b, b.k, 'sealed', 'Seal it').onclick();"
-      + " return null; })()"
+      + " showBottle(b.k); return null; })()",
+    act: "(function () {"
+      + " var rows = document.querySelectorAll("
+      + "   '#detailBody .instrow .statepick');"
+      + " if (!rows.length) return 'the state picker is not drawn at all';"
+      + " for (var i = 0; i < rows.length; i++) {"
+      + "   var cs = rows[i].querySelectorAll('.chip');"
+      + "   for (var j = 0; j < cs.length; j++) {"
+      + "     if (cs[j].textContent === 'Sealed'"
+      + "         && cs[j].dataset.on !== 'true') {"
+      + "       cs[j].click(); return null;"
+      + "     }"
+      + "   }"
+      + " }"
+      + " return 'no bottle on this page is open'; })()"
   },
   {
     what: 'a score kept, on a bottle nobody has rated',
@@ -203,13 +217,35 @@ function verdict(c, r) {
     say: c.what + ': ' + c.by + ' writes ' + c.keys.join(', ') + ' to disk' };
 }
 
-if (SELFTEST) {
-  /* THE CASES A HEALTHY APP CANNOT PROVE. Every run against a working build
-     returns memMoved and diskMoved together, so the three failing verdicts are
-     never exercised and would rot unnoticed. */
+/* THE CASES A HEALTHY APP CANNOT PROVE. Every run against a working build
+   returns memMoved and diskMoved together, so the failing verdicts are never
+   exercised and would rot unnoticed.
+
+   AND IT RUNS ON EVERY RUN, not only under --selftest. Nothing in
+   checks.json or gate.py asks for --selftest, so the first of these cases
+   sat RED through every build since savedByControl was added to the judge:
+   a selftest nobody runs is a check nobody asks, which is the fault the
+   checks.json guard exists to catch one floor up. The judge is proved
+   before the app is driven, because a broken judge makes everything below
+   it meaningless - the order logwatch's nightly job uses for the same
+   reason. `loud` is the difference: under --selftest it reports every case,
+   and on an ordinary run it says nothing unless something is wrong. */
+function selftest(loud) {
   const c = { what: 'a control', keys: ['bottles'] };
   const want = [
-    ['both moved is a pass', { memMoved: true, diskMoved: true }, true, false],
+    /* BOTH MOVED **AND THE CONTROL ITSELF SAVED**. This fixture said only
+       `{memMoved, diskMoved}` and so fell into the savedByControl branch
+       below it: the selftest's own first case has been RED, and nothing in
+       checks.json or gate.py runs --selftest, so no build ever asked. The
+       field was added to the judge after the fixture was written. */
+    ['both moved and the control saved is a pass',
+      { memMoved: true, diskMoved: true, savedByControl: true }, true, false],
+    /* AND THE BRANCH THAT FIXTURE WAS ACCIDENTALLY EXERCISING, on purpose:
+       the shelf reached disk because something else flushed it while the
+       control ran, which is luck and not persistence. */
+    ['both moved but something else saved is the fault',
+      { memMoved: true, diskMoved: true, savedByControl: false, saves: 1 },
+      false, false],
     ['memory only is the fault', { memMoved: true, diskMoved: false }, false, false],
     ['neither is vacuous', { memMoved: false, diskMoved: false }, false, true],
     ['disk only is vacuous', { memMoved: false, diskMoved: true }, false, true],
@@ -220,18 +256,32 @@ if (SELFTEST) {
     const v = verdict(c, r);
     const got = v.ok === ok && !!v.vacuous === vac;
     if (!got) bad++;
-    console.log('  ' + (got ? '✓' : '✖') + ' ' + name);
+    if (loud || !got) {
+      console.log('  ' + (got ? '\u2713' : '\u2716') + ' ' + name);
+    }
   });
   /* A failing verdict must SAY which control, or a red line names nothing. */
-  const names = want.slice(1).every(([, r]) => verdict(c, r).say.indexOf(c.what) === 0);
-  if (!names) { bad++; console.log('  ✖ a failure names the control it is about'); }
-  else console.log('  ✓ a failure names the control it is about');
-  console.log(bad ? '✖ ' + bad + ' selftest case(s) failed'
-    : '✓ all ' + (want.length + 1) + ' selftest cases pass');
-  process.exit(bad ? 1 : 0);
+  const names = want.filter(([, , ok]) => !ok)
+    .every(([, r]) => verdict(c, r).say.indexOf(c.what) === 0);
+  if (!names) { bad++; console.log('  \u2716 a failure names the control it is about'); }
+  else if (loud) { console.log('  \u2713 a failure names the control it is about'); }
+  if (loud) {
+    console.log(bad ? '\u2716 ' + bad + ' selftest case(s) failed'
+      : '\u2713 all ' + (want.length + 1) + ' selftest cases pass');
+  }
+  return bad;
 }
 
+if (SELFTEST) process.exit(selftest(true) ? 1 : 0);
+
 (async () => {
+  /* THE JUDGE FIRST. A broken verdict makes every line below it worthless,
+     and this costs nothing: no browser, no app, no shelf. */
+  if (selftest(false)) {
+    console.log('\u2716 the judging is broken, so nothing below can be '
+      + 'trusted - run node persists.js --selftest');
+    process.exit(1);
+  }
   const { chromium } = require('playwright');
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
