@@ -7321,42 +7321,45 @@ function step(n) {
               const a = ti.getBoundingClientRect(), m = mk.getBoundingClientRect();
               if (a.left < m.right) out.push(t + ': title runs under the mark');
             }
-            /* AND IT IS CENTRED ON THE PAGE WHERE THERE IS ROOM TO BE. A
-               different question from clearing the controls, which 22px right of
-               centre does - and did, on eleven screens (BZ, 2026-10-02: "all page
-               titles seem slightly off center to the right aside from home").
+            /* AND IT IS CENTRED IN THE ROOM THE CONTROLS LEAVE. That is
+               what the stylesheet promises at this width: under 620px the
+               title stops being pinned to the page centre and becomes an
+               ordinary flex item between the two sides, because reserving
+               both sides at 390px left it 0px wide - measured, and it
+               vanished, which is worse than the overlap it was fixing.
 
-               WHERE THERE IS ROOM means the wider side fits twice over with the
-               title between: that is what lets the two sides be made equal. On
-               the shelf, driven here, the right group is 154px against a 99px
-               mark and twice 154 plus the title is wider than the screen, so the
-               title centres in what is left instead - the trade-off the
-               stylesheet describes, whose alternative measured 0px wide. */
+               THIS ASKED FOR THE PAGE CENTRE AND SIZED THE RESERVATION
+               AGAINST THE PAGE, where the title's containing block is the
+               HEADER, 32px narrower inside the screen's own padding. So it
+               only ever passed because the numbers happened to be too big,
+               and eight pixels off a button - the padding .btn-sm got back
+               when it was moved below .btn - flipped it into demanding a
+               centring the stylesheet never draws here. Between the sides
+               is the SAME question wherever the two sides are equal, and
+               the right one where they are not, so it is one test rather
+               than two with a threshold between them. (BZ, 2026-10-02: "all
+               page titles seem slightly off center to the right aside from
+               home".) */
             const h1 = ti && ti.querySelector('h1');
             if (h1 && h1.getBoundingClientRect().width) {
               const w = e => e ? e.getBoundingClientRect().width : 0;
               const r1 = h1.getBoundingClientRect();
-              const page = document.documentElement.clientWidth;
-              /* THE GAPS COUNT. Making the two sides equal means laying out
-                 side + gap + title + gap + side, and this asked whether
-                 side*2 + title fits - which is the same question with 24px
-                 missing on a header holding four children at gap:8px. It
-                 passed for as long as the title happened to be wide enough
-                 to fail the test for the wrong reason; a font change that
-                 narrowed the title by a few pixels put the sum 2px under the
-                 page width and the check demanded a centring that cannot be
-                 drawn. Measured on the shelf: 388 without the gaps, 412 with
-                 them, against 390. */
+              const hb = h.getBoundingClientRect();
               const kids = [...h.children].filter(c => c.getClientRects().length);
-              const gap = parseFloat(getComputedStyle(h).columnGap) || 0;
-              const gaps = gap * Math.max(0, kids.length - 1);
-              const room = Math.max(w(mk), w(rg)) * 2 + r1.width + gaps <= page;
-              const off = (r1.left + r1.right) / 2 - page / 2;
-              if (room && Math.abs(off) > 2) {
-                out.push(t + ': title is ' + Math.round(off) + 'px off centre'
-                  + ' with room to be centred (mark ' + Math.round(w(mk))
+              const lft = mk ? mk.getBoundingClientRect().right : hb.left;
+              const rgt = rg ? rg.getBoundingClientRect().left : hb.right;
+              const off = (r1.left + r1.right) / 2 - (lft + rgt) / 2;
+              /* AND IT SAYS WHAT IS IN THE BAR. Three widths name the sides
+                 and not the controls that made them that wide, so a header
+                 that only goes wrong once something extra is in it cannot be
+                 reproduced from the line it fails on. */
+              if (Math.abs(off) > 2) {
+                out.push(t + ': title is ' + Math.round(off) + 'px off the '
+                  + 'centre of the room it has (mark ' + Math.round(w(mk))
                   + ', right ' + Math.round(w(rg)) + ', title '
-                  + Math.round(r1.width) + ')');
+                  + Math.round(r1.width) + ') holding '
+                  + kids.map(c => (c.className || c.tagName) + ' '
+                      + Math.round(w(c))).join(' | '));
               }
             }
           }

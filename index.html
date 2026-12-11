@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.1  Build 2026-12-10 05:53 PM ET
+     Version : v2.10.3  Build 2026-12-10 08:58 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,8 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.3  2026-12-10  Seven CSS rules were drawn by nobody, and the bottle page was measured by nothing.
+// v2.10.2  2026-12-10  Five CSS rules were cancelled by later rules of the same weight, and the gold button was the worst of them.
 // v2.10.1  2026-12-10  A kept conversation needs a way to put it down, or it is the one thing in the app nobody can undo.
 // v2.10.0  2026-12-10  Seven things found by opening the app, and four blind spots in the checking that let them through.
 // v2.9.99  2026-12-10  Colour reads proof on every shelf row, in two ramps because one cannot serve both themes, and the shelf's list is measured at last.
@@ -33,8 +35,6 @@ CHANGELOG
 // v2.9.96  2026-12-10  The mark takes the gold token in both themes, and the library badge is gone because the offering is automatic.
 // v2.9.95  2026-12-10  THE ADMIN TAB HAD NO FAVICON and had never had one, so a browser drew its own generic page glyph for it - a blank document sitting among the other…
 // v2.9.94  2026-12-10  The mark check now measures something, and finding out what it measured found a bug underneath it.
-// v2.9.93  2026-12-10  The repaint: a cooler paper and a near-white card, the gold deepened, Instrument Serif in place of Cinzel and Archivo in place of IBM Plex, and one…
-// v2.9.92  2026-12-10  The library badge stops lying, and one offer is one offer.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -78,6 +78,13 @@ CHANGELOG
      there; this is 8.3:1. Not a second brand color — the same one, made
      legible against the only dark surface in the app. */
   --gold-lit:#DCAE45;
+  /* THE FOUR TAG GROUNDS, which were hard-coded and so existed in one
+     theme while the ink on them flipped - the --ink-deep fault again. A
+     wine tag at night was 3.17 and a grain tag was near-white on
+     near-white. Each night value is solved against the ink that sits on
+     it: 6.88, 4.86, 7.05 and 15.20, against the 4.5 a 12px word needs. */
+  --tint-gold:#EDE9DF; --tint-wine:#F3E4E4;
+  --tint-wood:#E6EAE6; --tint-grain:#EFE7D8;
   /* Card on paper was a 3% separation with a hairline nobody could see, so
      every surface read as one surface and nothing led. The paper goes
      deeper and the card stays near-white: a card is now an object sitting
@@ -174,6 +181,8 @@ CHANGELOG
     --gold:#C99A3C; --gold-lit:#E2B655;
     --ok:#5FB38C; --rust:#C9643C;
     --felt:#232A25; --felt-ink:#E6EAE4;
+    --tint-gold:#1D1809; --tint-wine:#1A0D08;
+    --tint-wood:#0F1A15; --tint-grain:#1C1810;
     /* The type colours are the liquid and keep their hues; each is lifted
        until it carries on the dark card, because a colour that codes a
        column has to be told apart from its neighbours at night too. */
@@ -474,8 +483,6 @@ body.typing nav{display:none}
    moves with .backbtn, one place to its left, so the pair stay together. */
 .hdr .shopback{order:8;margin-left:6px}
 .hdr-acts{display:flex;align-items:center;gap:8px;margin-left:auto}
-.btn-sm{padding:8px 12px;font-size:14px}
-.btn-gold{background:var(--gold);border-color:var(--gold);color:#1A1613;font-weight:600}
 /* Detail screens put their actions on one row under the back button, so the
    thing you came to do is reachable without scrolling past the record. */
 .detail-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;
@@ -967,13 +974,17 @@ label.withslots .instbtn.slot2{right:44px}
 /* THE 1-5 RUNGS: equal columns that shrink, so the scale is one row at any
    width. A zero basis is what keeps all five on one line - sized to their
    text they need more room than the card has. */
-.chiprow.scale .chip{flex:1 1 0;padding:8px 4px;font-size:13px;
-  white-space:nowrap}
+/* AND THEY WRAP RATHER THAN PAINT OUTSIDE THEMSELVES. A zero basis is
+   what keeps all five on one line, and nowrap on top of it meant "4 . Good"
+   needed 54px in the 47px it was given and the words simply ran over the
+   chip's own edge. 12px is the app's scale; 13px was a setting of its own. */
+.chiprow.scale .chip{flex:1 1 0;padding:8px 4px;font-size:12px;
+  white-space:normal}
 .chiprow.tabs .chip{flex:1 1 auto}
 /* The lit gold behind dark text: the brand gold gave 3.57:1, under the 4.5
    anything read needs. */
 .chiprow .chip[data-on="true"]{background:var(--gold-lit);
-  border-color:var(--gold-lit);color:#1A1613;font-weight:600}
+  border-color:var(--gold-lit);color:var(--ink-ground);font-weight:600}
 /* The home/away choice is a CONTROL, and the machine underneath is the
    answer. They were touching, so the machine read as welded to the chips —
    and .chiprow's own 5px top margin is not room, it is the gap between two
@@ -1328,17 +1339,6 @@ nav button[aria-current="page"]{
      fix's clothes. */
 }
 /* THE BUTTONS NEVER SIT ON THE WORDS. */
-/* A SCAN ROW IS TWO COLUMNS, NOT SEVEN. Two columns: the words take what
-   is left, the actions take what they need. Under 560px it becomes one
-   column and they stack. */
-.scanrow{display:grid;gap:8px 12px;align-items:start;
-  grid-template-columns:minmax(0,1fr) auto}
-.scanrow>div:first-child{min-width:0;overflow-wrap:anywhere}
-.scanrow .rowacts{justify-self:end}
-@media (max-width:560px){
-  .scanrow{grid-template-columns:minmax(0,1fr)}
-  .scanrow .rowacts{justify-self:start;margin-top:2px}
-}
 /* HOW MUCH IS LEFT, held against the bottle.
    -webkit-appearance:slider-vertical is what mobile Safari understands;
    writing-mode covers Chrome. Both are set because the two browsers have
@@ -1352,7 +1352,11 @@ nav button[aria-current="page"]{
    while the page moves - which is the whole requirement. */
 .fillwrap{display:flex;gap:12px;align-items:flex-start}
 .fillwrap>.fillbody{flex:1;min-width:0}
-.fillrail{position:sticky;top:0;flex:none;width:44px;
+/* 48, NOT 44. The scale's numbers take a 26px gutter out of the rail, so
+   at 44 the slider was left 17px - thinner than its own 20px thumb - and at
+   the desktop width's 40 it was 13px and clipped, wanting 4px the rail did
+   not have. 48 leaves 21px, which clears the thumb and overflows nothing. */
+.fillrail{position:sticky;top:0;flex:none;width:48px;
   height:calc(100vh - 210px);min-height:260px;
   /* 120: above the page, below everything that covers the page. The
      stack is content < modal-overlay 200 < nav 250 < confirmModal 300 <
@@ -1435,7 +1439,7 @@ nav button[aria-current="page"]{
 @media (min-width:700px){
   /* On a desktop nobody is holding the screen against a bottle, so it
      stays a rail but does not take a tenth of a wide page. */
-  .fillrail{width:40px}
+  .fillrail{width:48px}
 }
 /* The row-slider styles went with the row slider: the rail down the
    left of the page carries the level now. */
@@ -1599,6 +1603,17 @@ nav button[aria-current="page"]{
 .btn{padding:12px 16px;border:1px solid var(--ink-deep);border-radius:var(--radius);
   background:var(--ink-ground);color:#fff;font-size:14px;font-weight:600;
   min-height:44px}
+/* A MODIFIER OF .btn GOES BELOW IT. Both weigh 0,1,0, so the later rule wins
+   whatever either of them means - and these two sat 1,100 lines above it,
+   which made every gold button in the app an ordinary dark one and every
+   small button full size. The gold ground is --gold-lit rather than --gold:
+   --gold is dark by day, where dark ink on it measures 2.60 against the 4.5
+   anything read needs, and --gold-lit is the light gold in BOTH themes - 8.54
+   and 7.56. The border is left to .btn on purpose: --gold-lit is 2.00 against
+   the card by day, so the button's own shape needs the dark ring to clear
+   WCAG 1.4.11, while at night the fill carries it at 8.90. */
+.btn-sm{padding:8px 12px;font-size:14px}
+.btn-gold{background:var(--gold-lit);color:var(--ink-ground)}
 .btn.ghost{background:transparent;color:var(--ink-deep)}
 .btn.wide{width:100%;margin-top:8px}
 
@@ -1819,10 +1834,23 @@ nav button[aria-current="page"]{
   .item .money,.item .have{font-size:12px}
   .item .favstar,.item .pourglass{flex:0 0 auto}
 }
-/* THE GAPS LIST SCROLLS, THE PAGE DOES NOT. Twenty-four gaps pushed the
-   pills off the top, so the thing you steer with left the screen as soon as
-   there was something to steer. */
-.gaplist{max-height:244px;overflow-y:auto}
+
+/* A SCAN ROW IS TWO COLUMNS, NOT SEVEN. Two columns: the words take what
+   is left, the actions take what they need. Under 560px it becomes one
+   column and they stack.
+   BELOW EVERY .item RULE, INCLUDING THE PHONE ONE. It is only ever drawn as
+   `item scanrow`, and .item declares display twice - once here and once
+   inside the 560px block - so a grid written above either of them is a grid
+   that never applies. admin.html had already hit this and worked around it
+   with a two-class selector of its own. */
+.scanrow{display:grid;gap:8px 12px;align-items:start;
+  grid-template-columns:minmax(0,1fr) auto}
+.scanrow>div:first-child{min-width:0;overflow-wrap:anywhere}
+.scanrow .rowacts{justify-self:end}
+@media (max-width:560px){
+  .scanrow{grid-template-columns:minmax(0,1fr)}
+  .scanrow .rowacts{justify-self:start;margin-top:2px}
+}
 
 /* WHAT A PILL COSTS, after what it is called. */
 .chip.donepill{opacity:.45}
@@ -1972,7 +2000,7 @@ button.respline:hover{opacity:1;text-decoration:underline}
   margin-left:-16px;margin-right:-16px;padding:0 16px}
 .sortrow::-webkit-scrollbar{display:none}
 .sortrow .chip{flex:none}
-.sortrow .chip[data-on="true"]{background:var(--gold-lit);border-color:var(--gold-lit);color:#1A1613}
+.sortrow .chip[data-on="true"]{background:var(--gold-lit);border-color:var(--gold-lit);color:var(--ink-ground)}
 /* Sort keeps its own line when the chips have taken the first one, rather
    than being squeezed to nothing beside them. */
 .sortpick{flex:0 0 auto;display:flex;align-items:center;gap:8px;
@@ -2065,7 +2093,6 @@ button.respline:hover{opacity:1;text-decoration:underline}
 .dimcap{font-size:12px;color:var(--mute);margin:0 0 5px;line-height:1.3}
 /* The shop form sits under the bottle now rather than behind a fold, so it
    has to cost less height: smaller labels, tighter gaps, shorter rows. */
-.shopform{gap:8px}
 .shopform .two{gap:8px}
 .shopform label{font-size:12px}
 .shopform .field,.shopform select.field{padding:8px 8px;font-size:14px}
@@ -2191,9 +2218,9 @@ button.respline:hover{opacity:1;text-decoration:underline}
 .kv dd{margin:0}
 .kv.tn{grid-template-columns:64px 1fr;margin-top:8px;font-size:14px;line-height:1.4}
 .tag{display:inline-block;padding:4px 8px;border-radius:var(--radius);font-size:12px;
-  background:#EDE9DF;color:var(--gold);margin:0 4px 4px 0}
-.tag.wine{background:#F3E4E4;color:var(--rust)}
-.tag.wood{background:#E6EAE6;color:var(--ok)}
+  background:var(--tint-gold);color:var(--gold);margin:0 4px 4px 0}
+.tag.wine{background:var(--tint-wine);color:var(--rust)}
+.tag.wood{background:var(--tint-wood);color:var(--ok)}
 /* Grain reads as neither wood nor wine: it is what the whisky was MADE
    from rather than what it was matured in, and giving it one of the two
    existing colors would say the two things are the same kind of fact. */
@@ -2202,7 +2229,7 @@ button.respline:hover{opacity:1;text-decoration:underline}
    it. */
 .tag.grain.bylaw{background:transparent;border-style:dashed;
   color:var(--mute)}
-.tag.grain{background:#EFE7D8;color:var(--ink-deep)}
+.tag.grain{background:var(--tint-grain);color:var(--ink-deep)}
 .src{font-size:12px;color:var(--mute)}
 
 /* ---------- proof ladder: the signature element ---------- */
@@ -2536,8 +2563,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
    long name wraps against it rather than under it. */
 .titlerow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;
   align-items:start}
+/* 40px is .favstar's size and this one is pressed on its own rather than
+   inside a row, so it carries the tap floor itself. */
 .favstar.big{font-size:24px;line-height:1;background:none;border:0;padding:0;
-  cursor:pointer;color:var(--gold)}
+  min-height:44px;min-width:44px;cursor:pointer;color:var(--gold)}
 /* The controls that belong to a section, under it, wrapping rather than
    running off the right of a phone. */
 /* Under the section, not floating in it: a hairline, a small gap, and one
@@ -2553,6 +2582,21 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .sectionacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;
   padding-top:9px;border-top:1px solid var(--line)}
 .sectionacts .btn{flex:none;padding:8px 12px}
+/* A BOTTLE'S OWN ROW, whose controls are never squeezed below their words.
+   This was an inline style - display:flex with justify-content:space-between,
+   no gap and no wrap - and .chip carries the default flex:0 1 auto, so a long
+   label and three controls shrank every button narrower than the text inside
+   it and the nowrap words painted across the button beside them. An inline
+   style is invisible to every check in this project, which is why nothing
+   caught it. Same shape as .sectionacts above: WRAP rather than shrink. */
+.instrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:8px 0;border-top:1px solid var(--line)}
+/* The label is the only way to give a bottle its provenance, so it is a
+   control and carries the tap floor; centred because it is now taller than
+   its words. */
+.instrow > span{flex:1 1 auto;min-width:0;min-height:44px;
+  display:flex;flex-direction:column;justify-content:center}
+.instrow .chip{flex:none}
 @media (max-width:560px){
   .sectionacts{display:grid;grid-template-columns:1fr 1fr}
   .sectionacts .btn{width:100%;text-align:center}
@@ -2680,7 +2724,16 @@ a.tocchip{border:1px solid var(--edge);border-radius:var(--radius);
   padding:12px 16px;border-radius:var(--radius);margin:-2px 0 6px;
   font-family:'Archivo',system-ui,sans-serif;font-size:20px;line-height:1.22;
   letter-spacing:.005em}
-.find{font-size:14px;padding:8px 0;border-top:1px solid var(--line);line-height:1.4;
+/* IT IS DRAWN AS A <button> AS WELL AS A <div>, and a button carries the
+   browser's own chrome: a grey ground, a bevelled border, a centred label
+   and the system font. That grey is rgb(240,240,240) in BOTH themes, so at
+   night the app's own ink landed on it at 1.02:1 - a whole card of words
+   invisible - and the star on it at 2.22. No colour check could see it,
+   because the bottle page was in no screen table and so was measured by
+   nothing. border-top comes after border:0 on purpose. */
+.find{font-size:14px;padding:8px 0;line-height:1.4;
+  background:transparent;border:0;color:inherit;font-family:inherit;
+  text-align:left;border-top:1px solid var(--line);
   display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:start}
 .find:first-of-type{border-top:0}
 .find .m{font-weight:600}
@@ -3026,6 +3079,12 @@ button.bar.tappable:hover .track,button.bar.tappable:focus-visible .track{
 .homemap{height:38vh;min-height:210px}
 .recent{display:grid;gap:1px;background:var(--line);border:1px solid var(--edge);
   border-radius:var(--radius);overflow:hidden}
+/* THE GAPS LIST SCROLLS, THE PAGE DOES NOT. Twenty-four gaps pushed the
+   pills off the top, so the thing you steer with left the screen as soon as
+   there was something to steer. It is only ever drawn as `recent gaplist`,
+   so it goes below .recent: overflow:hidden up there clipped the list at
+   244px instead, and everything past the cut had no way to be reached. */
+.gaplist{max-height:244px;overflow-y:auto}
 /* The LOG rows, not the shelf. A different list with a different shape —
    a name and a control — and it has no header to line up with, so it
    overrides the shelf grid deliberately rather than by drift. */
@@ -3686,8 +3745,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.1';
-const BUILD_TIME  = '2026-12-10 05:53 PM ET';
+const APP_VERSION = '2.10.3';
+const BUILD_TIME  = '2026-12-10 08:58 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -43080,9 +43139,7 @@ function showBottle(k) {
   const bs = el('div', 'sheet');
   bs.appendChild(el('h3', null, L.bottlesHeading(mine.length)));
   mine.forEach((b, i) => {
-    const r = el('div'); r.style.cssText =
-      'display:flex;justify-content:space-between;align-items:center;'
-      + 'padding:8px 0;border-top:1px solid var(--line)';
+    const r = el('div', 'instrow');
     /* Not the internal key (B199): what tells your bottles apart is whether
        each is open, when it turned up, and which one it is. */
     const lab = el('span', null, L.bottleLabel(b, i, mine.length));
@@ -60571,7 +60628,9 @@ function fieldRow(label, name, value, attrs) {
    sentence comes with the tag, because the tag alone reads as a category. */
 function bottleTitle(h, p, k, fav) {
   const trow = el('div', 'titlerow');
-  const t = el('h2'); t.style.fontSize = '21px'; t.style.color = 'var(--ink-deep)';
+  /* 20px is on the app's scale; 21px was a setting of its own, set here
+     where no stylesheet check can see it. */
+  const t = el('h2'); t.style.fontSize = '20px'; t.style.color = 'var(--ink-deep)';
   t.textContent = p.name;
   trow.appendChild(t);
   trow.appendChild(fav);
@@ -66988,7 +67047,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.1</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.3</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

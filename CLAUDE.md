@@ -1558,6 +1558,76 @@ the screen's job to be unambiguous"*. `L.joinMeSay` names the room.
   ten and could take its band from a 21px target inside the drawing. Say
   the shape count the check measured, and fail on the wrong number.
 
+**AND TWO RULES OF THE SAME WEIGHT CANCEL EACH OTHER SILENTLY**
+(2026-12-10). `.btn-gold` and `.btn-sm` were declared 1,100 lines ABOVE
+`.btn`, which sets the same properties - and two single-class selectors
+weigh the same, so the LATER one wins whatever either of them means. Every
+one of the app's **76 gold buttons was drawn as an ordinary dark one** and
+all 73 small buttons were full size. **No colour check could see it**: the
+computed pair was white on chrome, which passes, so there was nothing to
+fail. Found by reading the hard-coded colours and asking the running app
+what one of them was actually painted on.
+
+- **AND `--gold` HAD TWO JOBS, which is the `--ink-deep` fault a third
+  time.** It is a text colour on pale paper, so it is DARK by day - and
+  `.btn-gold` used it as a GROUND under dark ink, 2.60:1. `--gold-lit` is
+  the light gold in BOTH themes (8.54 and 7.56) and is already what the two
+  chip rows use. **The border stays `.btn`'s**, because `--gold-lit` is 2.00
+  against the card by day and the button's own shape needs the dark ring to
+  clear 1.4.11; at night the fill carries it at 8.90.
+- **THREE MORE WERE CANCELLED AND EACH ONE WAS A BEHAVIOUR.** The gaps list
+  could not scroll - `.gaplist` is only ever drawn as `recent gaplist` and
+  `.recent`'s `overflow:hidden` clipped it at 244px, which is the exact
+  fault that rule was written to fix. A scan row was a flex row rather than
+  the two-column grid it declares, because `.item` sets `display` twice and
+  both were below it - **`admin.html` had already hit the same collision and
+  worked around it with a two-class selector of its own**, which is the
+  tell. And `.shopform`'s `gap` only repeated what `.form` already sets.
+- **THE CHECK IS JUDGED ON THE DOM, NOT ON THE MARKUP READ AS TEXT.** A
+  class string is built by concatenation as often as it is written whole, so
+  a source scan cannot tell a fragment from a complete list: it read
+  `'btn-gold'` out of `'btn wide ' + (pool ? '' : 'btn-gold')` as the only
+  place that class is used, and the dead rule looked alive. The browser
+  already knows which classes sit together.
+- **AND IT HAS TO WALK THE MEDIA BLOCKS THAT MATCH.** The first version read
+  top-level rules only, so it found the two faults whose winner was
+  top-level and said nothing about `.scanrow`, whose winner is an `.item`
+  inside the 560px block - the one that mattered on a phone. Only the blocks
+  `matchMedia` agrees with, so `@media print` is out.
+
+**AND A SCREEN THAT IS NOT IN A SCREEN TABLE IS MEASURED BY NOTHING - THE
+BOTTLE PAGE WAS THE LAST ONE** (2026-12-10). Every row in `shots.js` is
+reached from the nav; the bottle page is reached by OPENING a bottle, so
+nothing in this project had ever drawn it. Added as its own row it came back
+with five faults, and the questions that caught four of them had been sitting
+in the file all along.
+
+- **A `<button>` CARRIES THE BROWSER'S OWN CHROME, and `.find` was written
+  for a `<div>`.** No rule set a background, so every one of those cards was
+  painted `rgb(240, 240, 240)` - the UA's grey, in BOTH themes. At night the
+  app's own ink landed on it at **1.02:1**: a whole card of words invisible,
+  photographed on a real phone the same hour the check found it. The same
+  shape as `.field` keeping black text under `font:inherit` - **what a bare
+  element already paints is not nothing**, it is the UA stylesheet's value,
+  and a class that may be drawn on two tags has to say so.
+- **AN INLINE STYLE IS INVISIBLE TO EVERY CHECK IN THIS PROJECT.** The
+  instance row was `r.style.cssText = 'display:flex;justify-content:
+  space-between'` with no gap and no wrap, and `.chip` carries the default
+  `flex:0 1 auto` - so a long label and three controls shrank every button
+  narrower than the text inside it and the nowrap words painted across the
+  button beside them. The dead-rule scan, the type count and the colour walk
+  all read rules; none of them can see a style string. It is `.instrow` now,
+  the same wrap-rather-than-shrink shape `.sectionacts` already had.
+- **AND TWO TYPE SETTINGS WERE SET WHERE NO STYLESHEET CHECK COULD REACH
+  THEM** - a 21px heading in a `style.fontSize` and a 13px chip - both off
+  the app's own scale of 12/14/16/20/24.
+- **A CONTROL EXEMPTED WITHOUT A MEASUREMENT IS A HOLE**, so the fill
+  slider got its own rule rather than a pass: 44px in the axis it is
+  dragged in, and never thinner than the 20px thumb somebody grabs. It was
+  17px thick at phone size and 13px and CLIPPED at desktop width, because
+  the scale's numbers take a 26px gutter out of a 44px rail. The rail is
+  48px.
+
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
 9,414 assertions green: a Penelope question answered "nothing" above a card
@@ -1678,7 +1748,10 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `snapshot.js` | **refetches the four sealed shelf files from the live database**, dry-run by default. Nothing had this before 2026-11-02 and the snapshot was 42 days old |
 | `popular.js` | the nightly what's-popular count (`.github/workflows/popular.yml`) |
 | `thin.py` | **the delivered app** — index.html with its comments removed, 43% smaller, every code token proved identical. Run by `audit.py` and by `gate.yml`; `--selftest` holds the five scanner cases the whole file cannot prove |
-| `shots.js` | **every tab the nav reaches, at phone size AND at 1024**, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47, 67 once a panel behind a tab had its own row, and 82 once the pour tab's four states were all driven rather than two. **A panel it does not name is measured by nothing, and anything inside a hidden one measures as a box of zeros** — see what this app has learned the hard way. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), and a bar against 24px with its rows touching. **THE DESKTOP PASS joined 2026-12-09** and 146 became 162: nothing in this project had ever measured a wide layout, so a shelf column sized when it held ONE star and left holding five painted 19px under Pour it on 356 rows with every check green. It drives the SAME `SCREENS` through the same `drawScreen`, so a screen is measured at both widths or at neither, and it asks the one thing a wide layout gets wrong - content given a box it does not fit. SVG is excluded out loud, because it lays itself out and answers `scrollWidth` by its own rules; and the shelf is forced into its LIST, because the tiles an untouched shelf shows are not the seven-column table the fault was in. **AND THE NIGHT PASS joined 2026-12-10**, 162 to 178: the dark theme is made entirely of token values, which is the one change every other check here is blind to, so `emulateMedia` re-evaluates the media query on the page already standing and only the COLOUR checks re-run - geometry, type and tap targets do not move with a palette. A night ink the colour of the night paper fails 15 of the 16. It also measures a mark that is not type, declared `data-ink`, against the 3:1 WCAG 1.4.11 asks of a graphical object - the text walk is `SHOW_TEXT` and measures every word and no drawing |
+| `shots.js` | **every tab the nav reaches, at phone size AND at 1024**, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47, 67 once a panel behind a tab had its own row, and 82 once the pour tab's four states were all driven rather than two. **A panel it does not name is measured by nothing, and anything inside a hidden one measures as a box of zeros** — see what this app has learned the hard way. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), a bar against 24px with its rows touching, and a vertical slider
+against its length and its own 20px thumb (the fill rail runs the height of
+the page and is dragged up and down; 44px wide would either cover the
+scale's numbers or push the rail into the words beside it). **THE DESKTOP PASS joined 2026-12-09** and 146 became 162: nothing in this project had ever measured a wide layout, so a shelf column sized when it held ONE star and left holding five painted 19px under Pour it on 356 rows with every check green. It drives the SAME `SCREENS` through the same `drawScreen`, so a screen is measured at both widths or at neither, and it asks the one thing a wide layout gets wrong - content given a box it does not fit. SVG is excluded out loud, because it lays itself out and answers `scrollWidth` by its own rules; and the shelf is forced into its LIST, because the tiles an untouched shelf shows are not the seven-column table the fault was in. **AND THE NIGHT PASS joined 2026-12-10**, 162 to 178: the dark theme is made entirely of token values, which is the one change every other check here is blind to, so `emulateMedia` re-evaluates the media query on the page already standing and only the COLOUR checks re-run - geometry, type and tap targets do not move with a palette. A night ink the colour of the night paper fails 15 of the 16. It also measures a mark that is not type, declared `data-ink`, against the 3:1 WCAG 1.4.11 asks of a graphical object - the text walk is `SHOW_TEXT` and measures every word and no drawing. **AND IT FINDS A RULE CANCELLED BY A LATER ONE OF THE SAME WEIGHT** (2026-12-10, 224 checks): it gathers every class combination the screens actually build and fails a declaration that a later single-class rule overrules on ALL of them, walking the media blocks `matchMedia` agrees with. Alive means alive SOMEWHERE - a base losing a property to a modifier is the cascade working, and a declaration dead at one width only is a responsive override rather than dead code, so it is asked at BOTH and believed where they agree. It reads class lists out of the SOURCE as well as the DOM, at the three places one is a class list by contract - el()'s second argument, `.className =` and a class attribute - because the screens this file draws are not all the screens, and both `recent gaplist` and `item scanrow` carried a dead rule on screens no row here reaches. **AND THE BOTTLE PAGE JOINED 2026-12-10**, 224 checks to 237: every row before it is reached from the nav and that one is reached by opening a bottle, so no pass in this file had ever drawn it - and it came back with FIVE faults on its first measurement, one of them a whole card of words at 1.02:1 in the dark. A detail page is drawn FOR something, so `drawScreen` passes the setup's choice as an argument; the bottle is picked off the real shelf by a sorted key, and it is the worst row there is - two bottles, one open and one sealed, so three controls stand beside a label |
 | `persists.js` | **did the control write it down** — presses each control that changes state and asks the DISK, not the screen. It must be the CONTROL that saved: the first draft asked only whether the disk moved and passed on the mutant that put the real bug back, because `showBottle` queues a lookup and `spendLookups` flushes the shelf behind it — the very accident that hid `openBottle` never calling `save_` for as long as it existed. Three outcomes, not two: a case that moves NEITHER memory nor disk proved nothing and is reported as vacuous. `--selftest` holds the six cases a healthy app cannot prove |
 | `check.js` `checks.json` | **the one way to run the checks** — four at a time, longest first, only the ones a change can break; the table both it and `gate.py` read |
 | `cost.js` | **what the engine costs** — a synthetic load and a budget that ratchets down. Every other check proves the code RUNS; this one proves it runs fast enough |

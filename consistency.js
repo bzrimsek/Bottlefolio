@@ -2737,7 +2737,7 @@ check('no fixed svg id is emitted by a repeated drawing',
   let counted = scale ? src.replace(scale[0], '') : src;
   themes.forEach(t => { counted = counted.replace(t, ''); });
   const hexes = (counted.match(/#[0-9A-Fa-f]{6}\b/g) || []).length;
-  const HEX_TODAY = 97;
+  const HEX_TODAY = 90;
   /* And the excluded block holds colours and nothing else. */
   check('nothing hides inside the colour scale',
     scale && /(function|=>|document\.|S\.)/.test(scale[0])

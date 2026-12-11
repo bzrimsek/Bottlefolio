@@ -33,10 +33,19 @@ const DESK = { width: 1024, height: 900 };
 
 let fails = 0, checks = 0;
 function ok(w) { checks++; console.log('  ✓ ' + w); }
+/* EIGHT LINES OF DETAIL, AND IT SAYS SO WHEN IT CUTS. A failure carrying
+   twenty findings printed eight and gave no sign of the twelve it dropped,
+   so three mutants read as if they had never fired when every one of them
+   had. A check that hides what it found is as bad as one that cannot fail. */
 function bad(w, d) {
   checks++; fails++;
   console.log('  ✖ ' + w);
-  if (d) String(d).split('\n').slice(0, 8).forEach(l => console.log('      ' + l));
+  if (!d) return;
+  const lines = String(d).split('\n');
+  lines.slice(0, 8).forEach(l => console.log('      ' + l));
+  if (lines.length > 8) {
+    console.log('      … and ' + (lines.length - 8) + ' more');
+  }
 }
 
 /* EACH SCREEN, THE FUNCTION THAT DRAWS IT, AND THE ELEMENT IT DRAWS INTO.
@@ -101,7 +110,17 @@ const SCREENS = [
      picked the ladder has no "anyone else here" row at all, so the control
      added on 2026-12-07 would have been measured by nothing on the one
      screen it lives on. */
-  ['room', 'renderGuest', 'scr-pour', 'guest', null, 'room']
+  ['room', 'renderGuest', 'scr-pour', 'guest', null, 'room'],
+  /* AND THE BOTTLE PAGE, WHICH IS NOT A TAB AND SO WAS MEASURED BY NOTHING.
+     Every row above is reached from the nav; this one is reached by opening
+     a bottle, so no pass in this file had ever drawn it - and the question
+     that catches its fault was already here. Its instance rows were an
+     inline flex with no gap and no wrap, and .chip shrinks by default, so
+     three controls and a long label squeezed every button narrower than the
+     text inside it and the words painted across the button beside them.
+     Drawn with the fill rail up, because the rail takes the left of the page
+     and the narrow row is where it goes wrong. */
+  ['bottle', 'showBottle', 'scr-detail', null, null, 'bottle']
 ];
 
 (async () => {
@@ -145,6 +164,36 @@ const SCREENS = [
       pours: new Array((i % 4) + 1).fill(k) }));
     save_();
   });
+
+  /* EVERY SHAPE THE MARKUP ACTUALLY BUILDS, gathered across the screens and
+     judged ONCE below. A dead rule is not a screen's fault and cannot be
+     judged per screen: a declaration is dead when every place its class is
+     used overrules it, so one screen can only ever see part of the answer.
+
+     AND THE SCREENS THIS FILE DRAWS ARE NOT ALL THE SCREENS. The DOM is the
+     exact answer for a shape that is on one of them and says nothing about
+     the rest - `recent gaplist` and `item scanrow` are both built on screens
+     no row here reaches, and both carried a dead rule. So the source is read
+     too, at the three places a class list is a class list BY CONTRACT: the
+     second argument of el(), the right-hand side of .className, and a
+     class attribute. A concatenated fragment is deliberately NOT matched:
+     half a shape can only ever make a rule look MORE alive, which is the
+     safe direction, where guessing at fragments reads 'btn-gold' out of
+     `'btn wide ' + (pool ? '' : 'btn-gold')` as a solo use and clears the
+     very rule that is dead. */
+  const shapes = [];
+  {
+    const app = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+    [/\bel\('[a-z0-9]+',\s*'([A-Za-z0-9_ -]+)'/g,
+     /\.className\s*=\s*'([A-Za-z0-9_ -]+)'/g,
+     /\bclass="([A-Za-z0-9_ -]+)"/g].forEach(re => {
+      let mm;
+      while ((mm = re.exec(app))) {
+        const t = mm[1].trim().split(/\s+/).filter(Boolean).sort();
+        if (t.length) shapes.push(t.join(' '));
+      }
+    });
+  }
 
   /* WHAT A PHONE ACTUALLY SHOWS. Measured per screen, because a page that
      scrolls sideways does it on one screen and not the others. */
@@ -286,7 +335,7 @@ const SCREENS = [
     const small = [];
     /* Controls whose geometry carries the datum, gathered here and measured
        against their own rule below rather than against the flat 44. */
-    const geom = [], bars = [], spines = [];
+    const geom = [], bars = [], spines = [], sliders = [];
     const tappable = n => {
       const t = n.tagName;
       if (t === 'BUTTON' || t === 'SELECT' || t === 'TEXTAREA') return true;
@@ -328,8 +377,19 @@ const SCREENS = [
 
          A BAR'S ROWS TOUCH, so every pixel from one label to the next is
          already part of a target - which is the 24x24 WCAG 2.5.8 asks for.
-         Raising them to 44 cost one screen eighteen rows at 16px each. */
+         Raising them to 44 cost one screen eighteen rows at 16px each.
+
+         AND A VERTICAL SLIDER IS GRABBED ALONG ITS LENGTH. The fill rail
+         runs the height of the page and is dragged up and down; its width
+         is whatever the scale's numbers leave of the rail, so widening it
+         to 44 would either cover those numbers or push the rail into the
+         words beside it. Its own rule is below: long in the axis it is
+         dragged in, and never thinner than the thumb somebody grabs. */
       if (n.classList && n.classList.contains('bar')) { bars.push(n); return; }
+      if (n.tagName === 'INPUT' && n.type === 'range'
+          && getComputedStyle(n).writingMode.indexOf('vertical') === 0) {
+        sliders.push(n); return;
+      }
       if (n.parentElement && n.parentElement.classList
           && n.parentElement.classList.contains('books')) {
         spines.push(n); return;
@@ -384,6 +444,21 @@ const SCREENS = [
         if (g > 0.1) {
           geom.push('bar rows sit ' + g + 'px apart, so they do not touch');
         }
+      }
+    });
+    /* ITS OWN RULE, MEASURED. 44 in the axis it is dragged in, and at
+       least the 20px its own thumb is declared at in the other - which is
+       exactly what the rail failed at 44px wide and at the desktop
+       width's 40. An exemption with no measurement behind it is a hole. */
+    sliders.forEach(sl => {
+      const r = sl.getBoundingClientRect();
+      if (r.height < MINTAP - 0.1) {
+        geom.push('a vertical slider is ' + Math.round(r.height * 10) / 10
+          + 'px long where 44 is the floor');
+      }
+      if (r.width < 20 - 0.1) {
+        geom.push('a vertical slider is ' + Math.round(r.width * 10) / 10
+          + 'px thick where its own thumb is 20px');
       }
     });
     spines.forEach(slot => {
@@ -951,6 +1026,10 @@ const SCREENS = [
 async function drawScreen(p, entry) {
   const [, fn, id, where, tab, setup] = entry;
     return p.evaluate(([f, scrId, wh, tb, set]) => {
+      /* A SCREEN DRAWN *FOR* SOMETHING TAKES IT AS AN ARGUMENT. Every tab
+         render takes none, and passing undefined to one is the same as
+         calling it bare; a detail page has to be told what it is showing. */
+      let arg;
       if (typeof window[f] !== 'function') return 'MISSING ' + f;
       document.querySelectorAll('.screen').forEach(s =>
         s.classList.remove('on'));
@@ -991,10 +1070,25 @@ async function drawScreen(p, entry) {
         S.guests = b.guests;
         GUEST.who = a.key;
         GUEST.others = [b.key];
+      } else if (set === 'bottle') {
+        /* THE WORST ROW THERE IS: two bottles, one open and one sealed, so
+           the sealed one draws three controls (Open it, Do not open, Retire)
+           beside a label naming the date. Chosen off the real shelf by a
+           sorted key rather than whichever came first, so the screen
+           measured does not move when the snapshot is refreshed. */
+        const keys = [...new Set((S.bottles || []).map(b => b.k))].sort();
+        const k = keys.filter(key => {
+          const mine = L.myBottles(key, S.bottles);
+          return mine.length > 1 && mine.some(b => L.isSealed(b))
+            && mine.some(b => L.isOpen(b));
+        })[0];
+        if (!k) return 'SETUP found no bottle with an open and a sealed one';
+        S.showFill = true;
+        arg = k;
       } else if (set) {
         return 'SETUP unknown: ' + set;
       }
-      try { window[f](); } catch (e) { return 'THREW ' + e.message; }
+      try { window[f](arg); } catch (e) { return 'THREW ' + e.message; }
       /* AND IT MUST HAVE DRAWN SOMETHING. A screen switched on and left
          empty is what the two wrong ids produced, and an empty box passes
          every measurement below. */
@@ -1024,6 +1118,13 @@ async function drawScreen(p, entry) {
     await p.waitForTimeout(120);
     await p.screenshot({ path: path.join(OUT, name + '.png') });
     const m = await measure();
+    shapes.push(...await p.evaluate(() => {
+      const out = [];
+      document.querySelectorAll('*').forEach(e => {
+        if (e.classList.length) out.push([...e.classList].sort().join(' '));
+      });
+      return [...new Set(out)];
+    }));
     /* AND THE SAME SCREEN AT NIGHT. The app follows the phone's own setting,
        so a dark theme that nothing drives is a theme that ships unmeasured -
        and the whole of it is token values, which is exactly the kind of
@@ -1216,6 +1317,90 @@ async function drawScreen(p, entry) {
     }
   }
 
+  /* NO RULE IS CANCELLED BY A LATER ONE OF THE SAME WEIGHT. Two single-class
+     rules weigh the same, so the later one wins whatever either of them
+     means - and .btn-gold was declared 1,100 lines ABOVE .btn, which sets
+     the same four properties. Every one of the app's 76 gold buttons was
+     drawn as an ordinary dark one, and no colour check could see it: the
+     computed pair was white on chrome, which passes.
+
+     IT IS JUDGED ON THE DOM, not on the markup read as text. A class string
+     is built by concatenation as often as it is written whole, so a scan of
+     the source cannot tell a fragment from a complete list - and it reads
+     one fragment as the only place a class is used, which makes a dead rule
+     look alive. The browser already knows.
+
+     ALIVE MEANS ALIVE SOMEWHERE. A base class losing a property to a
+     modifier is the cascade working; the fault is a declaration overruled on
+     EVERY shape its class is ever drawn on.
+
+     AND IT WALKS INTO THE MEDIA BLOCKS THAT CURRENTLY MATCH. The first
+     version read top-level rules only and missed .scanrow, whose grid was
+     cancelled by an .item inside the 560px block - so it found the two
+     faults whose winner was top-level and said nothing about the one that
+     actually mattered on a phone. Only the blocks matchMedia agrees with, so
+     @media print is out and the answer belongs to the width being
+     measured.
+
+     SO IT IS ASKED AT BOTH WIDTHS AND ONLY BELIEVED WHERE THEY AGREE. A
+     responsive override is not dead code: the shelf's list header is
+     display:none under 560px on purpose, so .shelfgrid's grid is genuinely
+     overruled on a phone and genuinely used at 1024. Dead means dead at
+     every width this file measures, which is what separates a rule nobody
+     can reach from a rule somebody meant to switch off. */
+  const deadAt = () => p.evaluate(shapes => {
+    const rules = [];
+    let n = 0;
+    const read = rs => {
+      for (const r of rs) {
+        if (r.cssRules && r.conditionText !== undefined) {
+          if (window.matchMedia(r.conditionText).matches) read(r.cssRules);
+          continue;
+        }
+        if (!r.selectorText) continue;
+        n++;
+        /* THE CSSOM HANDS BACK LONGHANDS, so `padding` arrives as its four
+           sides and `border` as its twelve - which is why these compare
+           exactly rather than having to know which shorthand covers what. */
+        const props = [];
+        for (let i = 0; i < r.style.length; i++) props.push(r.style[i]);
+        r.selectorText.split(',').map(x => x.trim()).forEach(sel => {
+          if (/^\.[A-Za-z0-9_-]+$/.test(sel)) {
+            rules.push({ cls: sel.slice(1), props: props, order: n });
+          }
+        });
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      let rs;
+      try { rs = sheet.cssRules; } catch (e) { continue; }
+      read(rs);
+    }
+    const byCls = {};
+    rules.forEach(r => { (byCls[r.cls] = byCls[r.cls] || []).push(r); });
+    const uses = {};
+    shapes.forEach(sh => {
+      const t = sh.split(' ').filter(c => byCls[c]);
+      t.forEach(c => { (uses[c] = uses[c] || []).push(t); });
+    });
+    const dead = [];
+    Object.keys(byCls).forEach(c => {
+      const seen = uses[c] || [];
+      if (!seen.length) return;
+      byCls[c].forEach(r => r.props.forEach(pr => {
+        const alive = seen.some(t => !t.some(d => d !== c
+          && byCls[d].some(rd => rd.order > r.order
+            && rd.props.indexOf(pr) >= 0)));
+        if (!alive) {
+          dead.push('.' + c + ' { ' + pr + ' } never applies \u2014 a later '
+            + 'rule overrules it on all ' + seen.length + ' shape(s) it is '
+            + 'drawn on');
+        }
+      }));
+    });
+    return { dead: dead, rules: rules.length, shapes: shapes.length };
+  }, [...new Set(shapes)]);
+
   /* THE SAME SCREENS AT A DESKTOP WIDTH, through the same drawScreen - so a
      screen added to SCREENS is measured at both widths or at neither. The
      phone pass asks what a phone SHOWS; this asks the one thing a wide layout
@@ -1230,6 +1415,13 @@ async function drawScreen(p, entry) {
       bad(name + ' did not draw at ' + DESK.width + 'px', drew);
       continue;
     }
+    shapes.push(...await p.evaluate(() => {
+      const out = [];
+      document.querySelectorAll('*').forEach(e => {
+        if (e.classList.length) out.push([...e.classList].sort().join(' '));
+      });
+      return [...new Set(out)];
+    }));
     const d = await p.evaluate(scrId => {
       const scr = document.getElementById(scrId);
       if (!scr) return { err: 'NO SCREEN ' + scrId };
@@ -1288,7 +1480,26 @@ async function drawScreen(p, entry) {
       ok(name + ' gives everything on it room at ' + DESK.width + 'px');
     }
   }
+  const deskDead = await deadAt();
   await p.setViewportSize(PHONE);
+  const phoneDead = await deadAt();
+  /* AND IT FOUND RULES AND SHAPES TO READ. A rewrite that stopped matching
+     either would pass for ever. */
+  if (phoneDead.rules < 150 || phoneDead.shapes < 200) {
+    bad('the dead-rule scan read the page',
+      'only ' + phoneDead.rules + ' class rules and ' + phoneDead.shapes
+      + ' element shapes - it has stopped reading one of them');
+  } else {
+    const both = phoneDead.dead.filter(d => deskDead.dead.indexOf(d) >= 0);
+    if (both.length) {
+      bad('no rule is cancelled by a later one of the same weight',
+        both.join('\n'));
+    } else {
+      ok('no rule is cancelled by a later one of the same weight ('
+        + phoneDead.rules + ' class rules over ' + phoneDead.shapes
+        + ' element shapes, at both widths)');
+    }
+  }
 
   if (threw.length) bad('the page threw while drawing', threw.join('\n'));
   await b.close();
