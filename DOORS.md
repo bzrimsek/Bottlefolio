@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1236 |
-| tables | 274 |
-| carrying a stated purpose | 1005 |
+| functions | 1242 |
+| tables | 275 |
+| carrying a stated purpose | 1011 |
 
 ## Tables
 
@@ -36,6 +36,7 @@ QUESTION, not the name you were going to use.
 - **`L.BASELINE_RANK`** — THE BOTTLE SOMEBODY MEANS WHEN THEY NAME A HOUSE
 - **`L.BODY_WORDS`** — HOW A WHISKY FEELS, which is not everything the texture ring holds
 - **`L.BOTTLE_MARKS`** — WHAT GETS TO BE ONE
+- **`L.BOTTLE_STAGES`** — AND THEY ARE NOT THREE OF A KIND, which is why a row of three chips read
 - **`L.BOTTLE_STATES`** — THE THREE STATES A BOTTLE CAN BE IN, and setting ONE bottle to one of
 - **`L.BRAND_SAME`** — SPELLINGS BZ HAS RULED ARE ONE BRAND
 - **`L.BULK_VIEWS`** — THROUGH THE SHELF'S OWN DOOR, which is L.shelfIndex
@@ -376,11 +377,13 @@ QUESTION, not the name you were going to use.
 - **`L.bottleFrom`** — _no comment above it_
 - **`L.bottleIdentity`** — _no comment above it_
 - **`L.bottleLabel`** — How a bottle is named to the person who owns it.
+- **`L.bottleLocked`** — THE LOCK IS ITS OWN QUESTION
 - **`L.bottleMarks`** — THE MARKS THIS BOTTLE CARRIES, from its fields first and its name second
 - **`L.bottleOrigin`** — _no comment above it_
 - **`L.bottlePick`** — _no comment above it_
 - **`L.bottleScore`** — A BOTTLE AGAINST A SHELF'S FINGERPRINT, nought to one, with the reason it
 - **`L.bottlesHeading`** — THE HEADING OVER YOUR BOTTLES OF A WHISKEY, which must not say "Your
+- **`L.bottleStage`** — WHERE A BOTTLE IS ALONG THE ROAD
 - **`L.bottleStory`** — The whole story of one bottle, in the order it happened
 - **`L.brandHouses`** — WHICH HOUSE A BRAND BELONGS TO, LEARNED FROM THE CATALOGUE.
 - **`L.brandIndex`** — _no comment above it_
@@ -408,6 +411,7 @@ QUESTION, not the name you were going to use.
 - **`L.canDeleteProduct`** — them. Retire the bottles first.
 - **`L.candFill`** — WHAT A NAME LEAVES OUT, FILLED FROM THE CATALOG, so a bottle judged from
 - **`L.candidateFits`** — finished bottling "from Buffalo Trace" came back as three other houses.
+- **`L.canLock`** — _no comment above it_
 - **`L.canonClashes`** — _no comment above it_
 - **`L.canonOf`** — ONE DOOR FOR "WHERE DOES THIS NUMBER COME FROM"
 - **`L.canonSay`** — SAID IN A CLAUSE, for the end of a sentence the screen is already
@@ -1297,6 +1301,7 @@ QUESTION, not the name you were going to use.
 - **`L.sentenceCase`** — proper nouns and acronyms that carry their own capitals.
 - **`L.sentEntriesAfterLoad`** — THE SAME, FOR A MAP, which keeps its prints by entry key.
 - **`L.serialQueue`** — ONE AT A TIME, AND ONLY ONCE EACH.
+- **`L.setLock`** — TURNING IT, through the one door that writes a status
 - **`L.setState`** — _no comment above it_
 - **`L.settingsView`** — There was a switch here, S.admin, and this filtered the list by it
 - **`L.sharedPourable`** — WHAT OF YOURS THEY HAVE TOO, out of the same maps the Venn is drawn from.
@@ -1377,6 +1382,8 @@ QUESTION, not the name you were going to use.
 - **`L.spreadBy`** — _no comment above it_
 - **`L.spreadHouses`** — _no comment above it_
 - **`L.srcFault`** — WHAT IS WRONG WITH A STAMP, as a list rather than a boolean, because a
+- **`L.stageAt`** — THE STAGE AT A STOP, and null for a stop that is not one.
+- **`L.stageIndex`** — ITS NUMBER ON THE ROAD, for a control with stops rather than names
 - **`L.stampFacts`** — WHAT TO STAMP WHEN A LOOKUP WRITES
 - **`L.stampFault`** — _no comment above it_
 - **`L.stampIdentities`** — ONLY FROM AN ENTRY THAT HAS ONE, so a bottle the library has never heard of

@@ -35557,6 +35557,56 @@ sec('§469 one bottle at a time, its state can be flipped');
 
   eq('a state that exists is found', L.stateNamed('keep')[1], 'Do not open');
   eq('and one that does not is null', L.stateNamed('fizz'), null);
+
+  /* THE STAGE AND THE LOCK ARE TWO QUESTIONS, which is the whole reason
+     they are two controls. Sealed to Open to Finished is a road; do not
+     open is a lock on a sealed bottle and not a stop on it. */
+  const road = [
+    { id: 'S1', k: 'a', status: 'sealed' },
+    { id: 'S2', k: 'a', status: 'open' },
+    { id: 'S3', k: 'a', status: 'keep' },
+    { id: 'S4', k: 'a', status: 'gone', exit: 'finished' }
+  ];
+  eq('a sealed bottle is at Sealed', L.bottleStage(road[0]), 'sealed');
+  eq('an open one is at Open', L.bottleStage(road[1]), 'open');
+  /* THE ONE THAT MATTERS: a keeper is a SEALED bottle with the lock on, so
+     it reads as sealed on the road. A fourth stop is what this replaced. */
+  eq('a keeper is at Sealed too', L.bottleStage(road[2]), 'sealed');
+  eq('and a gone one is Finished', L.bottleStage(road[3]), 'gone');
+  eq('nothing has no stage', L.bottleStage(null), null);
+
+  eq('the stops are three', L.BOTTLE_STAGES.length, 3);
+  eq('and they run in that order',
+    L.BOTTLE_STAGES.map(x => x[0]).join(), 'sealed,open,gone');
+  eq('a sealed bottle is at stop 0', L.stageIndex(road[0]), 0);
+  eq('an open one at stop 1', L.stageIndex(road[1]), 1);
+  eq('a keeper at stop 0', L.stageIndex(road[2]), 0);
+  eq('a gone one at stop 2', L.stageIndex(road[3]), 2);
+  /* NOT 0. A bottle with no stage must not read as the first stop, or a
+     slider would silently say "sealed" about something it cannot place. */
+  eq('and nothing is -1, never 0', L.stageIndex(null), -1);
+  eq('stop 0 is sealed', L.stageAt(0), 'sealed');
+  eq('stop 2 is finished', L.stageAt(2), 'gone');
+  eq('a stop that is not one is null', L.stageAt(3), null);
+  eq('and neither is -1', L.stageAt(-1), null);
+
+  eq('a keeper is locked', L.bottleLocked(road[2]), true);
+  eq('a plain sealed one is not', L.bottleLocked(road[0]), false);
+  eq('a sealed bottle can be locked', L.canLock(road[0]), true);
+  eq('a keeper can be unlocked', L.canLock(road[2]), true);
+  /* AN OPEN BOTTLE CANNOT BE TOLD NOT TO BE OPENED, and a lock is not a
+     way to put one back: it refuses rather than quietly sealing it. */
+  eq('an open one cannot be locked', L.canLock(road[1]), false);
+  eq('nor a gone one', L.canLock(road[3]), false);
+  const lk = [{ id: 'K1', k: 'a', status: 'sealed' },
+    { id: 'K2', k: 'a', status: 'open' }];
+  eq('locking a sealed bottle works', L.setLock(lk, 'K1', true).ok, true);
+  eq('and it becomes a keeper', lk[0].status, 'keep');
+  eq('unlocking puts it back to sealed',
+    L.setLock(lk, 'K1', false).ok && lk[0].status, 'sealed');
+  eq('locking an open bottle is refused', L.setLock(lk, 'K2', true).ok, false);
+  eq('and it is still open', lk[1].status, 'open');
+  eq('a bottle that is not there', L.setLock(lk, 'NOPE', true).ok, false);
 }
 
 sec('§468 the mark-bottles pills filter, and say what they found');

@@ -1153,58 +1153,72 @@ function step(n) {
     }
   }
 
-  /* A BOTTLE'S STATE IS ONE PICKER AND PRESSING IT MOVES THE BOTTLE. Open,
-     Sealed and Do not open were two or three separate buttons that changed
-     with the state the bottle was already in, so the controls moved about
-     as you used them and a sealed bottle showed four beside its label.
+  /* A BOTTLE'S ROW ASKS TWO THINGS AND THEY ARE NOT THE SAME THING. Sealed
+     to Open to Finished is a LIFECYCLE and the slider says where this
+     bottle is along it; do not open is a LOCK on a sealed bottle, not a
+     fourth stop on that road. Drawn as four chips they read as four of a
+     kind and filled the page.
 
-     THIS STEP EXISTS BECAUSE 299 LAYOUT CHECKS PASSED WITH THE PICKER
-     DRAWN NOWHERE AT ALL. tabChips looked its row up by id and a built row
-     is not in the document yet, so it returned silently - and every check
-     in this project measures what IS on a screen, not what should be. The
-     press is the assertion: the chip has to be there to be pressed, it has
-     to mark the state the bottle is in, and the bottle has to move. */
-  step('a bottle\u2019s state is one picker, and pressing it moves the bottle');
+     THIS STEP EXISTS BECAUSE 299 LAYOUT CHECKS PASSED WITH THE CONTROL
+     DRAWN NOWHERE AT ALL, back when it was a chip row: every check here
+     measures what IS on a screen, not what should be. Driving it is the
+     assertion - the slider has to be there to move, has to sit at the
+     stage the bottle is at, and has to write; and the lock has to appear
+     on a sealed bottle and NOT on an open one, which is the whole of the
+     distinction. */
+  step('a bottle\u2019s row is a lifecycle slider and a lock, and both work');
   {
     const seen = await page.evaluate(() => {
       const k = (S.bottles[0] || {}).k;
       if (!k) return null;
-      const mine = L.myBottles(k, S.bottles);
-      const b = mine[0];
+      const b = L.myBottles(k, S.bottles)[0];
       if (!b) return null;
       const was = b.status;
+      b.status = 'sealed';
       showBottle(k);
-      const row = document.querySelector('#detailBody .instrow .statepick');
+      const row = document.querySelector('#detailBody .instrow');
       if (!row) return { drawn: false };
-      const chips = [...row.querySelectorAll('.chip')];
-      const marked = chips.filter(c => c.dataset.on === 'true')
-        .map(c => c.textContent);
-      /* PRESS THE ONE THAT IS NOT ON. Pressing the marked one is a no-op
-         by design, so it could not tell a working picker from a dead one. */
-      const other = chips.filter(c => c.dataset.on !== 'true')[0];
-      if (other) other.click();
+      const rail = row.querySelector('.stagerail');
+      const stops = [...row.querySelectorAll('.stagestop')]
+        .map(x => x.textContent);
+      if (!rail) { b.status = was; showBottle(k); return { drawn: false }; }
+      const lockOnSealed = !!row.querySelector('.lock');
+      const satAt = rail.value;
+      /* MOVE IT ONE STOP, to Open. */
+      rail.value = '1';
+      rail.dispatchEvent(new Event('change', { bubbles: true }));
       const now = (L.myBottles(k, S.bottles)[0] || {}).status;
+      /* AND THE LOCK MUST BE GONE, because an open bottle cannot be told
+         not to be opened. */
+      const open2 = document.querySelector('#detailBody .instrow');
+      const lockOnOpen = !!(open2 && open2.querySelector('.lock'));
       b.status = was;
       showBottle(k);
-      return { drawn: true, rungs: chips.length, marked: marked,
-               was: was, now: now, pressed: other ? other.textContent : null };
+      return { drawn: true, stops: stops, satAt: satAt, now: now,
+               lockOnSealed: lockOnSealed, lockOnOpen: lockOnOpen };
     });
     if (seen) {
       if (!seen.drawn) {
-        failures.push('bottle: the state picker is not drawn at all');
+        failures.push('bottle: the stage slider is not drawn at all');
       } else {
-        if (seen.rungs !== 3) {
-          failures.push('bottle: the state picker draws ' + seen.rungs
-            + ' rungs, not the three a bottle can be in');
+        if (seen.stops.join() !== 'Sealed,Open,Finished') {
+          failures.push('bottle: the stage stops read ' + seen.stops.join('/')
+            + ', not the one road a bottle travels');
         }
-        if (seen.marked.length !== 1) {
-          failures.push('bottle: the state picker marks '
-            + seen.marked.length + ' rungs (' + seen.marked.join('/')
-            + '), so it does not say which state the bottle is in');
+        if (seen.satAt !== '0') {
+          failures.push('bottle: a sealed bottle sits at stop ' + seen.satAt
+            + ', not at Sealed');
         }
-        if (seen.now === seen.was) {
-          failures.push('bottle: pressing ' + seen.pressed
-            + ' left the bottle ' + seen.was);
+        if (seen.now !== 'open') {
+          failures.push('bottle: moving the slider to Open left the bottle '
+            + seen.now);
+        }
+        if (!seen.lockOnSealed) {
+          failures.push('bottle: a sealed bottle offers no do-not-open lock');
+        }
+        if (seen.lockOnOpen) {
+          failures.push('bottle: an OPEN bottle offers a do-not-open lock, '
+            + 'which is a thing that cannot be said about it');
         }
       }
     }

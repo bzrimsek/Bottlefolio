@@ -994,7 +994,38 @@ const SCREENS = [
         + onto.map(v => Math.round(v)).join(', ') + ')');
     });
 
+    /* A CONTROL THE BROWSER PAINTS ITSELF, which no other check here can
+       see. A range track, a checkbox tick, a progress bar and a meter are
+       not text, so the contrast walk never reaches them, and they are not
+       declared marks either - so a slider shipped in the browser's DEFAULT
+       BLUE straight across this app's paper and all 299 layout checks
+       passed. The same shape as a <button>'s grey ground: what a bare
+       element already paints is not nothing, it is the UA stylesheet's
+       value.
+
+       accent-color IS the question. Its initial value is `auto`, which
+       means "whatever this browser thinks", and every control below takes
+       its colour from it - so `auto` on a drawn control is exactly the
+       state nobody chose. A control that paints its track and thumb by
+       hand still has to say which accent it meant, because the parts it
+       does not style fall back to it. */
+    const chrome = [];
+    let chromeN = 0;
+    [].forEach.call(document.querySelectorAll(
+      'input[type=range],input[type=checkbox],input[type=radio],'
+      + 'progress,meter'), el => {
+      if (!el.getClientRects().length) return;
+      chromeN++;
+      const acc = (getComputedStyle(el).accentColor || '').trim();
+      if (acc && acc !== 'auto') return;
+      const who = el.tagName.toLowerCase()
+        + (el.type ? '[' + el.type + ']' : '')
+        + (el.className ? '.' + String(el.className).split(/\s+/)[0] : '');
+      if (chrome.indexOf(who) < 0) chrome.push(who);
+    });
+
     return { said: said, saidN: said.length,
+      chrome: chrome, chromeN: chromeN,
       ink: ink, inkN: ink.length, inkUnread: inkUnread,
       inkAll: document.querySelectorAll('[data-ink]').length,
       shape: shape.slice(0, 6), shapeN: shape.length,
@@ -1303,6 +1334,16 @@ async function drawScreen(p, entry) {
     } else if (m.type.length) {
       ok(name + ' sets type ' + m.type.length + ' way'
         + (m.type.length === 1 ? '' : 's') + ' (cap ' + TYPE_CAP + ')');
+    }
+
+    /* AND THE CONTROLS THE BROWSER WOULD PAINT FOR ITSELF. */
+    if (m.chrome && m.chrome.length) {
+      bad(name + ' leaves ' + m.chrome.length
+        + ' control(s) in the browser\u2019s own colour',
+        m.chrome.join(String.fromCharCode(10)));
+    } else if (m.chromeN) {
+      ok(name + ' paints all ' + m.chromeN + ' of its browser-drawn '
+        + 'control(s) itself');
     }
 
     /* AND THE SIZE SAID OUT LOUD WHERE THERE IS ONE TO SAY, for the same

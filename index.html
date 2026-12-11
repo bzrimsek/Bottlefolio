@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.4  Build 2026-12-10 09:38 PM ET
+     Version : v2.10.5  Build 2026-12-10 10:18 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.5  2026-12-10  A bottle's row asks two things and they are not the same kind of thing, so it draws two controls instead of four chips.
 // v2.10.4  2026-12-10  Every screen in the app is measured now, and a bottle's controls are two instead of four.
 // v2.10.3  2026-12-10  Seven CSS rules were drawn by nobody, and the bottle page was measured by nothing.
 // v2.10.2  2026-12-10  Five CSS rules were cancelled by later rules of the same weight, and the gold button was the worst of them.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.9.98  2026-12-10  A field draws its own words at night, the privacy policy says what the guide actually sends, and every service the app reaches is held to it.
 // v2.9.97  2026-12-10  The library decides what a bottle is and the catalogue takes it, a correction has a road out of the app at last, and every button on every screen is…
 // v2.9.96  2026-12-10  The mark takes the gold token in both themes, and the library badge is gone because the offering is automatic.
-// v2.9.95  2026-12-10  THE ADMIN TAB HAD NO FAVICON and had never had one, so a browser drew its own generic page glyph for it - a blank document sitting among the other…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2114,7 +2114,11 @@ button.respline:hover{opacity:1;text-decoration:underline}
   align-items:center;padding:8px 12px;background:none;border:0;
   border-top:1px solid var(--line);text-align:left;font-size:14px}
 .pickrow:first-child{border-top:0}
-.pickrow.on{background:#FBF4E2}
+/* THE CHOSEN ROW’S GROUND IS A TOKEN. It was #FBF4E2, a pale cream that
+   exists in one theme only - at night it was a near-white band under the
+   card’s own light ink. The --ink-deep fault once more, and invisible to
+   every check here because a pick list is measured only while it is open. */
+.pickrow.on{background:var(--tint-gold)}
 .pickrow .tick{color:var(--gold);font-weight:700}
 .pickrow .num{color:var(--mute);font-size:12px}
 /* A FOLDER, because that is what this is. */
@@ -2604,9 +2608,55 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 /* The label is the only way to give a bottle its provenance, so it is a
    control and carries the tap floor; centred because it is now taller than
    its words. */
-.instrow > span{flex:1 1 auto;min-width:0;min-height:44px;
+/* THE LABEL TAKES THE LINE, so the track and the lock can share the next
+   one. Side by side, a slider that wants the width and a label that wants
+   the width leave the lock to wrap alone onto a third line - a whole row of
+   page to hold one 44px button. */
+.instrow > span{flex:1 1 100%;min-width:0;min-height:44px;
   display:flex;flex-direction:column;justify-content:center}
 .instrow .chip{flex:none}
+/* THE LIFECYCLE, AS A ROAD. Sealed to Open to Finished is one journey and
+   the handle says where this bottle is on it; do not open is not a stop on
+   that road and is the lock beside it. The track takes a line of its own
+   because its three words need the width, and 44px of height because the
+   handle is dragged along it. */
+.stage{flex:1 1 auto;min-width:0}
+/* ITS OWN PAINT, BECAUSE A BARE RANGE IS THE BROWSER'S BLUE - and no check
+   here could see it. A range track is not text, so the contrast walk never
+   reaches it, and it is not a declared mark either: 299 layout checks
+   passed over a bright blue rail sitting on this app's paper. The same
+   blindness as a <button>'s grey ground, one control along. Painted the
+   way the fill rail is, which is the house treatment for a rail. */
+.stagerail{width:100%;height:44px;margin:0;background:none;cursor:pointer;
+  -webkit-appearance:none;appearance:none;accent-color:var(--gold)}
+.stagerail::-webkit-slider-runnable-track{height:6px;background:var(--line);
+  border-radius:var(--radius)}
+.stagerail::-moz-range-track{height:6px;background:var(--line);
+  border-radius:var(--radius)}
+/* A BAR, NOT A DOT, the same choice the fill rail made. 20px is the thumb
+   somebody grabs and is the floor the tap check holds a slider to. */
+.stagerail::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
+  width:20px;height:20px;border-radius:999px;background:var(--gold-lit);
+  border:1px solid var(--ink-deep);margin-top:-7px}
+.stagerail::-moz-range-thumb{width:20px;height:20px;border-radius:999px;
+  background:var(--gold-lit);border:1px solid var(--ink-deep)}
+.stagerail:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stagestops{display:flex;justify-content:space-between;font-size:12px;
+  color:var(--mute);margin-top:-6px}
+/* THE STOPS ARE A SCALE AND NOTHING MORE - the HANDLE says which one this
+   bottle is at, the way the fill rail's numbers do. Marking the current
+   stop as well was a second answer to a question already answered, and it
+   cost the page an eighth type setting where the cap is seven. */
+/* THE LOCK IS A GLYPH AND A WORD. The word is in the title and the
+   aria-label, because colour and shape alone fail 1.4.1 - and because
+   "do not open" does not fit inside a padlock. */
+.chip.lock{min-width:44px;min-height:44px;display:flex;
+  align-items:center;justify-content:center;padding:8px}
+/* ONE FILL FOR BOTH STATES, in CSS so it follows the theme. The lock being
+   ON is said by the chip's own ground and ring, not by a second ink that
+   would have to clear a tinted ground in two themes. */
+.chip.lock svg{fill:var(--ink)}
+.chip.lock.on{background:var(--tint-gold);border-color:var(--gold)}
 @media (max-width:560px){
   .sectionacts{display:grid;grid-template-columns:1fr 1fr}
   .sectionacts .btn{width:100%;text-align:center}
@@ -3755,8 +3805,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.4';
-const BUILD_TIME  = '2026-12-10 09:38 PM ET';
+const APP_VERSION = '2.10.5';
+const BUILD_TIME  = '2026-12-10 10:18 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -4087,6 +4137,73 @@ L.bulkSaid = function (r, want) {
  */
 L.BOTTLE_STATES = [['open', 'Open'], ['sealed', 'Sealed'],
   ['keep', 'Do not open']];
+
+/* AND THEY ARE NOT THREE OF A KIND, which is why a row of three chips read
+ * badly: "sealed, open, finished is a lifecycle process" and do not open is
+ * not a stage in it at all - it is a LOCK on a sealed bottle.
+ *
+ * So there are two questions, and each gets its own control. The STAGE is
+ * where a bottle is along its one road; the LOCK is whether you have told
+ * yourself not to walk it. A keeper sits at Sealed with the lock closed,
+ * which is exactly what it is.
+ *
+ * NOTHING IS STORED TWICE. `status` still carries all four values and
+ * these read it: 'keep' IS sealed-and-locked, so a locked bottle answers
+ * 'sealed' to the stage question and true to the lock question.
+ */
+L.BOTTLE_STAGES = [['sealed', 'Sealed'], ['open', 'Open'],
+  ['gone', 'Finished']];
+
+/* WHERE A BOTTLE IS ALONG THE ROAD. A keeper reads as sealed, because that
+   is the stage it is at - the lock is the other question. */
+L.bottleStage = function (b) {
+  if (!b) return null;
+  if (L.isOpen(b)) return 'open';
+  if (!L.isOwned(b)) return 'gone';
+  return 'sealed';
+};
+
+/* ITS NUMBER ON THE ROAD, for a control with stops rather than names. -1
+   for a bottle with no stage, so a caller cannot mistake it for the first
+   stop. */
+L.stageIndex = function (b) {
+  const at = L.bottleStage(b);
+  for (let i = 0; i < L.BOTTLE_STAGES.length; i++) {
+    if (L.BOTTLE_STAGES[i][0] === at) return i;
+  }
+  return -1;
+};
+
+/* THE STAGE AT A STOP, and null for a stop that is not one. */
+L.stageAt = function (i) {
+  const row = L.BOTTLE_STAGES[i];
+  return row ? row[0] : null;
+};
+
+/* THE LOCK IS ITS OWN QUESTION. Only a bottle you still own can carry one,
+   and an OPEN bottle cannot: the lock says "do not open this", which is not
+   a thing to say about a bottle already open. */
+L.bottleLocked = function (b) {
+  return L.isKeeper(b);
+};
+L.canLock = function (b) {
+  return L.isOwned(b) && !L.isOpen(b);
+};
+
+/* TURNING IT, through the one door that writes a status. Locking a sealed
+   bottle makes it a keeper; unlocking a keeper makes it sealed again. It
+   refuses an open bottle rather than silently sealing it, because a lock is
+   not a way to put a bottle back. */
+L.setLock = function (bottles, id, on) {
+  const b = (bottles || []).filter(x => x && String(x.id) === String(id))[0];
+  if (!b) return { ok: false, why: 'no bottle with that id' };
+  if (!L.canLock(b)) {
+    return { ok: false, why: L.isOwned(b)
+      ? 'an open bottle cannot be marked do-not-open'
+      : 'that bottle is gone' };
+  }
+  return L.setState(bottles, id, on ? 'keep' : 'sealed');
+};
 
 /* ONE PLACE THAT LOOKS A STATE UP, because both the name of a state and
    the test of whether a state exists were spelling out the same search and
@@ -10537,8 +10654,10 @@ L.FEATURES = [
       + 'fills the name so the pour is one press from being logged.' },
   { term: 'Worth it?', src: 'after any pour',
     def: 'One question, one tap: again, fine, or not for me. Asked once per bottle, and you can skip it. Again marks it a favorite, which the recommendations read, so the shelf learns from what you drink as well as what you bought.' },
-  { term: 'Open, Sealed, Do not open', src: 'on the row of a bottle you own',
-    def: 'One picker with three rungs, marked on the one the bottle is in, and it sets ONE bottle at a time - a second bottle is a different bottle, and the one you are putting away is not always the one that is open. Sealed means not yet; do not open means a keeper \u2014 a birth year, an unrepeatable release, a gift. A keeper counts as owned and toward what the shelf is worth, and it is never pourable: the reels cannot land on it and no flight uses it. It is on the bottle\u2019s own row because with two on the shelf a control anywhere else could not say which one it meant.' },
+  { term: 'Sealed \u00b7 Open \u00b7 Finished', src: 'the slider on the row of a bottle you own',
+    def: 'A bottle\u2019s life is one road and the slider says where along it this one is. Drag it to Open and the bottle is open; drag it to Finished and it asks why it is leaving, which you can cancel - the slider goes back where it was and nothing is written. It moves ONE bottle: a second bottle is a different bottle, and the one you are putting away is not always the one that is open. Any stop to any stop, because sealing an open bottle again is a correction people make.' },
+  { term: 'The lock', src: 'beside the slider, on a sealed bottle',
+    def: 'Do not open. It is a lock rather than a fourth stop on the road, because it is not a stage a bottle passes through - it is a note to yourself about a sealed one: a birth year, an unrepeatable release, a gift. A locked bottle counts as owned and toward what the shelf is worth, and it is never pourable: the reels cannot land on it and no flight uses it. It only appears on a bottle that is still sealed, since an open bottle cannot be told not to be opened.' },
   { term: 'The recap', src: 'Taste › History',
     def: 'What your log holds over a stretch you pick: the last month, the last three months or the last year. Pours, different whiskies, the most poured, the top house, where you went out, away against at home, and how many you rate Good or better against how many below Fine. With a lookup service set, a written summary sits above the counts.' },
   { term: 'Where it came from', src: 'adding a bottle, or tapping one you own',
@@ -42883,6 +43002,123 @@ function removeBottling(k, ask, instead) {
     + ' off your shelf as well?', go, 'Take it off', instead);
 }
 
+/* ONE BOTTLE'S ROW on the bottle page: what it is, where it came from, and
+   the two questions you can answer about it.
+
+   TWO CONTROLS, AND THEY ASK DIFFERENT THINGS. Sealed, Open and Finished
+   are a LIFECYCLE - one road, and the slider says where along it this
+   bottle is. Do not open is not a stage on that road, it is a LOCK on a
+   sealed bottle, so it is a lock you turn and not a fourth stop. Drawn as
+   four chips in a row they read as four of a kind and filled the page:
+   "sealed, open, finished is a lifecycle process. Maybe a slider?"
+
+   IT IS ITS OWN FUNCTION because showBottle is at its allowance and the
+   ratchet does not go up (rule 30f) - and because a row drawn for one
+   bottle out of several is a thing in itself. */
+function instanceRow(b, i, total, k) {
+  const r = el('div', 'instrow');
+  /* Not the internal key (B199): what tells your bottles apart is whether
+     each is open, when it turned up, and which one it is. */
+  const lab = el('span', null, L.bottleLabel(b, i, total));
+  /* THE STORY OF THIS BOTTLE: how you came across it, then how it got here.
+     A fact about the bottle, not the whisky: two of one thing can arrive
+     from different places. Either half can be missing. */
+  L.bottleStory(b).forEach(line => { lab.appendChild(el('div', 'src', line)); });
+  /* The story is tappable: it is the only way to give one of the 344
+     bottles already here an origin, and the only way to correct one. */
+  lab.style.cursor = 'pointer';
+  lab.onclick = () => askProvenance(b, () => showBottle(k));
+  if (!L.bottleStory(b).length) {
+    // Full strength: faded, it failed contrast at 2.83:1.
+    lab.appendChild(el('div', 'src', 'Where did it come from?'));
+  }
+  /* The fill level lives on the rail down the left of the page; a slider
+     here too would be two controls for one number. */
+  r.appendChild(lab);
+
+  const track = el('div', 'stage');
+  const sl = document.createElement('input');
+  sl.type = 'range';
+  sl.min = '0';
+  sl.max = String(L.BOTTLE_STAGES.length - 1);
+  sl.step = '1';
+  sl.value = String(L.stageIndex(b));
+  sl.className = 'stagerail';
+  sl.setAttribute('aria-label', 'How far along is this bottle');
+  /* THE STOPS ARE WRITTEN OUT, because a slider with no words is a slider
+     nobody can read - and the words are the one thing that says which way
+     is which. aria-valuetext for the same reason, since a screen reader is
+     otherwise told the number. */
+  sl.setAttribute('aria-valuetext',
+    (L.BOTTLE_STAGES[L.stageIndex(b)] || ['', ''])[1]);
+  track.appendChild(sl);
+  const marks = el('div', 'stagestops');
+  L.BOTTLE_STAGES.forEach(([, label]) => {
+    marks.appendChild(el('span', 'stagestop', label));
+  });
+  track.appendChild(marks);
+  /* THE SLIDER IS PUT BACK FROM THE BOTTLE, ALWAYS. Finishing asks why, and
+     that question can be cancelled - so the handle must never be left
+     sitting at a stage the bottle is not at. Redrawing the page is what
+     puts it right, and the one path that does not redraw (a cancel) is
+     exactly the one this guards. */
+  sl.onchange = () => {
+    const want = L.stageAt(Number(sl.value));
+    if (!want || want === L.bottleStage(b)) { showBottle(k); return; }
+    if (want === 'gone') { retireBottle(b, k); showBottle(k); return; }
+    const res = L.setState(S.bottles, b.id, want);
+    if (!res.ok) { toast(res.why); showBottle(k); return; }
+    save_(); showBottle(k); redrawShelfScreens();
+    toast('Now ' + (L.stateNamed(want) || ['', want])[1].toLowerCase());
+  };
+  r.appendChild(track);
+
+  /* THE LOCK, and only where it can mean anything. An open bottle cannot be
+     told not to be opened, and a gone one is gone. It says so in WORDS as
+     well as a glyph, because a mark alone fails 1.4.1 and because "do not
+     open" was never going to fit in an icon. */
+  if (L.canLock(b)) {
+    const locked = L.bottleLocked(b);
+    const lk = el('button', 'chip lock' + (locked ? ' on' : ''));
+    lk.type = 'button';
+    /* DRAWN, NOT TYPED. A padlock emoji is a COLOUR glyph the device picks -
+       three-dimensional and bright yellow on an iPhone, flat on Windows -
+       so it is off this app's palette on one platform and a different mark
+       on every other. It is also text, which put an eighth type setting on
+       a page whose cap is seven. The shackle stands up when it is open.
+
+       ITS COLOUR IS SET IN CSS AND DECLARED ON THE SHAPE, not written into
+       a fill attribute. A presentation attribute does not resolve var(),
+       and a data-ink-color captured at draw time would be a DAY value that
+       the night pass - which re-evaluates the media query on the page
+       already standing, without redrawing - would then read as the truth.
+       On the shape, the walk reads the COMPUTED fill, which follows the
+       theme by itself. */
+    lk.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" '
+      + 'aria-hidden="true">'
+      + '<rect data-ink="the do-not-open lock" x="4" y="10.5" width="16" '
+      + 'height="11" rx="2.2"/>'
+      + (locked
+        ? '<path d="M8 10.5V7a4 4 0 0 1 8 0v3.5h-2.4V7a1.6 1.6 0 0 0-3.2 0'
+          + 'v3.5z"/>'
+        : '<path d="M13.2 10.5V7a1.6 1.6 0 0 1 3.2 0v1.6H18.8V7a4 4 0 0 0-8 0'
+          + 'v3.5z"/>')
+      + '</svg>';
+    const say = locked ? 'Do not open \u2014 unlock it' : 'Mark do not open';
+    lk.title = say;
+    lk.setAttribute('aria-label', say);
+    lk.setAttribute('aria-pressed', locked ? 'true' : 'false');
+    lk.onclick = () => {
+      const res = L.setLock(S.bottles, b.id, !locked);
+      if (!res.ok) { toast(res.why); return; }
+      save_(); showBottle(k); redrawShelfScreens();
+      toast(locked ? 'Open it whenever you like' : 'Marked do not open');
+    };
+    r.appendChild(lk);
+  }
+  return r;
+}
+
 function showBottle(k) {
   S.lastList = 'shelf';
   const p = prod(k);
@@ -43156,11 +43392,6 @@ function showBottle(k) {
   }
   if (_act.wishBtn) hActs.appendChild(_act.wishBtn);
   hActs.appendChild(_act.editBtn);
-  /* DELETE ON THE SAME LINE, PUSHED RIGHT. It had a dashed
-     rule and a line of its own, which cost a whole row to say what the red
-     outline already says. The gap between it and the everyday buttons is what
-     keeps it from being pressed by accident. */
-  hActs.appendChild(_act.delBtn);
   h.appendChild(hActs);
   body.appendChild(h);
 
@@ -43169,68 +43400,23 @@ function showBottle(k) {
   const mine = L.myBottles(k, S.bottles);
   const bs = el('div', 'sheet');
   bs.appendChild(el('h3', null, L.bottlesHeading(mine.length)));
-  mine.forEach((b, i) => {
-    const r = el('div', 'instrow');
-    /* Not the internal key (B199): what tells your bottles apart is whether
-       each is open, when it turned up, and which one it is. */
-    const lab = el('span', null, L.bottleLabel(b, i, mine.length));
-    /* THE STORY OF THIS BOTTLE: how you came across it, then how it got here.
-       A fact about the bottle, not the whisky: two of one thing can arrive
-       from different places. Either half can be missing. */
-    L.bottleStory(b).forEach(line => {
-      lab.appendChild(el('div', 'src', line));
-    });
-    /* The story is tappable: it is the only way to give one of the 344
-       bottles already here an origin, and the only way to correct one. */
-    lab.style.cursor = 'pointer';
-    lab.onclick = () => askProvenance(b, () => showBottle(k));
-    if (!L.bottleStory(b).length) {
-      // Full strength: faded, it failed contrast at 2.83:1.
-      const hint = el('div', 'src', 'Where did it come from?');
-      lab.appendChild(hint);
-    }
-    /* The fill level lives on the rail down the left of the page; a slider
-       here too would be two controls for one number. */
-    r.appendChild(lab);
-    /* ONE QUESTION WITH THREE ANSWERS, not three buttons. Open, Sealed and
-       Do not open were drawn as two or three separate chips depending on
-       which state the bottle was already in - so the row's controls moved
-       about as you used them, and a sealed bottle showed four controls
-       beside its label, which is what crowded them off a phone. It is the
-       state table itself now, marked on the state the bottle is in.
-       L.setState already allowed any of the three to follow any other; the
-       buttons were the only thing that made it a ladder.
-
-       THROUGH tabChips, which is the one door that draws a row of chips
-       where exactly one is on - the three tab rows and now this. A fourth
-       copy of that loop is what the shape check is for (rule 30d). */
-    const pick = el('div', 'chiprow statepick');
-    r.appendChild(pick);
-    tabChips(pick, L.BOTTLE_STATES, b.status, want => {
-      const res = L.setState(S.bottles, b.id, want);
-      if (!res.ok) { toast(res.why); return; }
-      save_(); showBottle(k); redrawShelfScreens();
-      toast('Now ' + (L.stateNamed(want) || ['', want])[1].toLowerCase());
-    });
-    /* FINISH IT, which is the whole of a bottle leaving. A sealed bottle can
-       leave without being opened - gifted, traded, sold and broken all
-       happen to sealed bottles - so the reason is asked rather than assumed,
-       and the last one of a bottling ends by asking whether the entry goes
-       too. Delete used to refuse until every bottle was retired, which made
-       one idea into two steps in two vocabularies. */
-    const out = el('button', 'chip', 'Finish it');
-    out.onclick = () => retireBottle(b, k);
-    r.appendChild(out);
-    bs.appendChild(r);
-  });
-  /* What you DO with the bottle you own. The state picker and Finish it
-     stay on the row of the bottle they act on — with two on the shelf, a
-     single control down here could not say which one. */
+  mine.forEach((b, i) => { bs.appendChild(instanceRow(b, i, mine.length, k)); });
+  /* What you DO with the bottle you own. The stage slider and the lock stay
+     on the row of the bottle they act on — with two on the shelf, a single
+     control down here could not say which one. */
   const bActs = el('div', 'sectionacts');
   if (_act.pb) bActs.appendChild(_act.pb);
   if (_act.shr) bActs.appendChild(_act.shr);
   if (_act.find) bActs.appendChild(_act.find);
   bActs.appendChild(_act.spareBtn);
+  /* DELETE SITS WITH THE OTHER BOTTLE OPERATIONS, beside + Another bottle
+     ("delete seems like it would be better placed with the other bottle
+     operations, like add one"). It was up in the entry card with Edit and
+     Photograph the label, which are about the WHISKY; adding one and
+     removing the lot are about what you HOLD. Last in the row, so the
+     everyday buttons come first, and the red outline is what keeps it from
+     a stray press. */
+  bActs.appendChild(_act.delBtn);
   bs.appendChild(bActs);
 
   /* AND THE ONES THAT HAVE LEFT. A retired bottle drops off every list, so
@@ -67080,7 +67266,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.4</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.5</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

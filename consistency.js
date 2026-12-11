@@ -1131,6 +1131,15 @@ const askBlock = (() => {
    relabels or clamps - but they are listed rather than reasoned about,
    because the point is to catch the NEXT one. */
 const TWO_DOORS_OK = [
+  /* A SECOND QUESTION, NOT A SECOND ANSWER. L.setState stays the one place
+     that writes a bottle's status, and L.setLock asks it to. They are not
+     one question: the stage slider asks where a bottle is along sealed to
+     open to finished, and the lock asks whether a sealed one is marked do
+     not open - which is why the row draws two controls and not four chips.
+     setLock adds the rule the stage road has no reason to know, that an
+     OPEN bottle cannot be told not to be opened, and then writes through
+     the same door rather than touching status itself. */
+  'setLock>setState',
   /* A FALLBACK, NOT A SECOND ANSWER. L.cleanName stays the one place that
      tidies a typed name and L.suggestName the one place that reads a name
      off the Google account; myName is the order in which they are asked,
@@ -5168,7 +5177,7 @@ check('no fixed svg id is emitted by a repeated drawing',
      same way a version is never edited by hand. */
   const BIG_TODAY = {
     likelyToLike: 455,
-    showBottle: 392,
+    showBottle: 349,
     productForm: 299,
     renderShelf: 267,
     renderAway: 256,

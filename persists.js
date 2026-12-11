@@ -47,36 +47,33 @@ const dir = path.dirname(file);
 const CASES = [
   /* ONE CASE WHERE THERE WERE TWO. Open it and Seal it were separate
      buttons - openBottle and stateChip, the same write with a different
-     toast - and are one picker now, so there is one control to press.
-     It drives the REAL chip out of the DOM rather than calling a function,
-     because the fault this replaced was a picker that was never drawn at
-     all: a call cannot tell you whether anybody can reach it.
+     toast - and sealed, open and finished are one lifecycle slider now.
+     It drives the REAL control out of the DOM rather than calling a
+     function, because the fault this replaced was a picker that was never
+     drawn at all: a call cannot tell you whether anybody can reach it.
 
      THE PAGE IS DRAWN IN setup, NOT IN act. showBottle queues a lookup and
      spendLookups flushes the shelf behind it - the very accident this
      harness exists to catch - so drawing the page inside the measured act
      would move the disk for a reason that is not the press. */
   {
-    what: 'the state picker, on the bottle page',
+    what: 'the stage slider, on the bottle page',
     keys: ['bottles'],
-    by: 'the chip somebody presses',
+    by: 'the slider somebody drags',
     setup: "(function () {"
       + " var b = (S.bottles || []).filter(function (x) {"
       + "   return x.status === 'open' && !x.drained; })[0];"
       + " if (!b) return 'no open bottle on the shelf';"
       + " showBottle(b.k); return null; })()",
     act: "(function () {"
-      + " var rows = document.querySelectorAll("
-      + "   '#detailBody .instrow .statepick');"
-      + " if (!rows.length) return 'the state picker is not drawn at all';"
-      + " for (var i = 0; i < rows.length; i++) {"
-      + "   var cs = rows[i].querySelectorAll('.chip');"
-      + "   for (var j = 0; j < cs.length; j++) {"
-      + "     if (cs[j].textContent === 'Sealed'"
-      + "         && cs[j].dataset.on !== 'true') {"
-      + "       cs[j].click(); return null;"
-      + "     }"
-      + "   }"
+      + " var rails = document.querySelectorAll("
+      + "   '#detailBody .instrow .stagerail');"
+      + " if (!rails.length) return 'the stage slider is not drawn at all';"
+      + " for (var i = 0; i < rails.length; i++) {"
+      + "   if (rails[i].value !== '1') continue;"
+      + "   rails[i].value = '0';"
+      + "   rails[i].dispatchEvent(new Event('change', { bubbles: true }));"
+      + "   return null;"
       + " }"
       + " return 'no bottle on this page is open'; })()"
   },
