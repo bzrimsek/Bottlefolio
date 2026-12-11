@@ -7105,6 +7105,17 @@ function step(n) {
       const askedFull = /drops the oldest/.test(said);
       const names = said.indexOf('kept 3') > 0;
       closeModal();
+      /* PUT BACK WHAT THIS STEP MADE. It parked three conversations, so
+         every step after it would meet a tab row under the thread that it
+         knows nothing about - which is exactly what happened: the box check
+         measured the gap from the last bubble to the replies and read this
+         row as 57px of stranded screen. A step that changes app state
+         cannot be trusted about what it measures, and neither can the steps
+         after it. */
+      S.guide = L.guideFresh();
+      S.guidePast = [];
+      save_(true);
+      renderGuide();
       return { quiet: quiet, offered: true, askedEarly: askedEarly,
         rowOnOne: rowOnOne, tabs: tabs, label: label,
         parked: mine((after.past || [])[0]), nowHas: mine(after.now),

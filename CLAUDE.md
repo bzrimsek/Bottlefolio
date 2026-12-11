@@ -2277,6 +2277,26 @@ a pour and a score.
 - **AND `privacy.html` SAID "the last forty turns and no more"**, which was
   true of one conversation and understates four. Every claim on that page is
   read off the code, so it moved with it.
+- **THE ROW BELONGS IN THE BOTTOM CLUSTER, NOT ABOVE THE THREAD**
+  (*"i expected those new tabs to be at the bottom with the other 2
+  buttons"*). It was put at the top because that is where this app's other
+  three tab rows sit - and **Start a new conversation is at the BOTTOM**, so
+  the control that PARKS a conversation and the controls that RETURN to one
+  were at opposite ends of one screen, which reads as two ideas. It is its
+  own row rather than a fifth chip beside the replies: a tab and a reply are
+  not the same kind of thing, and four of them cannot share a 390px row -
+  *Start a new conversation* alone takes most of it.
+- **AND MOVING IT BROKE A CHECK, WHOSE DIAGNOSIS WAS WRONG TWICE OVER.** The
+  box check reported the talk *"stranded 57px above what comes under it"* -
+  `hug()` measures from the last bubble to `#guideChips` and the tab row now
+  sits between them. The first theory was that `row.hidden` was cancelled by
+  `.chiprow{display:flex}`, the same weight as the UA's `[hidden]`; measured,
+  that is FALSE - `display` computes to `none` and the row has no height. The
+  real cause was **this build's own walk step parking three conversations and
+  never clearing them**, so every step after it met a tab row it knew nothing
+  about. A step that changes app state cannot be trusted about what it
+  measures, and neither can the steps after it - which this file already
+  says, about a step this one then repeated.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
