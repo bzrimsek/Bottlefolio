@@ -257,6 +257,41 @@ async function suite(env) {
   await check('somebody without a share cannot read it', 'refused', () => get(r('carol', 'tastings/alice')));
   await check('nobody else can write your tastings', 'refused', () => set(r('bob', 'tastings/alice/t2'), tasting));
 
+  /* LINEUPS. Somebody else's tasting card, published once to the people
+     named in it. Written like a tasting - the host owns the node and a
+     buddy with a share may read it - and bounded like the directory,
+     because a GUEST must never travel: `g` holds guest keys built from the
+     name the host typed, so a field nobody named is refused rather than
+     quietly carried into a record every buddy reads. */
+  const lineup = { title: '12 Days 2026', days: 12, blind: true,
+    start: '2026-12-01', host: 'alice', who: { alice: true, bob: true },
+    pours: [{ name: 'Lagavulin 16' }, { name: 'Redbreast 12' }] };
+  await check('you can publish a lineup you started', 'ok',
+    () => set(r('alice', 'lineups/alice/l1'), lineup));
+  await check('a buddy you share with can read it', 'ok',
+    () => get(r('bob', 'lineups/alice')));
+  await check('somebody without a share cannot', 'refused',
+    () => get(r('carol', 'lineups/alice')));
+  await check('nobody else can publish under your name', 'refused',
+    () => set(r('bob', 'lineups/alice/l2'), lineup));
+  await check('the host field must match the path', 'refused',
+    () => set(r('alice', 'lineups/alice/l3'),
+      Object.assign({}, lineup, { host: 'bob' })));
+  /* A GUEST IS PUBLISHED TO NOBODY. */
+  await check('a guest list cannot ride along', 'refused',
+    () => set(r('alice', 'lineups/alice/l4'),
+      Object.assign({}, lineup, { g: { 'ren-takeda': true } })));
+  await check('and neither can anything else nobody named', 'refused',
+    () => set(r('alice', 'lineups/alice/l5'),
+      Object.assign({}, lineup, { email: 'x@y.z' })));
+  /* AND A LINEUP IS AT LEAST A TITLE, A PACE AND SOME POURS. */
+  await check('a lineup with no pours is refused', 'refused',
+    () => set(r('alice', 'lineups/alice/l6'),
+      { title: 'x', days: 1, who: { alice: true } }));
+  await check('a pace of nothing is refused', 'refused',
+    () => set(r('alice', 'lineups/alice/l7'),
+      Object.assign({}, lineup, { days: 0 })));
+
   /* TELLING A BUDDY TO TRY A BOTTLE. The sender writes into the reader's own
      inbox, nested under the sender so two buddies naming one bottle do not
      overwrite each other. */
@@ -451,6 +486,26 @@ function mutants() {
   delete w(d).contrib.$uid.$slug.fix;
   out.push(['a correction may say anything in its field list', d,
     'a correction that is not a field list is refused']);
+
+  /* A LINEUP WITH NO FIELD LIST, which is how a guest key comes to sit in
+     a record every buddy reads. */
+  d = base();
+  delete w(d).lineups.$hostUid.$stamp.$other;
+  out.push(['a lineup may carry a guest list', d,
+    'a guest list cannot ride along']);
+  /* AND ONE THAT LETS A RECORD NAME ANY HOST, so the reader could not trust
+     the path - the same shape the nudge's `from` field has.
+
+     IT REPLACES THE RULE RATHER THAN DELETING IT, and the first version
+     deleted it and was reported as an undetected break: with $other:false
+     on this node a field whose own rule is gone is simply a field nobody
+     named, so it is refused anyway and the hole never opens. DELETING A
+     NAMED FIELD'S RULE IS NOT A VALID MUTANT ON A BOUNDED NODE - the
+     mutant has to make the rule WRONG, not absent. */
+  d = base();
+  w(d).lineups.$hostUid.$stamp.host = { '.validate': 'newData.isString()' };
+  out.push(['a lineup may claim any host', d,
+    'the host field must match the path']);
 
   /* THE CAP THAT SHIPPED, kept as a mutant so the check above is proven
      able to fail. */

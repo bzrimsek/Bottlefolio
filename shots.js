@@ -116,6 +116,15 @@ const SCREENS = [
      row's fixture. */
   ['guest', 'renderGuest', 'scr-pour', 'guest'],
   ['away', 'renderAway', 'scr-pour', 'away'],
+  /* AND THE LINEUP, WHOSE SLOT ROW IS THREE DIFFERENT GRIDS. A day COLUMN
+     on a one-a-day calendar, a day BAND where a day holds several glasses,
+     and no day at all for one sitting at a bar - so one of the three
+     measured would leave the other two unmeasured, which is the shape of
+     every hole this file has found. A blind lineup's hidden rows also paint
+     no type edge, and that edge is the only colour mark a row carries. */
+  ['lineup', 'renderLineup', 'scr-pour', 'lineup', null, 'lineup'],
+  ['lineupgrp', 'renderLineup', 'scr-pour', 'lineup', null, 'lineupgrp'],
+  ['lineupsit', 'renderLineup', 'scr-pour', 'lineup', null, 'lineupsit'],
   /* AND THE ROOM, which draws only once somebody is named: with nobody
      picked the ladder has no "anyone else here" row at all, so the control
      added on 2026-12-07 would have been measured by nothing on the one
@@ -1034,6 +1043,13 @@ const SCREENS = [
       [].forEach.call(document.querySelectorAll(d.host || d.sel), el => {
         if (!seen(el)) return;
         const ps = getComputedStyle(el, d.at);
+        /* A PSEUDO-ELEMENT THAT IS NOT PAINTED IS NOT A MARK. It still
+           computes a backgroundColor, so a rule that turns one off left a
+           colour sitting there to be measured and failed a mark nobody can
+           see - the same shape as a child of a hidden panel computing its
+           own display. The count below says how many were walked, so a
+           skip cannot quietly empty this check. */
+        if (ps.display === 'none' || ps.content === 'none') return;
         /* A RING IS PART OF THE MARK. The switch knob is `--card` on a
            `--line` track, 1.59:1 - and it carries a 1.5px `--edge` ring in
            its box-shadow, which is the "the fill is the datum and the
@@ -1278,6 +1294,29 @@ async function drawScreen(p, entry) {
         if (!k) return 'SETUP found no bottle with an open and a sealed one';
         S.showFill = true;
         arg = k;
+      } else if (set && set.indexOf('lineup') === 0) {
+        /* A LINEUP IS SOMEBODY ELSE'S CARD and the panel draws nothing at
+           all without one. The pours come off the real catalogue so each
+           row carries a real type and a real name length; the sitting is
+           5 glasses at a bar and the calendars are 12. */
+        const sit = set === 'lineupsit';
+        const n = sit ? 5 : 12;
+        const all = Array.isArray(S.catalog) ? S.catalog
+          : Object.values(S.catalog || {});
+        const pours = all.slice(0, n)
+          .map(p => ({ name: p.name, sub: p.sub, proof: p.proof }));
+        if (pours.length < n) return 'SETUP had no catalogue to read';
+        const rec = L.lineupNew({
+          title: sit ? 'Buffalo Trace tour' : '12 Days of Christmas',
+          days: sit ? 1 : (set === 'lineupgrp' ? 6 : 12),
+          blind: !sit, pours: pours, at: sit ? 'Buffalo Trace' : '' });
+        if (!rec) return 'SETUP could not build a lineup';
+        S.lineups = { 'me:1000': rec };
+        /* AND ONE GLASS DRUNK, so a shown row AND a hidden row are both on
+           the screen - a pass that only ever sees hidden rows measures half
+           of what a blind lineup draws. */
+        S.lineupMine = L.lineupMark({}, 'me:1000', 0, L.todayISO());
+        LINEUP.open = 'me:1000';
       } else if (set && set !== 'payout') {
         return 'SETUP unknown: ' + set;
       }
@@ -1291,6 +1330,12 @@ async function drawScreen(p, entry) {
       if (set === 'said'
           && !document.querySelectorAll('#guideThread .said.mine .bubble').length) {
         return 'SETUP drew no bubble of your own';
+      }
+      /* AND THE SLOTS MUST BE ON THE SCREEN. A setup that writes a lineup
+         the render then ignores is a fixture proving nothing. */
+      if (set && set.indexOf('lineup') === 0
+          && !document.querySelectorAll('#lineupBody .item.lncols').length) {
+        return 'SETUP drew no lineup slots';
       }
       if (set === 'payout') {
         try { renderPayline(); }
@@ -1309,7 +1354,8 @@ async function drawScreen(p, entry) {
          opened, which is exactly how the wrong reel was measured four
          times over. Named per road, and an unknown road is the fault. */
       const PANEL = { home: 'pourHome', away: 'awayBody',
-                      guest: 'guestBody', history: 'histBody' };
+                      guest: 'guestBody', history: 'histBody',
+                      lineup: 'lineupBody' };
       if (wh) {
         const pid = PANEL[wh];
         if (!pid) return 'NO PANEL NAMED for road ' + wh;

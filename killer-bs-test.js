@@ -21719,11 +21719,19 @@ sec('§462 the rows a screen is divided into');
   eq('Shelf opens on the shelf', L.SHELF_TABS[0][0], 'shelf');
   eq('and its other half is the rating',
     ids(L.SHELF_TABS).indexOf('rate') > 0, true);
-  /* THE FOUR THE SCREEN BRANCHES ON. renderPourWhere draws away, guest and
-     history itself and leaves home to the panel already up, so a table that
-     drifted from these names would draw a chip that does nothing. */
-  eq('where you are is still four places',
-    ids(L.POUR_WHERE).join(','), 'home,guest,away,history');
+  /* THE FIVE THE SCREEN BRANCHES ON. renderPourWhere draws away, guest,
+     lineup and history itself and leaves home to the panel already up, so a
+     table that drifted from these names would draw a chip that does
+     nothing. */
+  eq('where you are is still five places',
+    ids(L.POUR_WHERE).join(','), 'home,guest,away,lineup,history');
+  /* AND HISTORY IS THE ONE THAT CARRIES A MARK rather than its word, since
+     five worded tabs do not fit a 390px phone. The word must survive as the
+     title, which is what the screen reads it for. */
+  eq('only history is drawn as a mark',
+    L.POUR_WHERE.filter(x => x[2]).map(x => x[0]), ['history']);
+  eq('and it still has its word',
+    L.POUR_WHERE.filter(x => x[2])[0][1], 'History');
 }
 
 
@@ -39365,6 +39373,254 @@ sec('\u00a7505 one offer, one signature, one badge');
   /* EVERY VERDICT HAS A WORD, so a new one cannot arrive unnamed. */
   eq('the four verdicts are spelled once',
     Object.keys(W).sort(), ['already', 'failed', 'no', 'went']);
+}
+
+/* ---------------- A LINEUP ----------------
+   Somebody else's card, drunk at the pace it sets. The shared half never
+   moves; which glasses THIS account has drunk is its own, because somebody
+   on day 3 must not see what another participant uncovered on day 9. */
+sec('\u00a7383 a lineup');
+{
+  const card = n => Array.from({ length: n }, (_, i) =>
+    ({ name: 'Bottling ' + (i + 1) }));
+
+  /* THE PACE. One number is set and the glasses a day holds fall out of it,
+     because the card already says how many bottlings there are. */
+  eq('twelve over twelve days is one a day',
+    L.lineupSplit(12, 12), [1,1,1,1,1,1,1,1,1,1,1,1]);
+  eq('twelve over six days is two a day',
+    L.lineupSplit(12, 6), [2,2,2,2,2,2]);
+  eq('one sitting holds the lot', L.lineupSplit(5, 1), [5]);
+  /* THE REMAINDER FALLS ON THE EARLY DAYS: a card that does not divide
+     runs short at the END rather than in the middle. */
+  eq('ten over four days is 3 3 2 2', L.lineupSplit(10, 4), [3,3,2,2]);
+  eq('seven over two days is 4 3', L.lineupSplit(7, 2), [4,3]);
+  /* MORE DAYS THAN BOTTLINGS IS NOT A SLOWER PACE, IT IS EMPTY DAYS. */
+  eq('five over twelve days is five days',
+    L.lineupSplit(5, 12), [1,1,1,1,1]);
+  eq('no pours is no days', L.lineupSplit(0, 12), []);
+  eq('no days asked for is one day', L.lineupSplit(3, 0), [3]);
+  eq('a junk day count is one day', L.lineupSplit(3, 'x'), [3]);
+
+  /* WHICH DAY A GLASS BELONGS TO, counted from one. */
+  const sz = L.lineupSplit(10, 4);
+  eq('the first glass is day 1', L.lineupDayOf(0, sz), 1);
+  eq('the third glass is still day 1', L.lineupDayOf(2, sz), 1);
+  eq('the fourth glass is day 2', L.lineupDayOf(3, sz), 2);
+  eq('the last glass is day 4', L.lineupDayOf(9, sz), 4);
+  /* A GLASS NO DAY HOLDS ANSWERS 0, not day 1 - a slot off the end
+     claiming the first day would put it in front of somebody. */
+  eq('a glass past the end is no day', L.lineupDayOf(10, sz), 0);
+  eq('an empty split is no day', L.lineupDayOf(0, []), 0);
+  eq('a junk index is no day', L.lineupDayOf('x', sz), 0);
+
+  /* THE PACE IN WORDS. */
+  eq('one a day says so', L.lineupPaceSay(12, 12),
+    '12 bottlings over 12 days \u2014 one a day.');
+  eq('two a day says so', L.lineupPaceSay(12, 6),
+    '12 bottlings over 6 days \u2014 2 a day.');
+  eq('an uneven pace names the last day', L.lineupPaceSay(10, 4),
+    '10 bottlings over 4 days \u2014 3 a day, 2 on the last day.');
+  eq('one sitting is not days', L.lineupPaceSay(5, 1),
+    '5 pours in one sitting.');
+  eq('nothing read says nothing', L.lineupPaceSay(0, 4), '');
+
+  /* THE POURS A PHOTOGRAPHED CARD GIVES. A name is all a card ever
+     promises; what else the reader saw rides along for the catalogue join,
+     and a row with no name is not a pour. */
+  eq('a read becomes pours', L.lineupFromRead({ items: [
+    { name: 'Lagavulin 16', proof: 86, sub: 'scotch', own: true },
+    { name: '  ', proof: 90 },
+    { name: 'Redbreast 12', dist: 'Midleton' }
+  ] }), [{ name: 'Lagavulin 16', proof: 86, sub: 'scotch' },
+         { name: 'Redbreast 12', dist: 'Midleton' }]);
+  eq('no read is no pours', L.lineupFromRead(null), []);
+  eq('a read of nothing is no pours', L.lineupFromRead({ items: [] }), []);
+
+  /* THE RECORD. A title and at least two pours are what make a lineup; one
+     glass is a pour. */
+  const made = L.lineupNew({ title: '12 Days 2026', days: 12,
+    pours: card(12), blind: true, start: '2026-12-01', who: ['u1'] });
+  eq('a lineup is built', !!made, true);
+  eq('and keeps its pace', made.days, 12);
+  eq('and its blind setting', made.blind, true);
+  eq('and its start', made.start, '2026-12-01');
+  eq('a lineup with no name is nothing',
+    L.lineupNew({ title: '  ', pours: card(12) }), null);
+  eq('a lineup of one glass is nothing',
+    L.lineupNew({ title: 'x', pours: card(1) }), null);
+  eq('a lineup of no glasses is nothing',
+    L.lineupNew({ title: 'x', pours: [] }), null);
+  /* A PLACE IS ABSENT RATHER THAN BLANK, and is never inherited: a
+     calendar lineup has none, because everybody is at home with the card. */
+  eq('no place means no field', 'at' in made, false);
+  eq('a place is kept', L.lineupNew({ title: 'x', pours: card(3),
+    at: 'Buffalo Trace' }).at, 'Buffalo Trace');
+  eq('a blank place is still no field',
+    'at' in L.lineupNew({ title: 'x', pours: card(3), at: '   ' }), false);
+  /* THE DAYS CANNOT EXCEED THE GLASSES, and the title is capped. */
+  eq('more days than glasses is capped',
+    L.lineupNew({ title: 'x', pours: card(3), days: 90 }).days, 3);
+  eq('the title is capped at its one number',
+    L.lineupNew({ title: 'y'.repeat(200), pours: card(3) }).title.length,
+    L.LINEUP_TITLE_MAX);
+
+  /* WHETHER A RECORD IS A LINEUP AT ALL, asked of everything arriving from
+     another account, where a shape is a claim and not a fact. */
+  eq('a built lineup is one', L.lineupOk(made), true);
+  eq('nothing is not one', L.lineupOk(null), false);
+  eq('a record with no pours is not one',
+    L.lineupOk({ title: 'x', days: 1, pours: [] }), false);
+  eq('a record whose pours are not a list is not one',
+    L.lineupOk({ title: 'x', days: 1, pours: 'Lagavulin' }), false);
+  eq('a record with a nameless pour is not one',
+    L.lineupOk({ title: 'x', days: 1, pours: [{ name: 'a' }, {}] }), false);
+  eq('a record with no title is not one',
+    L.lineupOk({ days: 1, pours: card(2) }), false);
+
+  /* PROGRESS IS THIS ACCOUNT'S OWN, keyed by lineup and then by slot, so
+     it merges between devices the way every other map in SYNC_MERGE does. */
+  const rec = Object.assign({}, made, { id: 'u1:1000' });
+  eq('nothing is drunk to start', L.lineupTasted({}, 'u1:1000', 0), null);
+  const mine = L.lineupMark({}, 'u1:1000', 0, '2026-12-01');
+  eq('a glass marked says when',
+    L.lineupTasted(mine, 'u1:1000', 0), '2026-12-01');
+  eq('and the next one is still untouched',
+    L.lineupTasted(mine, 'u1:1000', 1), null);
+  eq('another lineup is untouched',
+    L.lineupTasted(mine, 'u2:2000', 0), null);
+  eq('marking does not move the map handed in',
+    Object.keys({}).length, 0);
+  eq('a mark with no lineup changes nothing',
+    L.lineupMark(mine, '', 0, '2026-12-01'), mine);
+  eq('a mark with no slot changes nothing',
+    L.lineupMark(mine, 'u1:1000', -1, '2026-12-01'), mine);
+  eq('a junk date falls back to today',
+    L.lineupTasted(L.lineupMark({}, 'x', 0, 'soon'), 'x', 0), L.todayISO());
+
+  /* THE SLOTS AS A SCREEN DRAWS THEM. `hidden` follows the TASTING and
+     never the calendar: revealing a day because its date has passed would
+     spoil the days you have not drunk, which is what blind is for. */
+  const slots = L.lineupSlots(rec, mine);
+  eq('twelve slots', slots.length, 12);
+  eq('the first is drunk', slots[0].tasted, true);
+  eq('and so is shown', slots[0].hidden, false);
+  eq('the second is not drunk', slots[1].tasted, false);
+  eq('and so is hidden on a blind lineup', slots[1].hidden, true);
+  eq('a slot knows its day', slots[5].day, 6);
+  eq('and where it sits in that day', [slots[5].nth, slots[5].of], [1, 1]);
+  const pair = L.lineupSlots(Object.assign({}, rec, { days: 6 }), {});
+  eq('two a day numbers within the day',
+    pair.slice(0, 4).map(x => [x.day, x.nth, x.of]),
+    [[1,1,2],[1,2,2],[2,1,2],[2,2,2]]);
+  /* AN OPEN LINEUP HIDES NOTHING. */
+  eq('nothing is hidden when it is not blind',
+    L.lineupSlots(Object.assign({}, rec, { blind: false }), {})
+      .filter(x => x.hidden).length, 0);
+  eq('a record that is not a lineup draws no slots',
+    L.lineupSlots(null, {}), []);
+
+  /* WHETHER THE WHOLE THING IS ONE SITTING, which decides whether a day
+     number says anything at all. */
+  eq('twelve days is not one sitting', L.lineupOneSitting(rec), false);
+  eq('a bar flight is', L.lineupOneSitting(
+    Object.assign({}, rec, { days: 1 })), true);
+  eq('nothing is', L.lineupOneSitting(null), true);
+
+  /* WHAT TO CALL ONE SLOT: three shapes, because a day means three
+     different amounts depending on what the lineup is. */
+  eq('a calendar slot is its day', L.lineupSlotSay(rec, slots[4]), 'Day 5');
+  eq('a day of two names the glass',
+    L.lineupSlotSay(Object.assign({}, rec, { days: 6 }), pair[3]),
+    'Day 2, glass 2 of 2');
+  eq('one sitting counts pours, not days',
+    L.lineupSlotSay(Object.assign({}, rec, { days: 1 }),
+      L.lineupSlots(Object.assign({}, rec, { days: 1 }), {})[2]),
+    'Pour 3 of 12');
+
+  /* THE NEXT POUR IS A DEFAULT AND NEVER A GATE: any slot pours in any
+     order, because missing a day and catching up is the ordinary way a
+     calendar gets drunk. */
+  eq('the oldest undrunk is next', L.lineupNext(rec, mine), 1);
+  eq('a fresh lineup starts at the first', L.lineupNext(rec, {}), 0);
+  /* AND SKIPPING AHEAD DOES NOT STRAND THE BACKLOG. */
+  const skipped = L.lineupMark(mine, 'u1:1000', 9, '2026-12-10');
+  eq('a glass drunk out of order leaves the backlog next',
+    L.lineupNext(rec, skipped), 1);
+  eq('nothing left answers -1', L.lineupNext(rec,
+    slots.reduce((m, x) => L.lineupMark(m, 'u1:1000', x.i, '2026-12-01'),
+      {})), -1);
+
+  /* HOW FAR THIS ACCOUNT HAS GOT - its own, never the room's. */
+  eq('one of twelve', L.lineupProgress(rec, mine), { done: 1, of: 12 });
+  eq('two once one is skipped ahead to',
+    L.lineupProgress(rec, skipped), { done: 2, of: 12 });
+  eq('nothing is nothing of nothing',
+    L.lineupProgress(null, {}), { done: 0, of: 0 });
+
+  /* THE LINE UNDER THE TITLE. */
+  eq('a calendar with nobody says no place',
+    L.lineupSay(rec, []), '12 days, one a day \u00b7 no place');
+  eq('and names who is drinking it',
+    L.lineupSay(rec, ['Nik', 'Mo']),
+    '12 days, one a day \u00b7 no place \u00b7 with Mo and Nik');
+  eq('a sitting at a bar says where',
+    L.lineupSay(Object.assign({}, rec, { days: 1, at: 'The Aviary' }), []),
+    'One sitting, 12 pours \u00b7 The Aviary');
+  eq('nothing says nothing', L.lineupSay(null, []), '');
+
+  /* A GLASS LOGGED. It is an AWAY pour with the lineup named on it: the
+     bottling may be one you own and may not, which is the question
+     L.awayPour already answers. */
+  const own = L.lineupNew({ title: 'Bar night', days: 1,
+    at: 'The Aviary', pours: [{ name: 'Lagavulin 16 Year' },
+      { name: 'Nothing I Own' }] });
+  const g0 = L.lineupPour(Object.assign({}, own, { id: 'u1:5' }), 0,
+    catalog, bottles, '2026-12-05');
+  eq('a glass of something you own keeps its key',
+    g0.k, 'Lagavulin 16 @ 86.0');
+  eq('and names the lineup', g0.ln, 'Bar night');
+  eq('and says which slot', g0.slot, 0);
+  eq('and carries the place', g0.at2.place, 'The Aviary');
+  eq('and is dated the night you drank it', g0.at, '2026-12-05');
+  const g1 = L.lineupPour(Object.assign({}, own, { id: 'u1:5' }), 1,
+    catalog, bottles, '2026-12-05');
+  eq('a glass of something you do not own has no key', g1.k, null);
+  eq('and is named instead', g1.away, 'Nothing I Own');
+  eq('a slot that does not exist pours nothing',
+    L.lineupPour(own, 9, catalog, bottles, '2026-12-05'), null);
+
+  /* THE SCORE KEY IS THE KEY THE POUR WOULD CARRY, so the score shown
+     beside a slot and the score the pour recorded are one value. */
+  eq('a glass you own is scored on its bottling',
+    L.lineupScoreKey(own, 0, catalog, bottles), 'Lagavulin 16 @ 86.0');
+  eq('and one you do not is scored on its name',
+    L.lineupScoreKey(own, 1, catalog, bottles),
+    L.scoreKey({ away: 'Nothing I Own' }));
+  eq('no slot is no key', L.lineupScoreKey(own, 9, catalog, bottles), '');
+
+  /* A LINEUP GLASS IS HALF EDITABLE, and which half is the point: the
+     night is yours because catching up late is ordinary, and the place and
+     the room belong to the lineup, said once about all of its glasses. */
+  const ed = L.pourEditable(g0);
+  eq('the night of a lineup glass is yours', ed.night, true);
+  eq('the place is not', ed.place, false);
+  eq('the room is not', ed.people, false);
+  eq('and it says whose it is', ed.why,
+    'The place and who was there belong to Bar night.');
+  /* AN ORDINARY GLASS IS STILL WHOLLY EDITABLE. */
+  eq('a plain pour is wholly yours',
+    L.pourEditable({ kind: 'pour', k: 'x', at: '2026-12-05' }).place, true);
+
+  /* AND A HISTORY ROW LEADS WITH THE LINEUP, because what a glass is part
+     of is the first thing that makes sense of a bottle you do not own. */
+  eq('a lineup glass names its lineup first',
+    L.pourContext('Nik', 'The Aviary', 'Bar night'),
+    'Bar night \u00b7 with Nik \u00b7 The Aviary');
+  eq('a lineup glass alone says just the lineup',
+    L.pourContext('', '', '12 Days 2026'), '12 Days 2026');
+  eq('and a pour off your own shelf still says nothing',
+    L.pourContext('', '', ''), '');
 }
 
 queueSection()

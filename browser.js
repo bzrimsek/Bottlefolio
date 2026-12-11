@@ -1337,18 +1337,25 @@ function step(n) {
   await page.locator('nav button[data-scr="pour"]').click();
   await page.waitForTimeout(120);
   {
-    const chips = await page.locator('#pourWhere button').allTextContents();
-    if (chips.length !== 4) {
-      failures.push('taste: ' + chips.length + ' chips, expected 4 ('
+    /* READ BY POSITION AND NAMED BY TITLE. One of the five carries a MARK
+       rather than its word, so a step that found its chip by text content
+       could not press it and reported it as showing no panel - which is a
+       check failing on its own driving. */
+    const chips = await page.evaluate(() => Array.prototype.slice.call(
+      document.querySelectorAll('#pourWhere button'))
+      .map(c => (c.title || c.textContent).trim()));
+    if (chips.length !== 5) {
+      failures.push('taste: ' + chips.length + ' chips, expected 5 ('
         + chips.join(',') + ')');
     }
-    for (const label of chips) {
-      await page.locator('#pourWhere button', { hasText: label }).first().click();
+    for (let ci = 0; ci < chips.length; ci++) {
+      const label = chips[ci];
+      await page.locator('#pourWhere button').nth(ci).click();
       await page.waitForTimeout(80);
       /* recapBody counts: it shows WITH history and must not be on screen
          beside the machine, which is the whole point of moving it. */
       const open = await page.evaluate(() => ['pourHome', 'awayBody',
-        'histBody', 'recapBody', 'guestBody']
+        'histBody', 'recapBody', 'guestBody', 'lineupBody']
         .filter(id => {
           const e = document.getElementById(id);
           return e && !e.hidden;
@@ -7160,6 +7167,119 @@ function step(n) {
         failures.push('full, it dropped the oldest without asking');
       } else if (!out.names) {
         failures.push('it asked, without saying which conversation would go');
+      }
+    }
+  }
+
+  step('a blind lineup reveals a glass by pouring it');
+  /* THE WHOLE OF THE LINEUP PANEL IS SCREEN CODE and the suite can see none
+     of it (rule 30) - the tab, the slot rows, the sheet, the write. Driven
+     as real CLICKS on the real chips, because what has to be true is that a
+     glass somebody can REACH reveals itself and writes: calling lineupLog
+     directly would pass with no control drawn at all, which is the fault
+     the bottle's state picker already taught this project.
+
+     THE REVEAL IS THE POUR. A blind row says Hidden until YOU pour it, and
+     never because its day has arrived, so the assertion is that the SAME
+     slot changes from Hidden to its name across one press. */
+  {
+    const out = await page.evaluate(async () => {
+      const keep = { lineups: S.lineups, mine: S.lineupMine,
+                     hist: (S.history || []).slice(), where: POUR.where };
+      /* SCOPED, NOT DOCUMENT-WIDE. Every pour panel stays in the DOM when
+         it is hidden, and 'Pour it' and 'Log it' both exist on other ones -
+         so a document-wide search pressed somebody else's button and the
+         step failed on its own driving rather than on the app. */
+      const inside = (root, t) => !root ? null
+        : Array.prototype.slice.call(root.querySelectorAll('button'))
+          .filter(x => x.textContent.trim() === t)[0] || null;
+      try {
+        const all = Array.isArray(S.catalog) ? S.catalog
+          : Object.values(S.catalog || {});
+        const pours = all.slice(0, 4)
+          .map(p => ({ name: p.name, sub: p.sub, proof: p.proof }));
+        if (pours.length < 4) return { why: 'no catalogue to build a card' };
+        /* Through the engine door, so the fixture cannot hold a shape the
+           app does not write. */
+        const rec = L.lineupNew({ title: 'Walk Calendar', days: 4,
+          blind: true, pours: pours });
+        if (!rec) return { why: 'the engine would not build the lineup' };
+        S.lineups = { 'walk:1': rec };
+        S.lineupMine = {};
+        LINEUP.open = 'walk:1';
+        /* THE REAL TAB CHIP, not POUR.where: a fifth tab that does not fit
+           the row is a tab nobody can press, and that is measured nowhere
+           else. */
+        show('scr-pour');
+        renderPourWhere();
+        const tab = Array.prototype.slice.call(
+          document.querySelectorAll('#pourWhere .chip'))
+          .filter(c => (c.title || c.textContent).trim() === 'Lineup')[0];
+        if (!tab) return { why: 'no Lineup tab on the pour screen' };
+        tab.click();
+        const panel = document.getElementById('lineupBody');
+        if (!panel || panel.hidden) return { why: 'the tab did not open the panel' };
+        const rows = () => Array.prototype.slice.call(
+          panel.querySelectorAll('.item.lncols'));
+        if (rows().length !== 4) {
+          return { why: 'the panel drew ' + rows().length + ' slots of 4' };
+        }
+        const before = rows().map(r => r.querySelector('.nm').textContent);
+        const pour = inside(panel, 'Pour it');
+        if (!pour) return { why: 'the next-glass card offered no Pour it' };
+        pour.click();
+        const log = inside(document.getElementById('modal'), 'Log it');
+        if (!log) return { why: 'the glass sheet offered no Log it' };
+        log.click();
+        const after = rows().map(r => r.querySelector('.nm').textContent);
+        /* AND THE DISK, not the screen: a redraw that never saved looks
+           identical until the next load. */
+        const disk = JSON.parse(localStorage.getItem('kb.lineupMine') || 'null');
+        const last = (S.history || [])[0] || {};
+        return { before: before, after: after, name: pours[0].name,
+                 ln: last.ln || null, slot: last.slot,
+                 marked: L.lineupTasted(S.lineupMine, 'walk:1', 0),
+                 onDisk: !!(disk && disk['walk:1'] && disk['walk:1']['0']),
+                 next: L.lineupNext(Object.assign({ id: 'walk:1' }, rec),
+                   S.lineupMine) };
+      } finally {
+        closeModal();
+        S.lineups = keep.lineups;
+        S.lineupMine = keep.mine;
+        S.history = keep.hist;
+        POUR.where = keep.where;
+        LINEUP.open = null;
+        save_();
+        renderPourWhere();
+      }
+    });
+    if (out.why) failures.push('lineup: ' + out.why);
+    else {
+      const hid = out.before.filter(x => x === 'Hidden').length;
+      if (hid !== 4) {
+        failures.push('lineup: a blind lineup showed ' + (4 - hid)
+          + ' of 4 names before anything was poured, so this proved nothing');
+      }
+      if (out.after[0] !== out.name) {
+        failures.push('lineup: the glass poured still reads "'
+          + out.after[0] + '" rather than its name');
+      }
+      if (out.after.filter(x => x === 'Hidden').length !== 3) {
+        failures.push('lineup: pouring one glass revealed '
+          + (4 - out.after.filter(x => x === 'Hidden').length)
+          + ' of them \u2014 a day you have not drunk must stay hidden');
+      }
+      if (out.ln !== 'Walk Calendar' || out.slot !== 0) {
+        failures.push('lineup: the pour logged does not name the lineup ('
+          + out.ln + ', slot ' + out.slot + ')');
+      }
+      if (!out.marked) failures.push('lineup: nothing marked the slot drunk');
+      if (!out.onDisk) {
+        failures.push('lineup: the slot was marked in memory and not on the disk');
+      }
+      if (out.next !== 1) {
+        failures.push('lineup: the next glass is ' + out.next
+          + ' rather than the second');
       }
     }
   }

@@ -468,6 +468,14 @@ check('no screen writes out a phrase the engine declares', (() => {
     if (norm(m[1]).split(" ").length < 4) continue;
     const before = text.slice(Math.max(0, m.index - 60), m.index);
     if (/L[.][A-Z][A-Z_0-9]+[ ]*=[ ]*$/.test(before)) continue;
+    /* AN App use TERM IS SUPPOSED TO BE THE CONTROL'S OWN WORDS - rule 9z
+       asks for exactly that, and the check that fails a named control with
+       no entry matches on those words. So a term equal to a declared phrase
+       is the documentation doing its job, not a screen writing one out.
+       It surfaced when two short terms were added above an existing one and
+       shifted this regex's quote pairing, so 'Who is with you' began
+       matching as a string after years of not being one. */
+    if (/\{[ ]*term:[ ]*$/.test(before)) continue;
     out.push('line ' + text.slice(0, m.index).split('\n').length
       + ': writes out L.' + name + " \u2014 '" + m[1].slice(0, 44) + "'");
   }
@@ -1146,6 +1154,23 @@ const TWO_DOORS_OK = [
      OPEN bottle cannot be told not to be opened, and then writes through
      the same door rather than touching status itself. */
   'setLock>setState',
+  /* A LAYER, NOT A SECOND ANSWER. L.awayPour stays the one place that
+     decides whether a poured bottle is one you own or a name you met
+     elsewhere; L.lineupPour asks it and then names the lineup on the entry.
+     Spelling that resolution out beside the lineup would be a second copy
+     of the rule the away pour already owns, and the screens call awayPour
+     directly for a single glass poured out. */
+  'lineupPour>awayPour',
+  /* THE KEY THE POUR ITSELF WOULD CARRY. A score is shown beside a slot
+     BEFORE it is poured and recorded by the pour afterwards, and those two
+     must be one value - so the question is asked of the pour rather than
+     rebuilt from the slot, which is exactly what would drift. */
+  'lineupScoreKey>lineupPour',
+  /* A SECOND QUESTION. L.lineupSlots answers what all of them are, which
+     the list draws; L.lineupNext answers which one to offer, which is a
+     default and not a gate. The screens need both because the next pour is
+     a card of its own above a list of twelve. */
+  'lineupNext>lineupSlots',
   /* A FALLBACK, NOT A SECOND ANSWER. L.cleanName stays the one place that
      tidies a typed name and L.suggestName the one place that reads a name
      off the Google account; myName is the order in which they are asked,
@@ -2030,6 +2055,10 @@ check('no fixed svg id is emitted by a repeated drawing',
     'Back up everything', 'Add to the shelf',
     /* Added with the setting that says what may be offered, 2026-12-11. */
     'Offer what is not whiskey',
+    /* THE LINEUP'S OWN CONTROLS, 2026-12-11. Photograph a card is the only
+       way in, so it is the whole of the empty state; Start it is the form's
+       press, and Pour it is what the next-glass card offers. */
+    'Photograph a card', 'Start it', 'Blind',
     /* Added with the location lookup on Taste, 2026-10-09. */
     'Find where I am',
     /* Added with the seven suggested flights, 2026-10-19. */
@@ -5193,7 +5222,7 @@ check('no fixed svg id is emitted by a repeated drawing',
      same way a version is never edited by hand. */
   const BIG_TODAY = {
     likelyToLike: 455,
-    showBottle: 339,
+    showBottle: 332,
     productForm: 299,
     renderShelf: 267,
     renderAway: 256,

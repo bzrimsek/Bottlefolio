@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.19  Build 2026-12-11 03:12 PM ET
+     Version : v2.10.21  Build 2026-12-11 06:28 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,8 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.21  2026-12-11  A mutant rule set that deletes a named field's rule proves nothing on a bounded node.
+// v2.10.20  2026-12-11  Lineup, built.
 // v2.10.19  2026-12-11  The conversation tabs move to the bottom cluster, and every engine door now says what it is for.
 // v2.10.18  2026-12-11  Cooper keeps your last three conversations, and the tab row is the evidence they exist.
 // v2.10.17  2026-12-11  Four faults BZ found by using the app, and the checks that could not see any of them.
@@ -33,8 +35,6 @@ CHANGELOG
 // v2.10.14  2026-12-11  The payout window is paper, not card ("white background is kinda jarring").
 // v2.10.13  2026-12-11  A payout is a window, the way a reel is ("we lost the feel of the slot machine a bit", "the glasses are much bigger than the text and the text is…
 // v2.10.12  2026-12-11  The color was read from the cask, and most bottles name no cask ("why would the swatch not be on all bottles?").
-// v2.10.11  2026-12-11  A button says the verb, and "it" is the first thing to go ("can we just say Pour?
-// v2.10.10  2026-12-11  A shelf row's colour now says what the row does not ("with type and proof in the list, what makes the most sense for the user?").
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -995,7 +995,22 @@ label.withslots .instbtn.slot2{right:44px}
    chip's own edge. 12px is the app's scale; 13px was a setting of its own. */
 .chiprow.scale .chip{flex:1 1 0;padding:8px 4px;font-size:12px;
   white-space:normal}
-.chiprow.tabs .chip{flex:1 1 auto}
+/* NOTHING IN A TAB ROW SHRINKS BELOW THE TAP FLOOR, AND NOTHING WRAPS.
+   .chiprow .chip sets min-width:0, which beats .iconchip's own 44 - so a
+   fifth tab squeezed the mark to 41px at 390 and 38 at 360, and "Out"
+   wrapped to two lines at 42 wide. One stretched tab alone on a second
+   line is the failure; sliding a few pixels is not. Measured: the five
+   fit 390px with a 6px gap, and a 360px phone slides 8. Above 560 there
+   is room to divide, so they go back to dividing. */
+.chiprow.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+.chiprow.tabs::-webkit-scrollbar{display:none}
+.chiprow.tabs .chip{flex:0 0 auto;min-width:44px;white-space:nowrap}
+@media (min-width:561px){.chiprow.tabs .chip{flex:1 1 auto}}
+/* A DRAWING INSIDE A CHIP, sized like the nav's own marks. nav button .ni
+   is scoped to the bar, so a mark on a chip needs its own rule or it comes
+   out at whatever the SVG happens to declare. */
+.chip .ni{height:18px;width:auto;fill:none;stroke:currentColor;
+  stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 /* The lit gold behind dark text: the brand gold gave 3.57:1, under the 4.5
    anything read needs. */
 .chiprow .chip[data-on="true"]{background:var(--gold-lit);
@@ -1878,6 +1893,66 @@ nav button[aria-current="page"]{
   grid-template-columns:minmax(0,1fr) 44px 48px 44px;
   padding-left:15px;padding-right:11px}
 .listhead.bcols .sorthead:not(:first-child){text-align:right}
+/* A LINEUP SLOT: A STACK ON A PHONE AND A TABLE ABOVE 560, which is the
+   same split .listhead already makes. Five facts - the day, the bottling,
+   when you poured it, what you said and the control - do not fit 390px as
+   columns, and at 960 a stacked list leaves two thirds of the row empty. */
+.item.lncols{display:grid;gap:2px 8px;min-height:44px;
+  grid-template-columns:minmax(0,1fr) auto}
+.item.lncols .day{grid-row:1;grid-column:1;font-size:12px;color:var(--mute);
+  letter-spacing:.04em}
+.item.lncols .nm{grid-row:2;grid-column:1}
+.item.lncols .st{grid-row:3;grid-column:1;font-size:12px;color:var(--mute)}
+.item.lncols .act{grid-row:1 / span 3;grid-column:2;align-self:center}
+.item.lncols .when{display:none}
+.listhead.lncols{display:none}
+@media (min-width:561px){
+  .item.lncols,.listhead.lncols{display:grid;gap:8px;align-items:center;
+    grid-template-columns:72px minmax(0,1fr) 112px 92px auto}
+  .item.lncols .day,.item.lncols .nm,.item.lncols .st,
+  .item.lncols .when,.item.lncols .act{grid-row:1}
+  .item.lncols .day{grid-column:1}
+  .item.lncols .nm{grid-column:2}
+  .item.lncols .when{grid-column:3;display:block;font-size:12px;
+    color:var(--mute);text-align:right}
+  .item.lncols .st{grid-column:4;text-align:right}
+  .item.lncols .act{grid-column:5}
+  .listhead.lncols b:nth-child(1),.listhead.lncols b:nth-child(2){text-align:left}
+}
+/* A HIDDEN SLOT DRAWS NO TYPE EDGE AT ALL. .item::before is the type's
+   colour down the left of every row, and on a blind lineup that edge WOULD
+   SAY WHAT THE BOTTLE IS before it is poured - the one mark the row carries
+   would give away the one thing the screen is withholding. Repainting it in
+   a neutral was the first attempt and the mark check refused it, correctly
+   at 1.59:1: --line is the hairline token doing a boundary's job, and a 3px
+   bar down a row is a mark somebody will try to read whatever colour it is.
+   A mark that means nothing is not drawn. */
+.item.lncols.hid::before{display:none}
+.item.lncols.hid .nm{color:var(--mute)}
+/* A DAY THAT HOLDS SEVERAL GLASSES IS A BAND OVER THEM, not a label on one
+   of them: a day at a distillery is several glasses compared against each
+   other. Dropped entirely where the whole lineup is one sitting, because a
+   day number on a one-day lineup names nothing - and so is the COLUMN, since
+   a labelled column empty on every row is a header over nothing. */
+.daygrp{padding:7px 15px;font-size:12px;letter-spacing:.04em;
+  color:var(--mute);background:var(--paper);font-weight:600}
+.item.ingrp .day{display:none}
+.item.noday .day{display:none}
+@media (min-width:561px){
+  .item.noday,.listhead.noday{grid-template-columns:minmax(0,1fr) 112px 92px auto}
+  .item.noday .nm{grid-column:1}
+  .item.noday .when{grid-column:2}
+  .item.noday .st{grid-column:3}
+  .item.noday .act{grid-column:4}
+  .listhead.noday b:nth-child(1){text-align:left}
+  .listhead.noday b:nth-child(2){text-align:right}
+}
+.lnnum{max-width:120px}
+/* The one thing on a lineup card somebody looks at: which glass is next,
+   and which glass a sheet is about. On the app's scale, not beside it. */
+.lnnext{font-size:20px;font-weight:600;color:var(--ink-deep);
+  line-height:1.2;margin:2px 0 6px}
+.lnsay{display:block;margin-top:8px;padding:0 4px}
 /* The header must carry the SAME columns as a row or the labels stop
    sitting over their values. Five now: name, type, proof, paid, have —
    plus the two control slots a row adds, which have no label. */
@@ -3532,6 +3607,10 @@ body.giftonly{padding:0}
   <!-- A glass somewhere else. The machine chooses from what you own; this
        is for the pour you did not choose and do not own. -->
   <div id="awayBody" hidden></div>
+  <!-- A LINEUP: somebody else's card, drunk at the pace it sets. A sibling
+       of the other panels, shown and hidden by the same rule, so two can
+       never be up at once. -->
+  <div id="lineupBody" hidden></div>
   <!-- AT THE FOOT, not under the where-chips: it sat between
        the control and the answer, which is the middle of the screen. Filled by
        renderPourWhere from L.RESP_LINE, emptied first so it cannot stack. -->
@@ -3887,8 +3966,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.19';
-const BUILD_TIME  = '2026-12-11 03:12 PM ET';
+const APP_VERSION = '2.10.21';
+const BUILD_TIME  = '2026-12-11 06:28 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10822,6 +10901,10 @@ L.FEATURES = [
   { term: 'With a guest', src: 'Taste, under the title',
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
+  { term: 'Lineup', src: 'Taste, under the title',
+    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card does the whole of the setting up: the card is read once and every bottling on it is held from the start, so a score given on day 7 lands on the real whisky rather than on a name you had to type. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses.' },
+  { term: 'History', src: 'Taste, under the title',
+    def: 'A clock rather than the word, because five worded tabs do not fit a phone once Lineup joined them. It says History when you hold it, and reads as History to a screen reader.' },
   { term: 'Who is with you', src: 'Taste, with a guest, above the box',
     def: 'Who you are pouring for. It opens at Nobody yet, which is what the question has not been answered with \u2014 not Just me, which is the spin picker\u2019s word for a CHOICE to pour alone and read as a contradiction under a tab you had just chosen called With a guest. The rest of the list is the people you have added \u2014 one at a time, because the ladder measures distance from one person\u2019s answer. Anyone else here sits under it and takes as many as you like: the ladder still follows the one person you picked, but the pour is written for everybody ticked, and reaches the app of each of them who holds an account. Turning somebody on there also means a Pour it anywhere else \u2014 a bottle page, a shelf row \u2014 asks who it was for before it logs, with everyone ticked and the option to turn them all off and keep it yours. With nobody in the room it does not ask at all and a pour stays one tap. Someone new asks for a name and nothing else \u2014 no number and no address \u2014 and Add them puts it on the list. Picking somebody starts the box at what they said they like, or the last thing you poured them, and says how many bottlings they have had here. Each row on the list below then says whether they have had that one before, and how often. A tap logs the pour against them. Somebody who found the app on their own carries no id, and is matched on their name instead \u2014 including when they signed up under a fuller name than the one you had for them, which is asked naming both. It is ONE list and it is the same one the People tab holds \u2014 everybody you pour for, guests and buddies together, each marked buddy where they hold an account and so where the pour reaches their app too. There were two rows here, the guest list and a second one under it headed Or a buddy, with nothing on the sheet saying what divided them: the same person stood in whichever half depending on whether you had ever poured for them. Picking a buddy who is not on the list yet puts them on it under the name their own shelf publishes, with their account attached in the same move \u2014 a name you have typed in before is asked about rather than merged, because one account is one person. A guest linked to an account keeps every pour logged against them and moves out of Guests into Who was there; this screen says which buddy they are, and the list here keeps them, marked buddy. Keeping the list \u2014 inviting somebody, saying which buddy they are, taking them off \u2014 is all on History, under Guests. A buddy who has published no name is not offered to pick, since the only question the list asks is which person they are. The ladder keeps them either way: a buddy sitting in your room still gets a pour out of your bottle, and your log is the only record of it. Naming a bottle you own offers it on its own, above the ladder, because the ladder answers with what sits a step away from what was named and so can never hold the bottle itself. It is called You have this one. Asking in words rather than naming one pours to the same person. A pour for somebody linked to an account reaches their app as well as your log, called a pour rather than a tasting; Undo takes it back off their record too.' },
   { term: 'Did that pour happen?', src: 'Buddies, above the tabs',
@@ -13537,6 +13620,14 @@ L.pourEditable = function (entry) {
   if (e.kind === 'flight') return { night: true, place: true, people: true, why: '' };
   if (e.kind !== 'pour') return no('Only a pour or an evening can be edited.');
   if (e.fl) return no('This glass belongs to ' + e.fl + '. Edit that evening.');
+  /* A LINEUP GLASS IS HALF EDITABLE, and which half is the point. The NIGHT
+     is yours - catching up on day 7 three days late is the ordinary way a
+     calendar is drunk, and the record has to say when you actually drank it.
+     The place and the room are the LINEUP'S, said once about all of its
+     glasses, so changing them here would stamp onto one what the lineup
+     already says about every one. */
+  if (e.ln) return { night: true, place: false, people: false,
+    why: 'The place and who was there belong to ' + e.ln + '.' };
   return { night: true, place: true, people: true, why: '' };
 };
 
@@ -13590,10 +13681,240 @@ L.pourEdit = function (entry, patch) {
     is: L.recordId('history', out), fields: did };
 };
 
-/* Who you poured with and where, on one line, either half allowed to be
-   missing. */
-L.pourContext = function (who, place) {
-  return [who ? 'with ' + who : '', place || '']
+/* ===================== A LINEUP =====================
+   Several pours tasted together that are not off your own shelf: a
+   twelve-day calendar, a bar flight, a distillery tour. Photographed once,
+   so the app holds every bottling from the start and the SCREEN is what
+   withholds a name - which is what makes blind a setting rather than a
+   mechanic, and what lets a day-7 score land on the real bottling the
+   moment it is given.
+
+   TWO HALVES, IN DIFFERENT PLACES. The lineup is shared and never moves:
+   the card, its pours, the pace, blind, the place and who is tasting it.
+   WHICH SLOTS A PERSON HAS DRUNK is that person's own, because somebody on
+   day 3 must not see what another participant uncovered on day 9 - so the
+   progress cannot sit on the shared record.
+
+   AND IT IS NOT A FLIGHT. A flight is what gets built and executed here; a
+   lineup is somebody else's card, drunk at whatever pace it sets. */
+L.LINEUP_TITLE_MAX = 60;
+L.LINEUP_DAYS_MAX = 60;
+L.LINEUP_POURS_MAX = 60;
+
+/* HOW MANY GLASSES EACH DAY HOLDS. ONE number is set - over how many days -
+   and this says the rest, because the card already knows how many bottlings
+   it has and two numbers that can disagree with a card of twelve is one
+   number too many. The remainder falls on the EARLY days: a card that does
+   not divide runs short at the end rather than in the middle. More days
+   than bottlings is not a slower pace, it is empty days, so the days are
+   capped at the pours. */
+L.lineupSplit = function (n, days) {
+  const total = Math.max(0, Math.floor(L.toNum(n) || 0));
+  if (!total) return [];
+  const want = Math.max(1, Math.floor(L.toNum(days) || 1));
+  const d = Math.min(want, total);
+  const base = Math.floor(total / d), extra = total % d;
+  const out = [];
+  for (let i = 0; i < d; i++) out.push(base + (i < extra ? 1 : 0));
+  return out;
+};
+
+/* WHICH DAY A GLASS BELONGS TO, counted from one; 0 for a glass no day
+   holds, which is what an empty split answers rather than claiming day 1. */
+L.lineupDayOf = function (i, sizes) {
+  /* READ AS A NUMBER, NOT THROUGH L.toNum, which answers 0 for anything it
+     cannot read - and 0 is a VALID slot, so a junk index would have come
+     back as day 1 and put a glass in front of somebody. */
+  const idx = Number(i);
+  if (!Number.isInteger(idx) || idx < 0) return 0;
+  let seen = 0;
+  for (let d = 0; d < (sizes || []).length; d++) {
+    seen += sizes[d];
+    if (idx < seen) return d + 1;
+  }
+  return 0;
+};
+
+/* THE PACE IN WORDS, which is the half the number alone does not say. */
+L.lineupPaceSay = function (n, days) {
+  const sizes = L.lineupSplit(n, days);
+  if (!sizes.length) return '';
+  const total = sizes.reduce((a, b) => a + b, 0);
+  if (sizes.length === 1) {
+    return total + ' pours in one sitting.';
+  }
+  const even = sizes.every(x => x === sizes[0]);
+  const per = even
+    ? (sizes[0] === 1 ? 'one a day' : sizes[0] + ' a day')
+    : sizes[0] + ' a day, ' + sizes[sizes.length - 1] + ' on the last day';
+  return total + ' bottlings over ' + sizes.length + ' days \u2014 ' + per + '.';
+};
+
+/* THE POURS A PHOTOGRAPHED CARD GIVES. The shelf read's own shape, narrowed
+   to what a lineup keeps - a name is all a card ever promises, and what else
+   the reader saw rides along for the catalogue join. */
+L.lineupFromRead = function (seen) {
+  return (((seen || {}).items) || []).map(it => {
+    const nm = String((it || {}).name || '').trim();
+    if (!nm) return null;
+    const row = { name: nm };
+    if (it.dist) row.dist = it.dist;
+    if (it.proof) row.proof = it.proof;
+    if (it.sub) row.sub = it.sub;
+    return row;
+  }).filter(Boolean).slice(0, L.LINEUP_POURS_MAX);
+};
+
+/* THE RECORD, built once and never moved by anybody drinking it. Answers
+   null rather than half a lineup: a title and at least two pours are what
+   make one, and a single glass is a pour. */
+/* A PLACE IS OPTIONAL AND IS NEVER INHERITED. A calendar lineup has none -
+   everybody is at home tasting the same card - so the field is ABSENT
+   rather than blank, and nothing carries the last bar forward into it the
+   way L.recentAway rightly does for one glass poured out. The identity is
+   the NAME: every lineup has one, only some have a place. */
+L.lineupNew = function (o) {
+  const s = o || {};
+  const title = String(s.title || '').trim().slice(0, L.LINEUP_TITLE_MAX);
+  const pours = (s.pours || []).filter(p => p && p.name)
+    .slice(0, L.LINEUP_POURS_MAX);
+  if (!title || pours.length < 2) return null;
+  const days = Math.min(L.LINEUP_DAYS_MAX, pours.length,
+    Math.max(1, Math.floor(L.toNum(s.days) || 1)));
+  const rec = { title: title, days: days, blind: !!s.blind,
+    start: L.validDate(s.start) ? s.start : L.todayISO(),
+    pours: pours, who: (s.who || []).filter(Boolean),
+    g: (s.g || []).filter(Boolean) };
+  const at = String(s.at || '').trim();
+  if (at) rec.at = at.slice(0, 60);
+  return rec;
+};
+
+/* WHETHER A RECORD IS A LINEUP AT ALL. Asked of everything that arrives
+   from another account, where a shape is a claim and not a fact. */
+L.lineupOk = function (rec) {
+  const r = rec || {};
+  return !!(r.title && Array.isArray(r.pours) && r.pours.length >= 2
+    && r.pours.every(p => p && p.name) && L.toNum(r.days) >= 1);
+};
+
+/* WHEN THIS ACCOUNT DRANK A GIVEN SLOT, or null. */
+L.lineupTasted = function (mine, id, i) {
+  const one = ((mine || {})[id] || {})[String(i)];
+  return one && one.at ? one.at : null;
+};
+
+/* AND MARKING ONE DRUNK. A map keyed by lineup and then by slot, so it
+   merges between devices the way every other map in SYNC_MERGE does. */
+L.lineupMark = function (mine, id, i, when) {
+  if (!id || !(i >= 0)) return mine || {};
+  const out = Object.assign({}, mine || {});
+  out[id] = Object.assign({}, out[id] || {});
+  out[id][String(i)] = { at: L.validDate(when) ? when : L.todayISO() };
+  return out;
+};
+
+/* EVERY SLOT, AS A SCREEN DRAWS IT. `hidden` is the whole of blind, and it
+   follows the TASTING rather than the calendar on purpose: revealing a day
+   because its date has passed would spoil the days you have not drunk,
+   which is the one thing blind is for. */
+L.lineupSlots = function (rec, mine) {
+  if (!L.lineupOk(rec)) return [];
+  const sizes = L.lineupSplit(rec.pours.length, rec.days);
+  const id = rec.id || '';
+  let day = 0, nth = 0;
+  return rec.pours.map((p, i) => {
+    const d = L.lineupDayOf(i, sizes);
+    nth = (d === day) ? nth + 1 : 1;
+    day = d;
+    const at = L.lineupTasted(mine, id, i);
+    return { i: i, day: d, nth: nth, of: sizes[d - 1] || 1, name: p.name,
+      sub: p.sub || null,
+      dist: p.dist || null, proof: p.proof || null,
+      tasted: !!at, at: at, hidden: !!rec.blind && !at };
+  });
+};
+
+/* WHETHER THE WHOLE LINEUP IS ONE SITTING. A bar flight and a distillery
+   tour are; a calendar is not, and the difference decides whether a day
+   number says anything at all. */
+L.lineupOneSitting = function (rec) {
+  return L.lineupSplit(((rec || {}).pours || []).length,
+    (rec || {}).days).length <= 1;
+};
+
+/* WHAT TO CALL ONE SLOT. Three shapes, because a day means three different
+   amounts depending on what the lineup is: nothing at a single sitting,
+   the whole of it on a one-a-day calendar, and a group of glasses when a
+   day holds more than one. */
+L.lineupSlotSay = function (rec, one) {
+  const sl = one || {};
+  if (L.lineupOneSitting(rec)) return 'Pour ' + sl.nth + ' of ' + sl.of;
+  if (sl.of === 1) return 'Day ' + sl.day;
+  return 'Day ' + sl.day + ', glass ' + sl.nth + ' of ' + sl.of;
+};
+
+/* THE OLDEST ONE NOT YET DRUNK, which is a DEFAULT and never a gate: any
+   slot pours in any order, because missing a day and catching up on your
+   own is the ordinary way a calendar gets drunk. -1 when none are left. */
+L.lineupNext = function (rec, mine) {
+  const one = L.lineupSlots(rec, mine).filter(x => !x.tasted)[0];
+  return one ? one.i : -1;
+};
+
+/* HOW FAR THIS ACCOUNT HAS GOT. Its own, never the room's. */
+L.lineupProgress = function (rec, mine) {
+  const all = L.lineupSlots(rec, mine);
+  return { done: all.filter(x => x.tasted).length, of: all.length };
+};
+
+/* THE LINE UNDER THE TITLE: the pace, the place if there is one, and who
+   else is drinking it. `names` is already resolved, because who a uid is
+   belongs to the screens. */
+L.lineupSay = function (rec, names) {
+  if (!L.lineupOk(rec)) return '';
+  const sizes = L.lineupSplit(rec.pours.length, rec.days);
+  const pace = sizes.length === 1
+    ? 'One sitting, ' + rec.pours.length + ' pours'
+    : sizes.length + ' days, '
+      + (sizes[0] === 1 ? 'one a day' : sizes[0] + ' a day');
+  const who = L.guestLine((names || []).filter(Boolean));
+  return [pace, rec.at || 'no place', who ? 'with ' + who : '']
+    .filter(Boolean).join(' \u00b7 ');
+};
+
+/* A GLASS FROM A LINEUP, LOGGED. It is an AWAY pour with the lineup named
+   on it: the bottling may be one you own and may not, which is the question
+   L.awayPour already answers, and routing it anywhere else would be a
+   second copy of that rule. `ln` POINTS at the lineup the way a flight run's
+   pours carry `fl` - pointing rather than copying, so the room is counted
+   once for the lineup and not once per glass. The entry's own date is the
+   night you actually drank it, which stops being the slot's day the moment
+   anybody catches up. */
+L.lineupPour = function (rec, i, catalog, bottles, when) {
+  const one = L.lineupSlots(rec, null)[i];
+  if (!one) return null;
+  const e = L.awayPour(one.name, rec.at || '', catalog, when, null, bottles);
+  if (!e) return null;
+  e.ln = rec.title;
+  e.slot = i;
+  return e;
+};
+
+/* WHAT A LINEUP GLASS'S SCORE IS KEYED ON, before it is poured as well as
+   after. It is the key the POUR itself would carry, asked of the same door,
+   so the score a row shows beside a slot and the score the pour recorded
+   can never be two different values. */
+L.lineupScoreKey = function (rec, i, catalog, bottles) {
+  const e = L.lineupPour(rec, i, catalog, bottles, null);
+  return e ? L.scoreKey(e) : '';
+};
+
+/* Who you poured with and where, on one line, any part allowed to be
+   missing. A lineup glass leads with the lineup, because what the row is
+   part of is the first thing that makes sense of a bottle you do not own. */
+L.pourContext = function (who, place, ln) {
+  return [ln || '', who ? 'with ' + who : '', place || '']
     .filter(Boolean).join(' \u00b7 ');
 };
 
@@ -13637,7 +13958,7 @@ L.historyRows = function (history, catalog, flights, kind, guests, buddies) {
         : L.sentenceCase(x.flight),
       place: place,
       guest: who,
-      ctx: L.pourContext(who, place)
+      ctx: L.pourContext(who, place, x.ln)
     });
   });
 };
@@ -14161,8 +14482,17 @@ L.guestBuddySay = function (guestName, buddyName) {
    a tap apart, both reading guest, and only one of them about tonight. */
 L.HIST_TABS = [['pours', 'Pours'], ['guests', 'People']];
 L.SHELF_TABS = [['shelf', 'Your shelf'], ['rate', 'Rate your shelf']];
+/* A FIFTH TAB DID NOT FIT A PHONE AS FIVE WORDS. Measured at 390px: five
+   worded tabs want 381 of the 358 there are, so the last wrapped alone and
+   was stretched across the width - the one shape .chiprow's own comment
+   warns about. History is the one of the five that is a LOOK BACKWARD
+   rather than a place you are, so it is the one that becomes a mark; the
+   word stays in the title and the aria-label, where nothing is lost. */
 L.POUR_WHERE = [['home', 'At home'], ['guest', 'With a guest'],
-  ['away', 'Out'], ['history', 'History']];
+  ['away', 'Out'], ['lineup', 'Lineup'],
+  ['history', 'History',
+    '<svg viewBox="0 0 22 22" aria-hidden="true" class="ni">'
+    + '<circle cx="11" cy="11" r="8.4"/><path d="M11 6.2V11l3.4 2.1"/></svg>']];
 
 /* EVERYBODY YOU POUR FOR, AND WHAT CAN BE DONE WITH THEM. Keeping the list
    was spread over three screens - Invite inside the pour picker, the buddy
@@ -15860,7 +16190,8 @@ L.pushedFromRemote = function (keys, state, remote) {
    (61KB of edits to correct one proof). Naming the entries instead,
    edits/<key>, sends only the one that moved. */
 L.MAP_KEYS = ['edits', 'custom', 'deleted', 'favs', 'deadGaps', 'upcs',
-              'libLedger', 'tasteAB', 'scores', 'pourAsks'];
+              'libLedger', 'tasteAB', 'scores', 'pourAsks',
+              'lineups', 'lineupMine'];
 
 /* Only the entries of a map that changed, so a save sends them rather
    than the whole map. */
@@ -16639,6 +16970,11 @@ L.SYNC_KEYS = ['askStats', 'bottles', 'history', 'edits', 'custom', 'deleted',
   'customFlights', 'wish', 'displayName', 'findable',
   'deadGaps', 'proposals', 'favs', 'upcs',
   'libLedger', 'tastingsSeen',
+  /* A lineup you built and how far you have got through any of them. NOT
+     lineupsIn: that is somebody else's record, read fresh from their node
+     every load, and pushing a copy of it would make this account a second
+     author of a thing it does not own. */
+  'lineups', 'lineupMine',
   /* The invites off the Venn that are still waiting on an answer. Kept with
      the account rather than the device: the text was sent from the phone and
      the question is just as fair on the laptop. */
@@ -16719,6 +17055,11 @@ L.SYNC_KEYS = ['askStats', 'bottles', 'history', 'edits', 'custom', 'deleted',
 /* The keys merged rather than replaced, each with the reason it cannot
    simply take the account's copy. */
 L.SYNC_MERGE = ['deadGaps', 'favs',
+  /* A LINEUP DRUNK ON THE PHONE AND ONE DRUNK ON THE LAPTOP ARE ONE
+     LINEUP. Replacing would lose whichever device pushed second, and a slot
+     already drunk coming back undrunk is the shared record telling somebody
+     to pour a glass they have had. */
+  'lineups', 'lineupMine',
   /* Newest wins per bottle, which is L.scoreMerge's whole job: the plain
      merge below would hand an older device's opinion the last word. */
   'scores',
@@ -19827,7 +20168,10 @@ L.ACTIONS = [
       runFlightNow: 'an evening writes the flight AND one pour per glass, '
         + 'stamped the same day so Undo takes the whole run back',
       fbReadTastings: 'an evening somebody else hosted, arriving on your '
-        + 'account - their record, not a pour you made'
+        + 'account - their record, not a pour you made',
+      lineupPour: 'a glass from a lineup, which is an away pour with the '
+        + 'lineup named on it - it asks awayPour for the resolution and '
+        + 'adds nothing but the pointer'
     }
   },
   /* WHAT SOMEBODY MAKES OF A WHISKY IS WRITTEN IN ONE PLACE. Five screens
@@ -41639,6 +41983,17 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
                a key whose shape is never checked. */
             guide: L.guideFresh(),
             guidePast: [],
+            /* THE LINEUPS THIS ACCOUNT BUILT, keyed by id, and the ones
+               other people built that name this account - which are a CACHE
+               of somebody else's record, refetched every load, so they are
+               kept on the device and never pushed. */
+            lineups: {},
+            lineupsIn: {},
+            /* AND WHICH SLOTS THIS ACCOUNT HAS DRUNK, keyed by lineup and
+               then by slot. It is the half that cannot live on the shared
+               record: somebody on day 3 must not see what another
+               participant uncovered on day 9. */
+            lineupMine: {},
             // When this device last changed anything. Compared against the
             // account's own stamp so a first load cannot replace newer
             // local work with an older copy from the server.
@@ -41922,6 +42277,10 @@ const KEYS = ['tasteAB',
                  reason the current one is: a thread is forty turns of
                  prose and SYNC_KEYS pushes on every save. */
               'guidePast',
+              /* A lineup this account built, and the progress on any of
+                 them, both follow the account; the ones received are a
+                 cache of somebody else's record and are refetched. */
+              'lineups', 'lineupsIn', 'lineupMine',
               'history', 'edits', 'custom', 'deleted', 'customFlights',
               'bottles', 'lookupUrl', 'wish', 'displayName', 'findable',
               'deadGaps', 'proposals', 'log', 'barSort', 'favs',
@@ -44447,19 +44806,12 @@ function showBottle(k) {
 
   if (L.pourable(k, S.bottles)) _act.pb = pourBtn(k);
   _act.shr = shareBtn(k, p);
-  /* ADD TO THE LIST, drawn only when it would do something. Asks
-     L.awayWishable like every other route, so they cannot disagree. */
-  if (L.awayWishable(p.name, S.catalog, S.bottles, S.wish)) {
-    const wishBtn = el('button', 'btn btn-sm ghost', 'Add to wishlist');
-    wishBtn.onclick = () => {
-      S.wish = L.wishAdd(S.wish, { name: p.name, reason: 'want one' });
-      save_();
-      appLog('wishlist: added ' + p.name + ' from its own page');
-      toast('Added to your wishlist');
-      showBottle(k);
-    };
-    _act.wishBtn = wishBtn;
-  }
+  /* ADD TO THE LIST, drawn only when it would do something - and that
+     decision lives in one place, because a bottle's own page and a lineup
+     glass were both asking L.awayWishable for themselves (rule 30d). */
+  const wb = wishOfferBtn(p.name, 'want one', 'Add to wishlist',
+    'btn btn-sm ghost', 'its own page', () => showBottle(k));
+  if (wb) _act.wishBtn = wb;
   /* "Edit details", not "Edit": the notes card has its own Edit tasting
      notes. */
   const editBtn = el('button', 'btn btn-sm ghost', 'Edit details');
@@ -58410,6 +58762,7 @@ function renderPourWhere() {
     renderPourWhere();
     try {
       if (id === 'away') renderAway();
+      if (id === 'lineup') renderLineup();
       if (id === 'guest') renderGuest();
       if (id === 'history') drawHistTab();
     } catch (e) {
@@ -58425,6 +58778,8 @@ function renderPourWhere() {
   if (away) away.hidden = (POUR.where !== 'away');
   const gst = document.getElementById('guestBody');
   if (gst) gst.hidden = (POUR.where !== 'guest');
+  const lnp = document.getElementById('lineupBody');
+  if (lnp) lnp.hidden = (POUR.where !== 'lineup');
   /* A LOOK BACKWARD IS TWO THINGS NOW: the pours, and the people they were
      for. The tab row shows with the screen; each panel shows with its tab,
      so switching can never leave two of them up at once. */
@@ -59226,6 +59581,396 @@ function placePicker(card, kindSel) {
   card.appendChild(row);
   card.appendChild(msg);
   return { where: where, buddy: () => buddy };
+}
+
+/* THE ONE PLACE THAT OFFERS A BOTTLE TO THE WISHLIST. Answers null where
+   the offer would do nothing - already owned, already wanted, no real name
+   - so a caller never has to ask L.awayWishable for itself; two callers
+   asking it was the copy rule 30d exists for. The label and the class are
+   the caller's, because a row of small ghost controls and a sheet's own
+   actions are not the same furniture; the DECISION and the WRITE are not. */
+function wishOfferBtn(name, reason, label, cls, from, after) {
+  if (!L.awayWishable(name, S.catalog, S.bottles, S.wish)) return null;
+  const b = el('button', cls, label);
+  b.type = 'button';
+  b.onclick = () => {
+    /* Through L.wishAdd: a raw push writes fields nothing reads and sorts
+       the row below every proper one. */
+    S.wish = L.wishAdd(S.wish, { name: name, reason: reason });
+    save_(true);
+    appLog('wishlist: added ' + name + ' from ' + from);
+    toast('Added to your wishlist');
+    if (after) after();
+  };
+  return b;
+}
+
+/* ---------------- A LINEUP ----------------
+   The panel behind the Lineup tab. The engine decides everything - which
+   day a glass belongs to, what is hidden, what is next - and this draws it.
+
+   NOTHING HERE IS KEPT BETWEEN VISITS except which lineup is open, which is
+   a place on a screen and not a setting. The record is what is kept. */
+const LINEUP = { open: null };
+
+/* THE ID IS MINTED ONCE AND IS THE SAME ON EVERY DEVICE, because the
+   progress map is keyed on it: an id built per device would have this
+   phone and this laptop disagreeing about which glasses have been drunk. */
+function lineupId() {
+  return ((FB.user || {}).uid || 'me') + ':' + Date.now();
+}
+
+/* EVERY LINEUP THIS ACCOUNT CAN SEE, newest first - the ones it built and
+   the ones somebody else built and named it in. One list, because which
+   side a lineup arrived from changes nothing about drinking it. */
+function lineupsAll() {
+  const out = [];
+  [S.lineups, S.lineupsIn].forEach(map => {
+    Object.keys(map || {}).forEach(id => {
+      const r = Object.assign({}, map[id], { id: id });
+      if (L.lineupOk(r)) out.push(r);
+    });
+  });
+  return out.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+}
+
+/* EVERYBODY AT A LINEUP BUT YOU, named. Buddies come from `who` and guests
+   from `g`, the two-field shape a flight run has always had. */
+function lineupNames(rec) {
+  const me = (FB.user || {}).uid;
+  return ((rec || {}).who || []).filter(u => u && u !== me).map(buddyName)
+    .concat(((rec || {}).g || []).map(k => L.guestName(S.guests, k)));
+}
+
+function renderLineup() {
+  const box = document.getElementById('lineupBody');
+  if (!box) return;
+  box.innerHTML = '';
+  const all = lineupsAll();
+  if (!all.length) { box.appendChild(lineupIntro()); return; }
+  if (!all.some(r => r.id === LINEUP.open)) {
+    /* THE ONE WITH SOMETHING LEFT IN IT. That is what this tab was opened
+       to pour from; a finished lineup is a record and can wait. */
+    const live = all.filter(r => L.lineupNext(r, S.lineupMine) >= 0)[0];
+    LINEUP.open = (live || all[0]).id;
+  }
+  if (all.length > 1) {
+    /* EXACTLY ONE OPEN WITH THE PAGE BELOW BELONGING TO IT is a tab row,
+       so it is drawn by the one door that draws every tab row here. */
+    const row = el('div', 'chiprow');
+    box.appendChild(row);
+    tabChips(row, all.map(r => [r.id, r.title]), LINEUP.open, id => {
+      LINEUP.open = id;
+      renderLineup();
+    });
+  }
+  const rec = all.filter(r => r.id === LINEUP.open)[0];
+  box.appendChild(lineupHead(rec));
+  const next = L.lineupNext(rec, S.lineupMine);
+  if (next >= 0) box.appendChild(lineupNextCard(rec, next));
+  lineupList(box, rec);
+  const more = el('button', 'btn wide', 'Photograph another card');
+  more.type = 'button';
+  more.onclick = startLineup;
+  box.appendChild(more);
+}
+
+/* NOTHING RUNNING, and the photograph is the only way in - so it is the
+   only control. */
+function lineupIntro() {
+  const c = el('div', 'sheet');
+  c.appendChild(el('h3', null, 'A lineup'));
+  c.appendChild(el('div', 'sub', 'Several pours tasted together that are '
+    + 'not off your own shelf \u2014 a twelve-day calendar, a bar flight, a '
+    + 'distillery tour. Photograph the card once and the app holds every '
+    + 'bottling from the start; the screen withholds each name until you '
+    + 'pour it.'));
+  const b = el('button', 'btn btn-gold wide', 'Photograph a card');
+  b.type = 'button';
+  b.onclick = startLineup;
+  c.appendChild(b);
+  return c;
+}
+
+/* THE SHARED HALF: what the lineup is, and how far YOU have got through it.
+   The bar is this account's own and nobody else's. */
+function lineupHead(rec) {
+  const c = el('div', 'sheet');
+  const t = el('div', 'titlerow');
+  t.appendChild(el('h3', null, rec.title));
+  if (rec.blind) t.appendChild(el('span', 'pill', 'Blind'));
+  c.appendChild(t);
+  c.appendChild(el('div', 'src', L.lineupSay(rec, lineupNames(rec))));
+  const p = L.lineupProgress(rec, S.lineupMine);
+  const m = el('div', 'tastemeter');
+  const f = el('div', 'tastefill');
+  f.style.width = (p.of ? Math.round(p.done / p.of * 100) : 0) + '%';
+  m.appendChild(f);
+  c.appendChild(m);
+  c.appendChild(el('div', 'sub', p.done + ' of ' + p.of + ' tasted.'));
+  return c;
+}
+
+/* THE NEXT POUR IS A CARD OF ITS OWN, because on a phone twelve rows push
+   the thing you came to do under the fold. It is the oldest you have not
+   drunk and nothing more: every row below pours too. */
+function lineupNextCard(rec, i) {
+  const c = el('div', 'sheet');
+  const sl = L.lineupSlots(rec, S.lineupMine)[i];
+  c.appendChild(el('div', 'src', 'Next for you'));
+  c.appendChild(el('div', 'lnnext', L.lineupSlotSay(rec, sl)));
+  const b = el('button', 'btn btn-gold wide', 'Pour it');
+  b.type = 'button';
+  b.onclick = () => lineupOpen(rec, i);
+  c.appendChild(b);
+  c.appendChild(el('div', 'src', 'This is just the oldest you have not '
+    + 'drunk. Tap any of them below to pour that one instead, or to change '
+    + 'what you said about one you have.'));
+  return c;
+}
+
+/* THE SLOTS. A day holding ONE glass is the row's own label; a day holding
+   more is a band over them, because that is several glasses compared
+   against each other. One sitting has no days at all - and no day COLUMN
+   either, since a labelled column empty on every row is a header over
+   nothing. */
+function lineupList(box, rec) {
+  const slots = L.lineupSlots(rec, S.lineupMine);
+  const one = L.lineupOneSitting(rec);
+  const grp = !one && slots.some(x => x.of > 1);
+  const next = L.lineupNext(rec, S.lineupMine);
+  const head = el('div', 'listhead lncols' + (one ? ' noday' : ''));
+  (one ? ['Bottling', 'Poured', 'Score', '']
+       : ['Day', 'Bottling', 'Poured', 'Score', '']).forEach(w =>
+    head.appendChild(el('b', null, w)));
+  box.appendChild(head);
+  const list = el('div', 'recent');
+  let day = 0;
+  slots.forEach(sl => {
+    if (grp && sl.day !== day) {
+      day = sl.day;
+      list.appendChild(el('div', 'daygrp', 'Day ' + day));
+    }
+    list.appendChild(lineupRow(rec, sl, one, grp, sl.i === next));
+  });
+  box.appendChild(list);
+  if (rec.blind) {
+    box.appendChild(el('div', 'src lnsay', 'A name shows when YOU pour it, '
+      + 'not when its day arrives \u2014 revealing a day you have not drunk '
+      + 'is the one thing blind is for.'));
+  }
+}
+
+/* ONE SLOT. A ROW THAT HOLDS A BUTTON CANNOT BE ONE: the parser lifts a
+   nested button out of its parent, which is why the shelf row is a div
+   with a handler rather than a <button>. */
+function lineupRow(rec, sl, one, grp, isNext) {
+  const r = el('div', 'item lncols'
+    + (one ? ' noday' : (grp ? ' ingrp' : ''))
+    + (sl.hidden ? ' hid' : ' ' + typeClass({ sub: sl.sub })));
+  r.setAttribute('role', 'button');
+  r.tabIndex = 0;
+  r.appendChild(el('div', 'day', 'Day ' + sl.day));
+  r.appendChild(el('div', 'nm', sl.hidden ? 'Hidden' : sl.name));
+  r.appendChild(el('div', 'when', sl.at ? L.showDate(sl.at) : ''));
+  const sc = L.scoreOf(L.lineupScoreKey(rec, sl.i, S.catalog, S.bottles),
+    S.scores);
+  r.appendChild(el('div', 'st', sc ? sc + ' \u00b7 ' + L.SCORE_SAY[sc] : ''));
+  const act = el('div', 'act');
+  if (isNext) {
+    const b = el('button', 'btn btn-sm btn-gold', 'Pour');
+    b.type = 'button';
+    b.onclick = e => { e.stopPropagation(); lineupOpen(rec, sl.i); };
+    act.appendChild(b);
+  }
+  r.appendChild(act);
+  r.onclick = () => lineupOpen(rec, sl.i);
+  return r;
+}
+
+/* OPENING A GLASS IS POURING IT, so the sheet shows the name whatever blind
+   says - the reveal and the pour are one act, which is what makes blind a
+   setting rather than a mechanic. */
+function lineupOpen(rec, i) {
+  const sl = L.lineupSlots(rec, S.lineupMine)[i];
+  if (!sl) return;
+  openModal(L.lineupSlotSay(rec, sl), m => {
+    m.appendChild(el('div', 'lnnext', sl.name));
+    const bits = [sl.sub ? L.sentenceCase(sl.sub) : '',
+      sl.proof ? sl.proof + ' proof' : '', sl.dist || ''].filter(Boolean);
+    if (bits.length) m.appendChild(el('div', 'src', bits.join(' \u00b7 ')));
+    m.appendChild(el('div', 'sub', 'What did you make of it'));
+    m.appendChild(scoreRow(L.lineupScoreKey(rec, i, S.catalog, S.bottles),
+      () => {}));
+    const acts = el('div', 'sectionacts');
+    if (sl.tasted) {
+      m.appendChild(el('div', 'src', 'Poured ' + L.showDate(sl.at) + '.'));
+    } else {
+      const b = el('button', 'btn btn-gold', 'Log it');
+      b.type = 'button';
+      b.onclick = () => lineupLog(rec, i);
+      acts.appendChild(b);
+    }
+    const w = wishOfferBtn(sl.name, 'Poured in ' + rec.title + '.',
+      'Want', 'btn', rec.title, null);
+    if (w) acts.appendChild(w);
+    if (acts.childNodes.length) m.appendChild(acts);
+    m.appendChild(el('div', 'src', 'Yours alone. Nobody else in the lineup '
+      + 'sees your score or your note.'));
+  });
+}
+
+/* A GLASS DRUNK: the pour is logged with TODAY'S date and the slot is
+   stamped for this account only. Nothing is shared - the lineup went out
+   once, and what anybody made of a glass is their own. */
+function lineupLog(rec, i) {
+  const e = L.lineupPour(rec, i, S.catalog, S.bottles, L.todayISO());
+  if (!e) { toast('That glass could not be logged'); return; }
+  S.history.unshift(e);
+  S.lineupMine = L.lineupMark(S.lineupMine, rec.id, i, L.todayISO());
+  save_(true);
+  closeModal();
+  renderLineup();
+  renderHome();
+  toast('Poured');
+}
+
+/* THE WAY IN IS THE PHOTOGRAPH, and it goes through the door a bar's menu
+   already goes through - a tasting card IS a printed list - so the daily
+   budget, the retry and the service error are the shelf read's rather than
+   a second copy of all three. */
+function startLineup() {
+  pickShelfPhotos('the card', async images => {
+    workingSay('Reading the card\u2026');
+    try {
+      const seen = await readShelf(images, 'list');
+      if (!seen) return;
+      const pours = L.lineupFromRead(seen);
+      if (pours.length < 2) {
+        toast('Only ' + pours.length + ' bottling read \u2014 a lineup needs '
+          + 'at least two');
+        return;
+      }
+      appLog('lineup card: ' + pours.length + ' bottlings read');
+      lineupBuildSheet(pours);
+    } catch (e) {
+      working();
+      toast('The card could not be read');
+      appLog('lineup card failed \u2014 ' + ((e && e.message) || e));
+    }
+  });
+}
+
+/* THE FORM. One number sets the pace and the glasses a day holds fall out
+   of it, because the card already says how many bottlings there are and
+   two numbers that can disagree with a card of twelve is one too many. */
+function lineupBuildSheet(pours) {
+  const d = { title: '', at: '', days: Math.min(12, pours.length),
+    blind: true, who: [], g: [] };
+  openModal('Start a lineup', m => {
+    m.appendChild(el('div', 'sub', pours.length
+      + ' bottlings read from the card'));
+    m.appendChild(el('div', 'src', pours.slice(0, 3).map(p => p.name)
+      .join(' \u00b7 ') + (pours.length > 3
+        ? ' \u00b7 ' + (pours.length - 3) + ' more' : '')));
+    const f = el('div', 'form');
+    f.appendChild(el('div', 'sub', 'What it is called'));
+    const ti = el('input', 'field');
+    ti.type = 'text';
+    ti.placeholder = '12 Days of Christmas 2026';
+    ti.maxLength = L.LINEUP_TITLE_MAX;
+    ti.oninput = () => { d.title = ti.value; };
+    f.appendChild(ti);
+    f.appendChild(el('div', 'sub', 'Where, if anywhere'));
+    const ai = el('input', 'field');
+    ai.type = 'text';
+    ai.placeholder = 'A distillery, a bar \u2014 blank for a calendar';
+    ai.oninput = () => { d.at = ai.value; };
+    f.appendChild(ai);
+    f.appendChild(el('div', 'src', 'A calendar lineup has no place: '
+      + 'everybody is at home tasting the same card. Nothing is carried '
+      + 'over from your last pour out.'));
+    f.appendChild(el('div', 'sub', 'Over how many days'));
+    const ni = el('input', 'field lnnum');
+    ni.type = 'number';
+    ni.min = '1';
+    ni.max = String(L.LINEUP_DAYS_MAX);
+    ni.inputMode = 'numeric';
+    ni.value = String(d.days);
+    const pace = el('div', 'src', L.lineupPaceSay(pours.length, d.days));
+    ni.oninput = () => {
+      d.days = Math.max(1, Math.floor(L.toNum(ni.value) || 1));
+      pace.textContent = L.lineupPaceSay(pours.length, d.days);
+    };
+    f.appendChild(ni);
+    f.appendChild(pace);
+    /* THE SWITCH FLIPS ITSELF rather than redrawing the sheet: a redraw
+       would take the title somebody has already typed with it. */
+    const sw = switchRow(d.blind, 'Blind', 'Every name stays hidden until '
+      + 'you pour it. Your score lands on the real bottling either way.',
+      () => {
+        d.blind = !d.blind;
+        sw.setAttribute('aria-checked', d.blind ? 'true' : 'false');
+      });
+    f.appendChild(sw);
+    lineupPeopleRows(f, d);
+    const go = el('button', 'btn btn-gold wide', 'Start it');
+    go.type = 'button';
+    /* CLOSED BY THE PRESS, not by the write: saveLineup answers null for a
+       lineup with no name, and closing then would throw the form away
+       along with everything typed into it. */
+    go.onclick = () => { if (saveLineup(d, pours)) closeModal(); };
+    f.appendChild(go);
+    m.appendChild(f);
+  });
+}
+
+/* WHO ELSE IS DRINKING IT: buddies in `who`, guests in `g`, and never one
+   list - a buddy holds an account and gets the lineup published to them, a
+   guest is a name in your own list and is published to nobody. */
+function lineupPeopleRows(f, d) {
+  const shelves = (SHARED && SHARED.shelves) || {};
+  /* ONE SHAPE, TWO LISTS. Redrawn in place on every press, because a chip
+     that does not mark itself when pressed is a control that looks dead. */
+  const pickRow = (label, list, on) => {
+    if (!list.length) return;
+    f.appendChild(el('div', 'sub', label));
+    const row = el('div', 'chiprow');
+    const draw = () => {
+      row.innerHTML = '';
+      peopleChips(row, list, id => on.indexOf(id) >= 0, id => {
+        const i = on.indexOf(id);
+        if (i >= 0) on.splice(i, 1); else on.push(id);
+        draw();
+      });
+    };
+    draw();
+    f.appendChild(row);
+  };
+  pickRow('Who else is tasting it',
+    Object.keys(shelves).map(uid => ({ id: uid, name: buddyName(uid) })),
+    d.who);
+  pickRow('Guests',
+    L.guestsHere(S.guests, shelves).map(g => ({ id: g.key, name: g.name })),
+    d.g);
+  f.appendChild(el('div', 'src', 'Each of you keeps your own notes and your '
+    + 'own progress. Nobody sees anybody else\u2019s.'));
+}
+
+/* WRITTEN ONCE, AND THE SAME RECORD GOES TO EVERYBODY NAMED. The id is
+   minted here so every device keys its progress the same way. */
+function saveLineup(d, pours) {
+  const rec = L.lineupNew(Object.assign({}, d, { pours: pours }));
+  if (!rec) { toast('It needs a name'); return null; }
+  const id = lineupId();
+  S.lineups = Object.assign({}, S.lineups);
+  S.lineups[id] = rec;
+  save_(true);
+  LINEUP.open = id;
+  if (rec.who.length) shareLineup(id, rec);
+  renderLineup();
+  toast(L.lineupPaceSay(pours.length, rec.days));
+  return id;
 }
 
 function renderAway() {
@@ -60796,7 +61541,15 @@ function tabChips(rowId, table, on, pick) {
   row.classList.add('tabs');
   row.innerHTML = '';
   table.forEach(t => {
-    const c = el('button', 'chip', t[1]);
+    /* A TAB MAY CARRY A MARK INSTEAD OF ITS WORD, and the word is then the
+       title and the aria-label rather than nothing: one character or one
+       drawing is still something somebody has to read. */
+    const c = el('button', 'chip' + (t[2] ? ' iconchip' : ''), t[2] ? '' : t[1]);
+    if (t[2]) {
+      c.innerHTML = t[2];
+      c.title = t[1];
+      c.setAttribute('aria-label', t[1]);
+    }
     c.type = 'button';
     c.dataset.on = (on === t[0]);
     c.setAttribute('aria-pressed', on === t[0] ? 'true' : 'false');
@@ -67193,6 +67946,63 @@ function shareTasting(tr, what) {
   return at;
 }
 
+/* A LINEUP, PUBLISHED TO EVERYBODY NAMED IN IT. One record for the whole
+   lineup, the way a flight run shares one evening rather than one per head,
+   and each reader filters `who` for themselves. It is written ONCE and
+   never moved by anybody drinking it: progress is each account's own. */
+function shareLineup(id, rec) {
+  if (!rec || !FB.user) return;
+  const stamp = String(id).split(':')[1] || Date.now();
+  /* THE GUESTS DO NOT TRAVEL. `g` holds guest KEYS, and a guest key is
+     built out of the name the host typed - so publishing it would put a
+     guest's name into a record every buddy of yours reads, which is exactly
+     what a guest is not. A guest is a name in the host's own notes,
+     published to nobody; `view/<uid>` carries none either. They get a
+     sheet, not a row in somebody else's database. The rules refuse a fourth
+     field, so this cannot be undone by accident. */
+  const out = Object.assign({}, rec, { host: FB.user.uid });
+  delete out.g;
+  firebase.database()
+    .ref('bz-apps/whisky/lineups/' + FB.user.uid + '/' + stamp)
+    .set(L.fbEncode(out))
+    .then(() => { appLog('lineup shared with ' + rec.who.length);
+      fbWroteOk('lineup'); })
+    .catch(e => fbWriteFailed('lineup', 'sharing the lineup', e));
+}
+
+/* THE ONES SOMEBODY ELSE BUILT AND NAMED YOU IN. A cache of their record,
+   read fresh every load from the buddies whose shelves you can already see
+   - the same door and the same permission a shared evening comes through.
+   NOTHING IS WRITTEN BACK: this account is not its author. */
+function fbReadLineups() {
+  if (!FB.user) return;
+  const me = FB.user.uid;
+  Promise.all(Object.keys(SHARED.shelves || {}).map(uid =>
+    firebase.database().ref('bz-apps/whisky/lineups/' + uid).once('value')
+      .then(sn => ({ uid: uid, val: L.fbDecode(sn.val()) || {} }))
+      .catch(() => ({ uid: uid, val: {} }))
+  )).then(all => {
+    const got = {};
+    all.forEach(({ uid, val }) => {
+      Object.keys(val).forEach(stamp => {
+        const rec = val[stamp];
+        if (!rec || (rec.who || []).indexOf(me) < 0) return;
+        if (!L.lineupOk(rec)) return;
+        got[uid + ':' + stamp] = rec;
+      });
+    });
+    /* REPLACED, NOT MERGED: it is a copy of what their node says now, so a
+       lineup they deleted must leave this device too. */
+    const before = JSON.stringify(S.lineupsIn || {});
+    if (JSON.stringify(got) === before) return;
+    S.lineupsIn = got;
+    save_();
+    appLog('lineups shared with me: ' + Object.keys(got).length);
+    if (POUR.where === 'lineup') renderLineup();
+  }).catch(e => appLog('reading lineups failed \u2014 '
+    + ((e && e.message) || e)));
+}
+
 /* AND TAKING ONE BACK, for a pour undone from its toast. The other device
    may already hold it; this is the best that can be done and is better than
    leaving a pour that did not happen standing on somebody else's record. */
@@ -67612,6 +68422,7 @@ function fbAuthSignedIn(user) {
       fbFirstLoad();
       renderSettings();
       fbReadTastings();
+      fbReadLineups();
       fbReadNudges();
     });
 }
@@ -68615,7 +69426,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.19</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.21</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

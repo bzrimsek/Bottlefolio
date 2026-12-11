@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,522 assertions
+node killer-bs-test.js    # 9,622 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2100,7 +2100,7 @@ row marks"*). The shelf row's type edge is `.item::before`, 3px of the type's
 colour down the left of every row - the row's ONLY colour mark since the dot
 went, and the only thing saying what the row is on a phone, where `.item .ty`
 is `display:none`. `data-ink` goes on a node and `::before` is not a node, so
-**356 rows of it were measured by nothing**. 300 checks became 305.
+**356 rows of it were measured by nothing**. 300 checks became 305. And **347 once the lineup joined**, whose slot row is three different grids - a day column, a day band, and no day at all - so one row in SCREENS would have left two of them unmeasured.
 
 - **DECLARED IN THE HARNESS, WHICH IS THIS FILE'S ONE DEPARTURE FROM "IT
   MEASURES WHAT DECLARES ITSELF".** The edge is painted by a CSS rule and
@@ -2297,6 +2297,95 @@ a pour and a score.
   about. A step that changes app state cannot be trusted about what it
   measures, and neither can the steps after it - which this file already
   says, about a step this one then repeated.
+
+**A LINEUP IS SOMEBODY ELSE'S CARD, AND THE REVEAL IS THE POUR**
+(2026-12-11, *"Build it"*, after four rounds on the mockup). An advent
+calendar, a flight at a bar, a tour at a distillery: several pours tasted
+together that are not off your own shelf, which is what neither **Out** nor
+anything **At home** was. `L.lineupNew` is the record and `L.lineupSlots` is
+what a screen draws.
+
+- **PHOTOGRAPH THE CARD FIRST, AND BLIND BECOMES A SETTING RATHER THAN A
+  MECHANIC.** Every bottling is held from the start, so a score given on day
+  7 lands on the real whisky; `hidden` is the SCREEN withholding a name, and
+  it follows the TASTING and never the calendar - revealing a day because
+  its date has passed would spoil the days you have not drunk, which is the
+  one thing blind is for. Opening a glass IS pouring it.
+- **ONE NUMBER IS TYPED AND THE REST FALLS OUT OF IT.** `L.lineupSplit` says
+  how many glasses each day holds, because the card already knows how many
+  bottlings it has and two numbers plus a card of twelve can contradict each
+  other. The remainder falls on the EARLY days - a card that does not divide
+  runs short at the end rather than in the middle - and more days than
+  bottlings is not a slower pace, it is empty days, so the days are capped
+  at the pours.
+- **`L.lineupNext` IS A DEFAULT AND NEVER A GATE.** Missing a day and
+  catching up on your own, or skipping ahead and coming back to the backlog,
+  are both the ordinary way a calendar gets drunk, so any slot pours in any
+  order and the card above the list is a suggestion.
+- **THE PROGRESS CANNOT LIVE ON THE SHARED RECORD.** The lineup is published
+  once and never moves; which slots a person has drunk is `S.lineupMine`,
+  their own, because somebody on day 3 must not see what another participant
+  uncovered on day 9. Scores and notes are each account's own for the same
+  reason - the shared half is the CARD, not what anybody made of it.
+- **AND A GUEST IS PUBLISHED TO NOBODY, which the first version got wrong.**
+  `g` holds guest KEYS and a guest key is built out of the name the host
+  typed, so `shareLineup` was about to put a guest's name into a record every
+  buddy of that account reads - against this file's own oldest rule about
+  guests, and the reason `view/<uid>` carries none either. The share strips
+  it AND `firebase-rules.json` refuses a field nobody named (`$other:
+  false`), with a mutant rule set in `rulestest.js` for each half: a
+  guard in one place only is a guard one edit undoes.
+- **A GLASS IS AN AWAY POUR WITH THE LINEUP NAMED ON IT.** `L.lineupPour`
+  asks `L.awayPour` - the bottling may be one you own and may not, which is
+  a question already answered in one place - and stamps `ln` and `slot`.
+  **`fl` WAS NOT REUSED**: two meanings under one field is the trap `with`
+  already carries, and `L.pourEditable` had to tell them apart. A lineup
+  glass is HALF editable, which is the real distinction: the NIGHT is yours
+  because catching up late is ordinary, and the place and the room are the
+  LINEUP'S, said once about all of its glasses, so stamping them onto one
+  glass would count the same evening twice.
+- **FIVE WORDED TABS DO NOT FIT A PHONE.** Measured at 390px: the five want
+  381 of the 358 there are, so the last wrapped alone and `.chiprow`
+  stretched it across the width. **History became a mark**, because it is
+  the one of the five that is a look BACKWARD rather than a place you are -
+  and `.chiprow .chip{min-width:0}` (0,2,0) beats `.iconchip{min-width:44px}`
+  (0,1,0), so the tab row sets its own floor and the row slides rather than
+  wraps. The word survives as the title and the aria-label: one drawing is
+  still something somebody has to read.
+- **THE SLOT ROW IS THREE GRIDS AND ONLY ONE OF THEM IS SAFE.** A day COLUMN
+  on a one-a-day calendar, a day BAND where a day holds several glasses, and
+  no day at all for one sitting. The two that HIDE the day label lose a grid
+  row, so they are the two that fall under the tap floor - 38.2px on the
+  mutant that drops `min-height:44px`, while the plain calendar passes
+  because its visible day label makes the row tall enough by accident. Three
+  `SCREENS` rows, and the mutant reds exactly the two at risk.
+- **A HIDDEN SLOT DRAWS NO EDGE AT ALL.** `.item::before` is the type's
+  colour down the left of every row and would say WHAT THE BOTTLE IS before
+  it is poured. Repainting it `--line` was the first attempt and the mark
+  check refused it at **1.59:1** on its first run - the hairline token doing
+  a boundary's job, the same fault 27 borders moved for - and `--edge` would
+  have been a mark claiming to mean something. **A mark that means nothing is
+  not drawn.**
+- **AND THAT FOUND A HOLE IN THE MARK WALK ITSELF: an unpainted
+  pseudo-element still computes a `backgroundColor`**, so a rule that turns
+  one off left a colour sitting there to be measured and failed a mark
+  nobody can see - the same shape as a child of a hidden panel computing its
+  own display. It skips `display:none` and `content:none` now, and the
+  walked count is printed so a skip cannot quietly empty the check.
+- **THE WALK DRIVES THE REAL TAB AND THE REAL BUTTONS**, because the whole
+  panel is screen code the suite cannot see (rule 30): a tab that does not
+  fit the row is a tab nobody can press, and calling `lineupLog` would pass
+  with no control drawn at all. **AND THE FINDERS MUST BE SCOPED** - every
+  pour panel stays in the DOM when hidden, and `Pour it` and `Log it` both
+  exist on other ones, so a document-wide search pressed somebody else's
+  button and the step failed on its own driving rather than on the app. The
+  existing tabs step failed the same way, by finding a chip on its text.
+- **AND AN App use TERM IS SUPPOSED TO BE THE CONTROL'S OWN WORDS.** Adding
+  two short terms above an existing one shifted the quote pairing of the
+  check that fails a screen writing out a declared phrase, so `'Who is with
+  you'` began matching as a string after years of not being one. Rule 9z
+  asks for exactly that collision; the check skips a `{ term:` and a mutant
+  proves it still fires on real screen code.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

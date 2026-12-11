@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1256 |
+| functions | 1272 |
 | tables | 276 |
-| carrying a stated purpose | 1524 |
+| carrying a stated purpose | 1540 |
 
 ## Tables
 
@@ -190,7 +190,7 @@ QUESTION, not the name you were going to use.
 - **`L.PORTRAIT_SETS`** — WHAT A SHELF IS, rather than what it has most of.
 - **`L.PORTRAIT_TITLES`** — _no comment above it_
 - **`L.POUR_RUNGS`** — The rungs a pour for a guest can step out to, nearest first.
-- **`L.POUR_WHERE`** — "People", not "Guests"
+- **`L.POUR_WHERE`** — A FIFTH TAB DID NOT FIT A PHONE AS FIVE WORDS
 - **`L.POUR_WIDE`** — AND WHERE THE CHIPS BELONG
 - **`L.PRINTED`** — THE LISTS A PRINT IS KEPT FOR
 - **`L.PROOF_BANDS`** — _no comment above it_
@@ -858,6 +858,22 @@ QUESTION, not the name you were going to use.
 - **`L.likelyByFlavour`** — MORE OF WHAT THE SHELF ACTUALLY TASTES OF.
 - **`L.likelyLine`** — WHAT CARRIED IT, by band and fit together, because a strong showing on flavour
 - **`L.likelyToLike`** — What somebody would probably enjoy that is not already theirs, read
+- **`L.lineupDayOf`** — WHICH DAY A GLASS BELONGS TO, counted from one
+- **`L.lineupFromRead`** — THE POURS A PHOTOGRAPHED CARD GIVES
+- **`L.lineupMark`** — AND MARKING ONE DRUNK
+- **`L.lineupNew`** — A PLACE IS OPTIONAL AND IS NEVER INHERITED
+- **`L.lineupNext`** — THE OLDEST ONE NOT YET DRUNK, which is a DEFAULT and never a gate
+- **`L.lineupOk`** — WHETHER A RECORD IS A LINEUP AT ALL
+- **`L.lineupOneSitting`** — WHETHER THE WHOLE LINEUP IS ONE SITTING
+- **`L.lineupPaceSay`** — THE PACE IN WORDS, which is the half the number alone does not say.
+- **`L.lineupPour`** — A GLASS FROM A LINEUP, LOGGED
+- **`L.lineupProgress`** — HOW FAR THIS ACCOUNT HAS GOT
+- **`L.lineupSay`** — THE LINE UNDER THE TITLE
+- **`L.lineupScoreKey`** — WHAT A LINEUP GLASS'S SCORE IS KEYED ON, before it is poured as well as
+- **`L.lineupSlots`** — EVERY SLOT, AS A SCREEN DRAWS IT
+- **`L.lineupSlotSay`** — WHAT TO CALL ONE SLOT
+- **`L.lineupSplit`** — HOW MANY GLASSES EACH DAY HOLDS
+- **`L.lineupTasted`** — WHEN THIS ACCOUNT DRANK A GIVEN SLOT, or null.
 - **`L.liquidAt`** — A step on the colour scale, shifted for age and held inside the
 - **`L.liquidColour`** — The step as something a screen can paint with, and WHERE it came from, or
 - **`L.liquidSay`** — What a colour taken from the type has to say for itself, and nothing where
@@ -1100,7 +1116,7 @@ QUESTION, not the name you were going to use.
 - **`L.pourable`** — Whether any bottle of this bottling is open, which is the test every
 - **`L.pourAtRung`** — Everything on the shelf that sits at a given distance, nearest first
 - **`L.pourAvailable`** — Whether a pour can actually be poured tonight, by the rule its own
-- **`L.pourContext`** — Who you poured with and where, on one line, either half allowed to be
+- **`L.pourContext`** — Who you poured with and where, on one line, any part allowed to be
 - **`L.pourDrinks`** — How many standard drinks a pour is, at that strength.
 - **`L.pouredBefore`** — Which bottles a flight has already poured, and how often.
 - **`L.pourEdit`** — THE IDENTITY MAY MOVE UNDER IT
