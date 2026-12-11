@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1242 |
-| tables | 275 |
-| carrying a stated purpose | 1012 |
+| functions | 1247 |
+| tables | 276 |
+| carrying a stated purpose | 1017 |
 
 ## Tables
 
@@ -276,6 +276,7 @@ QUESTION, not the name you were going to use.
 - **`L.TITLE_LINES`** — Keyed by set title and by single chip id, because `collectorLine` tries
 - **`L.TN_ORDER`** — bottle tastes like, not where it came from.
 - **`L.TN_SOURCES`** — cards as prompts for a taster
+- **`L.TYPE_COLOUR`** — AND IT IS A WEAKER CLAIM THAN A CASK, not an equal one
 - **`L.TYPE_LABELS`** — One label for a type, everywhere.
 - **`L.TYPES`** — `malt` is a straight malt whiskey - Woodford's is 51% malt - and is NOT
 - **`L.UNKNOWN_CASK`** — _no comment above it_
@@ -314,6 +315,7 @@ QUESTION, not the name you were going to use.
 - **`L.ageFromName`** — THE AGE IN A NAME, for a bottle the catalog has never met - which on a
 - **`L.agePrior`** — _no comment above it_
 - **`L.ageRungs`** — _no comment above it_
+- **`L.ageShift`** — How far this bottling's age moves a base step, and how far a base step
 - **`L.allReserved`** — IS EVERY WORD OF THIS SPOKEN FOR? ALL of them, never any of them
 - **`L.allVerdicts`** — ONE JUDGEMENT, HOWEVER IT WAS MADE.
 - **`L.alreadyNamed`** — _no comment above it_
@@ -849,8 +851,10 @@ QUESTION, not the name you were going to use.
 - **`L.likelyByFlavour`** — MORE OF WHAT THE SHELF ACTUALLY TASTES OF.
 - **`L.likelyLine`** — WHAT CARRIED IT, by band and fit together, because a strong showing on flavour
 - **`L.likelyToLike`** — _no comment above it_
-- **`L.liquidColour`** — The step as something a screen can paint with, or null
-- **`L.liquidStep`** — _no comment above it_
+- **`L.liquidAt`** — _no comment above it_
+- **`L.liquidColour`** — The step as something a screen can paint with, and WHERE it came from, or
+- **`L.liquidSay`** — What a colour taken from the type has to say for itself, and nothing where
+- **`L.liquidStep`** — ACCENTS ARE FOLDED BEFORE THE WORDS ARE ASKED
 - **`L.listLine`** — THE SHELF, AS FILTERED
 - **`L.liveFaults`** — JUDGE NOTHING THAT HAS NOT LOADED
 - **`L.liveFaultsSay`** — THE SCAN'S OWN REPORT, so the wording is written once and the harness and
@@ -973,6 +977,7 @@ QUESTION, not the name you were going to use.
 - **`L.nextSort`** — _no comment above it_
 - **`L.normalizeProduct`** — _no comment above it_
 - **`L.normTail`** — WHAT IS LEFT OF A NAME ONCE THE CATEGORY WORDS GO
+- **`L.notACask`** — IT IS A ROW FAULT, NOT A FINDING OF ITS OWN
 - **`L.noteComplete`** — WHAT COUNTS AS HAVING A NOTE
 - **`L.noteFromColumns`** — A NOTE FROM LOOSE COLUMNS
 - **`L.noteGaps`** — Split by the card each gap belongs to
@@ -1484,6 +1489,7 @@ QUESTION, not the name you were going to use.
 - **`L.typeGroup`** — WHICH GROUP A PRODUCT IS FILED UNDER, which is not the same question as what it
 - **`L.typeKey`** — A TYPE OR A STYLE, SETTLED FOR COMPARING - and NOT through shopNorm, which
 - **`L.typeLabel`** — _no comment above it_
+- **`L.typeStep`** — _no comment above it_
 - **`L.unFbKey`** — _no comment above it_
 - **`L.unlistedBottles`** — _no comment above it_
 - **`L.unlistedLine`** — SAID ONLY WHEN THERE IS SOMETHING TO SAY

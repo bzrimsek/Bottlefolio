@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.11  Build 2026-12-11 09:56 AM ET
+     Version : v2.10.12  Build 2026-12-11 10:54 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.12  2026-12-11  The color was read from the cask, and most bottles name no cask ("why would the swatch not be on all bottles?").
 // v2.10.11  2026-12-11  A button says the verb, and "it" is the first thing to go ("can we just say Pour?
 // v2.10.10  2026-12-11  A shelf row's colour now says what the row does not ("with type and proof in the list, what makes the most sense for the user?").
 // v2.10.9  2026-12-10  A bottle's actions are two lines instead of three ("could Find, Add, Delete fit one line?").
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.5  2026-12-10  A bottle's row asks two things and they are not the same kind of thing, so it draws two controls instead of four chips.
 // v2.10.4  2026-12-10  Every screen in the app is measured now, and a bottle's controls are two instead of four.
 // v2.10.3  2026-12-10  Seven CSS rules were drawn by nobody, and the bottle page was measured by nothing.
-// v2.10.2  2026-12-10  Five CSS rules were cancelled by later rules of the same weight, and the gold button was the worst of them.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3819,8 +3819,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.11';
-const BUILD_TIME  = '2026-12-11 09:56 AM ET';
+const APP_VERSION = '2.10.12';
+const BUILD_TIME  = '2026-12-11 10:54 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -25681,6 +25681,18 @@ L.ROW_FAULT_SAYS = [
     why: 'A cask is named in a word or three. A sentence here is a note '
       + 'pasted into the wrong box.',
     clears: 'fin', fix: 'Clear the finish on' },
+  /* A STRENGTH, A PRICE, A PLACE OR A BOTTLER WHERE THE CASK GOES. finnote
+     fires past five words, so a sentence pasted in was caught and "80 proof"
+     and "AUD $150.00" were not. */
+  { id: 'caskjunk',
+    one: ' cask field holds something that is not a cask',
+    many: ' cask fields hold something that is not a cask',
+    why: 'The cask field is read wherever a cask is read - the color a '
+      + 'bottling is, what it was finished in, what it is grouped with. '
+      + 'These hold a strength, a price, a place or a bottler instead. '
+      + 'Clearing one loses nothing; moving it to the field it belongs in '
+      + 'is better.',
+    clears: 'fin', fix: 'Clear the finish on' },
   { id: 'styleclass',
     one: ' entry has a special class where the style goes',
     many: ' entries have a special class where the style goes',
@@ -26569,6 +26581,30 @@ L.namePrefixPairs = function (rows, brands) {
   return out.sort((x, y) => String(x.short).localeCompare(String(y.short)));
 };
 
+/* WHETHER THE CASK FIELD IS DESCRIBING A CASK AT ALL. The colour is only how
+   this was noticed - the field is read wherever a cask is read, so a strength,
+   a price, a distillery or a place sitting in it is wrong everywhere.
+
+   TWO TESTS, BOTH NEGATIVE, because a positive one cannot be written: there is
+   no list of every cask in the world. It names no cask the scale knows AND no
+   cask word either - so "Pulque Curado de Cacao Barrels" is left alone as a
+   cask nobody has catalogued, while "43% ABV", "AUD $150.00" and
+   "Lexington, Kentucky" are named. The cost of a negative rule is stated
+   rather than hidden: "barrel-proof, non-chill filtered" and "The Single
+   Cask" carry a cask word and are not casks, and both go unnamed.
+
+   IT IS A ROW FAULT, NOT A FINDING OF ITS OWN. L.finFaults already answers
+   "what is wrong with this cask field" three ways and every one of them
+   clears the same field, so a second assembly would have been a fourth
+   answer to one question with its own repair bolted beside the existing one. */
+L.CASK_WORDS = /cask|barrel|barrique|hogshead|puncheon|\bbutt\b|\bpipe\b/;
+L.notACask = function (p) {
+  const fin = String((p || {}).fin || '').trim();
+  if (!fin) return false;
+  if (L.liquidStep(p) !== null) return false;
+  return !L.CASK_WORDS.test(fin.toLowerCase());
+};
+
 /* A PROOF THAT IS TWICE THE REAL ONE, as a finding. */
 L.doubledProofFinding = function (rows) {
   const doubled = (rows || []).filter(p => L.proofLooksDoubled(p.proof));
@@ -26937,6 +26973,14 @@ L.finFaults = function (p) {
     if (why && !L.SCAR_FIND[finTxt.toLowerCase()]) {
       out.push({ id: 'finclass',
         say: '"' + finTxt + '" ' + why,
+        text: p.name + ' \u2014 finished in "' + finTxt + '"' });
+    }
+    /* AND NOR IS A STRENGTH, A PRICE OR A PLACE. Last, and only where the
+       three above found nothing: all four clear the same field, so a field
+       raised twice would be one decision asked twice. */
+    if (!out.length && L.notACask(p)) {
+      out.push({ id: 'caskjunk',
+        say: '"' + finTxt + '" is not a cask',
         text: p.name + ' \u2014 finished in "' + finTxt + '"' });
     }
   }
@@ -29747,20 +29791,23 @@ L.COLOUR_SCALE = [
    first match wins rather than the last. */
 L.CASK_COLOUR = [
   [['pedro ximenez', 'px ', 'px+', '+px', 'brown sherry'], 21],
-  [['oloroso', 'sherry', 'amontillado', 'fino'], 19],
-  [['madeira', 'marsala'], 18],
+  [['oloroso', 'sherry', 'amontillado', 'fino', 'manzanilla', 'apera',
+    'solera'], 19],
+  [['madeira', 'marsala', 'moscatel', 'muscatel'], 18],
   [['port', 'tawny'], 17],
   /* `vino` and `vinho` are wine. A Spanish or Portuguese cask named in its
      own language matched nothing and the bottling read as a cask nobody
      knows - "Vino de Naranja Casks" and "Vinho Barrique", 2 of the
      catalogue's 324 and 1 of BZ's owned bottlings. */
   [['bordeaux', 'burgundy', 'sauternes', 'cognac', 'armagnac', 'wine',
-    'vino', 'vinho'], 15],
-  [['rum', 'maple', 'tequila', 'mezcal'], 12],
+    'vino', 'vinho', 'cabernet', 'pinot noir', 'zinfandel', 'valpolicella',
+    'vin santo', 'loupiac', 'brandy', 'calvados'], 15],
+  [['rum', 'maple', 'tequila', 'mezcal', 'stout', 'porter'], 12],
   [['mizunara', 'hungarian oak', 'chinkapin', 'chestnut'], 11],
   [['virgin oak', 'toasted', 'charred', 'char '], 10],
   [['french oak', 'new oak', 'new charred'], 9],
-  [['american oak', 'bourbon', 'oak'], 8]
+  [['american oak', 'bourbon', 'oak', 'whisky cask', 'whiskey cask',
+    'scotch cask'], 8]
 ];
 
 /* Ten years sits at the cask's own step; the shift is one step per five years
@@ -29770,32 +29817,90 @@ L.AGE_PIVOT = 10;
 L.AGE_PER = 5;
 L.AGE_SHIFT_MAX = 3;
 
+/* How far this bottling's age moves a base step, and how far a base step
+   lands once it has. Two roads reach the scale now - the cask and the type -
+   and spelling the shift out in each is the copy no check can see. */
+L.ageShift = function (p) {
+  const age = Number((p || {}).age);
+  if (!(age > 0)) return 0;
+  const shift = Math.round((age - L.AGE_PIVOT) / L.AGE_PER);
+  if (shift > L.AGE_SHIFT_MAX) return L.AGE_SHIFT_MAX;
+  if (shift < -L.AGE_SHIFT_MAX) return -L.AGE_SHIFT_MAX;
+  return shift;
+};
+L.liquidAt = function (base, p) {
+  const n = base + L.ageShift(p);
+  const top = L.COLOUR_SCALE.length - 1;
+  return n < 0 ? 0 : n > top ? top : n;
+};
+
+/* ACCENTS ARE FOLDED BEFORE THE WORDS ARE ASKED. `pedro ximenez` has been the
+   darkest step on this scale since it was written and the catalogue spells it
+   "Pedro Ximenez" with an accent, so the correct spelling matched nothing and
+   the richest cask there is drew no colour at all. The same shape as `vino`
+   one layer down: the word was right and the comparison was wrong. */
 L.liquidStep = function (p) {
   if (!p) return null;
-  const fin = String(p.fin || '').toLowerCase();
+  const fin = String(p.fin || '').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (!fin) return null;
   let base = null;
   for (let i = 0; i < L.CASK_COLOUR.length && base === null; i++) {
     const [words, step] = L.CASK_COLOUR[i];
     if (words.some(w => fin.indexOf(w) >= 0)) base = step;
   }
-  if (base === null) return null;
-  const age = Number(p.age);
-  let shift = 0;
-  if (age > 0) {
-    shift = Math.round((age - L.AGE_PIVOT) / L.AGE_PER);
-    if (shift > L.AGE_SHIFT_MAX) shift = L.AGE_SHIFT_MAX;
-    if (shift < -L.AGE_SHIFT_MAX) shift = -L.AGE_SHIFT_MAX;
-  }
-  const n = base + shift;
-  return n < 0 ? 0 : n > L.COLOUR_SCALE.length - 1 ? L.COLOUR_SCALE.length - 1 : n;
+  return base === null ? null : L.liquidAt(base, p);
 };
 
-/* The step as something a screen can paint with, or null. One door, so a row,
-   a card and a page cannot disagree about what colour a bottling is. */
+/* THE BARREL A TYPE IS AGED IN WHEN NOTHING NAMES ONE. 554 of the catalogue's
+   824 entries record no cask at all and drew no colour - 207 of BZ's own 362
+   owned bottlings - and for most of them the barrel is not actually unknown:
+   27 CFR 5.22 requires NEW CHARRED oak for straight bourbon, rye and wheat
+   whiskey, and the rest of the world ages in the refill barrels those leave
+   behind. So the type answers where the label is silent, and the screen says
+   it came from the type ("Colour from the type, marked").
+
+   THE TABLE IS THE GUARD, which is why there is no isWhisky call beside it.
+   A tequila's colour is its own question - a blanco is clear and an anejo is
+   amber - and FLAVORED is never put in front of anybody here at all, so
+   neither is in the table and neither gets a step. An unfiled bottle has no
+   `sub` and gets none either, which is right: it is generous about being a
+   whisky and says nothing about a barrel.
+
+   AND IT IS A WEAKER CLAIM THAN A CASK, not an equal one. A stated cask is
+   read off the bottle; this is what that type is usually aged in. It has to
+   be said on the screen or it is a guess printed as a fact, which is what
+   the unmarked option would have been. */
+L.TYPE_COLOUR = {
+  'bourbon': 10, 'tennessee': 10, 'rye': 10, 'wheat': 10,
+  'american single malt': 9,
+  'scotch': 8, 'irish': 8, 'japanese': 8, 'canadian': 8, 'world': 8
+};
+L.typeStep = function (p) {
+  const base = L.TYPE_COLOUR[String((p || {}).sub || '').toLowerCase()];
+  return base === undefined ? null : L.liquidAt(base, p);
+};
+
+/* The step as something a screen can paint with, and WHERE it came from, or
+   null. One door, so a row, a card and a page cannot disagree about what
+   colour a bottling is - nor about whether the bottle said so. */
 L.liquidColour = function (p) {
-  const n = L.liquidStep(p);
-  return n === null ? null : L.COLOUR_SCALE[n];
+  let n = L.liquidStep(p), from = 'cask';
+  if (n === null) { n = L.typeStep(p); from = 'type'; }
+  if (n === null) return null;
+  const c = L.COLOUR_SCALE[n];
+  return { name: c.name, hex: c.hex, from: from };
+};
+
+/* What a colour taken from the type has to say for itself, and nothing where
+   the bottle named its own cask. It rides BESIDE the swatch rather than under
+   the block, because 33 catalogue entries name a cask this scale cannot place
+   and take the type's colour anyway - a sentence saying no cask was recorded
+   would sit directly beneath the cask it records. */
+L.liquidSay = function (p) {
+  const c = L.liquidColour(p);
+  if (!c || c.from !== 'type') return '';
+  return 'typical of ' + String(p.sub || '').toLowerCase();
 };
 
 /* HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
@@ -43167,22 +43272,27 @@ function instanceRow(b, i, total, k) {
    THE BLOCK IS A FUNCTION so showBottle stays under its allowance, which
    does not go up (30f) - this took it from 349 to 339. */
 function caskBlock(h, p) {
-  if (!p.fin) return;
+  const liq = L.liquidColour(p);
+  if (!p.fin && !liq) return;
   const f = el('div', 'caskblock');
   const row = el('div', 'caskhue');
-  p.fin.split('+').forEach(part => {
+  if (p.fin) p.fin.split('+').forEach(part => {
     row.appendChild(el('span', 'tag ' + (p.wine ? 'wine' : 'wood'),
       L.titleCase(part)));
   });
-  const liq = L.liquidColour(p);
   if (liq) {
     const sw = el('span', 'huechip');
     sw.style.background = liq.hex;
     row.appendChild(sw);
-    row.appendChild(el('span', 'src', L.titleCase(liq.name)));
+    const say = L.liquidSay(p);
+    row.appendChild(el('span', 'src', L.titleCase(liq.name)
+      + (say ? ' \u00b7 ' + say : '')));
   }
   f.appendChild(row);
-  f.appendChild(el('div', 'src', p.finc === 'stated'
+  /* NO PROVENANCE LINE WITHOUT A CASK. These words say where the cask was
+     read, so printing them over a colour the type supplied would claim a
+     label that says nothing. */
+  if (p.fin) f.appendChild(el('div', 'src', p.finc === 'stated'
     ? 'confirmed from the producer'
     : p.finc === 'from_cards' ? 'from your flight cards'
       : 'read from the label'));
@@ -67317,7 +67427,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.11</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.12</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

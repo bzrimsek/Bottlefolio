@@ -7436,10 +7436,108 @@ eq('two casks named, the more telling one wins',
 eq('every answer is a step that exists',
   [0, 1, 4, 10, 18, 25, 40, 90].map(age => L.liquidStep({ fin: 'Pedro Ximenez', age }))
     .filter(n => n === null || !L.COLOUR_SCALE[n]).length, 0);
+// BY VALUE, NOT BY IDENTITY. liquidColour answers its own object so it can
+// carry WHERE the colour came from, so the old indexOf compared a copy
+// against the strip and failed on every one of them.
 eq('and it never names a colour the strip does not',
   ['Oloroso', 'Port', 'Rum', 'American Oak', 'Mizunara', 'Wine']
     .map(fin => L.liquidColour({ fin }))
-    .filter(c => !c || L.COLOUR_SCALE.indexOf(c) < 0).length, 0);
+    .filter(c => !c || !L.COLOUR_SCALE.some(x => x.name === c.name
+      && x.hex === c.hex)).length, 0);
+
+// THE CASK WORDS THE LIST DID NOT KNOW, and the accent that hid the darkest
+// step on the scale from the only correct spelling of it.
+eq('an accent is folded before the words are asked',
+  L.liquidStep({ fin: 'Pedro Xim\u00e9nez sherry cask' }),
+  L.liquidStep({ fin: 'Pedro Ximenez sherry cask' }));
+eq('and the casks it had never heard of all place',
+  ['Manzanilla', 'Apera barrel', 'Solera finished', 'Moscatel',
+    'Muscatel cask finish', 'Calvados', 'Brandy', 'Zinfandel', 'Pinot Noir',
+    'Valpolicella', 'Vin Santo', 'Loupiac Cask', 'Cabernet Sauvignon cask',
+    'Imperial Stout cask', 'Irish Whiskey Casks']
+    .filter(fin => L.liquidStep({ fin }) === null).length, 0);
+
+// ONE DOOR FOR THE AGE SHIFT, because the cask and the type both take it.
+eq('ten years sits at the cask\'s own step', L.ageShift({ age: 10 }), 0);
+eq('no age shifts nothing', L.ageShift({}), 0);
+eq('older is darker', L.ageShift({ age: 20 }) > 0, true);
+eq('younger is lighter', L.ageShift({ age: 4 }) < 0, true);
+eq('the shift is capped going up', L.ageShift({ age: 90 }),
+  L.AGE_SHIFT_MAX);
+// AND THE DOWNWARD CAP CANNOT BIND, which is worth stating rather than
+// asserting a number nothing can reach: the pivot is 10 and a step is 5
+// years, so -3 would need an age of -5. A one-year-old is -2, and the
+// youngest bottle there is cannot be lighter than that.
+eq('and going down it never binds, because no real age reaches it',
+  L.ageShift({ age: 0.5 }) > -L.AGE_SHIFT_MAX, true);
+eq('a step never lands off the strip',
+  [L.liquidAt(0, { age: 1 }), L.liquidAt(24, { age: 90 })],
+  [0, L.COLOUR_SCALE.length - 1]);
+
+// THE TYPE ANSWERS WHERE THE LABEL IS SILENT: 554 of the catalogue's 824
+// entries record no cask, and a straight bourbon's barrel is not unknown.
+eq('a bourbon with no cask takes new charred oak',
+  L.typeStep({ sub: 'bourbon' }), L.TYPE_COLOUR.bourbon);
+eq('and a scotch takes the refill barrel that one left behind',
+  L.typeStep({ sub: 'Scotch' }) < L.typeStep({ sub: 'bourbon' }), true);
+eq('the age shifts a type step the same way it shifts a cask',
+  L.typeStep({ sub: 'bourbon', age: 20 }) > L.typeStep({ sub: 'bourbon' }),
+  true);
+// THE TABLE IS THE GUARD. A tequila's colour is its own question and
+// FLAVORED is never put in front of anybody.
+eq('and nothing is invented for a spirit that is not whisky',
+  [L.typeStep({ sub: 'tequila' }), L.typeStep({ sub: 'flavored' }),
+    L.typeStep({}), L.typeStep(null)],
+  [null, null, null, null]);
+
+// A COLOUR SAYS WHERE IT CAME FROM, or it is a guess printed as a fact.
+eq('a stated cask says the cask',
+  L.liquidColour({ fin: 'Oloroso', sub: 'scotch' }).from, 'cask');
+eq('no cask says the type',
+  L.liquidColour({ sub: 'bourbon' }).from, 'type');
+eq('and neither answers nothing at all',
+  L.liquidColour({ sub: 'tequila' }), null);
+eq('only a type colour says so on the screen',
+  [L.liquidSay({ fin: 'Oloroso', sub: 'scotch' }),
+    L.liquidSay({ sub: 'bourbon' }), L.liquidSay({ sub: 'tequila' })],
+  ['', 'typical of bourbon', '']);
+// A CASK THE SCALE CANNOT PLACE still takes the type's colour, so the words
+// must not claim that no cask was recorded - the tag is right there.
+eq('a cask it cannot place does not read as no cask',
+  L.liquidSay({ fin: 'Canadian', sub: 'rye' }).indexOf('no cask'), -1);
+
+// A CASK FIELD HOLDING SOMETHING ELSE, which the colour only noticed.
+eq('a strength, a price and a place are not casks',
+  ['43% ABV', '80 proof', 'AUD $150.00', 'Lexington, Kentucky',
+    'Maker\'s Mark Distillery', 'Non-chill filtered', 'Deep mahogany',
+    'Nutella, honey, tea chest, espresso']
+    .filter(fin => !L.notACask({ fin })).length, 0);
+// A NEGATIVE RULE LEAVES THE UNCATALOGUED CASK ALONE, which is the point.
+eq('a cask nobody has catalogued is not named',
+  [L.notACask({ fin: 'Pulque Curado de Cacao Barrels' }),
+    L.notACask({ fin: 'Lagavulin cask' })], [false, false]);
+eq('and a cask the scale knows is never named',
+  L.notACask({ fin: 'Oloroso sherry butt' }), false);
+eq('an empty field is not a finding', L.notACask({ fin: '' }), false);
+// IT RIDES L.finFaults, the door that already owns this field, so it
+// inherits the repair rather than bolting a second one beside it.
+eq('it is raised as a row fault that clears the field',
+  L.finFaults({ name: 'A', fin: '80 proof' })[0].id, 'caskjunk');
+eq('and the repair clears the cask field',
+  [L.faultFix('caskjunk').clears, !!L.faultFix('caskjunk').fix],
+  ['fin', true]);
+// ONE FIELD, ONE DECISION. All four clear the same field, so a field a
+// longer-standing fault already named must not be named twice.
+// THE FIXTURE HAS TO BE JUNK ON ITS OWN or this proves nothing: a tasting
+// note mentioning oak resolves a colour, so notACask answers false and the
+// guard is never reached. "Limited" is a scarcity, is not a cask by either
+// test, and finscar names it - which is the collision this guard is for.
+eq('a field another fault already named is not named again',
+  [L.notACask({ fin: 'limited' }),
+    L.finFaults({ name: 'A', fin: 'limited' }).map(f => f.id).join(',')],
+  [true, 'finscar']);
+eq('and a real cask raises nothing',
+  L.finFaults({ name: 'A', fin: 'Oloroso' }).length, 0);
 
 eq('and it spans the whole range, clear to nearly black',
   [lum(L.COLOUR_SCALE[0].hex) > 230, lum(L.COLOUR_SCALE[24].hex) < 30],

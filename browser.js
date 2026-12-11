@@ -1127,67 +1127,92 @@ function step(n) {
   /* A RETIRED BOTTLE IS NOT ON THE LIST OF WHAT YOU HAVE. BZ's screenshot:
      "Bottle 3 of 3 · Gone" with a Retire button, above a section listing
      that same bottle as gifted. The list filtered by key alone. */
-  step('the cask names the colour it gave, and says nothing without one');
+  step('a stated cask names its colour, a type says it is only typical');
   {
     const hue = await page.evaluate(() => {
       const out = {};
       const keys = Object.keys(S.catalog);
-      /* A BOTTLING WHOSE CASK IS KNOWN. L.liquidColour answers null without
-         one, which is the other half of this step. */
-      const withCask = keys.filter(k => L.liquidColour(S.catalog[k]))[0];
-      /* AND IT MUST CARRY A CASK, or caskBlock returns before it ever
-         reaches the colour and the assertion below passes on the early
-         return - which is how the mutant that colours an unknown cask
-         survived this step. 57 bottlings name a cask the scale has no
-         step for ("Lightly spiced, full-bodied"); those are the ones
-         that prove the `if (liq)` guard. */
-      const noCask = keys.filter(k => S.catalog[k] && S.catalog[k].fin
-        && !L.liquidColour(S.catalog[k]))[0];
-      if (!withCask || !noCask) return null;
+      const at = f => keys.filter(k => S.catalog[k] && f(S.catalog[k]))[0];
+      const from = k => (L.liquidColour(S.catalog[k]) || {}).from;
+      /* THREE BOTTLINGS, BECAUSE THERE ARE THREE ANSWERS NOW. A stated cask
+         is read off the label; a bottling that records none takes the barrel
+         its type is aged in and has to SAY so; and a spirit the table does
+         not cover gets nothing at all. */
+      const withCask = at(p => (L.liquidColour(p) || {}).from === 'cask');
+      const byType = at(p => !p.fin && (L.liquidColour(p) || {}).from === 'type');
+      const neither = at(p => !L.liquidColour(p));
+      if (!withCask || !byType || !neither) return null;
+      const read = () => {
+        const row = document.querySelector('#detailBody .caskhue');
+        const chip = row ? row.querySelector('.huechip') : null;
+        return { words: row ? row.textContent.toLowerCase() : '', chip: chip,
+          drawn: !!chip };
+      };
       showBottle(withCask);
-      /* THE SWATCH, NOT THE ROW. .caskhue holds the cask TAGS and is drawn
-         for every bottling that names a cask, so asking for the row would
-         pass on a bottling that has no colour at all - which is exactly
-         what it did the moment the swatch moved up beside the tags. */
-      const row = document.querySelector('#detailBody .caskhue');
-      out.drawn = !!(row && row.querySelector('.huechip'));
+      let r = read();
+      out.caskDrawn = r.drawn;
       /* THE NAME IS THE POINT. A swatch on its own is the mark that could
          not be read on a shelf row; the word beside it is what makes the
          bottle page the place for it. */
-      const want = L.liquidColour(S.catalog[withCask]).name;
-      out.named = !!row && row.textContent.toLowerCase().indexOf(want) >= 0;
-      const chip = row ? row.querySelector('.huechip') : null;
-      out.filled = !!chip
-        && getComputedStyle(chip).backgroundColor !== 'rgba(0, 0, 0, 0)';
+      out.caskNamed = r.words
+        .indexOf(L.liquidColour(S.catalog[withCask]).name) >= 0;
+      out.caskFilled = r.drawn
+        && getComputedStyle(r.chip).backgroundColor !== 'rgba(0, 0, 0, 0)';
       /* AND THE SHAPE IS WHAT A READER MAKES OUT, so the border is the one
          thing here held to a colour: the fill is the whisky's own and the
          palest stops can never clear a ratio against paper. */
-      out.bounded = !!chip
-        && getComputedStyle(chip).borderTopWidth !== '0px'
-        && getComputedStyle(chip).borderTopStyle !== 'none';
-      showBottle(noCask);
-      out.quietWithoutOne = !document.querySelector('#detailBody .huechip');
+      out.caskBounded = r.drawn
+        && getComputedStyle(r.chip).borderTopWidth !== '0px'
+        && getComputedStyle(r.chip).borderTopStyle !== 'none';
+      /* A READ COLOUR MUST NOT HEDGE. The qualifier is what separates the
+         two roads, so a cask colour carrying it is the claim collapsing. */
+      out.caskPlain = r.words.indexOf('typical of') < 0;
+      showBottle(byType);
+      r = read();
+      out.typeDrawn = r.drawn;
+      out.typeSaid = r.words.indexOf('typical of') >= 0;
+      /* AND IT MUST NOT CLAIM A LABEL IT NEVER READ. Those words belong to a
+         stated cask and the block prints them for one. */
+      out.typeQuiet = (document.querySelector('#detailBody .caskblock')
+        || { textContent: '' }).textContent.indexOf('read from the label') < 0;
+      showBottle(neither);
+      out.neitherQuiet = !document.querySelector('#detailBody .huechip');
       return out;
     });
     if (hue) {
-      if (!hue.drawn) {
+      if (!hue.caskDrawn) {
         failures.push('cask: a bottling whose cask is known draws no colour');
       }
-      if (!hue.named) {
+      if (!hue.caskNamed) {
         failures.push('cask: the colour is drawn and NOT named, which is the '
           + 'one thing a shelf row could not do either');
       }
-      if (!hue.filled) {
+      if (!hue.caskFilled) {
         failures.push('cask: the swatch carries no colour of its own');
       }
-      if (!hue.bounded) {
+      if (!hue.caskBounded) {
         failures.push('cask: the swatch has no border, so its shape rests on '
           + 'a fill that may be the colour of the card behind it');
       }
-      if (!hue.quietWithoutOne) {
-        failures.push('cask: a bottling with no known cask is given a colour '
-          + 'anyway, which says a gentle whisky about a bottle nothing is '
-          + 'known of');
+      if (!hue.caskPlain) {
+        failures.push('cask: a colour read off a stated cask calls itself '
+          + 'typical, so nothing on the page tells the two roads apart');
+      }
+      if (!hue.typeDrawn) {
+        failures.push('cask: a bottling that records no cask draws nothing, '
+          + 'though its type says what barrel it was aged in');
+      }
+      if (!hue.typeSaid) {
+        failures.push('cask: a colour taken from the type does not say so, '
+          + 'which prints a guess as a fact');
+      }
+      if (!hue.typeQuiet) {
+        failures.push('cask: a bottling with no cask says its colour was '
+          + 'read from the label');
+      }
+      if (!hue.neitherQuiet) {
+        failures.push('cask: a spirit the type table does not cover is given '
+          + 'a colour anyway');
       }
     } else {
       failures.push('cask: no catalogue pair to compare, so this checked '

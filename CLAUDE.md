@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,446 assertions
+node killer-bs-test.js    # 9,472 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1887,6 +1887,69 @@ grew 16px to 22px - it is the thing somebody is meant to look at.
   that names a cask - and the walk asked whether that ROW was absent to
   prove no colour was drawn. It asks for `.huechip` now. A selector that
   names a container is a guard that stops being about the thing.
+
+**THE COLOR WAS READ FROM THE CASK AND MOST BOTTLES NAME NO CASK**
+(2026-12-11, *"why would the swatch not be on all bottles?"*). `L.liquidStep`
+opens with `if (!fin) return null`, so the swatch was absent on **207 of BZ's
+362 owned bottlings** and 554 of the catalogue's 824. Three different reasons
+were hiding under one symptom, and only measuring them apart separated the
+gap from the design.
+
+- **FOR MOST OF THEM THE BARREL IS NOT ACTUALLY UNKNOWN.** 27 CFR 5.22
+  requires NEW CHARRED oak for straight bourbon, rye and wheat whiskey, and
+  the rest of the world ages in the refill barrels those leave behind. So
+  `L.TYPE_COLOUR` answers where the label is silent and his shelf went **134
+  swatches to 342** - 144 read from a stated cask, 198 from the type, 20
+  still none. **It is the weaker claim and has to say so**: `L.liquidColour`
+  carries `from`, `L.liquidSay` is the words, and the swatch reads *Deep
+  Amber · typical of bourbon*. The unmarked version was offered and refused,
+  correctly - it would print a guess as a fact.
+- **THE QUALIFIER BELONGS TO THE SWATCH, NOT THE BLOCK.** 33 entries name a
+  cask this scale cannot place and take the type's colour anyway, so a
+  sentence reading "no cask recorded" would have sat directly beneath the
+  cask it records. And the provenance line is drawn only where there IS a
+  cask: those words say where the cask was read, so printing them over a
+  type colour claims a label that says nothing.
+- **THE TABLE IS THE GUARD, which is why no `isWhisky` sits beside it.** A
+  tequila's colour is its own question - a blanco is clear and an anejo is
+  amber - and FLAVORED is never put in front of anybody here. Neither is in
+  the table, so neither gets a step, and an unfiled bottle gets none either.
+- **AND `pedro ximenez` HAD BEEN THE DARKEST STEP ALL ALONG.** The catalogue
+  spells it *Ximénez*, which is correct, so the richest cask there is matched
+  nothing: the word was right and the comparison was wrong, the same shape as
+  `vino` one layer down. Accents are folded before the words are asked. 21
+  more real casks joined with it - Manzanilla, Apera, Solera, Moscatel,
+  Calvados, Brandy, Zinfandel, Pinot Noir, Valpolicella, Vin Santo, Loupiac,
+  Cabernet, Imperial Stout, and the refill whisky casks - taking the
+  unplaceable from **55 to 33**.
+- **ONE DOOR FOR THE AGE SHIFT, because two roads reach the scale now.**
+  `L.ageShift` and `L.liquidAt`; spelling the shift out in `typeStep` as well
+  would have been the copy no check can see (30d). **And its downward cap
+  cannot bind** - the pivot is 10 and a step is 5 years, so -3 needs an age
+  of -5. An assertion was written against it, failed, and is now a statement
+  of that fact instead: a number nothing can reach is not a test.
+- **THE REST WAS NEVER A COLOUR PROBLEM.** 29 entries hold something that is
+  not a cask at all - `43% ABV`, `AUD $150.00`, `Lexington, Kentucky`,
+  `Maker's Mark Distillery`, `Nutella, honey, tea chest, espresso`. The field
+  is read wherever a cask is read, so it is wrong everywhere. **And
+  `L.finFaults` already owned the question**: `finscar`, `finclass` and
+  `finnote` each clear that same field, and `finnote` fires only past five
+  words, which is why a pasted sentence was caught and `80 proof` was not.
+  `caskjunk` is a fourth entry in `L.ROW_FAULT_SAYS`, raised last and only
+  where the other three found nothing, so one field is never one decision
+  asked twice - and it inherits the repair, the bulk controls and the Clean
+  up card rather than bolting a second assembly beside them. Writing it as
+  its own `notACaskFinding` was the first attempt and was deleted.
+- **BOTH TESTS ARE NEGATIVE, AND THE COST IS STATED.** There is no list of
+  every cask in the world, so it names no cask the scale knows AND no cask
+  word: `Pulque Curado de Cacao Barrels` is left alone as a cask nobody has
+  catalogued, and `barrel-proof, non-chill filtered` and `The Single Cask`
+  carry a cask word, are not casks, and go unnamed.
+- **AND ADDING A FIELD TO A RETURN BROKE AN IDENTITY COMPARE.**
+  `L.liquidColour` answered the strip's own object and an assertion asked
+  `L.COLOUR_SCALE.indexOf(c)`; carrying `from` makes it a copy, and all six
+  cases failed at once. It compares by value now. A function that answered a
+  shared object was a contract nothing had written down.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
