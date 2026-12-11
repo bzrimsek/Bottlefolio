@@ -1766,6 +1766,28 @@ allowance with its reason. **Widening the regex is the real fix and is its
 own job**: it would surface every pair those swallowed bodies have been
 hiding.
 
+**A BOTTLE'S ACTIONS ARE THREE GROUPS, NOT FIVE BUTTONS IN A QUEUE**
+(2026-12-10, *"add and delete are a pair. Pour and share are a pair. Find
+is unique"*). Five buttons in a two-column grid made Delete the fifth
+child, and the generic odd-one-out rule spanned it at `width:auto` and
+pushed it right - so it hung on a line of its own beneath two tidy pairs.
+The odd one out is **Find it**, which belongs to neither pair, so it is
+`.alone` and takes the line; `.pairs` cancels the generic rule and lets
+Delete fill its cell beside + Another bottle. **The class goes on at
+CREATION**, not onto the appended button: four lines in `showBottle`, which
+is at its allowance, and the ratchet does not go up (30f).
+
+- **A LONE BUTTON THAT DOES NOT FILL ITS LINE IS NOW A CHECK**, 300 to 301.
+  Filling the line is the test rather than being alone on it: an odd one out
+  is often right, it just has to look chosen. It reads BUTTONS only, because
+  a row may also carry an explaining sentence and a line holding prose is
+  not a button left hanging.
+- **AND IT FOUND A SECOND ONE ON ITS FIRST RUN.** The entry card's "why you
+  would press it" sentence sat BETWEEN the two buttons, so each was alone on
+  a line at the wide width - and it was an **inline style**, which no check
+  in this project can see. It is `.rowsay` now, beneath the pair, taking the
+  whole line.
+
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
 9,414 assertions green: a Penelope question answered "nothing" above a card

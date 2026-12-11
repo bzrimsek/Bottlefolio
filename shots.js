@@ -1024,7 +1024,46 @@ const SCREENS = [
       if (chrome.indexOf(who) < 0) chrome.push(who);
     });
 
+    /* A BUTTON LEFT HANGING ON A LINE OF ITS OWN. A row of actions wraps
+       into lines, and a line holding ONE button that does not fill it reads
+       as something left over rather than something chosen - which is what
+       five buttons in a two-column grid did to Delete, with every check
+       here green. Found by eye, so it is a check now.
+
+       FILLING THE LINE IS THE TEST, not being alone on it. An odd one out
+       is fine and often right; it just has to look deliberate. 90%, because
+       a grid cell carries its own padding and the button inside it is a
+       pixel or two short of the track. */
+    const lone = [];
+    let loneN = 0;
+    [].forEach.call(document.querySelectorAll('.sectionacts'), row => {
+      if (!row.getClientRects().length) return;
+      /* BUTTONS ONLY. A row may also carry an explaining sentence beside
+         its controls - "This entry has no size. The label has it." - and a
+         line holding prose is not a button left hanging. */
+      const kids = [].filter.call(row.children,
+        el => el.getClientRects().length && el.classList.contains('btn'));
+      if (kids.length < 2) return;
+      loneN++;
+      const wide = row.getBoundingClientRect().width;
+      const lines = {};
+      kids.forEach(el => {
+        const r = el.getBoundingClientRect();
+        const key = Math.round(r.top);
+        (lines[key] = lines[key] || []).push(el);
+      });
+      Object.keys(lines).forEach(key => {
+        if (lines[key].length !== 1) return;
+        const el = lines[key][0];
+        const w = el.getBoundingClientRect().width;
+        if (w >= wide * 0.9) return;
+        lone.push(Math.round(w) + ' of ' + Math.round(wide) + 'px: "'
+          + (el.textContent || '').trim().slice(0, 24) + '"');
+      });
+    });
+
     return { said: said, saidN: said.length,
+      lone: lone, loneN: loneN,
       chrome: chrome, chromeN: chromeN,
       ink: ink, inkN: ink.length, inkUnread: inkUnread,
       inkAll: document.querySelectorAll('[data-ink]').length,
@@ -1334,6 +1373,16 @@ async function drawScreen(p, entry) {
     } else if (m.type.length) {
       ok(name + ' sets type ' + m.type.length + ' way'
         + (m.type.length === 1 ? '' : 's') + ' (cap ' + TYPE_CAP + ')');
+    }
+
+    /* AND A BUTTON LEFT HANGING ON A LINE OF ITS OWN. */
+    if (m.lone && m.lone.length) {
+      bad(name + ' leaves ' + m.lone.length
+        + ' button(s) alone on a line without filling it',
+        m.lone.join(String.fromCharCode(10)));
+    } else if (m.loneN) {
+      ok(name + ' wraps its ' + m.loneN + ' action row(s) with nothing '
+        + 'left hanging');
     }
 
     /* AND THE CONTROLS THE BROWSER WOULD PAINT FOR ITSELF. */

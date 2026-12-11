@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.7  Build 2026-12-10 10:41 PM ET
+     Version : v2.10.8  Build 2026-12-10 11:14 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.8  2026-12-10  A bottle's actions are three groups and not five buttons in a queue ("add and delete are a pair.
 // v2.10.7  2026-12-10  L.canLock is gone.
 // v2.10.6  2026-12-10  The lock moved to the SEALED end of the road and is now drawn on every bottle's row.
 // v2.10.5  2026-12-10  A bottle's row asks two things and they are not the same kind of thing, so it draws two controls instead of four chips.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.1  2026-12-10  A kept conversation needs a way to put it down, or it is the one thing in the app nobody can undo.
 // v2.10.0  2026-12-10  Seven things found by opening the app, and four blind spots in the checking that let them through.
 // v2.9.99  2026-12-10  Colour reads proof on every shelf row, in two ramps because one cannot serve both themes, and the shelf's list is measured at last.
-// v2.9.98  2026-12-10  A field draws its own words at night, the privacy policy says what the guide actually sends, and every service the app reaches is held to it.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2596,6 +2596,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .sectionacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;
   padding-top:9px;border-top:1px solid var(--line)}
 .sectionacts .btn{flex:none;padding:8px 12px}
+/* A SENTENCE IN A ROW OF BUTTONS TAKES THE WHOLE LINE. Between two buttons
+   it is a cell like any other and strands them both; it was also an inline
+   style, which no check in this project can see. */
+.sectionacts .rowsay{flex:1 1 100%;margin-top:6px}
 /* A BOTTLE'S OWN ROW, whose controls are never squeezed below their words.
    This was an inline style - display:flex with justify-content:space-between,
    no gap and no wrap - and .chip carries the default flex:0 1 auto, so a long
@@ -2672,6 +2676,17 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
      a line of its own: BZ asked for it up a row and at the right, and a row
      spent on one button is the thing he was looking at. */
   .sectionacts .btn.danger{justify-self:end;width:auto;margin-left:0}
+  /* A BOTTLE'S ROW IS THREE GROUPS, NOT FIVE BUTTONS IN A QUEUE. Pour it
+     and Share it are a pair - what you do with the whisky. + Another
+     bottle and Delete are a pair - what you do with how many you HOLD.
+     Find it belongs to neither and takes the line, so the odd-one-out
+     rule above has to move off Delete and onto it: left to the generic
+     rule, Delete was the fifth child and spanned, which left it hanging
+     on a line of its own under two tidy pairs. */
+  .sectionacts > .rowsay{grid-column:1 / -1}
+  .sectionacts.pairs > .btn.alone{grid-column:1 / -1}
+  .sectionacts.pairs > .btn:last-child:nth-child(odd){grid-column:auto}
+  .sectionacts.pairs .btn.danger{justify-self:stretch;width:100%}
 }
 
 /* One lane of the home charts. Below the two-column breakpoint the lanes
@@ -3811,8 +3826,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.7';
-const BUILD_TIME  = '2026-12-10 10:41 PM ET';
+const APP_VERSION = '2.10.8';
+const BUILD_TIME  = '2026-12-10 11:14 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -43218,7 +43233,7 @@ function showBottle(k) {
   // Where to get another one: one link with the name already in it.
   const findUrl = L.findUrl(p.name, p.dist);
   if (findUrl) {
-    const find = el('button', 'btn btn-sm ghost', 'Find it');
+    const find = el('button', 'btn btn-sm ghost alone', 'Find it');
     find.title = 'Search for somewhere selling it';
     find.onclick = () => window.open(findUrl, '_blank', 'noopener');
     _act.find = find;
@@ -43401,16 +43416,16 @@ function showBottle(k) {
   /* After Look up, because a lookup is free when the shelf answers and a
      label costs a photograph and a call. The cheaper way first. */
   if (_act.labelBtn) hActs.appendChild(_act.labelBtn);
-  /* AND WHY YOU WOULD PRESS IT, when there is a reason. */
-  const worth = L.labelWorth(p);
-  if (worth && S.lookupUrl) {
-    const w = el('div', 'src');
-    w.style.marginTop = '6px';
-    w.textContent = worth.why;
-    hActs.appendChild(w);
-  }
   if (_act.wishBtn) hActs.appendChild(_act.wishBtn);
   hActs.appendChild(_act.editBtn);
+  /* AND WHY YOU WOULD PRESS IT, when there is a reason - BENEATH the
+     buttons, taking the whole line. Sitting between two of them it took a
+     cell of its own and left each button alone on a line, which reads as
+     something left over rather than something chosen. */
+  const worth = L.labelWorth(p);
+  if (worth && S.lookupUrl) {
+    hActs.appendChild(el('div', 'src rowsay', worth.why));
+  }
   h.appendChild(hActs);
   body.appendChild(h);
 
@@ -43423,7 +43438,7 @@ function showBottle(k) {
   /* What you DO with the bottle you own. The stage slider and the lock stay
      on the row of the bottle they act on — with two on the shelf, a single
      control down here could not say which one. */
-  const bActs = el('div', 'sectionacts');
+  const bActs = el('div', 'sectionacts pairs');
   if (_act.pb) bActs.appendChild(_act.pb);
   if (_act.shr) bActs.appendChild(_act.shr);
   if (_act.find) bActs.appendChild(_act.find);
@@ -67285,7 +67300,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.7</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.8</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
