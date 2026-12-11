@@ -7506,6 +7506,16 @@ eq('only a type colour says so on the screen',
 eq('a cask it cannot place does not read as no cask',
   L.liquidSay({ fin: 'Canadian', sub: 'rye' }).indexOf('no cask'), -1);
 
+// A POURED GLASS IS A DRAM, NOT AN EMPTY OUTLINE. One caller passed a level
+// of 1 and nothing else ever did, which put the surface five pixels off the
+// bottom of a 29px bowl: every payout glass was drawn about a sixth full.
+eq('the whisky sits inside the bowl',
+  [L.GLASS_FULL > L.GLASS_RIM, L.GLASS_FULL < L.GLASS_FLOOR], [true, true]);
+eq('and it is a dram rather than a glass filled to the rim',
+  (L.GLASS_FLOOR - L.GLASS_FULL) / (L.GLASS_FLOOR - L.GLASS_RIM) < 0.6, true);
+eq('and more than a smear of it',
+  (L.GLASS_FLOOR - L.GLASS_FULL) / (L.GLASS_FLOOR - L.GLASS_RIM) > 0.3, true);
+
 // A CASK FIELD HOLDING SOMETHING ELSE, which the colour only noticed.
 eq('a strength, a price and a place are not casks',
   ['43% ABV', '80 proof', 'AUD $150.00', 'Lexington, Kentucky',

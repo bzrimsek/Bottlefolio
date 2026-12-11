@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.12  Build 2026-12-11 10:54 AM ET
+     Version : v2.10.14  Build 2026-12-11 11:16 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,8 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.14  2026-12-11  The payout window is paper, not card ("white background is kinda jarring").
+// v2.10.13  2026-12-11  A payout is a window, the way a reel is ("we lost the feel of the slot machine a bit", "the glasses are much bigger than the text and the text is…
 // v2.10.12  2026-12-11  The color was read from the cask, and most bottles name no cask ("why would the swatch not be on all bottles?").
 // v2.10.11  2026-12-11  A button says the verb, and "it" is the first thing to go ("can we just say Pour?
 // v2.10.10  2026-12-11  A shelf row's colour now says what the row does not ("with type and proof in the list, what makes the most sense for the user?").
@@ -33,8 +35,6 @@ CHANGELOG
 // v2.10.7  2026-12-10  L.canLock is gone.
 // v2.10.6  2026-12-10  The lock moved to the SEALED end of the road and is now drawn on every bottle's row.
 // v2.10.5  2026-12-10  A bottle's row asks two things and they are not the same kind of thing, so it draws two controls instead of four chips.
-// v2.10.4  2026-12-10  Every screen in the app is measured now, and a bottle's controls are two instead of four.
-// v2.10.3  2026-12-10  Seven CSS rules were drawn by nobody, and the bottle page was measured by nothing.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2313,7 +2313,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
     gap:12px;align-items:start}
   .homemap{height:46vh}
   .payline{gap:12px}
-  .glass svg{max-width:118px}
+  .glass svg{max-width:68px}
   .reel .rv{font-size:16px}
 }
 @media (min-width:1000px){
@@ -2443,28 +2443,57 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
 
 /* ---------- the payout: three Glencairns ---------- */
 .payline{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}
-.glass{background:transparent;border:0;padding:0;text-align:center;cursor:pointer}
-.glass svg{width:100%;height:auto;max-width:96px;display:block;margin:0 auto}
+/* A PAYOUT IS A WINDOW, THE WAY A REEL IS. The three glasses were drawn
+   straight onto the felt while the four reels above sit in near-white
+   windows, so the machine stopped looking like a machine at the one row
+   that pays out, and nothing separated the three ("we lost the feel of the
+   slot machine a bit", "there is no visual separation between the three").
+
+   AND IT IS WHAT MAKES THE WHISKY READABLE, which is the half no amount of
+   taste would have settled. The liquid is the book-spine palette, tuned to
+   ONE luminance so a spine can carry a cream label and stand on paper - on
+   the felt all six measured 2.89 to 2.92:1, under the 3:1 WCAG 1.4.11 asks
+   of a graphical object. In this window they are 5.40 to 5.46. The ground
+   had to move, not the colours.
+
+   PAPER, NOT CARD ("white background is kinda jarring"). Seven near-white
+   boxes on the felt is what card gave, and white was never what the
+   measurement asked for: the liquid needs its ground at a relative
+   luminance of 0.514 to clear 3:1, and card is 0.970. Paper is 0.792, which
+   holds every liquid at 4.45 to 4.50, the name at 14.13 and the proof at
+   5.42 - and sits 1.21 against the reels above, so the payout reads as a
+   RECESS under them rather than an eighth white box. It is the app's own
+   ground, so it follows the theme without being told.
+
+   THE REEL'S OTHER TOKENS STAY, so the two rows cannot drift apart in one
+   theme and agree in the other. */
+.glass{background:var(--paper);border:2px solid transparent;
+  border-radius:var(--radius);padding:8px 4px;text-align:center;cursor:pointer;
+  color:var(--ink-deep)}
+/* THE GLASS IS THE DECORATION AND THE NAME IS THE CONTENT ("the glasses are
+   much bigger than the text and the text is more important"). It was 96px
+   of drawing over a 12px name. */
+.glass svg{width:100%;height:auto;max-width:56px;display:block;margin:0 auto}
 /* Three lines of space, whether the name uses them or not. */
-.glass .gn{font-size:12px;line-height:1.3;color:#EDE4D2;margin-top:6px;
+.glass .gn{font-size:14px;line-height:1.3;color:var(--ink-deep);margin-top:6px;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
-  overflow:hidden;min-height:calc(12.5px * 1.3 * 3)}
-/* The lit gold on the dark glass: the brand gold read at 2.39:1 there. */
-.glass .gp{font-size:14px;color:var(--gold-lit);font-weight:600;margin-top:3px}
-.glass.empty .gn{color:rgba(237,228,210,.42)}
+  overflow:hidden;min-height:calc(14px * 1.3 * 3)}
+/* The brand gold, because the window is pale now: --gold-lit is the light
+   gold for a dark ground and reads at 2.00 on this one. */
+.glass .gp{font-size:12px;color:var(--gold);font-weight:600;margin-top:3px}
+.glass.empty .gn{color:var(--mute)}
 /* THE MARK IN A SLOT WITH NO POUR. Sized to the glass beside it and set back,
    so the row reads as three places with pours in some of them rather than as
-   a payout that came up short. INVERTED because mark.png is near-black ink on
-   a transparent ground - it is drawn for the cream masthead, and on the
-   machine's dark green the ink would be invisible; inverting leaves the
-   transparent pixels alone and takes the ink to a pale cream. */
+   a payout that came up short. NOT INVERTED: mark.png is near-black ink on a
+   transparent ground, drawn for the cream masthead, and the window it now
+   stands in is that same near-white - inverting it there would paint pale
+   ink on pale card and lose the mark entirely. */
 .glass.mark{cursor:default}
 /* THE GLASS'S OWN FOOTPRINT - 44x62 and the same 96px cap the svg takes - so
    the mark centres where a pour would stand rather than floating above it. */
 .glass.mark .bx{aspect-ratio:44 / 62;max-width:96px;margin:0 auto;
   display:flex;align-items:center;justify-content:center}
-.glass.mark img{width:64%;height:auto;display:block;filter:invert(1);
-  opacity:.18}
+.glass.mark img{width:64%;height:auto;display:block;opacity:.22}
 .glass:disabled{cursor:default}
 /* A DISABLED BUTTON MUST LOOK DISABLED. The inconsistency scan button
    does not seem to do anything. It was doing exactly what it was told -
@@ -3819,8 +3848,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.12';
-const BUILD_TIME  = '2026-12-11 10:54 AM ET';
+const APP_VERSION = '2.10.14';
+const BUILD_TIME  = '2026-12-11 11:16 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -29903,6 +29932,15 @@ L.liquidSay = function (p) {
   return 'typical of ' + String(p.sub || '').toLowerCase();
 };
 
+/* WHERE THE SURFACE OF A POURED GLASS SITS, in the 44x62 box the payout
+   glasses are drawn in. The bowl runs from the rim at y=6 to the bottom of
+   its curve at y=35, so this is a little under half of it - a dram rather
+   than a glass filled to the brim, which is what nobody pours and what a
+   drawing of one looks wrong as. */
+L.GLASS_RIM = 6;
+L.GLASS_FLOOR = 35;
+L.GLASS_FULL = 22;
+
 /* HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
    A Letter page turned sideways inside a 12mm margin is 192mm tall, and the
    title, the strip, the header, the vocabulary row and the two footer lines
@@ -44096,14 +44134,30 @@ function retireBottle(b, k) {
 // line reads as three different whiskies at a glance.
 let _glassId = 0;
 
-function glassSvg(fill, level) {
-  const y = 46 - (level * 16);
+/* HOW FULL A POURED GLASS IS. The bowl runs from the rim at y=6 to the
+   bottom of its curve at y=35, and the liquid is a rect clipped to it - so
+   the top edge of that rect IS the surface of the whisky. L.GLASS_FULL is
+   where a poured one sits: a finger and a half up the bowl, which is what a
+   glass of whisky looks like.
+
+   IT USED TO BE COMPUTED FROM A `level` NOBODY VARIED. One caller, always
+   passing 1, which put the surface at y=30 - five pixels off the bottom of a
+   29px bowl, so every payout glass was drawn about a sixth full and read as
+   an empty outline. A parameter with one value is not a setting, it is a
+   constant written where nobody can see it. */
+function glassSvg(fill) {
+  const y = L.GLASS_FULL;
   /* A UNIQUE clip id per glass. */
   const cid = 'cg' + (++_glassId);
   return '<svg viewBox="0 0 44 62" aria-hidden="true">'
     + '<defs><clipPath id="' + cid + '"><path d="M11 6 h22 l-2.5 20 a9 9 0 0 1-17 0 Z"/></clipPath></defs>'
-    + '<rect x="0" y="' + y + '" width="44" height="30" fill="' + fill
-    + '" clip-path="url(#' + cid + ')" opacity=".85"/>'
+    /* THE WHISKY IS A MARK THAT CARRIES MEANING - it says which kind this
+       is - so it declares the colour it is painted in and the walk holds it
+       to 3:1 against its ground. Nothing had ever measured it, which is how
+       all six came to sit at 2.89:1 on the felt. */
+    + '<rect x="0" y="' + y + '" width="44" height="' + (62 - y)
+    + '" fill="' + fill + '" clip-path="url(#' + cid + ')" data-ink="1" '
+    + 'data-ink-color="' + fill + '"/>'
     + '<path d="M11 6 h22 l-2.5 20 a9 9 0 0 1-17 0 Z" fill="none" stroke="currentColor" '
     + 'stroke-width="1.6" stroke-linejoin="round"/>'
     + '<path d="M19.5 34 h5 l1 8 h-7 Z" fill="none" stroke="currentColor" stroke-width="1.6"/>'
@@ -44544,8 +44598,7 @@ function renderPayline() {
     g.type = 'button';
     const p = prod(hit.k);
     const cls = typeClass(p);
-    g.innerHTML = glassSvg(TYPE_HEX[cls], 1);
-    g.style.color = '#EDE4D2';
+    g.innerHTML = glassSvg(TYPE_HEX[cls]);
     g.appendChild(el('div', 'gn', p.name));
     g.appendChild(el('div', 'gp', L.proofCell(p)));
     g.onclick = () => showPourChoice(p);
@@ -67427,7 +67480,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.12</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.14</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

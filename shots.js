@@ -88,7 +88,13 @@ const SCREENS = [
   ['shelflist', 'renderShelfTab', 'scr-shelf', null, 'shelf', 'list'],
   ['rate', 'renderShelfTab', 'scr-shelf', null, 'rate'],
   ['shop', 'renderShop', 'scr-shop'],
-  ['pour', 'renderReels', 'scr-pour'],
+  /* THE REELS DRAW THE REELS AND NOTHING ELSE. The machine's payout is
+     renderPayline, which TAB_RENDER.pour calls and this table did not - so
+     the three glasses, their window, the whisky in them and the mark in an
+     empty slot were measured by NOTHING, and 301 checks passed over a
+     liquid sitting at 2.89:1 on the felt. The same hole as the shelf
+     opening on its tiles. */
+  ['pour', 'renderReels', 'scr-pour', null, null, 'payout'],
   ['buddies', 'renderBuddiesTab', 'scr-buddies'],
   ['flights', 'renderFlights', 'scr-flights'],
   ['guide', 'renderGuide', 'scr-guide'],
@@ -610,6 +616,7 @@ const SCREENS = [
        behind a closed tab was counted as type a reader meets. */
     const seen = n => n.getClientRects().length > 0;
     const shape = [];
+    let inkWalked = 0;
     [...document.querySelectorAll('*')].forEach(row => {
       if (!seen(row)) return;
       const cs = getComputedStyle(row);
@@ -911,6 +918,7 @@ const SCREENS = [
     };
     [].forEach.call(document.querySelectorAll('[data-ink]'), el => {
       if (!seen(el)) return;
+      inkWalked++;
       const cs = getComputedStyle(el);
       const grounds = groundFor(el.parentElement || el);
       if (!grounds) { inkUnread++; return; }
@@ -1066,7 +1074,14 @@ const SCREENS = [
       lone: lone, loneN: loneN,
       chrome: chrome, chromeN: chromeN,
       ink: ink, inkN: ink.length, inkUnread: inkUnread,
-      inkAll: document.querySelectorAll('[data-ink]').length,
+      /* THE NUMBER MEASURED, NOT THE NUMBER DECLARED. This printed
+         `document.querySelectorAll('[data-ink]').length` - every mark in the
+         document, on every screen, whether this one draws it or not - so
+         three marks added to ONE screen moved the reported count of all
+         eighteen by three while the walk itself had measured four. The
+         number is here to show coverage, which is the one job a count that
+         is not the count of what was walked cannot do. */
+      inkAll: inkWalked,
       shape: shape.slice(0, 6), shapeN: shape.length,
       page: doc.scrollWidth, view: window.innerWidth,
       pins: pins.slice(0, 6),
@@ -1185,10 +1200,20 @@ async function drawScreen(p, entry) {
         if (!k) return 'SETUP found no bottle with an open and a sealed one';
         S.showFill = true;
         arg = k;
-      } else if (set) {
+      } else if (set && set !== 'payout') {
         return 'SETUP unknown: ' + set;
       }
       try { window[f](arg); } catch (e) { return 'THREW ' + e.message; }
+      /* AND THE PAYOUT IS DRAWN AFTER THE REELS, not before: it is a second
+         render rather than a fixture, which is why it cannot sit with the
+         setups above. */
+      if (set === 'payout') {
+        try { renderPayline(); }
+        catch (e) { return 'PAYLINE THREW ' + e.message; }
+        if (!document.querySelectorAll('#payline .glass').length) {
+          return 'PAYLINE drew no glasses';
+        }
+      }
       /* AND IT MUST HAVE DRAWN SOMETHING. A screen switched on and left
          empty is what the two wrong ids produced, and an empty box passes
          every measurement below. */

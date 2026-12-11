@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,472 assertions
+node killer-bs-test.js    # 9,475 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1950,6 +1950,58 @@ gap from the design.
   `L.COLOUR_SCALE.indexOf(c)`; carrying `from` makes it a copy, and all six
   cases failed at once. It compares by value now. A function that answered a
   shared object was a contract nothing had written down.
+
+**A PAYOUT IS A WINDOW, THE WAY A REEL IS** (2026-12-11, *"we lost the feel
+of the slot machine a bit"*, *"the glasses are much bigger than the text and
+the text is more important"*, *"there is no visual separation between the
+three"*). The four reels sit in near-white windows on the felt and the three
+glasses were drawn straight onto it, so the machine stopped looking like a
+machine at the one row that pays out.
+
+- **AND THE WINDOW IS WHAT MAKES THE WHISKY READABLE**, which is the half no
+  amount of taste would have settled. The liquid is `TYPE_HEX`, the
+  book-spine palette, tuned to ONE luminance so a spine can carry a cream
+  label and stand on paper. On the felt all six measured **2.89 to 2.92:1**,
+  under the 3:1 WCAG 1.4.11 asks of a graphical object; in the window they
+  are **4.45 to 4.50**. The ground had to move, not the colours.
+- **AND THE WINDOW IS PAPER, NOT CARD** (*"white background is kinda
+  jarring"*). Card gave seven near-white boxes on the felt, and white was
+  never what the measurement asked for: a liquid at this palette's one
+  luminance needs its ground at **0.514** to clear 3:1, and card is 0.970.
+  Paper is 0.792 - every liquid at 4.45 to 4.50, the name at 14.13, the
+  proof at 5.42, 13.02 against the felt so the three still read apart, and
+  **1.21 against the reels above**, so the payout is a RECESS under them
+  rather than an eighth white box. An existing token, so it follows the
+  theme on its own: at night it is `#0E120F` and `--ink-deep` flips to
+  `#EBEFE8` over it.
+- **EVERY GLASS WAS DRAWN A SIXTH FULL.** `glassSvg(fill, level)` had ONE
+  caller, always passing 1, and `46 - level * 16` put the whisky's surface at
+  y=30 - five pixels off the bottom of a bowl that runs y=6 to y=35. A
+  parameter with one value is not a setting, it is a constant written where
+  nobody can see it. `L.GLASS_RIM`, `L.GLASS_FLOOR` and `L.GLASS_FULL` are
+  the geometry now, and the suite holds the pour between a smear and a glass
+  filled to the brim.
+- **THE PAYOUT WAS MEASURED BY NOTHING.** `SCREENS` named `renderReels`,
+  which draws the reels and nothing else; the glasses come from
+  `renderPayline`, which `TAB_RENDER.pour` calls and that table did not. So
+  the three glasses, their window, the whisky in them and the mark in an
+  empty slot had never been photographed or measured, and 301 checks passed
+  over a liquid at 2.89:1. The same hole as the shelf opening on its tiles.
+  It is a `payout` setup that runs AFTER the render, because it is a second
+  render rather than a fixture, and it fails if no glasses appear.
+- **AND THE MARK COUNT WAS THE NUMBER DECLARED, NOT THE NUMBER WALKED.**
+  The pass message printed `document.querySelectorAll('[data-ink]').length` -
+  every mark in the document, on every screen, whether this one draws it or
+  not - while the walk itself measured only what `getClientRects` says is on
+  screen. Three marks added to ONE screen moved the reported count of all
+  eighteen by three, which is how it was found. The honest numbers are far
+  smaller: **Home declares 1 measurable mark, not 27**, and most screens
+  declare 1. That is a coverage gap now visible rather than a new one - a
+  row's edge is an `::before` and a pseudo-element cannot carry `data-ink`.
+- **The gutter check went quiet on that screen and was right to.** It had
+  been measuring a stale "Nothing open" card left in `#payline` from boot;
+  with the real payout drawn there are no `.sheet` cards there at all, and it
+  reports only when it finds some.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
