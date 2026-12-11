@@ -6794,6 +6794,25 @@ eq('the payline is restricted to shared bottles',
   restricted.map(x => x.k), ['a']);
 eq('unrestricted still shows everything',
   L.reelMatches(matchCat, matchBot, reels, []).length, 2);
+/* AND THE MACHINE ASKS THE SAME DOOR AS EVERY OTHER RECOMMENDER. It asked
+   none, so a payout could line up a tequila, a liqueur or a flavored whiskey
+   off the bar shelf while the guest ladder, the Venn, Cooper and the
+   fingerprint all refused the same bottle. Measured on the real shelf: 335
+   candidates with the setting off, none of them not whiskey, where 21 of its
+   pourable bottles are not. */
+const barCat = Object.assign({}, matchCat, {
+  t: { k: 't', name: 'Some Tequila', proof: 80, sub: 'tequila',
+       obsc: 'known', msrp: 40 },
+  f: { k: 'f', name: 'Spiced Whiskey', proof: 80, sub: 'flavored',
+       obsc: 'known', msrp: 40 }
+});
+const barBot = matchBot.concat([{ id: 'm3', k: 't', status: 'open' },
+                                { id: 'm4', k: 'f', status: 'open' }]);
+eq('the machine never pays out what is not whiskey',
+  L.reelMatches(barCat, barBot, reels, []).map(x => x.k).sort(), ['a', 'b']);
+eq('and the setting is what lets them line up',
+  L.reelMatches(barCat, barBot, reels, [], { offerAll: true })
+    .map(x => x.k).sort(), ['a', 'b', 'f', 't']);
 /* AND IT AGREES WITH THE VENN, which is the check that would have caught it:
    both read the same maps, so what the payline may pour is exactly what the
    diagram draws in the middle. Asserted as the AGREEMENT rather than as a
@@ -27337,6 +27356,33 @@ sec('a typed name is enough');
      L.neverOffer({ sub: 'bourbon', name: 'Crown Royal Apple' }),
      L.neverOffer({ sub: 'bourbon', name: 'Buffalo Trace' })],
     [true, true, true, false]);
+  /* AND THE SETTING TURNS OFF THE CATEGORY REFUSALS AND NOTHING ELSE.
+     Settings > Shelf > Offer what is not whiskey, off by default, so the
+     line above is what an untouched app does. It governs FLAVORED on
+     purpose - a rule this app held in capitals, retired deliberately. */
+  eq('the setting lets in the other spirits, by category and by name',
+    [L.neverOffer({ sub: 'flavored', name: 'X' }, false, true),
+     L.neverOffer({ sub: 'rum', name: 'X' }, false, true),
+     L.neverOffer({ sub: 'tequila', name: 'X' }, true, true),
+     L.neverOffer({ sub: 'bourbon', name: 'Crown Royal Apple' }, false, true)],
+    [false, false, false, false]);
+  /* THE ON-SHELF FORM IS THE STRICT ONE and the setting reaches it too: a
+     bottle off your own shelf must be whiskey, which is what refuses a
+     blank category - every owned product with no category is bar stock. */
+  eq('and a blank category off your own shelf follows the setting',
+    [L.neverOffer({ sub: '', name: 'Something' }, true),
+     L.neverOffer({ sub: '', name: 'Something' }, true, true)],
+    [true, false]);
+  /* WHAT IT DOES NOT TOUCH, because neither is a question about category:
+     something that is not a spirit at all, and a strength nobody is sent
+     looking for. On the real shelf this is the whole of the difference -
+     21 pourable bottles are not whiskey, the setting lets in 14, and all
+     seven it still refuses are refused for being under 80 proof. */
+  eq('but not what is no spirit, and not a strength nobody is sent to',
+    [L.neverOffer({ sub: L.NOT_SPIRITS[0], name: 'X' }, false, true),
+     L.neverOffer({ sub: 'bourbon', name: 'X', proof: 40 }, false, true),
+     L.neverOffer({ sub: 'bourbon', name: 'X', proof: 200 }, false, true)],
+    [true, true, true]);
   /* Nothing BZ owns is refused by it except the ones that should be - and all
      three that are refused are things filed as whiskey that are not. Pinnacle
      Whipped joined when the strength bound did (BZ, 2026-10-02: "Below 80 and

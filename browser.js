@@ -7604,7 +7604,36 @@ function step(n) {
                       orderByChild: () => ref, equalTo: () => ref };
         window.firebase = { database: () => ({ ref: () => ref }) };
       }
-      SHARED.shelves = { u1: mk(['A', 'B']), u2: mk(['A', 'C']), u3: mk(['A', 'D']) };
+      /* TWO OF THEM HOLD A BOTTLE I ACTUALLY OWN, and the third does not.
+         Without it every shelf here is made of keys my shelf has never seen,
+         so the room's intersection with mine is empty whichever room is
+         counted - and the check that the Join me button agrees with the
+         Venn's centre could not fail. A mutant that put the old behaviour
+         back passed on exactly that. With it, the picked pair share one
+         bottle with me and all three share none, so the two rooms give
+         different answers and only one of them matches the diagram. */
+      const minePick = (S.bottles || []).map(b => S.catalog[b.k])
+        .filter(Boolean)[0];
+      /* THE REAL PRODUCT OBJECT, not a key or a name. Every set here is
+         built by shelfSetOf, which keys a full entry as `id:<identity>` and
+         a thin one as `lib:<slug>` - so a buddy holding a bottle spelled
+         the same way still never meets mine. Measured: a made-up entry of
+         that name meets 0 of my 335, the real object meets 1. */
+      const withMine = keys => {
+        const sh = mk(keys);
+        if (minePick) {
+          sh.catalog[minePick.k] = minePick;
+          sh.bottles.push({ id: 'xm', k: minePick.k, status: 'open' });
+        }
+        return sh;
+      };
+      /* THE TWO THE STEP SWITCHES ON, which are the first two SWITCHES and
+         those are alphabetical - Dave and Eli, not Tyson. Giving the bottle
+         to Tyson instead left the picked room sharing nothing with me, so
+         the centre read 0, no button was drawn and the check below could
+         not fail: the mutant that puts the old behaviour back passed. */
+      SHARED.shelves = { u1: mk(['A', 'B']),
+                         u2: withMine(['A', 'C']), u3: withMine(['A', 'D']) };
       SHARED.names = { u1: 'Tyson', u2: 'Dave', u3: 'Eli' };
       /* BOTH DIRECTIONS. u2 is mutual, u1 and u3 share with me only, and
          u4 can see mine and has never shared back — the person who used to
@@ -7776,6 +7805,41 @@ function step(n) {
             out.push('buddies: a group of three draws '
               + venn.querySelectorAll('circle').length + ' circles');
           } else {
+            /* AND THE BUTTON BENEATH IT OFFERS THE SAME ROOM. The Venn is
+               drawn for the buddies switched ON and Join me counted everyone
+               whose shelf had landed, so one screen said 33 in the middle of
+               a diagram and "1 that all 6 of you own" directly under it. Two
+               true numbers that read as a contradiction. Measured as the
+               AGREEMENT - the centre cell against the button - rather than as
+               either number, because either on its own is satisfied by any
+               figure the fixture happens to produce. */
+            const mid = venn.querySelector('.vall');
+            const join = [...b4.querySelectorAll('button')]
+              .filter(x => /Join me for a pour/.test(x.textContent))[0];
+            if (!mid) {
+              out.push('buddies: the Venn names no cell everybody holds');
+            } else if (!Number(mid.textContent)) {
+              /* NOTHING SHARED IS NOTHING TO JOIN, and offering a pour of
+                 nothing would be the same fault pointing the other way. */
+              if (join) {
+                out.push('buddies: Join me is offered where the Venn centre '
+                  + 'draws ' + mid.textContent);
+              }
+            } else if (!join) {
+              out.push('buddies: the Venn centre draws ' + mid.textContent
+                + ' and no Join me button is offered');
+            } else {
+              const n = (join.textContent.match(/\u2014\s*(\d+)/) || [])[1];
+              const who = (join.textContent.match(/all (\d+) of you/) || [])[1];
+              if (n !== mid.textContent) {
+                out.push('buddies: Join me offers ' + n
+                  + ' where the Venn centre draws ' + mid.textContent);
+              }
+              if (who && Number(who) !== 3) {
+                out.push('buddies: Join me names a room of ' + who
+                  + ' where the Venn drew 3');
+              }
+            }
             /* NO NAME DRAWN ON AN ARC, and the rule is deliberately
                STRICTER than "does this one overlap". Whether a name
                touches its circle depends on how LONG it is: a name is

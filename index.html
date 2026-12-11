@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.14  Build 2026-12-11 11:16 AM ET
+     Version : v2.10.15  Build 2026-12-11 12:27 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.15  2026-12-11  The slot machine asked no door at all ("and these are not whiskey really", of a payout reading Standard Proof Cinnamon Spiced Whiskey).
 // v2.10.14  2026-12-11  The payout window is paper, not card ("white background is kinda jarring").
 // v2.10.13  2026-12-11  A payout is a window, the way a reel is ("we lost the feel of the slot machine a bit", "the glasses are much bigger than the text and the text is…
 // v2.10.12  2026-12-11  The color was read from the cask, and most bottles name no cask ("why would the swatch not be on all bottles?").
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.8  2026-12-10  A bottle's actions are three groups and not five buttons in a queue ("add and delete are a pair.
 // v2.10.7  2026-12-10  L.canLock is gone.
 // v2.10.6  2026-12-10  The lock moved to the SEALED end of the road and is now drawn on every bottle's row.
-// v2.10.5  2026-12-10  A bottle's row asks two things and they are not the same kind of thing, so it draws two controls instead of four chips.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -138,6 +138,13 @@ CHANGELOG
      deliberate shapes keep their own: a pill is 999px because it is a pill,
      and a circle is 50% because it is a circle. */
   --radius:4px;
+  /* WHETHER FLAT ARTWORK HAS TO BE TURNED OVER. The wordmark is dark ink on
+     nothing, so on a near-black window it is invisible - which is what the
+     empty payout slot became the moment that window stopped being white. It
+     is a TOKEN rather than a rule inside the dark block, because a rule
+     written there exists in one theme only and is how a page comes to draw
+     one theme's ink on the other's ground. */
+  --artflip:none;
 }
 
 /* NIGHT, AND IT FOLLOWS THE PHONE. No control and no stored preference: the
@@ -158,6 +165,7 @@ CHANGELOG
 @media (prefers-color-scheme: dark){
   :root{
     --paper:#0E120F; --card:#191E1A; --ink:#EBEFE8; --mute:#949D93;
+    --artflip:invert(1);
     --line:#2A312B; --ink-deep:#EBEFE8;
     /* AND THE PROOF RAMP RUNS THE OTHER WAY AT NIGHT. Both grounds are
        dark, so every stop is LIGHT and climbs from straw to a pale
@@ -1578,18 +1586,19 @@ nav button[aria-current="page"]{
 
    AN INSET SHADOW RATHER THAN A BORDER, so nothing moves: these are 48x28
    and the tap row around them is measured. */
+/* THE OFF TRACK IS A BOUNDARY, NOT A HAIRLINE. It was `--line`, so the
+   white knob stood on it at 1.59:1 by day and 1.27 at night - under the 3:1
+   WCAG 1.4.11 asks of the part of a control that shows its STATE, and the
+   same `--line`-doing-a-boundary's-job fault the repaint moved 27 borders
+   for. On `--edge` the knob is 3.82 and 3.17; on, it is 7.86 and 6.69
+   against `--ok`. The inset ring went with it: a ring the colour of the
+   track it rings is not a ring. */
 .sw{flex:none;width:48px;height:28px;border-radius:999px;position:relative;
-  background:var(--line);transition:background .15s;
-  box-shadow:inset 0 0 0 1.5px var(--edge)}
+  background:var(--edge);transition:background .15s}
 .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;
   border-radius:50%;background:var(--card);
   box-shadow:0 1px 2px rgba(0,0,0,.28),0 0 0 1.5px var(--edge);
   transition:transform .15s}
-/* ON IS A FILLED TRACK AND NEEDS NO RING: --ok carries its own contrast,
-   and the ring over it would only muddy the one state that is already
-   unmistakable. */
-.swrow[aria-checked="true"] .sw,
-.rc-d .swtog[aria-checked="true"] .sw{box-shadow:none}
 .swrow[aria-checked="true"] .sw{background:var(--ok)}
 .swrow[aria-checked="true"] .sw::after{transform:translateX(20px)}
 /* 44px is the smallest a finger reliably hits, and these came out at 42 —
@@ -2480,7 +2489,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
   overflow:hidden;min-height:calc(14px * 1.3 * 3)}
 /* The brand gold, because the window is pale now: --gold-lit is the light
    gold for a dark ground and reads at 2.00 on this one. */
-.glass .gp{font-size:12px;color:var(--gold);font-weight:600;margin-top:3px}
+.glass .gp{font-size:14px;color:var(--gold);font-weight:600;margin-top:4px}
 .glass.empty .gn{color:var(--mute)}
 /* THE MARK IN A SLOT WITH NO POUR. Sized to the glass beside it and set back,
    so the row reads as three places with pours in some of them rather than as
@@ -2493,7 +2502,8 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
    the mark centres where a pour would stand rather than floating above it. */
 .glass.mark .bx{aspect-ratio:44 / 62;max-width:96px;margin:0 auto;
   display:flex;align-items:center;justify-content:center}
-.glass.mark img{width:64%;height:auto;display:block;opacity:.22}
+.glass.mark img{width:64%;height:auto;display:block;opacity:.38;
+  filter:var(--artflip)}
 .glass:disabled{cursor:default}
 /* A DISABLED BUTTON MUST LOOK DISABLED. The inconsistency scan button
    does not seem to do anything. It was doing exactly what it was told -
@@ -3848,8 +3858,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.14';
-const BUILD_TIME  = '2026-12-11 11:16 AM ET';
+const APP_VERSION = '2.10.15';
+const BUILD_TIME  = '2026-12-11 12:27 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -5931,6 +5941,12 @@ L.reelMatches = function (catalog, bottles, reels, history, opts) {
   Object.values(catalog).forEach(p => {
     if (!L.pourable(p.k, bottles)) return;
     if (p.drained) return;
+    /* THE MACHINE ASKS THE SAME DOOR AS EVERY OTHER RECOMMENDER. It asked
+       none, so the payout could line up a tequila, a liqueur or a flavored
+       whiskey off the bar shelf - 21 of them on a real shelf - while the
+       guest ladder, the Venn, Cooper and the fingerprint all refused the
+       same bottles. `onShelf` is true because a reel pours YOUR bottle. */
+    if (L.neverOffer(p, true, o.offerAll)) return;
     if (shared && !shared[p.k]) return;
     const ok = L.REELS.every(reel => L.faceMatch(reel.id, reels[reel.id], p));
     if (!ok) return;
@@ -10817,6 +10833,8 @@ L.FEATURES = [
    items: [
   { term: 'Add a bottle you just bought', src: '',
     def: 'Shop, Shopping in a store, then type or scan the name. Look it up, Add to wishlist and I bought it sit under it. Fill in what you know or let the lookup do it, then I bought it. A proof is wanted, not required. If you already own one, it asks whether the new one is sealed or open.' },
+  { term: 'Offer what is not whiskey', src: 'Settings \u203a Shelf',
+    def: 'Off. Your bar shelf is inventory \u2014 rum, vodka, gin, mezcal, tequila, liqueur and flavored whiskey are counted and kept and never suggested, so the spin, the guest ladder, a flight recast, Cooper, the Venn, the away pick and what you are likely to like all pass over them. Turn it on and every one of those doors includes them, through the one rule that decides it. Two things it does not change: something that is not a spirit at all is still never offered, and neither is a bottle under 80 or over 150 proof, which is a judgment about the liquid rather than about its category. On a shelf with 21 pourable bottles that are not whiskey it lets in 14; the other seven are under 80 proof. It follows your account, so deciding it on a phone decides it everywhere.' },
   { term: 'Read a price in pounds', src: 'Settings \u203a Shelf',
     def: 'A listing in pounds is shown in pounds and is not compared with your shelf until you say what a pound is worth. Set it once and it is used wherever a foreign price appears; it says the day you set it and tells you when that is more than three months old, because a stale rate quietly misprices everything. It is your own figure and is never shared or looked up.' },
   { term: 'Fill in one bottle', src: '',
@@ -16288,6 +16306,9 @@ L.SYNC_KEYS = ['askStats', 'bottles', 'history', 'edits', 'custom', 'deleted',
   /* Whether a sealed bottle may be poured for a guest. A standing answer
      about how he entertains, not a thing to decide per visit. */
   'guestSealed',
+  /* Whether what is not whiskey may be offered. A standing answer about
+     what this person wants suggested, not a thing to decide per screen. */
+  'offerAll',
   /* The Google Sheet copy: whether it is kept, and where it is. */
   'sheetOn', 'sheetUrl',
   /* The Lately paragraph: it cost a lookup and describes the person, so it
@@ -17817,17 +17838,17 @@ L.holdKey = function (varId, p, holds) {
 /* CAN THIS BOTTLE STAND ON THIS AXIS? Open, not drained, placed on the
    axis, and of the category being held still. One answer for
    flightCandidates and pourOptions. */
-L.axisPourable = function (varId, p, openNow, sub) {
+L.axisPourable = function (varId, p, openNow, sub, offerAll) {
   /* AND IT HAS TO BE WHISKEY. This asked whether the bottle was open, not
      drained, and somewhere on the axis - never what it was. Baileys was
      filed `irish` and answered yes to all three, and turned up in a flight. L.neverOffer asks the category AND the name, which is
      the only one of the two that catches a bottle filed wrong. */
   return !!(p && openNow[p.k] && !p.drained && L.axisOf(varId, p) !== null
-    && !L.neverOffer(p, true)
+    && !L.neverOffer(p, true, offerAll)
     && (!sub || p.sub === sub));
 };
 
-L.pourOptions = function (f, catalog, bottles) {
+L.pourOptions = function (f, catalog, bottles, offerAll) {
   const cat = catalog || {};
   const varId = L.flightAxis(f, cat);
   const core = (f && f.core) || [];
@@ -17843,7 +17864,8 @@ L.pourOptions = function (f, catalog, bottles) {
   const open = Object.values(cat)
     .filter(p => !taken[p.k] && openNow[p.k] && !p.drained);
   const byName = (a, b) => (a.name || '').localeCompare(b.name || '');
-  const suits = p => !!varId && L.axisPourable(varId, p, openNow, held);
+  const suits = p => !!varId
+    && L.axisPourable(varId, p, openNow, held, offerAll);
 
   return {
     variable: varId,
@@ -17859,7 +17881,7 @@ L.flightCandidates = function (varId, catalog, bottles, opts) {
   const holds = L.holdsFor(varId);
   const openNow = L.openKeys(bottles);
   const pool = Object.values(catalog).filter(p =>
-    L.axisPourable(varId, p, openNow, o.sub));
+    L.axisPourable(varId, p, openNow, o.sub, o.offerAll));
 
   // Bucket by whatever must be held still.
   const groups = {};
@@ -23811,7 +23833,7 @@ L.houseInterest = function (name, catalog, bottles) {
    name the reader saw. The bar pick is the bottle the catalogue is least
    likely to know - it is chosen for being unlike the shelf - so without
    this the palate can only ever guess at it. */
-L.readPick = function (seen, catalog, bottles, axes, prof, found) {
+L.readPick = function (seen, catalog, bottles, axes, prof, found, offerAll) {
   const items = ((seen || {}).items) || [];
   if (!items.length) return null;
   const held = L.ownedCounts(bottles || []);
@@ -23839,7 +23861,8 @@ L.readPick = function (seen, catalog, bottles, axes, prof, found) {
        L.neverOffer is the one question; do not write a second. */
     const got = (found || {})[nm] || null;
     const facts0 = Object.assign(L.offerFacts(nm, catalog) || {}, got || {});
-    if (L.neverOffer({ sub: (it && it.sub) || facts0.sub, name: nm })) return;
+    if (L.neverOffer({ sub: (it && it.sub) || facts0.sub, name: nm },
+      false, offerAll)) return;
     /* L.wouldILike, NOT judgeListing. At a BAR the shop's reasoning is upside
        down: a house you own three of is a glass spent on something you
        could have poured at home. */
@@ -28469,7 +28492,7 @@ L.tasteWord = function (t) {
   return !!((ix.family && ix.family[w]) || (L.PALATE_LAYER && L.PALATE_LAYER[w]));
 };
 
-L.guideGround = function (q, base, bottles) {
+L.guideGround = function (q, base, bottles, offerAll) {
   const held = L.ownedCounts(bottles || []);
   const asked = L.cooperAsk(q);
   const w = L.askWords(q);
@@ -28482,7 +28505,7 @@ L.guideGround = function (q, base, bottles) {
        shelf out of here: on a two-entry base a vodka ranked FIRST on "smoky peat"
        and was handed to him ahead of the whisky beside it. L.neverOffer is the
        door that already decides this everywhere else. */
-    if (L.neverOffer(p)) return;
+    if (L.neverOffer(p, false, offerAll)) return;
     /* HOW MANY OF THE QUESTION'S WORDS THIS BOTTLE ANSWERS TO, and WHERE they
        landed. A word on the name, the house, the category or the cask is a bottle
        somebody means; the same word inside a tasting note is a coincidence - "what
@@ -30918,8 +30941,16 @@ L.looksFlavored = function (name) {
    of somebody? Not the same as "is it whiskey" - a flavoured one is - and
    not the same as "is it on the shelf". Asked by the guest ladder and by
    the back-bar read, so the two cannot disagree. */
-L.neverOffer = function (prod, onShelf) {
+L.neverOffer = function (prod, onShelf, offerAll) {
   const sub = String((prod || {}).sub || '').toLowerCase().trim();
+  /* THE SETTING TURNS OFF THE CATEGORY REFUSALS AND NOTHING ELSE. `all` is
+     Settings > Shelf > Offer what is not whiskey, off by default, and it
+     lets in the other spirits AND flavored - a rule this app held in
+     capitals until the setting existed, retired deliberately rather than
+     by accident. What it does NOT touch is below: something that is not a
+     spirit at all is still not a pour this app has an opinion about, and a
+     strength nobody is sent looking for is a judgement about the LIQUID
+     rather than about its category. */
   /* IT MUST BE WHISKEY, where the bottle comes off his own
      shelf - every flight cast and the guest ladder. Said positively,
      because said the other way round a bottle with NO category was never
@@ -30930,7 +30961,7 @@ L.neverOffer = function (prod, onShelf) {
      A photograph of a back bar is the other case, and there a blank
      category is normal - the feature exists for bottles the app has never
      met, and Kavalan Solist came back from one with nothing filled in. */
-  if (onShelf && L.WHISKY_SUBS.indexOf(sub) < 0) return true;
+  if (!offerAll && onShelf && L.WHISKY_SUBS.indexOf(sub) < 0) return true;
   /* NOT A SPIRIT, so not a pour this app has an opinion about. */
   if (sub && L.NOT_SPIRITS.indexOf(sub) >= 0) return true;
   /* THROUGH THE ALIAS DOOR FIRST, so cognac is refused as the brandy it
@@ -30938,7 +30969,7 @@ L.neverOffer = function (prod, onShelf) {
      unrecognised word keeps its own spelling: `american` means American
      whiskey to a reader and must not be refused for failing a lookup. */
   const said = L.readSub(sub) || sub;
-  if (said && L.NOT_WHISKY.indexOf(said) >= 0) return true;
+  if (!offerAll && said && L.NOT_WHISKY.indexOf(said) >= 0) return true;
   /* AND A STRENGTH NOBODY IS SENT LOOKING FOR. BZ, 2026-10-02: "Below 80 and
      above 150 is valid but not recommended" - valid, so it is kept and counted
      and never reported as a fault; not recommended, so it is refused here, which
@@ -30948,7 +30979,7 @@ L.neverOffer = function (prod, onShelf) {
   /* And then the name, for the one case a category cannot answer: a bottle
      filed in a whiskey category that is not one. Baileys Irish Cream is
      filed `irish`. */
-  return L.looksFlavored((prod || {}).name);
+  return offerAll ? false : L.looksFlavored((prod || {}).name);
 };
 
 L.POUR_RUNGS = [
@@ -32217,7 +32248,8 @@ L.pourForTaste = function (want, products) {
 /* Everything on the shelf that sits at a given distance, nearest first
    within the rung: inside a house the closest proof wins, and outside it
    the name settles ties so the answer does not wander between renders. */
-L.pourAtRung = function (seed, rung, products, subCountry, worldDist) {
+L.pourAtRung = function (seed, rung, products, subCountry, worldDist,
+                         offerAll) {
   const seedName = L.shopNorm((seed || {}).name || '');
   const ranked = (products || [])
     .filter(p => p && p.name && !L.sameName(p.name, seedName))
@@ -32235,7 +32267,7 @@ L.pourAtRung = function (seed, rung, products, subCountry, worldDist) {
       !== undefined)
     /* The same question the back-bar read asks, strictly: these come off
        his own shelf, where a blank category means bar stock. */
-    .filter(p => !L.neverOffer(p, true))
+    .filter(p => !L.neverOffer(p, true, offerAll))
     .filter(p => L.rungOf(seed, p) === rung)
     .sort((a, b) => {
       /* Across the pond, kinship first: who you meet matters more than
@@ -32376,7 +32408,7 @@ L.seedOwned = function (shelf, seed, catalog, brands) {
 };
 
 L.pourView = function (seed, want, products, subCountry, worldDist,
-                       catalog, bottles) {
+                       catalog, bottles, offerAll) {
   if (want !== L.TASTE_VIEW.id) {
     const got = L.pourFor(seed, want, products, subCountry, worldDist);
     got.label = (L.POUR_RUNGS.filter(r => r.id === got.rung)[0] || {}).label;
@@ -32389,18 +32421,20 @@ L.pourView = function (seed, want, products, subCountry, worldDist,
      your own would quietly pour for you, and the bottle they named is the only
      profile of theirs anybody has. Rarity is read off your shelf, because that
      is the shelf being chosen from. */
-  const list = L.tastesLike(seed, catalog, bottles, 24, seed)
+  const list = L.tastesLike(seed, catalog, bottles, 24, seed, offerAll)
     .map(r => (catalog || {})[r.k])
     .filter(p => p && may[p.k]);
   return { rung: L.TASTE_VIEW.id, moved: false, list: list,
            label: L.TASTE_VIEW.label };
 };
 
-L.pourFor = function (seed, want, products, subCountry, worldDist) {
+L.pourFor = function (seed, want, products, subCountry, worldDist,
+                      offerAll) {
   const order = L.POUR_RUNGS.map(r => r.id);
   let i = Math.max(0, order.indexOf(want));
   for (; i < order.length; i++) {
-    const list = L.pourAtRung(seed, order[i], products, subCountry, worldDist);
+    const list = L.pourAtRung(seed, order[i], products, subCountry,
+      worldDist, offerAll);
     if (list.length) {
       return { rung: order[i], moved: order[i] !== want, list: list };
     }
@@ -32643,7 +32677,7 @@ L.tasteConfused = function (a, b) {
    and 15 name a different bottle first. Of those 15, eleven share MORE of the
    guest's flavours than the bottle they replaced, four share as many but rarer
    ones, and none share fewer. */
-L.tastesLike = function (p, catalog, bottles, n, against) {
+L.tastesLike = function (p, catalog, bottles, n, against, offerAll) {
   const mine = L.flavorsOf(p);
   if (mine.length < 3) return [];
   /* THE WORDS THE NOTES ACTUALLY USE, kept beside the labels the maths runs
@@ -32662,7 +32696,7 @@ L.tastesLike = function (p, catalog, bottles, n, against) {
        answered this for the guest ladder and the flight cast - the card
        simply never asked it (30d). */
     .filter(q => q && q.k && !L.sameName(q.name, (p || {}).name)
-      && !L.neverOffer(q, true)
+      && !L.neverOffer(q, true, offerAll)
       && L.ownedCount(q.k, bottles) > 0)
     .map(q => ({ q: q, f: L.flavorsOf(q) })).filter(x => x.f.length);
   const df = {};
@@ -38270,14 +38304,14 @@ L.bottleScore = function (p, fp) {
    HIS OWN IS NOT PRINTED TWICE: roomSides puts him first, so the list of shelves
    already says it, and the picks read that same side. */
 L.fingerprintReport = function (sides, catalog, bottles, library, graves,
-  brands) {
+  brands, offerAll) {
   const all = sides || [];
   const mine = all[0];
   const rows = L.roomFingerprintRows(all);
   if (!mine) return rows;
   return rows.concat([['picks', '']],
     L.pickRows(L.fingerprintPicks(catalog, bottles,
-      L.shelfFingerprint(mine.profile), 5, library, graves, brands)));
+      L.shelfFingerprint(mine.profile), 5, library, graves, brands, offerAll)));
 };
 
 /* HOW LIKE A SHELF A BOTTLE IS, in one line, for the three screens that ask it
@@ -38350,12 +38384,13 @@ L.roomFingerprintRows = function (sides) {
    L.ownedCounts, whisky is L.isWhisky, and what is never recommended is
    L.neverOffer - which is also what keeps NEVER RECOMMEND FLAVORED true here. */
 L.fingerprintPicks = function (catalog, bottles, fp, limit, library, graves,
-  brands) {
+  brands, offerAll) {
   if (!fp || !fp.n) return [];
   const out = [];
   Object.keys(catalog || {}).forEach(k => {
     const p = catalog[k];
-    if (!p || !L.isWhisky(p) || L.neverOffer(p)) return;
+    if (!p || (!offerAll && !L.isWhisky(p))
+      || L.neverOffer(p, false, offerAll)) return;
     /* UNDER ANY SPELLING, not just this key - see L.haveAlready. */
     if (L.haveAlready(p, bottles, catalog, library, graves, brands)) return;
     const s = L.bottleScore(p, fp);
@@ -40691,6 +40726,13 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
                with 325 others to pick from". It was a switch on the guest
                card, reset every visit. */
             guestSealed: false,
+            /* WHETHER WHAT IS NOT WHISKEY MAY BE OFFERED. Off, so nobody's
+               recommendations move under them when this shipped, and
+               because the bar shelf is inventory: rum, tequila, gin,
+               mezcal, liqueur and flavored are stock a person keeps, not
+               what this app is for. On, every door that suggests a pour
+               includes them - see L.neverOffer. */
+            offerAll: false,
             /* THE PEOPLE POURED FOR WHO HAVE NO ACCOUNT, keyed by name. The
                host's own note and nobody else's: see L.guestKey. A drop is
                stamped `off` rather than removed, because this merges and a
@@ -40939,7 +40981,8 @@ const KEYS = ['tasteAB',
               // Per device, drawn from the per-device lookup allowance.
               'intakeTally',
               // A preference, and synced beside the others.
-              'intakeBudget', 'popularOn', 'guestSealed', 'guests',
+              'intakeBudget', 'popularOn', 'guestSealed', 'offerAll',
+              'guests',
               'sheetOn', 'sheetUrl',
               'guideOn', 'guideCalled', 'guideSaid',
               'lately', 'recaps',
@@ -42944,7 +42987,7 @@ function prospectCard(body, p, wishBtn) {
    with this one, on the bottle page and in Shop (L.tastesLike). */
 function tastesLikeCard(box, p) {
   const like = L.tastesLike(p, S.catalog, S.bottles, 5,
-    shelfProfileNow().weights);
+    shelfProfileNow().weights, S.offerAll);
   if (like.length === 0) return;
   const card = el('div', 'sheet');
   card.appendChild(el('h3', null, 'Tastes like'));
@@ -44428,26 +44471,30 @@ function doSpin() {
 
 // The find-a-match mode, if it is on and there is anybody to match against.
 function matchOpts() {
+  /* THE SETTING RIDES THE OPTIONS THE MACHINE ALREADY TAKES, and it is
+     built once because this function returns in three places - spelling it
+     at each would be one decision written three times. */
+  const base = { offerAll: !!S.offerAll };
   /* ONLY THE BUDDIES PICKED. The engine has always taken a subset - it
      compares hits against the length of the list it is given - and this
      handed it every shared shelf, so the mode was the only thing a person
      could change. */
   const who = matchWhoNow().who;
-  if (!who.length) return {};
+  if (!who.length) return base;
   const sets = who.map(u => ({
     id: u, name: SHARED.names[u] || 'Buddy',
     map: shelfSetOf(SHARED.shelves[u], true)
   }));
-  if (!sets.length) return {};
+  if (!sets.length) return base;
   /* YOUR OWN SHELF AS A SET, keyed the same way theirs are - which is the
      whole of what was wrong. OPEN ONLY on both sides, because the question
      the payline asks is what you could pour together; the Venn asks what you
      own, which is the same key and a wider door. */
-  return { matchWith: sets, matchMine: {
+  return Object.assign({}, base, { matchWith: sets, matchMine: {
       id: 'me', name: 'You',
       map: shelfSetOf({ catalog: S.catalog, bottles: S.bottles }, true)
     },
-    matchAll: S.matchMode === 'all' && sets.length > 1 };
+    matchAll: S.matchMode === 'all' && sets.length > 1 });
 }
 
 /* TODAY'S QUESTION, out of the reference (L.quizNext). The badge is the
@@ -47792,6 +47839,9 @@ function shelfToolsItself(m, q) {
      shelf do the work"). What is left is the gap that disagreement found. */
   const grid = settingCard(m, 'The shelf itself',
     'Everything that acts on the bottles you already have.');
+  /* FIRST, BECAUSE IT GOVERNS WHAT EVERY OTHER SCREEN OFFERS. The rows
+     below repair a shelf; this one says what the shelf is FOR. */
+  offerAllSwitch(grid);
   /* ONE SENTENCE AND ONE BUTTON, on the shelf, where the bottles are ("library is not my shelf, no line by line action"). The first
      version of this listed them on the library screen with a row each and that
      screen's own verdict chips, which judge library entries and mean nothing
@@ -49987,7 +50037,7 @@ let cooperThinking = false;
    entries out himself, exactly as he did before, and says nothing about it:
    a worse answer is still an answer. */
 function cooperAnswers(q) {
-  const ground = L.guideGround(q, S.base, S.bottles);
+  const ground = L.guideGround(q, S.base, S.bottles, S.offerAll);
   const done = () => {
     cooperThinking = false;
     guideBackToStep();
@@ -50153,7 +50203,8 @@ function guideOpen(name, input) {
        asked anything, so handing him entries again is handing him his own
        notes back. */
     return { onTheirShelf: false,
-      bottles: L.guideGround(String(arg.about || ''), S.base, S.bottles).rows };
+      bottles: L.guideGround(String(arg.about || ''), S.base, S.bottles,
+        S.offerAll).rows };
   }
   if (name === 'judge_a_bottle') {
     const ways = L.fitTwoWays({ name: String(arg.name || '') }, S.catalog,
@@ -50717,8 +50768,26 @@ function budAsk(r) {
 function buddiesEveryone(box, rows, uids, names, mySet) {
   buddyTiles(box, rows, names, mySet);
   buddyGroup(box, rows, names, mySet);
-  /* The room below still asks only the shelves that have landed. */
   if (uids.length) buddiesRoomPanel(box, uids, names, mySet);
+}
+
+/* WHO IS SWITCHED ON, in ONE place, because two panels ask it and they
+   disagreed. The Venn is drawn for the buddies picked; the Join me button
+   counted everyone whose shelf had landed - so a screen read 33 in the
+   middle of a diagram and "1 that all 6 of you own" directly beneath it
+   ("this bottom button still makes no sense to me - given a selection, why
+   not the venn result?"). Naming the room in the sentence was the first
+   attempt at this and it only made the mismatch honest. */
+function groupOn(uids) {
+  return (uids || []).filter(u => BUD.group[u]);
+}
+
+/* A SELECTION IS AN ANSWER TO "WHO IS HERE", and with none everyone who has
+   shared is - which is the only way to reach the whole-group pour, and what
+   the button has always offered. */
+function roomNow(uids) {
+  const on = groupOn(uids);
+  return on.length ? on : (uids || []);
 }
 
 /* A GROUP HE PICKS. Switch people on and off; the answer is drawn for
@@ -50746,7 +50815,8 @@ function buddyGroup(box, rows, names, mySet) {
     }));
   });
 
-  const picked = able.filter(r => BUD.group[r.uid]);
+  const on = groupOn(able.map(r => r.uid));
+  const picked = able.filter(r => on.indexOf(r.uid) >= 0);
   if (!picked.length) {
     card.appendChild(el('div', 'sub', 'Switch somebody on and this draws '
       + 'what your shelves have in common.'));
@@ -51213,7 +51283,9 @@ function tastingTips() {
    spelling; without it the library settles and the shelf still counts two
    houses. */
 function buddiesRoomPanel(box, uids, names, mySet) {
-  const sets = [mySet].concat(uids.map(u => ({
+  /* THE SAME ROOM THE VENN ABOVE DREW. */
+  const here = roomNow(uids);
+  const sets = [mySet].concat(here.map(u => ({
     id: u, name: names[u],
     map: shelfSetOf(SHARED.shelves[u], false)
   })));
@@ -51654,7 +51726,8 @@ function renderTasteShape(box) {
   /* THE SAME TWO-COLUMN ROW Diagnostics uses, so one label-and-value pair is
      drawn one way wherever it appears. */
   L.fingerprintReport(roomSides(Object.keys(SHARED.shelves || {}),
-    SHARED.names || {}), S.catalog || {}, S.bottles || [])
+    SHARED.names || {}), S.catalog || {}, S.bottles || [],
+    null, null, null, S.offerAll)
     .forEach(r => {
       const row = el('div', 'diagrow');
       row.appendChild(el('div', 'dk', r[0]));
@@ -54361,6 +54434,30 @@ function redrawNameHost() {
 
 /* switchRow (below): `sub` says what the setting means, because for a
    privacy switch "Off" alone is half the information. */
+
+/* WHAT MAY BE OFFERED AT ALL. The bar shelf is inventory - 21 of a real
+   shelf's pourable bottles are not whiskey - and every recommender refused
+   them through L.neverOffer except the slot machine, which asked no door
+   and paid out a flavored whiskey. This is the switch that was wanted
+   rather than a hard rule ("not sure I like including non whiskey options
+   - seems like a setting"), and it governs FLAVORED too, which retires a
+   rule this app held in capitals. It does not reach what is not a spirit
+   at all, nor the strength range, because neither is a question about
+   category. */
+function offerAllSwitch(row) {
+  settingSwitch(row, !!S.offerAll,
+    'Offer what is not whiskey',
+    S.offerAll
+      ? 'On \u2014 rum, tequila, gin, mezcal, liqueur and flavored whiskey '
+        + 'can be suggested.'
+      : 'Off \u2014 only whiskey is suggested. Your other bottles stay on '
+        + 'the shelf and in your counts.',
+    () => {
+      S.offerAll = !S.offerAll;
+      save_();
+      renderSettings();
+    });
+}
 
 /* WHAT A GUEST MAY BE POURED. Off, and a standing answer rather than a
    switch on the guest card: BZ, 2026-09-20 - "i doubt I'd crack a bottle
@@ -57663,7 +57760,8 @@ function readTheShelf(where, card, after) {
 async function detailTheShortlist() {
   if (AWAY.detailing || !AWAY.result || !S.lookupUrl) return;
   const pick = L.readPick(AWAY.result, S.catalog, S.bottles,
-    L.shelfAxes ? shelfAxesNow() : [], shelfProfileNow(), AWAY.found);
+    L.shelfAxes ? shelfAxesNow() : [], shelfProfileNow(), AWAY.found,
+    S.offerAll);
   const want = (pick && pick.shortlist) || [];
   if (!want.length) return;
   /* THE COUNTED DOOR DOES THE BUDGET. askLookup spends the day's tally,
@@ -57708,7 +57806,8 @@ function awayResultBox(r) {
   /* THE PROFILE THE REST OF THE APP READS, not a blind one: it carries
      his favourites and his A/B answers (shelfProfileNow). */
   const pick = L.readPick(r, S.catalog, S.bottles,
-    L.shelfAxes ? shelfAxesNow() : [], shelfProfileNow(), AWAY.found);
+    L.shelfAxes ? shelfAxesNow() : [], shelfProfileNow(), AWAY.found,
+    S.offerAll);
   if (pick) {
     const pc = el('div', 'sheet portrait');
     pc.style.margin = '0 0 10px';
@@ -58881,7 +58980,8 @@ function guestRungPicker() {
   const shelfNow = guestShelf();
   const has = {};
   L.POUR_RUNGS.forEach(r => {
-    has[r.id] = L.pourAtRung(GUEST.seed, r.id, shelfNow).length;
+    has[r.id] = L.pourAtRung(GUEST.seed, r.id, shelfNow,
+      null, null, S.offerAll).length;
   });
   /* AN EMPTY RUNG FALLS BACK TO A FULL ONE - but the taste view is not a rung
      and `has` only counts rungs, so this used to throw the person straight back
@@ -58897,7 +58997,7 @@ function guestRungPicker() {
      can answer for a seed from a house he does not own, and it is the one he
      wants offered first. */
   const byTaste = L.pourView(GUEST.seed, L.TASTE_VIEW.id, shelfNow,
-    null, null, S.catalog, S.bottles).list;
+    null, null, S.catalog, S.bottles, S.offerAll).list;
   if (byTaste.length) {
     const c = el('button', 'chip', L.TASTE_VIEW.label);
     c.type = 'button';
@@ -59280,7 +59380,7 @@ function renderGuest() {
     ? MAPDATA.subCountry : L.SUB_COUNTRY;
   const worldD = (window.MAPDATA && MAPDATA.worldDist) || {};
   const res = L.pourView(GUEST.seed, GUEST.rung, shelf, subC, worldD,
-    S.catalog, S.bottles);
+    S.catalog, S.bottles, S.offerAll);
   const out = el('div', 'sheet');
 
   /* THE SWITCH IS GONE FROM HERE. It sat above the list on every visit for
@@ -60117,8 +60217,11 @@ function vennSvg(sets, regions, names, onPick) {
   regions.forEach(r => {
     const p = spot[key(r)];
     if (!p) return;
+    /* THE CELL EVERYBODY HOLDS IS NAMED, because the Join me button beneath
+       this diagram offers exactly it and the two must be checkable against
+       each other - they disagreed, and no check here could see it. */
     const t = mk('text', { x: p[0], y: p[1], 'text-anchor': 'middle',
-      class: 'vcount' });
+      class: 'vcount' + (r.ids.length === n ? ' vall' : '') });
     t.textContent = r.count;
     svg.appendChild(t);
     /* A WORD UNDER THE NUMBER. Two circles only: with three, every position
@@ -62248,7 +62351,8 @@ function allFlights() {
 
 // The same flight, a different cast: same question, different whisky.
 function showRecast(f) {
-  const res = L.recastFlight(f, S.catalog, S.bottles, S.history);
+  const res = L.recastFlight(f, S.catalog, S.bottles, S.history,
+    { offerAll: S.offerAll });
   openModal('Remix ' + L.sentenceCase(f.title), m => {
     if (!res.ok) {
       m.appendChild(el('div', 'errs', res.why));
@@ -63215,7 +63319,7 @@ function flightEditor(f) {
       const first = document.createElement('option');
       first.value = ''; first.textContent = 'Add a pour\u2026';
       pick.appendChild(first);
-      const opts = L.pourOptions(f, S.catalog, S.bottles);
+      const opts = L.pourOptions(f, S.catalog, S.bottles, S.offerAll);
       const option = p => {
         const o = document.createElement('option');
         o.value = p.k; o.textContent = p.name + '  ' + p.proof;
@@ -67480,7 +67584,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.14</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.15</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

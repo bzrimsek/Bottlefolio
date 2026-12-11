@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,475 assertions
+node killer-bs-test.js    # 9,480 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1578,6 +1578,40 @@ together a mistake. The room panel's own comment says this of the region
 cells it already removed for it: *"the reader is right every time: it is
 the screen's job to be unambiguous"*. `L.joinMeSay` names the room.
 
+**AND NAMING THE ROOM WAS ONLY HALF A FIX** (2026-12-11, *"this bottom
+button still makes no sense to me - given a selection, why not the venn
+result?"*). The Venn is drawn for the buddies switched ON; Join me for a pour
+counted everyone whose shelf had landed - so a screen read **33** in the
+middle of a diagram and **"1 that all 6 of you own"** directly beneath it.
+`L.joinMeSay` made that sentence honest and left the button answering a
+different question from the picture above it, which is the half that mattered.
+
+- **A SELECTION IS AN ANSWER TO "WHO IS HERE".** `roomNow` is the one door:
+  the buddies picked, or everyone who has shared when none are - which keeps
+  the whole-group pour reachable, since that is what the button has always
+  offered. `groupOn` is the one spelling of "switched on", because both
+  panels were asking it and the room panel's own comment admitted the gap
+  (*"The room below still asks only the shelves that have landed"*).
+- **AND THE CENTRE CELL IS NAMED SO THE TWO CAN BE CHECKED AGAINST EACH
+  OTHER.** `.vall` on the region everybody holds, which is exactly what the
+  button offers. The walk measures the AGREEMENT - the centre against the
+  button - rather than either number, because either on its own is satisfied
+  by whatever the fixture happens to produce. **No check here could see this
+  one**: both panels were right about what they asked, and nothing asked
+  whether they were asking the same thing - which is the fault `agree.js`
+  exists for one floor down.
+- **AND THE CHECK TOOK THREE MUTANTS TO BECOME REAL**, which is this file's
+  own rule about a mutant that will not fire. Each run put the old behaviour
+  back and each passed. **The fixture was the fault, three different ways**:
+  every buddy shelf here is built from made-up keys, so the room's
+  intersection with the real shelf is empty whichever room is counted;
+  `shelfSetOf` keys a full entry as `id:<identity>` and a thin one as
+  `lib:<slug>`, so a buddy holding a bottle spelled the same way still meets
+  0 of my 335 and only the REAL product object meets 1; and the switches are
+  **alphabetical**, so the step clicks Dave and Eli, not the Tyson the bottle
+  had been given to. Diagnosed in three `probe.js` boots rather than three
+  more four-minute walks, which is what that file is for.
+
 **AND A CONTROL'S OWN WORDS ARE MEASURED BY NEITHER WALK** (2026-12-10).
   A field's VALUE is not a text node, so the `SHOW_TEXT` walk never reaches
   it, and a control is not a declared `data-ink` mark. `font:inherit`
@@ -2002,6 +2036,84 @@ machine at the one row that pays out.
   been measuring a stale "Nothing open" card left in `#payline` from boot;
   with the real payout drawn there are no `.sheet` cards there at all, and it
   reports only when it finds some.
+
+**THE SLOT MACHINE ASKED NO DOOR AT ALL** (2026-12-11, *"and these are not
+whiskey really"*, of a payout reading Standard Proof Cinnamon Spiced Whiskey).
+`L.neverOffer` is the one rule that says what may be put in front of somebody,
+and six surfaces asked it - the Venn, Cooper, the guest ladder, the away pick,
+what you are likely to like, the flight recast. `L.reelMatches` asked none, so
+the one screen whose whole job is to pick a bottle for you could pay out a
+tequila, a vodka or a flavored whiskey. **21 of BZ's pourable bottles are not
+whiskey** and the machine could land on any of them; it now lands on none.
+
+- **AND IT IS A SETTING RATHER THAN A HARDER RULE** (*"not sure I like
+  including non whiskey options - seems like a setting"*). **Offer what is
+  not whiskey**, Settings › Shelf, off by default so nobody's
+  recommendations moved when it shipped. **It governs FLAVORED too**, by
+  decision, which retires a rule this file held in capitals - the law it
+  rested on has not changed, but what BZ wants offered on his own shelf is
+  his to say.
+- **IT TURNS OFF THE CATEGORY REFUSALS AND NOTHING ELSE.** Something that is
+  not a spirit at all is still never offered, and neither is a bottle under
+  80 or over 150 proof - that is a judgment about the LIQUID, not about its
+  category. Measured: of the 21, the setting lets in **14**, and all seven
+  it still refuses are under 80 proof. State which rule refuses a bottle,
+  because "not whiskey" and "not a strength anybody is sent to" look
+  identical from the outside.
+- **ONE OPTIONAL ARGUMENT, THREADED, RATHER THAN A SECOND DOOR.**
+  `L.neverOffer(prod, onShelf, offerAll)`, and the seven engine functions
+  that ask it each take it and pass it on - `axisPourable`, `flightCandidates`,
+  `readPick`, `guideGround`, `pourAtRung`, `tastesLike`, `fingerprintPicks`,
+  with `pourFor`, `pourView`, `pourOptions`, `recastFlight` and
+  `fingerprintReport` carrying it one level further. Every existing call
+  passes nothing and gets today's behaviour, which is what made a change
+  across sixteen sites safe. **The reels needed no new parameter**: they
+  already take an options object, so `matchOpts` carries it - built ONCE
+  there, because that function returns in three places and spelling it at
+  each would be one decision written three times.
+- **AND THE WALK'S MARK COUNT WAS WHAT CAUGHT THE SECOND FAULT.** See the
+  payout window above: the honest count showed most screens declare ONE
+  measurable mark, which is how a row's edge came to be measured here.
+
+**AND A PSEUDO-ELEMENT CANNOT CARRY `data-ink`** (2026-12-11, *"measure the
+row marks"*). The shelf row's type edge is `.item::before`, 3px of the type's
+colour down the left of every row - the row's ONLY colour mark since the dot
+went, and the only thing saying what the row is on a phone, where `.item .ty`
+is `display:none`. `data-ink` goes on a node and `::before` is not a node, so
+**356 rows of it were measured by nothing**. 300 checks became 305.
+
+- **DECLARED IN THE HARNESS, WHICH IS THIS FILE'S ONE DEPARTURE FROM "IT
+  MEASURES WHAT DECLARES ITSELF".** The edge is painted by a CSS rule and
+  built by eight different row builders, so declaring it on the node would
+  be one decision written eight times and 356 attributes on a shelf.
+  `PSEUDO` names five - the row edge, the pick chip's caret, both news dots
+  and the switch knob - each with what it means.
+- **A RING IS PART OF THE MARK.** The first run failed the switch knob at
+  1.59:1 reading its FILL, and the knob carries a 1.5px `--edge` ring in its
+  box-shadow - the same "the fill is the datum and the border carries the
+  contrast" shape the cask swatch states out loud. A check that fails a
+  control anybody can see is crying wolf, so the shadow's colours are read
+  beside the fill.
+- **AND THEN IT WAS RIGHT ANYWAY, which is the finding.** With the ring read
+  the knob still cleared only **2.4:1 against its own track**, because the
+  OFF track was `--line` - the hairline token doing a boundary's job, the
+  exact fault the repaint moved 27 borders for and the one pair it missed.
+  The part of a control that shows its STATE is what 1.4.11 is about. On
+  `--edge` the knob is 3.82 by day and 3.17 at night, where it was 1.59 and
+  **1.27**; on, it is 7.86 and 6.69 against `--ok`. Every switch in the app.
+- **AND THE RING THAT WENT WITH IT TOOK A RULE WITH IT.** The track's inset
+  `--edge` ring is not a ring once the track IS `--edge`, and the on-state
+  rule that turned that ring off then had nothing left to turn off.
+
+**AN EMPTY SLOT'S MARK IS FLAT ARTWORK, AND FLAT ARTWORK HAS A SIDE**
+(2026-12-11, *"we agreed to use the logo for blanks"* - of a logo that was
+there and could not be seen). The wordmark is dark ink on nothing, so it
+survived a near-white window and vanished the moment that window became
+`--paper`, which at night is `#0E120F`. `--artflip` is the fix and it is a
+TOKEN - `none` by day, `invert(1)` at night - because a rule written inside
+the dark block exists in one theme only, which is how a page comes to draw
+one theme's ink on the other's ground. The opacity went from .22 to .38 at
+the same time: a mark nobody can make out is not a mark.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

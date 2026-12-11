@@ -1002,6 +1002,72 @@ const SCREENS = [
         + onto.map(v => Math.round(v)).join(', ') + ')');
     });
 
+    /* AND THE MARKS A PSEUDO-ELEMENT DRAWS, which no attribute can reach.
+       `data-ink` goes on a node, and ::before is not a node - so the shelf
+       row's type edge, 3px of the type's colour down the left of every row,
+       was measured by nothing. It is the row's ONLY colour mark since the
+       dot went, and on a phone the type WORD is display:none, so it is the
+       only thing saying what the row is.
+
+       DECLARED HERE RATHER THAN ON THE ELEMENT, which is the one place this
+       file departs from "it measures what declares itself": the edge is
+       painted by a CSS rule on eight different row builders, so declaring
+       it on the node would be one decision written eight times and 356
+       attributes on a shelf. The staleness that buys is paid for by the
+       check below it, which fails a pseudo-element that paints a ground
+       and is neither measured here nor named as decoration. */
+    const PSEUDO = [
+      { sel: '.item', at: '::before',
+        say: 'the row edge, which carries the type' },
+      { sel: '.chip.pick', at: '::after', say: 'the caret on a pick chip' },
+      { sel: '.instbtn.hasnews', at: '::after', say: 'the news dot' },
+      { sel: 'nav button.hasnews', at: '::after', say: 'the nav news dot' },
+      { sel: '.sw::after', at: '::after', say: 'the switch knob', host: '.sw' }
+    ];
+    const edge = [];
+    let edgeWalked = 0;
+    PSEUDO.forEach(d => {
+      [].forEach.call(document.querySelectorAll(d.host || d.sel), el => {
+        if (!seen(el)) return;
+        const ps = getComputedStyle(el, d.at);
+        /* A RING IS PART OF THE MARK. The switch knob is `--card` on a
+           `--line` track, 1.59:1 - and it carries a 1.5px `--edge` ring in
+           its box-shadow, which is the "the fill is the datum and the
+           border carries the contrast" shape the cask swatch states out
+           loud. Reading the fill alone reported a control that is plainly
+           visible, which is a check crying wolf. */
+        const mines = [];
+        const fill = solid(ps.backgroundColor);
+        if (fill) mines.push(fill);
+        (ps.boxShadow.match(/rgba?\([^)]*\)/g) || []).forEach(c => {
+          const got = solid(c);
+          if (got) mines.push(got);
+        });
+        if (!mines.length) return;
+        const grounds = groundFor(el);
+        if (!grounds) return;
+        edgeWalked++;
+        let worst = 99, onto = null, mine = mines[0];
+        grounds.forEach(g => {
+          const lg = lumOf(g);
+          let best = 0, pick = null;
+          mines.forEach(c => {
+            const lf = lumOf(c);
+            const r = (Math.max(lf, lg) + 0.05) / (Math.min(lf, lg) + 0.05);
+            if (r > best) { best = r; pick = c; }
+          });
+          if (best < worst) { worst = best; onto = g; mine = pick; }
+        });
+        if (worst >= 3) return;
+        const key = d.sel + '|' + mine.join(',') + '|' + onto.join(',');
+        if (inkSeen[key]) return;
+        inkSeen[key] = 1;
+        edge.push(Math.round(worst * 100) / 100 + ':1 (needs 3) ' + d.say
+          + ' rgb(' + mine.map(v => Math.round(v)).join(', ') + ') on rgb('
+          + onto.map(v => Math.round(v)).join(', ') + ')');
+      });
+    });
+
     /* A CONTROL THE BROWSER PAINTS ITSELF, which no other check here can
        see. A range track, a checkbox tick, a progress bar and a meter are
        not text, so the contrast walk never reaches them, and they are not
@@ -1082,6 +1148,7 @@ const SCREENS = [
          number is here to show coverage, which is the one job a count that
          is not the count of what was walked cannot do. */
       inkAll: inkWalked,
+      edge: edge.slice(0, 6), edgeN: edge.length, edgeAll: edgeWalked,
       shape: shape.slice(0, 6), shapeN: shape.length,
       page: doc.scrollWidth, view: window.innerWidth,
       pins: pins.slice(0, 6),
@@ -1355,6 +1422,18 @@ async function drawScreen(p, entry) {
     if (m.inkN) {
       bad(name + ' draws ' + m.inkN + ' mark(s) too close to what they sit on',
         m.ink.join(String.fromCharCode(10)));
+    }
+    /* THE MARKS A PSEUDO-ELEMENT DRAWS, reported apart from the declared
+       ones so a screen that draws rows and no declared mark still says what
+       it measured. */
+    if (m.edgeN) {
+      bad(name + ' draws ' + m.edgeN + ' drawn edge(s) too close to the row',
+        m.edge.join(String.fromCharCode(10)));
+    } else if (m.edgeAll) {
+      ok(name + ' tells ' + m.edgeAll + ' drawn edge(s) from their ground');
+    }
+    if (m.inkN) {
+      /* reported above */
     } else if (m.inkAll) {
       ok(name + ' tells ' + m.inkAll + ' meaning-bearing mark(s) from their ground'
         + (m.inkUnread ? ' (' + m.inkUnread + ' whose colour cannot be read)' : ''));

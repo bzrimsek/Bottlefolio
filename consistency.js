@@ -2028,6 +2028,8 @@ check('no fixed svg id is emitted by a repeated drawing',
   const CONTROLS = ['Photograph the label', 'Export everything', 'Export for import',
     'Photograph', 'Fill what is missing', 'Import a collection',
     'Back up everything', 'Add to the shelf',
+    /* Added with the setting that says what may be offered, 2026-12-11. */
+    'Offer what is not whiskey',
     /* Added with the location lookup on Taste, 2026-10-09. */
     'Find where I am',
     /* Added with the seven suggested flights, 2026-10-19. */
@@ -2428,6 +2430,10 @@ check('no fixed svg id is emitted by a repeated drawing',
     /* Whether Cooper has a tab. A switch about the person, and the newer side
        wins: turning him on at one device means on at all of them. */
     'guideOn',
+    /* Whether what is not whiskey may be offered. A switch about what this
+       person wants suggested, and the newer side wins: deciding it on a
+       phone decides it everywhere. */
+    'offerAll',
     /* And what he calls them: one word somebody chose about themselves, so
        the newer answer wins rather than two devices merging a preference. */
     'guideCalled',
