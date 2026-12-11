@@ -35592,12 +35592,24 @@ sec('§469 one bottle at a time, its state can be flipped');
 
   eq('a keeper is locked', L.bottleLocked(road[2]), true);
   eq('a plain sealed one is not', L.bottleLocked(road[0]), false);
-  eq('a sealed bottle can be locked', L.canLock(road[0]), true);
-  eq('a keeper can be unlocked', L.canLock(road[2]), true);
+  eq('a sealed bottle can be locked', !L.lockWhyNot(road[0]), true);
+  eq('a keeper can be unlocked', !L.lockWhyNot(road[2]), true);
   /* AN OPEN BOTTLE CANNOT BE TOLD NOT TO BE OPENED, and a lock is not a
      way to put one back: it refuses rather than quietly sealing it. */
-  eq('an open one cannot be locked', L.canLock(road[1]), false);
-  eq('nor a gone one', L.canLock(road[3]), false);
+  eq('an open one cannot be locked', !L.lockWhyNot(road[1]), false);
+  eq('nor a gone one', !L.lockWhyNot(road[3]), false);
+  /* AND THE REASON IS ONE SENTENCE IN ONE PLACE. The row draws the lock on
+     every bottle and greys it where it cannot act, so the words on the
+     greyed control and the words setLock refuses with must be the same
+     string - not two spellings of one rule. */
+  eq('a lockable bottle has no reason against', L.lockWhyNot(road[0]), null);
+  eq('an open one says why', L.lockWhyNot(road[1]),
+    'An open bottle cannot be marked do not open');
+  eq('a gone one says why', L.lockWhyNot(road[3]),
+    'A finished bottle cannot be marked do not open');
+  eq('and the refusal says the very same words',
+    L.setLock([{ id: 'W1', k: 'a', status: 'open' }], 'W1', true).why,
+    L.lockWhyNot({ id: 'W1', k: 'a', status: 'open' }));
   const lk = [{ id: 'K1', k: 'a', status: 'sealed' },
     { id: 'K2', k: 'a', status: 'open' }];
   eq('locking a sealed bottle works', L.setLock(lk, 'K1', true).ok, true);

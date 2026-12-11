@@ -222,7 +222,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,442 assertions
+node killer-bs-test.js    # 9,446 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1690,9 +1690,28 @@ the page and saying nothing about how they relate.
   people make and a one-way control leaves a mis-tap with no way back.
 - **DO NOT OPEN IS A LOCK, NOT A STOP.** It is not a stage a bottle passes
   through - it is a note about a SEALED one. `L.bottleLocked` and
-  `L.canLock` are the questions and `L.setLock` turns it, through
+  `L.lockWhyNot` are the questions and `L.setLock` turns it, through
   `L.setState` rather than touching `status` itself. It refuses an OPEN
   bottle out loud: a lock is not a way to put a bottle back.
+- **IT SITS AT THE SEALED END AND IS DRAWN ON EVERY ROW** (*"the lock should
+  be on the side of sealed"*, *"use the icon on all lines for
+  consistency"*). Past Finished it read as the last thing in the journey,
+  which is the one thing a lock on a sealed bottle is not. And drawing it
+  only where it can act pushed that row's track right, so **Sealed sat in
+  two different places on one screen** and two bottles of one bottling drew
+  two different shapes of row - so it is on every row and GREYED where it
+  cannot mean anything, which also keeps the rails aligned.
+- **SO THE REASON BECAME ONE SENTENCE IN ONE PLACE.** A greyed control has
+  to say why it is greyed, and `L.setLock` already had those words - two
+  spellings of one rule, which is the copy no check can see (30d).
+  `L.lockWhyNot` is the door: the refusal returns it and the control's
+  title and aria-label read it, and an assertion holds the two to the same
+  string. **A `canLock` BOOLEAN BESIDE IT WENT**, because one door that
+  answers "why not" answers "can you" as well, and the app had stopped
+  asking the boolean the moment the control needed the reason.
+- **A DISABLED MARK TAKES A TOKEN, NOT AN OPACITY.** It is still a mark
+  somebody has to recognise, so it is `--mute`; an opacity would quietly
+  drop it under the 3:1 a graphical object is held to.
 - **NOTHING IS STORED TWICE.** `status` still carries all four values and
   both doors read it: `'keep'` IS sealed-and-locked, so a keeper answers
   `'sealed'` to the road question and `true` to the lock question. That is

@@ -15,7 +15,7 @@ QUESTION, not the name you were going to use.
 |---|---|
 | functions | 1242 |
 | tables | 275 |
-| carrying a stated purpose | 1011 |
+| carrying a stated purpose | 1012 |
 
 ## Tables
 
@@ -411,7 +411,6 @@ QUESTION, not the name you were going to use.
 - **`L.canDeleteProduct`** — them. Retire the bottles first.
 - **`L.candFill`** — WHAT A NAME LEAVES OUT, FILLED FROM THE CATALOG, so a bottle judged from
 - **`L.candidateFits`** — finished bottling "from Buffalo Trace" came back as three other houses.
-- **`L.canLock`** — _no comment above it_
 - **`L.canonClashes`** — _no comment above it_
 - **`L.canonOf`** — ONE DOOR FOR "WHERE DOES THIS NUMBER COME FROM"
 - **`L.canonSay`** — SAID IN A CLAUSE, for the end of a sentence the screen is already
@@ -862,6 +861,7 @@ QUESTION, not the name you were going to use.
 - **`L.liveQueueFaults`** — STILL WAITING MEANS NO VERDICT, and `dropped` is the whole of that answer
 - **`L.liveShareFaults`** — A SHARE WITH ONE END ONLY, asked of L.shareHealth and nothing else - the
 - **`L.loadStuck`** — A load still marked as running, long after anything could still be
+- **`L.lockWhyNot`** — WHY A BOTTLE CANNOT BE LOCKED, in one place and in ONE WORDING
 - **`L.logEntry`** — _no comment above it_
 - **`L.logwatchFresh`** — _no comment above it_
 - **`L.logwatchSeen`** — WHAT TO WRITE BACK

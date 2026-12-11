@@ -893,7 +893,13 @@ const askBlock = (() => {
    explaining why it went, which is the kind of note worth keeping. */
 {
   const styleEnd = src.indexOf('</style>');
-  const css = src.slice(0, styleEnd);
+  /* FROM <style>, NOT FROM BYTE ZERO. Everything above it is the author
+     header and the version line bump.py writes, and a dotted name in either
+     - "L.canLock is gone" - matches the class pattern below, so a build
+     whose changelog summary opened with an engine function reported that
+     function as a dead CSS rule. The text before the stylesheet is prose,
+     and prose is not a selector. */
+  const css = src.slice(src.indexOf('<style>'), styleEnd);
   const body = src.slice(styleEnd);
   const ALLOWED_DEAD = ['buddyrow'];
   /* URLs and @imports stripped first: a font link contains

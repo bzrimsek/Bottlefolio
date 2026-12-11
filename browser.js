@@ -1164,8 +1164,8 @@ function step(n) {
      measures what IS on a screen, not what should be. Driving it is the
      assertion - the slider has to be there to move, has to sit at the
      stage the bottle is at, and has to write; and the lock has to appear
-     on a sealed bottle and NOT on an open one, which is the whole of the
-     distinction. */
+     on EVERY row - the rows have to read alike - and has to be dead on an
+     open one, which is the whole of the distinction. */
   step('a bottle\u2019s row is a lifecycle slider and a lock, and both work');
   {
     const seen = await page.evaluate(() => {
@@ -1183,6 +1183,8 @@ function step(n) {
         .map(x => x.textContent);
       if (!rail) { b.status = was; showBottle(k); return { drawn: false }; }
       const lockOnSealed = !!row.querySelector('.lock');
+      const liveOnSealed = !!(row.querySelector('.lock')
+        && !row.querySelector('.lock').disabled);
       const satAt = rail.value;
       /* MOVE IT ONE STOP, to Open. */
       rail.value = '1';
@@ -1192,10 +1194,13 @@ function step(n) {
          not to be opened. */
       const open2 = document.querySelector('#detailBody .instrow');
       const lockOnOpen = !!(open2 && open2.querySelector('.lock'));
+      const liveOnOpen = !!(open2 && open2.querySelector('.lock')
+        && !open2.querySelector('.lock').disabled);
       b.status = was;
       showBottle(k);
       return { drawn: true, stops: stops, satAt: satAt, now: now,
-               lockOnSealed: lockOnSealed, lockOnOpen: lockOnOpen };
+               lockOnSealed: lockOnSealed, lockOnOpen: lockOnOpen,
+               liveOnSealed: liveOnSealed, liveOnOpen: liveOnOpen };
     });
     if (seen) {
       if (!seen.drawn) {
@@ -1213,12 +1218,19 @@ function step(n) {
           failures.push('bottle: moving the slider to Open left the bottle '
             + seen.now);
         }
-        if (!seen.lockOnSealed) {
-          failures.push('bottle: a sealed bottle offers no do-not-open lock');
+        if (!seen.lockOnSealed || !seen.liveOnSealed) {
+          failures.push('bottle: a sealed bottle offers no working '
+            + 'do-not-open lock');
         }
-        if (seen.lockOnOpen) {
-          failures.push('bottle: an OPEN bottle offers a do-not-open lock, '
-            + 'which is a thing that cannot be said about it');
+        /* DRAWN ON BOTH, so the rows read alike - and DEAD on the open one,
+           because that is a thing which cannot be said about it. */
+        if (!seen.lockOnOpen) {
+          failures.push('bottle: an open bottle draws no lock at all, so two '
+            + 'bottles of one bottling draw two different shapes of row');
+        }
+        if (seen.liveOnOpen) {
+          failures.push('bottle: an OPEN bottle offers a LIVE do-not-open '
+            + 'lock, which is a thing that cannot be said about it');
         }
       }
     }
