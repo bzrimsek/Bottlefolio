@@ -1127,6 +1127,70 @@ function step(n) {
   /* A RETIRED BOTTLE IS NOT ON THE LIST OF WHAT YOU HAVE. BZ's screenshot:
      "Bottle 3 of 3 · Gone" with a Retire button, above a section listing
      that same bottle as gifted. The list filtered by key alone. */
+  step('the cask names the colour it gave, and says nothing without one');
+  {
+    const hue = await page.evaluate(() => {
+      const out = {};
+      const keys = Object.keys(S.catalog);
+      /* A BOTTLING WHOSE CASK IS KNOWN. L.liquidColour answers null without
+         one, which is the other half of this step. */
+      const withCask = keys.filter(k => L.liquidColour(S.catalog[k]))[0];
+      /* AND IT MUST CARRY A CASK, or caskBlock returns before it ever
+         reaches the colour and the assertion below passes on the early
+         return - which is how the mutant that colours an unknown cask
+         survived this step. 57 bottlings name a cask the scale has no
+         step for ("Lightly spiced, full-bodied"); those are the ones
+         that prove the `if (liq)` guard. */
+      const noCask = keys.filter(k => S.catalog[k] && S.catalog[k].fin
+        && !L.liquidColour(S.catalog[k]))[0];
+      if (!withCask || !noCask) return null;
+      showBottle(withCask);
+      const row = document.querySelector('#detailBody .caskhue');
+      out.drawn = !!row;
+      /* THE NAME IS THE POINT. A swatch on its own is the mark that could
+         not be read on a shelf row; the word beside it is what makes the
+         bottle page the place for it. */
+      const want = L.liquidColour(S.catalog[withCask]).name;
+      out.named = !!row && row.textContent.toLowerCase().indexOf(want) >= 0;
+      const chip = row ? row.querySelector('.huechip') : null;
+      out.filled = !!chip
+        && getComputedStyle(chip).backgroundColor !== 'rgba(0, 0, 0, 0)';
+      /* AND THE SHAPE IS WHAT A READER MAKES OUT, so the border is the one
+         thing here held to a colour: the fill is the whisky's own and the
+         palest stops can never clear a ratio against paper. */
+      out.bounded = !!chip
+        && getComputedStyle(chip).borderTopWidth !== '0px'
+        && getComputedStyle(chip).borderTopStyle !== 'none';
+      showBottle(noCask);
+      out.quietWithoutOne = !document.querySelector('#detailBody .caskhue');
+      return out;
+    });
+    if (hue) {
+      if (!hue.drawn) {
+        failures.push('cask: a bottling whose cask is known draws no colour');
+      }
+      if (!hue.named) {
+        failures.push('cask: the colour is drawn and NOT named, which is the '
+          + 'one thing a shelf row could not do either');
+      }
+      if (!hue.filled) {
+        failures.push('cask: the swatch carries no colour of its own');
+      }
+      if (!hue.bounded) {
+        failures.push('cask: the swatch has no border, so its shape rests on '
+          + 'a fill that may be the colour of the card behind it');
+      }
+      if (!hue.quietWithoutOne) {
+        failures.push('cask: a bottling with no known cask is given a colour '
+          + 'anyway, which says a gentle whisky about a bottle nothing is '
+          + 'known of');
+      }
+    } else {
+      failures.push('cask: no catalogue pair to compare, so this checked '
+        + 'nothing');
+    }
+  }
+
   step('a bottle that has left is not still on the shelf');
   {
     const seen = await page.evaluate(() => {
@@ -1982,16 +2046,29 @@ function step(n) {
             && getComputedStyle(lit[0]).backgroundColor
                !== getComputedStyle(dim[0]).backgroundColor);
           rung.remove();
-          /* AND THE WAY BACK, which only draws where there is something to
-             take back - and is a STAMP, so the key survives for the merge. */
-          out.clearDrawn = [...scoreRow(k, () => {})
-            .querySelectorAll('button')]
-            .some(c => c.textContent === 'Clear');
-          out.clearedOk = clearScore(k);
+          /* AND THE WAY BACK IS THE MARKED RUNG ITSELF, pressed. A Clear
+             button beside the scale was a whole control, and a line of
+             page, to undo a thing the rung can undo - and pressing the
+             marked rung was a no-op before, so nothing was lost.
+
+             IT IS DRIVEN, NOT CALLED: the fault this replaces is a control
+             nobody can reach, and a call cannot tell you whether anybody
+             can reach it. It is still a STAMP, so the key survives the
+             merge. */
+          const back = scoreRow(k, () => {});
+          const litRung = [...back.querySelectorAll('.chip')]
+            .filter(c => c.dataset.on === 'true')[0];
+          out.clearedOk = !!litRung;
+          if (litRung) litRung.click();
           out.readsAs = L.scoreOf(k, S.scores);
           out.keyKept = Object.prototype.hasOwnProperty.call(S.scores, k);
+          /* AND NO SIXTH CONTROL ANYWHERE IN THE ROW, scored or not. */
+          out.clearDrawn = ![...scoreRow(k, () => {})
+            .querySelectorAll('button')]
+            .some(c => c.textContent === 'Clear');
           out.clearGoneWhenNothingSaid = ![...scoreRow('__walk none__',
-            () => {}).children].some(c => c.textContent === 'Clear');
+            () => {}).querySelectorAll('button')]
+            .some(c => c.textContent === 'Clear');
 
           /* EDITING A POUR. The place and the room move without the record's
              identity moving; the night moves it, which is what has to be
@@ -2068,11 +2145,12 @@ function step(n) {
         want('the rung marked as yours', three.markedRung, ['4 \u00b7 Good']);
         want('and the mark is one a reader can see', three.markLooksDifferent,
           true);
-        want('Clear drawn where there is a score', three.clearDrawn, true);
+        want('no Clear button beside a scored scale', three.clearDrawn, true);
         want('and not where there is none',
           three.clearGoneWhenNothingSaid, true);
-        want('clearing answers yes', three.clearedOk, true);
-        want('a cleared score reads as none', three.readsAs, null);
+        want('the rung you chose is there to press again',
+          three.clearedOk, true);
+        want('pressing it takes the score back', three.readsAs, null);
         want('but the key survives for the merge', three.keyKept, true);
         want('what an edit changed', three.editFields, ['place', 'guests']);
         want('the record keeps its identity', three.idHeld, true);

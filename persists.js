@@ -90,15 +90,18 @@ const CASES = [
   {
     what: 'a score cleared',
     keys: ['scores'],
-    by: 'clearScore',
+    by: 'the marked rung, pressed again',
     setup: "(function () {"
       + " var p = Object.values(S.catalog)[0];"
       + " keepScore(p.k, L.SCORE_MID); return null; })()",
     act: "(function () {"
       + " var k = Object.keys(S.scores || {})[0];"
       + " if (!k) return 'nothing is scored to clear';"
-      + " if (!clearScore(k)) return 'clearScore refused ' + k;"
-      + " return null; })()"
+      + " var row = scoreRow(k, function () {});"
+      + " var lit = [].filter.call(row.querySelectorAll('.chip'),"
+      + "   function (c) { return c.dataset.on === 'true'; })[0];"
+      + " if (!lit) return 'no rung is marked, so none can be pressed';"
+      + " lit.click(); return null; })()"
   },
   {
     what: 'a pour logged',

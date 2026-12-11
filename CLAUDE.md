@@ -99,31 +99,69 @@ bar. **Ink flips at night; chrome does not**, so chrome is `--ink-ground`.
 Before theming anything else, check whether a token is used as both a colour
 and a background.
 
-**COLOUR READS PROOF, AND THE BANDS ALREADY EXISTED.** The row colour was
-the CASK's - `L.liquidStep` reads `p.fin` and answers null without one, so
-132 of BZ's 335 owned whiskies carried a colour and 203 were grey. Proof is
-on 335 of 335. The spine is a mark of its own rather than the dot, which
-already carries two meanings: its colour is the cask's liquid and its FILL
-says whether the bottle is open.
+**A SHELF ROW'S COLOUR SAYS WHAT THE ROW DOES NOT** (2026-12-11, *"with
+type and proof in the list, what makes the most sense for the user?"*). It
+carried THREE colour marks at once and nobody had asked what any of them
+added: `.item::before` down the edge, a `.proofspine` painted OVER its
+middle, and a `.dot` before the name. The first and the third both read
+`--bar`, which `rowBar` overrode inline with the CASK's colour - so one
+mark meant liquid on some rows and type on others with nothing saying
+which, which is what BZ saw (*"all of the one in the screen shot were
+scotch and the dots were quite variable"*).
 
-- **AN EIGHT-EDGE RAMP WAS BUILT BEFORE ANYBODY LOOKED.** `L.PROOF_BANDS`
-  has been in the engine all along - five bands, and they are the FILTER
-  PILLS. A ramp of its own would have coloured a 95-proof bottle "94 to 99"
-  while the pill somebody presses calls it "the 90s": two answers to one
-  question (30d), disagreeing on the same screen. `L.proofBand` resolves
-  against that table and is the one place the `lo <= n < hi` test lives.
-- **TWO RAMPS, ONE PER THEME, AND THE BINDING GROUND SWAPS.** By day both
-  grounds are pale so every stop is dark and the binding ground is
-  `--paper`; at night both are dark, every stop is light, and it is
-  `--card`. Worst of all 20 pairs is 3.21 - not 3.00, because a value with
-  no headroom passes here and fails in the cloud. Deleting the night ramp
-  fails 3 of 5 bands, which is the mutant that proves it is two ramps and
-  not one.
-- **NO PROOF DRAWS NOTHING.** `L.proofBand` answers null, where the palest
-  stop would read as "a gentle whisky" about a bottle nothing is known of.
-- **THE SPINE GOES INSIDE THE FIRST CELL.** At phone width the row is a
-  SEVEN-TRACK GRID and an eighth child takes an eighth track even out of
-  flow - 356px of row holding 375px of tracks.
+- **THE QUESTION IS WHAT THE ROW ALREADY SAYS IN WORDS.** Measured at
+  390px on the real shelf, 356 rows: a type class on **356 of 356**, a
+  printed proof number on **350**, a proof band on the same **350** - the
+  same fact twice - and a cask colour on **133**. And `.item .ty` is
+  `display:none` under 560px, so **the type word is not on a phone row at
+  all** while the proof number is. The colour has to carry what the row
+  cannot say, and that is the TYPE.
+- **THE SPINE'S OWN COMMENT HAD ADMITTED IT.** It was `aria-hidden`
+  *"because the row prints the proof already: a screen reader meeting both
+  would hear one fact twice, and the number is the better telling"* - true
+  of a reader's eyes as much as a screen reader's. The proof ramp went with
+  it: five rules, `PROOF_CLASS`, and ten `--proof-*` token definitions
+  across the two themes. **The five filter pills are untouched**, and
+  `L.proofBand` still resolves against `L.PROOF_BANDS` for the number's
+  title, so the one place the `lo <= n < hi` test lives is unchanged.
+- **AND THE DOT WENT FROM ALL FIVE ROWS THAT DREW IT** - the shelf list,
+  history, the join-me list and a flight's pours. On the shelf list it was
+  redundant twice over (the type is a word in its own column above 560px,
+  the state is in the Have column AND in the Open button); on the other
+  four it was honest, since `rowBar` never touched them, but a mark drawn
+  in one place meaning type and in another meaning liquid is not a mark.
+- **A ROW IS A SEVEN-TRACK GRID AT PHONE WIDTH** and an eighth child takes
+  an eighth track even out of flow - 356px of row holding 375px of tracks.
+  That is why the spine was positioned inside the first cell rather than
+  beside it, and it is the constraint any future row mark inherits.
+
+**AND THE CASK COLOUR MOVED TO THE BOTTLE PAGE, WHERE IT CAN BE NAMED.**
+Deleting it was the other option and would have taken five engine names and
+seventeen assertions with it. The two things that made it unreadable on a
+row - unlabelled, and absent on two thirds of them - are both fixed by a
+page: `caskBlock` draws a swatch beside the cask tags with the colour's own
+word under it ("Tawny"), and a bottling with no known cask draws nothing
+rather than the palest stop, which would read as "a gentle whisky" about a
+bottle nothing is known of.
+
+- **THE FILL IS THE DATUM AND THE BORDER CARRIES THE CONTRAST**, so the
+  swatch does NOT declare `data-ink`. The colour IS the content - a real
+  liquid, not a UI colour - and the pale stops of a 25-step scale can never
+  clear 3:1 against paper without ceasing to be the colour they report.
+  1.4.11 asks it of a graphical object needed to UNDERSTAND the content and
+  the name is written beside it, so what a reader must make out is the
+  swatch's SHAPE, which `--edge` carries in both themes. A mark that opts
+  out of the ink walk has to say why, in the code, where the next person
+  reading it will ask.
+- **AND NOTHING ASSERTED IT EXISTED**, which is this file's oldest lesson
+  about a thing that is drawn rather than pressed: every layout check
+  measures the marks that ARE there, and a missing one is not a bad mark.
+  The walk draws a bottling whose cask is known and one whose cask is not,
+  and demands the colour, the NAME, a fill, a border, and silence on the
+  second.
+- **`showBottle` PAID FOR IT BY LOSING THE BLOCK.** The cask markup moved
+  whole into `caskBlock`, 349 code lines down to 339 - the ratchet comes
+  down, which is the only direction it moves (30f).
 
 **AND THE SHELF'S LIST WAS MEASURED BY NOTHING.** The tab opens on its
 TILES, so `shots.js` had never drawn a single row: 0 rows, and a band

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.9  Build 2026-12-10 11:26 PM ET
+     Version : v2.10.10  Build 2026-12-11 09:26 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.10  2026-12-11  A shelf row's colour now says what the row does not ("with type and proof in the list, what makes the most sense for the user?").
 // v2.10.9  2026-12-10  A bottle's actions are two lines instead of three ("could Find, Add, Delete fit one line?").
 // v2.10.8  2026-12-10  A bottle's actions are three groups and not five buttons in a queue ("add and delete are a pair.
 // v2.10.7  2026-12-10  L.canLock is gone.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.3  2026-12-10  Seven CSS rules were drawn by nobody, and the bottle page was measured by nothing.
 // v2.10.2  2026-12-10  Five CSS rules were cancelled by later rules of the same weight, and the gold button was the worst of them.
 // v2.10.1  2026-12-10  A kept conversation needs a way to put it down, or it is the one thing in the app nobody can undo.
-// v2.10.0  2026-12-10  Seven things found by opening the app, and four blind spots in the checking that let them through.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -107,8 +107,6 @@ CHANGELOG
      still fail the page behind it. Worst of all 32 pairs is 3.17, measured
      - not 3.00, because a value with no headroom is how a thing passes
      here and fails in the cloud. */
-  --proof-0:#8E7F37; --proof-1:#8B6A2A; --proof-2:#8A5220; --proof-3:#86371A;
-  --proof-4:#751B15;
   /* THE EDGE OF A THING, which is not the same job as a hairline between
      two things. --line was doing both: at 1.59:1 by day and 1.27:1 at
      night it is right for a divider, where faint is the point, and far
@@ -167,8 +165,6 @@ CHANGELOG
        The binding ground here is --card, the LIGHTER of the two, which is
        the mirror of the daylight rule and the reason one ramp cannot serve
        both themes. */
-    --proof-0:#796C2F; --proof-1:#A98132; --proof-2:#D8955B; --proof-3:#EBAF9A;
-    --proof-4:#F6CCCA;
     /* Lighter than the card it bounds, where the daylight edge is darker
        than the paper - the same inversion every mark on a dark ground
        makes. */
@@ -1793,12 +1789,6 @@ nav button[aria-current="page"]{
   .item.cols7 .nm{-webkit-line-clamp:3;line-clamp:3}
   /* A sub-line with nothing to say takes no room (L.shelfSubLine). */
   .item .sub:empty{display:none}
-  /* THE DOT IS NOT A LINE. Every child of a -webkit-box counts as one, so
-     the clamp above spent a line on the status dot and left the name a
-     single line - which is why eight bottles from one distillery all read
-     the same. Out of the flow, the clamp has both lines. */
-  .item.cols7 .nm{position:relative;padding-left:14px}
-  .item.cols7 .nm .dot{position:absolute;left:0;top:7px}
   .item .ty{display:none}
   /* AND THE SHELF ROW LOSES A TRACK WITH IT. Hiding a column does not
      remove its track: seven tracks for six children left 58px reserved for
@@ -2202,16 +2192,13 @@ button.respline:hover{opacity:1;text-decoration:underline}
    measured partly by how much paint is left in the screens - 465 inline
    `.style.` assignments - and a ramp applied 356 times a render is exactly
    how that number grows. */
-.proofspine{position:absolute;left:0;top:3px;bottom:3px;width:3px;
-  border-radius:var(--radius) 0 0 var(--radius);background:var(--proof-0)}
-.pb-1 .proofspine{background:var(--proof-1)}
-.pb-2 .proofspine{background:var(--proof-2)}
-.pb-3 .proofspine{background:var(--proof-3)}
-.pb-4 .proofspine{background:var(--proof-4)}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:middle;
-  margin-right:6px;background:var(--bar,var(--t-other))}
-/* Sealed reads as a ring rather than a fill: the bottle exists, it is not open. */
-.sealed .dot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+/* The cask block, and the colour that cask gave. The swatch is a circle of
+   the whisky's own colour, bounded by --edge so its shape reads in both
+   themes; the name sits beside it. */
+.caskblock{margin-top:10px}
+.caskhue{display:flex;align-items:center;gap:6px;margin-top:6px}
+.caskhue .huechip{width:16px;height:16px;border-radius:50%;flex:none;
+  border:1px solid var(--edge)}
 .item .ty{font-weight:600}
 .t-bourbon .ty{color:var(--t-bourbon)} .t-scotch .ty{color:var(--t-scotch)}
 .t-irish .ty{color:var(--t-irish)}     .t-rye .ty{color:var(--t-rye)}
@@ -3832,8 +3819,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.9';
-const BUILD_TIME  = '2026-12-10 11:26 PM ET';
+const APP_VERSION = '2.10.10';
+const BUILD_TIME  = '2026-12-11 09:26 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10728,6 +10715,14 @@ L.FEATURES = [
       + 'and get. Delete refuses while you still hold a bottle of it \u2014 '
       + 'finish those first, and finishing the last one offers the removal '
       + 'itself.' },
+  { term: 'The color down a row’s edge', src: 'Shelf › your list',
+    def: 'The kind of whisky it is — one color per kind, so bourbon and '
+      + 'rye and Scotch each read the same wherever they sit. On a narrow '
+      + 'phone it is the only thing saying so, because the Type column is '
+      + 'hidden there to make room; turn the phone or open the app wider '
+      + 'and the word appears. It is NOT the color of the whisky in the '
+      + 'glass: that is on the bottle’s own page, beside the cask, with '
+      + 'its name under it.' },
   { term: 'Find it, + Another', src: 'under Your bottle',
     def: 'They act on the BOTTLES you own rather than on the whisky. Find '
       + 'it searches for somewhere selling another one, with the name '
@@ -41432,11 +41427,6 @@ function bookShelf(tiles) {
    It is a helper rather than four lines in renderShelf because renderShelf is
    at its ceiling and does not get a bigger one (rule 30f), and because the
    bottle page will want the same answer and must not work it out again. */
-/* WRITTEN OUT, NOT BUILT FROM THE BAND. A class assembled as 'pb-' + n is
-   a class no reader of the stylesheet can find and no check can see: the
-   guard against a CSS rule nothing emits reported all seven as dead. */
-const PROOF_CLASS = ['pb-0', 'pb-1', 'pb-2', 'pb-3', 'pb-4'];
-
 /* THE PROOF ON A ROW: the spine down its edge AND the number it explains.
 
    ONE HELPER FOR BOTH, because asking L.proofBand for the spine and
@@ -41457,25 +41447,10 @@ const PROOF_CLASS = ['pb-0', 'pb-1', 'pb-2', 'pb-3', 'pb-4'];
 
    NO PROOF DRAWS NOTHING. L.proofBand answers null, and the palest stop
    would read as "a gentle whisky" about a bottle nothing is known of. */
-function proofMark(b, into, pf, p) {
+function proofMark(b, pf, p) {
   const band = L.proofBand((p || {}).proof);
-  if (band !== null) {
-    b.classList.add(PROOF_CLASS[band]);
-    const sp = el('div', 'proofspine');
-    sp.setAttribute('data-ink', 'the proof spine');
-    sp.setAttribute('aria-hidden', 'true');
-    into.appendChild(sp);
-    pf.title = L.PROOF_BANDS[band].label + ' proof';
-  }
+  if (band !== null) pf.title = L.PROOF_BANDS[band].label + ' proof';
   b.appendChild(pf);
-  return b;
-}
-
-function rowBar(b, p) {
-  const liq = L.liquidColour(p);
-  if (!liq) return b;
-  b.style.setProperty('--bar', liq.hex);
-  b.dataset.liquid = liq.name;
   return b;
 }
 
@@ -42535,9 +42510,8 @@ function renderShelf() {
   }
   rows.forEach(({ p, open, owned }) => {
     const b = el('button', 'item cols7 ' + typeClass(p) + (open ? '' : ' sealed'));
-    rowBar(b, p);
     const left = el('div');
-    const nm = el('div', 'nm'); nm.innerHTML = '<span class="dot"></span>';
+    const nm = el('div', 'nm');
     nm.appendChild(document.createTextNode(p.name));
     left.appendChild(nm);
     // YOUR facts, not the whisky's: what you paid, how many you have and
@@ -42553,7 +42527,7 @@ function renderShelf() {
 
     // Columns on every row, whether or not they have a value: most rows are
     // blank, and a dash tells an empty value from a missing feature.
-    proofMark(b, left, el('div', 'pf', L.proofCell(p)), p);
+    proofMark(b, el('div', 'pf', L.proofCell(p)), p);
 
     // Two prices: b.paid is what YOU paid (rarely known), p.msrp is the list
     // price (always known). What you paid wins when known, as the truer
@@ -43169,6 +43143,47 @@ function instanceRow(b, i, total, k) {
   return r;
 }
 
+/* THE CASK, AND THE COLOUR IT GAVE. The tags say what the whisky sat in,
+   the sentence says where that came from, and the swatch says what the
+   cask did to it - NAMED IN WORDS beside it, which is the half a bar on a
+   shelf row could not carry. L.liquidColour answers null where the cask is
+   unknown, so nothing is drawn rather than the palest stop, which would
+   read as "a gentle whisky" about a bottle nothing is known of: 133 of
+   BZ's 364 owned bottlings carry one.
+
+   THE FILL IS THE DATUM AND THE BORDER CARRIES THE CONTRAST, so this does
+   not declare data-ink. The colour IS the content - it is a real liquid,
+   not a UI colour - and the pale stops of a 25-step scale can never clear
+   3:1 against paper without ceasing to be the colour they report. WCAG
+   1.4.11 asks it of a graphical object needed to UNDERSTAND the content,
+   and the name is written beside it; what a reader has to make out is the
+   swatch's shape, which --edge carries in both themes.
+
+   THE BLOCK IS A FUNCTION so showBottle stays under its allowance, which
+   does not go up (30f) - this took it from 349 to 339. */
+function caskBlock(h, p) {
+  if (!p.fin) return;
+  const f = el('div', 'caskblock');
+  p.fin.split('+').forEach(part => {
+    f.appendChild(el('span', 'tag ' + (p.wine ? 'wine' : 'wood'),
+      L.titleCase(part)));
+  });
+  f.appendChild(el('div', 'src', p.finc === 'stated'
+    ? 'confirmed from the producer'
+    : p.finc === 'from_cards' ? 'from your flight cards'
+      : 'read from the label'));
+  const liq = L.liquidColour(p);
+  if (liq) {
+    const row = el('div', 'caskhue');
+    const sw = el('span', 'huechip');
+    sw.style.background = liq.hex;
+    row.appendChild(sw);
+    row.appendChild(el('span', 'src', L.titleCase(liq.name)));
+    f.appendChild(row);
+  }
+  h.appendChild(f);
+}
+
 function showBottle(k) {
   S.lastList = 'shelf';
   const p = prod(k);
@@ -43397,17 +43412,7 @@ function showBottle(k) {
   add('Age', p.age ? p.age + ' years' : 'No age stated');
   h.appendChild(dl);
 
-  if (p.fin) {
-    const f = el('div'); f.style.marginTop = '10px';
-    p.fin.split('+').forEach(part => {
-      f.appendChild(el('span', 'tag ' + (p.wine ? 'wine' : 'wood'),
-        L.titleCase(part)));
-    });
-    const src = el('div', 'src', p.finc === 'stated' ? 'confirmed from the producer'
-      : p.finc === 'from_cards' ? 'from your flight cards' : 'read from the label');
-    f.appendChild(src);
-    h.appendChild(f);
-  }
+  caskBlock(h, p);
 
   /* THE GRAIN BILL, drawn like the finish: tags for what it is made of and
      the sentence underneath. Which fact it is, and what that sentence says,
@@ -43646,7 +43651,8 @@ function bottleTaste(body, p, k, notes, noteFill) {
      place to say you were wrong. */
   const had = L.scoreOf(k, S.scores);
   nb.appendChild(el('div', 'sub', had
-    ? 'You said ' + had + ' · ' + L.SCORE_SAY[had] + '. Change it?'
+    ? 'You said ' + had + ' · ' + L.SCORE_SAY[had]
+      + '. Press another, or press it again to take it back.'
     : L.SCORE_ASK));
   nb.appendChild(scoreRow(k, v => {
     toast(L.scoreToast(v));
@@ -45320,30 +45326,24 @@ function scoreRow(k, after) {
        the DOM and looked exactly like the four you did not choose - the very
        fault marking was added to fix, shipped with the fix. */
     c.dataset.on = (had === n);
-    c.onclick = () => { keepScore(k, n); if (after) after(n); };
+    /* PRESSING THE ONE YOU CHOSE TAKES IT BACK, which is what a Clear
+       button beside the scale was for - a whole control, and a line of
+       page, to undo a thing the rung itself can undo ("is Clear needed?
+       can't i just unclick"). Pressing the marked rung was a no-op before,
+       so nothing is lost by giving it this meaning.
+
+       IT STILL GOES THROUGH clearScore, which stamps rather than deletes:
+       `scores` is in SYNC_MERGE and a removed key comes straight back from
+       the other device. keepScore cannot do it, because L.scoreRecord
+       answers null for anything that is not a rung. */
+    c.onclick = () => {
+      if (had === n) { if (clearScore(k) && after) after(null); return; }
+      keepScore(k, n);
+      if (after) after(n);
+    };
     row.appendChild(c);
   });
-  /* AND A WAY TO TAKE IT BACK, only where there is something to take back.
-     L.scoreClear stamps rather than deletes, because `scores` is in
-     SYNC_MERGE and a removed key comes straight back from the other device. */
-  if (had === null) return row;
-  /* CLEAR IS NOT A RUNG, so it does not stand in the scale. In the row it
-     made a five-point scale six items wide and read as a sixth thing you
-     could score a bottle. It is wrapped with the scale so one node still
-     comes back to every caller. */
-  const wrap = el('div', null);
-  wrap.appendChild(row);
-  const under = el('div', 'chiprow');
-  under.style.marginTop = '6px';
-  const off = el('button', 'chip', 'Clear');
-  off.type = 'button';
-  off.onclick = () => {
-    if (!clearScore(k)) return;
-    if (after) after(null);
-  };
-  under.appendChild(off);
-  wrap.appendChild(under);
-  return wrap;
+  return row;
 }
 
 /* TAKING IT BACK, beside the door that writes it. keepScore cannot do this:
@@ -59701,7 +59701,6 @@ function renderHistory(host, compact, withX) {
       const r = el('button', 'item ' + (p ? typeClass(p) : ''));
       const left = el('div');
       const nm = el('div', 'nm oneline');
-      if (p) nm.innerHTML = '<span class="dot"></span>';
       nm.appendChild(document.createTextNode(x.label));
       nm.title = x.label;
       left.appendChild(nm);
@@ -59758,7 +59757,6 @@ function renderHistory(host, compact, withX) {
     const left = el('div');
     // One line: a long name took three, and the log is one word wide.
     const nm = el('div', 'nm oneline');
-    if (p) nm.innerHTML = '<span class="dot"></span>';
     nm.appendChild(document.createTextNode(x.label));
     nm.title = x.label;
     left.appendChild(nm);
@@ -60061,7 +60059,6 @@ function showJoinMe(bottles, names, sets) {
       const r = el('button', 'item ' + (S.catalog[p.k] ? typeClass(mine) : ''));
       const left = el('div');
       const nm = el('div', 'nm');
-      nm.innerHTML = '<span class="dot"></span>';
       nm.appendChild(document.createTextNode(p.name));
       left.appendChild(nm);
       if (mine.dist) left.appendChild(el('div', 'sub', mine.dist));
@@ -63552,7 +63549,6 @@ function flightPourRow(p, i, o) {
   const r = el('button', 'item ' + typeClass(p));
   const left = el('div');
   const nm = el('div', 'nm');
-  nm.innerHTML = '<span class="dot"></span>';
   nm.appendChild(document.createTextNode(
     String.fromCharCode(65 + i) + '  ' + p.name));
   if (opts.tag) nm.appendChild(el('span', 'pourtag blend', opts.tag));
@@ -67316,7 +67312,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.9</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.10</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
