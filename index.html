@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.15  Build 2026-12-11 12:27 PM ET
+     Version : v2.10.16  Build 2026-12-11 12:46 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.16  2026-12-11  A setting that decides what is offered has to reach the controls that offer it ("if off, should not be n the type selector").
 // v2.10.15  2026-12-11  The slot machine asked no door at all ("and these are not whiskey really", of a payout reading Standard Proof Cinnamon Spiced Whiskey).
 // v2.10.14  2026-12-11  The payout window is paper, not card ("white background is kinda jarring").
 // v2.10.13  2026-12-11  A payout is a window, the way a reel is ("we lost the feel of the slot machine a bit", "the glasses are much bigger than the text and the text is…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.9  2026-12-10  A bottle's actions are two lines instead of three ("could Find, Add, Delete fit one line?").
 // v2.10.8  2026-12-10  A bottle's actions are three groups and not five buttons in a queue ("add and delete are a pair.
 // v2.10.7  2026-12-10  L.canLock is gone.
-// v2.10.6  2026-12-10  The lock moved to the SEALED end of the road and is now drawn on every bottle's row.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3858,8 +3858,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.15';
-const BUILD_TIME  = '2026-12-11 12:27 PM ET';
+const APP_VERSION = '2.10.16';
+const BUILD_TIME  = '2026-12-11 12:46 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -5639,9 +5639,13 @@ L.REELS = [
     { v: 'world',                t: 'World' },
     { v: 'flavored',             t: 'Flavored' },
     { v: 'tequila',              t: 'Tequila' } ] },
-    /* NO FACE FOR THE BAR SHELF. Non-whisky types are declared so a bottle
-       keeps its category, but this is a whisky machine and a face nobody
-       wants is a dead control. L.NOT_WHISKY is the one place that says so. */
+    /* THE BAR SHELF'S FACES ARE OFFERED ONLY WHEN THE BAR SHELF IS. They
+       are declared here so a bottle keeps its category and so the setting
+       has something to show, and L.reelFaces is what decides whether a
+       reader is given them - a face that can never pay out is a dead
+       control, which is what this comment said while Tequila and Flavored
+       sat directly above it offering an empty payout. L.NOT_WHISKY is the
+       one place that says which they are. */
   { id: 'obsc', label: 'Recognition', faces: [
     { v: 'any',     t: 'Any' },
     { v: 'known',   t: 'Known' },
@@ -5751,6 +5755,31 @@ L.priceBand = function (msrp) {
 };
 
 // The reels a bottle would satisfy, one face per reel.
+/* WHICH FACES A REEL OFFERS, which is not the same as which it can
+   describe. `facesOf` reads a bottle and must know every face there is;
+   this answers what to put in front of somebody, and with the bar shelf
+   switched off a non-whisky type can only ever return nothing. */
+L.reelFaces = function (reelId, offerAll) {
+  const reel = L.REELS.find(r => r.id === reelId);
+  if (!reel) return [];
+  if (offerAll || reel.id !== 'type') return reel.faces;
+  return reel.faces.filter(f => L.NOT_WHISKY.indexOf(f.v) < 0);
+};
+
+/* AND A FACE ALREADY CHOSEN CANNOT STRAND ANYBODY. Switching the setting
+   off with Tequila showing would leave the machine on a face it no longer
+   offers, spinning nothing for ever with no way back to it - and the value
+   is synced, so it can arrive from another device too. Any is the release
+   this reel already has. */
+L.reelsFixed = function (reels, offerAll) {
+  const out = Object.assign({}, reels || {});
+  L.REELS.forEach(r => {
+    const faces = L.reelFaces(r.id, offerAll);
+    if (out[r.id] && !faces.some(f => f.v === out[r.id])) out[r.id] = 'any';
+  });
+  return out;
+};
+
 L.facesOf = function (p) {
   const out = {};
   L.REELS.forEach(reel => {
@@ -10834,7 +10863,7 @@ L.FEATURES = [
   { term: 'Add a bottle you just bought', src: '',
     def: 'Shop, Shopping in a store, then type or scan the name. Look it up, Add to wishlist and I bought it sit under it. Fill in what you know or let the lookup do it, then I bought it. A proof is wanted, not required. If you already own one, it asks whether the new one is sealed or open.' },
   { term: 'Offer what is not whiskey', src: 'Settings \u203a Shelf',
-    def: 'Off. Your bar shelf is inventory \u2014 rum, vodka, gin, mezcal, tequila, liqueur and flavored whiskey are counted and kept and never suggested, so the spin, the guest ladder, a flight recast, Cooper, the Venn, the away pick and what you are likely to like all pass over them. Turn it on and every one of those doors includes them, through the one rule that decides it. Two things it does not change: something that is not a spirit at all is still never offered, and neither is a bottle under 80 or over 150 proof, which is a judgment about the liquid rather than about its category. On a shelf with 21 pourable bottles that are not whiskey it lets in 14; the other seven are under 80 proof. It follows your account, so deciding it on a phone decides it everywhere.' },
+    def: 'Off. Your bar shelf is inventory \u2014 rum, vodka, gin, mezcal, tequila, liqueur and flavored whiskey are counted and kept and never suggested, so the spin, the guest ladder, a flight recast, Cooper, the Venn, the away pick and what you are likely to like all pass over them. Turn it on and every one of those doors includes them, through the one rule that decides it. Two things it does not change: something that is not a spirit at all is still never offered, and neither is a bottle under 80 or over 150 proof, which is a judgment about the liquid rather than about its category. On a shelf with 21 pourable bottles that are not whiskey it lets in 14; the other seven are under 80 proof. It also decides what the Type reel offers on Taste: with it off, Tequila and Flavored are not faces you can choose, because a face the machine would refuse is a control that can only ever spin an empty payout. A face already set goes back to Any. It follows your account, so deciding it on a phone decides it everywhere.' },
   { term: 'Read a price in pounds', src: 'Settings \u203a Shelf',
     def: 'A listing in pounds is shown in pounds and is not compared with your shelf until you say what a pound is worth. Set it once and it is used wherever a foreign price appears; it says the day you set it and tells you when that is more than three months old, because a stale rate quietly misprices everything. It is your own figure and is never shared or looked up.' },
   { term: 'Fill in one bottle', src: '',
@@ -44371,6 +44400,15 @@ function openMatchPicker() {
 }
 
 function renderReels() {
+  /* A FACE THE MACHINE NO LONGER OFFERS IS PUT BACK TO ANY, here and
+     nowhere else, because this runs for the setting being switched off AND
+     for the value arriving from another device. It saves only when it
+     actually moved something. */
+  const fixed = L.reelsFixed(S.reels, S.offerAll);
+  if (L.REELS.some(r => fixed[r.id] !== S.reels[r.id])) {
+    S.reels = fixed;
+    save_();
+  }
   const held = L.REELS.filter(r => S.held[r.id]).length;
   const hint = $('#holdHint');
   if (hint) {
@@ -44412,7 +44450,7 @@ function pickReel(reel) {
     if (help[0]) m.appendChild(el('div', 'sub', help[0]));
     const list = el('div', 'recent');
     list.style.marginTop = '9px';
-    reel.faces.forEach(f => {
+    L.reelFaces(reel.id, S.offerAll).forEach(f => {
       // How many you could actually be poured if you chose this. A face
       // that can only ever return nothing is worth knowing about before
       // you pick it rather than after.
@@ -67584,7 +67622,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.15</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.16</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,480 assertions
+node killer-bs-test.js    # 9,484 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2074,6 +2074,26 @@ whiskey** and the machine could land on any of them; it now lands on none.
 - **AND THE WALK'S MARK COUNT WAS WHAT CAUGHT THE SECOND FAULT.** See the
   payout window above: the honest count showed most screens declare ONE
   measurable mark, which is how a row's edge came to be measured here.
+
+**AND A SETTING THAT DECIDES WHAT IS OFFERED HAS TO REACH THE CONTROLS THAT
+OFFER IT** (2026-12-11, *"if off, should not be n the type selector"*). With
+the bar shelf switched off the Type reel still showed **Tequila** and
+**Flavored**, so choosing one span three empty glasses for ever - and the
+table's own comment three lines below those two faces already said the rule:
+*"this is a whisky machine and a face nobody wants is a dead control"*. The
+comment was right and the data under it was not, which is the one kind of
+wrong a comment cannot be caught in.
+
+- **`L.reelFaces` IS WHAT A REEL OFFERS; `L.facesOf` IS WHAT A BOTTLE IS.**
+  Two different questions that look like one: describing a tequila on your
+  shelf still needs the face, so only the OFFER narrows. Only the type reel
+  narrows at all - proof, recognition and occasion say nothing about
+  category, and the suite says so.
+- **AND A FACE ALREADY CHOSEN CANNOT STRAND ANYBODY.** `S.reels` is synced,
+  so Tequila can arrive from a device where the setting is on. `L.reelsFixed`
+  puts a face the machine no longer offers back to Any, in `renderReels` and
+  nowhere else - one place that runs for the switch AND for the value
+  landing from elsewhere - and it saves only when it moved something.
 
 **AND A PSEUDO-ELEMENT CANNOT CARRY `data-ink`** (2026-12-11, *"measure the
 row marks"*). The shelf row's type edge is `.item::before`, 3px of the type's

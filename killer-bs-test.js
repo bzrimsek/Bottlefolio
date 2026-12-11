@@ -6813,6 +6813,36 @@ eq('the machine never pays out what is not whiskey',
 eq('and the setting is what lets them line up',
   L.reelMatches(barCat, barBot, reels, [], { offerAll: true })
     .map(x => x.k).sort(), ['a', 'b', 'f', 't']);
+/* AND THE REEL DOES NOT OFFER A FACE IT CANNOT PAY OUT. Tequila and
+   Flavored sat on the type reel whatever the setting said, so choosing one
+   with the bar shelf switched off span three empty glasses for ever - a
+   dead control, which is what that table's own comment forbade while those
+   two faces sat directly above it. */
+eq('the type reel offers no face the machine would refuse',
+  [L.reelFaces('type', false).some(f => f.v === 'tequila'),
+   L.reelFaces('type', false).some(f => f.v === 'flavored'),
+   L.reelFaces('type', true).some(f => f.v === 'tequila'),
+   L.reelFaces('type', false).some(f => f.v === 'bourbon')],
+  [false, false, true, true]);
+/* ONLY THE TYPE REEL NARROWS. Proof, recognition and occasion say nothing
+   about category, so the setting must not touch them. */
+eq('and no other reel loses a face to it',
+  ['proof', 'obsc', 'price'].map(id =>
+    L.reelFaces(id, false).length === L.reelFaces(id, true).length),
+  [true, true, true]);
+/* A FACE ALREADY CHOSEN CANNOT STRAND ANYBODY, because the value is synced
+   and can arrive from a device where the setting is on. */
+eq('a face the machine stops offering goes back to Any',
+  [L.reelsFixed({ type: 'tequila', proof: 'le90' }, false).type,
+   L.reelsFixed({ type: 'tequila', proof: 'le90' }, false).proof,
+   L.reelsFixed({ type: 'tequila' }, true).type,
+   L.reelsFixed({ type: 'bourbon' }, false).type],
+  ['any', 'le90', 'tequila', 'bourbon']);
+/* AND IT READS A BOTTLE'S FACE WHATEVER THE SETTING SAYS: facesOf describes
+   what a bottle IS, and a tequila on the shelf is still a tequila. */
+eq('describing a bottle is not offering it',
+  L.facesOf({ k: 't', name: 'Some Tequila', sub: 'tequila', proof: 80 }).type,
+  'tequila');
 /* AND IT AGREES WITH THE VENN, which is the check that would have caught it:
    both read the same maps, so what the payline may pour is exactly what the
    diagram draws in the middle. Asserted as the AGREEMENT rather than as a

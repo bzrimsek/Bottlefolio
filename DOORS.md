@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1247 |
+| functions | 1249 |
 | tables | 276 |
-| carrying a stated purpose | 1017 |
+| carrying a stated purpose | 1018 |
 
 ## Tables
 
@@ -515,7 +515,7 @@ QUESTION, not the name you were going to use.
 - **`L.exploreAxis`** — _no comment above it_
 - **`L.exportRows`** — One row per BOTTLE, not per whisky
 - **`L.faceMatch`** — _no comment above it_
-- **`L.facesOf`** — The reels a bottle would satisfy, one face per reel.
+- **`L.facesOf`** — _no comment above it_
 - **`L.factFrom`** — AN UNSTAMPED VALUE IS TREATED AS A PERSON'S
 - **`L.factGaps`** — WHAT IS MISSING, WHICH IS NOT THE SAME AS WHAT IS EMPTY (BZ, 2026-09-28:
 - **`L.factsAgree`** — DO TWO STATED VALUES OF ONE FACT AGREE? ONE ANSWER, for the same-bottle
@@ -1210,7 +1210,9 @@ QUESTION, not the name you were going to use.
 - **`L.recordPrint`** — _no comment above it_
 - **`L.recordPrints`** — WHAT THIS DEVICE SENT, one print per record, kept beside the push.
 - **`L.redactSecrets`** — A SIGN-IN TOKEN NEVER REACHES THE LOG
+- **`L.reelFaces`** — WHICH FACES A REEL OFFERS, which is not the same as which it can
 - **`L.reelMatches`** — _no comment above it_
+- **`L.reelsFixed`** — AND A FACE ALREADY CHOSEN CANNOT STRAND ANYBODY
 - **`L.refBrandFor`** — The brand a bottle's name starts with - the longest one.
 - **`L.refBrands`** — Every brand: how its approvals split by category, its country when they
 - **`L.refConflictsOpen`** — _no comment above it_
