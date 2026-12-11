@@ -80,7 +80,7 @@ const dir = __dirname;
     });
 
     /* THE SHEET FOR A BOTTLE ON SOMEBODY ELSE'S SHELF, both ways round. It
-       offered "Pour it" for a whisky BZ does not hold while hiding the bottle
+       offered "Pour" for a whisky BZ does not hold while hiding the bottle
        page for the same reason (2026-10-01: "the options make no sense if I
        don't have the bottle"), and nothing opened this sheet at all - it is
        three screens deep, behind a region of the Venn and then a row.
@@ -100,14 +100,14 @@ const dir = __dirname;
       const held = Object.keys(S.catalog)[0];
       const theirs = sheetSays({ k: 'nothing_of_mine_at_all',
         name: 'A Whisky Of Theirs' });
-      const ours = held ? sheetSays(S.catalog[held]) : ['Pour it'];
-      r.pourSheet = theirs.indexOf('Pour it') >= 0
+      const ours = held ? sheetSays(S.catalog[held]) : ['Pour'];
+      r.pourSheet = theirs.indexOf('Pour') >= 0
         ? 'THREW it offers to pour a bottle you do not hold'
         : theirs.indexOf('Open its page') >= 0
           ? 'THREW it offers the bottle page for a bottle you do not hold'
         : !theirs.some(b => /^Propose this pour/.test(b))
           ? 'THREW it does not offer to propose the pour'
-        : ours.indexOf('Pour it') < 0
+        : ours.indexOf('Pour') < 0
           ? 'THREW it does not offer to pour a bottle you DO hold'
         : 'ok(' + theirs.length + ' theirs, ' + ours.length + ' mine)';
     } catch (e) { r.pourSheet = 'THREW ' + e.message; }

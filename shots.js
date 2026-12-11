@@ -366,7 +366,7 @@ const SCREENS = [
       if (s.visibility === 'hidden' || s.display === 'none') return;
       /* A CONTROL INSIDE A CONTROL IS ONE TARGET. The outer box is what a
          thumb hits, so a 12px icon inside a 48px button is not a finding. */
-      if (outer.some(q => q.contains(n))) return;
+      if (outer.some(q => q.contains(n)) && !n.onclick) return;
       outer.push(n);
       /* A MAP PIN CANNOT PROMISE A FLAT 44px AND IT IS CHECKED BELOW.
          Giving every pin the full 44 made the map worse, not better:

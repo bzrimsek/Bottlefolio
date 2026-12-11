@@ -399,7 +399,7 @@ function step(n) {
         && said.indexOf('Pick another flight') >= 0;
       out.loggedWhileGated = S.history.length - hist;
       const open = [...document.querySelectorAll('button')]
-        .filter(b => b.textContent === 'Open it');
+        .filter(b => b.textContent === 'Open');
       out.openOffered = open.length;
       open.forEach(b => b.click());
       out.shortAfterOpening = flightShort(f).length;
@@ -495,7 +495,7 @@ function step(n) {
       out.gateStands = words().indexOf('To pour this you need') >= 0;
       out.loggedBeforePress = S.history.length - hist.length;
       const go = [...(sheet() || document).querySelectorAll('button')]
-        .filter(x => x.textContent === 'Pour it')[0];
+        .filter(x => x.textContent === 'Pour')[0];
       out.offered = !!go;
       if (go) {
         go.click();
@@ -557,7 +557,7 @@ function step(n) {
       failures.push('brought: every glass accounted for and no way to pour it');
     }
     if (!bro.flights) {
-      failures.push('brought: pressing Pour it logged no flight');
+      failures.push('brought: pressing Pour logged no flight');
     }
     if (!bro.away) {
       failures.push('brought: the glass was logged with a key, against a '
@@ -1145,8 +1145,12 @@ function step(n) {
         && !L.liquidColour(S.catalog[k]))[0];
       if (!withCask || !noCask) return null;
       showBottle(withCask);
+      /* THE SWATCH, NOT THE ROW. .caskhue holds the cask TAGS and is drawn
+         for every bottling that names a cask, so asking for the row would
+         pass on a bottling that has no colour at all - which is exactly
+         what it did the moment the swatch moved up beside the tags. */
       const row = document.querySelector('#detailBody .caskhue');
-      out.drawn = !!row;
+      out.drawn = !!(row && row.querySelector('.huechip'));
       /* THE NAME IS THE POINT. A swatch on its own is the mark that could
          not be read on a shelf row; the word beside it is what makes the
          bottle page the place for it. */
@@ -1162,7 +1166,7 @@ function step(n) {
         && getComputedStyle(chip).borderTopWidth !== '0px'
         && getComputedStyle(chip).borderTopStyle !== 'none';
       showBottle(noCask);
-      out.quietWithoutOne = !document.querySelector('#detailBody .caskhue');
+      out.quietWithoutOne = !document.querySelector('#detailBody .huechip');
       return out;
     });
     if (hue) {
@@ -1858,7 +1862,7 @@ function step(n) {
     /* THE POUR OFF THE VENN, THROUGH THE SHEET THAT OPENS FROM A BUDDY'S
        SHELF ROW. This is the door that wrote its own log entry - no guests,
        no buddies, no share - for as long as it existed, while every other
-       Pour it in the app carried the room. It is the one a real pour for
+       Pour in the app carried the room. It is the one a real pour for
        three people went through, and the record named nobody.
 
        DRIVEN THROUGH THE REAL MODALS rather than by calling pourNow: the
@@ -1888,7 +1892,7 @@ function step(n) {
           s.classList.remove('on'));
         document.getElementById('scr-buddies').classList.add('on');
         /* A BOTTLE THIS SHELF ACTUALLY HOLDS, because the sheet only offers
-           Pour it for one you own (`held`). */
+           Pour for one you own (`held`). */
         const k = Object.keys(S.catalog || {})
           .filter(x => L.pourable(x, S.bottles))[0];
         if (!k) return { was: was, k: '' };
@@ -1909,7 +1913,7 @@ function step(n) {
             + (prop || '(none)').trim() + '"');
         }
         await page.locator('#modal button')
-          .filter({ hasText: /^Pour it$/ }).first().click();
+          .filter({ hasText: /^Pour$/ }).first().click();
         await page.waitForTimeout(200);
         // The date sheet.
         await page.locator('#modal button')
@@ -1932,7 +1936,7 @@ function step(n) {
            and no ask followed - and a guard that only read the chips then
            timed out on the next click, 30 seconds later, naming nothing. */
         if (!asked.open || !/Who was this for/.test(asked.title)) {
-          failures.push('venn pour: no ask after Pour it \u2014 the sheet '
+          failures.push('venn pour: no ask after Pour \u2014 the sheet '
             + 'logged it on its own (showing "' + asked.title + '")');
         } else {
           if (asked.on !== 'Nik') {
@@ -1940,7 +1944,7 @@ function step(n) {
               + '] ticked, not Nik');
           }
           await page.locator('#modal button')
-            .filter({ hasText: /^Pour it$/ }).first().click();
+            .filter({ hasText: /^Pour$/ }).first().click();
           await page.waitForTimeout(260);
         }
         /* THE LOG IS THE PROOF, and the LAST entry is the one this click
@@ -4219,7 +4223,7 @@ function step(n) {
         document.body.appendChild(b);
         return b;
       };
-      const b1 = mk('Look it up'), b2 = mk('Find it');
+      const b1 = mk('Look it up'), b2 = mk('Find');
       const u1 = buttonWorking(b1), u2 = buttonWorking(b2);
       const ids = [...document.querySelectorAll('.btnbottle clipPath')]
         .map(c => c.id);
@@ -5162,7 +5166,7 @@ function step(n) {
   //    a container it then emptied and appended it back — moving a focused
   //    input blurs it, so every keystroke ended the typing and a name came
   //    out as one letter. It also ran a full render per character, and the
-  //    render walks the shelf. And Want it / I bought it lived inside a
+  //    render walks the shelf. And Want / I bought it lived inside a
   //    collapsed fold labeled "Correct these details", which is not where
   //    anybody looks for the buy button.
   {
@@ -5207,7 +5211,7 @@ function step(n) {
          there at all. */
       /* AND IT PUTS THE SCREEN BACK. The first version rendered the
          planning screen to look at it and left the walk sitting there, so
-         every assertion after it in this same step — Want it, I bought
+         every assertion after it in this same step — Want, I bought
          it, the details block — failed on a screen that no longer had
          them. Third time one of my checks has broken what came after it
          by not restoring what it found. */
@@ -5434,7 +5438,7 @@ function step(n) {
   }
 
   step('find it searches');
-  // 11. The Find it button, and the tag that is also one.
+  // 11. The Find button, and the tag that is also one.
   {
     await page.locator('nav button[data-scr="shelf"]').click();
     await page.waitForTimeout(140);
@@ -5445,9 +5449,9 @@ function step(n) {
     if (await page.locator('#shelfList .item').count()) {
       await page.locator('#shelfList .item').first().click();
       await page.waitForTimeout(120);
-      const find = page.locator('#scr-detail button', { hasText: 'Find it' });
+      const find = page.locator('#scr-detail button', { hasText: 'Find' });
       if (!(await find.count())) {
-        failures.push('bottle: no Find it button');
+        failures.push('bottle: no Find button');
       } else {
         // It must be a real search for THIS bottle, not a bare google.com.
         const name = (await page.locator('#scr-detail h2').first()
@@ -5461,9 +5465,9 @@ function step(n) {
           return got;
         });
         if (!url || url.indexOf('google.com/search') < 0) {
-          failures.push('bottle: Find it opened ' + JSON.stringify(url));
+          failures.push('bottle: Find opened ' + JSON.stringify(url));
         } else if (url.indexOf(encodeURIComponent(name.split(' ')[0])) < 0) {
-          failures.push('bottle: Find it does not carry the bottle name: '
+          failures.push('bottle: Find does not carry the bottle name: '
             + url.slice(0, 80));
         }
       }
@@ -5822,7 +5826,7 @@ function step(n) {
           + ', want ' + head);
       }
     };
-    wantIn('Pour it', 'Your bottle');
+    wantIn('Pour', 'Your bottle');
     // The filing key must never be on the screen.
     const ids = await page.evaluate(() => {
       const c = [...document.querySelectorAll('#detailBody .sheet')]
@@ -5831,7 +5835,7 @@ function step(n) {
       return c ? /\bB\d{3,}\b/.test(c.innerText) : false;
     });
     if (ids) failures.push('bottle: the internal id is on the screen');
-    wantIn('Find it', 'Your bottle');
+    wantIn('Find', 'Your bottle');
     wantIn('+ Another', 'Your bottle');
     wantIn('Edit', '');            // under the bottle's own details card
     wantIn('Delete', '');
@@ -5994,7 +5998,7 @@ function step(n) {
     /* An ask is a CATEGORY — "A World worth owning" — and it used to be
        typed into the search box and looked up as though it were a bottle
        name. The lookup failed, and the screen then offered a verdict, an
-       Edit form and a Want it button for a whisky that does not exist. */
+       Edit form and a Want button for a whisky that does not exist. */
     // Emptied first: an earlier step types a bottle name in here, and the
     // point of this check is that clicking a CATEGORY does not put one in.
     await page.evaluate(() => { document.getElementById('shopQ').value = ''; });

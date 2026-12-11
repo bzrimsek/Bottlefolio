@@ -12996,7 +12996,7 @@ sec('§181 the App use tab names controls that exist');
     ['Read it',               'Looking at a bottle online'],
     /* Renamed in the tense pass: three screens said this three ways. */
     /* "Pour it", the one name (BZ, 2026-09-16). */
-    ['Pour it',               'Pour it'],
+    ['Pour',                  'Pour'],
     ['Remix',                 'Run a flight again'],
     // Design, not build: the tile says "Design one from scratch" and the
     // sheet it opens says "Design a flight", because "run one you
@@ -13006,8 +13006,8 @@ sec('§181 the App use tab names controls that exist');
        were moved into the section each belongs to. The help now describes
        that layout, so the labels it names have to keep existing — this is
        the same check that caught "Correct these details" and "Change". */
-    ['Find it',               'Find it, + Another'],
-    ['+ Another',             'Find it, + Another'],
+    ['Find',                  'Find, + Another'],
+    ['+ Another',             'Find, + Another'],
     /* "Edit details" since 2026-09-15, beside Edit tasting notes. */
     ['Edit details',          'Look up, Edit details, Delete'],
     ['Delete',                'Look up, Edit details, Delete']

@@ -1840,6 +1840,54 @@ go up (30f).
   in this project can see. It is `.rowsay` now, beneath the pair, taking the
   whole line.
 
+**A BUTTON SAYS THE VERB, AND "IT" IS THE FIRST THING TO GO** (2026-12-11,
+*"can we just say Pour? all buttons with IT in the text can potentially be
+shortened"*). `Pour it` wrapped to two lines in the shelf row's own column.
+Six labels lost the word - Pour, Share, Find, Photograph, Open, Want - at
+24 sites, and the rule is that a button in a ROW of controls says the verb.
+
+- **TWO KINDS KEEP IT.** The answer buttons of a confirm (`Delete it` /
+  `Keep it`, `Leave it`, `Got it`) are a SENTENCE, read as a pair, with a
+  whole dialog of room; and `Log it` stays because "Log" alone is the noun
+  for a thing this app already has. `Pour it with them` is a different
+  control and keeps its words - the rename used a negative lookahead for
+  exactly that, since a bare replace would have made it "Pour with them".
+- **SHORTENING A LABEL CAN SHRINK A CONTROL BELOW THE FLOOR.** `Pour it`
+  wrapped to two lines, which made that button accidentally tall enough;
+  one word took it to **43x40px**, under the 44 every control here is held
+  to. A label is not only words - it is the box's content, and the box was
+  sized by it.
+- **AND THE TAP SCAN COULD NOT SEE IT, because a shelf row is clickable.**
+  `outer.some(q => q.contains(n))` suppressed every control inside one,
+  which is right for a 12px icon inside a 48px button and wrong the moment
+  the inner control does something DIFFERENT - the row opens the bottle,
+  the button pours it. **A child with its own `onclick` is its own target**
+  is the rule now, and the first thing it found was a second fault nobody
+  had ever measured: the star rating control at **63x40px on all 356
+  rows**. Narrowing it by TAG instead - only a `BUTTON` or `A` suppresses
+  its children - was tried first and reported 36 findings on Home alone,
+  because a clickable SVG group genuinely IS the target for the paths
+  inside it.
+- **AND A STALE App use ENTRY IS CAUGHT BY NOTHING.** `Finish it`
+  described a control the stages slider had replaced two builds earlier.
+  The check that fails a control the app does not draw reads its own named
+  list; an entry naming a button that no longer exists is invisible to it.
+
+**AND `vino` IS WINE** (2026-12-11, *"and I dont see it"* - of a bottle
+whose cask is "Vino de Naranja Casks"). `L.CASK_COLOUR` matched `wine` and
+not its Spanish or Portuguese spelling, so a cask named in its own language
+read as a cask nobody knows and the bottle drew no colour at all. 2 of the
+catalogue's entries and 1 of BZ's owned bottlings. **The swatch also moved
+UP onto the cask's own line**, because beneath "read from the label" it
+read as belonging to that sentence rather than to the cask above it, and
+grew 16px to 22px - it is the thing somebody is meant to look at.
+
+- **AND MOVING IT BROKE THE GUARD THAT HAD JUST BEEN WRITTEN.** `.caskhue`
+  became the row holding the cask TAGS, so it exists for every bottling
+  that names a cask - and the walk asked whether that ROW was absent to
+  prove no colour was drawn. It asks for `.huechip` now. A selector that
+  names a container is a guard that stops being about the thing.
+
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
 9,414 assertions green: a Penelope question answered "nothing" above a card

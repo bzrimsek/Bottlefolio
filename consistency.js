@@ -2026,7 +2026,7 @@ check('no fixed svg id is emitted by a repeated drawing',
      claimed the second half, and read the wrong text to claim it - see the
      two checks under the list. */
   const CONTROLS = ['Photograph the label', 'Export everything', 'Export for import',
-    'Photograph it', 'Fill what is missing', 'Import a collection',
+    'Photograph', 'Fill what is missing', 'Import a collection',
     'Back up everything', 'Add to the shelf',
     /* Added with the location lookup on Taste, 2026-10-09. */
     'Find where I am',
@@ -2107,10 +2107,10 @@ check('no fixed svg id is emitted by a repeated drawing',
        is asking. 'Send it' and 'Save' are NOT listed - generic words that
        other sheets already draw, so the guard would pass on somebody
        else's button, the way 'Your shelf' would have. */
-    'Rate', 'Clear', 'Share it',
+    'Rate', 'Clear', 'Share',
     'Pour it with them', 'Ask a buddy', 'Tell a buddy',
     /* WHAT A BUDDY SUGGESTED, and the two answers to it. */
-    'Want it', 'No thanks',
+    'Want', 'No thanks',
     /* FIXING WHAT IS ALREADY WRITTEN DOWN. Rename keeps the guest's key, so
        the pours follow; the date on a log row is the way in to editing one,
        which is why it is looked up as 'Edit this pour'. */

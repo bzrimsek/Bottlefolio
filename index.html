@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.10  Build 2026-12-11 09:26 AM ET
+     Version : v2.10.11  Build 2026-12-11 09:56 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.11  2026-12-11  A button says the verb, and "it" is the first thing to go ("can we just say Pour?
 // v2.10.10  2026-12-11  A shelf row's colour now says what the row does not ("with type and proof in the list, what makes the most sense for the user?").
 // v2.10.9  2026-12-10  A bottle's actions are two lines instead of three ("could Find, Add, Delete fit one line?").
 // v2.10.8  2026-12-10  A bottle's actions are three groups and not five buttons in a queue ("add and delete are a pair.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.4  2026-12-10  Every screen in the app is measured now, and a bottle's controls are two instead of four.
 // v2.10.3  2026-12-10  Seven CSS rules were drawn by nobody, and the bottle page was measured by nothing.
 // v2.10.2  2026-12-10  Five CSS rules were cancelled by later rules of the same weight, and the gold button was the worst of them.
-// v2.10.1  2026-12-10  A kept conversation needs a way to put it down, or it is the one thing in the app nobody can undo.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -519,7 +519,7 @@ body.typing nav{display:none}
    ran past its border. A minimum width and a right margin so it never sits
    against the card edge; the NAME is what should wrap on a narrow row,
    which is what oneline already does to it. */
-.pourglass{flex:none;margin-left:6px;margin-right:2px;min-height:40px;
+.pourglass{flex:none;margin-left:6px;margin-right:2px;min-height:44px;
   min-width:56px;
   text-align:center;padding:4px 8px;
   border:1px solid var(--edge);border-radius:var(--radius);background:transparent;
@@ -529,7 +529,7 @@ body.typing nav{display:none}
    lines need 46px where one line needs 58, and those 12px are what let the
    stars beside it have the width they always needed. line-height goes back
    up because two lines at 1 touch. */
-.item.cols7 .pourglass{white-space:normal;min-width:0;line-height:1.2}
+.item.cols7 .pourglass{white-space:normal;min-width:44px;line-height:1.2}
 .pourglass:active{background:var(--gold);color:var(--paper)}
 /* Hollow until it is one, so a shelf of 325 is not a wall of gold. */
 /* 40px SQUARE. The tap sweep found three controls under the size at
@@ -539,7 +539,7 @@ body.typing nav{display:none}
    row looks different. */
 /* The empty star in the muted ink, not the line colour: at 1.66:1 on the
    card it was barely there on 325 rows. */
-.favstar{flex:none;width:40px;height:40px;padding:0;margin-left:2px;
+.favstar{flex:none;width:44px;height:44px;padding:0;margin-left:2px;
   border:none;background:transparent;color:var(--mute);font-size:16px;
   line-height:1;cursor:pointer}
 .favstar[data-on="true"]{color:var(--gold)}
@@ -2196,9 +2196,9 @@ button.respline:hover{opacity:1;text-decoration:underline}
    the whisky's own colour, bounded by --edge so its shape reads in both
    themes; the name sits beside it. */
 .caskblock{margin-top:10px}
-.caskhue{display:flex;align-items:center;gap:6px;margin-top:6px}
-.caskhue .huechip{width:16px;height:16px;border-radius:50%;flex:none;
-  border:1px solid var(--edge)}
+.caskhue{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.caskhue .huechip{width:22px;height:22px;border-radius:50%;flex:none;
+  border:1px solid var(--edge);margin-left:2px}
 .item .ty{font-weight:600}
 .t-bourbon .ty{color:var(--t-bourbon)} .t-scotch .ty{color:var(--t-scotch)}
 .t-irish .ty{color:var(--t-irish)}     .t-rye .ty{color:var(--t-rye)}
@@ -3819,8 +3819,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.10';
-const BUILD_TIME  = '2026-12-11 09:26 AM ET';
+const APP_VERSION = '2.10.11';
+const BUILD_TIME  = '2026-12-11 09:56 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10448,8 +10448,8 @@ L.FEATURES = [
      for at the point of choice; the loop is said here, once. */
   { term: 'Whose shelf counts', src: 'Taste, under Spin',
     def: 'One line under Spin saying whose shelves a suggestion has to be open on. It reads Just me, or With Bill, or With 3 buddies, and tapping it opens the names to tick — buddies only, since the question is about a shelf and a typed name has none. Pick one or several. With two or more picked it asks a second question, Any of them or All of us: whether a suggestion needs to be open on one of those shelves or on every one of them. Just me is the default and clears the rest, and a buddy who stops sharing drops out of the pick on its own. Several names are counted rather than listed because the control sits above the machine and must not grow and push it down. It is not a reel because it changes which bottles are in the running, not which is picked.' },
-  { term: 'Finish it', src: 'on the row of a bottle you own',
-    def: 'One control for a bottle leaving, sealed or open, and it asks why: finished, drain poured, gifted, traded, sold or broken. Gifted, traded and sold ask who got it — a buddy is one tap, anyone else can be typed, or you can skip it. A sealed bottle is not offered finished or drain poured. The bottle leaves your shelf and its page says what became of it — gifted to Kevrin, Sep 10. If it was the LAST one of that bottling it then asks whether the entry comes off your shelf too, so removing something is one journey rather than two.' },
+  { term: 'When a bottle leaves', src: 'the slider, at Finished',
+    def: 'Dragging a bottle to Finished asks why: finished, drain poured, gifted, traded, sold or broken. Gifted, traded and sold ask who got it — a buddy is one tap, anyone else can be typed, or you can skip it. A sealed bottle is not offered finished or drain poured. The bottle leaves your shelf and its page says what became of it — gifted to Kevrin, Sep 10. If it was the LAST one of that bottling it then asks whether the entry comes off your shelf too, so removing something is one journey rather than two.' },
   { term: 'Import an edited library', src: 'the admin page, Library',
     def: 'Export the library, edit it in a spreadsheet, bring it back. It merges rather than replaces: rows left out are untouched, and a blank cell keeps what is there. A name it does not know becomes a new entry, not a rename. It shows what would change, field by field, before anything is written.' },
   { term: 'You and them, together', src: 'Buddies, each buddy',
@@ -10668,7 +10668,7 @@ L.FEATURES = [
     def: 'Select it while logging and the whiskey goes on your wishlist with the pour. It does nothing for a whiskey already on your shelf or on the list. Leave it alone and you are still asked afterward whether it was worth it.' },
   { term: 'The pour', src: 'Out, the second card',
     def: 'A pour at a bar, a restaurant or someone\u2019s kitchen. It goes in your log but not on your shelf, so nothing you own changes. Name what you drank, several separated by commas, and where. A name with a comma survives: Colonel E.H. Taylor, Jr. stays one pour. The search reaches your shelf, the library and the lookup service. The map pin inside the Where field, Find where I am, asks the phone where it is and offers the bars, restaurants, hotels and shops within a hundred and fifty metres, nearest first, from OpenStreetMap; they join the same row as the places you have been and a buddy’s house, because all three answer one question. Tapping any of them fills the place and the kind. It offers a list rather than naming one, because a phone indoors is good to about thirty metres and that is several doors. Only the name is kept, never a coordinate, and the fix is thrown away once the question has been asked. Where fills itself from your last pour out within the last few hours, AND SAYS THAT IT HAS: the second bottle of an evening is almost always the same bar, and a field filled without a word is how a pour is filed at the one before it. Type over it if you have moved on.' },
-  { term: 'Photograph it', src: 'Out, the first card',
+  { term: 'Photograph', src: 'Out, the first card',
     def: 'Takes up to four photos, one at a time, and reads the shelf. Nothing is sent until you press it, so a bad shot costs nothing. The photos are read and thrown away, never kept, uploaded or synced.' },
   { term: 'What\u2019s in front of me', src: 'Out, the first card',
     def: 'Photograph a shelf, back bar or printed list and it reads what is there. It marks what you own and what is on your wishlist, shows menu prices, and says which is worth the pour against your shelf. Say where you are first: a bar, a friend\u2019s shelf and a shop get different answers. A low-confidence read says so.' },
@@ -10723,7 +10723,7 @@ L.FEATURES = [
       + 'and the word appears. It is NOT the color of the whisky in the '
       + 'glass: that is on the bottle’s own page, beside the cask, with '
       + 'its name under it.' },
-  { term: 'Find it, + Another', src: 'under Your bottle',
+  { term: 'Find, + Another', src: 'under Your bottle',
     def: 'They act on the BOTTLES you own rather than on the whisky. Find '
       + 'it searches for somewhere selling another one, with the name '
       + 'already typed. + Another records a second bottle of the same '
@@ -10794,26 +10794,26 @@ L.FEATURES = [
     def: 'Open it from the shelf. If anything is missing, Look up sits under the bottle\u2019s own details and names what it would fetch \u2014 tasting notes, proof, age, price, cask, distillery. It never overwrites a note you wrote, and it needs the lookup service, which this build ships. Shelf tools does the whole shelf at once.' },
   { term: 'Add a bottle without shopping for it', src: '',
     def: 'Shelf, the add icon in the header. It opens the same form Shop fills in, and nothing is looked up unless you ask \u2014 this is for a bottle in your hand whose details you know.' },
-  { term: 'Pour it', src: '',
-    def: 'Taste, tap a glass, then Pour it. The date defaults to today and takes any past date, for a flight written up the morning after. A bottle on a buddy\u2019s shelf, or inside a region of the Venn, has its own Pour it, and it asks who the pour was for with the buddies that list is about already ticked \u2014 so a glass reached from a shared shelf is written for everybody there and reaches each of their apps, rather than being logged as yours alone.' },
+  { term: 'Pour', src: '',
+    def: 'Taste, tap a glass, then Pour. The date defaults to today and takes any past date, for a flight written up the morning after. A bottle on a buddy\u2019s shelf, or inside a region of the Venn, has its own Pour it, and it asks who the pour was for with the buddies that list is about already ticked \u2014 so a glass reached from a shared shelf is written for everybody there and reaches each of their apps, rather than being logged as yours alone.' },
   { term: 'Rate', src: 'a shelf row, a log row',
     def: 'One to five, with Clear to take it back. The rung you already '
       + 'chose is marked, so changing your mind reads as a correction '
       + 'rather than a first answer. A pour out can be rated too \u2014 it '
       + 'is filed under its own name, since there is no bottling to key it '
       + 'to.' },
-  { term: 'Share it', src: 'a bottle\u2019s own page',
+  { term: 'Share', src: 'a bottle\u2019s own page',
     def: 'Three roads, and where the person is decides which. '
       + 'Pour it with them writes the pour with them in the room. '
       + 'Ask a buddy sends a text about their own bottle and remembers '
       + 'having asked, so the card on Buddies can ask later who poured. '
       + 'Tell a buddy puts it on their list with your name on it.' },
-  { term: 'Tell a buddy', src: 'Share it',
+  { term: 'Tell a buddy', src: 'Share',
     def: 'It waits on their account until they open the app. You can add a '
       + 'word, and that word becomes the reason on their row.' },
   { term: 'What a buddy suggested', src: 'Buddies',
     def: 'A card, when somebody has told you to try something. '
-      + 'Want it puts it on your wishlist with their name as the reason; '
+      + 'Want puts it on your wishlist with their name as the reason; '
       + 'No thanks clears it. Either answer takes the row away, because '
       + 'answering it is what marks it read.' },
   { term: 'Edit this pour', src: 'the date on a log row',
@@ -29750,7 +29750,12 @@ L.CASK_COLOUR = [
   [['oloroso', 'sherry', 'amontillado', 'fino'], 19],
   [['madeira', 'marsala'], 18],
   [['port', 'tawny'], 17],
-  [['bordeaux', 'burgundy', 'sauternes', 'cognac', 'armagnac', 'wine'], 15],
+  /* `vino` and `vinho` are wine. A Spanish or Portuguese cask named in its
+     own language matched nothing and the bottling read as a cask nobody
+     knows - "Vino de Naranja Casks" and "Vinho Barrique", 2 of the
+     catalogue's 324 and 1 of BZ's owned bottlings. */
+  [['bordeaux', 'burgundy', 'sauternes', 'cognac', 'armagnac', 'wine',
+    'vino', 'vinho'], 15],
   [['rum', 'maple', 'tequila', 'mezcal'], 12],
   [['mizunara', 'hungarian oak', 'chinkapin', 'chestnut'], 11],
   [['virgin oak', 'toasted', 'charred', 'char '], 10],
@@ -43164,23 +43169,23 @@ function instanceRow(b, i, total, k) {
 function caskBlock(h, p) {
   if (!p.fin) return;
   const f = el('div', 'caskblock');
+  const row = el('div', 'caskhue');
   p.fin.split('+').forEach(part => {
-    f.appendChild(el('span', 'tag ' + (p.wine ? 'wine' : 'wood'),
+    row.appendChild(el('span', 'tag ' + (p.wine ? 'wine' : 'wood'),
       L.titleCase(part)));
   });
-  f.appendChild(el('div', 'src', p.finc === 'stated'
-    ? 'confirmed from the producer'
-    : p.finc === 'from_cards' ? 'from your flight cards'
-      : 'read from the label'));
   const liq = L.liquidColour(p);
   if (liq) {
-    const row = el('div', 'caskhue');
     const sw = el('span', 'huechip');
     sw.style.background = liq.hex;
     row.appendChild(sw);
     row.appendChild(el('span', 'src', L.titleCase(liq.name)));
-    f.appendChild(row);
   }
+  f.appendChild(row);
+  f.appendChild(el('div', 'src', p.finc === 'stated'
+    ? 'confirmed from the producer'
+    : p.finc === 'from_cards' ? 'from your flight cards'
+      : 'read from the label'));
   h.appendChild(f);
 }
 
@@ -43264,7 +43269,7 @@ function showBottle(k) {
   // Where to get another one: one link with the name already in it.
   const findUrl = L.findUrl(p.name, p.dist);
   if (findUrl) {
-    const find = el('button', 'btn btn-sm ghost third', 'Find it');
+    const find = el('button', 'btn btn-sm ghost third', 'Find');
     find.title = 'Search for somewhere selling it';
     find.onclick = () => window.open(findUrl, '_blank', 'noopener');
     _act.find = find;
@@ -45116,7 +45121,7 @@ function pourAsking(k, opts) {
     m.appendChild(row);
     m.appendChild(el('div', 'src',
       'Turn them all off and it is yours alone.'));
-    const go = el('button', 'btn wide btn-gold', 'Pour it');
+    const go = el('button', 'btn wide btn-gold', 'Pour');
     go.style.marginTop = '11px';
     go.onclick = () => {
       closeModal();
@@ -45461,9 +45466,9 @@ function pourIcon(k, after) {
   const b = el('button', 'pourglass');
   b.type = 'button';
   // A word, not a glyph: every pictogram tried read as something else.
-  b.textContent = 'Pour it';
-  b.title = 'Pour it';
-  b.setAttribute('aria-label', 'Pour it');
+  b.textContent = 'Pour';
+  b.title = 'Pour this bottle';
+  b.setAttribute('aria-label', 'Pour this bottle');
   b.onclick = ev => { ev.stopPropagation(); pourAsking(k, { after: after }); };
   return b;
 }
@@ -46154,11 +46159,11 @@ function shelfPick(what, onFiles) {
       go.disabled = !shots.length;
       go.textContent = 'Read ' + what + ' · ' + shots.length
         + (shots.length === 1 ? ' photo' : ' photos');
-      add.textContent = shots.length ? 'Photograph another' : 'Photograph it';
+      add.textContent = shots.length ? 'Photograph another' : 'Photograph';
     };
 
     const add = el('button', 'btn wide');
-    add.textContent = 'Photograph it';
+    add.textContent = 'Photograph';
     add.onclick = () => {
       /* A fresh input every time: a phone that has already answered one capture
          input will sometimes not reopen the camera for the same element. */
@@ -50921,7 +50926,7 @@ function flightShopping(box, f, onChange, pouring) {
        "open it and this flight is ready" with nothing to press, which is a
        finding with no way to act. */
     if (m.sealed) {
-      const open = el('button', 'chip', 'Open it');
+      const open = el('button', 'chip', 'Open');
       open.onclick = () => {
         if (openNextSealed(m.k, null) && onChange) onChange();
       };
@@ -51262,7 +51267,7 @@ function buddiesWants(box, uids, names, plain) {
           ? 'Finishes a tasting they have set up' : w.why));
       }
       r.appendChild(left);
-      r.appendChild(el('div', 'pf', 'Find it'));
+      r.appendChild(el('div', 'pf', 'Find'));
       const url = L.findUrl(w.name, '');
       r.onclick = () => { if (url) window.open(url, '_blank', 'noopener'); };
       wc.appendChild(r);
@@ -52384,7 +52389,7 @@ function renderGaps(box) {
       if (p) {
         const op = el('button', 'chip');
         op.type = 'button';
-        op.textContent = 'Open it';
+        op.textContent = 'Open';
         op.style.marginLeft = '7px';
         op.onclick = ev => {
           ev.stopPropagation();
@@ -52533,7 +52538,7 @@ function wishCard(after) {
     // In a shop the question is where to get it: the same one-tap search.
     const url = L.findUrl(x.name, x.dist);
     if (url) {
-      const f = el('button', 'chip', 'Find it');
+      const f = el('button', 'chip', 'Find');
       f.onclick = ev => { ev.stopPropagation(); window.open(url, '_blank', 'noopener'); };
       acts.appendChild(f);
     }
@@ -52803,7 +52808,7 @@ function shopAnswer(top, bottom, q, hits) {
      here and threw a ReferenceError that killed renderShop. */
   const findUrl = L.findUrl(q, (S.shop || {}).dist);
   if (findUrl) {
-    const find = el('button', 'btn btn-sm', 'Find it');
+    const find = el('button', 'btn btn-sm', 'Find');
     find.title = 'Search for somewhere selling it';
     find.onclick = () => window.open(findUrl, '_blank', 'noopener');
     lookRow.appendChild(find);
@@ -53279,7 +53284,7 @@ function renderShop() {
     const subj = subjectPills(box, 'shop', SHOP_SUBJECT,
       id => { SHOP_SUBJECT = id; renderShop(); });
 
-    const go = el('button', 'btn wide btn-gold', 'Photograph it');
+    const go = el('button', 'btn wide btn-gold', 'Photograph');
     go.style.marginTop = '10px';
     go.onclick = () => {
       /* A bottle is a different reader, merging four sides; same branch as the
@@ -56126,7 +56131,7 @@ function fbClearNudge(id) {
    Venn, so a bottle on your own shelf had no way to tell anybody about it. */
 /* "Pour it", the one name for it, on the bottle's own page. */
 function pourBtn(k) {
-  const b = el('button', 'btn btn-sm btn-gold', 'Pour it');
+  const b = el('button', 'btn btn-sm btn-gold', 'Pour');
   b.onclick = () => pourAsking(k, { after: () => showBottle(k) });
   return b;
 }
@@ -56137,7 +56142,7 @@ function pourBtn(k) {
    The record is spread first and the key put on top, so a stale k on the
    record cannot overrule the one being drawn. */
 function shareBtn(k, p) {
-  const b = el('button', 'btn btn-sm ghost', 'Share it');
+  const b = el('button', 'btn btn-sm ghost', 'Share');
   b.onclick = () => shareBottle(Object.assign({}, p, { k: k }));
   return b;
 }
@@ -56256,7 +56261,7 @@ function nudgesCard(box) {
     left.appendChild(el('div', 'nm oneline', L.nudgeSay(r, say)));
     if (r.note) left.appendChild(el('div', 'sub', r.note));
     row.appendChild(left);
-    const yes = el('button', 'chip', 'Want it');
+    const yes = el('button', 'chip', 'Want');
     yes.type = 'button';
     yes.onclick = () => {
       S.wish = L.wishAdd(S.wish, L.nudgeWish(r, L.todayISO(), say));
@@ -56322,7 +56327,7 @@ function showPourChoice(p, who, room) {
     /* ONE PHRASE FOR ONE ACT: every button that records a pour says "Pour it". A pour is a thing you did, so it is offered only for a
        bottle you have. */
     if (held) {
-      const done = el('button', 'btn ghost wide', 'Pour it');
+      const done = el('button', 'btn ghost wide', 'Pour');
       done.onclick = () => {
         closeModal();
         /* THROUGH THE ONE DOOR. This wrote its own log entry for as long as
@@ -57285,7 +57290,7 @@ function awayLookingCard() {
   const subject = subjectPills(card, 'out', AWAY.subject || 'shelf',
     id => { AWAY.subject = id; renderAway(); });
 
-  const go = el('button', 'btn wide btn-gold', 'Photograph it');
+  const go = el('button', 'btn wide btn-gold', 'Photograph');
   go.style.marginTop = '10px';
   go.onclick = () => {
     /* A BOTTLE IS A DIFFERENT READER: merging four sides is the label reader's
@@ -57340,7 +57345,7 @@ function awayLookingCard() {
     /* Tapping it fills the log box below, so a pour is one press from being
        recorded rather than retyped. */
     if (r.name) {
-      const take = el('button', 'chip', 'Pour it');
+      const take = el('button', 'chip', 'Pour');
       take.style.marginTop = '8px';
       take.onclick = () => {
         const w = document.querySelector('#awayBody .searchrow .field');
@@ -63352,7 +63357,7 @@ function flightNotReady(f, proceed) {
          bringing one is a claim it cannot check, and a mis-tap would
          otherwise pour the whole flight with nobody asked. */
       if (!stop.length) {
-        const go = el('button', 'btn wide btn-gold', 'Pour it');
+        const go = el('button', 'btn wide btn-gold', 'Pour');
         go.style.marginTop = '11px';
         go.onclick = () => { closeModal(); proceed(); };
         m.appendChild(go);
@@ -67106,7 +67111,7 @@ function giftDraw(token, gift, host) {
       subject = id;
       drawCams();
     });
-    const go = el('button', 'btn wide btn-gold', 'Photograph it');
+    const go = el('button', 'btn wide btn-gold', 'Photograph');
     go.style.marginTop = '10px';
     go.onclick = () => giftShoot(token, gift, answer, subject);
     cams.appendChild(go);
@@ -67312,7 +67317,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.10</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.11</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
