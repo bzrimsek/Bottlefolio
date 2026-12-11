@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.16  Build 2026-12-11 12:46 PM ET
+     Version : v2.10.17  Build 2026-12-11 01:58 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.17  2026-12-11  Four faults BZ found by using the app, and the checks that could not see any of them.
 // v2.10.16  2026-12-11  A setting that decides what is offered has to reach the controls that offer it ("if off, should not be n the type selector").
 // v2.10.15  2026-12-11  The slot machine asked no door at all ("and these are not whiskey really", of a payout reading Standard Proof Cinnamon Spiced Whiskey).
 // v2.10.14  2026-12-11  The payout window is paper, not card ("white background is kinda jarring").
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.10  2026-12-11  A shelf row's colour now says what the row does not ("with type and proof in the list, what makes the most sense for the user?").
 // v2.10.9  2026-12-10  A bottle's actions are two lines instead of three ("could Find, Add, Delete fit one line?").
 // v2.10.8  2026-12-10  A bottle's actions are three groups and not five buttons in a queue ("add and delete are a pair.
-// v2.10.7  2026-12-10  L.canLock is gone.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -131,6 +131,11 @@ CHANGELOG
      One per screen, never two: boldness spent once. */
   --felt:#16231E;
   --felt-ink:#E6EAE4;
+  /* THE QUIETER INK ON CHROME, which --mute cannot be: mute flips with the
+     theme and chrome does not, so a muted line on the dark band would be
+     dark on dark by day. The value is the one the felted portrait already
+     paints its own quiet lines in; naming it adds no colour to the app. */
+  --chrome-mute:#9DB3A9;
   --nav-h:58px;
   /* THE CORNER, IN ONE PLACE. 61 corners were written out across four
      values with nothing saying which was the app's; 4px is the corner just
@@ -180,6 +185,7 @@ CHANGELOG
     /* Raised rather than inverted - the chrome stays the dark thing it is,
        lifted just enough to sit above the card at night. */
     --ink-ground:#242C26;
+    --chrome-mute:#9DB3A9;
     /* The gold has to carry on a dark card now, so the daylight gold and
        the lifted one swap roles rather than a third gold being invented. */
     --gold:#C99A3C; --gold-lit:#E2B655;
@@ -650,7 +656,12 @@ body.typing nav{display:none}
 .said.mine{justify-content:flex-end}
 .bubble{max-width:82%;padding:8px 12px;border-radius:var(--radius);line-height:1.42;
   background:var(--card);border:1px solid var(--edge)}
-.said.mine .bubble{background:var(--ink-ground);color:var(--paper);
+/* YOUR OWN WORDS ARE CHROME TEXT, NOT PAPER. The bubble's ground is
+   --ink-ground, which does NOT flip at night - and --paper does, so your
+   half of the conversation was #0E120F on #242C26, 1.32:1, invisible.
+   --felt-ink is the colour the nav bar and the section band already take on
+   that ground: 14.47 by day and 11.79 at night. */
+.said.mine .bubble{background:var(--ink-ground);color:var(--felt-ink);
   border-color:var(--ink-ground)}
 /* The portrait only against the first of a run of his lines. */
 .said.his .cooper{float:none;width:44px;height:44px;margin:0;flex:none}
@@ -2047,6 +2058,20 @@ button.respline:hover{opacity:1;text-decoration:underline}
 .advanced[open] summary::before{content:'\25be '}
 /* On the dark portrait the muted grey summary could not be read. */
 .felted .advanced summary{color:var(--felt-ink)}
+/* A HEADING THAT INTRODUCES THE CARDS UNDER IT, and so must not be a card
+   itself - drawn as one it read as a section with no content in it. It is
+   the app's own chrome, the treatment the nav bar and the toast take: 14.13
+   against the paper by day, and at night it RISES above the card rather
+   than sinking below it, which is what emphasis in the dark is. The fill
+   carries it by day and --edge carries its shape at night, where the band
+   and the card are 1.18 apart. */
+.sectionhead{background:var(--ink-ground);border:1px solid var(--edge);
+  border-radius:var(--radius);padding:11px 13px;margin-bottom:9px}
+/* THE SAME 16px THE CARDS UNDER IT USE. Outside a .sheet the heading fell
+   back to the browser's own 18.72px, which is off the app's 12/14/16/20/24
+   scale and was an eighth type setting on Home. */
+.sectionhead h3{font-size:16px;color:var(--felt-ink)}
+.sectionhead .sub{color:var(--chrome-mute)}
 .gapmore{margin-top:11px;border-top:1px solid var(--line);padding-top:9px}
 .gapmore summary{font-size:12px;color:var(--mute);cursor:pointer;
   letter-spacing:.02em;list-style:none}
@@ -2322,7 +2347,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
     gap:12px;align-items:start}
   .homemap{height:46vh}
   .payline{gap:12px}
-  .glass svg{max-width:68px}
+  .glass svg,.glass.mark .bx{max-width:68px}
   .reel .rv{font-size:16px}
 }
 @media (min-width:1000px){
@@ -2489,7 +2514,8 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
   overflow:hidden;min-height:calc(14px * 1.3 * 3)}
 /* The brand gold, because the window is pale now: --gold-lit is the light
    gold for a dark ground and reads at 2.00 on this one. */
-.glass .gp{font-size:14px;color:var(--gold);font-weight:600;margin-top:4px}
+.glass .gp{font-size:14px;line-height:1.4;color:var(--gold);font-weight:600;
+  margin-top:4px;min-height:calc(14px * 1.4)}
 .glass.empty .gn{color:var(--mute)}
 /* THE MARK IN A SLOT WITH NO POUR. Sized to the glass beside it and set back,
    so the row reads as three places with pours in some of them rather than as
@@ -2498,9 +2524,12 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
    stands in is that same near-white - inverting it there would paint pale
    ink on pale card and lose the mark entirely. */
 .glass.mark{cursor:default}
-/* THE GLASS'S OWN FOOTPRINT - 44x62 and the same 96px cap the svg takes - so
-   the mark centres where a pour would stand rather than floating above it. */
-.glass.mark .bx{aspect-ratio:44 / 62;max-width:96px;margin:0 auto;
+/* THE GLASS'S OWN FOOTPRINT - 44x62 at the SAME cap the svg takes, which is
+   56px and not the 96 this rule claimed. At 96 the box ran to the card's own
+   width, 94x132 against the glass's 56x79, so a row holding a blank stood
+   29px taller than a row of three pours and the reels above it jumped on
+   every spin. */
+.glass.mark .bx{aspect-ratio:44 / 62;max-width:56px;margin:0 auto;
   display:flex;align-items:center;justify-content:center}
 .glass.mark img{width:64%;height:auto;display:block;opacity:.38;
   filter:var(--artflip)}
@@ -3858,8 +3887,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.16';
-const BUILD_TIME  = '2026-12-11 12:46 PM ET';
+const APP_VERSION = '2.10.17';
+const BUILD_TIME  = '2026-12-11 01:58 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -3882,6 +3911,8 @@ L.isSealed = function (b) {
   return L.isOwned(b) && !L.isOpen(b) && !L.isKeeper(b);
 };
 
+/* Whether any bottle of this bottling is open, which is the test every
+   pour, reel and offer makes before a bottling can be suggested. */
 L.pourable = function (key, bottles) {
   return (bottles || []).some(b => b.k === key && L.isOpen(b));
 };
@@ -3946,6 +3977,7 @@ L.addedSay = function (n) {
     : 'Added to the shelf';
 };
 
+/* How many bottles of one bottling the shelf still holds. */
 L.ownedCount = function (key, bottles) {
   return L.myBottles(key, bottles).length;
 };
@@ -3966,6 +3998,7 @@ L.goneKeys = function (bottles) {
   return out;
 };
 
+/* How many bottles of each bottling the shelf holds, in one pass. */
 L.ownedCounts = function (bottles) {
   const out = {};
   (bottles || []).forEach(b => {
@@ -4016,6 +4049,8 @@ L.lookupWasChosen = function (saved, shipped, flagStored, flag) {
   return !!(saved && saved !== shipped);
 };
 
+/* Which lookup address to use: the one saved on this device, the one a
+   build ships, or neither. */
 L.lookupUrlFor = function (saved, shipped, mine) {
   // Somebody's own address is theirs, even when a build ships a new one.
   if (mine && saved) return saved;
@@ -4098,6 +4133,8 @@ L.asUids = function (v) {
   return Object.keys(v);
 };
 
+/* Whose shelves to ask about, the people already seen first and the
+   directory after, within a cap that says how many were dropped. */
 L.probeCandidates = function (traces, directory, cap) {
   const seen = {};
   const out = [];
@@ -4111,6 +4148,7 @@ L.probeCandidates = function (traces, directory, cap) {
   return { uids: out, capped: capped, dropped: capped ? extra.length - room : 0 };
 };
 
+/* Every bottle of one bottling that is still owned. */
 L.myBottles = function (key, bottles) {
   return (bottles || []).filter(b => b.k === key && L.isOwned(b));
 };
@@ -4278,6 +4316,8 @@ L.stateNamed = function (want) {
   return L.BOTTLE_STATES.filter(x => x[0] === want)[0] || null;
 };
 
+/* Moves one bottle to a state, answering what it was and whether it
+   moved, or why it could not. */
 L.setState = function (bottles, id, want) {
   if (!L.stateNamed(want)) {
     return { ok: false, why: 'not a state a bottle can be in' };
@@ -4293,6 +4333,8 @@ L.setState = function (bottles, id, want) {
   return { ok: true, was: was, now: want, changed: true };
 };
 
+/* Moves every bottle of many bottlings at once, counting what changed
+   and what was left alone. */
 L.bulkStatus = function (bottles, keys, want) {
   const list = bottles || [];
   const wanted = {};
@@ -4384,7 +4426,7 @@ L.shelfSummaryLine = function (sum) {
    a bottle called single malt and filed as new make is one or the other, and
    guessing writes the wrong fact into a shelf. Each row carries its own sentence
    and the key to open. */
-L.shelfFaults = function (catalog, bottles, reviewed, now) {
+L.shelfFaults = function (catalog, bottles, reviewed, now, homes) {
   const held = L.ownedCounts(bottles || []);
   const when = now || Date.now();
   const out = [];
@@ -4398,7 +4440,7 @@ L.shelfFaults = function (catalog, bottles, reviewed, now) {
        press. Same door as the library scan: L.auditVerdict, keyed
        <faultId>:<bottle>, so one fault can be settled without silencing the
        others on the same bottle. */
-    const f = L.rowFaults(p).filter(x =>
+    const f = L.rowFaults(p, homes).filter(x =>
       !L.auditVerdict(reviewed, x.id + ':' + k, when));
     if (!f.length) return;
     out.push({ k: k, name: p.name || k, n: f.length,
@@ -4559,6 +4601,8 @@ L.stampIdentities = function (bottles, library, graves) {
   return n ? { bottles: out, stamped: n } : null;
 };
 
+/* Bottlings on the shelf that are two spellings of one bottle, grouped
+   by the identity they share. */
 L.ownedTwice = function (catalog, bottles, library, graves, brands) {
   const held = L.ownedCounts(bottles || []);
   const by = {};
@@ -4585,6 +4629,8 @@ L.ownedTwiceLine = function (groups) {
       + 'Both are counted, and neither knows about the other.';
 };
 
+/* Owned bottles the catalogue files under a different entry, or under
+   none at all. */
 L.unlistedBottles = function (catalog, bottles, graves) {
   return (bottles || []).filter(b => {
     if (!L.isOwned(b)) return false;
@@ -4657,6 +4703,7 @@ L.typeGroup = function (sub) {
   return String(sub || '').trim() || 'other';
 };
 
+/* The word a category is printed as. */
 L.typeLabel = function (sub) {
   const key = String(sub || '').toLowerCase().trim();
   /* A CATEGORY NOBODY FILLED IN IS STILL A GROUP ON A CHART. This returned ''
@@ -4672,6 +4719,8 @@ L.typeLabel = function (sub) {
   return String(sub || '').replace(/\b[a-z]/g, c => c.toUpperCase());
 };
 
+/* The shelf's categories as books on a shelf, whisky first and the bar
+   at the end. */
 L.shelfTypeTiles = function (catalog, counts) {
   const by = {};
   Object.keys(catalog || {}).forEach(k => {
@@ -4775,12 +4824,15 @@ L.ownedWhiskies = function (catalog, bottles) {
   return L.ownedProducts(catalog, bottles).filter(L.isWhisky);
 };
 
+/* The catalogue narrowed to the bottlings actually owned. */
 L.ownedCatalog = function (catalog, bottles) {
   const out = {};
   L.ownedProducts(catalog, bottles).forEach(p => { out[p.k] = p; });
   return out;
 };
 
+/* The commonest value of a field across rows, with its count and how
+   many different values there were. */
 L.topOf = function (rows, of) {
   const tally = {};
   (rows || []).forEach(r => {
@@ -4987,6 +5039,7 @@ L.premiumText = function (r) {
   return 'about MSRP';
 };
 
+/* What a secondary price is as a multiple of the maker's. */
 L.premium = function (msrp, secondary) {
   if (!msrp || !secondary || msrp <= 0 || secondary <= 0) return null;
   return Math.round((secondary / msrp) * 100) / 100;
@@ -5000,6 +5053,7 @@ L.EXITS = ['finished', 'drain pour', 'gifted', 'traded', 'sold', 'broken',
 /* A correction to the record rather than an end to a bottle. */
 L.isCleanup = function (reason) { return reason === 'adjusted'; };
 
+/* Whether a pour emptied the bottle. */
 L.isDrain = function (reason) { return reason === 'drain pour'; };
 
 /* WHAT HAPPENED TO THE ONE THAT IS NOT THERE. */
@@ -5078,6 +5132,7 @@ L.queryTerms = function (q) {
   return out;
 };
 
+/* A search term together with the terms it also means. */
 L.expandQuery = function (q) {
   const t = String(q || '').toLowerCase().trim();
   if (!t) return [];
@@ -5146,6 +5201,7 @@ L.matchesSearch = function (p, q) {
   return !words.length || words.every(w => L.matchesQuery(p, w));
 };
 
+/* Whether a bottling answers a search, phrase and synonyms included. */
 L.matchesQuery = function (p, q, idOnly) {
   const hay = L.searchText(p, idOnly);
   const words = String(q || '').toLowerCase().trim().split(/\s+/)
@@ -5181,6 +5237,7 @@ L.joinHits = function (first, second) {
   return out;
 };
 
+/* The shelf narrowed by every filter at once. */
 L.shelfFilter = function (products, bottles, opts, index) {
   const o = opts || {};
   // Built once when the caller has not, rather than walking the whole shelf
@@ -5299,6 +5356,7 @@ L.SORT_COLUMNS = {
 /* Which way each sort runs: up is A to Z and smallest first. */
 L.SORT_DOWN = { namez: 1, subz: 1, proofd: 1, price: 1, have: 1, age: 1 };
 
+/* The sort a column moves to when its header is pressed again. */
 L.nextSort = function (col, current) {
   const ids = L.SORT_COLUMNS[col];
   if (!ids) return current;
@@ -5318,6 +5376,7 @@ L.sortMark = function (col, current) {
   return L.SORT_DOWN[current] ? '\u2193' : '\u2191';
 };
 
+/* The shelf in the order one sort asks for. */
 L.shelfSort = function (products, id, bottles) {
   const by = (products || []).slice();
   const name = (a, b) => (a.name || '').localeCompare(b.name || '');
@@ -5470,11 +5529,14 @@ L.CASE_FIXED = {
 L.NAME_SMALL = ['a', 'an', 'and', 'the', 'of', 'or', 'in', 'on', 'at',
                 'to', 'for', 'from', 'by', 'with', 'de', 'du', 'la', 'le'];
 
+/* Whether a string carries both cases, which means somebody chose its
+   shape and it must not be recased. */
 L.carriesCase = function (s) {
   const t = String(s || '');
   return /\p{Lu}/u.test(t) && /\p{Ll}/u.test(t);
 };
 
+/* A name typed in one case, recased the way a label prints it. */
 L.tidyName = function (s) {
   const raw = String(s === null || s === undefined ? '' : s).trim();
   if (!raw) return '';
@@ -5523,6 +5585,7 @@ L.tidyNote = function (s) {
     (m, lead, ch) => lead + ch.toUpperCase());
 };
 
+/* The words that stay capitalized wherever they appear in a name. */
 L.PROPER = ['islay', 'speyside', 'highland', 'lowland', 'campbeltown',
             'scotch', 'irish', 'tennessee', 'kentucky', 'american', 'japanese',
             'canadian', 'americans', 'ardbeg', 'laphroaig', 'cairdeas', 'aberlour',
@@ -5563,6 +5626,7 @@ L.sentenceCase = function (s) {
   return joined.charAt(0).toUpperCase() + joined.slice(1);
 };
 
+/* A phrase cased as a title, keeping the spellings a house uses. */
 L.titleCase = function (s) {
   if (s === null || s === undefined || s === '') return '';
   const whole = String(s).trim().toLowerCase();
@@ -5615,6 +5679,7 @@ L.REEL_HELP = {
   }]
 };
 
+/* The four reels of the slot machine and every face each one can show. */
 L.REELS = [
   { id: 'proof', label: 'Proof', faces: [
     { v: 'any',     t: 'Any' },
@@ -5678,6 +5743,8 @@ L.TYPES = ['bourbon', 'tennessee', 'rye', 'wheat', 'malt',
    not a whiskey. It is still a bottle on the shelf and still counted as
    one - that is inventory, which is a different question. */
 
+/* The categories that are not whiskey, which is the one place that says
+   which they are. */
 L.NOT_WHISKY = ['rum', 'vodka', 'gin', 'mezcal', 'tequila', 'liqueur',
   'flavored',
                 'brandy', 'other'];
@@ -5707,6 +5774,7 @@ L.whiskyFirst = function (subA, subB) {
     - (L.isWhisky({ sub: subB }) ? 0 : 1);
 };
 
+/* Whether a bottling is whiskey rather than something off the bar shelf. */
 L.isWhisky = function (p) {
   /* BY ELIMINATION, ON PURPOSE. A bottle added a minute ago has no category
      yet and is still a whisky worth asking about, so this stays generous:
@@ -5726,9 +5794,11 @@ L.STYLES = ['anejo', 'blended', 'blended malt', 'bourbon', 'canadian',
             'flavored', 'new make', 'rye', 'single grain', 'single malt',
             'single pot still', 'tennessee', 'wheat'];
 
+/* The Scotch regions, as the map and every chart name them. */
 L.SCOTCH_REGIONS = ['Islay', 'Speyside', 'Highland', 'Islands',
                     'Lowland', 'Campbeltown'];
 
+/* Whether a bottling matches one face of one reel. */
 L.faceMatch = function (reelId, face, p) {
   if (!face || face === 'any') return true;
   if (reelId === 'proof') {
@@ -5780,6 +5850,7 @@ L.reelsFixed = function (reels, offerAll) {
   return out;
 };
 
+/* Which face of each reel a bottling shows. */
 L.facesOf = function (p) {
   const out = {};
   L.REELS.forEach(reel => {
@@ -5869,6 +5940,7 @@ L.WAYS_IN = [
       + 'Only Drams, a spreadsheet of your own, or a backup from here.' }
 ];
 
+/* What the machine says about who it is picking for. */
 L.matchWhoSay = function (who, names) {
   const n = (who || []).length;
   if (!n) return L.SOLO_SAY;
@@ -5960,6 +6032,7 @@ L.sharedPourable = function (mine, theirs, all) {
   return out;
 };
 
+/* Every pourable bottling the four reels agree on. */
 L.reelMatches = function (catalog, bottles, reels, history, opts) {
   const o = opts || {};
   // The payline obeys the same constraint as the spin, or glasses fill with
@@ -6055,6 +6128,7 @@ L.glassSlots = function (hits) {
 // Three Miles Apart (Ardbeg, Lagavulin, Laphroaig) a flight.
 L.MAP_LAT0 = 56.8;
 
+/* A longitude and latitude as the map's own coordinates. */
 L.project = function (lon, lat) {
   return [lon * Math.cos(L.MAP_LAT0 * Math.PI / 180), -lat];
 };
@@ -6101,6 +6175,7 @@ L.geoIndex = function (table) {
   return out;
 };
 
+/* Where a bottling's house is, the distillery first and the brand after. */
 L.geoFor = function (p, index) {
   if (!p || !index) return undefined;
   /* THE DISTILLERY FIRST: a brand's pin stands in for the place that made
@@ -6194,6 +6269,8 @@ L.PIN_FAN = 0.0075;
 L.PIN_MIN = 0.012;      // smallest pin, as a fraction of the map width
 L.PIN_MAX = 0.045;      // largest pin, same units
 
+/* How big a pin is drawn, sized by area so a big count does not swamp
+   the map. */
 L.pinRadius = function (n, span, maxN) {
   const s = span || 100;
   const top = Math.max(maxN || n || 1, 1);
@@ -6211,6 +6288,7 @@ L.mapFont = function (span, kind) {
 // by the tightest cluster: Bardstown's distilleries need about 5,100x.
 L.MAP_ZOOM = { min: 1, max: 5200 };
 
+/* A zoom held inside the map's limits. */
 L.clampZoom = function (z) {
   return Math.min(L.MAP_ZOOM.max, Math.max(L.MAP_ZOOM.min, z));
 };
@@ -6219,6 +6297,7 @@ L.clampZoom = function (z) {
 // States fills the window; a US view with no distilleries was a dead chip.
 L.DETAIL = { states: 4, pins: 8, coast: 26 };
 
+/* What the map draws at a given zoom. */
 L.detailAt = function (zoom) {
   return {
     countries: zoom < L.DETAIL.pins,
@@ -6281,6 +6360,8 @@ L.nearestPin = function (pins, x, y, maxDist) {
 L.LABEL_EM = 0.55;      // a character's width, as a fraction of the size
 L.LABEL_LINE = 1.15;    // and its line height
 
+/* Which pin names can be drawn without overlapping, the biggest pin
+   keeping its name. */
 L.labelPick = function (items, font) {
   const f = Number(font) || 0;
   if (!f || !(items || []).length) return [];
@@ -6414,12 +6495,14 @@ L.tapRadius = function (r, want, gap) {
   return Math.max(r, Math.min(want, gap / 2));
 };
 
+/* The pins inside the current view, and the biggest count among them. */
 L.pinsInView = function (catalog, coords, bottles, subs, view) {
   const pins = L.mapPins(catalog, coords || {}, bottles, subs)
     .filter(p => !view || L.inView(p.lon, p.lat, view));
   return { pins: pins, maxN: pins.reduce((m, p) => Math.max(m, p.total), 1) };
 };
 
+/* Whether a point falls inside the view, with a margin around it. */
 L.inView = function (lon, lat, view, pad) {
   const [x, y] = L.project(lon, lat);
   const m = (pad === undefined ? 0.15 : pad);
@@ -6460,11 +6543,60 @@ L.zoomAbout = function (view, full, factor, fx, fy) {
 /* --- map layers ------------------------------------------------------ */
 
 
+/* Which country a bottling belongs to. */
+/* WHERE EVERY HOUSE THE MAP KNOWS ACTUALLY IS, as one house-key to country
+   table. The three coordinate layers each stand for one country - the same
+   mapping L.mapPlaces draws them with - and worldDist names its own. Built
+   once and handed in, because the engine holds no data of its own. */
+L.houseCountries = function (mapdata) {
+  const md = mapdata || {};
+  const out = {};
+  const put = (table, c) => Object.keys(table || {}).forEach(n => {
+    const id = L.houseKey(n);
+    /* THE FIRST SPELLING WINS, the rule L.geoIndex already follows, so a
+       house listed in two tables answers the same whichever is read first. */
+    if (id && !(id in out) && c) out[id] = c;
+  });
+  put(md.usDistilleries, 'United States');
+  put(md.stateOf, 'United States');
+  put(md.distilleries, 'Scotland');
+  put(md.ieDistilleries, 'Ireland');
+  Object.keys(md.worldDist || {}).forEach(n => {
+    const id = L.houseKey(n);
+    if (id && !(id in out)) out[id] = md.worldDist[n];
+  });
+  return out;
+};
+
+/* THE COUNTRY A CATEGORY CLAIMS AGAINST THE COUNTRY ITS HOUSE IS IN. A
+   bourbon is made in the United States and a Scotch in Scotland - those are
+   the law, not a preference - so a bottling whose own distillery sits in
+   another country is filed under the wrong category. Found by reading the
+   real catalogue: a Teeling single pot still filed as bourbon, two
+   Australian malts filed as american single malt, and a Canadian rye filed
+   as rye, none of which any check could see. L.regionFault is the same
+   question asked of the REGION and catches only the Scotch pair, because a
+   row carrying no region tells it nothing - and 562 of 822 carry none.
+   ANSWERS NOTHING WHERE THE HOUSE IS UNKNOWN, which is the dangerous
+   direction: against an empty table every bottling would look misfiled. */
+L.homeFault = function (p, houses) {
+  const e = p || {};
+  const says = L.SUB_COUNTRY[e.sub];
+  if (!says || !houses) return null;
+  const at = L.geoFor(e, houses);
+  if (!at || at === says) return null;
+  const house = e.dist || e.brand || '';
+  return { id: 'homecountry',
+    say: house + ' is in ' + at + ', and ' + e.sub + ' is made in ' + says,
+    text: e.name + ' \u2014 ' + e.sub + ', but ' + house + ' is in ' + at };
+};
+
 L.countryOf = function (p, subCountry, worldDist) {
   return L.geoFor(p, L.geoIndex(worldDist))
     || (subCountry && subCountry[p.sub]) || null;
 };
 
+/* How many owned bottlings each country holds. */
 L.countryCounts = function (catalog, subCountry, worldDist, bottles) {
   /* WHAT YOU OWN, not what the app knows about. */
   const own = L.ownedCounts(bottles);
@@ -6480,8 +6612,11 @@ L.countryCounts = function (catalog, subCountry, worldDist, bottles) {
   return Object.values(by).sort((a, b) => b.total - a.total);
 };
 
+/* The categories made in the United States, which is what puts a bottling
+   on a state rather than only on a country. */
 L.US_SUBS = ['bourbon', 'rye', 'tennessee', 'wheat', 'american single malt', 'flavored'];
 
+/* How many owned American bottlings each state holds. */
 L.stateCounts = function (catalog, stateOf, bottles) {
   /* Owned only, as with the countries and the pins. */
   const own = L.ownedCounts(bottles);
@@ -6561,6 +6696,7 @@ L.COLUMN_SCORERS = {
   proof: function (v) { return L.readProof(v) !== null; }
 };
 
+/* Which column of an imported file holds which field. */
 L.matchColumns = function (header, body) {
   const cand = {};
   header.forEach((raw, i) => {
@@ -6621,6 +6757,8 @@ L.NOT_SPIRITS = ['beer', 'ale', 'lager', 'stout', 'ipa', 'cider',
   'sparkling', 'port wine', 'sherry wine', 'vermouth', 'sake', 'mead',
   'seltzer', 'hard seltzer', 'cocktail', 'soda', 'water'];
 
+/* Every spelling of a category an imported file may use, and the one this
+   app files it under. */
 L.SUB_ALIASES = {
   'bourbon': 'bourbon', 'straight bourbon': 'bourbon', 'american whiskey': 'bourbon',
   'rye': 'rye', 'straight rye': 'rye', 'rye whiskey': 'rye',
@@ -6644,6 +6782,8 @@ L.SUB_ALIASES = {
   'eau de vie': 'brandy', 'pisco': 'brandy'
 };
 
+/* The category a written value means, by the whole value and then by a
+   word inside it. */
 L.readSub = function (raw) {
   const s = String(raw || '').trim().toLowerCase();
   if (!s) return null;
@@ -6713,6 +6853,8 @@ L.importKey = function (name) {
     .replace(/\b0?\.7\s?l\b/gi, ' '));
 };
 
+/* An imported file read into rows this app can act on, each one marked
+   with what it would do. */
 L.prepareImport = function (rows, catalog, canLookUp) {
   if (!rows || rows.length < 2) {
     return { cols: {}, rows: [], fatal: 'The file has no rows under its header.' };
@@ -6798,6 +6940,7 @@ L.prepareImport = function (rows, catalog, canLookUp) {
    are not a difference. */
 L.IMPORT_FIELDS = ['proof', 'dist', 'sub', 'age', 'msrp', 'fin'];
 
+/* Which fields an imported row would change on a bottle already owned. */
 L.importChanges = function (row, owned) {
   const out = [];
   L.IMPORT_FIELDS.forEach(f => {
@@ -6813,6 +6956,7 @@ L.importChanges = function (row, owned) {
 };
 
 
+/* How many rows of an import fall to each action. */
 L.importSummary = function (prep) {
   const c = { add: 0, same: 0, update: 0, duplicate: 0, skip: 0, lookup: 0 };
   (prep.rows || []).forEach(r => { c[r.action] = (c[r.action] || 0) + 1; });
@@ -6823,6 +6967,7 @@ L.importSummary = function (prep) {
 L.TEMPLATE_COLS = ['name', 'distillery', 'proof', 'category', 'age', 'finish',
                    'msrp', 'secondary', 'paid', 'size', 'status', 'notes'];
 
+/* The example file somebody downloads before filling one in. */
 L.templateCSV = function () {
   const head = L.TEMPLATE_COLS.join(',');
   const rows = [
@@ -6988,6 +7133,8 @@ L.noteMerge = function (existing, found) {
   return added ? kept : null;
 };
 
+/* Which of the gaps asked about an answer actually closes, judged by the
+   same rule that counts them open. */
 L.gapsClosed = function (got, missing) {
   if (!got || !(missing || []).length) return [];
   /* An answer closes a gap when the slot would no longer be open with the
@@ -7000,6 +7147,7 @@ L.gapsClosed = function (got, missing) {
   return missing.filter(gap => L.slotOpen({}, gap) && !L.slotOpen(answer, gap));
 };
 
+/* Which fields a lookup came back with. */
 L.lookupFilled = function (res) {
   if (!res) return [];
   const has = k => res[k] !== null && res[k] !== undefined && res[k] !== '';
@@ -7200,6 +7348,7 @@ L.parseDelimited = function (text) {
   return L.parseCSV(csv);
 };
 
+/* The column names a receipt or order file may use for each field. */
 L.RECEIPT_HEADERS = {
   date: ['order date', 'date', 'purchased', 'purchase date'],
   name: ['bottle / product description', 'product', 'bottle', 'description',
@@ -7208,6 +7357,8 @@ L.RECEIPT_HEADERS = {
   shop: ['retailer / merchant', 'retailer', 'merchant', 'store', 'shop']
 };
 
+/* Which column of a receipt holds which field, or nothing where the two
+   it must have are missing. */
 L.receiptColumns = function (header) {
   const cols = {};
   (header || []).forEach((h, i) => {
@@ -7243,6 +7394,7 @@ L.ageCell = function (p) {
   return v ? String(v) : '\u2014';
 };
 
+/* A proof as a cell prints it, with a dash where there is none. */
 L.proofCell = function (p) {
   const v = p && p.proof;
   return (v === null || v === undefined || v === '') ? '—' : String(v);
@@ -7291,6 +7443,7 @@ L.errorKind = function (e) {
 };
 
 
+/* What went wrong, in words somebody can act on. */
 L.plainError = function (e, fallback) {
   const kind = L.errorKind(e);
   if (kind === 'denied') return 'Your account is not allowed to do that.';
@@ -7350,6 +7503,7 @@ L.matchWords = function (x) {
     .filter((w, i, all) => all.indexOf(w) === i);
 };
 
+/* How far two names agree, as a share of the words in them. */
 L.nameOverlap = function (a, b) {
   const at = L.matchWords(a), bt = L.matchWords(b);
   if (!at.length || !bt.length) return 0;
@@ -7366,6 +7520,8 @@ L.nameOverlap = function (a, b) {
   return shared / lo;
 };
 
+/* Which bottling each receipt row is for, and whether that bottle already
+   carries a price. */
 L.matchReceipts = function (rows, catalog, bottles) {
   const prods = Object.values(catalog || {});
   const held = L.ownedCounts(bottles || []);
@@ -7410,6 +7566,8 @@ L.receiptUpdates = function (matches, picked, bottles) {
   return out;
 };
 
+/* The bottle's price out of pasted offer text, ignoring the numbers that
+   are not one. */
 L.offerPrice = function (text) {
   const raw = String(text || '');
   const hits = [];
@@ -7457,6 +7615,8 @@ L.finFromName = function (text) {
   return woods.join('+');
 };
 
+/* What a pasted offer says about the bottle: house, age, proof and the
+   rest, read out of its own words. */
 L.offerFacts = function (text, catalog) {
   const raw = String(text || '');
   if (!raw.trim()) return null;
@@ -7556,6 +7716,7 @@ L.offerTitle = function (names, facts) {
  * undescribed ones arrive. */
 L.SHELF_LEAN_BAND = { low: 0.1, high: 0.55 };
 
+/* The flavor families a shelf leans toward without being built on. */
 L.shelfLeans = function (profile) {
   const t = profile || {};
   const flav = t.flavour || [];
@@ -7585,6 +7746,7 @@ L.shelfLeans = function (profile) {
  * Stored as one entry per PAIR, winner as the value, so answering the same
  * pair twice corrects it rather than counting twice. */
 
+/* One key for a pair of terms, whichever order they are given in. */
 L.tastePairKey = function (a, b) {
   const x = String(a || ''), y = String(b || '');
   return (x < y ? x + '|' + y : y + '|' + x);
@@ -7647,6 +7809,7 @@ L.TASTE_TERMS = ['malt', 'almond', 'cherry', 'apple', 'floral', 'mint',
   'peat', 'tobacco', 'oak', 'cinnamon', 'pepper', 'vanilla', 'honey',
   'cream', 'wine'];
 
+/* The terms a taste pair may be drawn from. */
 L.tasteCandidates = function (profile) {
   if (!((profile || {}).flavour || []).length) return [];
   return L.TASTE_TERMS.slice();
@@ -7722,10 +7885,13 @@ L.tasteBeats = function (answers) {
   return beat;
 };
 
+/* Whether a pair has already been answered, in either direction. */
 L.tasteSettled = function (beat, a, b) {
   return !!((beat[a] && beat[a][b]) || (beat[b] && beat[b][a]));
 };
 
+/* The next two terms to put against each other, with an answered pair
+   asked again every so often. */
 L.tastePair = function (profile, answers, avoid) {
   const cands = L.tasteCandidates(profile);
   if (cands.length < 2) return null;
@@ -7803,6 +7969,7 @@ L.tasteWinner = function (value) {
   return parts[parts.length - 1] || '';
 };
 
+/* How many terms an answer holds, which is how often that pair was asked. */
 L.tasteTimes = function (value) {
   if (value === undefined || value === null || value === '') return 0;
   return String(value).split('>').length;
@@ -7916,6 +8083,8 @@ L.tasteProgress = function (answers) {
           + 'it.' };
 };
 
+/* The next taste question, the repeat check, and whether anything is left
+   to ask. */
 L.tasteAsk = function (profile, answers, avoid) {
   const check = L.tasteHoldout(answers);
   const pair = L.tastePair(profile, answers, avoid);
@@ -7928,6 +8097,8 @@ L.tasteAsk = function (profile, answers, avoid) {
   };
 };
 
+/* What a shop listing is worth to this shelf, with the reasons said out
+   loud. */
 L.judgeListing = function (facts, title, catalog, bottles, axes, profile) {
   const f = facts || {};
   /* `profile` when the caller already has one, rather than rebuilding the
@@ -8027,6 +8198,7 @@ L.judgeListing = function (facts, title, catalog, bottles, axes, profile) {
   };
 };
 
+/* Every name in an offer, ranked by what it is worth to this shelf. */
 L.rankOffer = function (names, catalog, bottles, wish, axes, flights) {
   const cat = catalog || {};
   const held = L.ownedCounts(bottles || []);
@@ -8212,6 +8384,7 @@ L.whiskyEvidence = function (raw, line, catalog, houses) {
   return null;
 };
 
+/* Every bottle name in a block of pasted offer text. */
 L.offerNames = function (text, catalog, aliases) {
   const raw = String(text || '');
   if (!raw.trim()) return [];
@@ -8306,17 +8479,21 @@ L.offerNames = function (text, catalog, aliases) {
 L.CLASS_WORDS = ['bourbon', 'malt', 'rye', 'scotch', 'irish', 'wheat',
   'corn'];
 
+/* Which named classes a bottle name carries, such as bottled-in-bond or
+   cask strength. */
 L.classesIn = function (name) {
   const words = L.rawNorm(name).split(' ');
   return L.CLASS_WORDS.filter(c => words.indexOf(c) >= 0);
 };
 
+/* Whether two names state classes that cannot both be one bottle. */
 L.classesDiffer = function (a, b) {
   const x = L.classesIn(a), y = L.classesIn(b);
   if (!x.length || !y.length) return false;
   return !x.some(c => y.indexOf(c) >= 0);
 };
 
+/* Every proof or ABV written into a name. */
 L.proofsIn = function (name) {
   const out = [];
   String(name || '').replace(
@@ -8325,12 +8502,15 @@ L.proofsIn = function (name) {
   return out;
 };
 
+/* Whether two names state proofs that cannot both be one bottle. */
 L.proofsDiffer = function (a, b) {
   const x = L.proofsIn(a), y = L.proofsIn(b);
   if (!x.length || !y.length) return false;
   return !x.some(n => y.indexOf(n) >= 0);
 };
 
+/* Whether two names are one bottling, once stated proofs and classes have
+   had their say. */
 L.sameName = function (a, b) {
   const x = L.shopNorm(String(a || ''));
   if (!x || x !== L.shopNorm(String(b || ''))) return false;
@@ -8375,6 +8555,8 @@ L.repoint = function (bottles, moves) {
     ? Object.assign({}, b, { k: m[b.k] }) : b);
 };
 
+/* Moves custom entries that have collided with the shipped catalogue,
+   carrying their facts across as edits. */
 L.healCollisions = function (custom, base, bottles, edits) {
   const moves = L.collidedCustom(custom, base);
   if (!moves.length) return null;
@@ -8498,6 +8680,8 @@ L.shopNorm = function (s, brands) {
   return out;
 };
 
+/* The catalogue searched the way a shop box is typed into, scoring the
+   name and the house apart. */
 L.shopSearch = function (q, catalog, limit) {
   const t = L.shopNorm(q);
   if (t.length < 2) return [];
@@ -8565,11 +8749,13 @@ L.shopSearch = function (q, catalog, limit) {
 // are already mass nouns or end in a sibilant stay as they are.
 L.NO_PLURAL = ['scotch', 'irish', 'wheat', 'world', 'tequila', 'canadian',
                'japanese', 'american single malt', 'flavored'];
+/* A word in its plural, for the few that take bottles instead. */
 L.plural = function (word, n) {
   if (n === 1) return word;
   return L.NO_PLURAL.indexOf(word) >= 0 ? word + ' bottles' : word + 's';
 };
 
+/* The middle of a set of numbers. */
 L.median = function (nums) {
   const a = (nums || []).slice().sort((x, y) => x - y);
   if (!a.length) return 0;
@@ -8635,6 +8821,7 @@ L.matchFacts = function (x, catalog) {
    every other label is silent. */
 L.SUB_FAMILY = { bourbon: 'bourbon', tennessee: 'bourbon', rye: 'rye',
   scotch: 'scotch' };
+/* The family a category belongs to. */
 L.subFamily = function (sub) {
   return L.SUB_FAMILY[String(sub || '').toLowerCase()] || null;
 };
@@ -8658,6 +8845,8 @@ L.factsAgree = function (field, x, y) {
   return String(x) === String(y);
 };
 
+/* Whether two records are the same bottling, by the facts that identify
+   one rather than by its name. */
 L.sameBottle = function (a, b, catalog, brands) {
   const A = L.matchFacts(a, catalog);
   const B = L.matchFacts(b, catalog);
@@ -8722,6 +8911,8 @@ L.ownsIt = function (name, catalog, bottles, loose, facts) {
   return { key: k, count: held[k], open: L.pourable(k, bottles || []) };
 };
 
+/* What a candidate bottle would be on this shelf: what is already held,
+   what sits beside it, and what it would make possible. */
 L.shelfFit = function (cand, catalog, bottles, flights) {
   const out = { findings: [], own: null, neighbors: [], pairs: [] };
   /* THE SHELF IS WHAT YOU HOLD, not the catalog, which carries the shared
@@ -8913,6 +9104,7 @@ L.ALLOCATED = [
 L.SCAR_FIND = { standard: 'shelf', batched: 'shelf',
                 limited: 'hunt', exclusive: 'allocated' };
 
+/* How hard a bottle is to find, read from its name and its scarcity. */
 L.findability = function (name, product) {
   if (L.ALLOCATED.some(re => re.test(String(name || '')))) return 'allocated';
   const scar = product && product.scar;
@@ -8926,6 +9118,8 @@ L.findRank = function (find) {
   return r === undefined ? L.FIND_RANK.unknown : r;
 };
 
+/* The groups a shelf-fit finding falls into, and the heading each one is
+   printed under. */
 L.FIT_GROUPS = [
   ['have',    'You have this'],
   ['flight',  'It completes a flight'],
@@ -8963,6 +9157,7 @@ L.fitByGroup = function (fit) {
    outranks a model recalling it. Empty when nothing is worth paying for. */
 L.LABEL_FILLABLE = ['dist', 'sub', 'region', 'fin', 'age', 'mash'];
 
+/* Which label fields a photograph still has not filled. */
 L.labelGaps = function (fields, known) {
   const f = fields || {};
   const p = known || {};
@@ -8989,6 +9184,8 @@ L.candFill = function (cand, catalog) {
   return c;
 };
 
+/* A candidate judged on the shelf and on the palate at once, with the
+   quadrant the two answers put it in. */
 L.fitTwoWays = function (cand, catalog, bottles, flights, axes, profile) {
   const c = L.candFill(cand, catalog);
   const fit = L.shelfFit(c, catalog || {}, bottles || [], flights || []);
@@ -9035,6 +9232,7 @@ L.fitTwoWays = function (cand, catalog, bottles, flights, axes, profile) {
   };
 };
 
+/* The one sentence a shelf fit comes down to. */
 L.fitVerdict = function (fit) {
   // Owning it settles the question first, in BZ's words and
   // true of the bottle: never "open" of a sealed one.
@@ -9131,6 +9329,8 @@ L.TASTING = [
  ]}
 ];
 
+/* The whiskey reference: every section, term and definition the guide and
+   the quiz both read. */
 L.WHISKEY = [
  { section: 'How whiskey got here',
    note: 'Eight moments that decided what may be called whiskey.',
@@ -9339,6 +9539,7 @@ L.QUIZ_GROUPS = ['TASTING', 'WHISKEY', 'REFERENCE'];
    a wrong answer it is the one nobody would ever pick. */
 L.QUIZ_SKIP = ['Other'];
 
+/* Every term the quiz may ask about, drawn from the reference sections. */
 L.quizBank = function () {
   const out = [];
   L.QUIZ_GROUPS.forEach(g => {
@@ -9371,6 +9572,7 @@ L.quizRank = function (term) {
   return h;
 };
 
+/* The quiz bank in the order terms are asked. */
 L.quizOrder = function (bank) {
   return (bank || []).slice().sort((a, b) =>
     L.quizRank(a.term) - L.quizRank(b.term)
@@ -9394,11 +9596,13 @@ L.QUIZ_NOT_WITH = [
   ['Matched pair', 'Variable']
 ];
 
+/* Whether two terms are too close to stand in one question. */
 L.quizClashes = function (a, b) {
   return L.QUIZ_NOT_WITH.some(pair =>
     (pair[0] === a && pair[1] === b) || (pair[0] === b && pair[1] === a));
 };
 
+/* The next quiz question, rotating through the three shapes. */
 L.quizNext = function (quiz, bank) {
   const order = L.quizOrder((bank && bank.length) ? bank : L.quizBank());
   if (order.length < 4) return null;
@@ -9574,6 +9778,7 @@ L.QUIZ_NOUNS = {
    only barred from standing as an example of the kind. */
 L.QUIZ_NOT_EXAMPLE = ['Islands'];
 
+/* Invented names a section can borrow when a real one would be unfair. */
 L.QUIZ_DECOYS = {
   'Scotch regions': ['Strathbrae', 'Glenmorrie', 'Dunveagh'],
   'Categories \u2014 defined in law': ['Barley bourbon', 'Malted bourbon'],
@@ -9935,6 +10140,7 @@ L.QUIZ_TRICKS = [
     why: 'It is one barrel, chosen by that shop. When it is gone it does not come back, and the next pick of the same whiskey can taste noticeably different.' }
 ];
 
+/* A which-one-does-not-belong question out of one section. */
 L.quizOdd = function (quiz, bank) {
   const order = L.quizOrder((bank && bank.length) ? bank : L.quizBank());
   const usable = Object.keys(L.QUIZ_NOUNS)
@@ -10034,6 +10240,7 @@ L.quizTopic = function (q, bank) {
     .filter(t => L.quizCites(text, t))[0] || '';
 };
 
+/* A true-or-false question built from a sentence of the reference. */
 L.quizTrueFalse = function (quiz, bank) {
   const order = L.quizOrder((bank && bank.length) ? bank : L.quizBank());
   const all = order.filter(L.quizAskable);
@@ -10127,6 +10334,7 @@ L.quizRecord = function (quiz, q, chose, todayISO) {
   };
 };
 
+/* How the quiz has gone so far, in words. */
 L.quizTally = function (quiz) {
   const q = quiz || {};
   return q.asked ? q.right + ' right of ' + q.asked + ' tried' : '';
@@ -10147,6 +10355,7 @@ L.quizSentences = function (text) {
     .map(s => s.trim()).filter(Boolean);
 };
 
+/* Whether a sentence gives the answer away by naming the term. */
 L.quizNames = function (text, term) {
   const said = String(text || '');
   const words = String(term || '').trim().split(/\s+/).filter(Boolean);
@@ -10188,6 +10397,7 @@ L.quizCites = function (text, term) {
     .test(String(text || ''));
 };
 
+/* A definition with every sentence that names its own term removed. */
 L.quizAsk = function (def, term) {
   return L.quizSentences(def)
     .filter(s => !L.quizNames(s, term))
@@ -10211,6 +10421,7 @@ L.QUIZ_STOP = ('the a an and or of at in on to is are it its that this with '
   + 'from for by no not more than same one two three four its their they')
   .split(' ');
 
+/* The words of a sentence worth comparing, with the common ones dropped. */
 L.quizWords = function (text) {
   const out = {};
   String(text || '').toLowerCase().split(/[^a-z0-9%]+/)
@@ -10233,6 +10444,7 @@ L.quizDocFreq = function (bank) {
   return df;
 };
 
+/* How close two pieces of text are, rarer shared words counting for more. */
 L.quizNearness = function (a, b, df) {
   const one = L.quizWords(a), two = L.quizWords(b);
   const shared = Object.keys(one).filter(w => two[w]);
@@ -10240,6 +10452,8 @@ L.quizNearness = function (a, b, df) {
   return shared.reduce((n, w) => n + 1 / (df[w] || 1), 0);
 };
 
+/* Whether an entry has enough left to ask about once its own term is
+   struck out. */
 L.quizAskable = function (entry) {
   return !!entry && L.quizAsk(entry.def, entry.term).length >= L.QUIZ_ENOUGH;
 };
@@ -10255,6 +10469,7 @@ L.QUIZ_PROMPTS = {
   'Our own conventions': 'Which of this app\u2019s own terms is this?'
 };
 
+/* The line above a quiz question, by the shape of the question. */
 L.quizPrompt = function (q) {
   if ((q || {}).kind === 'trick') {
     return q.choices.length === 2 ? 'True or false?' : 'Pick one.';
@@ -10314,6 +10529,7 @@ L.quizExplain = function (q, chose) {
   return mine ? chose + ' \u2014 ' + mine : '';
 };
 
+/* What the quiz says back about an answer. */
 L.quizSay = function (q, chose) {
   if (!q) return '';
   if ((q || {}).kind === 'trick') {
@@ -10966,6 +11182,8 @@ L.FEATURES = [
     def: 'The words behind Tastes of are half borrowed and half counted. Thirty-two of them are the descriptors Lapointe and Legendre used to classify 109 Scotch distilleries in A classification of pure malt Scotch whiskies (Applied Statistics 43, 1994), whose authors distribute their data freely and ask only to be told what was done with it. Those thirty-two describe Scotch well and this shelf badly, because most of it is bourbon: they could express a quarter of what the notes here say. The rest — oak, vanilla, caramel, corn, rye and the others — were counted out of the notes themselves, commonest first, until three quarters could be expressed. No word was invented and none of the 1994 scores are used: their values are one writer’s reading from thirty years ago, and record no peat for Laphroaig.' } ] }
 ];
 
+/* The whisky reference: every section, term and definition behind the
+   guide, the quiz and the drawings. */
 L.REFERENCE = [
  { section: 'Categories \u2014 defined in law',
    note: 'Standards of identity. A producer that misses one of these cannot use the name.',
@@ -11161,6 +11379,7 @@ L.REFERENCE = [
  ]}
 ];
 
+/* The reference section a group id names. */
 L.refGroup = function (id) {
   const g = L.REF_GROUPS.find(x => x.id === id) || L.REF_GROUPS[0];
   return L[g.data];
@@ -11191,6 +11410,7 @@ L.refNorm = function (x) {
   return String(x || '').toLowerCase().replace(/[’']/g, '');
 };
 
+/* The reference searched across every group at once. */
 L.searchReference = function (q, id) {
   const t = L.refNorm(q).trim();
   if (!t) return L.refGroup(id);
@@ -11218,6 +11438,7 @@ L.barRows = function (counts, opts) {
     { pct: max ? Math.round((r.n / max) * 1000) / 10 : 0 }));
 };
 
+/* How many items fall to each value of a field. */
 L.countBy = function (items, fn) {
   const out = {};
   items.forEach(x => { const k = fn(x); if (k !== null && k !== undefined) out[k] = (out[k] || 0) + 1; });
@@ -11263,6 +11484,7 @@ L.sealedNote = function (rows) {
     + ' whiskies \u2014 some are spares of one you already have open.';
 };
 
+/* The shelf in numbers: bottles, open, sealed, bottlings and gone. */
 L.shelfStats = function (catalog, bottles) {
   const live = bottles.filter(L.isOwned);
   const open = live.filter(L.isOpen);
@@ -11310,12 +11532,16 @@ L.writtenSay = function (at, now) {
   return 'written ' + L.showDate(when) + ', ' + clock;
 };
 
+/* Today as the local calendar reads it, which is the day a pour belongs
+   to wherever somebody is. */
 L.todayISO = function (d) {
   const t = d || new Date();
   return new Date(t.getTime() - t.getTimezoneOffset() * 60000)
     .toISOString().slice(0, 10);
 };
 
+/* Whether a date is real, is written the one way, and is not in the
+   future. */
 L.validDate = function (s) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return false;
   const d = new Date(s + 'T12:00:00');
@@ -11360,6 +11586,7 @@ L.placeKind = function (chosen, typed) {
    from nowhere. */
 L.KIND_ALONE = ['an advent calendar', 'a sample'];
 
+/* A typed place broken into bar, city and state. */
 L.parsePlace = function (text, kind) {
   const raw = String(text || '').trim().replace(/\s+/g, ' ');
   if (!raw) {
@@ -11519,6 +11746,7 @@ L.OSM_KINDS = {
   'club=*': 'club'
 };
 
+/* What kind of place a set of map tags describes. */
 L.osmKind = function (tags) {
   const t = tags || {};
   const keys = Object.keys(L.OSM_KINDS);
@@ -11538,6 +11766,7 @@ L.osmKind = function (tags) {
    point for an outline. */
 L.GPS_PLACES = 4;
 
+/* The question asked of the public map service about what is near here. */
 L.overpassQuery = function (lat, lon, radius) {
   /* BLUNTED BEFORE IT LEAVES (BZ, 2026-11-02, told what the six decimals
      were worth). The device answers to about six places, which is eleven
@@ -11830,6 +12059,7 @@ L.scoreClear = function (scores, key, when) {
   return out;
 };
 
+/* Two devices' scores merged, the newer opinion winning per bottling. */
 L.scoreMerge = function (mine, theirs) {
   const out = {};
   const put = (k, rec) => {
@@ -11904,6 +12134,7 @@ L.recapScoreSay = function (r) {
   return parts.join(', ');
 };
 
+/* The stretches a write-up can cover. */
 L.RECAP_SPANS = [
   { id: 'month', label: 'the last month', days: 30 },
   { id: 'quarter', label: 'the last three months', days: 91 },
@@ -11989,6 +12220,7 @@ L.recapLive = function (windows, want) {
   return on.length ? on[on.length - 1].id : null;
 };
 
+/* What a stretch of the log held: pours, flights, places and people. */
 L.recap = function (history, catalog, span, today, scores) {
   const now = L.validDate(today) ? today : L.todayISO();
   const days = L.recapSpan(span).days;
@@ -12098,11 +12330,15 @@ L.splitPours = function (text) {
    verdict above may be pointing the other way on purpose. */
 L.VERDICT_ROWS = [['bar', 'sub'], ['why', 'sub'], ['effect', 'src'],
   ['likely', 'src']];
+/* A verdict as the rows a card prints, skipping the ones it has nothing
+   to say about. */
 L.verdictRows = function (r) {
   const v = r || {};
   return L.VERDICT_ROWS.filter(x => v[x[0]]).map(x => [x[1], v[x[0]]]);
 };
 
+/* Whether a named bottle suits this shelf, judging on what a lookup found
+   before what the name implies. */
 L.wouldILike = function (name, catalog, bottles, axes, found, profIn) {
   const nm = String(name || '').trim();
   if (nm.length < 3) return null;
@@ -12264,6 +12500,7 @@ L.recapWriting = function (history, catalog, spanId, today, saved) {
    write it again, as a new pour is. */
 L.LATELY_RULES = 9;
 
+/* A stamp that changes when the sessions a write-up covers change. */
 L.latelyStamp = function (sessions) {
   return JSON.stringify([L.LATELY_RULES].concat((sessions || []).map(s =>
     [s.at, s.where, s.pours.length, s.flights.length])));
@@ -12298,6 +12535,8 @@ L.CANDIDATE_FIELDS = [
       .map(m => L.MARK_SAYS[m]).filter(Boolean).join(' · ') }
 ];
 
+/* The one line for each candidate that says how it differs from the
+   others. */
 L.tellApart = function (hits) {
   const rows = (hits || []).map(h => {
     const got = {};
@@ -12400,6 +12639,7 @@ L.recapRefused = function (raw, noTimes) {
   return null;
 };
 
+/* What to say about a write-up that claimed something it was never told. */
 L.RECAP_REFUSED_SAY = {
   nothing: 'The writing service answered without a recap. If Apps Script was '
     + 'changed recently, the deployment needs a new version.',
@@ -12411,12 +12651,14 @@ L.RECAP_REFUSED_SAY = {
     + 'not told, so it was not shown. It will try again.'
 };
 
+/* A write-up's own words, capped, or nothing where it must be refused. */
 L.recapText = function (raw, noTimes) {
   if (L.recapRefused(raw, noTimes)) return null;
   const t = raw && (raw.recap || raw.text || raw.summary);
   return String(t).trim().replace(/\s+/g, ' ').slice(0, 900);
 };
 
+/* A stretch of the log in one line of counts. */
 L.recapLine = function (r) {
   if (!r || !r.pours) return 'Nothing logged in that stretch.';
   const bits = [r.pours + (r.pours === 1 ? ' pour' : ' pours')];
@@ -12437,6 +12679,7 @@ L.FROM_KINDS = ['in a shop', 'online', 'a gift', 'a trade', 'a lottery',
 L.BUY_WHYS = ['on sale', 'allocated release', 'cannot get it near home',
   'been meaning to', 'somebody recommended it'];
 
+/* The reasons picked for a purchase, kept to the ones the app offers. */
 L.buyWhys = function (picked) {
   const out = [];
   (picked || []).forEach(w => {
@@ -12518,6 +12761,7 @@ L.saveRoute = function (ua, touch, canShareFiles, standalone) {
   return standalone ? 'tab' : 'download';
 };
 
+/* What to call the device this is running on. */
 L.deviceName = function (ua, standalone, touch, width) {
   const u = String(ua || '');
   let kind = 'Desktop';
@@ -12537,6 +12781,8 @@ L.deviceName = function (ua, standalone, touch, width) {
     .filter(Boolean).join(' · ');
 };
 
+/* Where a bottle came from, as the kind plus whatever detail that kind
+   needs. */
 L.bottleFrom = function (kind, detail) {
   const k = String(kind || '').trim();
   if (L.FROM_KINDS.indexOf(k) < 0) return null;
@@ -12561,6 +12807,7 @@ L.PICK_FIELDS = [['by', 'Picked by', 'e.g. Total Wine, or a club'],
   ['barrel', 'Barrel', 'e.g. 1234'], ['warehouse', 'Warehouse', 'e.g. H'],
   ['floor', 'Floor or rick', 'e.g. 5']];
 
+/* The fields of a store pick, kept short and dropped where blank. */
 L.bottlePick = function (parts) {
   const out = {};
   L.PICK_FIELDS.forEach(f => {
@@ -12570,6 +12817,7 @@ L.bottlePick = function (parts) {
   return Object.keys(out).length ? out : null;
 };
 
+/* A store pick in one line. */
 L.pickLine = function (pick) {
   if (!pick) return '';
   const bits = [pick.by ? 'Picked by ' + pick.by : 'Store pick'];
@@ -12579,6 +12827,7 @@ L.pickLine = function (pick) {
   return bits.join(' · ');
 };
 
+/* Where a bottle came from, in one line. */
 L.fromLine = function (f) {
   if (!f) return '';
   if (f.kind === 'a gift') return 'A gift from ' + (f.who || 'somebody');
@@ -12606,6 +12855,8 @@ L.bottleContext = function (p, catalog, bottles) {
   return L.shelfPlace(p, catalog, bottles);
 };
 
+/* Where a bottle you do not own would sit on this shelf, or nothing where
+   you already own it under some other spelling. */
 L.prospectContext = function (p, catalog, bottles, library, graves, brands) {
   /* A WHISKY HE OWNS UNDER ANOTHER SPELLING IS NOT A PROSPECT. */
   if (!p || L.haveAlready(p, bottles, catalog, library, graves, brands)) {
@@ -12631,6 +12882,8 @@ L.prospectContext = function (p, catalog, bottles, library, graves, brands) {
    the Woodford flagship from pairing with itself written out in full. */
 L.FINISH_NOT = /^(standard|batched|none|n\/?a|unknown|-|\u2014|(new\s+)?charred(\s+(new\s+)?(american\s+)?oak)?|new\s+(american\s+)?oak|virgin\s+oak)$/i;
 
+/* What a bottling would stand among: its house, its category, its finish
+   and the flights it touches. */
 L.shelfPlace = function (p0, catalog, bottles) {
   if (!p0) return null;
   const p = L.FINISH_NOT.test(String(p0.fin || '').trim())
@@ -12684,6 +12937,7 @@ L.shelfPlace = function (p0, catalog, bottles) {
 L.ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth',
   'seventh', 'eighth', 'ninth', 'tenth'];
 
+/* Where a prospect would sit, in one sentence. */
 L.prospectLine = function (c) {
   if (!c) return '';
   const nth = n => L.ORDINALS[n - 1] || n + 'th';
@@ -12878,6 +13132,8 @@ L.haveAlready = function (p, bottles, catalog, library, graves, brands) {
   });
 };
 
+/* A short stamp of the numbers a bottle's context rests on, so a redraw
+   can tell whether anything moved. */
 L.bottleFacts = function (p, catalog, bottles) {
   const ask = L.ownedCount(p && p.k, bottles)
     ? L.bottleAsk(p, catalog, bottles) : L.prospectAsk(p, catalog, bottles);
@@ -12901,6 +13157,8 @@ L.prospectAsk = function (p, catalog, bottles, library, graves, brands) {
   return ask;
 };
 
+/* What to ask a lookup about a bottle already owned, with its house
+   listed out so the series is the story. */
 L.bottleAsk = function (p, catalog, bottles, context) {
   const c = context || L.bottleContext(p, catalog, bottles);
   if (!c) return null;
@@ -12931,6 +13189,7 @@ L.bottleAsk = function (p, catalog, bottles, context) {
   };
 };
 
+/* The wishlist row a bottle came from, and why it was wanted. */
 L.discoveryFor = function (name, wish) {
   if (!L.shopNorm(name || '')) return null;
   const hit = (wish || []).filter(w => w && w.name
@@ -12967,12 +13226,15 @@ L.wishFulfilled = function (wish, catalog, bottles) {
     .filter(name => owned.some(o => L.discoveryFor(o, [{ name: name }])));
 };
 
+/* Why a bottle was wanted and which suggestion it came from, read
+   together. */
 L.bottleOrigin = function (name, wish, tag) {
   const found = L.discoveryFor(name, wish);
   return { found: found && found.why ? found : null,
     sugg: L.suggestionFor(tag, name) || (found && found.sugg) || null };
 };
 
+/* Puts an origin onto a bottle, leaving out whichever half is missing. */
 L.withOrigin = function (bottle, origin) {
   const o = origin || {};
   if (o.found) bottle.found = o.found;
@@ -12996,6 +13258,7 @@ L.suggestionTag = function (label, name, today) {
   return { label: l.slice(0, 120), name: nm.slice(0, 200), at: today || null };
 };
 
+/* The suggestion a bottle came from, where the name still matches. */
 L.suggestionFor = function (tag, name) {
   if (!tag || !tag.label || !L.nearlyNamed(name, tag.name)) return null;
   return { label: tag.label, at: tag.at || null };
@@ -13021,6 +13284,7 @@ L.suggestionResults = function (bottles, scores, catalog) {
     notYet: n(r => !r.score) };
 };
 
+/* How the suggestions somebody acted on turned out, in one sentence. */
 L.suggestionSay = function (res) {
   if (!res || !res.bought) return '';
   const parts = [];
@@ -13042,6 +13306,8 @@ L.suggestionSay = function (res) {
 L.POPULAR_FLOOR = 3;
 L.POPULAR_DAYS = 90;
 
+/* What this account contributes to the popular count: what is on the
+   shelf and what has been poured lately, by key and nothing else. */
 L.popularContribution = function (catalog, bottles, history, today) {
   const cat = catalog || {};
   const add = (into, p) => {
@@ -13063,6 +13329,7 @@ L.popularContribution = function (catalog, bottles, history, today) {
   return { shelf: shelf, poured: poured };
 };
 
+/* Every contribution added up, with anything under the floor dropped. */
 L.popularTotals = function (contributions, floor) {
   const min = floor || L.POPULAR_FLOOR;
   const tally = {};
@@ -13094,11 +13361,13 @@ L.popularTotals = function (contributions, floor) {
   return { people: people, items: items };
 };
 
+/* What the popular count says about one bottling. */
 L.popularOf = function (totals, name) {
   const key = L.libKey(name);
   return (key && totals && totals.items && totals.items[key]) || null;
 };
 
+/* What the popular count says about a bottling, in one line. */
 L.popularLine = function (item) {
   if (!item) return '';
   const shelves = item.shelves ? 'On ' + item.shelves + ' shelves' : '';
@@ -13107,6 +13376,7 @@ L.popularLine = function (item) {
     : 'Poured by ' + item.poured + ' lately';
 };
 
+/* The most popular bottlings, each marked with whether you have it. */
 L.popularList = function (totals, catalog, bottles, limit) {
   const items = (totals && totals.items) || {};
   return Object.keys(items).map(key => Object.assign({ key: key }, items[key],
@@ -13137,6 +13407,7 @@ L.bottleStory = function (b) {
   return out;
 };
 
+/* Where the shelf came from: shops, online, and how many were gifts. */
 L.provenance = function (bottles) {
   const shops = {}, online = {};
   let gifts = 0, known = 0;
@@ -13158,6 +13429,8 @@ L.provenance = function (bottles) {
            online: rank(online) };
 };
 
+/* A pour somewhere else, filed as your own where you own the bottle and
+   as an away pour where you do not. */
 L.awayPour = function (name, where, catalog, when, kind, bottles) {
   const nm = String(name || '').trim();
   if (nm.length < 2) return null;
@@ -13196,6 +13469,7 @@ L.recentAway = function (history, now) {
   return last && last.ts >= limit ? last.at2 : null;
 };
 
+/* Whether an away pour is worth offering to the wishlist. */
 L.awayWishable = function (name, catalog, bottles, wish) {
   const nm = String(name || '').trim();
   if (nm.length < 2) return false;
@@ -13205,6 +13479,7 @@ L.awayWishable = function (name, catalog, bottles, wish) {
   return !L.onWishlist(wish, nm);
 };
 
+/* One log entry, stamped with the day and the moment. */
 L.logEntry = function (kind, payload, when) {
   const at = L.validDate(when) ? when : L.todayISO();
   /* THE MOMENT, as well as the day. Two tastes of one bottle on one night
@@ -13307,6 +13582,8 @@ L.pourEdit = function (entry, patch) {
     is: L.recordId('history', out), fields: did };
 };
 
+/* Who you poured with and where, on one line, either half allowed to be
+   missing. */
 L.pourContext = function (who, place) {
   return [who ? 'with ' + who : '', place || '']
     .filter(Boolean).join(' \u00b7 ');
@@ -13398,6 +13675,7 @@ L.alreadyRun = function (history, title, when) {
     && x.flight === title && x.at === when);
 };
 
+/* Puts a removed log entry back where it was. */
 L.histRestore = function (history, i, entry) {
   const list = (history || []).slice();
   if (!entry) return list;
@@ -13472,6 +13750,7 @@ L.guestRename = function (guests, key, name) {
   return { guests: out, key: key };
 };
 
+/* Takes a guest off the list by stamping them, never by removing the key. */
 L.guestDrop = function (guests, key) {
   if (!key || !(guests || {})[key]) return guests || {};
   const out = Object.assign({}, guests);
@@ -13488,6 +13767,7 @@ L.guestList = function (guests) {
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
 };
 
+/* What a guest is called. */
 L.guestName = function (guests, key) {
   return ((guests || {})[key] || {}).name || '';
 };
@@ -13645,6 +13925,7 @@ L.guestNameWords = function (name) {
     .trim().split(' ').filter(Boolean);
 };
 
+/* Whether one name is a word-for-word opening of the other. */
 L.guestNamePrefix = function (a, b) {
   const x = L.guestNameWords(a), y = L.guestNameWords(b);
   if (!x.length || !y.length || x.length === y.length) return false;
@@ -13653,6 +13934,8 @@ L.guestNamePrefix = function (a, b) {
   return short.every((w, i) => long[i] === w);
 };
 
+/* The guest a name means, by key and then by one looser rung, answering
+   nothing where two of them match. */
 L.guestMatch = function (guests, name) {
   const key = L.guestKey(name);
   if (!key) return null;
@@ -13930,6 +14213,7 @@ L.guestPeople = function (guests, shelves, signedIn) {
    line under the name on every row, so it is not said twice. */
 L.PERSON_MARK = 'buddy';
 
+/* The mark shown beside a guest who holds an account. */
 L.personMark = function (g) { return (g || {}).uid ? L.PERSON_MARK : ''; };
 
 /* THE NAME AS IT IS PRESSED, mark and all. */
@@ -13955,6 +14239,8 @@ L.PEOPLE_SAY = 'Everybody you pour for. A buddy holds an account, so the '
   + 'pour reaches their app too; a guest is a name in your own notes and '
   + 'nothing about them is published.';
 
+/* The guests still to be named as guests, leaving out the ones who are
+   buddies. */
 L.guestsHere = function (guests, buddyShelves) {
   const live = buddyShelves || {};
   return L.guestList(guests).filter(g => !(g.uid && live[g.uid]));
@@ -14005,6 +14291,7 @@ L.roomShare = function (guests, gkeys, uids) {
   return out;
 };
 
+/* The accounts behind a set of guest keys, deduplicated. */
 L.roomUids = function (guests, keys) {
   const all = guests || {};
   const out = [];
@@ -14259,6 +14546,7 @@ L.brandHouses = function (catalog, brands) {
   return out;
 };
 
+/* The brand registry turned into an index a name can be looked up in. */
 L.brandIndex = function (brands) {
   if (!brands) return null;
   const had = BRAND_IDX.get(brands);
@@ -14387,6 +14675,8 @@ L.DESCRIBES_NOT_NAMES = ['double', 'triple', 'quadruple', 'black', 'american',
    to the palate or a region added to the map is reserved without anybody
    remembering to come back. */
 const RESERVED = { at: null, set: null };
+/* Whether a word already means something to the app, so it cannot be
+   taken for a brand. */
 L.reservedWord = function (word) {
   const w = String(word || '').toLowerCase().trim();
   if (!w) return false;
@@ -14460,6 +14750,7 @@ L.narrowerBrand = function (norm, found, idx, house) {
   return best ? { key: best.key, n: best.at, at: best.at } : null;
 };
 
+/* Which brand a name opens with. */
 L.brandOf = function (name, brands, house) {
   /* UNSTRIPPED AGAINST UNSTRIPPED, because the index now holds the brand as it
      was filed and a name cannot be asked which brand it opens with after the
@@ -14574,6 +14865,7 @@ L.brandOf = function (name, brands, house) {
    finish against the plain bottle). */
 L.ID_SOFT_MARKS = ['age', 'y', 'p'];
 
+/* Whether two identities are near enough to stand in one flight. */
 L.identityPairable = function (idA, idB) {
   const a = String(idA || '').split('|');
   const b = String(idB || '').split('|');
@@ -14647,6 +14939,8 @@ L.identityPairable = function (idA, idB) {
   });
 };
 
+/* The key that says which bottling this is, built from the facts rather
+   than the name. */
 L.bottleIdentity = function (p, brands) {
   const e = p || {};
   /* THE HOUSE GOES IN, so the brand is what the house put on the bottle rather
@@ -14774,6 +15068,8 @@ L.entryFor = function (p, library, graves) {
 L.SHELF_FACTS = ['dist', 'sub', 'style', 'fin', 'age', 'proof', 'msrp', 'sec',
   'size', 'notes', 'ident'];
 
+/* A product built for a shelf key the catalogue does not hold, taking
+   what the library knows and nothing more. */
 L.shelfProduct = function (k, library, graves) {
   const bare = { k: k, name: k };
   const mine = { k: k, name: L.shelfName(bare, library, graves) };
@@ -14838,6 +15134,8 @@ L.identString = function (v) {
    lines the day something calls it, and a function with no caller is what the
    wiring checks exist to stop. */
 
+/* Which bottling a record is, resolved through the library and refused
+   where two stated strengths disagree. */
 L.identOf = function (p, library, graves, brands) {
   const e = p || {};
   /* THE ENTRY THIS MEANS, through the resolution the label asks too, so what a
@@ -14911,6 +15209,8 @@ L.wordStem = function (w) {
   return x;
 };
 
+/* Whether a short name is the opening of a longer one, and what the
+   longer one adds. */
 L.nameContains = function (shortName, longName) {
   const a = L.shopNorm(String(shortName || '')).split(' ').filter(Boolean)
     .map(L.wordStem);
@@ -14980,6 +15280,7 @@ L.AGE_WORD = /^\d{1,2}(?:yr|year)$/i;
  * written out properly, and a connective. */
 L.NAME_FILLER = /^(?:in|of|the|and|a|at|on)$/;
 
+/* A name as the words a comparison reads, stemmed. */
 L.nameWords = function (n) {
   return L.shopNorm(String(n || '')).split(' ').filter(Boolean)
     .map(L.wordStem);
@@ -15043,6 +15344,8 @@ L.nameSig = function (n) {
   return sig;
 };
 
+/* Whether two names are one bottling, every stated difference having had
+   its say. */
 L.sameBottling = function (a, b) {
   if (!a || !b) return false;
   if (L.sameName(a, b)) return true;
@@ -15056,6 +15359,7 @@ L.sameBottling = function (a, b) {
   return marks(a) === marks(b);
 };
 
+/* Whether a flight's pour can be poured from a bottle on the shelf. */
 L.pourFitsBottle = function (pourName, shelfName, catalog, brands) {
   if (!pourName || !shelfName) return false;
   if (L.yearsDiffer(pourName, shelfName)) return false;
@@ -15148,6 +15452,7 @@ L.editionsDiffer = function (a, b) {
   return !!(ea && eb && ea !== eb);
 };
 
+/* Whether two names state years that cannot both be one bottle. */
 L.yearsDiffer = function (a, b) {
   const x = L.yearsIn(a);
   const y = L.yearsIn(b);
@@ -15185,6 +15490,8 @@ const LIB_WORDS = new WeakMap();
    missed every time - in exactly the path it was added for. */
 const NO_GRAVES = {};
 
+/* Every library entry as its words, with merges followed, built once per
+   library. */
 L.libraryWords = function (library, graves) {
   const lib = library || {};
   const gr = graves || NO_GRAVES;
@@ -15449,12 +15756,15 @@ L.adoptOrphans = function (bottles, catalog, library, graves) {
    written loses work silently. */
 L.FB_ESCAPES = { '~': '~t', '.': '~d', '#': '~h', '$': '~s',
                  '/': '~f', '[': '~o', ']': '~c' };
+/* The characters a database key escape stands for, read back. */
 L.FB_UNESCAPES = { t: '~', d: '.', h: '#', s: '$', f: '/', o: '[', c: ']' };
 
+/* A key with the characters a database path cannot hold escaped out. */
 L.fbKey = function (k) {
   return String(k).replace(/[~.#$/[\]]/g, ch => L.FB_ESCAPES[ch]);
 };
 
+/* A database key read back into the key it was made from. */
 L.unFbKey = function (k) {
   return String(k).replace(/~([tdhsfoc])/g, (m, c) => L.FB_UNESCAPES[c]);
 };
@@ -15480,6 +15790,7 @@ L.fbEncode = function (v) {
   return v;
 };
 
+/* A value read from the database with every key read back. */
 L.fbDecode = function (v) {
   if (Array.isArray(v)) return v.map(L.fbDecode);
   if (v && typeof v === 'object') {
@@ -15518,6 +15829,8 @@ L.isEmptyValue = function (v) {
   return false;
 };
 
+/* Which keys this device can prove it has already pushed, by comparing
+   its own against the account's. */
 L.pushedFromRemote = function (keys, state, remote) {
   const r = remote || {};
   const out = {};
@@ -15541,6 +15854,8 @@ L.pushedFromRemote = function (keys, state, remote) {
 L.MAP_KEYS = ['edits', 'custom', 'deleted', 'favs', 'deadGaps', 'upcs',
               'libLedger', 'tasteAB', 'scores', 'pourAsks'];
 
+/* Only the entries of a map that changed, so a save sends them rather
+   than the whole map. */
 L.mapDelta = function (key, next, prevJson) {
   if (L.MAP_KEYS.indexOf(key) < 0) return null;
   const now = next || {};
@@ -15579,6 +15894,7 @@ L.otherAccount = function (owner, uid) {
   return !!owner && !!uid && owner !== uid;
 };
 
+/* Whether this device's copy predates an account wipe and must go. */
 L.shouldResetLocal = function (wipedAt, localUpdated) {
   if (!wipedAt) return false;
   if (!localUpdated) return true;          // nothing local claims to be newer
@@ -15647,6 +15963,7 @@ L.peopleLine = function (r) {
   return bits.join(' · ');
 };
 
+/* Everybody with an account, as the admin page lists them. */
 L.adminPeople = function (stats, directory, now) {
   const dir = {};
   (directory || []).forEach(d => { if (d && d.uid) dir[d.uid] = d.name; });
@@ -15753,6 +16070,7 @@ L.accountPaths = function (uid, sharedWithUids, requestFromUids, askedBy,
   return paths;
 };
 
+/* Every path an account deletion must clear, as one write. */
 L.accountWipe = function (uid, sharedWithUids, requestFromUids, askedBy,
   sharedFromUids, giftTokens) {
   const updates = {};
@@ -15762,6 +16080,7 @@ L.accountWipe = function (uid, sharedWithUids, requestFromUids, askedBy,
   return updates;
 };
 
+/* A set of updates with every path and value escaped for the database. */
 L.fbEncodePaths = function (updates) {
   const out = {};
   Object.keys(updates || {}).forEach(k => {
@@ -15830,6 +16149,7 @@ L.contribDelta = function (entries, sent) {
   return { send: send, sigs: sigs };
 };
 
+/* Which keys have moved since the last push. */
 L.changedKeys = function (keys, state, pushed) {
   const was = pushed || {};
   return (keys || []).filter(k => L.syncSig((state || {})[k]) !== was[k]);
@@ -15982,6 +16302,7 @@ L.sentEntriesAfterLoad = function (map, theirs, sent) {
  * line that long is its own problem. */
 L.SAY_NAMES_UPTO = 3;
 
+/* What to call one record of a kind, for a line somebody reads. */
 L.recordLabel = function (kind, r) {
   const e = r || {};
   /* THE BOTTLE'S OWN KEY is its display name on every shelf; the id is a
@@ -16064,6 +16385,7 @@ L.syncList = function (kind, mine, theirs, mineNewer, removed, sent, hasPushed) 
   return { list: list, said: said };
 };
 
+/* A short print of a record that changes whenever any field of it does. */
 L.recordPrint = function (r) {
   const flat = x => {
     if (x === null || typeof x !== 'object') return JSON.stringify(x);
@@ -16147,6 +16469,7 @@ L.libraryAccepts = function (key, exists, removed, graves) {
   return { ok: true, why: '' };
 };
 
+/* Marks a removed record so the removal travels between devices. */
 L.tombstone = function (removed, id, at) {
   const out = Object.assign({}, removed || {});
   if (id) out[id] = at || Date.now();
@@ -16164,6 +16487,8 @@ L.mergeMapWithRemovals = function (mine, theirs, removed, prefix) {
   return out;
 };
 
+/* One kind of record merged across two devices, the account as the base
+   and this device layering on only what it has not pushed. */
 L.mergeRecords = function (kind, mine, theirs, mineNewer, removed, dirty) {
   const a = Array.isArray(mine) ? mine : [];
   const b = Array.isArray(theirs) ? theirs : [];
@@ -16235,14 +16560,19 @@ L.wholeValue = function (key, value) {
   return (value === undefined || value === null) ? L.emptyOf(key) : value;
 };
 
+/* The keys an account reset clears. */
 L.RESETTABLE = ['bottles', 'history', 'customFlights', 'wish', 'proposals',
   'edits', 'custom', 'deleted', 'favs', 'upcs'];
+/* Which of the resettable keys are lists rather than maps. */
 L.RESET_LISTS = ['bottles', 'history', 'customFlights', 'wish', 'proposals'];
 
+/* What empty looks like for a key, a list or a map. */
 L.emptyOf = function (key) {
   return L.RESET_LISTS.indexOf(key) >= 0 ? [] : {};
 };
 
+/* Stamps when each key was reset, so another device knows to drop its
+   copy. */
 L.markReset = function (resets, keys, at) {
   const out = Object.assign({}, resets || {});
   (keys || []).forEach(k => { out[k] = at; });
@@ -16269,6 +16599,7 @@ L.resetSide = function (key, localResets, remoteResets, seen) {
   return null;
 };
 
+/* Which copy wins at sign-in: this device's or the account's. */
 L.syncDecision = function (localUpdated, remoteUpdated, pushedAt) {
   const l = typeof localUpdated === 'number' ? localUpdated : 0;
   const r = typeof remoteUpdated === 'number' ? remoteUpdated : 0;
@@ -16377,6 +16708,8 @@ L.SYNC_KEYS = ['askStats', 'bottles', 'history', 'edits', 'custom', 'deleted',
      after the lists it governs have been decided. See L.resetSide. */
   'resets'];
 
+/* The keys merged rather than replaced, each with the reason it cannot
+   simply take the account's copy. */
 L.SYNC_MERGE = ['deadGaps', 'favs',
   /* Newest wins per bottle, which is L.scoreMerge's whole job: the plain
      merge below would hand an older device's opinion the last word. */
@@ -16430,6 +16763,7 @@ L.SYNC_MERGE = ['deadGaps', 'favs',
   // Per key, the newer time wins: see mergeSyncValue.
   'resets'];
 
+/* One synced key merged across two devices, by the rule that key needs. */
 L.mergeSyncValue = function (key, local, remote) {
   if (remote === undefined || remote === null) return local;
   /* THE LOG is one story told by two devices, so both halves are kept;
@@ -16544,6 +16878,8 @@ L.fillBlanks = function (from, over, only) {
   return out;
 };
 
+/* The catalogue the app runs: the shipped entries, your own edits and
+   your own entries, with removals honored. */
 L.mergeCatalog = function (base, edits, custom, deleted) {
   const out = {};
   /* YOUR COPY LEADS; WHAT YOU LEFT BLANK IS FILLED FROM THE SHIPPED ENTRY.
@@ -16601,6 +16937,7 @@ L.readNumber = function (v) {
   return isFinite(n) ? n : null;
 };
 
+/* What is wrong with a typed entry, in the words the form prints. */
 L.validateProduct = function (f) {
   const errs = [];
   const name = (f.name || '').trim();
@@ -16670,6 +17007,8 @@ L.finIsNote = function (v) {
   return words.some(w => FLAVOUR.indexOf(famOf(w)) >= 0);
 };
 
+/* A cask field read as a cask name, or nothing where what is in it is
+   not one. */
 L.cleanFinish = function (v) {
   const s = L.stripMarkup(String(v == null ? '' : v).trim());
   if (!s) return null;
@@ -16705,6 +17044,7 @@ L.SCOTCH_HOUSES = ['springbank', 'longrow', 'kilkerran', 'hazelburn',
   'Strathclyde', 'Port Dundas', 'Loch Lomond', 'Starlaw', 'Dumbarton'
 ];
 
+/* The Irish distilleries a name may be recognized by. */
 L.IRISH_HOUSES = ['redbreast', 'jameson', 'powers', 'teeling', 'bushmills',
   'midleton', 'green spot', 'yellow spot', 'gold spot', 'tullamore',
   'kilbeggan', 'tyrconnell', 'connemara', 'writers tears', 'waterford',
@@ -16722,6 +17062,7 @@ L.PICK_HOUSES = ['nashville barrel', 'lost lantern',
   'gordon & macphail', 'cadenhead', 'that boutique',
   'infrequent flyers'];
 
+/* The words in a name that say how scarce a bottling is, by kind. */
 L.SCAR_WORDS = [
   ['exclusive', ['store pick', 'private selection', 'private barrel',
     'private release', 'hand selected', 'hand picked', 'barrel select',
@@ -16733,6 +17074,7 @@ L.SCAR_WORDS = [
   ['batched', ['small batch', 'batch no', 'batch #']]
 ];
 
+/* How scarce a bottling is, read from its house and then from its name. */
 L.guessScar = function (name, dist) {
   const n = ' ' + String(name || '').toLowerCase() + ' ';
   const d = String(dist || '').toLowerCase();
@@ -16768,6 +17110,7 @@ L.guessScar = function (name, dist) {
    pick IS exclusive whatever the label it was poured under happens to read. */
 L.SCAR_FALLBACK = 'standard';
 
+/* A scarcity worth proposing for a row that has none. */
 L.scarOutOfName = function (p) {
   const row = p || {};
   if (row.scar && row.scar !== L.SCAR_FALLBACK) return null;
@@ -16776,6 +17119,7 @@ L.scarOutOfName = function (p) {
   return kind && kind !== L.SCAR_FALLBACK ? kind : null;
 };
 
+/* Which category a bottling is, read from its name and its house. */
 L.guessSub = function (name, dist, houses) {
   const t = ((name || '') + ' ' + (dist || '')).toLowerCase();
   const has = w => t.indexOf(w) >= 0;
@@ -16870,6 +17214,7 @@ L.proofTens = function (catalog, bottles) {
       counts[lo]]);
 };
 
+/* Whether a proof falls in one of the ten-wide filter bands. */
 L.proofInTen = function (band, proof) {
   const lo = parseInt(String(band).replace(/^p/, ''), 10);
   if (isNaN(lo)) return false;
@@ -16903,6 +17248,8 @@ L.toNum = function (v) {
    the way in and the shelf asked to look up what the library already had. */
 L.LIBRARY_BOOKKEEPING = ['at', 'by', 'stamp', '_hay', '_haySig'];
 
+/* A library row as a product, with the library's own bookkeeping
+   dropped. */
 L.libraryProduct = function (row) {
   const np = L.normalizeProduct(row || {});
   if (!np) return null;
@@ -16911,6 +17258,7 @@ L.libraryProduct = function (row) {
   return out;
 };
 
+/* A typed or imported entry read into the shape the catalogue holds. */
 L.normalizeProduct = function (f) {
   const num = L.toNum;
   const p = {
@@ -16973,6 +17321,7 @@ L.normalizeProduct = function (f) {
 // finish classifies the way an imported one does.
 L.WOOD_ONLY = ['Toasted Oak', 'French Oak', 'Virgin Oak', 'Mizunara',
                'Hungarian Oak', 'Chinkapin Oak', 'American Oak', 'Amburana'];
+/* Cask values that name no particular wood. */
 L.UNKNOWN_CASK = ['Multi-cask', 'STR'];
 L.finIsWine = function (fin) {
   if (!fin) return null;
@@ -16994,6 +17343,7 @@ L.bottleLabel = function (b, i, total) {
   return bits.join(' · ');
 };
 
+/* A new bottle for the shelf, with the next id. */
 L.newBottle = function (bottles, k, status, paid, when) {
   return { id: L.nextBottleId(bottles), k: k,
            status: status, paid: (paid === undefined ? null : paid),
@@ -17025,6 +17375,7 @@ L.readRowSay = function (x) {
   return bits.join(' · ');
 };
 
+/* A bottle added from a label read, carrying the fill if one was seen. */
 L.readBottle = function (bottles, k, fill) {
   const b = L.newBottle(bottles, k, 'open', null);
   const v = L.fillSnap(fill);
@@ -17056,6 +17407,7 @@ L.FIELD_WORDS = {
   colour: 'color', nose: 'nose', palate: 'palate', finish: 'finish'
 };
 
+/* The words a field is called in a sentence somebody reads. */
 L.fieldWords = function (f) {
   const k = String(f || '').trim();
   return L.FIELD_WORDS[k] || k;
@@ -17075,6 +17427,8 @@ L.fillOf = function (b) {
   return L.fillSnap(v);
 };
 
+/* A fill percentage snapped to the notches the slider offers, with
+   nothing staying nothing. */
 L.fillSnap = function (pct) {
   /* NOTHING IS NOT ZERO. Number(null) is 0 and isFinite(0) is true, so
      without this every unmeasured bottle would read as drained. */
@@ -17087,6 +17441,7 @@ L.fillSnap = function (pct) {
     L.FILL_NOTCHES[0]);
 };
 
+/* How full a bottle is, in words. */
 L.fillWords = function (pct) {
   const v = L.fillSnap(pct);
   if (v === null) return '';
@@ -17124,10 +17479,12 @@ L.runningLow = function (bottles, catalog) {
     || (x.name || '').localeCompare(y.name || ''));
 };
 
+/* Today as the database stamps it. */
 L.today = function () {
   return new Date().toISOString().slice(0, 10);
 };
 
+/* The next free bottle id on the shelf. */
 L.nextBottleId = function (bottles) {
   let max = 0;
   (bottles || []).forEach(b => {
@@ -17162,6 +17519,7 @@ L.TN_SOURCES = {
   you:       'your own notes'
 };
 
+/* A bottling's tasting notes, in the order they are read. */
 L.tastingNotes = function (p) {
   if (!p || !p.tn) return [];
   return L.TN_ORDER.filter(k => p.tn[k])
@@ -17192,6 +17550,8 @@ L.tnSource = function (p) {
     : 'Source not recorded';
 };
 
+/* Everything there is to say about a bottling in prose, each piece
+   marked with where it came from. */
 L.notesFor = function (p, flights, userNote) {
   const out = [];
   if (!p) return out;
@@ -17359,6 +17719,7 @@ L.isBonded = function (p) {
 L.dimOf = function (id) {
   return L.DIMS.filter(d => d.id === id)[0] || null;
 };
+/* What a bottling reads on one dimension, banded where it is a number. */
 L.dimValue = function (id, p, banded) {
   const d = L.dimOf(id);
   if (!d) return null;
@@ -17465,6 +17826,8 @@ L.dimSteps = function (d, vals, counts) {
   return Object.keys(counts || {}).filter(v => Number(v) >= floor);
 };
 
+/* What a dimension offers across a set of bottles, with round numbers
+   rather than whatever a bottle happened to be. */
 L.dimSpread = function (id, products, size) {
   const want = size || L.CORE_TARGET;
   const d = L.dimOf(id);
@@ -17585,6 +17948,8 @@ L.openProducts = function (catalog, bottles) {
     .map(k => catalog[k]).filter(p => p && L.isWhisky(p));
 };
 
+/* Every dimension a flight can be built on, each counted against what is
+   already held. */
 L.designOptions = function (catalog, bottles, size, hold) {
   const products = L.openProducts(catalog, bottles);
   /* EACH DIMENSION AGAINST WHAT IS ALREADY HELD, and not
@@ -17731,6 +18096,7 @@ L.fitSay = function (fit, wantSize, wantExt) {
 };
 
 
+/* The premise of a flight being designed, in words. */
 L.designPremise = function (hold, varyId, opts) {
   const o = opts || {};
   const vd = L.dimOf(varyId);
@@ -17770,6 +18136,7 @@ L.designPremise = function (hold, varyId, opts) {
     ? ' Poured in matched pairs, so each comparison is direct.' : '');
 };
 
+/* The things a flight can vary, and what each one holds still. */
 L.VARIABLES = [
   { id: 'proof',   label: 'Proof',            hint: 'same everything, strength climbs' },
   { id: 'finish',  label: 'The cask',         hint: 'one spirit, several finishes' },
@@ -17802,6 +18169,7 @@ L.VARIABLES = [
  */
 L.OLD_AXIS = { grain: 'type', house: 'finish', cask: 'house' };
 
+/* What a bottling reads on a flight's axis. */
 L.axisOf = function (varId, p) {
   return L.dimValue(L.OLD_AXIS[varId] || varId, p);
 };
@@ -17877,6 +18245,7 @@ L.axisPourable = function (varId, p, openNow, sub, offerAll) {
     && (!sub || p.sub === sub));
 };
 
+/* Which bottles could join a flight being built. */
 L.pourOptions = function (f, catalog, bottles, offerAll) {
   const cat = catalog || {};
   const varId = L.flightAxis(f, cat);
@@ -17904,6 +18273,8 @@ L.pourOptions = function (f, catalog, bottles, offerAll) {
   };
 };
 
+/* The pourable bottles a flight on this axis could be built from,
+   bucketed by whatever it holds still. */
 L.flightCandidates = function (varId, catalog, bottles, opts) {
   const o = opts || {};
   const size = o.size || L.CORE_TARGET;
@@ -18196,6 +18567,7 @@ L.holdDefault = function (d) {
   return d.numeric ? { value: first, tol: d.band || 0 } : first;
 };
 
+/* A set of holds written out as the rows the engine reads. */
 L.holdSpec = function (held) {
   return Object.keys(held || {}).map(k => {
     const v = held[k];
@@ -18375,6 +18747,8 @@ L.benchFor = function (pool, varyId, core, want, used) {
     n, used, p => L.dimValue(varyId, p));
 };
 
+/* A flight built to a premise: what is held, what varies, and which
+   bottles fill it. */
 L.designFlight = function (spec, catalog, bottles, opts) {
   let s = spec || {};
   const o = opts || {};
@@ -18506,6 +18880,8 @@ L.FLIGHT_RULES = [
 // does not exist, a false reject only shortens the flight and says so.
 L.PROPOSAL_MATCH = 0.75;
 
+/* A flight proposal read back from the service, kept to what this shelf
+   can prove and with the rest said out loud as rejected. */
 L.verifyProposal = function (raw, catalog, bottles) {
   if (!raw || typeof raw !== 'object') {
     return { ok: false, why: 'Nothing usable came back.' };
@@ -18582,6 +18958,7 @@ L.verifyProposal = function (raw, catalog, bottles) {
   return out;
 };
 
+/* The question asked of the service when a flight is designed. */
 L.flightRequestBody = function (varLabel, premise, catalog, bottles) {
   return { mode: 'flight', variable: varLabel, premise: premise,
            rules: L.FLIGHT_RULES, shelf: L.flightPayload(catalog, bottles) };
@@ -18629,6 +19006,7 @@ L.wholeFlight = function (f) {
   return f;
 };
 
+/* An empty flight of your own. */
 L.newFlight = function (title) {
   return { title: (title || 'NEW FLIGHT').toUpperCase(), tag: '', premise: '',
            why: [], core: [], ext: [], cards: [], custom: true };
@@ -18641,16 +19019,19 @@ L.relabel = function (pours) {
     letter: String.fromCharCode(65 + i), ord: i + 1 }));
 };
 
+/* Adds a pour to a flight and relabels the letters. */
 L.addPour = function (pours, key) {
   return L.relabel((pours || []).concat([{ k: key, role: 'core' }]));
 };
 
+/* Takes a pour out of a flight and relabels the letters. */
 L.removePour = function (pours, idx) {
   const out = (pours || []).slice();
   out.splice(idx, 1);
   return L.relabel(out);
 };
 
+/* Moves a pour up or down a flight and relabels the letters. */
 L.movePour = function (pours, idx, delta) {
   const out = (pours || []).slice();
   const to = idx + delta;
@@ -18730,6 +19111,7 @@ L.foldNotes = function (core, cards) {
   }));
 };
 
+/* A flight's pours as the cards a tasting sheet prints. */
 L.cardsFrom = function (core, catalog) {
   const cat = catalog || {};
   return (core || []).map((p, i) => ({
@@ -18756,6 +19138,7 @@ L.cardsFrom = function (core, catalog) {
 // exists.
 
 
+/* What a pour is: a bottle on the shelf, a wish, or a blend. */
 L.pourKind = function (p) {
   if (!p) return 'shelf';
   if (p.kind === 'wish' || p.kind === 'blend') return p.kind;
@@ -18777,6 +19160,8 @@ L.shelfSubLine = function (p) {
     ? '' : d;
 };
 
+/* Whether a pour can actually be poured tonight, by the rule its own
+   kind needs. */
 L.pourAvailable = function (p, catalog, bottles) {
   const kind = L.pourKind(p);
   /* A WISH HE HAS SINCE BOUGHT. The exact key, because a wish is a typed
@@ -18813,6 +19198,8 @@ L.blendProof = function (p, catalog) {
   return Math.round((sum / total) * 10) / 10;
 };
 
+/* The proof a pour goes out at, blended or stated or read from the
+   catalogue. */
 L.pourProof = function (p, catalog) {
   const kind = L.pourKind(p);
   if (kind === 'blend') return L.blendProof(p, catalog);
@@ -18829,6 +19216,7 @@ L.pourProof = function (p, catalog) {
 // The history already stores each run's cast, so this is mostly a matter of
 // reading what has been poured and proposing something that is not that.
 
+/* Every evening a flight has been run, oldest first. */
 L.flightRuns = function (f, history) {
   return (history || [])
     .filter(x => x.kind === 'flight' && x.flight === f.title)
@@ -18849,6 +19237,7 @@ L.flightRuns = function (f, history) {
    not a pattern. */
 L.MIN_POURS_TO_JUDGE = 6;
 
+/* What is drunk against what is owned, by category. */
 L.drinkingVsShelf = function (catalog, bottles, history) {
   const cat = catalog || {};
   const owned = {}, poured = {};
@@ -18934,6 +19323,7 @@ L.keepers = function (catalog, bottles) {
       || (a.name || '').localeCompare(b.name || ''));
 };
 
+/* Which bottles a flight has already poured, and how often. */
 L.pouredBefore = function (f, history) {
   const seen = {};
   L.flightRuns(f, history).forEach(r => {
@@ -19035,6 +19425,8 @@ L.varInText = function (t) {
   return null;
 };
 
+/* What a flight varies, read from what it declares and then from its
+   title. */
 L.variableOfId = function (f) {
   const tag = (f && f.tag) || '';
   // An explicit declaration outranks everything: "A RYE FLIGHT" in a title
@@ -19541,6 +19933,7 @@ L.ACTIONS = [
   }
 ];
 
+/* What a photograph may be of, by where it is being taken. */
 L.SUBJECT_SCREENS = {
   /* At a bar or a friend's: everything, including a printed list. */
   out: { subjects: ['bottle', 'shelf', 'menu'], where: 'bar' },
@@ -19760,6 +20153,7 @@ L.roomHabit = function (ax, profile) {
   return n >= ax.floor && of > 0 && n / of >= need;
 };
 
+/* The strongest value of a field in a profile, where it clears a floor. */
 L.roomTop = function (profile, key, floor) {
   const list = (profile || {})[key] || [];
   const top = list.filter(x => x.value && x.value !== '?')[0];
@@ -19779,6 +20173,7 @@ L.compSay = function (n, of, whose) {
   return L.pct(n, of) + (whose ? ' of ' + whose : '') + ' (' + n + ')';
 };
 
+/* A count as a percentage of a total. */
 L.pct = function (n, of) {
   return of ? Math.round((n / of) * 100) + '%' : '0%';
 };
@@ -19804,6 +20199,7 @@ L.NOT_A_PLACE = ['?', '-', '--', 'unknown', 'unspecified', 'undefined',
   'n/a', 'na', 'none', 'null', 'other', 'others', 'misc', 'miscellaneous',
   'blank', 'tbd'];
 
+/* Whether a group is worth naming as ground somebody covers. */
 L.groupWorthGoing = function (row) {
   const v = (row || {}).value;
   if (!v) return false;
@@ -19812,6 +20208,7 @@ L.groupWorthGoing = function (row) {
   return L.isWhisky({ sub: v });
 };
 
+/* The strongest group one profile has that the other does not. */
 L.topGap = function (from, other, key, floor) {
   const had = {};
   (((other || {})[key]) || []).forEach(x => { had[x.value] = x.n; });
@@ -19846,6 +20243,8 @@ L.sameGroups = function (a, b, key, floor) {
    those are bounded by the smaller shelf. */
 L.PAIR_GAP_KEYS = [['styles', 3], ['regions', 3], ['houses', 3]];
 
+/* Where two shelves stand to each other: what they share, where they
+   agree, and what to call the pair. */
 L.pairStand = function (sides, meId) {
   const S = (sides || []).filter(s => s && s.map && s.profile);
   if (S.length !== 2) return null;
@@ -19909,6 +20308,8 @@ L.pairStand = function (sides, meId) {
     both: both.length, houses: houses.length };
 };
 
+/* Several shelves as one, with ids kept apart so nothing is counted
+   twice. */
 L.mergedShelf = function (sides) {
   const catalog = {}, bottles = [];
   (sides || []).forEach(s => {
@@ -19925,6 +20326,8 @@ L.mergedShelf = function (sides) {
   return { catalog: catalog, bottles: bottles };
 };
 
+/* What is worth saying about a room of shelves, each note carrying the
+   evidence that ranks it. */
 L.roomNotes = function (sides, meId, opts) {
   const o = opts || {};
   const S = (sides || []).filter(s => s && s.profile);
@@ -20076,6 +20479,8 @@ L.vennLabel = function (region, names, meId) {
 
 /* --- a flight proposed to the room ------------------------------------- */
 
+/* A flight offered to somebody else, its pours written as names rather
+   than keys. */
 L.makeProposal = function (flight, pours, pool, meLabel, meUid) {
   const plan = L.poolPlan(pours, pool, meLabel || 'You');
   return {
@@ -20193,6 +20598,7 @@ L.resolveUpc = function (upc, known, catalog) {
    alcohol figures are unreliable (33% for a 45% bourbon). */
 L.OFF_PRODUCT = 'https://world.openfoodfacts.org/api/v2/product/';
 
+/* The bottle name out of a barcode service's reply. */
 L.offName = function (json) {
   const p = json && json.status === 1 && json.product;
   if (!p || !p.product_name) return null;
@@ -20227,6 +20633,7 @@ L.SCOTCH_REGION_NAMES = { speyside: 'Speyside', islay: 'Islay', highland: 'Highl
   highlands: 'Highland', island: 'Islands', islands: 'Islands', lowland: 'Lowland',
   lowlands: 'Lowland', campbeltown: 'Campbeltown' };
 
+/* The Scotch regions read out of the reference source. */
 L.scotchRegions = function (wikitext) {
   const clean = s => String(s || '').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1')
     .replace(/<[^>]*>/g, '').replace(/\{\{[^}]*\}\}/g, '').replace(/'{2,}/g, '').trim();
@@ -20276,6 +20683,8 @@ L.COMPANY_FORM =
 L.DISTILLERY_WORD =
   /\b(?:distillery|distilleries|distillerie|distilling|distillers|distillery's)\b/gi;
 
+/* The key a distillery is filed under in the reference data, stripped
+   the same way at both ends. */
 L.refHouseKey = function (name) {
   /* BOTH SIDES OR NEITHER: this keys the reference houses AND looks a shelf's
      distillery up in them, so stripping here fixes the match at both ends.
@@ -20372,6 +20781,7 @@ L.US_PLACES = ['ALABAMA', 'ALASKA', 'ARIZONA', 'ARKANSAS', 'CALIFORNIA', 'COLORA
   'DISTRICT OF COLUMBIA', 'PUERTO RICO', 'U.S. VIRGIN ISLANDS', 'VIRGIN ISLANDS',
   'GUAM', 'AMERICAN SAMOA', 'NORTHERN MARIANA ISLANDS'];
 
+/* Whether a label filing is an American one. */
 L.ttbInUS = function (row) {
   return /^\d+$/.test((row || {}).originCode || '')
     || L.US_PLACES.indexOf(String((row || {}).origin || '').toUpperCase().trim()) >= 0;
@@ -20387,6 +20797,7 @@ L.REF_COUNTRY = {
   'UNITED STATES OF AMERICA': 'United States'
 };
 
+/* The country a reference name means. */
 L.refCountry = function (name) {
   const n = String(name || '').trim();
   if (!n) return null;
@@ -20506,6 +20917,8 @@ L.REF_NAME_SUBS = [['bourbon', /\bbourbon\b/i], ['rye', /\brye\b/i],
   ['scotch', /\bscotch\b/i], ['tennessee', /\btennessee\b/i],
   ['irish', /\birish\b/i], ['canadian', /\bcanadian\b/i]];
 
+/* Which category a reference brand is, where its name says so or its
+   filings overwhelmingly agree. */
 L.refSubFor = function (name, subs, n) {
   const said = L.REF_NAME_SUBS.filter(x => x[1].test(name || ''));
   if (said.length) return said.length === 1 ? said[0][0] : null;
@@ -20526,6 +20939,7 @@ L.refStyleFor = function (p, brand) {
   return L.mashByLaw(Object.assign({}, p, { style: 'single malt' })) ? 'single malt' : null;
 };
 
+/* The country a category can only come from. */
 L.COUNTRY_OF_SUB = { bourbon: 'United States', tennessee: 'United States',
   'american single malt': 'United States', scotch: 'United Kingdom',
   japanese: 'Japan', canadian: 'Canada' };
@@ -20539,11 +20953,14 @@ L.rowType = function (p) {
   return (p || {}).sub ? L.typeLabel(p.sub) : L.titleCase((p || {}).style || '');
 };
 
+/* Which reference conflicts an admin has not ruled on yet. */
 L.refConflictsOpen = function (conflicts, reviewed, now) {
   return (conflicts || []).filter(c =>
     !L.auditVerdict(reviewed, 'refcountry:' + c.k, now || Date.now()));
 };
 
+/* What the reference data would fill into the library, and where the two
+   disagree. */
 L.refFill = function (library, ref) {
   const houses = (ref || {}).houses || {}, brands = (ref || {}).brands || {};
   const updates = {}, conflicts = [];
@@ -20663,6 +21080,7 @@ L.houseItems = function (catalog, ref, brands) {
     key: L.libKey(x.was), text: x.was + '  \u2192  ' + x.as }));
 };
 
+/* Distilleries written in a form the reference data does not know. */
 L.houseFaults = function (catalog, ref, brands) {
   const out = [];
   const seen = {};
@@ -20722,6 +21140,8 @@ L.knownHere = function (library, base) {
 L.SHARE_MINE = 'custom';
 L.SHARE_OPEN = 'shared';
 
+/* Whether a bottling is worth offering to the shared library, which is
+   the one door every offering path goes through. */
 L.worthContributing = function (p, base) {
   if (!p || !p.name) return false;
   /* HIS ALONE IS NOT THE LIBRARY'S, and it is asked FIRST so no judgment of
@@ -20857,6 +21277,8 @@ L.libraryEntry = function (p, brands) {
    so the two can never drift apart again. */
 L.KEY_CAP = 120;
 
+/* The key a name is filed under in the shared library, capped at the one
+   number the rules also hold. */
 L.libKey = function (name) {
   return String(name || '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '_')
@@ -20916,6 +21338,8 @@ L.keyRefused = function (key) {
    has not grown. */
 L.LOG_QUIET_DAYS = 30;
 
+/* Which fault shapes are worth raising again, by whether they have got
+   worse and whether they are still happening. */
 L.logwatchFresh = function (counts, seen, now, last) {
   const at = now || 0;
   const was = seen || {};
@@ -21138,8 +21562,11 @@ L.liveShareFaults = function (grants, index) {
    public repository, so it holds no bottle, no name and no uid. */
 L.SNAP_STALE_DAYS = 30;
 
+/* The four files the shelf snapshot covers. */
 L.SNAP_PARTS = ['bottles', 'flights', 'custom', 'library'];
 
+/* Whether the shelf snapshot has fallen behind the account, by counts
+   first and age as the backstop. */
 L.snapshotDrift = function (stamp, live, now) {
   /* NO STAMP IS NOT A FRESH SNAPSHOT. Nothing may be said about a file that
      was not read: the counts would all read as zero and every part would
@@ -21283,6 +21710,8 @@ L.sealedPrompt = function (key, bottles, product) {
 /* A bottle that came back empty is asked about again only after a good
    chunk of time. See L.MISS_REST. */
 
+/* Records what a lookup said about a bottle, and which deployment of the
+   service said it. */
 L.recordLookup = function (ledger, key, outcome, today, build) {
   if (!key) return ledger || {};
   const out = Object.assign({}, ledger || {});
@@ -21304,6 +21733,7 @@ L.recordLookup = function (ledger, key, outcome, today, build) {
   return out;
 };
 
+/* How many days lie between two stamped days. */
 L.lookupDaysSince = function (then, today) {
   if (!then || !today) return null;
   const a = Date.parse(then + 'T00:00:00Z'), b = Date.parse(today + 'T00:00:00Z');
@@ -21316,6 +21746,7 @@ L.lookupDaysSince = function (then, today) {
    months. Look up now on the Still missing list can still ask one. */
 L.MISS_GIVE_UP = 3;
 
+/* Whether a bottle is worth asking the service about again. */
 L.shouldLookUp = function (ledger, key, today, build) {
   const st = (ledger || {})[key];
   if (!st || !st.no) return true;
@@ -21464,6 +21895,7 @@ L.fixFields = function (diff) {
   return Object.keys(diff || {}).filter(f => ok[f]).sort();
 };
 
+/* A correction offered to the library, naming only the fields it claims. */
 L.fixRow = function (entry, ref, diff) {
   const fields = L.fixFields(diff);
   if (!fields.length) return null;
@@ -21577,12 +22009,15 @@ L.fixFills = function (fix) {
   return out;
 };
 
+/* Whether this device has already sent this exact offer. */
 L.alreadyOffered = function (entry, offered, ref, row) {
   const key = L.libKey((entry || {}).name);
   if (!key || !offered || !offered[key]) return false;
   return offered[key] === L.offerSig(row || L.offerRow(entry, ref));
 };
 
+/* What this shelf holds that the library does not, resolved to where each
+   entry is actually filed. */
 L.pendingForLibrary = function (catalog, lib, graves, removed, offered,
     ref) {
   const library = lib || {};
@@ -21718,6 +22153,8 @@ L.libraryFillWrite = function (found, picked, current, now) {
   return { updates: updates, names: names };
 };
 
+/* The write that publishes entries to the shared library, refusing any
+   key a ruling has already closed. */
 L.publishWrite = function (products, now, graves, removed, brands) {
   const updates = { stamp: now };
   const names = [], refused = [];
@@ -21752,6 +22189,7 @@ L.findUrl = function (name, dist) {
 /* A backup that is actually a backup. */
 L.BACKUP_FORMAT = 1;
 
+/* Everything on this device as one backup file. */
 L.makeBackup = function (state, keys, when) {
   // The tag stays killer-bs. It is what a restore CHECKS rather than
   // anything anybody reads, and changing it would refuse every backup
@@ -21802,10 +22240,13 @@ L.regionFault = function (p) {
   return p.sub === 'scotch' ? !scotch : scotch;
 };
 
+/* A region fault as the row a repair list prints. */
 L.regionFaultRow = function (r) {
   return { key: r._key, text: r.name + ' \u2014 ' + r.sub + ', region ' + r.region };
 };
 
+/* The fields a correction may claim, which is every fact except the name
+   a key is built from. */
 L.CORRECTABLE = ['proof', 'age', 'fin', 'dist', 'sub', 'region', 'msrp',
                  'obsc', 'scar', 'style'];
 
@@ -21916,6 +22357,7 @@ L.autoCap = function (cap) {
   return n > 0 ? n : 0;
 };
 
+/* Which corrections go out on their own this run, within the cap. */
 L.autoFixPick = function (pend, cap) {
   const n = L.autoCap(cap);
   if (!n) return [];
@@ -21924,6 +22366,7 @@ L.autoFixPick = function (pend, cap) {
     .slice(0, n);
 };
 
+/* Which additions go out on their own this run, within the cap. */
 L.autoOfferPick = function (pend, cap) {
   const n = L.autoCap(cap);
   if (!n) return [];
@@ -22007,6 +22450,8 @@ L.moreDescriptive = function (a, b) {
    reach is the fix; a second copy is the fault. */
 L.ADD_SEARCH_MIN = 3;
 
+/* What to offer somebody half way through typing a name, the openings
+   before the mentions. */
 L.addCandidates = function (catalog, q, cap) {
   const t = String(q || '').trim().toLowerCase();
   /* A WIDER NET THAN THE LIST SHOWS, then ranked and cut: searchLibrary sorts
@@ -22119,6 +22564,8 @@ L.fillProgress = function (done, total, name, elapsed) {
   return parts.join('  ·  ');
 };
 
+/* Whether one gap in an entry is still open, which is the one place that
+   says what counts as filled. */
 L.slotOpen = function (entry, gap) {
   const p = entry || {};
   /* A note WITH NO SOURCE is not a note yet. */
@@ -22153,6 +22600,7 @@ L.slotOpen = function (entry, gap) {
 L.GAP_WORTH = { proof: 28, distillery: 22, category: 17, notes: 23,
                 mash: 10 };
 
+/* How complete a library entry is, out of a hundred. */
 L.entryScore = function (p) {
   const open = L.libraryGaps(p);
   const lost = open.reduce((a, g) => a + (L.GAP_WORTH[g] || 0), 0);
@@ -22180,6 +22628,7 @@ L.askAllSay = function (rows, left) {
 L.GAP_SAY = { proof: 'proof', distillery: 'distillery', category: 'category',
               notes: 'tasting notes', mash: 'mash bill' };
 
+/* What an entry is missing and when it will next be asked about. */
 L.missingSay = function (row, today) {
   const r = row || {};
   const what = (r.missing || []).map(g => L.GAP_SAY[g] || g).join(', ');
@@ -22195,6 +22644,7 @@ L.missingSay = function (row, today) {
 /* How long a bottle rests after a lookup came back with nothing. */
 L.MISS_REST = [0, 7, 180, 365];
 
+/* How long to leave an entry alone after a run of empty lookups. */
 L.restDays = function (misses) {
   const n = Math.max(0, misses || 0);
   return L.MISS_REST[Math.min(n, L.MISS_REST.length - 1)];
@@ -22213,6 +22663,7 @@ L.MASH_LABEL = { corn: 'Corn', rye: 'Rye', wheat: 'Wheat',
                  malt: 'Malted barley', barley: 'Unmalted barley',
                  oat: 'Oats', rice: 'Rice', other: 'Other grain' };
 
+/* Every way a mash bill names a grain, and the grain it means. */
 L.MASH_WORDS = [
   ['unmalted barley', 'barley'], ['raw barley', 'barley'],
   ['green barley', 'barley'], ['unmalted', 'barley'],
@@ -22569,6 +23020,8 @@ L.houseInText = function (text, houses) {
   return null;
 };
 
+/* What a typed question asks of a shelf: a house, a category, a region or
+   a strength. */
 L.readShelfQuestion = function (text, catalog, bottles, aliases) {
   /* THE WORDS AS TYPED, for the category and the region. L.shopNorm strips
      bourbon, scotch and irish, so reading through it made the commonest
@@ -22676,6 +23129,8 @@ L.libraryMissing = function (read, catalog, bottles, flights, axes, limit, alias
     .slice(0, limit || 12);
 };
 
+/* Keeps a photographed read, with enough of what was seen to put it back
+   on screen. */
 L.rememberRead = function (list, seen, where, at) {
   const items = ((seen || {}).items) || [];
   if (!items.length) return (list || []).slice(0, L.READS_KEPT);
@@ -22700,6 +23155,8 @@ L.rememberRead = function (list, seen, where, at) {
   return [entry].concat(list || []).slice(0, L.READS_KEPT);
 };
 
+/* Categories on the shelf the app does not have a face for, commonest
+   first. */
 L.newTypes = function (catalog) {
   const seen = {};
   Object.values(catalog || {}).forEach(p => {
@@ -22723,6 +23180,7 @@ L.newTypes = function (catalog) {
    name is not the same thing. */
 L.GENERATION = /\s(?:jr|jnr|sr|snr|ii|iii|iv)$/;
 
+/* The key a distillery is known by, so two spellings of one house meet. */
 L.houseKey = function (name) {
   /* A POSSESSIVE IS NOT A DIFFERENT HOUSE: with the suffix off, "Jack
      Daniel's" and "Jack Daniel Distillery" differ only by a trailing s.
@@ -22837,6 +23295,7 @@ L.sameHouse = function (p, catalog, bottles, brands) {
   };
 };
 
+/* Whether two names are the same house. */
 L.houseSame = function (a, b) {
   const l = L.houseKey(a);
   return !!l && l === L.houseKey(b);
@@ -22857,6 +23316,7 @@ L.exactHouse = function (a, b) {
   return String(a || '') === String(b || '');
 };
 
+/* A house name snapped to the spelling the registry has settled on. */
 L.snapHouse = function (name, catalog, aliases) {
   const t = String(name || '').trim();
   if (!t) return t;
@@ -22892,6 +23352,7 @@ L.askToSignIn = function (status, user, bottles) {
   return status === 'signedout';
 };
 
+/* A set of accounts shortened for a line in the log. */
 L.shortIds = function (uids) {
   const list = (uids || []).map(u => String(u).slice(0, 6));
   return list.length ? '[' + list.join(', ') + ']' : '[none]';
@@ -22907,6 +23368,8 @@ L.shelvesSay = function (rows) {
     .join(' · ');
 };
 
+/* Where an ask for somebody's shelf stands, their shelf arriving
+   outranking any memory of asking. */
 L.askState = function (asked, uid, shelvesSharedWithMe, now) {
   const at = ((asked || {})[uid] || {}).at;
   /* Their shelf arriving is the answer, and it outranks any memory: the
@@ -22956,6 +23419,7 @@ L.askGone = function (w) {
   return !!(w && w.wipedAt);
 };
 
+/* What to call somebody whose shelf you are waiting on. */
 L.waitingName = function (w, names) {
   /* A NAME FIRST, even for a deleted account - it is still who you asked. */
   return (w && w.name) || ((names || {})[(w || {}).uid])
@@ -22963,6 +23427,8 @@ L.waitingName = function (w, names) {
         : 'the account ' + L.shortIds([(w || {}).uid]));
 };
 
+/* How long you have been waiting on somebody's shelf, and whether
+   anything is still coming. */
 L.waitingSay = function (w) {
   const days = (w || {}).days;
   const when = days === 0 ? 'Asked today'
@@ -22976,6 +23442,7 @@ L.waitingSay = function (w) {
     ? '. If the link was an old one, ask them for a new one.' : '.');
 };
 
+/* What the button to ask for somebody's shelf should say. */
 L.askLabel = function (st) {
   const s = (st || {}).state;
   if (s === 'shared') return null;             // nothing to ask for
@@ -23050,6 +23517,8 @@ L.refusedSay = function (list) {
       + ', which waiting will not mend.' : '');
 };
 
+/* What accepting a different distillery name would do to the shelf
+   already filed under the old one. */
 L.houseSplit = function (from, to, catalog) {
   const a = String(from || '').trim(), b = String(to || '').trim();
   if (!a || !b || L.houseSame(a, b)) return null;
@@ -23064,6 +23533,8 @@ L.houseSplit = function (from, to, catalog) {
       + ', so the shelf will show two houses.' };
 };
 
+/* Whether a read label actually differs from what is already known, by
+   the rule each field needs. */
 L.labelSame = function (field, from, to) {
   /* A distillery differing only by how the company is abbreviated is not a
      correction, whichever way round it reads. */
@@ -23108,6 +23579,7 @@ L.LABEL_NAMES = { name: 'Name', dist: 'Distillery', proof: 'Proof',
                   size: 'Size', msrp: 'MSRP', mash: 'Mash bill',
                   upc: 'Barcode', tn: 'Tasting notes', ppm: 'Peat ppm' };
 
+/* What a field is called on the label screen. */
 L.labelLabel = function (field) {
   return L.LABEL_NAMES[field] || field;
 };
@@ -23310,6 +23782,7 @@ L.LIB_IMPORT_FIELDS = [
   ['Scarcity', 'scar'], ['Obscurity', 'obsc']
 ];
 
+/* What an imported library file would add and change, field by field. */
 L.libraryImportPlan = function (rows, products) {
   const have = products || {};
   const out = { changes: [], adds: [], same: 0, unnamed: 0 };
@@ -23376,6 +23849,7 @@ L.libraryImportPlan = function (rows, products) {
   return out;
 };
 
+/* The library as the rows a spreadsheet holds. */
 L.libraryExportRows = function (products) {
   const rows = Object.keys(products || {}).map(k => {
     const p = products[k] || {};
@@ -23399,6 +23873,7 @@ L.libraryExportRows = function (products) {
   return rows.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
 };
 
+/* Rows as a CSV a spreadsheet will open. */
 L.toCsv = function (header, rows) {
   return [header.map(L.csvCell).join(',')]
     .concat((rows || []).map(r => r.map(L.csvCell).join(',')))
@@ -23437,6 +23912,7 @@ L.escHtml = function (v) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 };
 
+/* A list of things said as a sentence. */
 L.andList = function (parts) {
   const a = (parts || []).filter(Boolean);
   if (!a.length) return '';
@@ -23483,6 +23959,8 @@ L.shelfForAsk = function (catalog, bottles) {
    service, and every read still logs what it used. */
 L.SHELF_READ_TOKENS = 12000;
 
+/* Several photographs of one shelf read as a single list, a later page
+   only filling what an earlier one left blank. */
 L.mergeShelfReads = function (raws) {
   const list = (raws || []).filter(r => r && typeof r === 'object');
   if (!list.length) return null;
@@ -23599,6 +24077,7 @@ L.sameSubject = function (a, b) {
     || (' ' + y + ' ').indexOf(' ' + x + ' ') >= 0;
 };
 
+/* Where two panels answer one question differently. */
 L.contradictions = function (claims) {
   const list = (claims || []).filter(c => c && c.subject);
   const out = [];
@@ -23629,6 +24108,7 @@ L.contradictions = function (claims) {
   return out;
 };
 
+/* The questions the service answers without a signed-in account. */
 L.FREE_MODES = ['version'];
 
 /* WHAT SOMEBODY WANTS TO SAY ABOUT THE APP, WRITTEN INTO THE LOG. It was
@@ -23645,6 +24125,7 @@ L.FREE_MODES = ['version'];
    separated by whatever the app logs next. */
 L.FEEDBACK_MAX = 4000;
 
+/* A line of feedback as it reaches the log. */
 L.feedbackLine = function (text, who) {
   const said = String(text || '').replace(/\s+/g, ' ').trim();
   if (!said) return null;
@@ -23652,11 +24133,13 @@ L.feedbackLine = function (text, who) {
     + ': ' + said.slice(0, L.FEEDBACK_MAX);
 };
 
+/* Which question a request body asks. */
 L.modeOf = function (body) {
   try { return (JSON.parse(body || '{}') || {}).mode || ''; }
   catch (e) { return ''; }
 };
 
+/* Whether a request has to be signed in. */
 L.needsToken = function (body) {
   return L.FREE_MODES.indexOf(L.modeOf(body)) < 0;
 };
@@ -23696,6 +24179,7 @@ L.redactSecrets = function (text) {
 
 L.SIGN_IN_TO_LOOK = 'Sign in to look things up';
 
+/* Whether an answer is the service saying nobody is signed in. */
 L.needsSignIn = function (raw) {
   return /(^|\b)signin(\b|$)/i.test(
     String((raw && raw.error) || raw || ''));
@@ -23728,6 +24212,8 @@ L.lookupEmptySay = function (raw) {
     + 'fill in becomes the first anyone knows of it.';
 };
 
+/* Why a lookup did not go through, in words, without blaming the typing
+   for the service's fault. */
 L.lookupFailSay = function (err) {
   const m = String((err && err.message) || err || '').toLowerCase();
   // Faults are said in words; the detail is already in the log. The one
@@ -23752,6 +24238,7 @@ L.lookupFailSay = function (err) {
   return 'That did not work — the log has the detail.';
 };
 
+/* A piece of prose split into its opening and the rest. */
 L.proseSplit = function (text) {
   const t = String(text || '').trim();
   if (!t) return { lead: '', rest: '' };
@@ -23805,6 +24292,7 @@ L.ageFromName = function (name) {
   return ages.length ? Math.max.apply(null, ages) : 0;
 };
 
+/* Which of the bottles read is the one the write-up is about. */
 L.proseNames = function (take, items) {
   const said = String(take || '');
   if (!said.trim()) return null;
@@ -23996,6 +24484,7 @@ L.readSaying = function (where, page, pages) {
           'Picking the names out of ' + at + '\u2026', slow];
 };
 
+/* What a photographed shelf came back with, in one line. */
 L.shelfReadSay = function (seen) {
   const n = ((seen && seen.items) || []).length;
   if (!n) return 'Nothing readable there';
@@ -24008,6 +24497,8 @@ L.shelfReadSay = function (seen) {
     + (bits.length ? ' \u2014 ' + bits.join(', ') : '');
 };
 
+/* A photographed shelf read against your own: what you own, what you
+   want, and what is new. */
 L.shelfSeen = function (raw, catalog, bottles, wish) {
   if (!raw || typeof raw !== 'object') return null;
   const list = Array.isArray(raw.items) ? raw.items : [];
@@ -24088,6 +24579,7 @@ L.MASH_BY_LAW = [
       + 'grain whisky, so it is malted barley throughout.' }
 ];
 
+/* The mash a category's own law requires, where the law settles it. */
 L.mashByLaw = function (entry) {
   const p = entry || {};
   const style = String(p.style || '');
@@ -24145,6 +24637,8 @@ L.FIELD_GROUPS = {
   commerce: ['msrp', 'sec', 'size', 'alloc']
 };
 
+/* Which group a field belongs to, or nothing where it is in more than
+   one. */
 L.groupOf = function (field) {
   const f = String(field || '');
   const hit = Object.keys(L.FIELD_GROUPS)
@@ -24166,6 +24660,8 @@ L.hasFact = function (entry, field) {
   return !(v === undefined || v === null || v === '');
 };
 
+/* Where a fact came from, the field's own stamp before its group's, and
+   nothing at all for a fact that is not there. */
 L.provOf = function (entry, field) {
   const e = entry || {};
   /* A STAMP VOUCHES FOR A FACT. Without this the composition stamp answered
@@ -24180,6 +24676,7 @@ L.provOf = function (entry, field) {
   return (g && (e.src || {})[g]) || null;
 };
 
+/* How well attested a fact is. */
 L.stateOf = function (entry, field) {
   const pv = L.provOf(entry, field);
   return (pv && pv.state) || null;
@@ -24214,6 +24711,7 @@ L.srcFault = function (src) {
    way for the same thing to be two things (rule 2). */
 L.CAT_KINDS = ['bottle', 'house', 'producer'];
 
+/* The key a thing is filed under, by what kind of thing it is. */
 L.catKeyFor = function (kind, name) {
   const n = String(name || '').trim();
   if (!n) return '';
@@ -24285,6 +24783,7 @@ L.provStamps = function (src) {
   return Object.keys(out).length ? out : null;
 };
 
+/* What is wrong with an entry's provenance stamps. */
 L.stampFault = function (entry) {
   const e = entry || {};
   const out = [];
@@ -24473,6 +24972,7 @@ L.libraryRows = function (rows) {
     .map(k => Object.assign({}, src[k], { k: k }));
 };
 
+/* The library as a map, whichever shape it arrived in. */
 L.libraryFromValue = function (v) {
   if (Array.isArray(v)) {
     return Object.fromEntries(v.filter(Boolean)
@@ -24481,12 +24981,15 @@ L.libraryFromValue = function (v) {
   return (v && typeof v === 'object') ? v : {};
 };
 
+/* The library entry that is already this bottling, if there is one. */
 L.alreadyNamed = function (products, name) {
   const lib = products || {};
   const k = L.libKeysNamed(lib, name)[0];
   return k ? lib[k] : null;
 };
 
+/* Every library key filed under a name, asked of the door that knows
+   what one bottling is. */
 L.libKeysNamed = function (products, name) {
   const want = L.shopNorm(String(name || ''));
   if (!want) return [];
@@ -24498,6 +25001,8 @@ L.libKeysNamed = function (products, name) {
   return Object.keys(lib).filter(k => L.sameBottling((lib[k] || {}).name, name));
 };
 
+/* Where an entry is actually filed, by key, then by name, then by the
+   names the library knows it under. */
 L.resolveLibKey = function (products, key, name) {
   const lib = products || {};
   if (key && lib[key]) return key;
@@ -24509,6 +25014,8 @@ L.resolveLibKey = function (products, key, name) {
   return named || null;
 };
 
+/* The library pairs that are the same entry written identically twice,
+   with which one to keep. */
 L.exactDupes = function (found) {
   const out = [];
   (found || []).filter(f => f.id === 'dups').forEach(f => {
@@ -24582,6 +25089,8 @@ L.allVerdicts = function (shared, mine) {
   return Object.assign({}, shared || {}, mine || {});
 };
 
+/* The standing verdict on a scan finding, with a resting one coming back
+   once it expires. */
 L.auditVerdict = function (reviewed, id, now) {
   const r = (reviewed || {})[id];
   if (!r) return null;
@@ -24855,6 +25364,8 @@ L.takeLibraryCanon = function (cat, library, graves) {
   return out;
 };
 
+/* Which shelf-against-library clashes are over fields the library gets to
+   decide. */
 L.canonClashes = function (clashes) {
   const ok = {};
   L.LIBRARY_CANON.forEach(f => { ok[f] = 1; });
@@ -24906,6 +25417,7 @@ L.shelfFactsKeep = function (box) {
   return out;
 };
 
+/* Owned bottles the shared library has never held. */
 L.notInLibrary = function (shelves, library, graves) {
   const lib = library || {};
   const lost = {};
@@ -24924,6 +25436,7 @@ L.notInLibrary = function (shelves, library, graves) {
   return Object.keys(lost).map(k => lost[k]);
 };
 
+/* Shelf bottles that are a library entry under a fuller or shorter name. */
 L.shelfJoins = function (shelves, library, graves) {
   const lib = library || {};
   const lost = {};
@@ -25147,6 +25660,7 @@ L.carryCustomToGraves = function (custom, graves) {
   return { custom: out, dropped: dropped, moved: moved };
 };
 
+/* Which flight pours point at entries that have since been merged away. */
 L.carryFlightsToGraves = function (flights, graves, catalog) {
   const gr = graves || {};
   if (!Object.keys(gr).length || !flights) return null;
@@ -25169,6 +25683,7 @@ L.carryFlightsToGraves = function (flights, graves, catalog) {
   return plan.length ? L.carryFlights(flights, plan) : null;
 };
 
+/* Moves a flight's pours onto the entries they were merged into. */
 L.carryFlights = function (flights, plan) {
   const to = {};
   (plan || []).forEach(p => {
@@ -25213,6 +25728,7 @@ L.carryKeyed = function (map, plan) {
   return out;
 };
 
+/* Owned bottles showing under no entry, and the key each should move to. */
 L.rekeyPlan = function (catalog, bottles, graves) {
   const cat = catalog || {};
   const seen = {};
@@ -25242,7 +25758,9 @@ L.rekeyPlan = function (catalog, bottles, graves) {
   return out;
 };
 
-L.libraryAudit = function (byKey, reviewed, now, brands, ref) {
+/* Everything the shared library contradicts itself about, with judged
+   entries left out so a scan does not repeat itself. */
+L.libraryAudit = function (byKey, reviewed, now, brands, ref, homes) {
   const rows = Object.keys(byKey || {})
     .map(k => Object.assign({ _key: k }, byKey[k]))
     .filter(r => r && r.name);
@@ -25260,7 +25778,7 @@ L.libraryAudit = function (byKey, reviewed, now, brands, ref) {
   const dropSeen = (id, items) =>
     items.filter(x => !L.auditVerdict(seen, id + ':' + x.key, when));
 
-  const out = L.importAudit(byKey || {}, [], brands).map(f => Object.assign({}, f, {
+  const out = L.importAudit(byKey || {}, [], brands, homes).map(f => Object.assign({}, f, {
     /* An inherited check hands back a string, whose key is recovered from
        the first name in it, or a row that already knows its keys (the
        duplicate check), which is kept: two entries that print identically
@@ -25297,7 +25815,7 @@ L.libraryAudit = function (byKey, reviewed, now, brands, ref) {
      intake's door. `faults` collects them in one walk of the library. */
   const faults = {};
   rows.forEach(r => {
-    L.rowFaults(r).forEach(f => {
+    L.rowFaults(r, homes).forEach(f => {
       (faults[f.id] = faults[f.id] || []).push({ key: r._key, text: f.text });
     });
   });
@@ -25395,6 +25913,8 @@ L.libraryAudit = function (byKey, reviewed, now, brands, ref) {
   return cleaned;
 };
 
+/* The library in numbers: how many carry a style, a mash the law settles,
+   and a mash still open. */
 L.libraryShape = function (byKey) {
   const rows = Object.values(byKey || {}).filter(r => r && r.name);
   const out = { total: rows.length, styled: 0, byLaw: 0, mashOpen: 0 };
@@ -25419,6 +25939,7 @@ L.STYLE_FROM_NAME = [
   [/\bblended (scotch|irish|whisk)/i, 'blended']
 ];
 
+/* A style a name plainly states, where the entry has none. */
 L.styleFromName = function (entry) {
   const p = entry || {};
   if (p.style) return null;              // never overwrite
@@ -25462,6 +25983,7 @@ L.NAME_NOISE = new RegExp('\\b(' + [
   'distilled', 'spirits', 'company', 'co', 'collection', 'series'
 ].join('|') + ')\\b', 'gi');
 
+/* Whether a string names a bottle at all once the noise is stripped. */
 L.namesABottle = function (name) {
   const t = String(name || '').trim();
   if (!t) return false;
@@ -25479,6 +26001,8 @@ L.namesABottle = function (name) {
    houseMergePlan, below, merges one house spelled two ways. */
 L.HOUSE_GIVE_UP = 3;
 
+/* Distilleries that have been asked about and never answer, so their
+   entries stop being asked. */
 L.housesThatDoNotPublish = function (rows, ledger, gap) {
   if (gap !== 'mash') return {};
   const list = L.libraryRows(rows);
@@ -25508,6 +26032,8 @@ L.askableHouse = function (entry, houses) {
   return !((houses || {})[L.shopNorm(d)]);
 };
 
+/* Which library rows move when several spellings of one house are
+   merged. */
 L.houseMergePlan = function (rows, group) {
   const keep = ((group || {}).spellings || [])[0];
   if (!keep) return { keep: null, rows: [] };
@@ -25625,6 +26151,8 @@ L.isNetworkFail = function (err) {
   return /failed to fetch|network|load failed|connection|offline/i.test(m);
 };
 
+/* Why a photograph was not read, without sending somebody to retake a
+   picture that was fine. */
 L.readFailSays = function (err) {
   /* A 404 IS NOT THE NETWORK AND NOT A BAD PHOTOGRAPH: Apps Script drops
      some large reads, and "HTTP 404" sends somebody to retake a picture
@@ -25732,6 +26260,19 @@ L.settingsView = function (want) {
    Clean up screen call a library clean while sixty-four rows contradicted
    themselves. consistency.js fails when the two drift apart. */
 L.ROW_FAULT_SAYS = [
+  /* A CATEGORY IS A PLACE AS WELL AS A RECIPE: bourbon is made in the United
+     States and Scotch in Scotland, by law rather than by habit. An
+     independent bottler is the case where this is arguable - a US blender
+     bottling sourced Canadian whisky is both - so it is RAISED and judged
+     rather than guessed at or exempted in code, which is what the scan's
+     verdicts are for. */
+  { id: 'homecountry',
+    one: ' entry is filed under a category its distillery cannot be in',
+    many: ' entries are filed under categories their distilleries cannot '
+      + 'be in',
+    why: 'The category says one country and the distillery is in another. '
+      + 'Either the category is wrong, or the distillery named is a bottler '
+      + 'rather than the maker.' },
   { id: 'scarsays',
     one: ' entry is filed as a release its name disagrees with',
     many: ' entries are filed as releases their names disagree with',
@@ -25885,7 +26426,9 @@ L.nameBuckets = function (rows, brands) {
   return byNorm;
 };
 
-L.importAudit = function (catalog, bottles, brands) {
+/* Everything a catalogue contradicts itself about, each finding keyed so
+   a verdict on one does not silence the rest. */
+L.importAudit = function (catalog, bottles, brands, homes) {
   /* THROUGH THE DOOR THAT KEEPS THE KEY. An entry does not hold its own key;
      the map does, and Object.values drops it - so every pair this function
      raised carried two undefined keys, which made one id ("+") for all of
@@ -26106,6 +26649,7 @@ L.auditSuggestion = function (findingId, entry, text) {
   return null;
 };
 
+/* A proof stated inside a name, and the name with it taken out. */
 L.proofOutOfName = function (name) {
   const t = String(name || '');
   const m = /\b(\d{2,3}(?:\.\d)?)\s*proof\b/i.exec(t);
@@ -26116,6 +26660,8 @@ L.proofOutOfName = function (name) {
   return { name: cleaned, proof: parseFloat(m[1]) };
 };
 
+/* What a library entry is still short of, asked through the one door that
+   says what short means. */
 L.libraryGaps = function (p) {
   /* NOTHING IS MISSING FROM A VODKA. A spirit would sit short of notes and
      mash for ever, since needsEnhancing never looks it up. It is complete;
@@ -26223,6 +26769,7 @@ L.enrichContribution = function (product, local) {
   return out;
 };
 
+/* Whether an offered entry can join the library, and as what. */
 L.mergeContribution = function (base, entry) {
   const key = L.shopNorm(entry.name);
   if (!key) return { ok: false, why: 'no name' };
@@ -26309,6 +26856,8 @@ L.editsApart = function (a, b, cap) {
    returns nothing, where a single edit is most of the word. */
 L.HOUSE_MEANT_MIN = 4;
 
+/* The house a misspelled distillery probably meant, answering nothing
+   where two are equally close. */
 L.houseMeant = function (dist, houses) {
   const key = L.houseKey(dist);
   if (!key || key.length < L.HOUSE_MEANT_MIN) return null;
@@ -26594,6 +27143,8 @@ L.sameStrength = function (a, b) {
   return Math.abs(x - y) <= L.PROOF_SAME;
 };
 
+/* Library pairs where one name is the opening of the other and the two
+   agree about their type. */
 L.namePrefixPairs = function (rows, brands) {
   /* SHOPNORM, NOT THE RAW NAME. An apostrophe or a hyphen ended the raw test,
      so "Angels Envy Bottled in Bond" was not the start of "Angel's Envy
@@ -26824,6 +27375,8 @@ L.dupeGroups = function (byNorm, brands) {
   return out;
 };
 
+/* The duplicate findings a library scan reports, leaving out pairs an
+   earlier list has already taken. */
 L.dupeFindings = function (rows, brands, already) {
   const out = [];
   /* A PAIR THE EXACT-DUPLICATE LIST HAS ALREADY TAKEN is not reported again,
@@ -27000,6 +27553,7 @@ L.intakeNear = function (entry, index) {
    two bottles apart; this one is which box a word belongs in. */
 L.NOT_A_STYLE = /^(?:small\s*batch|single\s*barrel|single\s*cask|cask\s*strength|barrel\s*proof|full\s*proof|bottled[\s-]*in[\s-]*bond|bonded|store\s*pick)$/i;
 
+/* Why a value cannot mean what its field says it means. */
 L.reservedIn = function (field, value) {
   const txt = String(value || '').trim();
   if (!txt) return null;
@@ -27023,6 +27577,8 @@ L.reservedIn = function (field, value) {
   return null;
 };
 
+/* What is wrong with a cask field: a scarcity, a note, a class, or
+   something that is not a cask at all. */
 L.finFaults = function (p) {
   const out = [];
   const finTxt = L.isWhisky(p) ? String(p.fin || '').trim() : '';
@@ -27099,6 +27655,7 @@ L.bondedFaults = function (p) {
   return out;
 };
 
+/* Why a proof is wrong, in the words a repair row prints. */
 L.proofFaultSay = function (p) {
   const e = p || {};
   if (e.proof > L.PROOF_PURE) {
@@ -27113,10 +27670,16 @@ L.proofFaultSay = function (p) {
     + ' proof floor under all whiskey';
 };
 
-L.rowFaults = function (r) {
+/* Everything one catalogue row contradicts itself about. */
+/* `houses` is OPTIONAL and is the house-to-country table L.houseCountries
+   builds: without it this answers exactly as it always did, which is what
+   made it safe to add to the door every caller already asks. */
+L.rowFaults = function (r, houses) {
   const p = r || {};
   const out = [];
   const bill = L.parseMash(p.mash || '');
+
+  const home = L.homeFault(p, houses); if (home) out.push(home);
 
   if (p.mash && p.sub && !L.isWhisky(p)
       && (bill || []).some(g => g.g && g.g !== 'other')) {
@@ -27250,6 +27813,8 @@ L.intakeReady = function (opts) {
 L.INTAKE_MAX = { name: 150, dist: 100, sub: 40, style: 80, fin: 100,
   mash: 200, region: 60, note: 400 };
 
+/* An offered entry as the row the library would store, keeping what was
+   sent and asserting nothing that was not. */
 L.intakeProduct = function (entry) {
   const e = entry || {};
   const p = L.normalizeProduct(e);
@@ -27282,6 +27847,8 @@ L.intakeProduct = function (entry) {
   return p;
 };
 
+/* Whether an offer goes in, waits, or is refused, and the one rule that
+   settled it. */
 L.intakeVerdict = function (entry, opts) {
   const o = L.intakeReady(opts);
   const m = L.mergeContribution(o.library || {}, entry || {});
@@ -27326,7 +27893,7 @@ L.intakeVerdict = function (entry, opts) {
       : 'spelled ' + h.spelling + ', as the rest of the list does');
   }
 
-  const clash = L.rowFaults(p);
+  const clash = L.rowFaults(p, o.homes);
   if (clash.length) {
     return { verdict: 'ask', product: p, fixes: fixes,
       rule: 'it contradicts itself', why: clash[0].say };
@@ -27376,6 +27943,8 @@ L.intakeVerdict = function (entry, opts) {
    `wine` is read off the cask, and the names are why the two rows met. */
 L.INTAKE_NOT_A_FACT = ['k', 'name', 'wine', 'by', 'at', 'dropped'];
 
+/* Two offers of one bottling merged, the fuller name winning and clashes
+   kept apart. */
 L.intakeMergeOffers = function (a, b) {
   const out = Object.assign({}, a || {});
   const clash = [];
@@ -27410,6 +27979,7 @@ L.INTAKE_SETTLE = {
   'two offers disagree': 'the field the two of them state differently'
 };
 
+/* The one question a stalled offer still needs answering, asked once. */
 L.intakeAsks = function (v) {
   if (!v || (v.verdict !== 'ask' && v.verdict !== 'fill')) return null;
   /* ONCE, AND THEN IT IS HIS. A question the search could not answer is the
@@ -27493,7 +28063,7 @@ L.intakeSettle = function (v, found, opts) {
         const got = found[f];
         if (got !== null && got !== undefined && got !== '') told[f] = got;
       });
-    const still = L.rowFaults(told);
+    const still = L.rowFaults(told, o.homes);
     if (!still.length) return L.intakeVerdict(told, o);
     return Object.assign({}, v, { product: told, settled: false,
       tried: true,
@@ -27615,11 +28185,13 @@ L.intakeBudgetOf = function (v) {
   return Math.min(Math.round(n2), L.LOOKUP_CAP);
 };
 
+/* How many lookups the intake has spent today. */
 L.intakeSpent = function (tally, today) {
   const x = tally || {};
   return (x.date === today) ? (x.n || 0) : 0;
 };
 
+/* Adds to today's lookup tally. */
 L.countIntake = function (tally, today, n) {
   const add = (n === undefined || n === null) ? 1 : n;
   return { date: today, n: L.intakeSpent(tally, today) + add };
@@ -27870,6 +28442,7 @@ L.intakeExpired = function (at, now) {
 
 /* --- pooling the room's shelves ---------------------------------------- */
 
+/* Several open shelves as one pool, with who can pour each bottle. */
 L.poolShelves = function (mine, shelves, names, meLabel) {
   const pool = {}, bottles = [], owner = {};
   const add = (catalog, bots, who) => {
@@ -27910,6 +28483,7 @@ L.pourFrom = function (k, pool, meLabel) {
   return who.indexOf(me) >= 0 ? me : (who[0] || 'somebody');
 };
 
+/* Who brings what to an evening, and how much of it is yours. */
 L.poolPlan = function (pours, pool, meLabel) {
   const me = meLabel || 'You';
   const bring = {};
@@ -28308,6 +28882,8 @@ L.ASK_STEMS = [
   [/y$/, 3, 1, '', 4]
 ];
 
+/* A word cut back to its stem, so a question reaches an entry written
+   another way. */
 L.askStem = function (w) {
   const t = String(w || '').toLowerCase();
   for (let i = 0; i < L.ASK_STEMS.length; i++) {
@@ -28338,6 +28914,8 @@ L.askWords = function (text) {
     stems: words.map(L.askStem).filter(w => w && words.indexOf(w) < 0) };
 };
 
+/* What the reference knows about a question: whole phrase first, then
+   words, then stems. */
 L.cooperAsk = function (q) {
   const raw = String(q || '').trim();
   const want = raw.replace(L.ASK_NOISE, '').replace(/[?.!]+$/, '').trim();
@@ -28413,6 +28991,8 @@ L.GUIDE_RECALL = 6;
 L.GUIDE_FACTS = ['name', 'dist', 'age', 'proof', 'sub', 'style', 'fin',
   'msrp', 'alloc'];
 
+/* One bottle as the facts the guide is given, always saying how many you
+   own so a silence cannot be filled in. */
 L.guideRow = function (p, held) {
   if (!p || !p.name) return null;
   const out = {};
@@ -28521,6 +29101,8 @@ L.tasteWord = function (t) {
   return !!((ix.family && ix.family[w]) || (L.PALATE_LAYER && L.PALATE_LAYER[w]));
 };
 
+/* Which bottles the guide may answer about, asked of the same door every
+   other recommender asks. */
 L.guideGround = function (q, base, bottles, offerAll) {
   const held = L.ownedCounts(bottles || []);
   const asked = L.cooperAsk(q);
@@ -28638,6 +29220,8 @@ L.guideGround = function (q, base, bottles, offerAll) {
    and forgotten. */
 L.GUIDE_KEPT = 60;
 
+/* The key an answer is remembered under, so one question is not paid for
+   twice. */
 L.guideKey = function (q, knew, shelf) {
   const raw = String(q || '').trim().split(/\s+/).filter(Boolean);
   /* A SUBJECT AND ENOUGH SENTENCE ROUND IT. Two content words was too high a
@@ -28659,6 +29243,7 @@ L.guideShelfSig = function (bottles, history, edits) {
     + '.' + Object.keys(edits || {}).length;
 };
 
+/* Keeps an answer against its question, oldest dropped first. */
 L.guideRemember = function (kept, key, said) {
   if (!key || !said) return kept || {};
   const out = Object.assign({}, kept || {});
@@ -28673,6 +29258,7 @@ L.guideRemember = function (kept, key, said) {
   return out;
 };
 
+/* An answer already paid for, if this question has one. */
 L.guideRecall = function (kept, key) {
   const hit = key && (kept || {})[key];
   return hit && typeof hit.said === 'string' ? hit.said : null;
@@ -28688,6 +29274,7 @@ L.guideRecall = function (kept, key) {
    input price to read and a quarter above it to write. */
 L.GUIDE_PRICE = { in: 2, out: 10, cacheRead: 0.2, cacheWrite: 2.5 };
 
+/* What one guide answer cost, in tenths of a cent. */
 L.guideCost = function (usage) {
   const u = usage || {};
   const n = k => Number(u[k]) || 0;
@@ -28889,15 +29476,19 @@ L.GUIDE_TOOLS = [
     door: 'shelfStats',
     description: 'Facts about the shelf they actually own: how many bottles '
       + 'and how many whiskies, and the bottles at the far end of one '
-      + 'quality - the peatiest, the strongest, the oldest, the most '
-      + 'sherried. Use it when they ask about their own collection. Ask for '
-      + 'one quality at a time.',
+      + 'quality - the peatiest, the strongest, the oldest, the dearest, '
+      + 'the most sherried. Use it when they ask about their own '
+      + 'collection. Ask for one quality at a time. ANY question about what '
+      + 'THEY own is answered from here and from nothing else: never name a '
+      + 'bottle they do not own as an answer to it, and never offer one '
+      + 'they do not own unless they asked what to buy, which is '
+      + '"openings".',
     input_schema: {
       type: 'object',
       properties: {
         quality: { type: 'string',
           enum: ['openings', 'portrait', 'taste', 'peat', 'proof', 'age',
-            'sherry', 'count'],
+            'price', 'sherry', 'count'],
           description: 'What to look at. "openings" is what this app judges '
             + 'to be MISSING from their shelf, weighted and argued - use it '
             + 'whenever they ask what to buy, and never work a gap out '
@@ -28908,7 +29499,14 @@ L.GUIDE_TOOLS = [
             + 'describe it. "taste" is the shape of their shelf as nine '
             + 'axes out of a hundred. The rest are the far end of one '
             + 'quality, or '
-            + '"count" for plain totals.' }
+            + '"count" for plain totals.' },
+        type: { type: 'string',
+          description: 'Optional category to narrow to - rye, bourbon, '
+            + 'scotch, and so on - for when they ask about one kind of '
+            + 'whisky they own, such as their dearest rye. Leave it out '
+            + 'for the whole shelf. It narrows the far-end qualities and '
+            + '"count" only: "portrait", "taste" and "openings" read the '
+            + 'whole shelf and ignore it.' }
       },
       required: ['quality']
     }
@@ -28923,13 +29521,19 @@ L.GUIDE_TOOLS = [
    it, and what this returns is what travels. */
 L.GUIDE_END_N = 5;
 
+/* The ends of a shelf somebody can ask for, and how each is measured. */
 L.SHELF_ENDS = {
   peat: { say: 'the peatiest', of: p => L.peatLevel(p) || 0 },
   proof: { say: 'the strongest', of: p => Number(p.proof) || 0 },
   age: { say: 'the oldest', of: p => Number(p.age) || 0 },
   sherry: { say: 'the most sherried',
     of: p => (L.CASK_WINEY || []).some(w =>
-      String(p.fin || '').toLowerCase().indexOf(w) >= 0) ? 1 : 0 }
+      String(p.fin || '').toLowerCase().indexOf(w) >= 0) ? 1 : 0 },
+  /* THE MAKER'S PRICE, which is the only price this app holds - what
+     somebody actually paid is not recorded anywhere. Asked for the dearest
+     of his own shelf there was no rung at all, so the question fell through
+     to the catalogue and came back with a $3,995 bottle he does not own. */
+  price: { say: 'the dearest', of: p => Number(p.msrp) || 0 }
 };
 
 /* WHAT IS ON THE SHELF, IN TOTALS. Three numbers were answered - bottles,
@@ -29009,14 +29613,27 @@ L.buddyShelves = function (shelves, names, mine, catalog, whose, about) {
     }) };
 };
 
-L.shelfEnd = function (quality, catalog, bottles, favs, also) {
+/* The bottle at one end of the shelf, counted over whiskies rather than
+   over everything on it. */
+L.shelfEnd = function (quality, catalog, bottles, favs, also, type) {
   const cat = catalog || {};
   const with_ = also || {};
   const held = L.ownedCounts(bottles || []);
   /* EVERY BRANCH ASKS THE SAME QUESTION OF THE SHELF, so it is answered once:
      whiskies this person owns, which is not the catalogue and not the bar. */
-  const owned = Object.keys(cat).filter(k => held[k]).map(k => cat[k])
+  const all = Object.keys(cat).filter(k => held[k]).map(k => cat[k])
     .filter(p => p && L.isWhisky(p));
+  /* AND A CATEGORY NARROWS IT, through L.typeKey, which is the one place a
+     category string is settled. "The dearest" across a whole shelf cannot
+     answer "my dearest rye", and the rungs below are the only door to the
+     shelf there is - so without this the question goes to the catalogue,
+     which is how a bottle he does not own came back as his.
+     PORTRAIT, TASTE AND OPENINGS IGNORE IT, because each reads the whole
+     shelf by construction: a portrait of a third of a shelf is not a
+     portrait of it. The tool says so rather than leaving it to be found. */
+  const want = L.typeKey(type);
+  const owned = want
+    ? all.filter(p => L.typeKey(p.sub) === want) : all;
   if (quality === 'count') {
     /* BOTTLES AND WHISKIES ARE NOT THE SAME NUMBER. shelfStats counts every
        product on the shelf, and the bar shelf is inventory: the rum and the
@@ -29067,7 +29684,11 @@ L.shelfEnd = function (quality, catalog, bottles, favs, also) {
      were made from. NOT the taste radar, which this said for as long as
      it existed: that is L.tasteFamilies, which has twelve. */
   if (quality === 'taste') {
-    return { quality: 'taste', owned: owned.length,
+    /* THE WHOLE SHELF, because the axes below are computed over the whole
+       shelf: counting a narrowed population beside them would report the
+       shape of 356 bottles under a count of 40. A category is ignored
+       here, and the count has to be ignored with it. */
+    return { quality: 'taste', owned: all.length,
       axes: (L.shelfAxes(cat, bottles || []) || [])
         .map(a => ({ axis: a.say || a.id, out_of_100: a.pct })) };
   }
@@ -29080,7 +29701,13 @@ L.shelfEnd = function (quality, catalog, bottles, favs, also) {
   return {
     quality: quality,
     say: end.say,
+    /* THE POPULATION, AND WHICH ONE IT IS. "owned" is the shelf this was
+       counted over - narrowed where a category was asked for - and "of"
+       names that category, so an answer cannot quietly report the far end
+       of a third of a shelf as the far end of the shelf. */
+    of: want || null,
     owned: owned.length,
+    whole_shelf: all.length,
     matching: scored.length,
     bottles: scored.slice(0, L.GUIDE_END_N).map(x => L.guideRow(x.p, held))
   };
@@ -29230,6 +29857,8 @@ L.guideCanClear = function (thread) {
   return (thread || []).some(t => t && t.who === 'you');
 };
 
+/* The conversation with the last turn added, capped so it cannot grow
+   without end. */
 L.guideThread = function (thread, who, text) {
   const said = String(text || '').trim();
   if (!said) return thread || [];
@@ -29504,6 +30133,7 @@ L.dimLabel = function (id, p) {
   return L.titleCase(String(v));
 };
 
+/* The unit a dimension is written in. */
 L.dimUnit = function (d) {
   return (d && d.measure === 'YEAR') ? ' years' : ' proof';
 };
@@ -29702,6 +30332,7 @@ L.flightAxis = function (flight, catalog) {
   return L.AXIS_WORTH.filter(moves)[0] || asked;
 };
 
+/* What a flight's own shape says about it, read from its core. */
 L.flightSays = function (flight, catalog) {
   /* THE CORE ONLY. The extensions are brought out if the night has legs
      and are chosen to go BEYOND the flight - counting them turned every
@@ -29800,6 +30431,7 @@ L.SHEET_COLUMNS = {
   price:  ['What would you pay', 'A number. Expensive or cheap is not an answer.']
 };
 
+/* The two columns a tasting sheet asks, by what the flight varies. */
 L.sheetColumns = function (f) {
   const v = L.variableOfId(f);
   const first = L.SHEET_COLUMNS[v] || ['Your call', 'Answer the question in the line above.'];
@@ -29909,6 +30541,8 @@ L.ageShift = function (p) {
   if (shift < -L.AGE_SHIFT_MAX) return -L.AGE_SHIFT_MAX;
   return shift;
 };
+/* A step on the colour scale, shifted for age and held inside the
+   scale. */
 L.liquidAt = function (base, p) {
   const n = base + L.ageShift(p);
   const top = L.COLOUR_SCALE.length - 1;
@@ -29957,6 +30591,8 @@ L.TYPE_COLOUR = {
   'american single malt': 9,
   'scotch': 8, 'irish': 8, 'japanese': 8, 'canadian': 8, 'world': 8
 };
+/* The colour a category is typically poured at, where the label names no
+   cask. */
 L.typeStep = function (p) {
   const base = L.TYPE_COLOUR[String((p || {}).sub || '').toLowerCase()];
   return base === undefined ? null : L.liquidAt(base, p);
@@ -30022,6 +30658,7 @@ L.whyPt = function (why) {
    that spells it out for itself. Under the app's name, not a person's. */
 L.COPYRIGHT = '\u00a9 2026 Bottlefolio. All rights reserved.';
 
+/* The vocabulary printed under each column of a tasting sheet. */
 L.SHEET_PROMPTS = {
   /* No word list of its own: the strip above the table IS the vocabulary,
      and a second shorter list beside it only disagrees with the first. */
@@ -30068,6 +30705,8 @@ L.notePrompt = function (text, max) {
     + '\u2026';
 };
 
+/* The sheet the host holds while pouring, which is the one that names
+   everything. */
 L.hostCard = function (f, catalog, names) {
   const cards = f.cards || [];
   const prompt = t => L.notePrompt(t);
@@ -30187,6 +30826,7 @@ L.blindGiven = function (f) {
   }).join(' · ');
 };
 
+/* The sheet everybody else gets, carrying only what the room is given. */
 L.participantCard = function (f, catalog) {
   const cols = L.sheetColumns(f);
   return {
@@ -30245,6 +30885,8 @@ L.sheetNames = function (guestNames, hostName) {
   return [host].concat(rest.filter(n => n !== host));
 };
 
+/* Whether a sheet gives away what the flight is asking, guest names
+   included. */
 L.sheetLeaks = function (card, flight, catalog, names) {
   /* Only the parts of the sheet that CHANGE with the flight - and the guest
      names, which are printed on the room's sheets. A guest called Weller at
@@ -30394,6 +31036,8 @@ L.noteComplete = function (tn) {
   return has('nose') && has('palate');
 };
 
+/* Whether a lookup came back with something sensory but not enough to
+   write a note with. */
 L.notePartial = function (found) {
   if (!found) return false;
   /* Partial: something sensory came back but not enough to write with. A
@@ -30445,6 +31089,8 @@ L.stampFacts = function (p, take) {
   return out;
 };
 
+/* What a lookup gives a bottle that it does not already have, never
+   overwriting a value somebody owns. */
 L.enhanceDiff = function (p, found, ref) {
   if (!p || !found) return null;
   const take = {};
@@ -30532,6 +31178,7 @@ L.enhanceDiff = function (p, found, ref) {
 // ENABLES, not by cost or rarity - a list that says "buy Pappy" is
 // expensive, obvious, and unlocks nothing.
 
+/* The kinds of gap a shelf can have. */
 L.GAP_KINDS = ['flight', 'wish', 'extend', 'contrast', 'region', 'category',
                'proof', 'pair'];
 
@@ -30539,6 +31186,8 @@ L.GAP_KINDS = ['flight', 'wish', 'extend', 'contrast', 'region', 'category',
 // one ("a Campbeltown Scotch"). Only the first is a search term.
 L.NAMED_GAPS = ['flight', 'wish'];
 
+/* Whether a gap names a particular bottle rather than describing
+   ground. */
 L.gapIsNamed = function (g) {
   return L.NAMED_GAPS.indexOf(g.kind) >= 0;
 };
@@ -30621,6 +31270,8 @@ L.isCaskStrength = function (p) {
   return typeof p.proof === 'number' && p.proof >= 115;
 };
 
+/* The question this shelf can answer when a gap's own cannot be, stated
+   only from what the shelf holds. */
 L.reframeGap = function (gap, catalog) {
   if (!gap || !gap.dist) return null;
   const house = Object.values(catalog).filter(p => L.houseSame(p.dist, gap.dist));
@@ -30717,6 +31368,8 @@ L.nameAgrees = function (a, b) {
   return shared.length / Math.min(xs.length, ys.length) >= 0.6;
 };
 
+/* Candidate bottles read back from the service, refusing what is already
+   owned and what is far over budget. */
 L.parseCandidates = function (raw, catalog, budget, gap) {
   if (!raw || !Array.isArray(raw.bottles)) return null;
   // Anything a model returns is a name, not a fact: trim it, drop what is
@@ -30953,11 +31606,13 @@ L.POUR_WIDE = ['road', 'pond'];
    word `toast` after it - and not the flavour word on its own. */
 L.FLAVOR_NOT = [/milk\s*(?:&|and)\s*honey/ig, /cherry\s+wood/ig,
   /marshmallow\s+toast/ig];
+/* The words in a name that mean something was flavored. */
 L.FLAVOR_WORDS = ['apple', 'peach', 'blackberry', 'raspberry', 'strawberry',
   'banana', 'mango', 'pineapple', 'watermelon', 'orange', 'lemon', 'grape',
   'honey', 'cinnamon', 'fireball', 'spiced', 'ginger', 'vanilla',
   'peanut butter', 'salted caramel', 'marshmallow', "s'mores", 'smores',
   'root beer', 'southern comfort', 'liqueur', 'cream'];
+/* Whether a name says the bottle is flavored. */
 L.looksFlavored = function (name) {
   let n = String(name || '');
   if (!n.trim()) return false;
@@ -31011,6 +31666,7 @@ L.neverOffer = function (prod, onShelf, offerAll) {
   return offerAll ? false : L.looksFlavored((prod || {}).name);
 };
 
+/* The rungs a pour for a guest can step out to, nearest first. */
 L.POUR_RUNGS = [
   { id: 'house', label: 'Keep it in the house',
     hint: 'same maker, something else of theirs' },
@@ -31052,6 +31708,7 @@ L.ADJACENT_TYPES = {
   world: ['scotch', 'irish', 'japanese', 'american single malt']
 };
 
+/* Which rung a bottle sits on relative to the seed. */
 L.rungOf = function (seed, p) {
   if (!seed || !p) return null;
   const same = (a, b) => String(a || '').trim().toLowerCase()
@@ -31175,6 +31832,8 @@ L.FLAVOR_WORLD = 8;
 L.FLAVOR_ANCHOR = {};
 L.FLAVOR_ANCHOR[L.FLAVOR_SMOKE] = L.FLAVOR_ORDER.scotch;
 L.FLAVOR_ANCHOR[L.FLAVOR_WORLD] = L.FLAVOR_ORDER.scotch;
+/* Where a bottling sits on the flavor road, with smoke moving a malt to
+   the far end whatever its country. */
 L.flavorPlace = function (prod) {
   const at = L.FLAVOR_ORDER[String((prod || {}).sub || '').toLowerCase()];
   /* Smoke moves a malt to the far end whatever its country: an Islay and a
@@ -31234,6 +31893,7 @@ L.flavorGap = function (seed, prod) {
    the last holds two at once. */
 L.RING_SUB = { 1: 'irish', 2: 'american single malt', 3: 'bourbon',
                4: 'rye', 5: 'canadian' };
+/* What the outer ring positions are called in words. */
 L.RING_WRITTEN = { 6: 'Unpeated Scotch', 7: 'Peated Scotch',
                    8: 'World & Japanese' };
 /* WHERE THE RING STARTS, in sixths of a turn. Put the
@@ -31271,6 +31931,7 @@ L.ringLayout = function () {
   });
 };
 
+/* Who greets a pick once it has crossed the pond. */
 L.pondRank = function (seed, p) {
   const order = L.POND_ORDER[String((seed || {}).sub || '').toLowerCase()];
   if (!order) return 99;
@@ -31398,6 +32059,7 @@ L.caskBench = function (p) {
   return out.sort();
 };
 
+/* The family a cask belongs to. */
 L.caskFamily = function (p) {
   const f = String((p || {}).fin || '').trim();
   if (!f) return null;
@@ -31672,6 +32334,7 @@ L.palateLabels = function (terms) {
   return out.sort();
 };
 
+/* The flavor vocabulary as an index, built once. */
 L.palateIndex = function () {
   if (L.PALATE_IX) return L.PALATE_IX;
   const ix = { word: {}, phrase: [], family: {}, ll: {} };
@@ -31743,6 +32406,7 @@ L.wheelSaid = function (p) {
   return out;
 };
 
+/* Which flavor terms a bottling's notes carry, by field and overall. */
 L.palateOf = function (p) {
   const tn = (p || {}).tn || {};
   const said = L.wheelSaid(p);
@@ -31822,6 +32486,7 @@ L.WHEEL_RINGS = {
     'Ex-Fortified Wine', 'Ex-Spirit', 'Sherried', 'Oily'] }
 };
 
+/* Which wheel a family is taught from. */
 L.WHEEL_OF = {
   sc: 'the Scotch wheel', bb: 'the Bourbon wheel', both: 'both wheels'
 };
@@ -31870,6 +32535,7 @@ L.wheelItems = function () {
   }));
 };
 
+/* The flavor wheel as the rows the guide teaches from. */
 L.wheelTeach = function () {
   const ix = L.palateIndex();
   return L.tasteFamilies().map(f => {
@@ -31890,6 +32556,7 @@ L.wheelTeach = function () {
 };
 
 
+/* What a bottling tastes of, in one line. */
 L.tasteLine = function (p) {
   const fams = L.palateOf(p).families
     .filter(f => L.NOT_A_TASTE.indexOf(f.family) < 0);
@@ -31923,6 +32590,8 @@ L.woodLead = function (products) {
   return names.length ? { value: names[0], n: fams[names[0]] } : null;
 };
 
+/* What a whole shelf tastes of, counted from the bottles on it and
+   weighed by what you made of each. */
 L.palateShelf = function (catalog, bottles, scores) {
   const ix = L.palateIndex();
   /* FROM THE SHELF, WHICH IS WHAT IS ON IT ("You need to sweep
@@ -32100,6 +32769,8 @@ L.BASELINE_RANK = [
   p => Number(p.msrp) || 1e9,
   p => String(p.name || '').length
 ];
+/* The plainest bottle in a list, which is the one to measure the others
+   against. */
 L.baselineOf = function (list) {
   const all = (list || []).filter(p => p && p.name);
   if (!all.length) return null;
@@ -32124,6 +32795,7 @@ L.standingOf = function (p) {
   return n;
 };
 
+/* A list dealt round by a key, so no two neighbors share one. */
 L.spreadBy = function (list, keyOf) {
   const rounds = {}, order = [];
   (list || []).forEach(p => {
@@ -32140,11 +32812,14 @@ L.spreadBy = function (list, keyOf) {
   return out;
 };
 
+/* A list dealt round so two bottles from one house do not sit together. */
 L.spreadHouses = function (list) {
   return L.spreadBy(list,
     p => L.shopNorm(String((p && p.dist) || (p && p.name) || '')));
 };
 
+/* How far a candidate is from the seed, the cask and the smoke counting
+   most. */
 L.pourKinship = function (seed, p) {
   const s = seed || {}, c = p || {};
   let d = 0;
@@ -32215,6 +32890,8 @@ L.looksLikeBottle = function (q) {
    smoke is the most wrong reading available. */
 L.NOT_NEAR = /\b(no|not|nothing|non|never|without|hate|hates|dislike|dislikes|avoid|can'?t stand|too much)\b[^.,;]{0,24}$/i;
 
+/* What a typed request asks for in flavor terms, with a negation
+   narrowing nothing it cannot. */
 L.tasteWants = function (q) {
   const t = String(q || '').trim();
   const hits = L.TASTE_HINTS.filter(h => h.re.test(t));
@@ -32394,6 +33071,7 @@ L.TASTE_VIEW = { id: 'taste', label: 'Tastes like it',
    the one with a definite answer; the taste road is one tap away. */
 L.GUEST_ROADS = [['pick', 'Pick a bottle'], ['like', 'Ask what they like']];
 
+/* A road id held to one the app offers. */
 L.guestRoad = function (road) {
   return L.GUEST_ROADS.some(r => r[0] === road) ? road : L.GUEST_ROADS[0][0];
 };
@@ -32408,6 +33086,8 @@ L.sealedPourSay = function (where) {
     + 'pouring it is your call.';
 };
 
+/* The bottle on your shelf that a named seed is, by key, then by name,
+   and only then by the loose test, which must land on exactly one. */
 L.seedOwned = function (shelf, seed, catalog, brands) {
   if (!seed) return null;
   const list = (shelf || []).filter(Boolean);
@@ -32436,6 +33116,8 @@ L.seedOwned = function (shelf, seed, catalog, brands) {
   return could.length === 1 ? could[0] : null;
 };
 
+/* What to pour for a guest on one rung, or by taste, measured against
+   their bottle rather than against yours. */
 L.pourView = function (seed, want, products, subCountry, worldDist,
                        catalog, bottles, offerAll) {
   if (want !== L.TASTE_VIEW.id) {
@@ -32457,6 +33139,8 @@ L.pourView = function (seed, want, products, subCountry, worldDist,
            label: L.TASTE_VIEW.label };
 };
 
+/* What to pour at the rung asked for, stepping out until something is
+   there. */
 L.pourFor = function (seed, want, products, subCountry, worldDist,
                       offerAll) {
   const order = L.POUR_RUNGS.map(r => r.id);
@@ -32557,6 +33241,8 @@ L.goesSay = function (sub, terms) {
   return 'As a ' + sub + ' goes: ' + L.andList(list) + '.';
 };
 
+/* Where a bottling's character comes from: the wood, the grain and the
+   making. */
 L.originSources = function (p) {
   const out = { wood: ['oak'], grain: [], process: [] };
   const sub = String((p || {}).sub || '').toLowerCase();
@@ -44673,9 +45359,11 @@ function renderPayline() {
       img.alt = '';
       bx.appendChild(img);
       m.appendChild(bx);
-      /* THE SAME NAME SPACER AS A POURED GLASS, so a row of one sits at the
-         same height as a row of three and the box never jumps. */
+      /* THE SAME NAME AND PROOF SPACERS AS A POURED GLASS, so a row of one
+         sits at the same height as a row of three and the box never jumps.
+         The name spacer alone left the blank short by the proof's line. */
       m.appendChild(el('div', 'gn', ''));
+      m.appendChild(el('div', 'gp', ''));
       box.appendChild(m);
       return;
     }
@@ -47178,7 +47866,7 @@ function showImportCheck() {
     unseenBottlesSection(m);
     /* ONE CHECK, actionable in bulk or line by line. Your shelf, not the
        shipped catalog: an audit of seed data is not actionable. */
-    const found = L.libraryAudit(ownedCatalog(), L.allVerdicts(LIB.reviewed, S.reviewed));
+    const found = L.libraryAudit(ownedCatalog(), L.allVerdicts(LIB.reviewed, S.reviewed), null, null, null, HOMES());
     if (found.length) m.appendChild(copyWholeListButton(found));
     if (!found.length) {
       m.appendChild(el('div', 'sub',
@@ -47926,7 +48614,7 @@ function shelfToolsItself(m, q) {
      and reported it missing. The library scan already says the other
      half out loud: "Nothing contradicts itself. That is worth knowing rather than
      assuming." */
-  const faults = L.shelfFaults(S.catalog, S.bottles, S.reviewed);
+  const faults = L.shelfFaults(S.catalog, S.bottles, S.reviewed, null, HOMES());
   const see = el('button', 'btn btn-sm', faults.length
     ? 'Show me what contradicts itself' : 'Nothing contradicts itself');
   see.disabled = !faults.length;
@@ -48076,7 +48764,14 @@ function shelfToolsFilling(m, grid, q) {
           clr.onclick = () => {
             S.searchMiss = {};
             save_();
-            closeModal();
+            /* BACK TO THE TOOLS, REDRAWN. The state cleared and persisted
+               all along - the page behind this one did not. Its button
+               still read "Searches that found nothing (2)", and pressing it
+               reopened THIS modal from the list captured in its closure, so
+               the words came back and the clear looked like it had done
+               nothing. Through showShelfTools, which is the one door that
+               draws that page, rather than patching the button's label. */
+            showShelfTools();
             toast('Cleared');
           };
           m2.appendChild(clr);
@@ -50307,7 +51002,7 @@ function guideOpen(name, input) {
        poured, and the asks already proven dead. */
     return L.shelfEnd(String(arg.quality || 'count'), S.catalog, S.bottles,
       S.favs, { flights: allFlights(), wish: S.wish, history: S.history,
-        dead: deadGaps() })
+        dead: deadGaps() }, arg.type)
       || { refused: 'that is not a thing this shelf is measured by' };
   }
   return { refused: 'that door is named but not wired' };
@@ -51650,7 +52345,7 @@ function tasteSection(box) {
   /* NAMED ("call that setting section Yourself and Your
      Shelf"), because the two cards under it are exactly that pair: what you
      like, and what you have. */
-  const head = el('div', 'sheet');
+  const head = el('div', 'sectionhead');
   head.appendChild(el('h3', null, 'Yourself and your shelf'));
   head.appendChild(el('div', 'sub',
     'What you say you prefer, what you have collected, and the questions that '
@@ -67622,7 +68317,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.16</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.17</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
@@ -67894,6 +68589,20 @@ $('#overlay').onclick = e => {
 let MAPDATA = { world: [], states: {}, coast: [], distilleries: {},
                 ieDistilleries: {}, usDistilleries: {},
                 countryPos: {}, subCountry: {}, worldDist: {}, stateOf: {} };
+/* WHERE EACH HOUSE IS, built once off whichever MAPDATA is loaded. The map
+   arrives after a fetch, so this is asked rather than computed at boot -
+   and remembered against the object it was built from, because the fault
+   checks ask it per row and rebuilding 136 keys on every one of 824 is work
+   nobody needs. AN EMPTY MAP ANSWERS AN EMPTY TABLE, which L.homeFault
+   treats as "nothing is known", never as "every bottling is misfiled". */
+let HOMES_OF = null, HOMES_FROM = null;
+function HOMES() {
+  if (HOMES_FROM !== MAPDATA) {
+    HOMES_FROM = MAPDATA;
+    HOMES_OF = L.houseCountries(MAPDATA);
+  }
+  return HOMES_OF;
+}
 
 // The entry the app opens on. Without it the first back sees a state that
 // is not ours and cannot tell home from the page before the app.

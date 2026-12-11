@@ -18970,6 +18970,49 @@ sec('§242 the guided tasting');
             .input_schema.properties.quality.enum
             .filter(q => L.shelfEnd(q, cat, held, {}) === null), []);
       }
+      /* THE DEAREST, AND A CATEGORY THAT NARROWS IT. Asked for his dearest
+         rye there was no price rung and no way to say "rye", so the question
+         fell through to the catalogue and came back with a $3,995 bottle he
+         does not own. */
+      {
+        const money = { a: base.a, b: base.b,
+          cheap: { k: 'cheap', name: 'Cheap Rye', sub: 'rye', proof: 90,
+                   msrp: 30 },
+          dear: { k: 'dear', name: 'Dear Rye', sub: 'rye', proof: 100,
+                  msrp: 270 },
+          dearest: { k: 'dearest', name: 'Dearest Bourbon', sub: 'bourbon',
+                     proof: 100, msrp: 900 },
+          unowned: { k: 'unowned', name: 'Echo Rye', sub: 'rye', proof: 93,
+                     msrp: 3995 } };
+        const mine = [{ k: 'cheap' }, { k: 'dear' }, { k: 'dearest' }];
+        const all = L.shelfEnd('price', money, mine);
+        eq('the dearest is the dearest they OWN, not the dearest there is',
+          all.bottles[0].name, 'Dearest Bourbon');
+        eq('and a bottle they do not own is never among them',
+          all.bottles.filter(x => x.name === 'Echo Rye').length, 0);
+        const rye = L.shelfEnd('price', money, mine, {}, {}, 'rye');
+        eq('a category narrows it to that category',
+          rye.bottles.map(x => x.name), ['Dear Rye', 'Cheap Rye']);
+        eq('and the narrowing is reported, never left to be assumed',
+          [rye.of, rye.owned, rye.whole_shelf], ['rye', 2, 3]);
+        /* THE ONE THAT PROVES IT DOES SOMETHING: without the narrowing the
+           dearest rye and the dearest whisky are the same answer. */
+        eq('so the dearest rye is not the dearest whisky',
+          rye.bottles[0].name !== all.bottles[0].name, true);
+        eq('a category nothing on the shelf is in answers nobody',
+          L.shelfEnd('price', money, mine, {}, {}, 'mezcal').bottles, []);
+        eq('and the category is settled through typeKey, so spelling it '
+          + 'loudly still finds it',
+          L.shelfEnd('price', money, mine, {}, {}, ' RYE ').bottles.length, 2);
+        /* PORTRAIT, TASTE AND OPENINGS READ THE WHOLE SHELF, so a category
+           must not quietly change what they answer. */
+        ['portrait', 'taste', 'count'].forEach(q => {
+          eq(q + ' reads the whole shelf whatever category is asked for',
+            JSON.stringify(L.shelfEnd(q, money, mine, {}, {}, 'rye'))
+              === JSON.stringify(L.shelfEnd(q, money, mine, {}, {})),
+            q === 'count' ? false : true);
+        });
+      }
       eq('a quality this shelf is not measured by is refused',
         L.shelfEnd('vibes', cat, held), null);
       eq('and never more than a handful travels',
@@ -27096,6 +27139,65 @@ sec('\u00a7355 what the library contradicts');
       .filter(f => ['dups', 'samestart', 'samefacts'].indexOf(f.id) >= 0)
       .reduce((n, f) => n + f.items.length, 0) > 0, true);
 
+  /* A CATEGORY IS A PLACE. Found in the real catalogue, where a Teeling
+     single pot still was filed as bourbon, two Australian malts as american
+     single malt, and a Canadian rye as rye - none of which any check could
+     see, because L.regionFault reads the REGION and 562 of 822 rows carry
+     none. */
+  {
+    const md = { usDistilleries: { 'Buffalo Trace': [0, 0] },
+      stateOf: { 'Jim Beam': 'Kentucky' },
+      distilleries: { Lagavulin: [0, 0] },
+      ieDistilleries: { 'Teeling Whiskey Company': [0, 0] },
+      worldDist: { Starward: 'Australia' } };
+    const homes = L.houseCountries(md);
+    eq('every table the map ships places its houses',
+      [homes[L.houseKey('Buffalo Trace')], homes[L.houseKey('Jim Beam')],
+       homes[L.houseKey('Lagavulin')],
+       homes[L.houseKey('Teeling Whiskey Company')],
+       homes[L.houseKey('Starward')]],
+      ['United States', 'United States', 'Scotland', 'Ireland', 'Australia']);
+    const irish = { name: 'Single Pot Still Virgin American Oak',
+      sub: 'bourbon', dist: 'Teeling Whiskey Company' };
+    eq('a bourbon whose distillery is in Ireland is a fault',
+      (L.homeFault(irish, homes) || {}).id, 'homecountry');
+    eq('and it says which way round, so it can be acted on',
+      (L.homeFault(irish, homes) || {}).say,
+      'Teeling Whiskey Company is in Ireland, and bourbon is made in Ireland'
+        .replace('made in Ireland', 'made in United States'));
+    eq('a scotch made in Scotland is no fault',
+      L.homeFault({ name: 'Lagavulin 16', sub: 'scotch', dist: 'Lagavulin' },
+        homes), null);
+    /* A CASK IS NAMED IN THE NAME AND IS NOT THE MAKER. Starward Lagavulin
+       Cask Finish is an Australian malt finished in Lagavulin casks, so a
+       test reading the NAME would call it Scotch. This reads the house. */
+    eq('a Lagavulin cask in the name does not make it a Lagavulin',
+      (L.homeFault({ name: 'Starward Lagavulin Cask Finish',
+        sub: 'american single malt', dist: 'Starward' }, homes) || {}).say,
+      'Starward is in Australia, and american single malt is made in '
+        + 'United States');
+    /* AGAINST AN EMPTY TABLE EVERY BOTTLING WOULD LOOK MISFILED, which is
+       the dangerous direction: a read that has not landed must answer
+       nothing rather than everything. */
+    eq('a house the map does not know raises nothing',
+      L.homeFault({ name: 'X', sub: 'bourbon', dist: 'Nowhere' }, homes),
+      null);
+    eq('and neither does an empty table, or none at all',
+      [L.homeFault(irish, L.houseCountries(null)),
+       L.homeFault(irish, null)], [null, null]);
+    eq('a category the law places nowhere is never a fault',
+      L.homeFault({ name: 'Y', sub: 'world', dist: 'Starward' }, homes),
+      null);
+    /* AND IT RIDES THE DOOR EVERY CALLER ALREADY ASKS, so the intake, the
+       library scan and Tidy your shelf all gain it at once - and without
+       the table rowFaults answers exactly as it always did. */
+    eq('rowFaults raises it when handed the table',
+      L.rowFaults(irish, homes).filter(f => f.id === 'homecountry').length, 1);
+    eq('and without the table it answers as it always did',
+      L.rowFaults(irish).filter(f => f.id === 'homecountry').length, 0);
+    eq('so the intake refuses a row that contradicts its own country',
+      L.intakeVerdict(irish, { library: {}, homes: homes }).verdict, 'ask');
+  }
   eq('an empty library is not a crash', L.libraryAudit({}).length, 0);
   eq('and neither is nothing at all', L.libraryAudit(null).length, 0);
 

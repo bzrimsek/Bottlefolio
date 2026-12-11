@@ -3540,7 +3540,11 @@ check('no fixed svg id is emitted by a repeated drawing',
      raised is not this check's business: the question is whether every id has
      words and every set of words has an id. */
   const faultSrc = body('rowFaults', '};');
-  const emits = idsIn(faultSrc + (faultSrc.match(/L\.(\w+)\(p\)/g) || [])
+  /* AND A HELPER MAY TAKE MORE THAN THE ROW. This matched `L.x(p)` exactly,
+     so L.homeFault(p, houses) was invisible and its words read as words for
+     a fault nothing emits. The name is still the characters between `L.`
+     and the last three, since both shapes end in three. */
+  const emits = idsIn(faultSrc + (faultSrc.match(/L\.(\w+)\(p[,)]/g) || [])
     .map(c => body(c.slice(2, -3), '};')).join('\n'));
   const said = idsIn(body('ROW_FAULT_SAYS', '];'));
   const bad = [];

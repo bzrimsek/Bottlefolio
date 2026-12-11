@@ -97,7 +97,11 @@ const SCREENS = [
   ['pour', 'renderReels', 'scr-pour', null, null, 'payout'],
   ['buddies', 'renderBuddiesTab', 'scr-buddies'],
   ['flights', 'renderFlights', 'scr-flights'],
-  ['guide', 'renderGuide', 'scr-guide'],
+  /* COOPER OPENS EVERY THREAD HIMSELF, so a fresh guide screen holds only
+     HIS bubbles - and .said.mine is the one mark in this app drawn on a
+     chrome ground. It was measured by nothing on every pass, which is how
+     your own words came to be 1.32:1 at night. The setup says something. */
+  ['guide', 'renderGuide', 'scr-guide', null, null, 'said'],
   ['log', 'drawHistTab', 'scr-pour', 'history'],
   ['map', 'renderMap', 'scr-map'],
   ['info', 'renderReference', 'scr-ref'],
@@ -1232,6 +1236,13 @@ async function drawScreen(p, entry) {
         S.guests = b.guests;
         GUEST.who = a.key;
         GUEST.others = [b.key];
+      } else if (set === 'said') {
+        /* A LINE OF YOUR OWN IN THE THREAD. Through L.guideThread, which is
+           the one door that adds a turn, so the fixture cannot hold a shape
+           the app does not write. */
+        S.guide = L.guideFresh();
+        S.guide.thread = L.guideThread(S.guide.thread, 'you',
+          'what should I pour tonight?');
       } else if (set === 'person') {
         /* A PERSON IS A ROW OUT OF L.guestPeople, and the screen returns
            without drawing when PERSON is unset - so the fixture is the
@@ -1274,6 +1285,13 @@ async function drawScreen(p, entry) {
       /* AND THE PAYOUT IS DRAWN AFTER THE REELS, not before: it is a second
          render rather than a fixture, which is why it cannot sit with the
          setups above. */
+      /* AND YOUR OWN BUBBLE MUST BE ON THE SCREEN. A setup that writes
+         state the render then ignores is a fixture proving nothing, which
+         is the whole reason this mark went unmeasured in the first place. */
+      if (set === 'said'
+          && !document.querySelectorAll('#guideThread .said.mine .bubble').length) {
+        return 'SETUP drew no bubble of your own';
+      }
       if (set === 'payout') {
         try { renderPayline(); }
         catch (e) { return 'PAYLINE THREW ' + e.message; }

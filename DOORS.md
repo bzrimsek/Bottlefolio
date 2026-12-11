@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1249 |
+| functions | 1251 |
 | tables | 276 |
-| carrying a stated purpose | 1018 |
+| carrying a stated purpose | 1425 |
 
 ## Tables
 
@@ -56,9 +56,9 @@ QUESTION, not the name you were going to use.
 - **`L.CLASS_WORDS`** — TWO STATED CLASSES THAT DISAGREE ARE TWO BOTTLINGS.
 - **`L.COLOUR_SCALE`** — THE COLOUR SCALE, off BZ's printed sheet
 - **`L.COLUMN_SCORERS`** — A field with several candidate columns is decided by EVIDENCE, not
-- **`L.CORRECTABLE`** — _no comment above it_
+- **`L.CORRECTABLE`** — The fields a correction may claim, which is every fact except the name
 - **`L.COUNTRY_DEPTH`** — HOW MANY BOTTLES IT TAKES TO HAVE MET A COUNTRY, out of L.CANON rather
-- **`L.COUNTRY_OF_SUB`** — _no comment above it_
+- **`L.COUNTRY_OF_SUB`** — The country a category can only come from.
 - **`L.CURRENCY`** — The price out of a listing, with its currency
 - **`L.DESCRIBES_NOT_NAMES`** — WORDS THAT DESCRIBE RATHER THAN NAME, which no other list of this app's
 - **`L.DETAIL`** — States fills the window
@@ -68,7 +68,7 @@ QUESTION, not the name you were going to use.
 - **`L.EXPORT_COLS`** — ===================================================================
 - **`L.FAMILY_LABEL`** — `vegetable` shown as `Green` was the entry here until the two official
 - **`L.FB_ESCAPES`** — Firebase will not accept a key holding 
-- **`L.FB_UNESCAPES`** — _no comment above it_
+- **`L.FB_UNESCAPES`** — The characters a database key escape stands for, read back.
 - **`L.FEATURES`** — other groups so it searches alongside them.
 - **`L.FIELD_GROUPS`** — ONE MAP, READ BOTH WAYS, so a field cannot quietly belong to two groups.
 - **`L.FIELD_WORDS`** — A FIELD NAME IS NOT A WORD
@@ -78,11 +78,11 @@ QUESTION, not the name you were going to use.
 - **`L.FIND_LABEL`** — How widely a bottle is stocked
 - **`L.FIND_RANK`** — Unknown goes LAST.
 - **`L.FINISH_TIERS`** — How far a bottle was finished, which is a different question from WHICH
-- **`L.FIT_GROUPS`** — _no comment above it_
+- **`L.FIT_GROUPS`** — The groups a shelf-fit finding falls into, and the heading each one is
 - **`L.FLAVOR_ANCHOR`** — THE TWO SECONDARY NODES
 - **`L.FLAVOR_NOT`** — MARSHMALLOW TOAST JOINED ON 2026-11-02, and it is the clearest case yet
 - **`L.FLAVOR_ORDER`** — This ORDERS, it never gates
-- **`L.FLAVOR_WORDS`** — _no comment above it_
+- **`L.FLAVOR_WORDS`** — The words in a name that mean something was flavored.
 - **`L.FLAVOUR_ENDINGS`** — DOES THIS BOTTLE CARRY THAT FLAVOUR? A word may be a fine term, one of its
 - **`L.FLAVOUR_FORMS_MEMO`** — THE WORDS THAT COUNT AS ONE FLAVOUR WORD, worked out once per word rather
 - **`L.FLAVOUR_WORDS`** — Flights built around a FLAVOR.
@@ -92,9 +92,9 @@ QUESTION, not the name you were going to use.
 - **`L.FLIGHT_SORTS`** — state and contents, sortable.
 - **`L.FP_AXES`** — `on` READS ONE BOTTLE'S VALUES on the axis, and must answer in the vocabulary
 - **`L.FP_ORD`** — THE ORDINAL TERMS, which are a position rather than a match and so have no
-- **`L.FREE_MODES`** — _no comment above it_
+- **`L.FREE_MODES`** — The questions the service answers without a signed-in account.
 - **`L.FROM_KINDS`** — HOW a bottle was acquired (BZ's list)
-- **`L.GAP_KINDS`** — _no comment above it_
+- **`L.GAP_KINDS`** — The kinds of gap a shelf can have.
 - **`L.GAP_SAY`** — WHERE A ROW ON THE STILL MISSING LIST STANDS, and what it is short of.
 - **`L.GAP_WORTH`** — How complete an entry is, as a score rather than a yes or no.
 - **`L.GAPS_ON_THE_LABEL`** — This is the list the shelf's fill queue asks about
@@ -120,7 +120,7 @@ QUESTION, not the name you were going to use.
 - **`L.INTAKE_MAX`** — The longest any field of an offer may be
 - **`L.INTAKE_NOT_A_FACT`** — TWO OFFERS OF ONE BOTTLE ARE ONE OFFER
 - **`L.INTAKE_SETTLE`** — WHAT WOULD SETTLE THIS WITHOUT ASKING ANYBODY
-- **`L.IRISH_HOUSES`** — _no comment above it_
+- **`L.IRISH_HOUSES`** — The Irish distilleries a name may be recognized by.
 - **`L.KEYED_BY_BOTTLE`** — NOT `wish`: it is a LIST of keys, not a map keyed by one, and carrying a
 - **`L.KIND_ALONE`** — SOURCES THAT STAND ALONE
 - **`L.LABEL_FILLABLE`** — WHAT A LABEL COULD NOT TELL US, AND THE VERDICT NEEDS (single-bottle
@@ -142,7 +142,7 @@ QUESTION, not the name you were going to use.
 - **`L.MARKET`** — WHAT THE MARKET MOSTLY MAKES - UNSOURCED, AND MARKED AS SUCH.
 - **`L.MASH_BY_LAW`** — A MASH BILL FIXED BY LAW IS STILL A MASH BILL
 - **`L.MASH_LABEL`** — What each grain is CALLED on screen
-- **`L.MASH_WORDS`** — _no comment above it_
+- **`L.MASH_WORDS`** — Every way a mash bill names a grain, and the grain it means.
 - **`L.MATCH_NUM`** — A SIZE is not part of a name
 - **`L.MINE_FIELDS`** — THREE NAMES JOINED WHEN libraryEntry INVERTED, and a whitelist
 - **`L.MISS_REST`** — How long a bottle rests after a lookup came back with nothing.
@@ -160,7 +160,7 @@ QUESTION, not the name you were going to use.
 - **`L.NOT_FILTERS`** — Not filters, named so the check can tell "not a filter" from "somebody
 - **`L.NOT_GUESSED`** — A TYPE A PERSON MAY CHOOSE AND THE APP MAY NOT GUESS
 - **`L.NOT_SPIRITS`** — WHAT A BAR SELLS THAT IS NOT A SPIRIT AT ALL (BZ, 2026-10-17:
-- **`L.NOT_WHISKY`** — _no comment above it_
+- **`L.NOT_WHISKY`** — The categories that are not whiskey, which is the one place that says
 - **`L.NOTE_WORDS_MEMO`** — THE WORDS OF A NOTE, split once
 - **`L.OAK_BY_LAW`** — DELIBERATELY NARROWER THAN IT LOOKS, and the exclusions are the point.
 - **`L.OFFER_GENERIC`** — WHAT EVERY BOTTLE SHARES, and so identifies none
@@ -189,16 +189,16 @@ QUESTION, not the name you were going to use.
 - **`L.PORTRAIT_HAS`** — `breadth` HAS NO PER-BOTTLE MEANING and is deliberately absent
 - **`L.PORTRAIT_SETS`** — WHAT A SHELF IS, rather than what it has most of.
 - **`L.PORTRAIT_TITLES`** — _no comment above it_
-- **`L.POUR_RUNGS`** — _no comment above it_
+- **`L.POUR_RUNGS`** — The rungs a pour for a guest can step out to, nearest first.
 - **`L.POUR_WHERE`** — "People", not "Guests"
 - **`L.POUR_WIDE`** — AND WHERE THE CHIPS BELONG
 - **`L.PRINTED`** — THE LISTS A PRINT IS KEPT FOR
 - **`L.PROOF_BANDS`** — _no comment above it_
-- **`L.PROPER`** — _no comment above it_
+- **`L.PROPER`** — The words that stay capitalized wherever they appear in a name.
 - **`L.PROPER_PHRASES`** — into words, or only the first half gets its capital.
 - **`L.QUERY_FILLER`** — Words nobody puts on a label, so removing them cannot lose a bottle.
 - **`L.QUERY_WORDS`** — A SENTENCE, TURNED INTO THE PILLS THAT ALREADY EXIST
-- **`L.QUIZ_DECOYS`** — _no comment above it_
+- **`L.QUIZ_DECOYS`** — Invented names a section can borrow when a real one would be unfair.
 - **`L.QUIZ_GROUPS`** — IT WAITS TO BE ANSWERED
 - **`L.QUIZ_NOT_EXAMPLE`** — Still asked about on its own, and still usable as a wrong answer
 - **`L.QUIZ_NOT_WITH`** — No counting of shared words can see this
@@ -206,42 +206,42 @@ QUESTION, not the name you were going to use.
 - **`L.QUIZ_PROMPTS`** — AND A QUESTION IS A QUESTION, not a paragraph with buttons under it
 - **`L.QUIZ_SKIP`** — A CATCH-ALL IS NOT AN ANSWER
 - **`L.QUIZ_TRICKS`** — Every one of these is checkable, and several contradict what a confident
-- **`L.RECAP_REFUSED_SAY`** — _no comment above it_
-- **`L.RECAP_SPANS`** — _no comment above it_
-- **`L.RECEIPT_HEADERS`** — _no comment above it_
+- **`L.RECAP_REFUSED_SAY`** — What to say about a write-up that claimed something it was never told.
+- **`L.RECAP_SPANS`** — The stretches a write-up can cover.
+- **`L.RECEIPT_HEADERS`** — The column names a receipt or order file may use for each field.
 - **`L.REEL_HELP`** — are the two nobody could guess, hence the help.
-- **`L.REELS`** — _no comment above it_
+- **`L.REELS`** — The four reels of the slot machine and every face each one can show.
 - **`L.REF_COUNTRY`** — ONE NAME PER COUNTRY, whichever source said it.
 - **`L.REF_GROUPS`** — ORDER AND NAMES ARE BZ'S (2026-09-20
 - **`L.REF_NAME_SUBS`** — A brand's category for this bottle
-- **`L.REFERENCE`** — _no comment above it_
-- **`L.RESET_LISTS`** — _no comment above it_
-- **`L.RESETTABLE`** — _no comment above it_
+- **`L.REFERENCE`** — The whisky reference
+- **`L.RESET_LISTS`** — Which of the resettable keys are lists rather than maps.
+- **`L.RESETTABLE`** — The keys an account reset clears.
 - **`L.RING_SUB`** — Five of these are a category and take the app's own label for it, Title
-- **`L.RING_WRITTEN`** — _no comment above it_
+- **`L.RING_WRITTEN`** — What the outer ring positions are called in words.
 - **`L.ROOM_AXES`** — IT USED TO BE CALLED `scarce`, which was the wrong word
 - **`L.ROW_FAULT_SAYS`** — THE WORDS FOR EVERY ROW FAULT
 - **`L.SAYS_NEVER`** — THE SECOND IS ABOUT THIS APP'S INSIDES ("a user does not care about
 - **`L.SAYS_NOT_HERE`** — Said on an ANSWER screen, where the subject is the whisky and never the
 - **`L.SCALE_AXES`** — Which axes are LADDERS (ordered rungs) and which are sets.
 - **`L.SCAR_FIND`** — The release, where there is a product to read it off.
-- **`L.SCAR_WORDS`** — _no comment above it_
+- **`L.SCAR_WORDS`** — The words in a name that say how scarce a bottling is, by kind.
 - **`L.SCORE_SAY`** — A WORD PER RUNG, because a bare digit on a chip says nothing about which
 - **`L.SCORE_WEIGHT`** — THE MIDDLE IS THE HINGE
 - **`L.SCORE_WORD`** — A SCORE SAID OUT LOUD, as a number
 - **`L.SCORES`** — A SCORE IS CURRENT STATE, NOT AN EVENT, so it lives in a map keyed by
 - **`L.SCOTCH_HOUSES`** — blank invites a correction, a confident wrong answer does not.
 - **`L.SCOTCH_REGION_NAMES`** — SCOTCH REGIONS, from Wikipedia's list of whisky distilleries in Scotland
-- **`L.SCOTCH_REGIONS`** — _no comment above it_
+- **`L.SCOTCH_REGIONS`** — The Scotch regions, as the map and every chart name them.
 - **`L.SEARCH_COVERS`** — include sherry, so this expands one way only.
 - **`L.SEARCH_EQUAL`** — either must return the same set, in both directions.
 - **`L.SETTINGS_TABS`** — THE LABELS ARE SHORT BECAUSE THE STRIP IS 358px WIDE.
 - **`L.SHEET_COLUMNS`** — it again, which nobody gets wrong and everybody has an opinion about.
-- **`L.SHEET_PROMPTS`** — _no comment above it_
+- **`L.SHEET_PROMPTS`** — The vocabulary printed under each column of a tasting sheet.
 - **`L.SHEET_ROW_MM`** — HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
 - **`L.SHEET_SAFE`** — every sheet's prompts, and a check that cries wolf gets switched off.
 - **`L.SHELF_AXES`** — The order was Categories, Regions, Flavor, Wood, Strength, Age, Smoke,
-- **`L.SHELF_ENDS`** — _no comment above it_
+- **`L.SHELF_ENDS`** — The ends of a shelf somebody can ask for, and how each is measured.
 - **`L.SHELF_FACTS`** — THE HOLDER STILL LEADS, through fillBlanks, so this can fill a gap and never
 - **`L.SHELF_LEAN_BAND`** — THE FLAVOURS THAT SEPARATE THIS SHELF FROM ITSELF.
 - **`L.SHELF_TABS`** — "People", not "Guests"
@@ -250,7 +250,7 @@ QUESTION, not the name you were going to use.
 - **`L.SMALL_NUMBER`** — WHAT A FLIGHT IS ABOUT, in a line, read off its own pours.
 - **`L.SMALL_TITLES`** — The floors are what each share comes to at the bottom of the band, so the
 - **`L.SNACKS`** — cask, because that is what the snack has to sit beside.
-- **`L.SNAP_PARTS`** — _no comment above it_
+- **`L.SNAP_PARTS`** — The four files the shelf snapshot covers.
 - **`L.SORT_COLUMNS`** — What a column header sorts by
 - **`L.SORT_DOWN`** — Which way each sort runs
 - **`L.SORTS`** — stable rather than depending on object insertion order.
@@ -261,12 +261,12 @@ QUESTION, not the name you were going to use.
 - **`L.STORY_ORDER`** — _no comment above it_
 - **`L.STYLE_FROM_NAME`** — Reads a style off the name, for library rows published before `style`
 - **`L.STYLES`** — THE STYLES THE SHELF USES, read off the shipped catalog
-- **`L.SUB_ALIASES`** — _no comment above it_
+- **`L.SUB_ALIASES`** — Every spelling of a category an imported file may use, and the one this
 - **`L.SUB_COUNTRY`** — _no comment above it_
 - **`L.SUB_FAMILY`** — WHICH CATEGORIES CANNOT BE THE SAME WHISKY
-- **`L.SUBJECT_SCREENS`** — _no comment above it_
+- **`L.SUBJECT_SCREENS`** — What a photograph may be of, by where it is being taken.
 - **`L.SYNC_KEYS`** — Everything that has to follow an account between devices
-- **`L.SYNC_MERGE`** — _no comment above it_
+- **`L.SYNC_MERGE`** — The keys merged rather than replaced, each with the reason it cannot
 - **`L.TASTE_HINTS`** — A NAME, OR SOMETHING THAT IS NOT A NAME AT ALL.
 - **`L.TASTE_TERMS`** — `salt` IS GONE, and the merge removed it rather than a patch
 - **`L.TASTE_VIEW`** — THE VIEW THAT IS NOT A RUNG ("for guest it's a 5th view").
@@ -279,16 +279,16 @@ QUESTION, not the name you were going to use.
 - **`L.TYPE_COLOUR`** — AND IT IS A WEAKER CLAIM THAN A CASK, not an equal one
 - **`L.TYPE_LABELS`** — One label for a type, everywhere.
 - **`L.TYPES`** — `malt` is a straight malt whiskey - Woodford's is 51% malt - and is NOT
-- **`L.UNKNOWN_CASK`** — _no comment above it_
+- **`L.UNKNOWN_CASK`** — Cask values that name no particular wood.
 - **`L.US_PLACES`** — Where a US label says it was made
-- **`L.US_SUBS`** — _no comment above it_
+- **`L.US_SUBS`** — The categories made in the United States, which is what puts a bottling
 - **`L.VAGUE_FRUIT`** — THE FRUIT CATEGORIES, which are not fruit anybody tastes
-- **`L.VARIABLES`** — _no comment above it_
+- **`L.VARIABLES`** — The things a flight can vary, and what each one holds still.
 - **`L.VERDICT_ROWS`** — THE ORDER IS AN ARGUMENT
 - **`L.WAYS_IN`** — HOW SOMEBODY GETS A SHELF INTO THE APP
-- **`L.WHEEL_OF`** — _no comment above it_
+- **`L.WHEEL_OF`** — Which wheel a family is taught from.
 - **`L.WHEEL_RINGS`** — WHAT IS NOT HERE is which words belong to which group
-- **`L.WHISKEY`** — _no comment above it_
+- **`L.WHISKEY`** — The whiskey reference
 - **`L.WHISKY_COUNTRIES`** — WHICH COUNTRIES GET A SPOKE AT ALL, which is a judgment and stays one
 - **`L.WHY_PT`** — HOW BIG THE REASONING CAN BE, so the host card stays on one page
 - **`L.WOOD_FAMILIES`** — _no comment above it_
@@ -299,13 +299,13 @@ QUESTION, not the name you were going to use.
 ## Functions
 
 - **`L.accountPaths`** — A WRITE IS JUDGED WHERE IT LANDS
-- **`L.accountWipe`** — _no comment above it_
+- **`L.accountWipe`** — Every path an account deletion must clear, as one write.
 - **`L.activeFacets`** — HOW MANY WAYS THIS LIST IS NARROWED, which is also whether the shelf
 - **`L.addBottleSay`** — And the button under it
-- **`L.addCandidates`** — _no comment above it_
+- **`L.addCandidates`** — What to offer somebody half way through typing a name, the openings
 - **`L.addedSay`** — And what the toast says once it is on, which is where the count goes:
-- **`L.addPour`** — _no comment above it_
-- **`L.adminPeople`** — _no comment above it_
+- **`L.addPour`** — Adds a pour to a flight and relabels the letters.
+- **`L.adminPeople`** — Everybody with an account, as the admin page lists them.
 - **`L.adminPersonLine`** — An account in one line
 - **`L.adoptCandidates`** — WEAK WHEN THE EXTRA WORDS TELL BOTTLINGS APART
 - **`L.adoptOrphans`** — IT DOES NOT GUESS
@@ -318,10 +318,10 @@ QUESTION, not the name you were going to use.
 - **`L.ageShift`** — How far this bottling's age moves a base step, and how far a base step
 - **`L.allReserved`** — IS EVERY WORD OF THIS SPOKEN FOR? ALL of them, never any of them
 - **`L.allVerdicts`** — ONE JUDGEMENT, HOWEVER IT WAS MADE.
-- **`L.alreadyNamed`** — _no comment above it_
-- **`L.alreadyOffered`** — _no comment above it_
+- **`L.alreadyNamed`** — The library entry that is already this bottling, if there is one.
+- **`L.alreadyOffered`** — Whether this device has already sent this exact offer.
 - **`L.alreadyRun`** — Was this flight already logged today?
-- **`L.andList`** — _no comment above it_
+- **`L.andList`** — A list of things said as a sentence.
 - **`L.appleDevice`** — AN APPLE HANDHELD, WHICH TWO QUESTIONS NEED
 - **`L.applyHold`** — THE BOTTLES THAT SURVIVE WHAT IS HELD
 - **`L.applyLibraryMoves`** — Removals and renames must travel
@@ -329,10 +329,10 @@ QUESTION, not the name you were going to use.
 - **`L.askableHouse`** — Whether this entry is worth asking about, given what its house has
 - **`L.askAllSay`** — WHAT RUNNING THE WHOLE STILL MISSING LIST WOULD ASK AND COST (BZ,
 - **`L.askGone`** — IS THE ACCOUNT STILL THERE? The tombstone, and nothing else
-- **`L.askLabel`** — _no comment above it_
+- **`L.askLabel`** — What the button to ask for somebody's shelf should say.
 - **`L.askScore`** — What each ask has actually produced.
-- **`L.askState`** — _no comment above it_
-- **`L.askStem`** — _no comment above it_
+- **`L.askState`** — Where an ask for somebody's shelf stands, their shelf arriving
+- **`L.askStem`** — A word cut back to its stem, so a question reaches an entry written
 - **`L.askToSignIn`** — A status of `off` - the SDK never loaded - deliberately says nothing, since
 - **`L.askWords`** — Lowercased here, which the stop list and every later `includes` both need
 - **`L.asUids`** — WHO IS WORTH READING BY NAME (probeCandidates), bounded in two tiers.
@@ -340,14 +340,14 @@ QUESTION, not the name you were going to use.
 - **`L.auditItemKey`** — HOW A FINDING'S ROW IS IDENTIFIED, so the verdict written for it and the
 - **`L.auditSuggestion`** — WHAT TO DO ABOUT A FINDING, said on the row.
 - **`L.auditText`** — THE WHOLE LIST, AS TEXT, to copy or print
-- **`L.auditVerdict`** — _no comment above it_
+- **`L.auditVerdict`** — The standing verdict on a scan finding, with a resting one coming back
 - **`L.autoAddedRecently`** — WHAT WENT IN ON ITS OWN, and can still be taken back
 - **`L.autoCap`** — HOW MANY ONE BOOT MAY SEND, in one place
-- **`L.autoFixPick`** — _no comment above it_
-- **`L.autoOfferPick`** — _no comment above it_
+- **`L.autoFixPick`** — Which corrections go out on their own this run, within the cap.
+- **`L.autoOfferPick`** — Which additions go out on their own this run, within the cap.
 - **`L.autoSpelledRecently`** — WHAT THE APP RESPELLED ON ITS OWN, and can still be put back - the same
-- **`L.awayPour`** — _no comment above it_
-- **`L.awayWishable`** — _no comment above it_
+- **`L.awayPour`** — A pour somewhere else, filed as your own where you own the bottle and
+- **`L.awayWishable`** — Whether an away pour is worth offering to the wishlist.
 - **`L.axesInOrder`** — THE SPOKES IN THE ORDER THEY ARE DRAWN, which is L.SHELF_AXES' order and
 - **`L.axisAsk`** — _no comment above it_
 - **`L.axisEffect`** — What one bottle would do to the shape
@@ -361,35 +361,35 @@ QUESTION, not the name you were going to use.
 - **`L.axisLabelOf`** — THE NAME A ROW SHOWS
 - **`L.axisMaths`** — _no comment above it_
 - **`L.axisMathsParts`** — THE ARITHMETIC IN ITS PARTS, so a screen can give each its own line
-- **`L.axisOf`** — _no comment above it_
+- **`L.axisOf`** — What a bottling reads on a flight's axis.
 - **`L.axisPourable`** — CAN THIS BOTTLE STAND ON THIS AXIS? Open, not drained, placed on the
 - **`L.axisRows`** — _no comment above it_
 - **`L.axisShort`** — THE CHEAPEST GAP ON AN AXIS, in bottles
 - **`L.barRows`** — pies: readers compare lengths better than angles.
-- **`L.baselineOf`** — _no comment above it_
+- **`L.baselineOf`** — The plainest bottle in a list, which is the one to measure the others
 - **`L.benchFor`** — THE BENCH: more of the same flight, brought out if the night has legs.
 - **`L.bestSpelling`** — THE SPELLING MOST OF A HOUSE'S BOTTLES USE, with ties to the longest -
 - **`L.blendProof`** — rather than treating it as unknown.
 - **`L.blindGiven`** — bottles were swapped in is not.
 - **`L.blindTheme`** — so the theme is built from the flight's shape instead.
 - **`L.bondedFaults`** — THE BOTTLED-IN-BOND RULES, which are American whiskey LAW and so are asked of
-- **`L.bottleAsk`** — _no comment above it_
+- **`L.bottleAsk`** — What to ask a lookup about a bottle already owned, with its house
 - **`L.bottleContext`** — ONLY FOR A WHISKEY YOU OWN
-- **`L.bottleFacts`** — _no comment above it_
-- **`L.bottleFrom`** — _no comment above it_
-- **`L.bottleIdentity`** — _no comment above it_
+- **`L.bottleFacts`** — A short stamp of the numbers a bottle's context rests on, so a redraw
+- **`L.bottleFrom`** — Where a bottle came from, as the kind plus whatever detail that kind
+- **`L.bottleIdentity`** — The key that says which bottling this is, built from the facts rather
 - **`L.bottleLabel`** — How a bottle is named to the person who owns it.
 - **`L.bottleLocked`** — THE LOCK IS ITS OWN QUESTION
 - **`L.bottleMarks`** — THE MARKS THIS BOTTLE CARRIES, from its fields first and its name second
-- **`L.bottleOrigin`** — _no comment above it_
-- **`L.bottlePick`** — _no comment above it_
+- **`L.bottleOrigin`** — Why a bottle was wanted and which suggestion it came from, read
+- **`L.bottlePick`** — The fields of a store pick, kept short and dropped where blank.
 - **`L.bottleScore`** — A BOTTLE AGAINST A SHELF'S FINGERPRINT, nought to one, with the reason it
 - **`L.bottlesHeading`** — THE HEADING OVER YOUR BOTTLES OF A WHISKEY, which must not say "Your
 - **`L.bottleStage`** — WHERE A BOTTLE IS ALONG THE ROAD
 - **`L.bottleStory`** — The whole story of one bottle, in the order it happened
 - **`L.brandHouses`** — WHICH HOUSE A BRAND BELONGS TO, LEARNED FROM THE CATALOGUE.
-- **`L.brandIndex`** — _no comment above it_
-- **`L.brandOf`** — _no comment above it_
+- **`L.brandIndex`** — The brand registry turned into an index a name can be looked up in.
+- **`L.brandOf`** — Which brand a name opens with.
 - **`L.bucketStock`** — `pop` is a denominator and counts his shelf in
 - **`L.bucketStockOf`** — THE COUNT, AND ONE NAME THAT PROVES IT
 - **`L.buddiesChanged`** — Whether remembering it is worth a write
@@ -404,41 +404,41 @@ QUESTION, not the name you were going to use.
 - **`L.bulkRowSay`** — WHAT A ROW SAYS UNDER ITS NAME
 - **`L.bulkSaid`** — AND WHAT THE MARKING DID, once it is done
 - **`L.bulkSay`** — WHAT THE SHEET SAYS IT IS HOLDING
-- **`L.bulkStatus`** — _no comment above it_
+- **`L.bulkStatus`** — Moves every bottle of many bottlings at once, counting what changed
 - **`L.bulkView`** — THROUGH THE SHELF'S OWN DOOR, which is L.shelfIndex
 - **`L.buryKey`** — Writing a grave
 - **`L.buyVsDrink`** — What you BUY against what you DRINK
-- **`L.buyWhys`** — _no comment above it_
+- **`L.buyWhys`** — The reasons picked for a purchase, kept to the ones the app offers.
 - **`L.byAvailability`** — then unvouched
 - **`L.canDeleteProduct`** — them. Retire the bottles first.
 - **`L.candFill`** — WHAT A NAME LEAVES OUT, FILLED FROM THE CATALOG, so a bottle judged from
 - **`L.candidateFits`** — finished bottling "from Buffalo Trace" came back as three other houses.
-- **`L.canonClashes`** — _no comment above it_
+- **`L.canonClashes`** — Which shelf-against-library clashes are over fields the library gets to
 - **`L.canonOf`** — ONE DOOR FOR "WHERE DOES THIS NUMBER COME FROM"
 - **`L.canonSay`** — SAID IN A CLAUSE, for the end of a sentence the screen is already
 - **`L.canonSentence`** — THE SAME THING AS A SENTENCE OF ITS OWN
 - **`L.captionOf`** — THE CAPTION IS WHAT THE STORY COULD NOT SAY, and it is a fallback rather
-- **`L.cardsFrom`** — _no comment above it_
-- **`L.carriesCase`** — _no comment above it_
+- **`L.cardsFrom`** — A flight's pours as the cards a tasting sheet prints.
+- **`L.carriesCase`** — Whether a string carries both cases, which means somebody chose its
 - **`L.carryCustomToGraves`** — AN EMPTY ONE GOES
-- **`L.carryFlights`** — _no comment above it_
-- **`L.carryFlightsToGraves`** — _no comment above it_
+- **`L.carryFlights`** — Moves a flight's pours onto the entries they were merged into.
+- **`L.carryFlightsToGraves`** — Which flight pours point at entries that have since been merged away.
 - **`L.carryKeyed`** — ONE MAP, CARRIED ALONG A RE-KEY PLAN
 - **`L.caskBench`** — Two casks means two things moving, so it cannot sit in the six of either
 - **`L.caskBuckets`** — ONE CASK SPOKE'S WHOLE ARITHMETIC
-- **`L.caskFamily`** — _no comment above it_
+- **`L.caskFamily`** — The family a cask belongs to.
 - **`L.caskKind`** — A label naming two casks keys as both, sorted
 - **`L.caskRead`** — ONE DOOR FOR BOTH READINGS, because a cask word answers whichever question
 - **`L.catalogWithOwned`** — THE CATEGORY IS GUESSED, because L.isWhisky reads an entry with no `sub`
 - **`L.catFault`** — WHAT IS WRONG WITH A RECORD
-- **`L.catKeyFor`** — _no comment above it_
-- **`L.changedKeys`** — _no comment above it_
+- **`L.catKeyFor`** — The key a thing is filed under, by what kind of thing it is.
+- **`L.changedKeys`** — Which keys have moved since the last push.
 - **`L.choroStep`** — a linear ramp would paint everything but Kentucky the same.
 - **`L.clampView`** — on a phone and disorienting.
-- **`L.clampZoom`** — _no comment above it_
-- **`L.classesDiffer`** — _no comment above it_
-- **`L.classesIn`** — _no comment above it_
-- **`L.cleanFinish`** — _no comment above it_
+- **`L.clampZoom`** — A zoom held inside the map's limits.
+- **`L.classesDiffer`** — Whether two names state classes that cannot both be one bottle.
+- **`L.classesIn`** — Which named classes a bottle name carries, such as bottled-in-bond or
+- **`L.cleanFinish`** — A cask field read as a cask name, or nothing where what is in it is
 - **`L.cleanName`** — _no comment above it_
 - **`L.clearFacets`** — IN PLACE, returning the same object
 - **`L.clearFieldLocally`** — MATCHED THROUGH libKey, because an edit is filed under the bottle's NAME and
@@ -450,16 +450,16 @@ QUESTION, not the name you were going to use.
 - **`L.commonPour`** — WHICH OF THE ONES YOU BOTH OWN IS WORTH OPENING ("Much
 - **`L.compSay`** — HOW A SHELF COMPARISON IS SAID ("It's the shelf comps that
 - **`L.contextLine`** — The same thing as a line somebody would read
-- **`L.contradictions`** — _no comment above it_
+- **`L.contradictions`** — Where two panels answer one question differently.
 - **`L.contribDelta`** — ONE SIGNER FOR THE WHOLE MAP
 - **`L.contribSig`** — What is worth OFFERING, given what has already been offered.
-- **`L.cooperAsk`** — _no comment above it_
+- **`L.cooperAsk`** — What the reference knows about a question
 - **`L.correctionFor`** — What somebody's edit says the library has wrong
-- **`L.countBy`** — _no comment above it_
-- **`L.countIntake`** — _no comment above it_
+- **`L.countBy`** — How many items fall to each value of a field.
+- **`L.countIntake`** — Adds to today's lookup tally.
 - **`L.countLookup`** — _no comment above it_
 - **`L.countryBuckets`** — THE ONE SPOKE NEVER HANDED THE LIBRARY, which is why "Australia, 1 short"
-- **`L.countryCounts`** — _no comment above it_
+- **`L.countryCounts`** — How many owned bottlings each country holds.
 - **`L.countryOf`** — _no comment above it_
 - **`L.csvCell`** — A cell a spreadsheet will read back the way it was written.
 - **`L.deaccent`** — ACCENTS OFF BEFORE ANYTHING IS MATCHED
@@ -467,81 +467,81 @@ QUESTION, not the name you were going to use.
 - **`L.deadHeat`** — _no comment above it_
 - **`L.depthLine`** — _no comment above it_
 - **`L.describeCorrection`** — A correction in words
-- **`L.designFlight`** — _no comment above it_
-- **`L.designOptions`** — _no comment above it_
-- **`L.designPremise`** — _no comment above it_
+- **`L.designFlight`** — A flight built to a premise
+- **`L.designOptions`** — Every dimension a flight can be built on, each counted against what is
+- **`L.designPremise`** — The premise of a flight being designed, in words.
 - **`L.designTitle`** — WHAT TO CALL IT, from the design itself.
-- **`L.detailAt`** — _no comment above it_
+- **`L.detailAt`** — What the map draws at a given zoom.
 - **`L.detailKey`** — Geometry is redrawn only when this key changes, not on every pinch frame.
 - **`L.deviceLabel`** — WHICH DEVICE a log came from
-- **`L.deviceName`** — _no comment above it_
+- **`L.deviceName`** — What to call the device this is running on.
 - **`L.dimLabel`** — ONE DIMENSION'S VALUE, AS A SCREEN SAYS IT.
 - **`L.dimOf`** — ONE DOOR READS A DIMENSION OFF A BOTTLE, so the picker, the builder and
 - **`L.dimReadings`** — THE DISTINCT VALUES OF ONE DIMENSION among some bottles, in the order
 - **`L.dimSpanSay`** — HOW FAR ONE NUMBER REACHES ACROSS SOME BOTTLES, said
-- **`L.dimSpread`** — _no comment above it_
+- **`L.dimSpread`** — What a dimension offers across a set of bottles, with round numbers
 - **`L.dimSteps`** — THE NUMBERS WORTH OFFERING FOR A MEASURED DIMENSION
-- **`L.dimUnit`** — _no comment above it_
-- **`L.dimValue`** — _no comment above it_
+- **`L.dimUnit`** — The unit a dimension is written in.
+- **`L.dimValue`** — What a bottling reads on one dimension, banded where it is a number.
 - **`L.dimValues`** — AND THE DISTINCT ONES, in the order they appear
 - **`L.directoryEntry`** — what everyone can see.
 - **`L.dirtyEntries`** — WHAT THIS DEVICE HAS THAT THE ACCOUNT DOES NOT, entry by entry
 - **`L.dirtyRecords`** — NO RECORD OF A PUSH MEANS NOTHING IS KNOWN, not that nothing changed
-- **`L.discoveryFor`** — _no comment above it_
+- **`L.discoveryFor`** — The wishlist row a bottle came from, and why it was wanted.
 - **`L.distinctiveWords`** — The words in a line that could name something
 - **`L.doubledProofFinding`** — A PROOF THAT IS TWICE THE REAL ONE, as a finding.
 - **`L.drinkingFinding`** — The sentence worth saying, or none
-- **`L.drinkingVsShelf`** — _no comment above it_
+- **`L.drinkingVsShelf`** — What is drunk against what is owned, by category.
 - **`L.dropPairClaims`** — ASKED BY THE SHARED LIBRARY'S SCAN AND NOTHING ELSE
-- **`L.dupeFindings`** — _no comment above it_
+- **`L.dupeFindings`** — The duplicate findings a library scan reports, leaving out pairs an
 - **`L.dupeGroups`** — WITHOUT A REGISTRY the names are all there is, which is where this started.
 - **`L.editionsDiffer`** — BOTH MUST STATE ONE, as with L.yearsDiffer below
 - **`L.editsApart`** — HOW FAR APART TWO SPELLINGS ARE, in single-character edits, and never more
 - **`L.emptyFindSay`** — THE THREE EMPTY ANSWERS, which must not read alike
-- **`L.emptyOf`** — _no comment above it_
-- **`L.enhanceDiff`** — _no comment above it_
+- **`L.emptyOf`** — What empty looks like for a key, a list or a map.
+- **`L.enhanceDiff`** — What a lookup gives a bottle that it does not already have, never
 - **`L.enhanceQueue`** — Bottles with NO real note
 - **`L.enrichContribution`** — mergeContribution, below, cannot overwrite
 - **`L.entryFor`** — WHERE resolveLibKey CANNOT SETTLE A NAME, containment is asked
 - **`L.entryPours`** — EVERY POUR AN ENTRY STANDS FOR
 - **`L.entryPrints`** — THE SAME, FOR A MAP
-- **`L.entryScore`** — _no comment above it_
+- **`L.entryScore`** — How complete a library entry is, out of a hundred.
 - **`L.errorKind`** — WHAT WENT WRONG, AS A KIND
 - **`L.escHtml`** — TEXT INTO HTML, safe between tags AND inside a quoted attribute
-- **`L.exactDupes`** — _no comment above it_
+- **`L.exactDupes`** — The library pairs that are the same entry written identically twice,
 - **`L.exactHouse`** — Exact string equality on a distillery, named so it can be told apart from
 - **`L.exitLine`** — WHAT HAPPENED TO THE ONE THAT IS NOT THERE.
-- **`L.expandQuery`** — _no comment above it_
+- **`L.expandQuery`** — A search term together with the terms it also means.
 - **`L.exploreAxis`** — _no comment above it_
 - **`L.exportRows`** — One row per BOTTLE, not per whisky
-- **`L.faceMatch`** — _no comment above it_
-- **`L.facesOf`** — _no comment above it_
+- **`L.faceMatch`** — Whether a bottling matches one face of one reel.
+- **`L.facesOf`** — Which face of each reel a bottling shows.
 - **`L.factFrom`** — AN UNSTAMPED VALUE IS TREATED AS A PERSON'S
 - **`L.factGaps`** — WHAT IS MISSING, WHICH IS NOT THE SAME AS WHAT IS EMPTY (BZ, 2026-09-28:
 - **`L.factsAgree`** — DO TWO STATED VALUES OF ONE FACT AGREE? ONE ANSWER, for the same-bottle
 - **`L.factsLine`** — WHAT A BOTTLE IS, IN ONE LINE, BUILT ONCE, so two screens cannot show one
 - **`L.familyLabel`** — _no comment above it_
 - **`L.faultFix`** — WHETHER A FAULT HAS A MECHANICAL REPAIR, asked of the table rather than of a
-- **`L.fbDecode`** — _no comment above it_
+- **`L.fbDecode`** — A value read from the database with every key read back.
 - **`L.fbEncode`** — keeps its shape
-- **`L.fbEncodePaths`** — _no comment above it_
-- **`L.fbKey`** — _no comment above it_
-- **`L.feedbackLine`** — _no comment above it_
+- **`L.fbEncodePaths`** — A set of updates with every path and value escaped for the database.
+- **`L.fbKey`** — A key with the characters a database path cannot hold escaped out.
+- **`L.feedbackLine`** — A line of feedback as it reaches the log.
 - **`L.fieldList`** — A list of them, written the way somebody says it out loud.
-- **`L.fieldWords`** — _no comment above it_
+- **`L.fieldWords`** — The words a field is called in a sentence somebody reads.
 - **`L.fillBlanks`** — `only` LIMITS IT TO NAMED FIELDS, because an empty string is not always
 - **`L.fillOf`** — AN UNSET LEVEL MEANS FULL.
 - **`L.fillPlan`** — WHAT THE ADD FORM SHOULD DO WITH THE NAME IT HAS, here so the harness can
 - **`L.fillProgress`** — SIX SECONDS IS THE GUESS BEFORE THERE IS ANYTHING TO AVERAGE, because the
 - **`L.fillSay`** — HOW A FILL IS GOING, SAID ONE WAY
-- **`L.fillSnap`** — _no comment above it_
+- **`L.fillSnap`** — A fill percentage snapped to the notches the slider offers, with
 - **`L.fillsOf`** — _no comment above it_
-- **`L.fillWords`** — _no comment above it_
+- **`L.fillWords`** — How full a bottle is, in words.
 - **`L.filterFlights`** — _no comment above it_
-- **`L.findability`** — _no comment above it_
+- **`L.findability`** — How hard a bottle is to find, read from its name and its scarcity.
 - **`L.findRank`** — Unknown goes LAST.
 - **`L.findUrl`** — Where a hard bottle can actually be got.
-- **`L.finFaults`** — _no comment above it_
+- **`L.finFaults`** — What is wrong with a cask field
 - **`L.finFromName`** — THE FINISH A NAME STATES
 - **`L.fingerprintPicks`** — THE CANDIDATES ARE DECIDED BY THE DOORS THAT ALREADY DECIDE THEM
 - **`L.fingerprintReport`** — HIS OWN IS NOT PRINTED TWICE
@@ -550,21 +550,21 @@ QUESTION, not the name you were going to use.
 - **`L.finishParts`** — A LIST OF CASKS, however it is written
 - **`L.finishTiers`** — THE FINISH SPOKE, out of L.shelfAxes
 - **`L.finIsNote`** — IS THIS A CASK NAME, OR SOMEBODY'S FINISH?
-- **`L.finIsWine`** — _no comment above it_
+- **`L.finIsWine`** — Cask values that name no particular wood.
 - **`L.finNotCask`** — _no comment above it_
 - **`L.fitByGroup`** — Findings by group, in that order, skipping the empty ones.
 - **`L.fitCounts`** — HOW MANY POURS THE HOLD ACTUALLY ALLOWS.
 - **`L.fitLine`** — _no comment above it_
 - **`L.fitSay`** — AND IT SAYS SO WHEN IT CANNOT GIVE HIM WHAT HE ASKED FOR.
-- **`L.fitTwoWays`** — _no comment above it_
+- **`L.fitTwoWays`** — A candidate judged on the shelf and on the palate at once, with the
 - **`L.fitUnlocks`** — Completing a flight that is short is the strongest reason to buy.
-- **`L.fitVerdict`** — _no comment above it_
+- **`L.fitVerdict`** — The one sentence a shelf fit comes down to.
 - **`L.fixAccepts`** — THE MIRROR OF L.libraryAccepts, and it exists because the question is the
 - **`L.fixFields`** — AND THE NAME IS NEVER AMONG THEM
 - **`L.fixFills`** — So the split is the one L.pendingSplit already names
-- **`L.fixRow`** — _no comment above it_
+- **`L.fixRow`** — A correction offered to the library, naming only the fields it claims.
 - **`L.flavorGap`** — Smoke is what stops it closing
-- **`L.flavorPlace`** — _no comment above it_
+- **`L.flavorPlace`** — Where a bottling sits on the flavor road, with smoke moving a malt to
 - **`L.flavorsOf`** — WHAT IT TASTES OF, in the coarse labels
 - **`L.flavourFlight`** — The flight itself, in the designed flights' shape so it runs through the
 - **`L.flavourForms`** — _no comment above it_
@@ -572,7 +572,7 @@ QUESTION, not the name you were going to use.
 - **`L.flavourSpread`** — _no comment above it_
 - **`L.flavourWeighed`** — Named rather than inline because L.tasteProfile sits at its 100-line
 - **`L.flightAxis`** — WHAT A SAVED FLIGHT IS ABOUT, which is not always what its tag says.
-- **`L.flightCandidates`** — _no comment above it_
+- **`L.flightCandidates`** — The pourable bottles a flight on this axis could be built from,
 - **`L.flightDrinks`** — The arithmetic for a whole flight
 - **`L.flightHolds`** — WHAT A BUILT FLIGHT HOLDS STILL
 - **`L.flightIdeasFor`** — THE FLIGHT THIS BOTTLE MAKES
@@ -587,23 +587,23 @@ QUESTION, not the name you were going to use.
 - **`L.flightPourJoins`** — ONE CANDIDATE ONLY
 - **`L.flightProof`** — _no comment above it_
 - **`L.flightReady`** — _no comment above it_
-- **`L.flightRequestBody`** — _no comment above it_
+- **`L.flightRequestBody`** — The question asked of the service when a flight is designed.
 - **`L.flightRoom`** — How many more glasses fit, at the strength this flight is actually
 - **`L.flightRunAt`** — _no comment above it_
 - **`L.flightRunRecord`** — _no comment above it_
-- **`L.flightRuns`** — _no comment above it_
-- **`L.flightSays`** — _no comment above it_
+- **`L.flightRuns`** — Every evening a flight has been run, oldest first.
+- **`L.flightSays`** — What a flight's own shape says about it, read from its core.
 - **`L.flightScore`** — How good a flight this set would make, by the rules BZ actually uses.
 - **`L.flightShape`** — cannot run yet, which is a different thing from a broken one.
 - **`L.flightsLine`** — FLIGHTS: how many are one bottle short of being an evening.
 - **`L.flightsUnlockedBy`** — _no comment above it_
 - **`L.foldNotes`** — back in. Absent and empty are not the same answer.
-- **`L.fromLine`** — _no comment above it_
+- **`L.fromLine`** — Where a bottle came from, in one line.
 - **`L.fromLookup`** — BOTH SHAPES ARE READ, because stored accounts and library rows written
-- **`L.gapIsNamed`** — _no comment above it_
+- **`L.gapIsNamed`** — Whether a gap names a particular bottle rather than describing
 - **`L.gapKey`** — A gap's identity for the ask stats
 - **`L.gapOwned`** — IT MUST BE THE SHELF, NOT THE CATALOG
-- **`L.gapsClosed`** — _no comment above it_
+- **`L.gapsClosed`** — Which of the gaps asked about an answer actually closes, judged by the
 - **`L.gapsFromContrast`** — shortage of wine casks.
 - **`L.gapsFromFlights`** — gap, because the thing it unlocks is concrete and already designed.
 - **`L.gapsFromHouses`** — _no comment above it_
@@ -612,7 +612,7 @@ QUESTION, not the name you were going to use.
 - **`L.gapsFromThinness`** — THE SHELF, NOT THE CATALOG
 - **`L.gapsFromWish`** — a reason; the reason was recorded.
 - **`L.gapsOneAwayLine`** — THE HEADER SAYS WHAT NOTHING ELSE ON THE SCREEN SAYS
-- **`L.geoFor`** — _no comment above it_
+- **`L.geoFor`** — Where a bottling's house is, the distillery first and the brand after.
 - **`L.geoIndex`** — TWO KEYS REACH ONE PLACE
 - **`L.giftAnswer`** — WHAT THE SHOPPER IS TOLD
 - **`L.giftAvoidable`** — AN AVOID MUST NOT CONTRADICT THE SHELF ("Rarely goes for
@@ -630,16 +630,16 @@ QUESTION, not the name you were going to use.
 - **`L.glassSlots`** — SO ONE LANDS IN THE MIDDLE
 - **`L.goesSay`** — IT ANSWERS NULL WITH NO TERMS, which is how the stock excludes itself:
 - **`L.goneKeys`** — WHAT YOU HAVE DRUNK
-- **`L.groupOf`** — _no comment above it_
+- **`L.groupOf`** — Which group a field belongs to, or nothing where it is in more than
 - **`L.groupShared`** — WHAT A GROUP HAS, said in the two ways that need no circles
-- **`L.groupWorthGoing`** — _no comment above it_
-- **`L.guessScar`** — _no comment above it_
-- **`L.guessSub`** — _no comment above it_
+- **`L.groupWorthGoing`** — Whether a group is worth naming as ground somebody covers.
+- **`L.guessScar`** — How scarce a bottling is, read from its house and then from its name.
+- **`L.guessSub`** — Which category a bottling is, read from its name and its house.
 - **`L.guestAdd`** — ADDING ONE, WHICH IS ALSO HOW ONE COMES BACK
 - **`L.guestBuddySay`** — THAT A GUEST IS A BUDDY, SAID OUT LOUD
 - **`L.guestByInvite`** — THIS GATE IS THE ONLY THING THAT RETIRES A USED TOKEN, and it has to be:
 - **`L.guestClean`** — THE NAME, SETTLED
-- **`L.guestDrop`** — _no comment above it_
+- **`L.guestDrop`** — Takes a guest off the list by stamping them, never by removing the key.
 - **`L.guestFromBuddy`** — IT DOES NOT MERGE BY NAME, and that is the whole care in it
 - **`L.guestHad`** — HAS THIS GUEST HAD THIS BOTTLING - the word worth saying before you pour
 - **`L.guestHadLine`** — WHAT THEY HAVE HAD HERE, AS A SENTENCE
@@ -652,88 +652,90 @@ QUESTION, not the name you were going to use.
 - **`L.guestLink`** — LINKING ONE TO AN ACCOUNT
 - **`L.guestLinkSay`** — WHAT THE HOST IS ASKED
 - **`L.guestList`** — WHO IS ON THE LIST, in an order a picker reads the same way twice.
-- **`L.guestMatch`** — _no comment above it_
-- **`L.guestName`** — _no comment above it_
-- **`L.guestNamePrefix`** — _no comment above it_
+- **`L.guestMatch`** — The guest a name means, by key and then by one looser rung, answering
+- **`L.guestName`** — What a guest is called.
+- **`L.guestNamePrefix`** — Whether one name is a word-for-word opening of the other.
 - **`L.guestNameWords`** — Widening what is ASKED is not widening what is assumed
 - **`L.guestPeople`** — `invite` and `link` are offers and need an account of your own
 - **`L.guestPours`** — WHAT A GUEST HAS HAD HERE, newest first
 - **`L.guestRename`** — THE KEY NEVER MOVES
-- **`L.guestRoad`** — _no comment above it_
+- **`L.guestRoad`** — A road id held to one the app offers.
 - **`L.guestSeedName`** — WHERE THE LADDER STARTS FOR SOMEBODY YOU HAVE POURED FOR BEFORE
-- **`L.guestsHere`** — _no comment above it_
+- **`L.guestsHere`** — The guests still to be named as guests, leaving out the ones who are
 - **`L.guestsHereNone`** — WHY THE GUEST LIST AT A FLIGHT IS EMPTY, which is two different facts and
 - **`L.guideBook`** — BUILT, NOT STORED
 - **`L.guideBookRef`** — A NAME FOR THE BOOK, so it can be sent once and referred to after
 - **`L.guideCanClear`** — WHETHER THERE IS A CONVERSATION TO CLEAR
 - **`L.guideChoices`** — WHAT TO OFFER AT A STEP, when somebody would rather tick than type.
-- **`L.guideCost`** — _no comment above it_
+- **`L.guideCost`** — What one guide answer cost, in tenths of a cent.
 - **`L.guideDoor`** — THE DOOR HE ASKED FOR, by name, or nothing
 - **`L.guideFresh`** — A CONVERSATION WITH NOTHING IN IT YET
-- **`L.guideGround`** — _no comment above it_
+- **`L.guideGround`** — Which bottles the guide may answer about, asked of the same door every
 - **`L.guideHeard`** — Everything else depends on where they are
-- **`L.guideKey`** — _no comment above it_
+- **`L.guideKey`** — The key an answer is remembered under, so one question is not paid for
 - **`L.guideLessons`** — THE LESSONS, WHICH NOTHING COULD SEE
 - **`L.guideNext`** — NO METER. A bar counting six steps is a form's idea of progress; in a
 - **`L.guideNote`** — THE NOTE A TASTING WRITES
 - **`L.guidePickList`** — The list was the first twelve alphabetically, which on a shelf of 352 meant
 - **`L.guideReach`** — HOW FAR A BOTTLE REACHES
-- **`L.guideRecall`** — _no comment above it_
-- **`L.guideRemember`** — _no comment above it_
+- **`L.guideRecall`** — An answer already paid for, if this question has one.
+- **`L.guideRemember`** — Keeps an answer against its question, oldest dropped first.
 - **`L.guideReply`** — AND WHAT CAME BACK
 - **`L.guideReveal`** — WHAT THE BOTTLE ITSELF SAYS ABOUT A COLUMN, shown only AFTER they answer
-- **`L.guideRow`** — _no comment above it_
+- **`L.guideRow`** — One bottle as the facts the guide is given, always saying how many you
 - **`L.guideSay`** — WHAT A TASTING READS AS, in a person's own note
 - **`L.guideScore`** — A NUMBER SAID PLAINLY WINS over any word, because somebody who answers
 - **`L.guideScoreSay`** — THE SAME FIVE ANSWERS IN HIS VOICE, since the thread is a conversation and
 - **`L.guideShelfSig`** — THE STATE OF THE SHELF IN ONE STRING
 - **`L.guideTeach`** — WHAT THE GUIDE TEACHES AT A STEP, out of Learn rather than out of itself.
-- **`L.guideThread`** — _no comment above it_
+- **`L.guideThread`** — The conversation with the last turn added, capped so it cannot grow
 - **`L.guideTurn`** — WHAT GOES TO THE MODEL, as the conversation so far
 - **`L.guideWho`** — WHO HE IS TALKING TO, as it travels
 - **`L.hardToGet`** — _no comment above it_
 - **`L.hasFact`** — DOES THE RECORD ACTUALLY HOLD THIS FACT? The tasting fields live inside
 - **`L.hasFlavour`** — _no comment above it_
 - **`L.haveAlready`** — L.shelfKeyOf is the door that already answers "are these the same whisky" -
-- **`L.healCollisions`** — _no comment above it_
+- **`L.healCollisions`** — Moves custom entries that have collided with the shipped catalogue,
 - **`L.hillNumber`** — q = 1 IS THE ONE THIS APP USES
 - **`L.histDropRun`** — Removing a RUN removes the pours it logged
 - **`L.historyRows`** — THE LOG, AS ROWS A SCREEN CAN DRAW
-- **`L.histRestore`** — _no comment above it_
+- **`L.histRestore`** — Puts a removed log entry back where it was.
 - **`L.histRestoreRun`** — the whole of what the X did.
 - **`L.holdDefault`** — WHAT A FRESH HOLD HOLDS AT - the value a switch takes the moment it is
 - **`L.holdKey`** — One door, because the finder and the blocker each had their own copy of
 - **`L.holdLine`** — THE LINE UNDER ONE DIMENSION'S SWITCH
 - **`L.holdReach`** — HOW MANY BOTTLES A TYPED HOLD WOULD REACH.
 - **`L.holdsFor`** — flight answers neither.
-- **`L.holdSpec`** — _no comment above it_
-- **`L.hostCard`** — _no comment above it_
+- **`L.holdSpec`** — A set of holds written out as the rows the engine reads.
+- **`L.homeFault`** — THE COUNTRY A CATEGORY CLAIMS AGAINST THE COUNTRY ITS HOUSE IS IN
+- **`L.hostCard`** — The sheet the host holds while pouring, which is the one that names
 - **`L.houseCanon`** — UNKNOWN IS NOT WRONG
 - **`L.houseChoices`** — THE HOUSES SOMEBODY MAY CHOOSE FROM, in order
+- **`L.houseCountries`** — WHERE EVERY HOUSE THE MAP KNOWS ACTUALLY IS, as one house-key to country
 - **`L.houseCountry`** — WHAT COUNTRY A HOUSE WORKS IN, read off the library rather than declared.
-- **`L.houseFaults`** — _no comment above it_
+- **`L.houseFaults`** — Distilleries written in a form the reference data does not know.
 - **`L.houseGap`** — _no comment above it_
 - **`L.houseHas`** — IS THIS BOTTLING THIS HOUSE'S? EITHER FIELD ANSWERS IT
 - **`L.houseIndex`** — EVERY HOUSE THE CATALOG KNOWS, as entities rather than strings
 - **`L.houseInterest`** — HOW MUCH A BOTTLING ADDS TO A HOUSE YOU ALREADY HOLD (BZ, 2026-09-27:
 - **`L.houseInText`** — A HOUSE NAMED IN SOME WORDS - one way, for the shelf question and the
 - **`L.houseItems`** — THE ROWS THE SCREEN SHOWS, with the key so a row can be gone to.
-- **`L.houseKey`** — _no comment above it_
+- **`L.houseKey`** — The key a distillery is known by, so two spellings of one house meet.
 - **`L.houseLine`** — THE HOUSE BULLET, shapes and all
 - **`L.houseList`** — The houses the catalog knows, longest name first, so a house called
-- **`L.houseMeant`** — _no comment above it_
-- **`L.houseMergePlan`** — _no comment above it_
+- **`L.houseMeant`** — The house a misspelled distillery probably meant, answering nothing
+- **`L.houseMergePlan`** — Which library rows move when several spellings of one house are
 - **`L.houseOpps`** — THE ASK CLAIMS ONLY WHAT CANNOT BE WRONG
 - **`L.houseRegion`** — WHAT REGION A HOUSE IS IN, read off the catalog
 - **`L.houseResolve`** — The canonical name for a house, following aliases
-- **`L.houseSame`** — _no comment above it_
+- **`L.houseSame`** — Whether two names are the same house.
 - **`L.housesByBrand`** — AND THE BRANDS, WHICH ARE NOT THE SAME THING.
 - **`L.houseSettlePlan`** — IT ONLY EVER MAKES A HOUSE AGREE WITH ITSELF
 - **`L.houseShape`** — _no comment above it_
-- **`L.houseSplit`** — _no comment above it_
+- **`L.houseSplit`** — What accepting a different distillery name would do to the shelf
 - **`L.houseSplitRows`** — THE BOTTLES UNDER THE SPELLING FEWER OF THEM USE, keyed so a row opens one.
 - **`L.houseSplits`** — A DOOR RATHER THAN A PARAGRAPH INSIDE THE AUDIT
-- **`L.housesThatDoNotPublish`** — _no comment above it_
+- **`L.housesThatDoNotPublish`** — Distilleries that have been asked about and never answer, so their
 - **`L.housesToAsk`** — EVERY NAME A QUESTION MAY USE FOR A HOUSE - the distilleries and the
 - **`L.houseTakeBack`** — PUTTING ONE BACK
 - **`L.houseTitle`** — WHAT THE FINDING IS CALLED AND WHY, beside the rule rather than inside the
@@ -741,17 +743,17 @@ QUESTION, not the name you were going to use.
 - **`L.houseWhy`** — THE HOUSE SENTENCE
 - **`L.identBackfill`** — WHICH ENTRIES ARE CARRYING THE WRONG IDENTITY, OR NONE
 - **`L.identIndex`** — EVERY ISSUED IDENTITY IN THE LIBRARY, AND WHERE IT LIVES NOW
-- **`L.identityPairable`** — _no comment above it_
-- **`L.identOf`** — _no comment above it_
+- **`L.identityPairable`** — Whether two identities are near enough to stand in one flight.
+- **`L.identOf`** — Which bottling a record is, resolved through the library and refused
 - **`L.identString`** — AND WRITTEN ONE WAY, so two records of one bottling cannot differ by a
-- **`L.importAudit`** — _no comment above it_
-- **`L.importChanges`** — _no comment above it_
+- **`L.importAudit`** — Everything a catalogue contradicts itself about, each finding keyed so
+- **`L.importChanges`** — Which fields an imported row would change on a bottle already owned.
 - **`L.importKey`** — THE NAME, FOR DECIDING WHETHER IT IS THE SAME BOTTLE
-- **`L.importSummary`** — _no comment above it_
+- **`L.importSummary`** — How many rows of an import fall to each action.
 - **`L.installWay`** — HOW THIS DEVICE PUTS THE APP ON ITS HOME SCREEN, which is not one answer.
 - **`L.intakeAddedSay`** — WHAT THE PRESS DID, in one line, in units somebody can check - including
 - **`L.intakeAfterLookup`** — `got` UNDEFINED MEANS THE LOOKUP FAILED - offline, timed out, refused -
-- **`L.intakeAsks`** — _no comment above it_
+- **`L.intakeAsks`** — The one question a stalled offer still needs answering, asked once.
 - **`L.intakeBudgetLeft`** — HOW MANY THIS QUEUE MAY STILL SPEND TODAY, which is the smaller of its
 - **`L.intakeBudgetOf`** — A NUMBER SOMEBODY TYPED, MADE SAFE
 - **`L.intakeDroppedSay`** — WHAT A DROP ACTUALLY DID, counted from the writes rather than the list,
@@ -760,23 +762,23 @@ QUESTION, not the name you were going to use.
 - **`L.intakeFixes`** — THE PREVIOUS VALUES TRAVEL BACK with each patch, because an accepted
 - **`L.intakeHouse`** — Is this house one the list already knows, and under which spelling?
 - **`L.intakeIndex`** — EVERY NAME, BY THE WORDS IN IT, so an offer is compared only against
-- **`L.intakeMergeOffers`** — _no comment above it_
+- **`L.intakeMergeOffers`** — Two offers of one bottling merged, the fuller name winning and clashes
 - **`L.intakeNear`** — NEARLY THE SAME BOTTLE, which is the one thing a machine must not
 - **`L.intakeNeedsVetting`** — IS THERE STILL A LOOKUP IN THIS ONE? A thin row that goes in wants its
 - **`L.intakePlan`** — THE WHOLE QUEUE, IN FOUR PILES.
-- **`L.intakeProduct`** — _no comment above it_
+- **`L.intakeProduct`** — An offered entry as the row the library would store, keeping what was
 - **`L.intakeReady`** — WHAT A VERDICT NEEDS, PREPARED ONCE
 - **`L.intakeReadyToAdd`** — READY TO GO IN WITHOUT ANYBODY
 - **`L.intakeSay`** — WHAT THE PILE SAYS ABOUT ITSELF, in one sentence, in units somebody can
 - **`L.intakeSettle`** — THE SAME OFFER, JUDGED AGAIN WITH WHAT CAME BACK
-- **`L.intakeSpent`** — _no comment above it_
+- **`L.intakeSpent`** — How many lookups the intake has spent today.
 - **`L.intakeToWrite`** — WHAT A BATCH OF OFFERS WRITES
-- **`L.intakeVerdict`** — _no comment above it_
+- **`L.intakeVerdict`** — Whether an offer goes in, waits, or is refused, and the one rule that
 - **`L.intakeVetted`** — A STAMPED VERDICT IS ABOUT AN OFFER AND ABOUT THE RULE THAT MADE IT.
 - **`L.intakeWork`** — WHICH OFFERS STILL NEED SOMETHING
 - **`L.inventoryList`** — A PHYSICAL INVENTORY
 - **`L.inventoryResult`** — What a half-finished walk means
-- **`L.inView`** — _no comment above it_
+- **`L.inView`** — Whether a point falls inside the view, with a margin around it.
 - **`L.inviteClose`** — CLOSING ONE, STAMPED AND NEVER DELETED
 - **`L.inviteRecord`** — AN INVITE OFF THE VENN
 - **`L.inviterFromUrl`** — WHO AN INVITE LINK IS FROM, as well as which account
@@ -786,7 +788,7 @@ QUESTION, not the name you were going to use.
 - **`L.isBonded`** — BOTTLED IN BOND, from the flag or the name
 - **`L.isCaskStrength`** — not bottle at cask strength beside his Bunnahabhain 21 Cask Strength.
 - **`L.isCleanup`** — A correction to the record rather than an end to a bottle.
-- **`L.isDrain`** — _no comment above it_
+- **`L.isDrain`** — Whether a pour emptied the bottle.
 - **`L.isEmptyValue`** — equal, or an empty value is re-pushed on every load.
 - **`L.isFlightPrompt`** — A NOTE WRITTEN FOR A FLIGHT CARD, NOT FOR THE WHISKY
 - **`L.isHardGap`** — _no comment above it_
@@ -796,12 +798,12 @@ QUESTION, not the name you were going to use.
 - **`L.isOwned`** — What a bottle's status MEANS, in one place
 - **`L.isProductCode`** — A QR CODE IS NOT A BARCODE, and a whisky label often carries both.
 - **`L.isSealed`** — What a bottle's status MEANS, in one place
-- **`L.isWhisky`** — _no comment above it_
+- **`L.isWhisky`** — Whether a bottling is whiskey rather than something off the bar shelf.
 - **`L.joinHits`** — TWO READINGS OF ONE QUERY, JOINED, FIRST ONE WINNING ORDER
 - **`L.joinMeSay`** — The room panel's own comment says this of the region cells it already
 - **`L.joinMeText`** — and what to look for.
 - **`L.joinParts`** — PARTS JOINED INTO A SENTENCE, without doubling a stop
-- **`L.judgeListing`** — _no comment above it_
+- **`L.judgeListing`** — What a shop listing is worth to this shelf, with the reasons said out
 - **`L.keepers`** — A second bottle is a stronger statement than a star
 - **`L.keptVague`** — NOT FOR A MISSING NOTE
 - **`L.keyAsName`** — A KEY READ BACK AS WORDS, for a bottle that has no record to take a name from.
@@ -811,11 +813,11 @@ QUESTION, not the name you were going to use.
 - **`L.knownHere`** — EVERYTHING THAT ALREADY KNOWS THIS BOTTLE, in one map
 - **`L.labelDiff`** — Step two: what it would change, said before anything is written. `fill`
 - **`L.labelFields`** — Step one: the service's answer in the app's own terms.
-- **`L.labelGaps`** — _no comment above it_
+- **`L.labelGaps`** — Which label fields a photograph still has not filled.
 - **`L.labelGuard`** — THE BARCODE, READ LOCALLY BEFORE ANY PAID CALL (zxing is precached and
-- **`L.labelLabel`** — _no comment above it_
-- **`L.labelPick`** — _no comment above it_
-- **`L.labelSame`** — _no comment above it_
+- **`L.labelLabel`** — What a field is called on the label screen.
+- **`L.labelPick`** — Which pin names can be drawn without overlapping, the biggest pin
+- **`L.labelSame`** — Whether a read label actually differs from what is already known, by
 - **`L.labelShow`** — The value as a person reads it, not as stored
 - **`L.labelTake`** — Step three: the edit, built from what was agreed to. `name` never
 - **`L.labelWorth`** — True only for fields every label carries - proof, distillery, size.
@@ -823,35 +825,35 @@ QUESTION, not the name you were going to use.
 - **`L.latelyAsk`** — `opening` tells the service how to start
 - **`L.latelyBottle`** — WHAT A BOTTLE IS, in one line, so the writer can find what joins a
 - **`L.latelySessions`** — `days` is the window
-- **`L.latelyStamp`** — _no comment above it_
+- **`L.latelyStamp`** — A stamp that changes when the sessions a write-up covers change.
 - **`L.leadWith`** — ONE OF THEM FIRST, whatever the sort says - IN PLACE, because the caller
 - **`L.lessonSay`** — ONE LINE THAT IS THE SHAPE
 - **`L.lessonsFor`** — WHAT EACH SHAPE WOULD ACTUALLY POUR, off the bottles that are open.
 - **`L.lessonWays`** — HOW MANY HELD VALUES WOULD EACH BUILD THIS SHAPE.
-- **`L.libKey`** — _no comment above it_
-- **`L.libKeysNamed`** — _no comment above it_
+- **`L.libKey`** — The key a name is filed under in the shared library, capped at the one
+- **`L.libKeysNamed`** — Every library key filed under a name, asked of the door that knows
 - **`L.libraryAccepts`** — MAY THIS ENTRY BE WRITTEN TO THE SHARED LIBRARY? One answer for every
-- **`L.libraryAudit`** — _no comment above it_
+- **`L.libraryAudit`** — Everything the shared library contradicts itself about, with judged
 - **`L.libraryEntry`** — THE LIBRARY HOLDS EVERYTHING ABOUT THE BOTTLING, and refuses by RULE.
-- **`L.libraryExportRows`** — _no comment above it_
+- **`L.libraryExportRows`** — The library as the rows a spreadsheet holds.
 - **`L.libraryFillWrite`** — What a fill writes
-- **`L.libraryFromValue`** — _no comment above it_
-- **`L.libraryGaps`** — _no comment above it_
+- **`L.libraryFromValue`** — The library as a map, whichever shape it arrived in.
+- **`L.libraryGaps`** — What a library entry is still short of, asked through the one door that
 - **`L.libraryHouses`** — HOW THE LIBRARY SPELLS EACH HOUSE, most-used wins
-- **`L.libraryImportPlan`** — _no comment above it_
+- **`L.libraryImportPlan`** — What an imported library file would add and change, field by field.
 - **`L.libraryLine`** — THE LIBRARY: what it is short of, as a sentence rather than four counts.
 - **`L.libraryLists`** — The library in three lists
 - **`L.libraryMissing`** — WHAT YOU ARE MISSING, FROM THE LIBRARY
-- **`L.libraryProduct`** — _no comment above it_
+- **`L.libraryProduct`** — A library row as a product, with the library's own bookkeeping
 - **`L.libraryRename`** — Renaming an entry in the shared library.
 - **`L.libraryRows`** — A row's `k` is where it was found
-- **`L.libraryShape`** — _no comment above it_
-- **`L.libraryWords`** — _no comment above it_
+- **`L.libraryShape`** — The library in numbers
+- **`L.libraryWords`** — Every library entry as its words, with merges followed, built once per
 - **`L.likelyByAge`** — AGE AGAINST NO AGE, for a drinker who runs an AGE IS NOT A FLAVOR flight.
 - **`L.likelyByFlavour`** — MORE OF WHAT THE SHELF ACTUALLY TASTES OF.
 - **`L.likelyLine`** — WHAT CARRIED IT, by band and fit together, because a strong showing on flavour
 - **`L.likelyToLike`** — _no comment above it_
-- **`L.liquidAt`** — _no comment above it_
+- **`L.liquidAt`** — A step on the colour scale, shifted for age and held inside the
 - **`L.liquidColour`** — The step as something a screen can paint with, and WHERE it came from, or
 - **`L.liquidSay`** — What a colour taken from the type has to say for itself, and nothing where
 - **`L.liquidStep`** — ACCENTS ARE FOLDED BEFORE THE WORDS ARE ASKED
@@ -866,42 +868,42 @@ QUESTION, not the name you were going to use.
 - **`L.liveShareFaults`** — A SHARE WITH ONE END ONLY, asked of L.shareHealth and nothing else - the
 - **`L.loadStuck`** — A load still marked as running, long after anything could still be
 - **`L.lockWhyNot`** — WHY A BOTTLE CANNOT BE LOCKED, in one place and in ONE WORDING
-- **`L.logEntry`** — _no comment above it_
-- **`L.logwatchFresh`** — _no comment above it_
+- **`L.logEntry`** — One log entry, stamped with the day and the moment.
+- **`L.logwatchFresh`** — Which fault shapes are worth raising again, by whether they have got
 - **`L.logwatchSeen`** — WHAT TO WRITE BACK
-- **`L.looksFlavored`** — _no comment above it_
+- **`L.looksFlavored`** — Whether a name says the bottle is flavored.
 - **`L.looksLikeBottle`** — Does this read as the name of a bottle, or as a description of a taste?
 - **`L.looksLikePrompt`** — A note written for a room, not for a bottle
 - **`L.lookupAllowed`** — _no comment above it_
-- **`L.lookupDaysSince`** — _no comment above it_
+- **`L.lookupDaysSince`** — How many days lie between two stamped days.
 - **`L.lookupEmptySay`** — AN EMPTY ANSWER IS NOT A FAULT
-- **`L.lookupFailSay`** — _no comment above it_
-- **`L.lookupFilled`** — _no comment above it_
+- **`L.lookupFailSay`** — Why a lookup did not go through, in words, without blaming the typing
+- **`L.lookupFilled`** — Which fields a lookup came back with.
 - **`L.lookupFromCatalog`** — call and no cost
 - **`L.lookupMayOverwrite`** — Whether a looked-up value may overwrite what is in the field
 - **`L.lookupNote`** — What to say after a lookup lands, built from what the result already
 - **`L.lookupQueue`** — WHAT TO ASK THE SERVICE ABOUT
 - **`L.lookupTally`** — _no comment above it_
 - **`L.lookupUrl`** — `need` says which gaps are open, so the search budget goes on them.
-- **`L.lookupUrlFor`** — _no comment above it_
+- **`L.lookupUrlFor`** — Which lookup address to use
 - **`L.lookupWasChosen`** — Which lookup address this device should use
 - **`L.lostAnswer`** — AN EXPIRED ONE-TIME ANSWER URL
 - **`L.lostPost`** — _no comment above it_
 - **`L.lostPostSay`** — WHAT TO SAY WHEN THE ANSWER DID NOT COME BACK
-- **`L.makeBackup`** — _no comment above it_
+- **`L.makeBackup`** — Everything on this device as one backup file.
 - **`L.makeBuckets`** — _no comment above it_
 - **`L.makeFine`** — WHICH PAIRS COUNT IS WRITTEN DOWN, not worked out from the strings
 - **`L.makeOf`** — _no comment above it_
-- **`L.makeProposal`** — _no comment above it_
-- **`L.mapDelta`** — _no comment above it_
+- **`L.makeProposal`** — A flight offered to somebody else, its pours written as names rather
+- **`L.mapDelta`** — Only the entries of a map that changed, so a save sends them rather
 - **`L.mapExtent`** — Fit a set of projected points into a viewBox with a margin.
 - **`L.mapFont`** — Type sizes are map units too, for the same reason.
 - **`L.mapLine`** — THE MAP: how far the shelf reaches, and where it does not.
 - **`L.mapPins`** — limits the categories placed, so one function serves every layer.
 - **`L.mapPlaces`** — AND IT NESTS
-- **`L.markReset`** — _no comment above it_
+- **`L.markReset`** — Stamps when each key was reset, so another device knows to drop its
 - **`L.mashbill`** — _no comment above it_
-- **`L.mashByLaw`** — _no comment above it_
+- **`L.mashByLaw`** — The mash a category's own law requires, where the law settles it.
 - **`L.mashFromBill`** — THE RECIPE FROM A REAL GRAIN BILL, in the words the rest of the app uses.
 - **`L.mashNote`** — Null when there is nothing to say — which is the common case, because a
 - **`L.mashOf`** — What the entry's mash bill IS, printed or fixed by law
@@ -910,38 +912,38 @@ QUESTION, not the name you were going to use.
 - **`L.mashSay`** — WHICH OF THE TWO GRAIN FACTS APPLIES, and the sentence it deserves
 - **`L.mashSum`** — WHAT THE PERCENTAGES ADD UP TO
 - **`L.mashTags`** — The mash bill as a row of tags, the way a finish is drawn
-- **`L.matchColumns`** — _no comment above it_
+- **`L.matchColumns`** — Which column of an imported file holds which field.
 - **`L.matchEmptySay`** — The sentence for it
 - **`L.matchEmptyWhy`** — WHY NOTHING LINED UP
-- **`L.matchesQuery`** — _no comment above it_
+- **`L.matchesQuery`** — Whether a bottling answers a search, phrase and synonyms included.
 - **`L.matchesSearch`** — A WHOLE SEARCH, and every search box asks this
 - **`L.matchFacts`** — WHAT A SIDE STATES, PLUS WHAT ITS NAME IMPLIES, so a bare name (read off
-- **`L.matchReceipts`** — _no comment above it_
+- **`L.matchReceipts`** — Which bottling each receipt row is for, and whether that bottle already
 - **`L.matchWhoList`** — NOBODY PICKED MEANS JUST ME, WHATEVER THE MODE
-- **`L.matchWhoSay`** — _no comment above it_
+- **`L.matchWhoSay`** — What the machine says about who it is picking for.
 - **`L.matchWhoSet`** — One name on or off
 - **`L.matchWords`** — The words two names are compared by
 - **`L.mayReplace`** — MAY A LOOKUP WRITE HERE? A blank, or something a model put there
-- **`L.median`** — _no comment above it_
-- **`L.mergeCatalog`** — _no comment above it_
-- **`L.mergeContribution`** — _no comment above it_
+- **`L.median`** — The middle of a set of numbers.
+- **`L.mergeCatalog`** — The catalogue the app runs
+- **`L.mergeContribution`** — Whether an offered entry can join the library, and as what.
 - **`L.mergedInto`** — _no comment above it_
-- **`L.mergedShelf`** — _no comment above it_
+- **`L.mergedShelf`** — Several shelves as one, with ids kept apart so nothing is counted
 - **`L.mergeMapWithRemovals`** — A map merged so that a removal sticks
-- **`L.mergeRecords`** — _no comment above it_
-- **`L.mergeShelfReads`** — _no comment above it_
-- **`L.mergeSyncValue`** — _no comment above it_
+- **`L.mergeRecords`** — One kind of record merged across two devices, the account as the base
+- **`L.mergeShelfReads`** — Several photographs of one shelf read as a single list, a later page
+- **`L.mergeSyncValue`** — One synced key merged across two devices, by the rule that key needs.
 - **`L.metresBetween`** — HOW FAR, IN METRES
-- **`L.missingSay`** — _no comment above it_
+- **`L.missingSay`** — What an entry is missing and when it will next be asked about.
 - **`L.missList`** — Busiest first, because that is the order worth reading.
-- **`L.modeOf`** — _no comment above it_
+- **`L.modeOf`** — Which question a request body asks.
 - **`L.moreDescriptive`** — IT DECIDES NOTHING
-- **`L.movePour`** — _no comment above it_
-- **`L.myBottles`** — _no comment above it_
+- **`L.movePour`** — Moves a pour up or down a flight and relabels the letters.
+- **`L.myBottles`** — Every bottle of one bottling that is still owned.
 - **`L.myName`** — NOT the same question as what to call YOU on your own screen, which is
 - **`L.nameAgrees`** — bottling, whatever else agrees
 - **`L.nameBuckets`** — THE SAME BOTTLE TWICE - two half-filled entries, two lookups, and an
-- **`L.nameContains`** — _no comment above it_
+- **`L.nameContains`** — Whether a short name is the opening of a longer one, and what the
 - **`L.named`** — A LADDER'S RUNGS CARRY THEIR OWN NAMES
 - **`L.nameError`** — _no comment above it_
 - **`L.nameFromKey`** — THE WORDS BEHIND A KEY
@@ -949,13 +951,13 @@ QUESTION, not the name you were going to use.
 - **`L.nameFromShopText`** — _no comment above it_
 - **`L.nameInside`** — IS EVERY WORD OF THE FIRST NAME IN THE SECOND? L.nameOverlap is a ratio and
 - **`L.nameKey`** — mistaken for each other in a picker.
-- **`L.nameOverlap`** — _no comment above it_
-- **`L.namePrefixPairs`** — _no comment above it_
-- **`L.namesABottle`** — _no comment above it_
+- **`L.nameOverlap`** — How far two names agree, as a share of the words in them.
+- **`L.namePrefixPairs`** — Library pairs where one name is the opening of the other and the two
+- **`L.namesABottle`** — Whether a string names a bottle at all once the noise is stripped.
 - **`L.nameSig`** — THE SAME QUESTION AS L.sameWords(a, b, null, false), ANSWERED ONCE PER
 - **`L.namesOf`** — THE NAMES BEHIND A SET OF RECORD IDS, in the order the list holds them.
 - **`L.nameStates`** — HOW MUCH OF THE BOTTLE A NAME ACTUALLY STATES, counted in the app's own
-- **`L.nameWords`** — _no comment above it_
+- **`L.nameWords`** — A name as the words a comparison reads, stemmed.
 - **`L.narrowerBrand`** — A NARROWER REGISTERED BRAND STATED LATER IN THE SAME NAME, which is how a
 - **`L.nearbyFrom`** — WHAT CAME BACK, AS PLACES, NEAREST FIRST
 - **`L.nearbyLine`** — THE TEXT A TAP PUTS IN THE FIELD, in the shape L.parsePlace reads back -
@@ -964,18 +966,18 @@ QUESTION, not the name you were going to use.
 - **`L.nearestPin`** — WHICH PIN A TAP ON THE LAND MEANT
 - **`L.nearlyNamed`** — THE SAME BOTTLE BY NAME, allowing the small differences a shop page and a
 - **`L.needsEnhancing`** — DOES THIS BOTTLE STILL NEED NOTES? L.slotOpen holds the whole rule,
-- **`L.needsSignIn`** — _no comment above it_
-- **`L.needsToken`** — _no comment above it_
+- **`L.needsSignIn`** — Whether an answer is the service saying nobody is signed in.
+- **`L.needsToken`** — Whether a request has to be signed in.
 - **`L.neverOffer`** — THE ONE QUESTION EVERY RECOMMENDER ASKS
-- **`L.newBottle`** — _no comment above it_
+- **`L.newBottle`** — A new bottle for the shelf, with the next id.
 - **`L.newerWriteUp`** — WHICH OF TWO WRITE-UPS IS THE ONE TO KEEP
 - **`L.newestOwned`** — Sorting by arrival needs the BOTTLES
 - **`L.newFacts`** — WHAT THE FORM SAYS AND THE RECORD DOES NOT
-- **`L.newFlight`** — _no comment above it_
-- **`L.newTypes`** — _no comment above it_
-- **`L.nextBottleId`** — _no comment above it_
-- **`L.nextSort`** — _no comment above it_
-- **`L.normalizeProduct`** — _no comment above it_
+- **`L.newFlight`** — An empty flight of your own.
+- **`L.newTypes`** — Categories on the shelf the app does not have a face for, commonest
+- **`L.nextBottleId`** — The next free bottle id on the shelf.
+- **`L.nextSort`** — The sort a column moves to when its header is pressed again.
+- **`L.normalizeProduct`** — A typed or imported entry read into the shape the catalogue holds.
 - **`L.normTail`** — WHAT IS LEFT OF A NAME ONCE THE CATEGORY WORDS GO
 - **`L.notACask`** — IT IS A ROW FAULT, NOT A FINDING OF ITS OWN
 - **`L.noteComplete`** — WHAT COUNTS AS HAVING A NOTE
@@ -983,14 +985,14 @@ QUESTION, not the name you were going to use.
 - **`L.noteGaps`** — Split by the card each gap belongs to
 - **`L.noteMerge`** — A NOTE SOMEBODY WROTE, ADDED TO
 - **`L.noteMiss`** — One more miss against a bottle, with today's date - the same { no, at }
-- **`L.notePartial`** — _no comment above it_
+- **`L.notePartial`** — Whether a lookup came back with something sensory but not enough to
 - **`L.notePrompt`** — A PROMPT IS A PHRASE, NOT A PARAGRAPH (BZ, 2026-11-02
 - **`L.noteSearchMiss`** — NAMED FOR SEARCHES
-- **`L.notesFor`** — _no comment above it_
+- **`L.notesFor`** — Everything there is to say about a bottling in prose, each piece
 - **`L.noteText`** — a hypothesis
 - **`L.noteVague`** — A NOTE THAT NAMES A FRUIT CATEGORY AND NEVER SAYS WHICH.
 - **`L.noteWords`** — _no comment above it_
-- **`L.notInLibrary`** — _no comment above it_
+- **`L.notInLibrary`** — Owned bottles the shared library has never held.
 - **`L.nudgeName`** — THE NAME THE READER KNOWS THEM BY comes first, because buddyName is the
 - **`L.nudgeRecord`** — The record one nudge is written as
 - **`L.nudgeRows`** — NESTED UNDER THE SENDER, which is what stops Nik and Mo nudging you about
@@ -998,31 +1000,31 @@ QUESTION, not the name you were going to use.
 - **`L.nudgeWish`** — WHAT IT BECOMES ONCE ACCEPTED, through the one wishlist door
 - **`L.offerAdvice`** — The pair of verdicts as a recommendation
 - **`L.offerBatchSay`** — WHAT TO SAY ABOUT A BATCH OF THEM
-- **`L.offerFacts`** — _no comment above it_
-- **`L.offerNames`** — _no comment above it_
+- **`L.offerFacts`** — What a pasted offer says about the bottle
+- **`L.offerNames`** — Every bottle name in a block of pasted offer text.
 - **`L.offerOne`** — ONE PASTED LISTING, judged on its page's facts and said in the shop
-- **`L.offerPrice`** — _no comment above it_
+- **`L.offerPrice`** — The bottle's price out of pasted offer text, ignoring the numbers that
 - **`L.offerRow`** — `by` and `at` are left off
 - **`L.offerSig`** — WHAT AN OFFER LOOKS LIKE, for knowing whether a verdict still fits it:
 - **`L.offerTitle`** — The name of the thing being sold, when the paste is one listing.
-- **`L.offName`** — _no comment above it_
+- **`L.offName`** — The bottle name out of a barcode service's reply.
 - **`L.oneSentence`** — THE FIRST SENTENCE OF SOMETHING, which is as much as a line under a
 - **`L.onWishlist`** — _no comment above it_
 - **`L.openKeys`** — Which whiskies can be poured tonight, in one pass
 - **`L.openProducts`** — THE WHISKIES THAT ARE ACTUALLY OPEN
 - **`L.originBase`** — WHAT A CATEGORY TASTES LIKE BEFORE ANYTHING IS DONE TO IT.
 - **`L.originSays`** — WHAT THIS BOTTLE TASTES OF, IN LAYERS (BZ's model, 2026-09-27).
-- **`L.originSources`** — _no comment above it_
+- **`L.originSources`** — Where a bottling's character comes from
 - **`L.orphanBottles`** — with no product is on no screen at all and the counts do not mention it.
-- **`L.osmKind`** — _no comment above it_
+- **`L.osmKind`** — What kind of place a set of map tags describes.
 - **`L.otherAccount`** — A SHELF ON THIS DEVICE THAT BELONGS TO ANOTHER ACCOUNT must not be merged
-- **`L.overpassQuery`** — _no comment above it_
-- **`L.ownedCatalog`** — _no comment above it_
-- **`L.ownedCount`** — _no comment above it_
-- **`L.ownedCounts`** — _no comment above it_
+- **`L.overpassQuery`** — The question asked of the public map service about what is near here.
+- **`L.ownedCatalog`** — The catalogue narrowed to the bottlings actually owned.
+- **`L.ownedCount`** — How many bottles of one bottling the shelf still holds.
+- **`L.ownedCounts`** — How many bottles of each bottling the shelf holds, in one pass.
 - **`L.ownedMatching`** — WHAT IS ON THE SHELF, BY NAME ("what woodford do I have?").
 - **`L.ownedProducts`** — THE WHISKIES YOU ACTUALLY OWN, and them as a catalog of their own
-- **`L.ownedTwice`** — _no comment above it_
+- **`L.ownedTwice`** — Bottlings on the shelf that are two spellings of one bottle, grouped
 - **`L.ownedTwiceLine`** — SAID ONLY WHEN THERE IS SOMETHING TO SAY, as with the line above it.
 - **`L.ownedUnseen`** — AND WHAT IS STILL MISSING AFTER ALL THAT, which must be nothing
 - **`L.ownedWhiskies`** — THE WHISKIES YOU OWN, which is what every flavour figure is counted from.
@@ -1031,58 +1033,58 @@ QUESTION, not the name you were going to use.
 - **`L.paidFor`** — What you paid, averaged when bottles cost different amounts.
 - **`L.pairCounts`** — THE TWO NUMBERS A BUDDY TILE SHOWS
 - **`L.pairPick`** — MATCHED PAIRS
-- **`L.pairStand`** — _no comment above it_
-- **`L.palateIndex`** — _no comment above it_
+- **`L.pairStand`** — Where two shelves stand to each other
+- **`L.palateIndex`** — The flavor vocabulary as an index, built once.
 - **`L.palateLabels`** — Every label a set of terms carries, in the order the layer declares them.
-- **`L.palateOf`** — _no comment above it_
-- **`L.palateShelf`** — _no comment above it_
+- **`L.palateOf`** — Which flavor terms a bottling's notes carry, by field and overall.
+- **`L.palateShelf`** — What a whole shelf tastes of, counted from the bottles on it and
 - **`L.palateTerms`** — The terms a piece of note text uses, canonical and sorted
-- **`L.parseCandidates`** — _no comment above it_
+- **`L.parseCandidates`** — Candidate bottles read back from the service, refusing what is already
 - **`L.parseCSV`** — doubled quotes, CRLF, and a trailing newline.
 - **`L.parseDelimited`** — Rows and columns, however they arrive
 - **`L.parseIdent`** — READ AN IDENTITY, HOWEVER IT IS WRITTEN
 - **`L.parseLookup`** — opts.needIdentity - true unless said otherwise
 - **`L.parseMash`** — What the printed sentence actually says, as data
-- **`L.parsePlace`** — _no comment above it_
+- **`L.parsePlace`** — A typed place broken into bar, city and state.
 - **`L.parseQuery`** — _no comment above it_
-- **`L.participantCard`** — _no comment above it_
-- **`L.pct`** — _no comment above it_
+- **`L.participantCard`** — The sheet everybody else gets, carrying only what the room is given.
+- **`L.pct`** — A count as a percentage of a total.
 - **`L.peatFromPpm`** — _no comment above it_
 - **`L.peatLevel`** — How peated, 0 to 4
 - **`L.peatLevels`** — THE SMOKE LEVELS, the last block written inline in L.shelfAxes
-- **`L.pendingForLibrary`** — _no comment above it_
+- **`L.pendingForLibrary`** — What this shelf holds that the library does not, resolved to where each
 - **`L.pendingSplit`** — Filling a blank is not correcting anybody
 - **`L.peopleLine`** — What one row says
 - **`L.peopleRows`** — ONE ROW PER PERSON, WITH EVERYTHING KNOWN ABOUT THEM
 - **`L.permitKey`** — TTB permit numbers name the same plant two ways
 - **`L.permitNames`** — The spirits producers list
 - **`L.personChip`** — THE NAME AS IT IS PRESSED, mark and all.
-- **`L.personMark`** — _no comment above it_
+- **`L.personMark`** — The mark shown beside a guest who holds an account.
 - **`L.personSay`** — THE SENTENCE AT THE TOP OF ONE PERSON'S CARD.
 - **`L.pickAxis`** — WHAT MOVES, WHEN HE HAS ONLY SAID WHAT IS HELD.
-- **`L.pickLine`** — _no comment above it_
+- **`L.pickLine`** — A store pick in one line.
 - **`L.pickRows`** — AND THOSE PICKS IN WORDS, so the screen words nothing itself (rule 30).
 - **`L.pickShortlist`** — WHO IS WORTH SPENDING A LOOKUP ON ("Look up the top three,
 - **`L.pickSpread`** — `valueOf` IS THE DESIGNER'S WAY IN
 - **`L.pickTaste`** — THE LINE THE CARD PRINTS, every time ("Always name the taste fit").
-- **`L.pinRadius`** — _no comment above it_
-- **`L.pinsInView`** — _no comment above it_
+- **`L.pinRadius`** — How big a pin is drawn, sized by area so a big count does not swamp
+- **`L.pinsInView`** — The pins inside the current view, and the biggest count among them.
 - **`L.placeBox`** — A BOX ROUND SOME POINTS, in the shape viewFor wants
 - **`L.placeKind`** — A kind is either one of ours or whatever somebody typed instead.
 - **`L.placeLine`** — How it reads back
-- **`L.plainError`** — _no comment above it_
-- **`L.plural`** — _no comment above it_
+- **`L.plainError`** — What went wrong, in words somebody can act on.
+- **`L.plural`** — A word in its plural, for the few that take bottles instead.
 - **`L.pointPourAt`** — AND THE POUR ITSELF, RE-POINTED
-- **`L.pondRank`** — _no comment above it_
+- **`L.pondRank`** — Who greets a pick once it has crossed the pond.
 - **`L.poolCandidates`** — _no comment above it_
 - **`L.poolGain`** — So each row carries the best cast that actually borrows, and a lesson
-- **`L.poolPlan`** — _no comment above it_
-- **`L.poolShelves`** — _no comment above it_
-- **`L.popularContribution`** — _no comment above it_
-- **`L.popularLine`** — _no comment above it_
-- **`L.popularList`** — _no comment above it_
-- **`L.popularOf`** — _no comment above it_
-- **`L.popularTotals`** — _no comment above it_
+- **`L.poolPlan`** — Who brings what to an evening, and how much of it is yours.
+- **`L.poolShelves`** — Several open shelves as one pool, with who can pour each bottle.
+- **`L.popularContribution`** — What this account contributes to the popular count
+- **`L.popularLine`** — What the popular count says about a bottling, in one line.
+- **`L.popularList`** — The most popular bottlings, each marked with whether you have it.
+- **`L.popularOf`** — What the popular count says about one bottling.
+- **`L.popularTotals`** — Every contribution added up, with anything under the floor dropped.
 - **`L.portraitCtx`** — WHISKEY ONLY, the same rule as L.tasteProfile and for the same reason:
 - **`L.portraitEarned`** — A HIT MAY NAME ITSELF
 - **`L.portraitLift`** — _no comment above it_
@@ -1090,199 +1092,199 @@ QUESTION, not the name you were going to use.
 - **`L.portraitOverlap`** — How many bottlings you own carry EVERY trait in a set.
 - **`L.portraitPick`** — WHICH TITLE A ROTATION IS SHOWING
 - **`L.portraitSets`** — THE SETS A SHELF HAS EARNED AND CAN EVIDENCE
-- **`L.pourable`** — _no comment above it_
+- **`L.pourable`** — Whether any bottle of this bottling is open, which is the test every
 - **`L.pourAtRung`** — Everything on the shelf that sits at a given distance, nearest first
-- **`L.pourAvailable`** — _no comment above it_
-- **`L.pourContext`** — _no comment above it_
+- **`L.pourAvailable`** — Whether a pour can actually be poured tonight, by the rule its own
+- **`L.pourContext`** — Who you poured with and where, on one line, either half allowed to be
 - **`L.pourDrinks`** — _no comment above it_
-- **`L.pouredBefore`** — _no comment above it_
+- **`L.pouredBefore`** — Which bottles a flight has already poured, and how often.
 - **`L.pourEdit`** — THE IDENTITY MAY MOVE UNDER IT
 - **`L.pourEditable`** — WHAT MAY BE CHANGED ON A LOGGED POUR
-- **`L.pourFitsBottle`** — _no comment above it_
-- **`L.pourFor`** — _no comment above it_
+- **`L.pourFitsBottle`** — Whether a flight's pour can be poured from a bottle on the shelf.
+- **`L.pourFor`** — What to pour at the rung asked for, stepping out until something is
 - **`L.pourForTaste`** — THE GENTLE END OF THE SHELF
 - **`L.pourFrom`** — WHO BRINGS ONE POUR
 - **`L.pourGlasses`** — shelf lacks what the reels ask for.
 - **`L.pourId`** — THE IDENTITY OF A POUR ON A FLIGHT
-- **`L.pourKind`** — _no comment above it_
-- **`L.pourKinship`** — _no comment above it_
+- **`L.pourKind`** — What a pour is
+- **`L.pourKinship`** — How far a candidate is from the seed, the cask and the smoke counting
 - **`L.pourLabel`** — What to call it on a card or a ladder.
-- **`L.pourOptions`** — _no comment above it_
+- **`L.pourOptions`** — Which bottles could join a flight being built.
 - **`L.pourOrder`** — THE ORDER A FLIGHT IS POURED IN
-- **`L.pourProof`** — _no comment above it_
+- **`L.pourProof`** — The proof a pour goes out at, blended or stated or read from the
 - **`L.pourScore`** — carries a reason so the UI can say WHY - an unexplained pick is a shuffle.
 - **`L.pourSearch`** — WHEN YOU ALREADY KNOW WHAT YOU WANT
 - **`L.pourTypes`** — THE CATEGORIES IN A LIST, biggest first, for the chips that narrow the
-- **`L.pourView`** — _no comment above it_
+- **`L.pourView`** — What to pour for a guest on one rung, or by taste, measured against
 - **`L.pourWho`** — WHO WAS THERE, as one line of names
-- **`L.premium`** — _no comment above it_
+- **`L.premium`** — What a secondary price is as a multiple of the maker's.
 - **`L.premiumText`** — UNDER retail, a discount, and must not read as a premium.
-- **`L.prepareImport`** — _no comment above it_
+- **`L.prepareImport`** — An imported file read into rows this app can act on, each one marked
 - **`L.priceBand`** — Occasion, said the way a host says it rather than the way a receipt does.
 - **`L.priceVerdict`** — Is this a good price, for THIS shelf.
-- **`L.probeCandidates`** — _no comment above it_
-- **`L.project`** — _no comment above it_
+- **`L.probeCandidates`** — Whose shelves to ask about, the people already seen first and the
+- **`L.project`** — A longitude and latitude as the map's own coordinates.
 - **`L.proofBand`** — _no comment above it_
 - **`L.proofBands`** — THE STRENGTH SPOKE'S ARITHMETIC, lifted for the same reason as the age
-- **`L.proofCell`** — _no comment above it_
-- **`L.proofFaultSay`** — _no comment above it_
+- **`L.proofCell`** — A proof as a cell prints it, with a dash where there is none.
+- **`L.proofFaultSay`** — Why a proof is wrong, in the words a repair row prints.
 - **`L.proofFit`** — HOW NEAR A STRENGTH IS TO THE ONE SOMEBODY DRINKS AT, nought to one (BZ,
-- **`L.proofInTen`** — _no comment above it_
+- **`L.proofInTen`** — Whether a proof falls in one of the ten-wide filter bands.
 - **`L.proofLooksDoubled`** — IT ANSWERS WITH THE HALF, NOT WITH A VERDICT
-- **`L.proofOutOfName`** — _no comment above it_
+- **`L.proofOutOfName`** — A proof stated inside a name, and the name with it taken out.
 - **`L.proofProfile`** — _no comment above it_
 - **`L.proofPrompt`** — A LOOKUP THAT FOUND THE BOTTLE AND NOT ITS PROOF
-- **`L.proofsDiffer`** — _no comment above it_
-- **`L.proofsIn`** — _no comment above it_
+- **`L.proofsDiffer`** — Whether two names state proofs that cannot both be one bottle.
+- **`L.proofsIn`** — Every proof or ABV written into a name.
 - **`L.proofTens`** — one band is not a filter.
 - **`L.proposalAsks`** — the reader actually has.
-- **`L.proseNames`** — _no comment above it_
-- **`L.proseSplit`** — _no comment above it_
+- **`L.proseNames`** — Which of the bottles read is the one the write-up is about.
+- **`L.proseSplit`** — A piece of prose split into its opening and the rest.
 - **`L.prospectAsk`** — THE SAME ASK FOR A WHISKY YOU DO NOT OWN
-- **`L.prospectContext`** — _no comment above it_
-- **`L.prospectLine`** — _no comment above it_
-- **`L.provenance`** — _no comment above it_
-- **`L.provOf`** — _no comment above it_
+- **`L.prospectContext`** — Where a bottle you do not own would sit on this shelf, or nothing where
+- **`L.prospectLine`** — Where a prospect would sit, in one sentence.
+- **`L.provenance`** — Where the shelf came from
+- **`L.provOf`** — Where a fact came from, the field's own stamp before its group's, and
 - **`L.provStamps`** — The provenance out of a src, with the flag left behind
-- **`L.publishWrite`** — _no comment above it_
-- **`L.pushedFromRemote`** — _no comment above it_
+- **`L.publishWrite`** — The write that publishes entries to the shared library, refusing any
+- **`L.pushedFromRemote`** — Which keys this device can prove it has already pushed, by comparing
 - **`L.queryTerms`** — whole, everything else splits on whitespace.
-- **`L.quizAsk`** — _no comment above it_
-- **`L.quizAskable`** — _no comment above it_
-- **`L.quizBank`** — _no comment above it_
+- **`L.quizAsk`** — A definition with every sentence that names its own term removed.
+- **`L.quizAskable`** — Whether an entry has enough left to ask about once its own term is
+- **`L.quizBank`** — Every term the quiz may ask about, drawn from the reference sections.
 - **`L.quizCheckable`** — A TRUE OR FALSE MUST TURN ON SOMETHING CHECKABLE ("The
 - **`L.quizCites`** — NAMING IS TWO DIFFERENT QUESTIONS, and one rule cannot answer both.
-- **`L.quizClashes`** — _no comment above it_
+- **`L.quizClashes`** — Whether two terms are too close to stand in one question.
 - **`L.quizDocFreq`** — HOW MANY ENTRIES USE EACH WORD
 - **`L.quizDue`** — WHETHER TO ASK AT ALL TODAY
 - **`L.quizExplain`** — WHY, IN ONE LINE
-- **`L.quizNames`** — _no comment above it_
-- **`L.quizNearness`** — _no comment above it_
-- **`L.quizNext`** — _no comment above it_
-- **`L.quizOdd`** — _no comment above it_
-- **`L.quizOrder`** — _no comment above it_
-- **`L.quizPrompt`** — _no comment above it_
+- **`L.quizNames`** — Whether a sentence gives the answer away by naming the term.
+- **`L.quizNearness`** — How close two pieces of text are, rarer shared words counting for more.
+- **`L.quizNext`** — The next quiz question, rotating through the three shapes.
+- **`L.quizOdd`** — A which-one-does-not-belong question out of one section.
+- **`L.quizOrder`** — The quiz bank in the order terms are asked.
+- **`L.quizPrompt`** — The line above a quiz question, by the shape of the question.
 - **`L.quizRank`** — A FIXED ORDER THAT IS NOT THE FILE'S ORDER, so a week of questions is not
 - **`L.quizRecord`** — THE TALLY: how many right against how many tried, and nothing else. Not
-- **`L.quizSay`** — _no comment above it_
+- **`L.quizSay`** — What the quiz says back about an answer.
 - **`L.quizSentences`** — An entry's definition is several sentences and usually only one of them
-- **`L.quizTally`** — _no comment above it_
+- **`L.quizTally`** — How the quiz has gone so far, in words.
 - **`L.quizTopic`** — WHAT A QUESTION IS ABOUT, for the Learn search behind "Learn more".
 - **`L.quizTrick`** — THE WRITTEN ONES, in the order they were written, each asked once before
-- **`L.quizTrueFalse`** — _no comment above it_
-- **`L.quizWords`** — _no comment above it_
+- **`L.quizTrueFalse`** — A true-or-false question built from a sentence of the reference.
+- **`L.quizWords`** — The words of a sentence worth comparing, with the common ones dropped.
 - **`L.radarPath`** — _no comment above it_
 - **`L.radarPoints`** — The radar's geometry, worked out here so the drawing function only
 - **`L.rankAsks`** — _no comment above it_
-- **`L.rankOffer`** — _no comment above it_
+- **`L.rankOffer`** — Every name in an offer, ranked by what it is worth to this shelf.
 - **`L.rawNorm`** — A NAME WITH NOTHING TAKEN OUT OF IT BUT PUNCTUATION
 - **`L.reachable`** — _no comment above it_
 - **`L.readBackup`** — rather than half-applied.
-- **`L.readBottle`** — _no comment above it_
-- **`L.readFailSays`** — _no comment above it_
+- **`L.readBottle`** — A bottle added from a label read, carrying the fill if one was seen.
+- **`L.readFailSays`** — Why a photograph was not read, without sending somebody to retake a
 - **`L.readNumber`** — A number as a person or a spreadsheet actually writes it.
 - **`L.readPick`** — `found` IS WHAT THE SERVICE SAID about particular bottles, keyed by the
 - **`L.readProof`** — certainly an ABV, and doubling it is the only sensible reading.
 - **`L.readRowSay`** — WHAT ONE ROW OF A SHELF READ SAYS ABOUT ITSELF
 - **`L.readSaying`** — WHAT TO SAY WHILE A PHOTOGRAPH IS BEING READ, named for what is being
-- **`L.readShelfQuestion`** — _no comment above it_
+- **`L.readShelfQuestion`** — What a typed question asks of a shelf
 - **`L.readShopText`** — usually gives one of them.
-- **`L.readSub`** — _no comment above it_
-- **`L.recap`** — _no comment above it_
-- **`L.recapLine`** — _no comment above it_
+- **`L.readSub`** — The category a written value means, by the whole value and then by a
+- **`L.recap`** — What a stretch of the log held
+- **`L.recapLine`** — A stretch of the log in one line of counts.
 - **`L.recapLive`** — The window to read when the chosen one is not awake - the widest that is.
 - **`L.recapOpening`** — `lately` is the Home block, which is recency by definition.
 - **`L.recapRefused`** — WHY A WRITE-UP MAY NOT BE SHOWN, in one place, named rather than merely
 - **`L.recapScoreSay`** — HOW THE STRETCH WAS JUDGED, as a sentence
 - **`L.recapSpan`** — One stretch by its id, for everything that reads the recap's windows.
-- **`L.recapText`** — _no comment above it_
+- **`L.recapText`** — A write-up's own words, capped, or nothing where it must be refused.
 - **`L.recapWindows`** — WHICH WINDOWS ARE WORTH OFFERING ("all 4 time horizons say
 - **`L.recapWriting`** — THE RECAP'S WRITING FOR ONE STRETCH
 - **`L.recastFlight`** — toward the back.
-- **`L.receiptColumns`** — _no comment above it_
+- **`L.receiptColumns`** — Which column of a receipt holds which field, or nothing where the two
 - **`L.receiptUpdates`** — What a confirmed set of matches changes
 - **`L.recentAway`** — WHERE YOU WERE, IF YOU STILL ARE
 - **`L.recentPlaces`** — Places already used, most recent first, so a second visit is one tap.
 - **`L.recordAsk`** — One result, recorded
 - **`L.recordId`** — Lists are merged, never replaced (L.mergeRecords)
-- **`L.recordLabel`** — _no comment above it_
-- **`L.recordLookup`** — _no comment above it_
-- **`L.recordPrint`** — _no comment above it_
+- **`L.recordLabel`** — What to call one record of a kind, for a line somebody reads.
+- **`L.recordLookup`** — Records what a lookup said about a bottle, and which deployment of the
+- **`L.recordPrint`** — A short print of a record that changes whenever any field of it does.
 - **`L.recordPrints`** — WHAT THIS DEVICE SENT, one print per record, kept beside the push.
 - **`L.redactSecrets`** — A SIGN-IN TOKEN NEVER REACHES THE LOG
 - **`L.reelFaces`** — WHICH FACES A REEL OFFERS, which is not the same as which it can
-- **`L.reelMatches`** — _no comment above it_
+- **`L.reelMatches`** — Every pourable bottling the four reels agree on.
 - **`L.reelsFixed`** — AND A FACE ALREADY CHOSEN CANNOT STRAND ANYBODY
 - **`L.refBrandFor`** — The brand a bottle's name starts with - the longest one.
 - **`L.refBrands`** — Every brand: how its approvals split by category, its country when they
-- **`L.refConflictsOpen`** — _no comment above it_
-- **`L.refCountry`** — _no comment above it_
-- **`L.refFill`** — _no comment above it_
-- **`L.refGroup`** — _no comment above it_
-- **`L.refHouseKey`** — _no comment above it_
+- **`L.refConflictsOpen`** — Which reference conflicts an admin has not ruled on yet.
+- **`L.refCountry`** — The country a reference name means.
+- **`L.refFill`** — What the reference data would fill into the library, and where the two
+- **`L.refGroup`** — The reference section a group id names.
+- **`L.refHouseKey`** — The key a distillery is filed under in the reference data, stripped
 - **`L.refHouses`** — One entry per distillery, keyed by its name and every alias
 - **`L.refItems`** — A SECTION IS A STORY OR A GLOSSARY
 - **`L.refKeysFor`** — THE KEYS A NAME COULD BE FILED UNDER, longest first
 - **`L.refMakerName`** — THE NAME A PLANT OPERATES UNDER, without the company around it
 - **`L.refNorm`** — AN APOSTROPHE IS NOT A DIFFERENT WORD
-- **`L.reframeGap`** — _no comment above it_
+- **`L.reframeGap`** — The question this shelf can answer when a gap's own cannot be, stated
 - **`L.refRegions`** — A REGION ON EVERY HOUSE THAT HAS ONE
 - **`L.refStyleFor`** — A STYLE FROM THE LABELS
-- **`L.refSubFor`** — _no comment above it_
+- **`L.refSubFor`** — Which category a reference brand is, where its name says so or its
 - **`L.refusedDrop`** — AND IT CLEARS ITSELF WHEN THE RETRY LANDS
 - **`L.refusedPut`** — THE STANDING RECORD, because a toast is gone in four seconds and the log
 - **`L.refusedSay`** — THE LINE A SCREEN DRAWS
 - **`L.regionFault`** — A REGION THAT BELONGS TO ANOTHER COUNTRY'S WHISKY.
-- **`L.regionFaultRow`** — _no comment above it_
+- **`L.regionFaultRow`** — A region fault as the row a repair list prints.
 - **`L.regionOf`** — _no comment above it_
-- **`L.rekeyPlan`** — _no comment above it_
+- **`L.rekeyPlan`** — Owned bottles showing under no entry, and the key each should move to.
 - **`L.relabel`** — they are always relabelled from the current order rather than stored.
 - **`L.rememberBuddies`** — PRUNED ONLY ON A GOOD READ, which is the caller's business
-- **`L.rememberRead`** — _no comment above it_
-- **`L.removePour`** — _no comment above it_
+- **`L.rememberRead`** — Keeps a photographed read, with enough of what was seen to put it back
+- **`L.removePour`** — Takes a pour out of a flight and relabels the letters.
 - **`L.repoint`** — POINTING BOTTLES AT ANOTHER PRODUCT
-- **`L.reservedIn`** — _no comment above it_
-- **`L.reservedWord`** — _no comment above it_
+- **`L.reservedIn`** — Why a value cannot mean what its field says it means.
+- **`L.reservedWord`** — Whether a word already means something to the app, so it cannot be
 - **`L.resetSide`** — WHO HAS THE LAST WORD ON ONE KEY AFTER A REPLACEMENT.
 - **`L.resolveHold`** — EVERY HOLD WITH A VALUE ON IT.
-- **`L.resolveLibKey`** — _no comment above it_
+- **`L.resolveLibKey`** — Where an entry is actually filed, by key, then by name, then by the
 - **`L.resolveUpc`** — cannot be searched by name, so the barcode store comes first.
-- **`L.restDays`** — _no comment above it_
+- **`L.restDays`** — How long to leave an entry alone after a run of empty lookups.
 - **`L.ringLayout`** — WHERE THE RING STARTS, in sixths of a turn
 - **`L.roomBuckets`** — The one answerer for "how many of us have this" (rule 30d)
 - **`L.roomFingerprintRows`** — THE SIDES ARRIVE WITH THEIR PROFILES ALREADY BUILT, by the same L.tasteProfile
 - **`L.roomHabit`** — Whether a trait is enough OF A SHELF to be called a habit on it.
-- **`L.roomNotes`** — _no comment above it_
+- **`L.roomNotes`** — What is worth saying about a room of shelves, each note carrying the
 - **`L.roomOf`** — THE ROOM: everybody here, with the one whose answer the ladder follows
 - **`L.roomShare`** — WHO IN THIS ROOM GETS A COPY
-- **`L.roomTop`** — _no comment above it_
-- **`L.roomUids`** — _no comment above it_
+- **`L.roomTop`** — The strongest value of a field in a profile, where it clears a floor.
+- **`L.roomUids`** — The accounts behind a set of guest keys, deduplicated.
 - **`L.rotate`** — _no comment above it_
 - **`L.roundWeight`** — HOW MUCH A NUMBER IS WORTH BEYOND THE BOTTLES IT REACHES.
 - **`L.rowCost`** — What the money column says on a shelf row
-- **`L.rowFaults`** — _no comment above it_
+- **`L.rowFaults`** — `houses` is OPTIONAL and is the house-to-country table L.houseCountries
 - **`L.rowHave`** — How many you have and how they stand
 - **`L.rowType`** — THE SHELF'S TYPE COLUMN says the type (BZ, 2026-09-16
-- **`L.rungOf`** — _no comment above it_
+- **`L.rungOf`** — Which rung a bottle sits on relative to the seed.
 - **`L.runningLow`** — WHAT IS RUNNING LOW, and therefore worth replacing before it is gone.
 - **`L.saidNames`** — AND THE TAIL OF THE SENTENCE, which is the same shape wherever it is
-- **`L.sameBottle`** — _no comment above it_
-- **`L.sameBottling`** — _no comment above it_
+- **`L.sameBottle`** — Whether two records are the same bottling, by the facts that identify
+- **`L.sameBottling`** — Whether two names are one bottling, every stated difference having had
 - **`L.sameFactsPairs`** — ALL THREE FACTS, AND ALL THREE STATED
 - **`L.sameGroups`** — AND WHAT THEY BOTH HOLD, ranked by SHARE OF EACH SHELF and not by count:
 - **`L.sameHouse`** — EVERYTHING ELSE FROM THE SAME HOUSE, OWNED OR NOT ("We
-- **`L.sameName`** — _no comment above it_
+- **`L.sameName`** — Whether two names are one bottling, once stated proofs and classes have
 - **`L.sameStrength`** — ARE THESE ONE STRENGTH? Rounding differs between a label, a listing and a
 - **`L.sameSubject`** — SUBJECTS MATCH BY CONTAINMENT
 - **`L.sameWords`** — `initials` IS THE CALLER'S TOO, and it is the difference between the two
 - **`L.saveRoute`** — Asked of the platform, never guessed
 - **`L.sayRefused`** — WHAT TO SAY ABOUT A WRITE THAT DID NOT LAND
 - **`L.saysBanned`** — One sentence against one list
-- **`L.scarOutOfName`** — _no comment above it_
+- **`L.scarOutOfName`** — A scarcity worth proposing for a row that has none.
 - **`L.scoreAxis`** — _no comment above it_
 - **`L.scoreClear`** — TAKING AN OPINION BACK IS A STAMP, NEVER A DELETE
 - **`L.scoreKey`** — THE KEY A SCORE IS FILED UNDER
-- **`L.scoreMerge`** — _no comment above it_
+- **`L.scoreMerge`** — Two devices' scores merged, the newer opinion winning per bottling.
 - **`L.scoreOf`** — WHAT YOU LAST THOUGHT OF ONE BOTTLE
 - **`L.scoreOk`** — A score is 1..5 and a whole number, or it is not a score
 - **`L.scoreRecord`** — A SCORE SET, as the map stores it
@@ -1291,7 +1293,7 @@ QUESTION, not the name you were going to use.
 - **`L.scoreStars`** — The rungs drawn as a row of stars, filled up to the score
 - **`L.scoreToast`** — WHAT TO SAY BACK
 - **`L.scoreWeight`** — The weight a bottle carries, scored or not
-- **`L.scotchRegions`** — _no comment above it_
+- **`L.scotchRegions`** — The Scotch regions read out of the reference source.
 - **`L.scotlandLine`** — HOW MUCH OF SCOTLAND IS ON THE SHELF
 - **`L.sealedKeys`** — The whiskies you hold a SEALED bottle of.
 - **`L.sealedNote`** — The bottle figure, said where it cannot be mistaken for what the bar
@@ -1299,24 +1301,24 @@ QUESTION, not the name you were going to use.
 - **`L.sealedPrompt`** — Opening a sealed bottle
 - **`L.sealedRowCount`** — Open and sealed counted as WHISKIES, which is what the bar opens.
 - **`L.searchLibrary`** — lot into a list first.
-- **`L.searchReference`** — _no comment above it_
+- **`L.searchReference`** — The reference searched across every group at once.
 - **`L.searchText`** — WHAT IDENTIFIES A BOTTLE, as against what it tastes of
 - **`L.secondSay`** — Sealed, because the rule is one open and the rest sealed - the rule
 - **`L.seedFromText`** — A TYPED NAME IS ENOUGH (BZ, 2026-09-20
-- **`L.seedOwned`** — _no comment above it_
+- **`L.seedOwned`** — The bottle on your shelf that a named seed is, by key, then by name,
 - **`L.sentAfterLoad`** — WHAT THE ACCOUNT IS NOW KNOWN TO HOLD.
 - **`L.sentenceCase`** — proper nouns and acronyms that carry their own capitals.
 - **`L.sentEntriesAfterLoad`** — THE SAME, FOR A MAP, which keeps its prints by entry key.
 - **`L.serialQueue`** — ONE AT A TIME, AND ONLY ONCE EACH.
 - **`L.setLock`** — TURNING IT, through the one door that writes a status
-- **`L.setState`** — _no comment above it_
+- **`L.setState`** — Moves one bottle to a state, answering what it was and whether it
 - **`L.settingsView`** — There was a switch here, S.admin, and this filtered the list by it
 - **`L.sharedPourable`** — WHAT OF YOURS THEY HAVE TOO, out of the same maps the Venn is drawn from.
 - **`L.shareHealth`** — WHAT A SHARE LOOKS LIKE FROM ALL FOUR SIDES
 - **`L.shareRepairOps`** — WHAT TO DO ABOUT A HALF-LANDED SHARE
 - **`L.sheetCare`** — WHAT GOES ON A SHEET ABOUT DRINKING IT.
-- **`L.sheetColumns`** — _no comment above it_
-- **`L.sheetLeaks`** — _no comment above it_
+- **`L.sheetColumns`** — The two columns a tasting sheet asks, by what the flight varies.
+- **`L.sheetLeaks`** — Whether a sheet gives away what the flight is asking, guest names
 - **`L.sheetNames`** — DEDUPLICATED, because a host who is also on their own guest list under the
 - **`L.sheetRowHeight`** — HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
 - **`L.shelfAxes`** — _no comment above it_
@@ -1326,31 +1328,31 @@ QUESTION, not the name you were going to use.
 - **`L.shelfCount`** — BY TYPE MEANS BY WHISKY TYPE, over owned whiskies only
 - **`L.shelfCountLine`** — How many whiskies are listed, against how many are owned.
 - **`L.shelfCountText`** — AND BOTH OF ITS NUMBERS, FROM ONE SET
-- **`L.shelfEnd`** — _no comment above it_
+- **`L.shelfEnd`** — The bottle at one end of the shelf, counted over whiskies rather than
 - **`L.shelfFactsKeep`** — AND WHAT IS LEFT OF A SHELF RECORD once its shared facts have gone
 - **`L.shelfFactsPlan`** — ONLY THE THIRD IS A JUDGEMENT, and the library wins it - so they are named and
 - **`L.shelfFaultLine`** — AND THE SENTENCE ABOVE THE BUTTON, in the engine because a screen that words its
 - **`L.shelfFaults`** — NAMED, NOT FIXED
-- **`L.shelfFilter`** — _no comment above it_
+- **`L.shelfFilter`** — The shelf narrowed by every filter at once.
 - **`L.shelfFingerprint`** — A SHARE IS OF THE SHELF for an axis a whisky can carry several of, and of the
-- **`L.shelfFit`** — _no comment above it_
+- **`L.shelfFit`** — What a candidate bottle would be on this shelf
 - **`L.shelfFollows`** — WOULD A SHELF FOLLOW THIS NAME INTO THAT ENTRY ON ITS OWN
 - **`L.shelfForAsk`** — YOUR SHELF, COMPACT ENOUGH TO SEND WITH A PHOTOGRAPH, so the service can
 - **`L.shelfGaps`** — _no comment above it_
 - **`L.shelfIndex`** — Both, together, because every caller that wants one wants the other.
-- **`L.shelfJoins`** — _no comment above it_
+- **`L.shelfJoins`** — Shelf bottles that are a library entry under a fuller or shorter name.
 - **`L.shelfKeyOf`** — A BOTTLE THE LIBRARY HAS NEVER HEARD OF keeps its normalised name, exactly
-- **`L.shelfLeans`** — _no comment above it_
+- **`L.shelfLeans`** — The flavor families a shelf leans toward without being built on.
 - **`L.shelfName`** — WHAT TO CALL A BOTTLE
 - **`L.shelfNextSteps`** — _no comment above it_
-- **`L.shelfPlace`** — _no comment above it_
+- **`L.shelfPlace`** — What a bottling would stand among
 - **`L.shelfPortrait`** — _no comment above it_
-- **`L.shelfProduct`** — _no comment above it_
-- **`L.shelfReadSay`** — _no comment above it_
-- **`L.shelfSeen`** — _no comment above it_
+- **`L.shelfProduct`** — A product built for a shelf key the catalogue does not hold, taking
+- **`L.shelfReadSay`** — What a photographed shelf came back with, in one line.
+- **`L.shelfSeen`** — A photographed shelf read against your own
 - **`L.shelfSet`** — what says something about taste.
-- **`L.shelfSort`** — _no comment above it_
-- **`L.shelfStats`** — _no comment above it_
+- **`L.shelfSort`** — The shelf in the order one sort asks for.
+- **`L.shelfStats`** — The shelf in numbers
 - **`L.shelfStock`** — ONE DOOR AND NOT TWO, because the second was a filter over the first and
 - **`L.shelfStory`** — _no comment above it_
 - **`L.shelfSubLine`** — WHAT GOES UNDER A SHELF ROW'S NAME
@@ -1358,7 +1360,7 @@ QUESTION, not the name you were going to use.
 - **`L.shelfSummaryLine`** — The line the shelf prints, beside the numbers so a screen never formats
 - **`L.shelfTakeLibrary`** — TAKING IT IS CLEARING YOUR OWN, not copying theirs in
 - **`L.shelfTodo`** — IS THERE ANYTHING NEW BEHIND THE GEAR? Not "anything to do"
-- **`L.shelfTypeTiles`** — _no comment above it_
+- **`L.shelfTypeTiles`** — The shelf's categories as books on a shelf, whisky first and the bar
 - **`L.shelfUntouched`** — Nothing searched or filtered
 - **`L.shelfValue`** — two sealed spares are two bottles of value.
 - **`L.shelvesSay`** — WHO SHARES WITH YOU AND WHETHER THEIR SHELF ARRIVED, said per person
@@ -1366,19 +1368,19 @@ QUESTION, not the name you were going to use.
 - **`L.shopFieldLooked`** — Does this field read as LOOKED UP? Only when a lookup happened, for THIS
 - **`L.shopIsNewBottle`** — Has the bottle changed under the form? S.shop keeps what was typed
 - **`L.shopNorm`** — GIVEN THE BRAND REGISTRY it keeps the words the name OPENS with when those
-- **`L.shopSearch`** — _no comment above it_
+- **`L.shopSearch`** — The catalogue searched the way a shop box is typed into, scoring the
 - **`L.shopSeed`** — Which value a Shop form field starts with, and where it came from
-- **`L.shortIds`** — _no comment above it_
-- **`L.shouldLookUp`** — _no comment above it_
-- **`L.shouldResetLocal`** — _no comment above it_
+- **`L.shortIds`** — A set of accounts shortened for a line in the log.
+- **`L.shouldLookUp`** — Whether a bottle is worth asking the service about again.
+- **`L.shouldResetLocal`** — Whether this device's copy predates an account wipe and must go.
 - **`L.showDate`** — A DATE AS AN AMERICAN READS IT.
 - **`L.showsUnder`** — WHERE A BOTTLE ACTUALLY SHOWS, following a merge, or '' if nowhere
 - **`L.signatureWood`** — _no comment above it_
-- **`L.slotOpen`** — _no comment above it_
+- **`L.slotOpen`** — Whether one gap in an entry is still open, which is the one place that
 - **`L.smsBody`** — after the reveal, so it is the answer key people keep.
 - **`L.snacksFor`** — _no comment above it_
-- **`L.snapHouse`** — _no comment above it_
-- **`L.snapshotDrift`** — _no comment above it_
+- **`L.snapHouse`** — A house name snapped to the spelling the registry has settled on.
+- **`L.snapshotDrift`** — Whether the shelf snapshot has fallen behind the account, by counts
 - **`L.sortByProof`** — Weakest first and nothing else
 - **`L.sortFlights`** — _no comment above it_
 - **`L.sortMark`** — The mark a header carries
@@ -1386,18 +1388,18 @@ QUESTION, not the name you were going to use.
 - **`L.spinValid`** — the holds themselves are unsatisfiable
 - **`L.splitPours`** — More than one glass, typed the way somebody types it.
 - **`L.spreadApart`** — THE BEST FEW CANDIDATES THAT ARE NOT EACH OTHER
-- **`L.spreadBy`** — _no comment above it_
-- **`L.spreadHouses`** — _no comment above it_
+- **`L.spreadBy`** — A list dealt round by a key, so no two neighbors share one.
+- **`L.spreadHouses`** — A list dealt round so two bottles from one house do not sit together.
 - **`L.srcFault`** — WHAT IS WRONG WITH A STAMP, as a list rather than a boolean, because a
 - **`L.stageAt`** — THE STAGE AT A STOP, and null for a stop that is not one.
 - **`L.stageIndex`** — ITS NUMBER ON THE ROAD, for a control with stops rather than names
 - **`L.stampFacts`** — WHAT TO STAMP WHEN A LOOKUP WRITES
-- **`L.stampFault`** — _no comment above it_
+- **`L.stampFault`** — What is wrong with an entry's provenance stamps.
 - **`L.stampIdentities`** — ONLY FROM AN ENTRY THAT HAS ONE, so a bottle the library has never heard of
 - **`L.standingOf`** — HOW FAR FROM THE BACK BAR A BOTTLE STANDS
-- **`L.stateCounts`** — _no comment above it_
+- **`L.stateCounts`** — How many owned American bottlings each state holds.
 - **`L.stateNamed`** — ONE PLACE THAT LOOKS A STATE UP, because both the name of a state and
-- **`L.stateOf`** — _no comment above it_
+- **`L.stateOf`** — How well attested a fact is.
 - **`L.statusCounts`** — HOW MANY EACH STATUS WOULD SHOW, asked of the filter that shows them, so
 - **`L.storyHabit`** — _no comment above it_
 - **`L.storyLeadKey`** — THE MOVEMENTS, AND WHICH OF THEM LEADS.
@@ -1408,18 +1410,18 @@ QUESTION, not the name you were going to use.
 - **`L.strandedBottles`** — NO ENTRY, AND NOTHING TO JOIN IT TO
 - **`L.stripMarkup`** — Anything a model returns can carry citation markup ([cite index=...]).
 - **`L.styleBackfill`** — What a pass over the library would change, before it changes anything.
-- **`L.styleFromName`** — _no comment above it_
-- **`L.subFamily`** — _no comment above it_
+- **`L.styleFromName`** — A style a name plainly states, where the entry has none.
+- **`L.subFamily`** — The family a category belongs to.
 - **`L.subFromHouse`** — A CATEGORY FROM A STYLE PLUS A HOUSE
 - **`L.subscribeToLibrary`** — IT NEVER INVENTS AN ENTRY
 - **`L.suggestFlights`** — SEVEN SUGGESTIONS, BUILT FROM THIS SHELF.
-- **`L.suggestionFor`** — _no comment above it_
+- **`L.suggestionFor`** — The suggestion a bottle came from, where the name still matches.
 - **`L.suggestionResults`** — WHAT THE SUGGESTIONS YOU BOUGHT CAME TO, one row per whisky, judged by the
-- **`L.suggestionSay`** — _no comment above it_
+- **`L.suggestionSay`** — How the suggestions somebody acted on turned out, in one sentence.
 - **`L.suggestionTag`** — WHICH SUGGESTION A BOTTLE CAME FROM
 - **`L.suggestName`** — only: the surname is not needed to tell three friends apart.
 - **`L.suggestPurchase`** — further than anything open can — the gap the collection cannot fill.
-- **`L.syncDecision`** — _no comment above it_
+- **`L.syncDecision`** — Which copy wins at sign-in
 - **`L.syncList`** — WHAT A LIST BECOMES ON A LOAD, and the one line worth logging about it.
 - **`L.syncMap`** — A MAP, MERGED ONTO THE ACCOUNT
 - **`L.syncSig`** — One signature for "is this the same data", used by every side of the
@@ -1427,13 +1429,13 @@ QUESTION, not the name you were going to use.
 - **`L.takeFor`** — `which` is 'all' for a bottle somebody is looking at
 - **`L.takeLibraryCanon`** — AN INDEX, NOT A LOOKUP PER PRODUCT
 - **`L.tapRadius`** — A target is never smaller than its own dot, and never reaches more than
-- **`L.tasteAsk`** — _no comment above it_
+- **`L.tasteAsk`** — The next taste question, the repeat check, and whether anything is left
 - **`L.tasteAxes`** — _no comment above it_
 - **`L.tasteAxisFloor`** — DERIVED FROM THE POOL, never typed
 - **`L.tasteBeats`** — WHAT THE ANSWERS ALREADY SETTLE.
 - **`L.tasteBetween`** — _no comment above it_
 - **`L.tasteBlocks`** — WHAT THE PALATE STRIKES OUT (BZ, 2026-10-16
-- **`L.tasteCandidates`** — _no comment above it_
+- **`L.tasteCandidates`** — The terms a taste pair may be drawn from.
 - **`L.tasteConfused`** — TWO WORDS THAT ARE ONE QUESTION ("Rye v Pepper seems the
 - **`L.tasteExpect`** — WHAT TO EXPECT OF A BOTTLE NOTHING HAS NOTES FOR ("You
 - **`L.tasteFamilies`** — WHICH GROUPS GET DRAWN, AND IN WHAT ORDER - both out of one list.
@@ -1441,12 +1443,12 @@ QUESTION, not the name you were going to use.
 - **`L.tasteHoldout`** — DID THEY SAY THE SAME THING TWICE?
 - **`L.tasteLayer`** — THE LAYER UNDER A SPOKE ("in the taste profile, it would be
 - **`L.tasteLead`** — _no comment above it_
-- **`L.tasteLine`** — _no comment above it_
+- **`L.tasteLine`** — What a bottling tastes of, in one line.
 - **`L.tasteMid`** — _no comment above it_
 - **`L.tasteOnPool`** — ONLY THE ANSWERS THAT ARE STILL ON THE POOL.
 - **`L.tasteOrder`** — THE ORDER THE ANSWERS ARGUE FOR
-- **`L.tastePair`** — _no comment above it_
-- **`L.tastePairKey`** — _no comment above it_
+- **`L.tastePair`** — The next two terms to put against each other, with an answered pair
+- **`L.tastePairKey`** — One key for a pair of terms, whichever order they are given in.
 - **`L.tastePlaced`** — A word's position is settled by the answers that decide it, whether he gave
 - **`L.tasteProfile`** — _no comment above it_
 - **`L.tasteProgress`** — HOW FAR ALONG, AND WHEN TO STOP ("user needs guidance like a
@@ -1454,71 +1456,71 @@ QUESTION, not the name you were going to use.
 - **`L.tasteSays`** — HOW IT SITS WITH THE PALATE, in one sentence (BZ, 2026-10-16, asked
 - **`L.tasteScore`** — _no comment above it_
 - **`L.tasteSeen`** — How many times each flavour has been asked about.
-- **`L.tasteSettled`** — _no comment above it_
+- **`L.tasteSettled`** — Whether a pair has already been answered, in either direction.
 - **`L.tasteShare`** — WHAT A SHELF TASTES OF, TERM BY TERM, as a share of its described bottles.
 - **`L.tastesLike`** — Coverage is worked out here rather than in a door of its own because `shared`
-- **`L.tasteTimes`** — _no comment above it_
+- **`L.tasteTimes`** — How many terms an answer holds, which is how often that pair was asked.
 - **`L.tasteWantAxes`** — _no comment above it_
-- **`L.tasteWants`** — _no comment above it_
+- **`L.tasteWants`** — What a typed request asks for in flavor terms, with a negation
 - **`L.tasteWeights`** — _no comment above it_
 - **`L.tasteWinner`** — What they said the LAST time they were asked.
 - **`L.tasteWord`** — IS THIS A FLAVOUR THE APP CAN TASTE? Asked of the palate index, which is the
 - **`L.tastingForGuest`** — What a guest's device does with one
-- **`L.tastingNotes`** — _no comment above it_
+- **`L.tastingNotes`** — A bottling's tasting notes, in the order they are read.
 - **`L.tastingRecord`** — _no comment above it_
 - **`L.tastingStep`** — One step by its id, for everything that reads them.
-- **`L.tellApart`** — _no comment above it_
-- **`L.templateCSV`** — _no comment above it_
+- **`L.tellApart`** — The one line for each candidate that says how it differs from the
+- **`L.templateCSV`** — The example file somebody downloads before filling one in.
 - **`L.termsOfFamily`** — THE TERMS OF ONE WHEEL GROUP, which is where the choices come from
 - **`L.thinRegions`** — A SCOTCH REGION TOO THIN TO FLY
-- **`L.tidyName`** — _no comment above it_
+- **`L.tidyName`** — A name typed in one case, recased the way a label prints it.
 - **`L.tidyNote`** — The same test for prose
-- **`L.titleCase`** — _no comment above it_
+- **`L.titleCase`** — A phrase cased as a title, keeping the spellings a house uses.
 - **`L.tnSource`** — WHOSE NOTES THESE ARE, always answered
-- **`L.toCsv`** — _no comment above it_
-- **`L.today`** — _no comment above it_
-- **`L.todayISO`** — _no comment above it_
-- **`L.tombstone`** — _no comment above it_
+- **`L.toCsv`** — Rows as a CSV a spreadsheet will open.
+- **`L.today`** — Today as the database stamps it.
+- **`L.todayISO`** — Today as the local calendar reads it, which is the day a pour belongs
+- **`L.tombstone`** — Marks a removed record so the removal travels between devices.
 - **`L.tonight`** — _no comment above it_
 - **`L.toNum`** — A number, or nothing — never NaN.
-- **`L.topGap`** — _no comment above it_
-- **`L.topOf`** — _no comment above it_
+- **`L.topGap`** — The strongest group one profile has that the other does not.
+- **`L.topOf`** — The commonest value of a field across rows, with its count and how
 - **`L.ttbCountry`** — A label's country
 - **`L.ttbCsvRows`** — The registry's own CSV of label approvals.
-- **`L.ttbInUS`** — _no comment above it_
+- **`L.ttbInUS`** — Whether a label filing is an American one.
 - **`L.ttbSub`** — The category an approval's class states
 - **`L.typedName`** — A name as somebody typed it, tidied only where they said nothing:
 - **`L.typeGroup`** — WHICH GROUP A PRODUCT IS FILED UNDER, which is not the same question as what it
 - **`L.typeKey`** — A TYPE OR A STYLE, SETTLED FOR COMPARING - and NOT through shopNorm, which
-- **`L.typeLabel`** — _no comment above it_
-- **`L.typeStep`** — _no comment above it_
-- **`L.unFbKey`** — _no comment above it_
-- **`L.unlistedBottles`** — _no comment above it_
+- **`L.typeLabel`** — The word a category is printed as.
+- **`L.typeStep`** — The colour a category is typically poured at, where the label names no
+- **`L.unFbKey`** — A database key read back into the key it was made from.
+- **`L.unlistedBottles`** — Owned bottles the catalogue files under a different entry, or under
 - **`L.unlistedLine`** — SAID ONLY WHEN THERE IS SOMETHING TO SAY
 - **`L.upcKey`** — 12-digit code is compared on its last 12.
 - **`L.upcRow`** — something stable to check.
 - **`L.upcWriteTarget`** — Where a learned pairing goes, and what it looks like when it gets there.
 - **`L.useCount`** — _no comment above it_
 - **`L.validate`** — deliberately overridden before.
-- **`L.validateProduct`** — _no comment above it_
-- **`L.validDate`** — _no comment above it_
+- **`L.validateProduct`** — What is wrong with a typed entry, in the words the form prints.
+- **`L.validDate`** — Whether a date is real, is written the one way, and is not in the
 - **`L.variableOf`** — _no comment above it_
-- **`L.variableOfId`** — _no comment above it_
+- **`L.variableOfId`** — What a flight varies, read from what it declares and then from its
 - **`L.varInText`** — tag only when the title says nothing.
 - **`L.vennLabel`** — A label a person can read, given who is in a region.
 - **`L.vennRegions`** — encode it.
 - **`L.vennSpots`** — WHERE EACH REGION'S NUMBER SITS in the fixed diagram, keyed by the region
-- **`L.verdictRows`** — _no comment above it_
-- **`L.verifyProposal`** — _no comment above it_
+- **`L.verdictRows`** — A verdict as the rows a card prints, skipping the ones it has nothing
+- **`L.verifyProposal`** — A flight proposal read back from the service, kept to what this shelf
 - **`L.viewFor`** — narrows by cos(latitude), so an oversized span gets the whole map.
-- **`L.waitingName`** — _no comment above it_
+- **`L.waitingName`** — What to call somebody whose shelf you are waiting on.
 - **`L.waitingOn`** — THE ASKS THAT ARE STILL WAITING and belong to nobody on the list
-- **`L.waitingSay`** — _no comment above it_
+- **`L.waitingSay`** — How long you have been waiting on somebody's shelf, and whether
 - **`L.waitSay`** — WHAT A WAIT SAYS AS IT GOES ON
 - **`L.wasRefused`** — A WRITE NOBODY IS TOLD ABOUT IS A WRITE NOBODY FIXES
 - **`L.wheelItems`** — THE WHEEL AS A READING LIST, in the Learn tab's own shape so its search
 - **`L.wheelSaid`** — WHAT THE SERVICE SAID IT FOUND, kept only where this app knows the word.
-- **`L.wheelTeach`** — _no comment above it_
+- **`L.wheelTeach`** — The flavor wheel as the rows the guide teaches from.
 - **`L.whiskyEvidence`** — WHAT MAKES A LINE A WHISKY
 - **`L.whiskyFirst`** — WHISKEY BEFORE EVERYTHING ELSE, whatever the counts say
 - **`L.wholeFlight`** — A FLIGHT WITH THE LISTS IT IS ENTITLED TO.
@@ -1534,16 +1536,16 @@ QUESTION, not the name you were going to use.
 - **`L.wishRows`** — The wishlist, newest first
 - **`L.wishSays`** — WHY A BOTTLE IS ON THE WISH LIST, whichever way it was written (BZ,
 - **`L.withIdToken`** — EVERY PAID CALL CARRIES PROOF OF SIGN-IN
-- **`L.withOrigin`** — _no comment above it_
+- **`L.withOrigin`** — Puts an origin onto a bottle, leaving out whichever half is missing.
 - **`L.woodFamily`** — _no comment above it_
 - **`L.woodLead`** — WHICH WOOD A SET OF BOTTLES MOSTLY SAT IN, as {value, n}.
 - **`L.woodSay`** — _no comment above it_
 - **`L.woodsOf`** — Every wood on a product, and every family it touches
 - **`L.wordStem`** — A TRAILING s OR ed AND NOTHING MORE
 - **`L.worldReach`** — How far through the whisky world a shelf is
-- **`L.worthContributing`** — _no comment above it_
-- **`L.wouldILike`** — _no comment above it_
+- **`L.worthContributing`** — Whether a bottling is worth offering to the shared library, which is
+- **`L.wouldILike`** — Whether a named bottle suits this shelf, judging on what a lookup found
 - **`L.writtenSay`** — WHEN A WRITE-UP WAS WRITTEN
-- **`L.yearsDiffer`** — _no comment above it_
+- **`L.yearsDiffer`** — Whether two names state years that cannot both be one bottle.
 - **`L.yearsIn`** — THE RELEASE YEARS A NAME STATES
 - **`L.zoomAbout`** — Zoom about a point so pinching and double-tap keep that point still.

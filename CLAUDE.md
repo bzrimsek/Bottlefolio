@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,484 assertions
+node killer-bs-test.js    # 9,505 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2134,6 +2134,103 @@ TOKEN - `none` by day, `invert(1)` at night - because a rule written inside
 the dark block exists in one theme only, which is how a page comes to draw
 one theme's ink on the other's ground. The opacity went from .22 to .38 at
 the same time: a mark nobody can make out is not a mark.
+
+**A CATEGORY IS A PLACE, AND NOTHING CHECKED IT** (2026-12-11, *"in admin I
+found a number of bottles that had mismatched data - mostly were scotch
+labled as bourbon"*). Bourbon is made in the United States and Scotch in
+Scotland - 27 CFR 5.22 and the SWR, law rather than habit - so a bottling
+whose own distillery sits in another country is filed wrongly. **Highland
+Park 15 Year and Laphroaig Cairdeas, both filed as bourbon**, plus a Teeling
+single pot still as bourbon, two Australian malts as american single malt
+and a Canadian rye as rye: **nine of 824 rows.**
+
+- **`L.regionFault` ASKED THE SAME QUESTION OF THE WRONG FIELD.** It reads
+  the REGION, and **562 of 822 rows carry none** - so it caught two of the
+  nine and was blind to the rest. The distillery is on 817 of 824.
+- **IT RIDES `L.rowFaults`, WHICH THE INTAKE ALREADY REFUSES ON.** That is
+  the whole reason this needed no new assembly: the nightly intake tests
+  `L.rowFaults` and answers `ask` for a row that contradicts itself, so the
+  finding refuses at the door AND shows in the library scan AND on Tidy
+  your shelf AND inherits the repair and the bulk controls - the shape
+  `caskjunk` set.
+- **`houses` IS OPTIONAL AND THAT IS WHAT MADE IT SAFE.** Handed no table
+  `rowFaults` answers exactly as it always did - measured: 0 findings - so
+  eight call sites did not have to change together.
+- **AN EMPTY TABLE MUST ANSWER NOTHING, NOT EVERYTHING.** Against no map
+  every bottling looks misfiled, which is this file's oldest lesson about a
+  read that has not landed. `L.houseCountries` answers `{}` and
+  `L.homeFault` answers null for a house it does not know; 136 houses place
+  601 of 822 rows, which is 73% and is stated rather than implied.
+- **IT READS THE HOUSE, NEVER THE NAME.** *Starward Lagavulin Cask Finish*
+  is an Australian malt finished in Lagavulin casks - a name test would
+  call it Scotch. Asserted, because it is the trap this check invites.
+- **AND A BOTTLER IS RAISED, NOT EXEMPTED** (*"Raise it, judge it once"*).
+  Barrell Craft Spirits is a US blender bottling sourced Canadian whisky,
+  so dist and category genuinely disagree. A list of bottlers in code would
+  be a second list to maintain and would hide a real fault at one of them;
+  the scan's verdicts already exist for exactly this, so it is judged once
+  and never returns.
+- **AND THE GUARD THAT POLICES IT HAD A HOLE.** `consistency.js` follows
+  helpers out of `rowFaults` with `/L\.(\w+)\(p\)/` - an exact `(p)` - so
+  `L.homeFault(p, houses)` was invisible and its words read as *"words for a
+  fault nothing emits"*. Widened to `\(p[,)]`.
+
+**AND COOPER HAD NO DOOR TO THE DEAR END OF YOUR OWN SHELF** (2026-12-11,
+*"no - why would you suggest that? I'm looking for MY 3 dearest rye"*).
+`read_their_shelf` offered the peatiest, the strongest, the oldest and the
+most sherried, and **no price**. So the question had nowhere to go and fell
+through to the catalogue ground, which is 800 entries: he answered with Echo
+Spirits at **$3,995, a bottle BZ does not own**, and then pitched it.
+
+- **`L.SHELF_ENDS` GAINED A RUNG, which is all the price half was.** `msrp`,
+  the only price this app holds - what somebody paid is recorded nowhere.
+- **AND THE DOOR TAKES A CATEGORY**, because "the dearest" across a whole
+  shelf cannot answer "my dearest rye". `L.typeKey` settles it, the one
+  place a category string is settled.
+- **PORTRAIT, TASTE AND OPENINGS IGNORE IT, AND SAY SO.** Each reads the
+  whole shelf by construction. **`taste` was the trap**: it took its count
+  from the narrowed population while its axes read the whole shelf, so it
+  would have reported the shape of 356 bottles under a count of 40 - two
+  answers to one question, caught by the assertion that demanded they
+  agree.
+- **AND THE ANSWER STATES ITS OWN POPULATION** - `of`, `owned` and
+  `whole_shelf` - so the far end of a third of a shelf can never be
+  reported as the far end of the shelf (rule 13d).
+- **THE TOOL SAYS THE RULE IN WORDS**: a question about what they own is
+  answered from this door and nothing else, and a bottle they do not own is
+  only ever offered when they asked what to buy, which is `openings`.
+
+**YOUR OWN WORDS WERE CHROME TEXT PAINTED IN PAPER** (2026-12-11, *"cant
+read my side of the chat"*). `.said.mine .bubble` draws on `--ink-ground`,
+which does NOT flip at night, and took `--paper` for its text, which does:
+**#0E120F on #242C26, 1.32:1.** The `--ink-deep` fault a fourth time, and
+`--felt-ink` is the answer the nav bar and the section band already use -
+14.47 by day, 11.79 at night.
+
+- **AND NO CHECK COULD HAVE SEEN IT, because Cooper opens every thread
+  himself.** A fresh guide screen holds only HIS bubbles, so the one mark in
+  this app drawn on a chrome ground had **never been rendered** by any pass -
+  the same hole as the shelf opening on its tiles and the payout drawn by
+  `renderPayline`. `shots.js` has a `said` setup that writes a turn of your
+  own through `L.guideThread`, and **it fails if no such bubble appears**: a
+  setup whose render ignores it is a fixture proving nothing, which is how
+  this went unmeasured in the first place.
+
+**AND CLEARING A LIST CLEARED EVERYTHING EXCEPT THE PAGE COUNTING IT**
+(2026-12-11, *"clearing the list does not actually clear the list"*). The
+state cleared and persisted all along - asked directly, the disk read `{}`.
+The tools page BEHIND the modal was never redrawn, so its button still read
+*"Searches that found nothing (2)"*, and pressing it reopened the modal from
+the list captured in **that button's own closure** - so the words came back
+and the control looked dead.
+
+- **REDRAWN THROUGH `showShelfTools`**, the one door that draws that page,
+  rather than patching the button's label - which would have left the stale
+  closure behind it.
+- **AND THE WALK DRIVES IT AS CLICKS.** A check that calls the handler
+  cannot tell a cleared list from a redrawn page, which is the entire
+  fault; the mutant reports *"after Clear the list the page still offers the
+  button and still shows the words"*, which is what BZ photographed.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

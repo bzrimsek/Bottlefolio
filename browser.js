@@ -3978,6 +3978,52 @@ function step(n) {
     });
   }
 
+  /* A BLANK SLOT TAKES THE SAME ROOM AS A POUR, or the reels above the
+     payout move every time the machine pays out fewer than three. The mark's
+     box claimed the glass's cap in its own comment and took 96px where the
+     glass takes 56, and the blank carried the name spacer without the
+     proof's - 213px against 184. Measured as the difference between the two
+     rows rather than against a number, which would only ever be true of
+     today's type. */
+  step('a payout row is the same height whether or not a slot is blank');
+  {
+    const h = await page.evaluate(() => {
+      const row = () => Math.round(
+        document.getElementById('payline').getBoundingClientRect().height);
+      const was = L.pourGlasses;
+      /* BOTH ENDS ARE BUILT HERE, not taken from what the reels happen to
+         pay out. The walk's own shelf pays out fewer than three, so the
+         full render already held blanks and the two measurements agreed
+         whatever the markup did - the mutant that put the fault back
+         passed. And the three are plain CATALOGUE rows rather than pourable
+         ones: pourGlasses is stubbed, so nothing here asks whether a bottle
+         is open, and asking it anyway made the check depend on the one
+         thing it is not about. */
+      const all = Object.values(S.catalog).slice(0, 3).map(p => ({ k: p.k }));
+      if (all.length < 3) return { full: 0, one: 0, marks: 0, thin: true };
+      L.pourGlasses = () => all;
+      renderPayline();
+      const full = row();
+      L.pourGlasses = () => all.slice(0, 1);
+      renderPayline();
+      const one = row();
+      const marks = document.querySelectorAll('#payline .glass.mark').length;
+      L.pourGlasses = was;
+      renderPayline();
+      return { full: full, one: one, marks: marks };
+    });
+    if (h.thin) {
+      failures.push('pour: fewer than three pourable bottles, '
+        + 'so the payout height check proved nothing');
+    } else if (!h.marks) {
+      failures.push('pour: the one-pour payout drew no blank slot, '
+        + 'so the height check proved nothing');
+    } else if (h.full !== h.one) {
+      failures.push('pour: a payout with ' + h.marks + ' blank slot(s) is '
+        + h.one + 'px where three pours are ' + h.full + 'px');
+    }
+  }
+
   /* THE ANSWER IS NOT SET IN THE SMALLEST TYPE ON THE CARD.
      BZ, reading a Boss Hog verdict: text is too small, this is the
      important stuff. The whole block inherited .looknote at 12px muted —
@@ -6941,6 +6987,51 @@ function step(n) {
      drives the conversation and reads what came back, which stays true however
      many times the input is destroyed and remade - so nothing could see the
      one thing a phone cares about. */
+  step('clearing a list clears the page that counts it');
+  /* THE STATE CLEARED AND PERSISTED ALL ALONG; THE PAGE BEHIND THE MODAL DID
+     NOT. Its button still read "Searches that found nothing (2)" after the
+     clear, and pressing it reopened the modal from the list captured in that
+     button's own CLOSURE - so the words came back and the control looked
+     dead. Driven as real CLICKS, because a check that calls the handler
+     cannot tell a cleared list from a redrawn page, which is the whole
+     fault. */
+  {
+    const out = await page.evaluate(() => {
+      const find = t => Array.prototype.slice.call(
+        document.querySelectorAll('button'))
+        .filter(x => x.textContent.indexOf(t) >= 0)[0] || null;
+      S.searchMiss = { 'sea grass': 1, seag: 1 };
+      save_();
+      showShelfTools();
+      const b1 = find('Searches that found nothing');
+      if (!b1) return { why: 'the tools page drew no misses button' };
+      const said = b1.textContent;
+      b1.click();
+      const clr = find('Clear the list');
+      if (!clr) return { why: 'the misses modal drew no Clear the list' };
+      clr.click();
+      const b2 = find('Searches that found nothing');
+      /* AND THE WORDS MUST BE OFF THE SCREEN, not merely the count changed:
+         a stale modal reopened from its closure shows them again. */
+      const still = b2 ? (b2.click(),
+        document.body.innerText.indexOf('sea grass') >= 0) : false;
+      closeModal();
+      S.searchMiss = {};
+      save_();
+      return { said: said, left: !!b2, words: still,
+               mem: Object.keys(S.searchMiss).length };
+    });
+    if (out.why) failures.push('tools: ' + out.why);
+    else if (out.said.indexOf('(2)') < 0) {
+      failures.push('tools: the misses button read "' + out.said
+        + '" with two misses set, so the clear check proved nothing');
+    } else if (out.left || out.words) {
+      failures.push('tools: after Clear the list the page still '
+        + (out.left ? 'offers the button' : 'holds')
+        + (out.words ? ' and still shows the words' : ''));
+    }
+  }
+
   step('the conversation can be put down');
   /* The thread is kept on the device now, so without this it is the one
      thing in the app nobody can undo. Driven as a CLICK on the real chip,
