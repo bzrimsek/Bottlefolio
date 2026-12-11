@@ -39559,11 +39559,11 @@ sec('\u00a7383 a lineup');
     L.lineupProgress(null, {}), { done: 0, of: 0 });
 
   /* THE LINE UNDER THE TITLE. */
-  eq('a calendar with nobody says no place',
-    L.lineupSay(rec, []), '12 days, one a day \u00b7 no place');
-  eq('and names who is drinking it',
+  eq('a calendar with no place says only its pace',
+    L.lineupSay(rec, []), '12 days, one a day');
+  eq('and names who is drinking it, still with no empty half',
     L.lineupSay(rec, ['Nik', 'Mo']),
-    '12 days, one a day \u00b7 no place \u00b7 with Mo and Nik');
+    '12 days, one a day \u00b7 with Mo and Nik');
   eq('a sitting at a bar says where',
     L.lineupSay(Object.assign({}, rec, { days: 1, at: 'The Aviary' }), []),
     'One sitting, 12 pours \u00b7 The Aviary');
@@ -39621,6 +39621,71 @@ sec('\u00a7383 a lineup');
     L.pourContext('', '', '12 Days 2026'), '12 Days 2026');
   eq('and a pour off your own shelf still says nothing',
     L.pourContext('', '', ''), '');
+
+  /* WHAT YOU MADE OF ONE GLASS. The sheet has promised a note since the day
+     it shipped and had nowhere to write one - a missing control is not a bad
+     mark, so every layout check passed over it. It lives on the SLOT because
+     a lineup glass is a bottle you do not own and S.edits has no key for
+     one, and it stays yours because `lineupMine` travels in no shared
+     record. */
+  const nrec = { id: 'ln1', title: 'Bar night', days: 1, blind: true,
+    pours: [{ name: 'One' }, { name: 'Two' }, { name: 'Three' }] };
+  let myNotes = {};
+  myNotes = L.lineupSetNote(myNotes, 'ln1', 1, '  sweet, short finish  ');
+  eq('a note is written and trimmed',
+    L.lineupNote(myNotes, 'ln1', 1), 'sweet, short finish');
+  eq('and only on the slot it was written for',
+    L.lineupNote(myNotes, 'ln1', 0), '');
+  eq('an unknown lineup has no note', L.lineupNote(myNotes, 'nope', 1), '');
+  eq('and a note is capped',
+    L.lineupSetNote({}, 'ln1', 0, 'x'.repeat(L.LINEUP_NOTE_MAX + 50))
+      .ln1['0'].note.length, L.LINEUP_NOTE_MAX);
+  eq('no lineup is no write', L.lineupSetNote({}, '', 0, 'hi'), {});
+
+  /* POURING A GLASS MUST NOT THROW AWAY WHAT YOU WROTE ABOUT IT, which a
+     bare replace did - and a note may be written before the pour, because
+     on a blind lineup opening the glass is what reveals it. */
+  const poured = L.lineupMark(myNotes, 'ln1', 1, '2026-12-11');
+  eq('marking a glass keeps its note',
+    L.lineupNote(poured, 'ln1', 1), 'sweet, short finish');
+  eq('and still records the night', L.lineupTasted(poured, 'ln1', 1),
+    '2026-12-11');
+  eq('and writing a note keeps the night',
+    L.lineupTasted(L.lineupSetNote(poured, 'ln1', 1, 'again'), 'ln1', 1),
+    '2026-12-11');
+  eq('an empty note clears the field, not the pour',
+    L.lineupNote(L.lineupSetNote(poured, 'ln1', 1, '   '), 'ln1', 1), '');
+  eq('and clearing it leaves the glass poured',
+    L.lineupTasted(L.lineupSetNote(poured, 'ln1', 1, ''), 'ln1', 1),
+    '2026-12-11');
+  eq('clearing a note on an unpoured slot leaves nothing behind',
+    L.lineupSetNote(L.lineupSetNote({}, 'ln1', 2, 'x'), 'ln1', 2, '')
+      .ln1['2'], undefined);
+
+  /* AND THE SLOT CARRIES IT, so a screen never reaches into the map. */
+  eq('a slot carries its note',
+    L.lineupSlots(nrec, poured)[1].note, 'sweet, short finish');
+  eq('and a slot with none says so',
+    L.lineupSlots(nrec, poured)[2].note, '');
+
+  /* TWO DEVICES ON ONE CALENDAR. `lineupMine` is keyed by lineup and THEN
+     by slot, and the plain merge every other map here uses is one level -
+     so a lineup drunk on the phone on day 3 and on the laptop on day 4 lost
+     one of the two, and a slot already drunk came back undrunk. */
+  const phone = L.lineupMark({}, 'ln1', 0, '2026-12-09');
+  const pad = L.lineupMark({}, 'ln1', 1, '2026-12-10');
+  const both = L.mergeSyncValue('lineupMine', phone, pad);
+  eq('the phone keeps its day', L.lineupTasted(both, 'ln1', 0), '2026-12-09');
+  eq('and the laptop keeps its own', L.lineupTasted(both, 'ln1', 1),
+    '2026-12-10');
+  eq('a lineup only one device knows still arrives',
+    L.lineupTasted(L.mergeSyncValue('lineupMine', phone,
+      L.lineupMark({}, 'ln2', 0, '2026-12-08')), 'ln2', 0), '2026-12-08');
+  eq('and the one it already had is untouched',
+    L.lineupTasted(L.mergeSyncValue('lineupMine', phone,
+      L.lineupMark({}, 'ln2', 0, '2026-12-08')), 'ln1', 0), '2026-12-09');
+  eq('nothing from the other side changes nothing',
+    L.mergeSyncValue('lineupMine', phone, null), phone);
 }
 
 queueSection()

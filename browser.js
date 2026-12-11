@@ -7232,14 +7232,43 @@ function step(n) {
         if (!log) return { why: 'the glass sheet offered no Log it' };
         log.click();
         const after = rows().map(r => r.querySelector('.nm').textContent);
+        const last = (S.history || [])[0] || {};
+
+        /* AND THE NOTE THE SHEET PROMISES. Its closing sentence has always
+           said nobody else sees your score OR YOUR NOTE, and for one build
+           there was nowhere to write one - a missing control is not a bad
+           mark, so all 347 layout checks passed over it. Driven as the real
+           box and the real button: calling L.lineupSetNote would pass with
+           no control drawn at all. */
+        const row2 = rows()[1];
+        if (!row2) return { why: 'no second slot to write about' };
+        row2.click();
+        const sheet = document.getElementById('modal');
+        const box = sheet && sheet.querySelector('.notebox textarea');
+        if (!box) return { why: 'the glass sheet offered no note box' };
+        box.value = 'Sweet, short finish';
+        const saveIt = inside(sheet, 'Save note');
+        if (!saveIt) return { why: 'the note box offered no Save note' };
+        saveIt.click();
+
         /* AND THE DISK, not the screen: a redraw that never saved looks
            identical until the next load. */
         const disk = JSON.parse(localStorage.getItem('kb.lineupMine') || 'null');
-        const last = (S.history || [])[0] || {};
+        const slot2 = (disk && disk['walk:1'] && disk['walk:1']['1']) || {};
         return { before: before, after: after, name: pours[0].name,
                  ln: last.ln || null, slot: last.slot,
                  marked: L.lineupTasted(S.lineupMine, 'walk:1', 0),
                  onDisk: !!(disk && disk['walk:1'] && disk['walk:1']['0']),
+                 noteOnDisk: slot2.note || '',
+                 /* A NOTE WRITTEN BEFORE THE POUR MUST NOT MARK IT DRUNK:
+                    writing and pouring are two acts and two doors. */
+                 noteDidNotPour: !slot2.at,
+                 /* AND THE ROW HAS TO SAY SO, or the note is a thing only
+                    the person who wrote it can ever find again. */
+                 rowSays: /noted/.test(
+                   (rows()[1].querySelector('.st') || {}).textContent || ''),
+                 /* THE GLASS POURED EARLIER KEEPS ITS OWN NIGHT. */
+                 firstStillPoured: L.lineupTasted(S.lineupMine, 'walk:1', 0),
                  next: L.lineupNext(Object.assign({ id: 'walk:1' }, rec),
                    S.lineupMine) };
       } finally {
@@ -7280,6 +7309,20 @@ function step(n) {
       if (out.next !== 1) {
         failures.push('lineup: the next glass is ' + out.next
           + ' rather than the second');
+      }
+      if (out.noteOnDisk !== 'Sweet, short finish') {
+        failures.push('lineup: the note the sheet promises reached the disk as "'
+          + out.noteOnDisk + '"');
+      }
+      if (!out.noteDidNotPour) {
+        failures.push('lineup: writing a note marked the glass drunk \u2014 '
+          + 'writing and pouring are two acts');
+      }
+      if (!out.rowSays) {
+        failures.push('lineup: nothing on the row says the glass has a note');
+      }
+      if (!out.firstStillPoured) {
+        failures.push('lineup: writing about one glass unpoured another');
       }
     }
   }

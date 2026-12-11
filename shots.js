@@ -1316,6 +1316,11 @@ async function drawScreen(p, entry) {
            the screen - a pass that only ever sees hidden rows measures half
            of what a blind lineup draws. */
         S.lineupMine = L.lineupMark({}, 'me:1000', 0, L.todayISO());
+        /* AND ONE GLASS IS WRITTEN ABOUT, so the status cell that
+           says a note exists is drawn at both widths. A mark no
+           fixture produces is measured by nothing. */
+        S.lineupMine = L.lineupSetNote(S.lineupMine, 'me:1000', 0,
+          'Sweet, short finish');
         LINEUP.open = 'me:1000';
       } else if (set && set !== 'payout') {
         return 'SETUP unknown: ' + set;
@@ -1336,6 +1341,13 @@ async function drawScreen(p, entry) {
       if (set && set.indexOf('lineup') === 0
           && !document.querySelectorAll('#lineupBody .item.lncols').length) {
         return 'SETUP drew no lineup slots';
+      }
+      /* AND THE NOTED MARK MUST BE ONE OF THEM, or the cell this setup
+         widened a column for is a cell nothing measures. */
+      if (set && set.indexOf('lineup') === 0
+          && ![...document.querySelectorAll('#lineupBody .item.lncols .st')]
+            .some(e => /noted/.test(e.textContent))) {
+        return 'SETUP drew no noted glass';
       }
       if (set === 'payout') {
         try { renderPayline(); }

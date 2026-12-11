@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,622 assertions
+node killer-bs-test.js    # 9,640 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2372,6 +2372,52 @@ what a screen draws.
   nobody can see - the same shape as a child of a hidden panel computing its
   own display. It skips `display:none` and `content:none` now, and the
   walked count is printed so a skip cannot quietly empty the check.
+**AND OPENING IT FOUND THREE THINGS 347 CHECKS AND 9,622 ASSERTIONS DID
+NOT** (2026-12-11, the build after it shipped). Every one of them was
+visible in the first two minutes of using the screen, and none of them is
+the kind of thing a check here looks for.
+
+- **THE SHEET PROMISED A NOTE AND OFFERED NOWHERE TO WRITE ONE.** Its
+  closing sentence reads *"Nobody else in the lineup sees your score or
+  your note"*, the App use entry said the same, and the control did not
+  exist - *"4) individual notes"* was in the design and was simply not
+  built. **A missing control is not a bad mark**, which this file already
+  says about the bottle's state picker, so the layout passes measured the
+  marks that were there and all 347 were right.
+- **IT LIVES ON THE SLOT, BECAUSE A LINEUP GLASS HAS NO OTHER KEY.** A
+  personal note already has a home - `S.edits[k].userNote`, keyed by
+  CATALOGUE key - and `L.awayPour` resolves one only for a bottle **on your
+  own shelf**, which a lineup is by definition not. So `S.lineupMine`
+  carries it beside the pour stamp: no second map, no new sync key, and it
+  is yours by construction since that node travels in nothing published.
+  `L.lineupSetNote` is its own door beside `L.lineupMark` because writing
+  and pouring are two acts - a note may be written before the glass is
+  logged, after it, or changed - and `L.lineupMark` now MERGES onto the
+  slot rather than replacing it, which was quietly throwing the note away.
+- **AND THE ROW SAYS `noted`, IN THE CELL THAT ALREADY CARRIES STATUS.** An
+  eighth child takes an eighth track, which is the constraint this file
+  records about the shelf row; the status column took its 20px off the date
+  column, which only ever holds a date. A note nothing announces is a note
+  nobody opens the row to find - the fault a parked conversation had.
+- **`S.lineupMine` IS A MAP OF MAPS AND THE MERGE IS ONE LEVEL DEEP.**
+  `mergeSyncValue` ends in `Object.assign({}, local, remote)` and every
+  other map in `SYNC_MERGE` is FLAT, so a lineup drunk on the phone on day
+  3 and on the laptop on day 4 **lost one of the two**, and a slot already
+  drunk came back undrunk - the shared record telling somebody to pour a
+  glass they have had. The intent was written down and the mechanism did
+  not honour it: `SYNC_MERGE`'s own comment says *"Replacing would lose
+  whichever device pushed second"*. It has its own branch now, like
+  `scores` and `resets`. **A comment stating an intent is not the
+  mechanism**, and nothing here could see the gap because no check syncs
+  two devices through a nested map.
+- **AND A LINEUP WITH NO PLACE SAID "no place".** `rec.at || 'no place'` -
+  announcing an absence rather than reporting a fact, and the COMMON case
+  is the one that got it, since a calendar tasting is typically virtual.
+  `L.pourContext` already draws this line for a pour by filtering its empty
+  halves; this was that rule written fresh in the one place it was broken,
+  **and an assertion had frozen the wrong behaviour in** - a test written
+  from the code rather than from what the screen should say.
+
 - **THE WALK DRIVES THE REAL TAB AND THE REAL BUTTONS**, because the whole
   panel is screen code the suite cannot see (rule 30): a tab that does not
   fit the row is a tab nobody can press, and calling `lineupLog` would pass

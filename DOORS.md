@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1272 |
+| functions | 1274 |
 | tables | 276 |
-| carrying a stated purpose | 1540 |
+| carrying a stated purpose | 1542 |
 
 ## Tables
 
@@ -863,6 +863,7 @@ QUESTION, not the name you were going to use.
 - **`L.lineupMark`** — AND MARKING ONE DRUNK
 - **`L.lineupNew`** — A PLACE IS OPTIONAL AND IS NEVER INHERITED
 - **`L.lineupNext`** — THE OLDEST ONE NOT YET DRUNK, which is a DEFAULT and never a gate
+- **`L.lineupNote`** — READING ONE.
 - **`L.lineupOk`** — WHETHER A RECORD IS A LINEUP AT ALL
 - **`L.lineupOneSitting`** — WHETHER THE WHOLE LINEUP IS ONE SITTING
 - **`L.lineupPaceSay`** — THE PACE IN WORDS, which is the half the number alone does not say.
@@ -870,6 +871,7 @@ QUESTION, not the name you were going to use.
 - **`L.lineupProgress`** — HOW FAR THIS ACCOUNT HAS GOT
 - **`L.lineupSay`** — THE LINE UNDER THE TITLE
 - **`L.lineupScoreKey`** — WHAT A LINEUP GLASS'S SCORE IS KEYED ON, before it is poured as well as
+- **`L.lineupSetNote`** — WRITING ONE, WHICH IS NOT THE SAME ACT AS POURING
 - **`L.lineupSlots`** — EVERY SLOT, AS A SCREEN DRAWS IT
 - **`L.lineupSlotSay`** — WHAT TO CALL ONE SLOT
 - **`L.lineupSplit`** — HOW MANY GLASSES EACH DAY HOLDS

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.21  Build 2026-12-11 06:28 PM ET
+     Version : v2.10.22  Build 2026-12-11 06:54 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.22  2026-12-11  Opening the lineup and using it found three things 347 layout checks and 9,622 assertions did not.
 // v2.10.21  2026-12-11  A mutant rule set that deletes a named field's rule proves nothing on a bounded node.
 // v2.10.20  2026-12-11  Lineup, built.
 // v2.10.19  2026-12-11  The conversation tabs move to the bottom cluster, and every engine door now says what it is for.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.15  2026-12-11  The slot machine asked no door at all ("and these are not whiskey really", of a payout reading Standard Proof Cinnamon Spiced Whiskey).
 // v2.10.14  2026-12-11  The payout window is paper, not card ("white background is kinda jarring").
 // v2.10.13  2026-12-11  A payout is a window, the way a reel is ("we lost the feel of the slot machine a bit", "the glasses are much bigger than the text and the text is…
-// v2.10.12  2026-12-11  The color was read from the cask, and most bottles name no cask ("why would the swatch not be on all bottles?").
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1906,9 +1906,11 @@ nav button[aria-current="page"]{
 .item.lncols .act{grid-row:1 / span 3;grid-column:2;align-self:center}
 .item.lncols .when{display:none}
 .listhead.lncols{display:none}
+.notebox{margin-top:11px}
+.notebox .chip{margin-top:7px}
 @media (min-width:561px){
   .item.lncols,.listhead.lncols{display:grid;gap:8px;align-items:center;
-    grid-template-columns:72px minmax(0,1fr) 112px 92px auto}
+    grid-template-columns:72px minmax(0,1fr) 92px 112px auto}
   .item.lncols .day,.item.lncols .nm,.item.lncols .st,
   .item.lncols .when,.item.lncols .act{grid-row:1}
   .item.lncols .day{grid-column:1}
@@ -3966,8 +3968,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.21';
-const BUILD_TIME  = '2026-12-11 06:28 PM ET';
+const APP_VERSION = '2.10.22';
+const BUILD_TIME  = '2026-12-11 06:54 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10902,7 +10904,7 @@ L.FEATURES = [
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Lineup', src: 'Taste, under the title',
-    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card does the whole of the setting up: the card is read once and every bottling on it is held from the start, so a score given on day 7 lands on the real whisky rather than on a name you had to type. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses.' },
+    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card does the whole of the setting up: the card is read once and every bottling on it is held from the start, so a score given on day 7 lands on the real whisky rather than on a name you had to type. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses.' },
   { term: 'History', src: 'Taste, under the title',
     def: 'A clock rather than the word, because five worded tabs do not fit a phone once Lineup joined them. It says History when you hold it, and reads as History to a screen reader.' },
   { term: 'Who is with you', src: 'Taste, with a guest, above the box',
@@ -13810,7 +13812,42 @@ L.lineupMark = function (mine, id, i, when) {
   if (!id || !(i >= 0)) return mine || {};
   const out = Object.assign({}, mine || {});
   out[id] = Object.assign({}, out[id] || {});
-  out[id][String(i)] = { at: L.validDate(when) ? when : L.todayISO() };
+  /* MERGED ONTO THE SLOT, NEVER WRITTEN OVER IT. The slot holds what you
+     made of the glass as well as when you drank it, and a bare replace
+     would throw the note away the moment anybody corrected a date. */
+  out[id][String(i)] = Object.assign({}, out[id][String(i)] || {},
+    { at: L.validDate(when) ? when : L.todayISO() });
+  return out;
+};
+
+/* WHAT YOU WROTE ABOUT ONE GLASS. It belongs to the SLOT and not to the
+   bottling: a lineup glass is a bottle you do not own, so S.edits[k] has no
+   key to hang it on - L.awayPour resolves one only for a bottle on your own
+   shelf, which a lineup is by definition not. Keeping it here also keeps it
+   yours: `lineupMine` is this account's own and travels in no shared
+   record, which is what the sheet promises. */
+L.LINEUP_NOTE_MAX = 600;
+
+/* READING ONE. */
+L.lineupNote = function (mine, id, i) {
+  const one = ((mine || {})[id] || {})[String(i)];
+  return (one && one.note) || '';
+};
+
+/* WRITING ONE, WHICH IS NOT THE SAME ACT AS POURING. A note may be written
+   before the pour is marked, long after it, or changed - so it is its own
+   door rather than a fifth argument to L.lineupMark, the way clearScore is
+   its own door beside keepScore. Empty clears the field rather than
+   storing a blank, and an unpoured slot may still be written about. */
+L.lineupSetNote = function (mine, id, i, text) {
+  if (!id || !(i >= 0)) return mine || {};
+  const v = String(text || '').trim().slice(0, L.LINEUP_NOTE_MAX);
+  const out = Object.assign({}, mine || {});
+  out[id] = Object.assign({}, out[id] || {});
+  const had = Object.assign({}, out[id][String(i)] || {});
+  if (v) had.note = v; else delete had.note;
+  if (Object.keys(had).length) out[id][String(i)] = had;
+  else delete out[id][String(i)];
   return out;
 };
 
@@ -13831,6 +13868,7 @@ L.lineupSlots = function (rec, mine) {
     return { i: i, day: d, nth: nth, of: sizes[d - 1] || 1, name: p.name,
       sub: p.sub || null,
       dist: p.dist || null, proof: p.proof || null,
+      note: L.lineupNote(mine, id, i),
       tasted: !!at, at: at, hidden: !!rec.blind && !at };
   });
 };
@@ -13879,7 +13917,13 @@ L.lineupSay = function (rec, names) {
     : sizes.length + ' days, '
       + (sizes[0] === 1 ? 'one a day' : sizes[0] + ' a day');
   const who = L.guestLine((names || []).filter(Boolean));
-  return [pace, rec.at || 'no place', who ? 'with ' + who : '']
+  /* A LINEUP WITH NO PLACE SAYS NOTHING ABOUT ONE. It said "no place",
+     which announces an absence rather than reporting a fact - and the
+     common case is the one that got it: a calendar tasting is typically
+     virtual, so most lineups have no place at all. L.pourContext already
+     draws this line for a pour, filtering the halves that are empty, and
+     this is that rule written fresh in the one place it was broken. */
+  return [pace, rec.at || '', who ? 'with ' + who : '']
     .filter(Boolean).join(' \u00b7 ');
 };
 
@@ -17179,6 +17223,22 @@ L.mergeSyncValue = function (key, local, remote) {
     const out = Object.assign({}, local || {});
     Object.keys(remote || {}).forEach(k => {
       if (!(out[k] >= remote[k])) out[k] = remote[k];
+    });
+    return out;
+  }
+  /* A MAP OF MAPS NEEDS TWO LEVELS, AND THE PLAIN MERGE BELOW IS ONE.
+     `lineupMine` is keyed by lineup and then by slot, and every other map
+     here is flat - so Object.assign replaced a whole lineup's progress with
+     whichever device pushed second. A calendar drunk on the phone on day 3
+     and on the laptop on day 4 lost one of the two, and a slot already
+     drunk came back undrunk, which is the record telling somebody to pour a
+     glass they have had. Per slot the newer stamp wins, because catching up
+     late is ordinary and a note written after the pour must not be undone
+     by the device that only knows the pour. */
+  if (key === 'lineupMine') {
+    const out = Object.assign({}, local || {});
+    Object.keys(remote || {}).forEach(id => {
+      out[id] = Object.assign({}, out[id] || {}, remote[id] || {});
     });
     return out;
   }
@@ -59775,7 +59835,12 @@ function lineupRow(rec, sl, one, grp, isNext) {
   r.appendChild(el('div', 'when', sl.at ? L.showDate(sl.at) : ''));
   const sc = L.scoreOf(L.lineupScoreKey(rec, sl.i, S.catalog, S.bottles),
     S.scores);
-  r.appendChild(el('div', 'st', sc ? sc + ' \u00b7 ' + L.SCORE_SAY[sc] : ''));
+  /* THE ROW SAYS A NOTE EXISTS, in the cell that already carries status -
+     an eighth child would take an eighth track, which is what a row of this
+     shape cannot spare. A note nothing announces is a note nobody opens the
+     row to find, which is the fault a parked conversation had. */
+  r.appendChild(el('div', 'st', [sc ? sc + ' \u00b7 ' + L.SCORE_SAY[sc] : '',
+    sl.note ? 'noted' : ''].filter(Boolean).join(' \u00b7 ')));
   const act = el('div', 'act');
   if (isNext) {
     const b = el('button', 'btn btn-sm btn-gold', 'Pour');
@@ -59815,9 +59880,43 @@ function lineupOpen(rec, i) {
       'Want', 'btn', rec.title, null);
     if (w) acts.appendChild(w);
     if (acts.childNodes.length) m.appendChild(acts);
+    m.appendChild(lineupNoteBox(rec, i, sl));
     m.appendChild(el('div', 'src', 'Yours alone. Nobody else in the lineup '
       + 'sees your score or your note.'));
   });
+}
+
+/* THE BOX FOR WHAT YOU MADE OF A GLASS. The sheet's own closing sentence
+   has always promised a note and there was nowhere to write one, which is
+   the shape of fault only opening the app finds: every check measured the
+   marks that ARE drawn, and a missing control is not a bad mark. Drawn for
+   an unpoured slot too - on a blind lineup the name is still withheld, so
+   writing before you pour is writing about a glass you have in your hand
+   and have not yet logged. */
+function lineupNoteBox(rec, i, sl) {
+  const c = el('div', 'notebox');
+  c.appendChild(el('div', 'sub', 'Your note'));
+  const ta = document.createElement('textarea');
+  ta.className = 'field';
+  ta.rows = 3;
+  ta.maxLength = L.LINEUP_NOTE_MAX;
+  ta.placeholder = 'How it drank, what it sat next to, what you would say '
+    + 'about it tomorrow';
+  ta.value = sl.note || '';
+  c.appendChild(ta);
+  const b = el('button', 'chip', 'Save note');
+  b.type = 'button';
+  b.onclick = () => {
+    const had = sl.note || '';
+    const v = ta.value.trim();
+    if (v === had) { toast('Nothing changed'); return; }
+    S.lineupMine = L.lineupSetNote(S.lineupMine, rec.id, i, v);
+    save_(true);
+    renderLineup();
+    toast(v ? 'Note saved' : 'Note cleared');
+  };
+  c.appendChild(b);
+  return c;
 }
 
 /* A GLASS DRUNK: the pour is logged with TODAY'S date and the slot is
@@ -69426,7 +69525,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.21</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.22</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
