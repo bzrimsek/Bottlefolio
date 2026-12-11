@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.8  Build 2026-12-10 11:14 PM ET
+     Version : v2.10.9  Build 2026-12-10 11:26 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.9  2026-12-10  A bottle's actions are two lines instead of three ("could Find, Add, Delete fit one line?").
 // v2.10.8  2026-12-10  A bottle's actions are three groups and not five buttons in a queue ("add and delete are a pair.
 // v2.10.7  2026-12-10  L.canLock is gone.
 // v2.10.6  2026-12-10  The lock moved to the SEALED end of the road and is now drawn on every bottle's row.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.2  2026-12-10  Five CSS rules were cancelled by later rules of the same weight, and the gold button was the worst of them.
 // v2.10.1  2026-12-10  A kept conversation needs a way to put it down, or it is the one thing in the app nobody can undo.
 // v2.10.0  2026-12-10  Seven things found by opening the app, and four blind spots in the checking that let them through.
-// v2.9.99  2026-12-10  Colour reads proof on every shelf row, in two ramps because one cannot serve both themes, and the shelf's list is measured at last.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2676,17 +2676,23 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
      a line of its own: BZ asked for it up a row and at the right, and a row
      spent on one button is the thing he was looking at. */
   .sectionacts .btn.danger{justify-self:end;width:auto;margin-left:0}
-  /* A BOTTLE'S ROW IS THREE GROUPS, NOT FIVE BUTTONS IN A QUEUE. Pour it
-     and Share it are a pair - what you do with the whisky. + Another
-     bottle and Delete are a pair - what you do with how many you HOLD.
-     Find it belongs to neither and takes the line, so the odd-one-out
-     rule above has to move off Delete and onto it: left to the generic
-     rule, Delete was the fifth child and spanned, which left it hanging
-     on a line of its own under two tidy pairs. */
   .sectionacts > .rowsay{grid-column:1 / -1}
-  .sectionacts.pairs > .btn.alone{grid-column:1 / -1}
-  .sectionacts.pairs > .btn:last-child:nth-child(odd){grid-column:auto}
+  /* A BOTTLE'S ROW IS TWO LINES OF ITS OWN SHAPE. Pour it and Share it are
+     a pair - what you do with the whisky - and take HALVES. Find it, +
+     Another and Delete share the line below in THIRDS: Find it belongs to
+     neither pair, and adding one and removing the lot are what you do with
+     how many you hold. Six columns is what lets one row hold both, three
+     apiece above and two apiece below.
+
+     THE GENERIC ODD-ONE-OUT RULE HAD TO BE BEATEN, not followed. Five
+     buttons in two columns made Delete the fifth child, so that rule
+     spanned it at width:auto and pushed it right, and it hung on a line
+     of its own under two tidy pairs. These sit after it and weigh the
+     same, so they win on order. */
+  .sectionacts.pairs{grid-template-columns:repeat(6, 1fr)}
+  .sectionacts.pairs > .btn{grid-column:span 3}
   .sectionacts.pairs .btn.danger{justify-self:stretch;width:100%}
+  .sectionacts.pairs > .btn.third{grid-column:span 2}
 }
 
 /* One lane of the home charts. Below the two-column breakpoint the lanes
@@ -3826,8 +3832,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.8';
-const BUILD_TIME  = '2026-12-10 11:14 PM ET';
+const APP_VERSION = '2.10.9';
+const BUILD_TIME  = '2026-12-10 11:26 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -3879,7 +3885,15 @@ L.bottlesHeading = function (n) {
 
 /* And the button under it: another of what you have, or the first. */
 L.addBottleSay = function (n) {
-  return n ? '+ Another bottle' : '+ Add to your shelf';
+  /* "+ Another", not "+ Another bottle". It shares a line with Find it and
+     Delete, and at 390px a third of that row is 105px where the longer
+     words need 129 - so the label wraps to two lines and the grid row
+     grows with it: measured, all three buttons go from 44px tall to 59,
+     because a cell that stretches stretches its neighbours. Nothing is
+     clipped, so no check here can see it; it is a judgement, and the
+     measurement is why. You are on a bottle's page, so what another one is
+     of is not in doubt. */
+  return n ? '+ Another' : '+ Add to your shelf';
 };
 
 /* ALREADY YOURS IS A SECOND BOTTLE, NOT A REFUSAL. What the add form says
@@ -10714,11 +10728,13 @@ L.FEATURES = [
       + 'and get. Delete refuses while you still hold a bottle of it \u2014 '
       + 'finish those first, and finishing the last one offers the removal '
       + 'itself.' },
-  { term: 'Poured, Find it, Another bottle', src: 'under Your bottle',
-    def: 'They act on the BOTTLES you own. Find it searches for somewhere '
-      + 'selling another one, with the name already typed. The state picker '
-      + 'and Finish it stay on the row of the bottle they act on, because '
-      + 'with two on the shelf a single control could not say which.' },
+  { term: 'Find it, + Another', src: 'under Your bottle',
+    def: 'They act on the BOTTLES you own rather than on the whisky. Find '
+      + 'it searches for somewhere selling another one, with the name '
+      + 'already typed. + Another records a second bottle of the same '
+      + 'bottling \u2014 and each one then has its own slider and its own '
+      + 'lock, because with two on the shelf a single control could not say '
+      + 'which of them it meant.' },
   { term: 'Add or edit tasting notes', src: 'on the tasting notes card',
     def: 'Color, nose, palate and finish. Anything you write is marked as '
       + 'yours, so it never passes for a note off a flight card.' } ] },
@@ -43233,7 +43249,7 @@ function showBottle(k) {
   // Where to get another one: one link with the name already in it.
   const findUrl = L.findUrl(p.name, p.dist);
   if (findUrl) {
-    const find = el('button', 'btn btn-sm ghost alone', 'Find it');
+    const find = el('button', 'btn btn-sm ghost third', 'Find it');
     find.title = 'Search for somewhere selling it';
     find.onclick = () => window.open(findUrl, '_blank', 'noopener');
     _act.find = find;
@@ -43346,7 +43362,7 @@ function showBottle(k) {
      release, a gift. A third state, not a kind of sealed: sealed means not
      yet; a keeper means not for now. */
 
-  const spareBtn = el('button', 'btn btn-sm ghost', L.addBottleSay(L.ownedCount(k, S.bottles)));
+  const spareBtn = el('button', 'btn btn-sm ghost third', L.addBottleSay(L.ownedCount(k, S.bottles)));
   spareBtn.onclick = () => askStatus(p.name, st => {
     const nb = L.newBottle(S.bottles, k, st, null);
     S.bottles.push(nb);
@@ -43357,7 +43373,7 @@ function showBottle(k) {
     askProvenance(nb, () => { showBottle(k); renderShelf(); renderHome(); });
   });
   _act.spareBtn = spareBtn;
-  const delBtn = el('button', 'btn btn-sm ghost danger', 'Delete');
+  const delBtn = el('button', 'btn btn-sm ghost danger third', 'Delete');
   delBtn.onclick = () => removeBottling(k);
   _act.delBtn = delBtn;
   const h = el('div', 'sheet');
@@ -67300,7 +67316,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.8</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.9</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

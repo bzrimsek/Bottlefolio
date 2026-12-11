@@ -5754,7 +5754,7 @@ function step(n) {
     });
     if (ids) failures.push('bottle: the internal id is on the screen');
     wantIn('Find it', 'Your bottle');
-    wantIn('+ Another bottle', 'Your bottle');
+    wantIn('+ Another', 'Your bottle');
     wantIn('Edit', '');            // under the bottle's own details card
     wantIn('Delete', '');
     // A bottle with notes has no notes lookup; one without must have it.

@@ -1771,17 +1771,31 @@ hiding.
 is unique"*). Five buttons in a two-column grid made Delete the fifth
 child, and the generic odd-one-out rule spanned it at `width:auto` and
 pushed it right - so it hung on a line of its own beneath two tidy pairs.
-The odd one out is **Find it**, which belongs to neither pair, so it is
-`.alone` and takes the line; `.pairs` cancels the generic rule and lets
-Delete fill its cell beside + Another bottle. **The class goes on at
-CREATION**, not onto the appended button: four lines in `showBottle`, which
-is at its allowance, and the ratchet does not go up (30f).
+It is **two lines of its own shape**: Pour it and Share it take HALVES, and
+Find it, + Another and Delete share the line below in THIRDS. Six columns
+is what lets one row hold both - three apiece above, two apiece below - and
+the generic rule had to be BEATEN rather than followed, which these do on
+order, weighing the same. **The classes go on at CREATION**, not onto the
+appended buttons: `showBottle` is at its allowance and the ratchet does not
+go up (30f).
+
+- **AND THE LABEL SHORTENED TO "+ ANOTHER", measured rather than guessed.**
+  A third of that row is 105px and "+ Another bottle" needs 129, so it wraps
+  to two lines - and a grid cell that stretches stretches its neighbours, so
+  **all three buttons go from 44px tall to 59**. Nothing is clipped, so no
+  check here can see it: it is a judgement, and the measurement is why. On a
+  bottle's page what another one is OF is not in doubt. `L.addBottleSay` is
+  the one place the words live.
 
 - **A LONE BUTTON THAT DOES NOT FILL ITS LINE IS NOW A CHECK**, 300 to 301.
   Filling the line is the test rather than being alone on it: an odd one out
   is often right, it just has to look chosen. It reads BUTTONS only, because
   a row may also carry an explaining sentence and a line holding prose is
-  not a button left hanging.
+  not a button left hanging. The mutant that puts the five-in-two-columns
+  layout back reports `68 of 272px: "Delete"`, which is the thing that was
+  looked at. **AND A NARROWER MUTANT PASSED AND WAS WRONG**: dropping only
+  the thirds left the generic span-all rule in charge, so Delete filled the
+  line and there was nothing to fail.
 - **AND IT FOUND A SECOND ONE ON ITS FIRST RUN.** The entry card's "why you
   would press it" sentence sat BETWEEN the two buttons, so each was alone on
   a line at the wide width - and it was an **inline style**, which no check

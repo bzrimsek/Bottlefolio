@@ -13006,8 +13006,8 @@ sec('§181 the App use tab names controls that exist');
        were moved into the section each belongs to. The help now describes
        that layout, so the labels it names have to keep existing — this is
        the same check that caught "Correct these details" and "Change". */
-    ['Find it',               'Poured, Find it, Another bottle'],
-    ['+ Another bottle',      'Poured, Find it, Another bottle'],
+    ['Find it',               'Find it, + Another'],
+    ['+ Another',             'Find it, + Another'],
     /* "Edit details" since 2026-09-15, beside Edit tasting notes. */
     ['Edit details',          'Look up, Edit details, Delete'],
     ['Delete',                'Look up, Edit details, Delete']
@@ -21986,7 +21986,7 @@ sec('§281 a bottle in context');
       typeof L.bottleFacts(notMine, Object.assign({ z: notMine }, cat), bs), 'string');
   }
   eq('and its page offers to add it rather than another',
-    [L.addBottleSay(0), L.addBottleSay(2)], ['+ Add to your shelf', '+ Another bottle']);
+    [L.addBottleSay(0), L.addBottleSay(2)], ['+ Add to your shelf', '+ Another']);
 
   /* ADDING A BOTTLE YOU ALREADY OWN IS ADDING A BOTTLE. The add form used
      to refuse it and name the Shelf as the place to do it instead, which
