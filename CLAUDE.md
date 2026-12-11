@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,505 assertions
+node killer-bs-test.js    # 9,522 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2231,6 +2231,52 @@ and the control looked dead.
   cannot tell a cleared list from a redrawn page, which is the entire
   fault; the mutant reports *"after Clear the list the page still offers the
   button and still shows the words"*, which is what BZ photographed.
+
+**AND STARTING A NEW CONVERSATION DESTROYED THE OLD ONE WITH NOTHING SAYING
+IT HAD EXISTED** (2026-12-11, *"where does the last convo with cooper go? I
+said start a new and there is no evidence on how to get back to the prior"*).
+`startNewGuideChat` wrote `S.guide = L.guideFresh()` and saved at once. The
+confirm did say the words could not be brought back, so the app was honest -
+and the toast said *"Started again"* with no Undo, which this app offers for
+a pour and a score.
+
+- **THE LAST THREE ARE PARKED, AND THE TAB ROW IS THE EVIDENCE.**
+  `L.guidePark` puts the one you are in away rather than destroying it,
+  `L.GUIDE_PAST_MAX` is three, and `L.guideTabs` is the table `tabChips`
+  draws - the one door that draws all three tab rows in this app, now four.
+- **A CONVERSATION IS NAMED BY THE FIRST THING YOU SAID.** Cooper opens
+  every thread himself, so his first line is a greeting and says nothing
+  about which conversation this is. **A date cannot do this job**: two
+  conversations on one day read identically and you would have to open one
+  to tell them apart. `L.GUIDE_LABEL_MAX` is 16, which is what four chips
+  share at 390px.
+- **A GREETING IS NOT A CONVERSATION**, and that is the same question
+  `L.guideCanClear` already asks - so `L.guidePark` asks it through that
+  door rather than spelling it again. It also means **the label always
+  exists**, which is why no timestamp and no migration were needed.
+- **SWITCHING IS A SWAP, NOT A RESHUFFLE.** The one you open becomes the
+  conversation you are in and the one you leave takes THE SLOT IT VACATED.
+  Parking it at the front instead moved every label on the row, so the chip
+  you pressed last is somewhere else next time you look - **a tab that moves
+  when you press it is not a tab.**
+- **AND THE QUESTION IS ASKED ONLY WHERE SOMETHING IS LOST.**
+  `L.guideAskOnNew` answers nothing until the list is full, and then names
+  the conversation that would go, by its own words. A question asked when
+  nothing is at stake teaches people to press through the ones that matter.
+- **THE WHOLE OF IT IS SCREEN CODE AND THE SUITE CAN SEE NONE OF IT** (rule
+  30) - the row, the write, the redraw. The walk drives it as CLICKS on the
+  real chips and the mutant that destroys the thread reports five failures,
+  one of them in BZ's own words: *"nothing on the screen says a past
+  conversation exists"*.
+- **AND MY OWN CHECK BROKE THE APP'S MODAL HOST.** "Any modal on screen is
+  somebody else's" is right - a step measuring *did this ask me something*
+  cannot tell its own modal from one an earlier step left standing - but
+  `#modal` is a SINGLE PERSISTENT node in the markup, so removing it left
+  every later `confirmAsk` writing into null. `closeModal()` is the door,
+  and the overlay's `on` class is the question.
+- **AND `privacy.html` SAID "the last forty turns and no more"**, which was
+  true of one conversation and understates four. Every claim on that page is
+  read off the code, so it moved with it.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

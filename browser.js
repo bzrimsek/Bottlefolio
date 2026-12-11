@@ -7032,47 +7032,123 @@ function step(n) {
     }
   }
 
-  step('the conversation can be put down');
-  /* The thread is kept on the device now, so without this it is the one
-     thing in the app nobody can undo. Driven as a CLICK on the real chip,
-     because a named control is a thing somebody presses. */
+  step('a conversation put down can be got back to');
+  /* Starting another used to DESTROY the one you were in, with nothing on
+     the screen saying a past conversation existed ("I said start a new and
+     there is no evidence on how to get back to the prior"). The whole of
+     this is screen code - the tab row, the write, the redraw - so the
+     assertion suite cannot see any of it. Driven as CLICKS on the real
+     chips, because a named control is a thing somebody presses. */
   {
     const out = await page.evaluate(async () => {
-      const chips = () => [...document.querySelectorAll('#guideChips .chip')]
+      const chips = id => [...document.querySelectorAll('#' + id + ' .chip')]
         .map(c => c.textContent);
+      const press = (id, want) =>
+        [...document.querySelectorAll('#' + id + ' .chip')]
+          .filter(c => c.textContent === want)[0];
+      const disk = () => {
+        const one = localStorage.getItem('kb.guide');
+        const many = localStorage.getItem('kb.guidePast');
+        return { now: one ? JSON.parse(one) : null,
+          past: many ? JSON.parse(many) : null };
+      };
+      const mine = c => ((c && c.thread) || [])
+        .filter(t => t && t.who === 'you').map(t => t.text);
       S.guide = L.guideFresh();
+      S.guidePast = [];
       renderGuide();
-      const quiet = chips().indexOf('Start a new conversation') >= 0;
+      const quiet = chips('guideChips').indexOf('Start a new conversation') >= 0;
+      const bareRow = document.getElementById('guideTabRow');
+      const rowOnOne = !!bareRow && !bareRow.hidden;
       youSaid('what is a sherry bomb');
       cooperSay('A sherry-cask whisky.');
       renderGuide();
-      const offered = [...document.querySelectorAll('#guideChips .chip')]
-        .filter(c => c.textContent === 'Start a new conversation')[0];
+      const offered = press('guideChips', 'Start a new conversation');
       if (!offered) return { quiet: quiet, offered: false };
+      /* ANY MODAL ON SCREEN IS SOMEBODY ELSE'S. A step that measures
+         "did this ask me something" cannot tell its own modal from one an
+         earlier step left standing - which is what it read the first time
+         this ran. Closed through closeModal, the app's one door: #modal is
+         a single PERSISTENT host in the markup, so removing the node left
+         every later confirmAsk writing into null. */
+      closeModal();
+      const asking = () =>
+        document.getElementById('overlay').classList.contains('on');
       offered.click();
-      const yes = [...document.querySelectorAll('.modal button')]
-        .filter(b => /start again/i.test(b.textContent))[0];
-      if (!yes) return { quiet: quiet, offered: true, asked: false };
-      yes.click();
       await new Promise(r => setTimeout(r, 30));
-      const raw = localStorage.getItem('kb.guide');
-      const disk = raw ? JSON.parse(raw) : null;
-      return { quiet: quiet, offered: true, asked: true,
-        mine: (disk && disk.thread || []).filter(t => t.who === 'you').length,
-        stillOffered: chips().indexOf('Start a new conversation') >= 0 };
+      /* NOTHING IS LOST YET, so nothing is asked. */
+      const askedEarly = asking();
+      const after = disk();
+      const tabs = chips('guideTabRow');
+      const label = L.guideLabel((after.past || [])[0]);
+      const back = press('guideTabRow', label);
+      if (!back) {
+        return { quiet: quiet, offered: true, askedEarly: askedEarly,
+          tabs: tabs, label: label, parked: mine((after.past || [])[0]),
+          nowHas: mine(after.now), back: false };
+      }
+      back.click();
+      await new Promise(r => setTimeout(r, 30));
+      const re = disk();
+      /* AND FULL, IT ASKS - which is the one case a word is lost. */
+      S.guidePast = [1, 2, 3].map(n => ({ stage: 'chat', answers: {},
+        thread: [{ who: 'cooper', text: 'Aye?' },
+          { who: 'you', text: 'kept ' + n }] }));
+      S.guide = L.guideFresh();
+      youSaid('and this one');
+      renderGuide();
+      const again = press('guideChips', 'Start a new conversation');
+      if (again) again.click();
+      await new Promise(r => setTimeout(r, 30));
+      const said = asking()
+        ? document.getElementById('modal').textContent : '';
+      const askedFull = /drops the oldest/.test(said);
+      const names = said.indexOf('kept 3') > 0;
+      closeModal();
+      return { quiet: quiet, offered: true, askedEarly: askedEarly,
+        rowOnOne: rowOnOne, tabs: tabs, label: label,
+        parked: mine((after.past || [])[0]), nowHas: mine(after.now),
+        back: true, gotBack: mine(re.now),
+        askedFull: askedFull, names: names };
     });
     if (out.quiet) {
-      failures.push('it offered to clear a conversation nobody had started');
+      failures.push('it offered to start again on a conversation nobody had');
+    }
+    if (out.rowOnOne) {
+      failures.push('it drew a tab row with only the conversation you are in');
     }
     if (!out.offered) { failures.push('no way to put the conversation down'); }
-    else if (!out.asked) { failures.push('it cleared without asking first'); }
     else {
-      if (out.mine !== 0) {
-        failures.push('cleared, and the disk still holds ' + out.mine
-          + ' of your own turn(s)');
+      if (out.askedEarly) {
+        failures.push('it asked before anything could be lost');
       }
-      if (out.stillOffered) {
-        failures.push('it still offers to clear an empty conversation');
+      /* THE WORDS SURVIVED, which is the fault: they used to be destroyed. */
+      if ((out.parked || []).indexOf('what is a sherry bomb') < 0) {
+        failures.push('starting again did not keep the conversation: parked '
+          + JSON.stringify(out.parked));
+      }
+      if ((out.nowHas || []).length) {
+        failures.push('it started again and the new conversation already '
+          + 'holds ' + out.nowHas.length + ' of your turn(s)');
+      }
+      if (!out.label) {
+        failures.push('the parked conversation has no words to name it by');
+      }
+      if ((out.tabs || []).length < 2) {
+        failures.push('nothing on the screen says a past conversation '
+          + 'exists: tabs ' + JSON.stringify(out.tabs));
+      }
+      if (!out.back) {
+        failures.push('no tab for the conversation just put down ('
+          + out.label + '), tabs ' + JSON.stringify(out.tabs));
+      } else if ((out.gotBack || []).indexOf('what is a sherry bomb') < 0) {
+        failures.push('pressing the tab did not bring the conversation back: '
+          + JSON.stringify(out.gotBack));
+      }
+      if (!out.askedFull) {
+        failures.push('full, it dropped the oldest without asking');
+      } else if (!out.names) {
+        failures.push('it asked, without saying which conversation would go');
       }
     }
   }

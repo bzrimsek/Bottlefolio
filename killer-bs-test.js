@@ -19019,7 +19019,64 @@ sec('§242 the guided tasting');
         L.shelfEnd('proof', cat, held).bottles.length <= L.GUIDE_END_N, true);
     }
 
-    eq('a reply that is not a sentence is not an answer',
+    /* THE LAST FEW CONVERSATIONS, REACHABLE. Starting another used to destroy
+     the one you were in ("I said start a new and there is no
+     evidence on how to get back to the prior"). */
+  {
+    const said = t => ({ thread: [{ who: 'cooper', text: 'Aye?' },
+      { who: 'you', text: t }] });
+    const greet = { thread: [{ who: 'cooper', text: 'Aye?' }] };
+    eq('a conversation is called by the first thing YOU said',
+      L.guideLabel(said('what is peat')), 'what is peat');
+    eq('and his greeting is never the label',
+      L.guideLabel(greet), '');
+    eq('a long opening is trimmed to fit the chip',
+      L.guideLabel(said('what three ryes should I share tonight')),
+      'what three ryes\u2026');
+    /* A GREETING IS NOT A CONVERSATION. Parking one would spend a tab on
+       nothing and put an unlabelled chip on the row. */
+    eq('a thread nobody spoke into is not kept', L.guidePark(greet, []), []);
+    const three = [said('a'), said('b'), said('c')];
+    eq('the newest is first and the oldest falls off at the cap',
+      L.guidePark(said('d'), three).map(L.guideLabel),
+      ['d', 'a', 'b']);
+    eq('so it never keeps more than it promises',
+      L.guidePark(said('e'), three).length, L.GUIDE_PAST_MAX);
+    eq('the row is the one you are in, then the rest',
+      L.guideTabs(three), [['now', 'Now'], ['0', 'a'], ['1', 'b'],
+        ['2', 'c']]);
+    eq('and a row of one tab is no row at all',
+      L.guideTabs([]).length, 1);
+    /* A TAB THAT MOVES WHEN YOU PRESS IT IS NOT A TAB. */
+    {
+      const moved = L.guideSwitch(said('now'), three, '1');
+      eq('the one you open becomes the conversation you are in',
+        L.guideLabel(moved.current), 'b');
+      eq('and the one you leave takes the slot it vacated, so no tab moves',
+        moved.past.map(L.guideLabel), ['a', 'now', 'c']);
+      eq('leaving a greeting behind simply frees the slot',
+        L.guideSwitch(greet, three, '1').past
+          .map(L.guideLabel), ['a', 'c']);
+      eq('and a tab that is not there switches to nothing',
+        [L.guideSwitch(said('x'), three, '9'),
+         L.guideSwitch(said('x'), three, 'now')], [null, null]);
+      /* SWITCHING CANNOT LOSE A CONVERSATION, which is the whole promise:
+         four threads go in and four come out. */
+      eq('nothing is lost in the swap',
+        1 + L.guideSwitch(said('now'), three, '1').past.length, 4);
+    }
+    /* AND IT ASKS ONLY WHERE SOMETHING IS LOST. */
+    eq('starting another costs nothing until the list is full',
+      [L.guideAskOnNew(said('x'), []),
+       L.guideAskOnNew(said('x'), three.slice(0, 2))], [null, null]);
+    eq('and a greeting is never worth a question',
+      L.guideAskOnNew(greet, three), null);
+    eq('full, it names the one that would go',
+      /drops the oldest/.test(L.guideAskOnNew(said('x'), three) || ''), true);
+    eq('by its own words, so you know which',
+      L.guideAskOnNew(said('x'), three).indexOf('"c"') > 0, true);
+  }
+  eq('a reply that is not a sentence is not an answer',
       [L.guideReply({ said: 'Aye.' }), L.guideReply({ said: '  ' }),
         L.guideReply({}), L.guideReply(null)],
       ['Aye.', null, null, null]);

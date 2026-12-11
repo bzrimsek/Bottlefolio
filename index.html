@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.17  Build 2026-12-11 01:58 PM ET
+     Version : v2.10.18  Build 2026-12-11 02:37 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.18  2026-12-11  Cooper keeps your last three conversations, and the tab row is the evidence they exist.
 // v2.10.17  2026-12-11  Four faults BZ found by using the app, and the checks that could not see any of them.
 // v2.10.16  2026-12-11  A setting that decides what is offered has to reach the controls that offer it ("if off, should not be n the type selector").
 // v2.10.15  2026-12-11  The slot machine asked no door at all ("and these are not whiskey really", of a payout reading Standard Proof Cinnamon Spiced Whiskey).
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.11  2026-12-11  A button says the verb, and "it" is the first thing to go ("can we just say Pour?
 // v2.10.10  2026-12-11  A shelf row's colour now says what the row does not ("with type and proof in the list, what makes the most sense for the user?").
 // v2.10.9  2026-12-10  A bottle's actions are two lines instead of three ("could Find, Add, Delete fit one line?").
-// v2.10.8  2026-12-10  A bottle's actions are three groups and not five buttons in a queue ("add and delete are a pair.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3887,8 +3887,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.17';
-const BUILD_TIME  = '2026-12-11 01:58 PM ET';
+const APP_VERSION = '2.10.18';
+const BUILD_TIME  = '2026-12-11 02:37 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10614,8 +10614,11 @@ L.FEATURES = [
       + 'picks it up where you left it \u2014 the last forty turns, on this '
       + 'device only: it is not copied to your account or your other '
       + 'phones, and deleting your account erases it. '
-      + 'Start a new conversation clears it, and asks first because '
-      + 'nothing else keeps a copy. The tab is off '
+      + 'Start a new conversation puts the one you are in away rather than '
+      + 'destroying it: the tabs above the thread hold your last three, '
+      + 'labeled with the first thing you said, and pressing one carries '
+      + 'that conversation on where it left off. Only the oldest is ever '
+      + 'dropped, and that is the one time it asks first. The tab is off '
       + 'until you switch it on in Settings.' },
   { term: 'Learn', src: 'this tab',
     def: 'Four groups: this one, the tasting vocabulary, how whiskey is made, and what every field in your data means. The search crosses all four. The library sits at the top of the tab, because this is where what the app knows is read rather than changed — Open the library to search every whisky it holds.' } ] },
@@ -29849,6 +29852,85 @@ L.guideFresh = function () {
   return { stage: 'chat', thread: [], answers: {} };
 };
 
+/* HOW MANY PAST CONVERSATIONS ARE KEPT, beside the one you are in. Four
+   chips is what a 390px tab row holds without scrolling sideways, which
+   this app does nowhere else. */
+L.GUIDE_PAST_MAX = 3;
+
+/* AND HOW LONG A TAB'S WORDS MAY BE. Four chips share the width. */
+L.GUIDE_LABEL_MAX = 16;
+
+/* WHAT TO CALL A CONVERSATION: THE FIRST THING YOU SAID. Cooper opens every
+   thread himself, so his first line is a greeting and says nothing about
+   which conversation this is - yours is the half you would recognise it by.
+   A date cannot do this job: two conversations on one day read identically
+   and you would have to open one to tell them apart. Empty where you never
+   spoke, which is what L.guidePark refuses to keep. */
+L.guideLabel = function (conv) {
+  /* THE CONVERSATION, not its thread. These four doors all take the whole
+     conversation, because that is what the screen holds and what the list
+     stores; L.guideCanClear takes a thread and keeps its own callers. */
+  const mine = (((conv || {}).thread) || [])
+    .filter(t => t && t.who === 'you')[0];
+  const said = String((mine || {}).text || '').replace(/\s+/g, ' ').trim();
+  if (!said) return '';
+  return said.length > L.GUIDE_LABEL_MAX
+    ? said.slice(0, L.GUIDE_LABEL_MAX - 1).trim() + '\u2026' : said;
+};
+
+/* PUTTING A CONVERSATION AWAY RATHER THAN DESTROYING IT. A thread nobody
+   spoke into is a greeting and is not kept - which is the same question
+   L.guideCanClear asks, so it is asked through it rather than spelled
+   again. The newest is first, and past the cap the oldest falls off: "the
+   last few" is the promise, not "all of them". */
+L.guidePark = function (conv, past) {
+  const keep = (past || []).slice();
+  if (!L.guideCanClear((conv || {}).thread)) return keep;
+  return [conv].concat(keep).slice(0, L.GUIDE_PAST_MAX);
+};
+
+/* THE TAB ROW, as the table tabChips draws - the one door that draws all
+   three tab rows in this app. The conversation you are in is always first
+   and is always called Now, because it is the only one with no words of
+   its own yet. */
+L.guideTabs = function (past) {
+  return [['now', 'Now']].concat((past || [])
+    .map((t, i) => [String(i), L.guideLabel(t)])
+    .filter(x => x[1]));
+};
+
+/* SWITCHING TO ONE, AS A SWAP. The one you open becomes the conversation
+   you are in and the one you are leaving takes the SLOT IT VACATED - not
+   the front of the list. A tab that moves when you press it is not a tab:
+   parking the old one at the front reshuffled every label on the row, so
+   the chip you pressed last is somewhere else next time you look.
+   A conversation nobody spoke into leaves no slot behind, because
+   L.guidePark will not keep one - so the tab simply goes. */
+L.guideSwitch = function (current, past, id) {
+  const list = (past || []).slice();
+  const i = Number(id);
+  if (!(i >= 0) || i >= list.length) return null;
+  const want = list[i];
+  if (L.guideCanClear((current || {}).thread)) list[i] = current;
+  else list.splice(i, 1);
+  return { current: want, past: list };
+};
+
+/* WHAT TO ASK BEFORE STARTING A NEW ONE, or nothing where nothing is lost.
+   The old question said the words could not be brought back, which was true
+   of one conversation and is now true only of the oldest, and only once the
+   list is full. A question asked when nothing is at stake teaches people to
+   press through the ones that matter. */
+L.guideAskOnNew = function (conv, past) {
+  if (!L.guideCanClear((conv || {}).thread)) return null;
+  const list = (past || []);
+  if (list.length < L.GUIDE_PAST_MAX) return null;
+  const lost = L.guideLabel(list[list.length - 1]);
+  return 'This keeps your last ' + L.GUIDE_PAST_MAX + ' conversations, so '
+    + 'starting another drops the oldest' + (lost ? ' \u2014 "' + lost + '"' : '')
+    + '. It is kept on this device only, so it cannot be brought back.';
+};
+
 /* WHETHER THERE IS A CONVERSATION TO CLEAR. Cooper opens every empty
    thread with a line of his own, so a thread of one is a thread nobody has
    said anything into - and offering to clear it would be offering to
@@ -41386,6 +41468,7 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
                against the shape standing here, so a key with no default is
                a key whose shape is never checked. */
             guide: L.guideFresh(),
+            guidePast: [],
             // When this device last changed anything. Compared against the
             // account's own stamp so a first load cannot replace newer
             // local work with an older copy from the server.
@@ -41665,6 +41748,10 @@ const KEYS = ['tasteAB',
               /* Cooper's conversation. Capped by L.guideThread, this
                  device only - see guideWrote. */
               'guide',
+              /* AND THE LAST FEW BEFORE IT. Device-local for the same
+                 reason the current one is: a thread is forty turns of
+                 prose and SYNC_KEYS pushes on every save. */
+              'guidePast',
               'history', 'edits', 'custom', 'deleted', 'customFlights',
               'bottles', 'lookupUrl', 'wish', 'displayName', 'findable',
               'deadGaps', 'proposals', 'log', 'barSort', 'favs',
@@ -50484,6 +50571,12 @@ function renderGuide() {
     const mast = el('div', 'brand flightmast');
     mast.id = 'guideMast';
     box.appendChild(mast);
+    /* THE CONVERSATIONS YOU CAN GET BACK TO. Above the thread and below
+       the mast, because the thread scrolls inside itself and a row that
+       scrolls away is not a tab row. */
+    const tb = el('div', 'chiprow');
+    tb.id = 'guideTabRow';
+    box.appendChild(tb);
     const th = el('div', 'thread');
     th.id = 'guideThread';
     const ch = el('div', 'chiprow');
@@ -50494,6 +50587,7 @@ function renderGuide() {
     box.appendChild(guideInput());
   }
   guideMast(g);
+  guideTabRow();
   guideTranscript(document.getElementById('guideThread'), g);
   guideReplies(document.getElementById('guideChips'), g);
   guideAsking(g);
@@ -50580,10 +50674,33 @@ function guideWrote(who, text) {
   save_(true);
 }
 
-/* PUTTING THE CONVERSATION DOWN. Through L.guideFresh like every other
-   reset, and saved at once rather than on the next turn - a thread cleared
-   and then abandoned must not come back on the next load. */
+/* THE CONVERSATIONS YOU CAN GET BACK TO, through tabChips like the other
+   three tab rows. NOTHING IS DRAWN WITH ONE TAB: a row reading "Now" on its
+   own says nothing and stutters against the mast above it, the same rule
+   the shelf follows on a bare shelf. */
+function guideTabRow() {
+  const row = document.getElementById('guideTabRow');
+  if (!row) return;
+  const tabs = L.guideTabs(S.guidePast);
+  row.hidden = tabs.length < 2;
+  if (row.hidden) { row.innerHTML = ''; return; }
+  tabChips(row, tabs, 'now', id => {
+    if (id === 'now') return;
+    const moved = L.guideSwitch(S.guide, S.guidePast, id);
+    if (!moved) return;
+    S.guide = moved.current;
+    S.guidePast = moved.past;
+    save_(true);
+    renderGuide();
+  });
+}
+
+/* PUTTING THE CONVERSATION DOWN. It is PARKED rather than destroyed - the
+   last few are kept and reachable from the tab row - and saved at once
+   rather than on the next turn, so a thread put down and then abandoned
+   cannot come back on the next load. */
 function startNewGuideChat() {
+  S.guidePast = L.guidePark(S.guide, S.guidePast);
   S.guide = L.guideFresh();
   save_(true);
   renderGuide();
@@ -50642,18 +50759,23 @@ function guideReplies(row, g) {
     b.onclick = () => cooperHears('taste one with me');
     row.appendChild(b);
     any = true;
-    /* AND A WAY TO PUT IT DOWN. The thread is kept on this device now, so
-       without this it is the one thing here somebody cannot undo - and it
-       is a conversation, which is exactly the kind of thing a person wants
-       to start again. It asks first, because the words are gone for good
-       and nothing else keeps a copy. */
+    /* AND A WAY TO PUT IT DOWN. It is a conversation, which is exactly the
+       kind of thing a person wants to start again - and the one you are in
+       is PARKED rather than destroyed, so the tab row above can get back to
+       it. Only the oldest of the last few is ever lost, which is the one
+       case L.guideAskOnNew asks about. */
     if (L.guideCanClear(g.thread)) {
       const c = el('button', 'chip', 'Start a new conversation');
       c.type = 'button';
-      c.onclick = () => confirmAsk(
-        'Clear what you and ' + L.GUIDE_NAME + ' have said? '
-          + 'It is kept on this device only, so it cannot be brought back.',
-        startNewGuideChat, 'Yes, start again');
+      /* ASKED ONLY WHERE SOMETHING IS LOST. Starting another now keeps
+         the one you are in, so there is nothing to warn about until the
+         list is full - and a question asked when nothing is at stake
+         teaches people to press through the ones that matter. */
+      c.onclick = () => {
+        const ask = L.guideAskOnNew(g, S.guidePast);
+        if (!ask) return startNewGuideChat();
+        confirmAsk(ask, startNewGuideChat, 'Yes, start again');
+      };
       row.appendChild(c);
     }
   }
@@ -68317,7 +68439,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.17</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.18</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

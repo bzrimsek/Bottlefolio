@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1251 |
+| functions | 1256 |
 | tables | 276 |
-| carrying a stated purpose | 1425 |
+| carrying a stated purpose | 1430 |
 
 ## Tables
 
@@ -663,6 +663,7 @@ QUESTION, not the name you were going to use.
 - **`L.guestSeedName`** — WHERE THE LADDER STARTS FOR SOMEBODY YOU HAVE POURED FOR BEFORE
 - **`L.guestsHere`** — The guests still to be named as guests, leaving out the ones who are
 - **`L.guestsHereNone`** — WHY THE GUEST LIST AT A FLIGHT IS EMPTY, which is two different facts and
+- **`L.guideAskOnNew`** — WHAT TO ASK BEFORE STARTING A NEW ONE, or nothing where nothing is lost.
 - **`L.guideBook`** — BUILT, NOT STORED
 - **`L.guideBookRef`** — A NAME FOR THE BOOK, so it can be sent once and referred to after
 - **`L.guideCanClear`** — WHETHER THERE IS A CONVERSATION TO CLEAR
@@ -673,9 +674,11 @@ QUESTION, not the name you were going to use.
 - **`L.guideGround`** — Which bottles the guide may answer about, asked of the same door every
 - **`L.guideHeard`** — Everything else depends on where they are
 - **`L.guideKey`** — The key an answer is remembered under, so one question is not paid for
+- **`L.guideLabel`** — WHAT TO CALL A CONVERSATION
 - **`L.guideLessons`** — THE LESSONS, WHICH NOTHING COULD SEE
 - **`L.guideNext`** — NO METER. A bar counting six steps is a form's idea of progress; in a
 - **`L.guideNote`** — THE NOTE A TASTING WRITES
+- **`L.guidePark`** — PUTTING A CONVERSATION AWAY RATHER THAN DESTROYING IT
 - **`L.guidePickList`** — The list was the first twelve alphabetically, which on a shelf of 352 meant
 - **`L.guideReach`** — HOW FAR A BOTTLE REACHES
 - **`L.guideRecall`** — An answer already paid for, if this question has one.
@@ -687,6 +690,8 @@ QUESTION, not the name you were going to use.
 - **`L.guideScore`** — A NUMBER SAID PLAINLY WINS over any word, because somebody who answers
 - **`L.guideScoreSay`** — THE SAME FIVE ANSWERS IN HIS VOICE, since the thread is a conversation and
 - **`L.guideShelfSig`** — THE STATE OF THE SHELF IN ONE STRING
+- **`L.guideSwitch`** — SWITCHING TO ONE, AS A SWAP
+- **`L.guideTabs`** — THE TAB ROW, as the table tabChips draws - the one door that draws all
 - **`L.guideTeach`** — WHAT THE GUIDE TEACHES AT A STEP, out of Learn rather than out of itself.
 - **`L.guideThread`** — The conversation with the last turn added, capped so it cannot grow
 - **`L.guideTurn`** — WHAT GOES TO THE MODEL, as the conversation so far
