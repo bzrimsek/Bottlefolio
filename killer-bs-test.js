@@ -39763,13 +39763,25 @@ sec('\u00a7383 a lineup');
       L.proofBand(mid), bi);
   });
 
-  /* PRICE IS WITHIN A QUARTER EITHER WAY. On a $75 bottle that is $56 to
-     $94 - a number guessed to the dollar is not a game anybody wins. */
+  /* PRICE IS WITHIN A FLAT $10, NOT A SHARE OF THE PRICE. A percentage gets
+     easier exactly where the guessing is hardest, which is the dear end -
+     a quarter either way accepted $60 on an $80 bottle and called it a
+     win. Flat, it is 13% either way at the catalogue's median. */
   const priced = { name: 'Three', msrp: 75 };
-  eq('a price near enough is right',
-    L.guessVerdict(priced, { price: 60 }, ['price'], {})[0].right, true);
-  eq('and one too far is not',
-    L.guessVerdict(priced, { price: 40 }, ['price'], {})[0].right, false);
+  eq('a price inside the band is right',
+    L.guessVerdict(priced, { price: 70 }, ['price'], {})[0].right, true);
+  eq('and the far edge of it still counts',
+    L.guessVerdict(priced, { price: 85 }, ['price'], {})[0].right, true);
+  eq('a dollar outside it does not',
+    L.guessVerdict(priced, { price: 86 }, ['price'], {})[0].right, false);
+  /* WHAT THE QUARTER USED TO ALLOW: $56 to $94 on this bottle. */
+  eq('and what a quarter used to accept no longer counts',
+    L.guessVerdict(priced, { price: 60 }, ['price'], {})[0].right, false);
+  /* IT DOES NOT SOFTEN AT THE DEAR END, which is the whole reason it is
+     flat: a quarter of $500 is $125. */
+  eq('a dear bottling is held to the same $10',
+    L.guessVerdict({ name: 'Four', msrp: 500 }, { price: 560 },
+      ['price'], {})[0].right, false);
 
   /* THE CATALOGUE FILLS WHAT THE CARD DID NOT SAY, and never overrules it:
      a photographed card carries no price, so that fact can only come from

@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,690 assertions
+node killer-bs-test.js    # 9,693 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2424,6 +2424,15 @@ entry in addition to the photo?"*). Both halves were missing for the same
 reason: the only way into a lineup was a photograph, and the only thing a
 blind glass did was withhold a name until you pressed.
 
+- **AND A PRICE IS JUDGED BY A FLAT $10, NOT A SHARE OF IT** (2026-12-11,
+  *"We can band price within $10"*). A quarter either way was the first
+  answer and is too loose where it matters: measured on the 648 priced
+  entries the median is **$80**, so it accepted $60 and called that a win.
+  **A percentage gets easier exactly where the guessing is hardest** - a
+  quarter of $500 is $125 - which is why the band is flat. $10 is 13%
+  either way at the median and 10% at $100, where 70% of the catalogue
+  sits; at the 90th percentile of $210 it is tight, and 93% are under $250,
+  so it bites on few.
 - **THE THREE THINGS PEOPLE GUESS ARE THREE THINGS THE APP HOLDS.**
   Measured on the real catalogue of 824: type on 822, proof on 814, the
   maker's price on 648. `L.GUESS_ASK` is the table and **price is the
