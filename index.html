@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.26  Build 2026-12-11 09:24 PM ET
+     Version : v2.10.27  Build 2026-12-11 09:40 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.27  2026-12-11  The app's own contradiction list is documented, which it was not.
 // v2.10.26  2026-12-11  The price repair puts the figure right rather than throwing it away.
 // v2.10.25  2026-12-11  Edit details works again on the eight facts the library also holds, and a price a hundred times too big is raised as a contradiction.
 // v2.10.24  2026-12-11  A guessed price is judged by a flat $10 band rather than a quarter of the price.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.20  2026-12-11  Lineup, built.
 // v2.10.19  2026-12-11  The conversation tabs move to the bottom cluster, and every engine door now says what it is for.
 // v2.10.18  2026-12-11  Cooper keeps your last three conversations, and the tab row is the evidence they exist.
-// v2.10.17  2026-12-11  Four faults BZ found by using the app, and the checks that could not see any of them.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3968,8 +3968,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.26';
-const BUILD_TIME  = '2026-12-11 09:24 PM ET';
+const APP_VERSION = '2.10.27';
+const BUILD_TIME  = '2026-12-11 09:40 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10888,6 +10888,25 @@ L.FEATURES = [
       + 'please.' },
   { term: 'Tidy your shelf', src: 'Settings \u203a Shelf',
     def: 'Where your shelf and the library disagree, with what to do about each: bottles the library has never held, offered in one go; facts of your own that belong in the library rather than on your shelf; notes written to be read aloud beside a flight that reached the library by mistake; and flights asking for a bottle you already own under another name, which can be pointed at it. Nothing here is sent without you pressing something, and nothing is sent that an admin has not accepted.' },
+  { term: 'Show me what contradicts itself', src: 'Settings \u2039 Shelf',
+    def: 'Your own bottles whose facts disagree with each other, which is a '
+      + 'different question from Tidy your shelf above it: that one is where '
+      + 'your shelf and the library differ, this one is where a single row '
+      + 'differs from itself. The same reading the library scan makes, on your '
+      + 'shelf instead: a fact in the wrong field, a cask field holding a '
+      + 'strength or a price, a release filed against what its name says, a '
+      + 'Scotch region on something that is not Scotch, a distillery in '
+      + 'another country from the category, a strength no whiskey is bottled '
+      + 'at, a mash bill that does not total 100, and a price in four figures '
+      + 'on a standard release with no age behind it, which is usually one '
+      + 'read in cents. Opening a row goes to the bottle so you can change it; '
+      + 'nothing here changes anything on its own, because only you know which '
+      + 'of the two facts is the wrong one. Mark it correct settles every '
+      + 'fault raised on that bottle and it stays settled, so a row you have '
+      + 'already judged does not come back each time the page opens. The '
+      + 'button says Nothing contradicts itself when there is nothing to show, '
+      + 'rather than disappearing \u2014 a clean shelf and a broken check would '
+      + 'otherwise look the same.' },
   { term: 'Offer marked', src: 'the waiting list, and Tidy your shelf',
     def: 'Sends the ticked bottles to the library as offers. Every one is shown first with what it would add, and a tick can be taken off. An offer the library already holds under any spelling is refused rather than queued, so the same bottle is not reviewed twice.' },
   { term: 'Another one?', src: 'when you retire a bottle',
@@ -70040,7 +70059,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.26</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.27</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

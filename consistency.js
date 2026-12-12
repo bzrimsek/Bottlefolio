@@ -2059,6 +2059,11 @@ check('no fixed svg id is emitted by a repeated drawing',
        way in, so it is the whole of the empty state; Start it is the form's
        press, and Pour it is what the next-glass card offers. */
     'Photograph a card', 'Type the list', 'Start it', 'Blind',
+    /* THE APP'S OWN CONTRADICTION LIST, 2026-12-11. It was drawn for weeks with
+       no App use entry and no entry here, so the nine faults it raises - the
+       price read in cents among them - reached a screen nobody could look up.
+       A stale entry is caught by nothing and a MISSING one was too. */
+    'Show me what contradicts itself',
     /* Added with the location lookup on Taste, 2026-10-09. */
     'Find where I am',
     /* Added with the seven suggested flights, 2026-10-19. */
