@@ -27338,10 +27338,50 @@ sec('\u00a7355 what the library contradicts');
       L.rowFaults(dear).filter(f => f.id === 'pricebig').length, 1);
     eq('so the intake refuses a row whose price contradicts it',
       L.intakeVerdict(dear, { library: {} }).verdict, 'ask');
-    /* THE REPAIR CLEARS THE FIGURE, NOT THE CATEGORY: a four-year-old
+    /* THE REPAIR MOVES THE FIGURE, NOT THE CATEGORY: a four-year-old
        standard bourbon is an ordinary row and only the number is absurd. */
-    eq('and the repair clears the price',
+    eq('and the repair acts on the price',
       (L.faultFix('pricebig') || {}).clears, 'msrp');
+    /* AND IT PUTS THE NUMBER RIGHT RATHER THAN THROWING IT AWAY ("Clearly
+       incorrect"). The finding carries the corrected figure, so the repair
+       writes it and the row's own words say what it would become. */
+    eq('the finding carries what the price should read',
+      (L.priceFault(dear) || {}).put, 79.99);
+    eq('and its words say so, so an admin reads the number before pressing',
+      ((L.priceFault(dear) || {}).text || '').indexOf('reads as $79.99') >= 0,
+      true);
+    eq('the repair writes that figure rather than emptying the field',
+      L.mendFieldPlan(L.rowFaults(dear)
+        .filter(f => f.id === 'pricebig')
+        .map(f => ({ key: 'probe_crush', put: f.put })), 'msrp')
+        ['catalog/products/probe_crush/msrp'], 79.99);
+    /* THE LABEL IS THE PRESS ANYBODY READS, and it said Clear while the
+       number was knowable, which is what BZ called out. */
+    eq('and the button says it puts the price right',
+      (L.faultFix('pricebig') || {}).fix, 'Put the price right on');
+    /* A FINDING WHOSE FIELD IS SIMPLY JUNK STILL EMPTIES IT. caskjunk is a
+       cask field holding "43% ABV" - there is nothing to put back, and that
+       is what the emptying half of one door is for. */
+    eq('a junk-field finding carries no replacement',
+      (L.faultFix('caskjunk') || {}).fix, 'Clear the finish on');
+  }
+  /* THE WHOLE ROAD, NOT THE TWO ENDS OF IT. L.priceFault carries the corrected
+     figure and L.mendFieldPlan writes one, and the scan between them collects
+     findings into { key, text } - so dropping `put` there restores the old
+     behaviour with both ends still green. That is the call-site hole that put
+     the edit bug back with 9,708 assertions passing, one build ago, and this
+     time it is reachable without a browser. */
+  {
+    const scan = L.libraryAudit({
+      probe_crush: { name: 'Probe Crush', msrp: 7999, scar: 'standard', age: 4 }
+    }).filter(f => f.id === 'pricebig');
+    eq('the library scan raises the price', scan.length, 1);
+    const it = ((scan[0] || {}).items || [])[0] || {};
+    eq('and the row it hands the repair carries the corrected figure',
+      [it.key, it.put], ['probe_crush', 79.99]);
+    eq('so the press writes that figure into the library',
+      L.mendFieldPlan([it], 'msrp')['catalog/products/probe_crush/msrp'],
+      79.99);
   }
   eq('an empty library is not a crash', L.libraryAudit({}).length, 0);
   eq('and neither is nothing at all', L.libraryAudit(null).length, 0);
@@ -37250,8 +37290,9 @@ sec('§461 a fact in the wrong field');
     + 'judgment', L.faultFix('bondcs'), null);
   eq('nor does a mash bill that does not add up', L.faultFix('mashsum'), null);
   eq('nor a fault nobody has heard of', L.faultFix('nosuchfault'), null);
-  /* THE WRITE ITSELF: one field, nulled on every row the finding names. */
-  const plan = L.clearFieldPlan([{ key: 'a' }, { key: 'b' }], 'fin');
+  /* THE WRITE ITSELF: one field on every row the finding names, emptied where
+     the finding knows nothing better and CORRECTED where it does. */
+  const plan = L.mendFieldPlan([{ key: 'a' }, { key: 'b' }], 'fin');
   eq('every row named is cleared',
     [plan['catalog/products/a/fin'], plan['catalog/products/b/fin']],
     [null, null]);
@@ -37259,10 +37300,37 @@ sec('§461 a fact in the wrong field');
     typeof plan.stamp, 'number');
   eq('null, not an empty string, so the key is removed',
     plan['catalog/products/a/fin'] === null, true);
-  eq('nothing named, nothing written', L.clearFieldPlan([], 'fin'), {});
-  eq('no field, nothing written', L.clearFieldPlan([{ key: 'a' }], ''), {});
+  eq('nothing named, nothing written', L.mendFieldPlan([], 'fin'), {});
+  eq('no field, nothing written', L.mendFieldPlan([{ key: 'a' }], ''), {});
   eq('a row with no key is skipped',
-    Object.keys(L.clearFieldPlan([{ text: 'no key here' }], 'fin')).length, 0);
+    Object.keys(L.mendFieldPlan([{ text: 'no key here' }], 'fin')).length, 0);
+  /* AND THE HALF THAT PUTS A FACT RIGHT RATHER THAN THROWING IT AWAY. Clearing
+     a price read in cents loses a number anybody can work out, and leaves the
+     nightly fill to ask the service for the same bad one again. */
+  const mended = L.mendFieldPlan(
+    [{ key: 'a', put: 79.99 }, { key: 'b' }], 'msrp');
+  eq('a row that says what the field should read has it written',
+    mended['catalog/products/a/msrp'], 79.99);
+  eq('and a row beside it that says nothing is still emptied',
+    mended['catalog/products/b/msrp'], null);
+  /* A BLANK IS NOT A VALUE. An empty string would read as "somebody answered
+     this" the next time anything looks at the field. */
+  eq('an empty put empties the field rather than writing a blank',
+    L.mendFieldPlan([{ key: 'a', put: '' }], 'msrp')['catalog/products/a/msrp'],
+    null);
+  eq('and a zero IS a value, because a free bottling is a claim',
+    L.mendFieldPlan([{ key: 'a', put: 0 }], 'msrp')['catalog/products/a/msrp'],
+    0);
+
+  /* THE DECIMAL POINT, MOVED BACK. Safe only on a row L.priceFault has already
+     raised - the blind rule would wreck a bottle that really costs $1,200. */
+  eq('a price read in cents reads as dollars', L.priceMend(7999), 79.99);
+  eq('and so does one ending in 95', L.priceMend(3995), 39.95);
+  eq('and one ending in 99 under two thousand', L.priceMend(1699), 16.99);
+  eq('a fractional figure is rounded to the cent first, so no float dust '
+    + 'reaches a price anybody reads', L.priceMend(7999.4), 79.99);
+  eq('nothing is not a price', L.priceMend(null), null);
+  eq('and neither is a word', L.priceMend('free'), null);
 
   /* A REPAIR HAS TO REACH THE COPY THAT WOULD UNDO IT. BZ pressed Fix twice and
      watched the same seven findings come back: the library's field was cleared

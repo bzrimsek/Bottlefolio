@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1284 |
+| functions | 1285 |
 | tables | 278 |
-| carrying a stated purpose | 1553 |
+| carrying a stated purpose | 1554 |
 
 ## Tables
 
@@ -445,7 +445,6 @@ QUESTION, not the name you were going to use.
 - **`L.cleanName`** — A display name with the characters a name may not carry taken out, and
 - **`L.clearFacets`** — IN PLACE, returning the same object
 - **`L.clearFieldLocally`** — MATCHED THROUGH libKey, because an edit is filed under the bottle's NAME and
-- **`L.clearFieldPlan`** — NULL, not an empty string
 - **`L.clearOldVerdicts`** — THE OLD WORDS, CLEARED
 - **`L.collectorLine`** — The line under the portrait title - the collector rather than the
 - **`L.collidedCustom`** — TWO PRODUCTS, ONE WHISKY
@@ -959,6 +958,7 @@ QUESTION, not the name you were going to use.
 - **`L.matchWords`** — The words two names are compared by
 - **`L.mayReplace`** — MAY A LOOKUP WRITE HERE? A blank, or something a model put there
 - **`L.median`** — The middle of a set of numbers.
+- **`L.mendFieldPlan`** — The library write that repairs a mechanical fault
 - **`L.mergeCatalog`** — The catalogue the app runs
 - **`L.mergeContribution`** — Whether an offered entry can join the library, and as what.
 - **`L.mergedInto`** — Where a library key ended up after it was merged away, following the
@@ -1155,7 +1155,8 @@ QUESTION, not the name you were going to use.
 - **`L.premiumText`** — UNDER retail, a discount, and must not read as a premium.
 - **`L.prepareImport`** — An imported file read into rows this app can act on, each one marked
 - **`L.priceBand`** — Occasion, said the way a host says it rather than the way a receipt does.
-- **`L.priceFault`** — Whether an entry's price contradicts what it says it is
+- **`L.priceFault`** — Whether an entry's price contradicts what it says it is - four figures on a
+- **`L.priceMend`** — The figure a price read in cents should have carried.
 - **`L.priceVerdict`** — Is this a good price, for THIS shelf.
 - **`L.probeCandidates`** — Whose shelves to ask about, the people already seen first and the
 - **`L.project`** — A longitude and latitude as the map's own coordinates.

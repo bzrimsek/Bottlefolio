@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.25  Build 2026-12-11 08:57 PM ET
+     Version : v2.10.26  Build 2026-12-11 09:24 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.26  2026-12-11  The price repair puts the figure right rather than throwing it away.
 // v2.10.25  2026-12-11  Edit details works again on the eight facts the library also holds, and a price a hundred times too big is raised as a contradiction.
 // v2.10.24  2026-12-11  A guessed price is judged by a flat $10 band rather than a quarter of the price.
 // v2.10.23  2026-12-11  A blind glass asks you to guess what it is before it tells you, and a tasting card can be typed instead of photographed.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.19  2026-12-11  The conversation tabs move to the bottom cluster, and every engine door now says what it is for.
 // v2.10.18  2026-12-11  Cooper keeps your last three conversations, and the tab row is the evidence they exist.
 // v2.10.17  2026-12-11  Four faults BZ found by using the app, and the checks that could not see any of them.
-// v2.10.16  2026-12-11  A setting that decides what is offered has to reach the controls that offer it ("if off, should not be n the type selector").
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3968,8 +3968,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.25';
-const BUILD_TIME  = '2026-12-11 08:57 PM ET';
+const APP_VERSION = '2.10.26';
+const BUILD_TIME  = '2026-12-11 09:24 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10789,7 +10789,7 @@ L.FEATURES = [
   { term: 'Sharing what was poured', src: 'nothing to do \u2014 it follows a flight',
     def: 'When you log a flight you pick who was there, and the evening travels to them. A bottle they own is logged as a pour on their shelf; being there was the consent. A bottle they do not own is offered to their wishlist with the proof, the cask and the note, still under the name of whoever wrote it. Each guest’s own device applies it, so someone not on the list has nothing to read.' },
   { term: 'Scan the library for inconsistencies', src: 'the admin page',
-    def: 'Reads the whole library and reports what contradicts itself: the same whiskey under two names, a proof or size stranded in the name, one distillery spelled two ways, entries too bare to use, a mash bill that does not total 100, a Scotch region on something that is not Scotch, a name that states one style while the row stores another, a proof outside what whiskey is bottled at, a price in four figures on a standard release with no age behind it, and an entry with no distillery. Nothing is changed: some findings are correct and best left alone.' },
+    def: 'Reads the whole library and reports what contradicts itself: the same whiskey under two names, a proof or size stranded in the name, one distillery spelled two ways, entries too bare to use, a mash bill that does not total 100, a Scotch region on something that is not Scotch, a name that states one style while the row stores another, a proof outside what whiskey is bottled at, a price in four figures on a standard release with no age behind it, and an entry with no distillery. Nothing is changed until you press a repair: most empty the field that is wrong, and a price read in cents offers the figure it should have carried, which each row names.' },
   { term: 'How offers are sorted', src: 'the admin page',
     def: 'Everything offered is judged before you see it. Four answers. Go in: complete, contradicting nothing, and nothing like it already there. Go in and be filled: the same, short of a proof, a category or a note. Add nothing: no name, already in, removed before, or merged away. Need you: a judgment the search could not settle. Two people offering one bottle are merged, and only a field they state differently is a question.' },
   { term: 'Look up the ones it cannot settle', src: 'the admin page',
@@ -26441,11 +26441,9 @@ L.libraryAudit = function (byKey, reviewed, now, brands, ref, homes) {
   /* These findings are L.rowFaults - one row, one verdict, shared with the
      intake's door. `faults` collects them in one walk of the library. */
   const faults = {};
-  rows.forEach(r => {
-    L.rowFaults(r, homes).forEach(f => {
-      (faults[f.id] = faults[f.id] || []).push({ key: r._key, text: f.text });
-    });
-  });
+  rows.forEach(r => L.rowFaults(r, homes).forEach(f =>
+    (faults[f.id] = faults[f.id] || [])
+      .push({ key: r._key, text: f.text, put: f.put })));
 
   /* EVERY ROW FAULT, DECLARED ONCE. Five faults added in v2.6.63 were collected
      here and silently dropped because nobody wrote their add() lines, so the
@@ -26908,11 +26906,14 @@ L.ROW_FAULT_SAYS = [
     why: 'A standard release is one anybody can walk in and buy, and an age '
       + 'is what makes a whisky cost this much. Saying both at that price '
       + 'contradicts itself, and a price a hundred times too big is usually '
-      + 'one read in cents.',
+      + 'one read in cents - so the repair moves the decimal point back '
+      + 'rather than clearing the number. Each row says what it would read.',
     /* THE PRICE IS THE WRONG FACT, not the category: a four-year-old
        standard bourbon is an ordinary row and only the figure is absurd.
-       Clearing it loses a number nobody should trust. */
-    clears: 'msrp', fix: 'Clear the price on' },
+       AND THE RIGHT FIGURE IS KNOWN, so the repair writes it rather than
+       emptying the field - L.priceMend carries it on every row the finding
+       names, and each row's words say what it would become. */
+    clears: 'msrp', fix: 'Put the price right on' },
   { id: 'scarsays',
     one: ' entry is filed as a release its name disagrees with',
     many: ' entries are filed as releases their names disagree with',
@@ -26999,19 +27000,35 @@ L.ROW_FAULT_SAYS = [
       + 'rest is undisclosed and the entry should say so.' }
 ];
 
-/* THE WRITE THAT REPAIRS A FAULT WHOSE REPAIR IS MECHANICAL. One field, cleared
-   on every row the finding names - the field is wrong rather than merely odd, so
-   there is nothing to weigh row by row ("unclear on what to do
-   and not row by row edit/ask").
+/* THE WRITE THAT REPAIRS A FAULT WHOSE REPAIR IS MECHANICAL. One field on every
+   row the finding names - the field is wrong rather than merely odd, so there is
+   nothing to weigh row by row ("unclear on what to do and not row by row
+   edit/ask").
 
-   NULL, not an empty string: Firebase removes a key set to null, and an empty
-   string is a value that later reads as "somebody answered this". */
-L.clearFieldPlan = function (items, field) {
+   IT WRITES A VALUE WHERE THE FINDING KNOWS ONE, AND EMPTIES THE FIELD
+   OTHERWISE. It was named clearFieldPlan and only ever wrote null, which was
+   the right repair for a finish holding a scarcity - the field is junk and
+   there is nothing to put back. A price read in cents is not that: 7999 IS
+   79.99, and clearing it throws a knowable fact away and leaves the nightly
+   fill to ask the service for the same bad number again. A name that says
+   "clear" while writing 79.99 is the kind of lie that costs a day, so the door
+   is named for what it does.
+
+   NULL, not an empty string, for the emptying half: Firebase removes a key set
+   to null, and an empty string is a value that later reads as "somebody
+   answered this".
+
+   The library write that repairs a mechanical fault: the corrected value where
+   the finding knows one, an emptied field where it does not. */
+L.mendFieldPlan = function (items, field) {
   const out = {};
   if (!field) return out;
   (items || []).forEach(it => {
     const k = it && (it.key || it.k);
-    if (k) out['catalog/products/' + k + '/' + field] = null;
+    if (!k) return;
+    const put = it.put;
+    out['catalog/products/' + k + '/' + field] =
+      (put === undefined || put === null || put === '') ? null : put;
   });
   if (!Object.keys(out).length) return {};
   out.stamp = Date.now();
@@ -28345,8 +28362,29 @@ L.proofFaultSay = function (p) {
 L.PRICE_ODD = 1000;
 L.PRICE_ODD_AGE = 10;
 
-/* Whether an entry's price contradicts what it says it is: four figures on
-   a standard release with no age behind it. */
+/* THE CORRECTED FIGURE, WHERE THE FAULT IS A LOST DECIMAL POINT. Clearing the
+   price was the first repair and it threw a knowable fact away ("Clearly
+   incorrect"): 7999 IS 79.99, and an entry left blank is one the nightly fill
+   asks the service for again - which is where the bad number came from.
+
+   DIVIDING IS SAFE HERE AND NOWHERE ELSE. The blind rule would wreck Blade and
+   Bow 30 at 1200; this runs only on a row L.priceFault has already raised, so
+   the entry has itself said it is a standard release with no age behind it.
+   Rounded to the cent first, because a divide on a fractional price leaves
+   dust a figure anybody reads must not carry.
+
+   IT IS A PROPOSAL AND NEVER A WRITE. An admin presses it, one row or the
+   batch, and may decline - a finding is judged once, the way a bottler's
+   genuine disagreement is.
+
+   The figure a price read in cents should have carried. */
+L.priceMend = function (n) {
+  const v = L.toNum(n);
+  return v === null ? null : Math.round(v) / 100;
+};
+
+/* Whether an entry's price contradicts what it says it is - four figures on a
+   standard release with no age behind it - and what it should read instead. */
 L.priceFault = function (r) {
   const p = r || {};
   const n = L.toNum(p.msrp);
@@ -28358,10 +28396,14 @@ L.priceFault = function (r) {
      contradiction a reader can act on - an unaged row says only that
      nothing justifies the figure. */
   const old = age !== null ? age + '-year-old ' : '';
-  return { id: 'pricebig',
+  /* THE ROW SAYS WHAT IT WOULD BECOME, so an admin reads the number before
+     pressing rather than after. */
+  const put = L.priceMend(n);
+  return { id: 'pricebig', put: put,
     say: 'a standard ' + old + 'release at $' + n,
     text: p.name + ' \u2014 $' + n + ', filed standard'
-      + (age !== null ? ' at ' + age + ' years' : ' with no age') };
+      + (age !== null ? ' at ' + age + ' years' : ' with no age')
+      + ' \u2014 reads as $' + put };
 };
 
 L.rowFaults = function (r, houses) {
@@ -69998,7 +70040,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.25</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.26</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

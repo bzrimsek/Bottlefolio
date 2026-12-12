@@ -4130,16 +4130,22 @@ function mendRowButton(f, it, again) {
   b.onclick = () => {
     buttonWorking(b, '…');
     ref(NODE.shared)
-      .update(A.L.fbEncodePaths(A.L.clearFieldPlan([it], mend.clears)))
+      .update(A.L.fbEncodePaths(A.L.mendFieldPlan([it], mend.clears)))
       .then(() => {
-        appLog('library: cleared ' + mend.clears + ' on ' + it.key);
+        /* WHAT IT WROTE, not "cleared": a finding carrying a `put` corrects
+           the field and one without it empties the field, and a log line
+           that says the wrong one of those is a line nobody can trust. */
+        appLog('library: ' + mend.clears + ' on ' + it.key + ' \u2014 '
+          + (it.put === undefined || it.put === null || it.put === ''
+            ? 'cleared' : 'set to ' + it.put));
         /* MOVED: index.html also cleared the same field on the admin's own
            shelf row, so their copy would not publish the fault straight
            back. Nothing on this page holds a shelf row, and nothing on this
            page publishes a shelf - everybody offers now, and an offer for a
            bottle the library already holds is refused. */
         LIB.products = null;
-        toast('Cleared');
+        toast(it.put === undefined || it.put === null || it.put === ''
+          ? 'Cleared' : 'Put right');
         again();
       })
       .catch(e2 => { b.disabled = false; b.textContent = 'Fix'; toast(sayError(e2)); });
@@ -4164,18 +4170,18 @@ function mendButton(f, bulk, again) {
   if (!mend) return;
   const fx = el('button', 'chip', mend.fix + ' ' + f.items.length);
   fx.onclick = () => {
-    const plan = A.L.clearFieldPlan(f.items, mend.clears);
-    if (!Object.keys(plan).length) { toast('Nothing to clear'); return; }
-    buttonWorking(fx, 'Clearing\u2026');
+    const plan = A.L.mendFieldPlan(f.items, mend.clears);
+    if (!Object.keys(plan).length) { toast('Nothing to repair'); return; }
+    buttonWorking(fx, 'Writing\u2026');
     ref(NODE.shared)
       .update(A.L.fbEncodePaths(plan))
       .then(() => {
-        appLog('library: cleared ' + mend.clears + ' on ' + f.items.length
+        appLog('library: repaired ' + mend.clears + ' on ' + f.items.length
           + ' entr' + (f.items.length === 1 ? 'y' : 'ies'));
         /* MOVED, for the reason mendRowButton gives: no shelf here, and
            no path from a shelf that writes the library. */
         LIB.products = null;
-        toast('Cleared ' + f.items.length);
+        toast('Repaired ' + f.items.length);
         again();
       })
       .catch(e2 => {

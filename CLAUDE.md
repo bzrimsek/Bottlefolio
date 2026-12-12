@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,708 assertions
+node killer-bs-test.js    # 9,726 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -531,7 +531,7 @@ nothing on the screen saying why.
   your shelf still offers it, which is the road a correction already had.
 - **THE CALL SITE IS WHERE NO ASSERTION CAN REACH.** The engine rule is
   asserted and a mutant reds it — and dropping `S.edits` from
-  `rebuildCatalog`'s call restores the entire bug with **9,708 assertions,
+  `rebuildCatalog`'s call restores the entire bug with **9,726 assertions,
   `lint.js` and all 152 consistency checks green**, measured. So the walk
   presses the real control: open a bottle the library prices, Edit details,
   type a figure, Save, and read what the PAGE says. **And the first run of
@@ -2222,6 +2222,50 @@ and even turns an ABV into one; a price it accepts anywhere from 1 to
   `consistency.js` allows ±0.2 MB and the figure said 3.01 against a real
   3.2101 — the gate was green twenty minutes earlier and roughly 5KB of
   this build crossed it. Both papers say 3.21 now.
+
+**AND A REPAIR THAT THROWS AWAY A KNOWABLE FACT IS NOT A REPAIR** (2026-12-11,
+*"Clearly incorrect."*). The price fault shipped with **Clear the price on**,
+which is the repair every other row fault has - and the other rows have it
+because their field is JUNK. `caskjunk` is a cask field holding `43% ABV`:
+there is nothing to put back. **7999 IS 79.99**, and clearing it loses a number
+anybody can work out, leaves the entry blank, and hands it to `libfill.js` to
+ask the service for the same bad figure again tonight.
+
+- **DIVIDING IS SAFE ONLY BEHIND THE FAULT.** This file's own note said there
+  is no safe way to spot the decimal point, and that is true of a BLIND rule -
+  `/100` on anything ending in 99 wrecks Blade and Bow 30 at 1200.
+  `L.priceMend` runs only on a row `L.priceFault` has already raised, so the
+  entry has itself said it is a standard release with no age behind it. On the
+  three it raises the answer is $79.99, $39.95 and $16.99.
+- **THE FINDING CARRIES THE VALUE; THE DOOR DOES NOT COMPUTE IT.** A finding
+  item was `{ key, text }` and is `{ key, text, put }` - so one write door
+  serves both repairs, and no table needs a function in it. A finding with no
+  `put` empties the field exactly as before, which is what kept eight other
+  faults unchanged.
+- **AND THE NAME HAD TO MOVE WITH THE BEHAVIOUR.** A door named `clearFieldPlan`
+  writing 79.99 is the kind of lie that costs a day, so it is `L.mendFieldPlan`.
+  `L.clearFieldLocally` KEPT its name: it still only clears, and renaming a
+  function nothing calls is risk for nothing.
+- **A ZERO IS A VALUE AND A BLANK IS NOT.** `put: 0` writes 0, because a free
+  bottling is a claim; `put: ''` empties the field, because an empty string
+  later reads as "somebody answered this". The same line `S.edits` draws.
+- **THE MIDDLE OF THE ROAD IS WHERE NO ASSERTION REACHED LAST TIME.** Both ends
+  were testable - the fault carries the figure, the plan writes one - and
+  dropping `put` from the collector inside `libraryAudit` restores the old
+  behaviour with both ends green. That is the call-site hole that put the edit
+  bug back one build ago with 9,708 assertions passing; here it is reachable
+  without a browser, so the suite drives `L.libraryAudit` and asserts the item
+  the press is handed. The mutant reds two assertions.
+- **AND THE COMMENT EXPLAINING IT COULD NOT STAY INSIDE THE FUNCTION.**
+  `libraryAudit` sat at its 130-line allowance, and a two-line note took it to
+  132 - a long comment inside a function counts toward its ceiling. The note
+  belongs on `mendFieldPlan` anyway, and collapsing the fault walk to an arrow
+  chain brought the function to **129**. The ratchet comes down (30f).
+- **`doors.js` TAKES THE FIRST LINE OF THE LAST PARAGRAPH**, so both new doors
+  first read as *"NULL, not an empty string, for the emptying half"* and *"IT IS
+  A PROPOSAL AND NEVER A WRITE"* - true sentences that say nothing about what
+  the function is for. A closing line that states the purpose is the fix, and it
+  is the second time in two builds this has been got wrong.
 
 **A CATEGORY IS A PLACE, AND NOTHING CHECKED IT** (2026-12-11, *"in admin I
 found a number of bottles that had mismatched data - mostly were scotch
