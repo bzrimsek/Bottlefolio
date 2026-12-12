@@ -2064,6 +2064,21 @@ check('no fixed svg id is emitted by a repeated drawing',
        price read in cents among them - reached a screen nobody could look up.
        A stale entry is caught by nothing and a MISSING one was too. */
     'Show me what contradicts itself',
+    /* THE TWENTY-NINE THE LIST HAD NEVER HEARD OF, 2026-12-11, found by the
+       check below reading the app instead of this list. Thirteen were already
+       described in App use and simply sat on no list, so nothing checked
+       whether the app still drew them; sixteen were described nowhere at all -
+       most of Settings, including both import doors, both exports, clearing
+       the shelf, resetting your changes and signing in. */
+    'Edit details', 'Look it up', 'Have a look',
+    'Put them back on my shelf', 'Show me which', 'Count the shelf',
+    'Mark bottles open or sealed', 'Photo import', 'Data import',
+    'Check the import', 'Export to a spreadsheet', 'Export for importing back',
+    'Import what you paid', 'Clear my shelf', 'Look further', 'Log it',
+    'Not this time', 'I bought it', 'Reset my changes', 'Sign out',
+    'Sign in with Google', 'Delete account', 'Open the sheet', 'Copy the log',
+    'Clear it', 'Check for an update', 'Force a clean reload',
+    'Show me the log', 'Send it',
     /* Added with the location lookup on Taste, 2026-10-09. */
     'Find where I am',
     /* Added with the seven suggested flights, 2026-10-19. */
@@ -2314,6 +2329,92 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('no control is described that the app does not draw',
     CONTROLS.filter(c => !draws(c))
       .map(c => c + ' - on the list, and nothing in the app draws it'));
+  /* AND THE LIST'S OWN BLIND SPOT, which is how it came to miss one.
+
+     THE FAULT, 2026-12-11: "Show me what contradicts itself" had been drawn
+     on Settings for weeks with no App use entry and no entry on the list -
+     so the nine faults it raises reached a screen nobody could look up. The
+     two checks above are both ABOUT the list: one asks whether a name on it
+     is documented, the other whether a name on it is still drawn. Neither
+     can ask the question that mattered, because a control nobody added is
+     a control neither of them has heard of. A curated list can only check
+     what somebody remembered to curate.
+
+     SO THIS READS THE APP AND NOT THE LIST. Every button the screens build
+     with a literal label must be on the list, which then puts it under both
+     checks above. Three structural exclusions, and each one is a rule rather
+     than a name:
+
+     A LABEL OF ONE WORD is an icon or a verb in a row of controls, and
+     check 21's own line is that a chip or an icon is not something anybody
+     looks up.
+
+     A `chip` IS NOT LOOKED UP either, same line. It is a filter, a tab or a
+     pick - read in the row it sits in.
+
+     A `wide` BUTTON FILLS A DIALOG, so it is read with the sentence above
+     it: "Delete it" and "Keep it" are a pair answering one question, not two
+     controls somebody searches the help for. 60 of the 98 undocumented
+     labels were this, measured before the rule was written.
+
+     AND A DISMISSAL SAYS ONLY "no". A button whose only act is closeModal
+     carries no behaviour to document. Detected rather than allowed, because
+     a named exemption for each one would be the curation this check exists
+     to stop needing.
+
+     What is left is 20 labels, and 16 of them were real: Photo import, Data
+     import, Clear my shelf, Reset my changes, Show me the log and the rest -
+     named controls on Settings cards, none of them in the help. */
+  {
+    const screens = src.indexOf('   STATE + RENDER');
+    const lines = src.split('\n');
+    /* THE ENCLOSING FUNCTION, so a finding says where to look rather than
+       only what is missing. */
+    const fnAt = [];
+    const fre = /\nfunction ([A-Za-z0-9_]+)\s*\(/g;
+    let f;
+    while ((f = fre.exec(src))) fnAt.push([f.index, f[1]]);
+    const owner = i => {
+      let n = '(top level)';
+      for (const [at2, nm] of fnAt) { if (at2 < i) n = nm; else break; }
+      return n;
+    };
+    /* A BUTTON WHOSE ONLY ACT IS CLOSING THE DIALOG. The handler sits on the
+       line after the button in every case here, which is what makes this
+       readable from the source at all. */
+    const dismiss = i => {
+      const ln = src.slice(0, i).split('\n').length;
+      return /\.onclick = closeModal;/.test(lines[ln] || '');
+    };
+    const ALLOW_UNLISTED = [
+      /* The other half of the taste-restart question, read with the sentence
+         that poses it - its partner "Keep them" is a dismissal and is caught
+         by the rule above, so only this one needs naming. */
+      'Start over',
+      /* A way back to the screen you came from, not a control with any
+         behaviour of its own. */
+      '\\u2039 What to look for'
+    ];
+    const unlisted = [];
+    const bre = /el\('button',\s*'([^']*)',\s*'([^']{2,40})'\)/g;
+    let m;
+    while ((m = bre.exec(src))) {
+      if (m.index < screens) continue;
+      const cls = m[1], label = m[2];
+      if (label.indexOf(' ') < 0) continue;
+      if (/\bchip\b/.test(cls) || /\bwide\b/.test(cls)) continue;
+      if (dismiss(m.index)) continue;
+      if (CONTROLS.indexOf(label) >= 0) continue;
+      if (ALLOW_UNLISTED.indexOf(label) >= 0) continue;
+      unlisted.push(label + ' - drawn by ' + owner(m.index)
+        + ', on no list, so nothing checks whether the help knows it');
+    }
+    check('no named button is missing from the list', unlisted);
+    /* AND THE ALLOWANCES MAY NOT ROT, the way every other allowance here is
+       held: a name that is no longer drawn is a name to delete. */
+    check('the unlisted-button allowances are all still drawn',
+      ALLOW_UNLISTED.filter(c => !draws(c)));
+  }
   /* THE CREDIT THE LICENCE ASKS FOR, guarded where it actually lives.
      Wikipedia's list of Scottish distilleries is CC BY-SA 4.0 and the palate
      vocabulary is a 1994 paper whose authors ask to be told what was done

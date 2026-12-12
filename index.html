@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.27  Build 2026-12-11 09:40 PM ET
+     Version : v2.10.28  Build 2026-12-11 10:00 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.28  2026-12-11  A curated list can only check what somebody remembered to curate, so the check reads the app now.
 // v2.10.27  2026-12-11  The app's own contradiction list is documented, which it was not.
 // v2.10.26  2026-12-11  The price repair puts the figure right rather than throwing it away.
 // v2.10.25  2026-12-11  Edit details works again on the eight facts the library also holds, and a price a hundred times too big is raised as a contradiction.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.21  2026-12-11  A mutant rule set that deletes a named field's rule proves nothing on a bounded node.
 // v2.10.20  2026-12-11  Lineup, built.
 // v2.10.19  2026-12-11  The conversation tabs move to the bottom cluster, and every engine door now says what it is for.
-// v2.10.18  2026-12-11  Cooper keeps your last three conversations, and the tab row is the evidence they exist.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3968,8 +3968,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.27';
-const BUILD_TIME  = '2026-12-11 09:40 PM ET';
+const APP_VERSION = '2.10.28';
+const BUILD_TIME  = '2026-12-11 10:00 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10888,6 +10888,38 @@ L.FEATURES = [
       + 'please.' },
   { term: 'Tidy your shelf', src: 'Settings \u203a Shelf',
     def: 'Where your shelf and the library disagree, with what to do about each: bottles the library has never held, offered in one go; facts of your own that belong in the library rather than on your shelf; notes written to be read aloud beside a flight that reached the library by mistake; and flights asking for a bottle you already own under another name, which can be pointed at it. Nothing here is sent without you pressing something, and nothing is sent that an admin has not accepted.' },
+  { term: 'Have a look', src: 'Settings \u2039 Shelf',
+    def: 'Opens Tidy your shelf \u2014 bottles the library has never held, facts of yours that belong in it, and flights asking for a bottle you own.' },
+  { term: 'Put them back on my shelf', src: 'Settings \u2039 Shelf',
+    def: 'A name where a key should be, or a key a merge left behind. It files each one under its proper key, which is where every other bottle of that whisky already is. It appears only when there is something to file.' },
+  { term: 'Show me which', src: 'Settings \u2039 Shelf',
+    def: 'Lists the bottlings your shelf holds under two entries at once. They are listed and never merged: two entries that both exist are both legitimate places to file a bottle, and only you can say which you mean.' },
+  { term: 'Photo import', src: 'Settings \u2039 Shelf',
+    def: 'Point the camera at the shelf. It reads what it can see and gives you a list to select from. Nothing is added until you say so.' },
+  { term: 'Data import', src: 'Settings \u2039 Shelf',
+    def: 'A CSV from Only Drams, a spreadsheet of your own, or an export from here. Check the import, beside it, reads what the import left behind.' },
+  { term: 'Export to a spreadsheet', src: 'Settings \u2039 Shelf',
+    def: 'Every bottle and every column \u2014 the mash bill, the barcode, the tasting notes, one row per bottle. For reading elsewhere; Export for importing back is the one to use if the file is coming home.' },
+  { term: 'Export for importing back', src: 'Settings \u2039 Shelf',
+    def: 'Only the columns the importer reads, so the file can come back into this app or another copy of it.' },
+  { term: 'Import what you paid', src: 'Settings \u2039 Shelf',
+    def: 'Prices only, matched to bottles you already have. Nothing else on the row is touched.' },
+  { term: 'Clear my shelf', src: 'Settings \u2039 Shelf',
+    def: 'Empties the shelf so you can import again. Your flights, pours and wishlist stay, and the library is untouched. It asks first, and signed in it clears the account as well as this browser.' },
+  { term: 'Reset my changes', src: 'Settings \u2039 Account',
+    def: 'Puts you back on the shipped catalog: your edits, your own entries, what you deleted, your flights and your history go. The shipped shelf itself is untouched \u2014 only the layers on top. It asks first.' },
+  { term: 'Sign in with Google', src: 'Settings \u2039 Account',
+    def: 'Keeps the shelf on your account rather than in one browser, reaches it from your phone, and lets you share it with a buddy. It is the only way in; there is no password here to forget.' },
+  { term: 'Open the sheet', src: 'Settings \u2039 Shelf',
+    def: 'Opens the Google Sheet copy of your shelf in Drive, in a new tab. It is there only while that switch is on.' },
+  { term: 'Check for an update', src: 'Settings \u2039 Help',
+    def: 'Asks whether a newer build has been published and installs it if so. Nothing on your shelf changes.' },
+  { term: 'Force a clean reload', src: 'Settings \u2039 Help',
+    def: 'Loads a fresh copy of the app, throwing away the cached one and the worker that serves it. Your shelf loses nothing \u2014 it lives in this browser and on your account. It is for a phone stuck on an old build, which is why it is drawn ghosted rather than as the obvious thing to press.' },
+  { term: 'Show me the log', src: 'Settings \u2039 Help',
+    def: 'What the app last did and what it knows about itself, including what a failed lookup returned. Copyable in one tap, and nothing in it changes your shelf.' },
+  { term: 'Send it', src: 'Settings \u2039 Help',
+    def: 'Sends what you have written about a problem. It lands in the log next to what the app was doing at the time, so a problem does not need a second round of questions. Your shelf, notes and prices stay where they are.' },
   { term: 'Show me what contradicts itself', src: 'Settings \u2039 Shelf',
     def: 'Your own bottles whose facts disagree with each other, which is a '
       + 'different question from Tidy your shelf above it: that one is where '
@@ -70059,7 +70091,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.27</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.28</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

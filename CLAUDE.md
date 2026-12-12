@@ -262,7 +262,7 @@ check locally is worth removing: it teaches you to ignore red.
 python3 audit.py index.html  # the named lock matches index.html
 node killer-bs-test.js    # 9,726 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 152 wiring checks, incl. rules copied twice
+node consistency.js       # 154 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -2266,6 +2266,51 @@ ask the service for the same bad figure again tonight.
   A PROPOSAL AND NEVER A WRITE"* - true sentences that say nothing about what
   the function is for. A closing line that states the purpose is the fix, and it
   is the second time in two builds this has been got wrong.
+
+**A CURATED LIST CAN ONLY CHECK WHAT SOMEBODY REMEMBERED TO CURATE**
+(2026-12-11, *"Did you update the App Use with the new feature and other
+recent updates?"*). Two checks guarded named controls and both were ABOUT
+the list: one asked whether a name on it is documented, the other whether a
+name on it is still drawn. Neither could ask the question that mattered -
+**a control nobody added is a control neither of them has heard of.** `Show
+me what contradicts itself` had been on Settings for weeks with no App use
+entry and no entry on the list, so the nine faults it raises reached a
+screen nobody could look up.
+
+- **SO THE NEW CHECK READS THE APP AND NOT THE LIST**, and found **29**
+  named buttons the list had never heard of. Thirteen were already described
+  in App use and simply sat on no list, so nothing checked whether the app
+  still drew them; **sixteen were described nowhere at all** - both import
+  doors, both exports, clearing the shelf, resetting your changes, signing
+  in, the log, the update check. Most of Settings.
+- **EVERY EXCLUSION IS A RULE RATHER THAN A NAME**, which is the whole
+  difference between this and the list it backs up. A one-word label is a
+  verb in a row of controls; a `chip` is a filter, a tab or a pick, read in
+  the row it sits in - both are check 21's own line, that a chip or an icon
+  is not something anybody looks up. **A `wide` BUTTON FILLS A DIALOG** and
+  is read with the sentence above it: *Delete it* and *Keep it* are a pair
+  answering one question, not two controls somebody searches the help for.
+  Measured before the rule was written: **60 of the 98** undocumented labels
+  were wide.
+- **AND A DISMISSAL SAYS ONLY "no"** - a button whose only act is
+  `closeModal` carries no behaviour to document. Detected rather than
+  allowed, because a named exemption for each one would be exactly the
+  curation this check exists to stop needing. Two allowances are left,
+  each with its reason, and a second check fails one that stops being drawn.
+- **THE LABEL IS NOT THE WHOLE TEST - THE CLASSES ARE.** `Sign in with
+  Google` is drawn TWICE: `btn wide btn-gold` in the sheet that asks you to
+  sign in, and `btn btn-sm btn-gold` as a card control on Settings. The
+  first is a dialog's answer and the second is a named control, and only the
+  class string tells them apart.
+- **AND THREE OF MY OWN MEASUREMENTS OF THIS WERE WRONG BEFORE ONE WAS
+  RIGHT.** The help is not one array - the check reads a contiguous slice
+  from `L.FEATURES` to `L.REFERENCE`, and a scan that concatenated the four
+  doc groups still missed what sits between them. Worse, a bracket-depth
+  parse of `CONTROLS` ended early on a `[` inside its own comments and
+  reported that a name I had just added was absent. **The mutants were the
+  only trustworthy evidence**: appending a letter to an App use term left
+  the phrase still inside it and passed, which is a guard satisfied by the
+  sentence meant to break it.
 
 **A CATEGORY IS A PLACE, AND NOTHING CHECKED IT** (2026-12-11, *"in admin I
 found a number of bottles that had mismatched data - mostly were scotch
