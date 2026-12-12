@@ -7537,6 +7537,131 @@ function step(n) {
     }
   }
 
+  step('a lineup can be edited and put down');
+  /* THE WHOLE OF IT IS SCREEN CODE AND THE SUITE CAN SEE NONE OF IT (rule
+     30): the two controls, the sheet opening on a record that exists, the
+     write back to the SAME id. A lineup had ONE write site and no door to
+     change or remove it, so a card a machine had misread was permanent -
+     and a missing control is not a bad mark, so all 348 layout checks
+     passed over it. */
+  {
+    const out = await page.evaluate(() => {
+      const keep = { lineups: S.lineups, mine: S.lineupMine,
+        open: LINEUP.open, where: POUR.where };
+      try {
+        const rec = L.lineupNew({ title: 'Walk Edit', days: 3, blind: false,
+          ask: [], pours: [{ name: 'Walk A' }, { name: 'Walk B' },
+            { name: 'Walk C' }] });
+        if (!rec) return { why: 'the engine would not build the lineup' };
+        S.lineups = { 'walk:2': rec };
+        /* A GLASS ALREADY DRUNK, at the slot the edit MOVES - which is the
+           half that cannot be proved on an untouched lineup. */
+        S.lineupMine = L.lineupMark({}, 'walk:2', 2, 1700000000000);
+        LINEUP.open = 'walk:2';
+        show('scr-pour');
+        renderPourWhere();
+        const tab = Array.prototype.slice.call(
+          document.querySelectorAll('#pourWhere .chip'))
+          .filter(c => (c.title || c.textContent).trim() === 'Lineup')[0];
+        if (!tab) return { why: 'no Lineup tab on the pour screen' };
+        tab.click();
+        const panel = document.getElementById('lineupBody');
+        if (!panel || panel.hidden) {
+          return { why: 'the tab did not open the panel' };
+        }
+        /* SCOPED TO THE PANEL: every pour panel stays in the DOM when
+           hidden, so a document-wide search presses somebody else's
+           button. */
+        const inPanel = w => Array.prototype.slice.call(
+          panel.querySelectorAll('button'))
+          .filter(b => b.textContent.trim() === w)[0];
+        const ed = inPanel('Edit the card');
+        if (!ed) return { why: 'no Edit the card on a lineup I built' };
+        ed.click();
+        const m = document.getElementById('modal');
+        const ti = m && m.querySelector('input.field');
+        const ta = m && m.querySelector('textarea.field');
+        if (!ti || !ta) return { why: 'Edit the card opened no sheet' };
+        const titleShown = ti.value;
+        const cardShown = ta.value;
+        /* THE CARD REORDERED AND SHORTENED, which is what moves a slot. */
+        ta.value = 'Walk C\nWalk A';
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+        const save = Array.prototype.slice.call(m.querySelectorAll('button'))
+          .filter(b => b.textContent.trim() === 'Save it')[0];
+        if (!save) return { why: 'the sheet offers no Save it' };
+        save.click();
+        const ids = Object.keys(S.lineups);
+        const now = S.lineups['walk:2'] || {};
+        const moved = L.lineupTasted(S.lineupMine, 'walk:2', 0);
+        const oldSlot = L.lineupTasted(S.lineupMine, 'walk:2', 2);
+        /* AND PUTTING IT DOWN. */
+        renderLineup();
+        const rm = inPanel('Start over');
+        if (!rm) return { why: 'no Start over on a lineup I built' };
+        rm.click();
+        const asked = !!document.querySelector('.overlay.on');
+        const yes = Array.prototype.slice.call(
+          (document.getElementById('modal') || document)
+            .querySelectorAll('button'))
+          .filter(b => b.textContent.trim() === 'Yes, put it down')[0];
+        if (!yes) return { why: 'Start over did not ask before destroying it' };
+        yes.click();
+        const left = lineupsAll().filter(r => r.id === 'walk:2').length;
+        const stamped = !!(S.lineups['walk:2'] || {}).off;
+        const stillThere = 'walk:2' in (S.lineups || {});
+        return { titleShown: titleShown, cardShown: cardShown,
+                 ids: ids.length, names: (now.pours || []).map(p => p.name),
+                 moved: moved, oldSlot: oldSlot, asked: asked,
+                 left: left, stamped: stamped, stillThere: stillThere };
+      } finally {
+        closeModal();
+        S.lineups = keep.lineups;
+        S.lineupMine = keep.mine;
+        LINEUP.open = keep.open;
+        POUR.where = keep.where;
+        save_();
+        renderPourWhere();
+      }
+    });
+    if (out.why) failures.push('lineup edit: ' + out.why);
+    else {
+      if (out.titleShown !== 'Walk Edit') {
+        failures.push('lineup edit: the sheet opened showing the title as "'
+          + out.titleShown + '" rather than the one the lineup has');
+      }
+      if (out.cardShown.indexOf('Walk A') < 0) {
+        failures.push('lineup edit: the sheet opened without the card in it');
+      }
+      if (out.ids !== 1) {
+        failures.push('lineup edit: saving made a second lineup rather than '
+          + 'rewriting the one being edited (' + out.ids + ' now)');
+      }
+      if (String(out.names) !== 'Walk C,Walk A') {
+        failures.push('lineup edit: the card saved as ' + out.names);
+      }
+      if (!out.moved) {
+        failures.push('lineup edit: the glass already drunk did not move '
+          + 'with its bottling, so it now points at a different whisky');
+      }
+      if (out.oldSlot) {
+        failures.push('lineup edit: the glass is recorded at its old slot '
+          + 'as well, so it is drunk twice');
+      }
+      if (!out.asked) {
+        failures.push('lineup edit: Start over destroyed it without asking');
+      }
+      if (out.left) {
+        failures.push('lineup edit: after Start over the lineup is still '
+          + 'on the list');
+      }
+      if (!out.stamped || !out.stillThere) {
+        failures.push('lineup edit: Start over removed the key rather than '
+          + 'stamping it, so the other device merges it straight back');
+      }
+    }
+  }
+
   step('a stored null does not become the state');
   /* typeof null is 'object', so a stored null passed every test in load()
      and replaced an object default with nothing - leaving the next reader

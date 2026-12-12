@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,733 assertions
+node killer-bs-test.js    # 9,761 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 156 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2955,6 +2955,63 @@ one person.
   "William" share none - correctly, since a looser rung starts guessing at
   nicknames. The host says it himself through the picker's *This is one of my
   buddies*, which is the door that exists for exactly this.
+
+**THE CARD WAS READ AND THE SHEET THREW THE READING AWAY** (2026-12-12,
+*"The card I scanned a had all three data points."* — of a glass reporting
+*Type — you said scotch, and the app holds none for this one*, and the same
+of proof and price). Three faults under one symptom, and only measuring them
+apart separated them.
+
+- **THE SHEET IS A LIST OF NAMES ON PURPOSE, and `retell()` runs on open.**
+  `lineupBuildSheet` pre-fills its textarea with `list.map(p => p.name)` and
+  re-reads it on every keystroke through `L.lineupFromLines`, which builds
+  name-only rows — so the type and proof the photograph DID read lived
+  until the sheet opened and no further. `L.lineupKeepFacts` puts them back
+  on a line that still names it. **It is not `L.lineupResolve`**, which
+  answers a different question: that one fills blanks from the CATALOGUE and
+  stamps the catalogue's key onto the pour, and a card's row is not a
+  bottling the app holds — inventing a key there would tell every later
+  reader the glass came off the shelf.
+- **AND THE SERVICE WAS NEVER ASKED FOR A PRICE.** `shelf.gs`'s item shape
+  is name, dist, proof, age, sub, pour, sure, fill — no price at all — so
+  `L.lineupFromRead` had nothing to keep and the one guess the catalogue
+  most often cannot answer was unanswerable. Asked for now in whole units,
+  **only where it is printed beside that bottling and never estimated**,
+  because the app grades somebody against it. `GS_BUILD` moves to 2.6.15 in
+  all three places.
+- **AND A LINEUP HAD ONE WRITE SITE AND NO DOOR TO CHANGE OR REMOVE IT**
+  (*"I have no way to edit and fix"*, *"I also can't delete a lineup and
+  start over"*). `S.lineups[id] = rec` was the only write in the file: no
+  edit, no delete, so a card a machine had misread was permanent. **Edit the
+  card** reopens the SAME sheet — a second one would be the same eight
+  decisions written twice (30d) — and **Start over** puts it down.
+- **THE REMOVAL IS A STAMP, because `lineups` is in `SYNC_MERGE`.**
+  `mergeSyncValue` ends in `Object.assign(local, remote)`, so a deleted key
+  comes straight back from the other device's copy; `L.lineupDrop` writes
+  `off` and **`L.lineupOk` refuses it**, which is the one door `lineupsAll`
+  already asks of every record — so a dropped card leaves the tab row, the
+  list and every count without a second place deciding what counts as gone.
+  The shared copy IS a real delete: it sits under this account's own node
+  and every reader re-reads that node on load.
+- **AND THE GLASSES ALREADY DRUNK HAD TO MOVE WITH THE CARD.** Progress is
+  keyed by lineup and then by SLOT NUMBER, so a line inserted or taken out
+  would leave a recorded pour against a different whisky — somebody told
+  they have drunk something they have not. `L.lineupRemap` matches by NAME:
+  a bottling still on the card keeps its record at its new place, one taken
+  off loses it rather than being parked on a neighbour, and a name appearing
+  twice on one card is two glasses, so a slot already claimed is not claimed
+  again. **Nothing already drunk is re-judged**, because `L.lineupFact` asks
+  the pour's own facts before the catalogue.
+- **AND THE FORM DID NOT SHOW WHAT IT HELD.** `ti.value` and `ai.value` were
+  never set — harmless while every lineup started blank, and the moment the
+  sheet opens on one that exists an empty title box over a record that has a
+  title reads as having lost it.
+- **THE WHOLE OF IT IS SCREEN CODE AND THE SUITE CAN SEE NONE OF IT** (rule
+  30), so the walk presses both real buttons: a missing control is not a bad
+  mark, and all 348 layout checks passed over a lineup with no way out of
+  it. The mutants are the progress not moving, the id being minted again,
+  the key being deleted rather than stamped, and `lineupOk` ignoring the
+  stamp.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

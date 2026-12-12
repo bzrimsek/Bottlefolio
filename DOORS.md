@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1286 |
+| functions | 1289 |
 | tables | 278 |
-| carrying a stated purpose | 1555 |
+| carrying a stated purpose | 1557 |
 
 ## Tables
 
@@ -864,10 +864,12 @@ QUESTION, not the name you were going to use.
 - **`L.likelyToLike`** — What somebody would probably enjoy that is not already theirs, read
 - **`L.lineupAsks`** — WHAT THIS LINEUP ASKS, and it answers nothing for a lineup that is not
 - **`L.lineupDayOf`** — WHICH DAY A GLASS BELONGS TO, counted from one
+- **`L.lineupDrop`** — PUTTING A LINEUP DOWN
 - **`L.lineupFact`** — THE FACT A GUESS IS GRADED AGAINST
 - **`L.lineupFromLines`** — A TYPED CARD, one bottling a line
 - **`L.lineupFromRead`** — THE POURS A PHOTOGRAPHED CARD GIVES
 - **`L.lineupGuess`** — WHAT YOU SAID IT WAS
+- **`L.lineupKeepFacts`** — WHAT THE CARD ITSELF SAID, put back on a line that still names it.
 - **`L.lineupMark`** — AND MARKING ONE DRUNK
 - **`L.lineupNew`** — A PLACE IS OPTIONAL AND IS NEVER INHERITED
 - **`L.lineupNext`** — THE OLDEST ONE NOT YET DRUNK, which is a DEFAULT and never a gate
@@ -877,7 +879,8 @@ QUESTION, not the name you were going to use.
 - **`L.lineupPaceSay`** — THE PACE IN WORDS, which is the half the number alone does not say.
 - **`L.lineupPour`** — A GLASS FROM A LINEUP, LOGGED
 - **`L.lineupProgress`** — HOW FAR THIS ACCOUNT HAS GOT
-- **`L.lineupResolve`** — THE FACTS A CARD CARRIES, filled in from the catalogue once, where the
+- **`L.lineupRemap`** — A CARD THAT CHANGED, AND THE GLASSES ALREADY DRUNK
+- **`L.lineupResolve`** — _no comment above it_
 - **`L.lineupSay`** — THE LINE UNDER THE TITLE
 - **`L.lineupScoreKey`** — WHAT A LINEUP GLASS'S SCORE IS KEYED ON, before it is poured as well as
 - **`L.lineupSetGuess`** — COMMITTING ONE, merged onto the slot so neither the note nor the night is

@@ -2059,6 +2059,10 @@ check('no fixed svg id is emitted by a repeated drawing',
        way in, so it is the whole of the empty state; Start it is the form's
        press, and Pour it is what the next-glass card offers. */
     'Photograph a card', 'Type the list', 'Start it', 'Blind',
+    /* AND THE TWO A CARD READ BY A MACHINE NEEDS, 2026-12-12. A lineup was
+       written once and had no door to change or remove it: one write site,
+       no edit, no delete, so a misread card was permanent. */
+    'Edit the card',
     /* THE APP'S OWN CONTRADICTION LIST, 2026-12-11. It was drawn for weeks with
        no App use entry and no entry here, so the nine faults it raises - the
        price read in cents among them - reached a screen nobody could look up.

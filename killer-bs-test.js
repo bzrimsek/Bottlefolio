@@ -32545,9 +32545,15 @@ sec('§441 a lookup asks who is asking');
      was twenty thousand lookups a day on the key. The owner is read off the
      gift node, which the rules will not accept without one, and both
      counters are read before either is spent so a refusal on the owner
-     cannot close a link that served nobody. */
+     cannot close a link that served nobody.
+     2.6.15: a card read asks for a PRICE. The item shape had none at all -
+     name, dist, proof, age, sub, pour, sure, fill - so a tasting card
+     printing a price beside each bottling had nowhere to put it, and the
+     one of the three guesses the catalogue most often cannot answer was
+     unanswerable. Only what is actually printed, in whole units, never
+     estimated: the app grades somebody against it. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.14');
+    L.GS_BUILD, '2.6.15');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so
@@ -39979,9 +39985,11 @@ sec('\u00a7383 a lineup');
   eq('a typed name picks up its key', fixed[0].k, 'k1');
   eq('and its type', fixed[0].sub, 'scotch');
   eq('and its proof', fixed[0].proof, 86);
-  /* THE PRICE IS THE ONE A CARD CAN NEVER CARRY, so filling it is what
-     makes a price guess gradeable at all. */
-  eq('and the price no card prints', fixed[0].msrp, 120);
+  /* THE PRICE IS THE ONE A TYPED CARD CANNOT CARRY, so filling it is what
+     makes a price guess gradeable at all. A PHOTOGRAPHED one often does
+     print a price, which is why the read keeps it and this fills only a
+     blank. */
+  eq('and the price a typed card cannot print', fixed[0].msrp, 120);
   /* IT NEVER OVERWRITES WHAT THE CARD SAID: a photographed card's read is
      what the host actually saw. */
   const read = L.lineupResolve([{ name: 'Lagavulin 16', sub: 'irish',
@@ -39995,6 +40003,102 @@ sec('\u00a7383 a lineup');
   eq('and with no catalogue nothing is invented',
     L.lineupResolve([{ name: 'Lagavulin 16' }], {}),
     [{ name: 'Lagavulin 16' }]);
+
+  /* AND THE CARD'S OWN READ SURVIVES THE SHEET. The list of names is
+     re-read on every keystroke, so a photographed card's type, proof and
+     price lived only until the sheet opened: a glass then reported that
+     the app holds none of the three it had just asked you to guess. */
+  const cardRead = [{ name: 'The Balvenie 12 Year Old Single Malt',
+    sub: 'scotch', proof: 86, msrp: 60 },
+    { name: 'Lagavulin 16', sub: 'scotch', proof: 86 }];
+  const kept = L.lineupKeepFacts(
+    L.lineupFromLines('The Balvenie 12 Year Old Single Malt\nLagavulin 16'),
+    cardRead);
+  eq('a re-read line keeps the type the card showed', kept[0].sub, 'scotch');
+  eq('and the proof', kept[0].proof, 86);
+  eq('and the price printed beside it', kept[0].msrp, 60);
+  /* NO KEY IS INVENTED. A card's row is not a bottling the app holds, and
+     stamping one would tell every later reader this glass came off the
+     shelf. */
+  eq('and no key is invented for it', kept[0].k, undefined);
+  eq('a card that states no price leaves the line without one',
+    kept[1].msrp, undefined);
+  /* A REAL KEY DOES TRAVEL, because that one was resolved rather than
+     invented. */
+  eq('a key the card row already carried travels',
+    L.lineupKeepFacts([{ name: 'Lagavulin 16' }],
+      [{ name: 'Lagavulin 16', k: 'k1' }])[0].k, 'k1');
+  eq('a line the card never named is left alone',
+    L.lineupKeepFacts([{ name: 'Something Else' }], cardRead),
+    [{ name: 'Something Else' }]);
+  eq('and with nothing read the lines stand',
+    L.lineupKeepFacts([{ name: 'Lagavulin 16' }], []),
+    [{ name: 'Lagavulin 16' }]);
+  eq('a null read is the same as none',
+    L.lineupKeepFacts([{ name: 'Lagavulin 16' }], null),
+    [{ name: 'Lagavulin 16' }]);
+  /* IT FILLS A BLANK AND NEVER OVERWRITES, the rule L.lineupResolve
+     follows one floor down. */
+  eq('what the line already says stands',
+    L.lineupKeepFacts([{ name: 'Lagavulin 16', proof: 114 }], cardRead)[0]
+      .proof, 114);
+  /* THE READ KEEPS A PRICE NOW. The service shape had none at all, so a
+     card printing one had nowhere to put it. */
+  eq('a card read keeps the price it printed',
+    L.lineupFromRead({ items: [{ name: 'Lagavulin 16', msrp: 60 }] })[0].msrp,
+    60);
+  eq('and takes price as the other spelling',
+    L.lineupFromRead({ items: [{ name: 'Lagavulin 16', price: 60 }] })[0].msrp,
+    60);
+  eq('a card with no price states none',
+    L.lineupFromRead({ items: [{ name: 'Lagavulin 16' }] })[0].msrp,
+    undefined);
+
+  /* A LINEUP CAN BE PUT DOWN AND STARTED AGAIN. It had ONE write site and
+     no door to change or remove it, so a card a machine had misread was
+     permanent. `lineups` is in SYNC_MERGE, so the removal is a STAMP: a
+     deleted key comes straight back from the other device's copy. */
+  const lnA = { title: 'Advent', days: 2, pours: [{ name: 'A' },
+    { name: 'B' }] };
+  const lnB = { title: 'Bar', days: 1, pours: [{ name: 'C' },
+    { name: 'D' }] };
+  const lmap = { x: lnA, y: lnB };
+  const dropped = L.lineupDrop(lmap, 'x');
+  eq('putting one down stamps it', !!dropped.x.off, true);
+  eq('and the key is still there to merge', 'x' in dropped, true);
+  eq('the other is untouched', dropped.y, lnB);
+  eq('the map handed in is not changed', !!lmap.x.off, false);
+  eq('putting down one nobody has changes nothing',
+    L.lineupDrop(lmap, 'nope'), lmap);
+  eq('and no map at all is answered with one', L.lineupDrop(null, 'x'), {});
+  /* THE STAMP IS READ BY THE ONE DOOR EVERY READER ALREADY ASKS, so a
+     dropped card leaves the tab row, the list and every count at once. */
+  eq('a live lineup is ok', L.lineupOk(lnA), true);
+  eq('a put-down one is not', L.lineupOk(dropped.x), false);
+
+  /* AND A CARD THAT CHANGED CARRIES THE GLASSES ALREADY DRUNK WITH IT.
+     Progress is keyed by SLOT NUMBER, so a line inserted or removed would
+     leave a recorded pour against a different whisky. */
+  const was3 = [{ name: 'A' }, { name: 'B' }, { name: 'C' }];
+  const prog = { ln: { '0': { at: 1 }, '2': { at: 3, note: 'n' } } };
+  const now3 = [{ name: 'C' }, { name: 'A' }];
+  const map2 = L.lineupRemap(prog, 'ln', was3, now3);
+  eq('a bottling still on the card keeps its record at its new place',
+    map2.ln['1'], { at: 1 });
+  eq('and keeps what was written on it', map2.ln['0'], { at: 3, note: 'n' });
+  eq('a lineup with no progress is left alone',
+    L.lineupRemap(prog, 'other', was3, now3), prog);
+  eq('a bottling taken off the card loses its record',
+    L.lineupRemap({ ln: { '1': { at: 2 } } }, 'ln', was3,
+      [{ name: 'A' }]).ln, {});
+  /* ONE NAME TWICE ON A CARD IS TWO GLASSES, so a slot already claimed is
+     not claimed again - the rule a flight holding two of a name follows. */
+  const twice = L.lineupRemap({ ln: { '0': { at: 1 }, '1': { at: 2 } } },
+    'ln', [{ name: 'A' }, { name: 'A' }], [{ name: 'A' }, { name: 'A' }]);
+  eq('the first keeps the first slot', twice.ln['0'], { at: 1 });
+  eq('and the second the second', twice.ln['1'], { at: 2 });
+  eq('no progress at all is answered with none',
+    L.lineupRemap(null, 'ln', was3, now3), {});
   /* THE THREE FACTS ARE THE THREE THINGS A GLASS CAN BE GUESSED ON, which
      is the only reason the record holds any of them. */
   eq('the facts a card carries are the fields the guesses read',

@@ -106,7 +106,7 @@ function readShelf_(req) {
   var shape = '{"items":[{"name":string,"dist":string|null,'
     + '"proof":number|null,"age":number|null,"sub":string|null,'
     + '"pour":string|null,"sure":"high"|"medium"|"low",'
-    + '"fill":number|null}],'
+    + '"fill":number|null,"msrp":number|null}],'
     + '"take":string,"read":string}';
 
   var system = [
@@ -123,6 +123,13 @@ function readShelf_(req) {
     (where === 'list'
       ? 'THEY SAID THIS IS A PRINTED LIST OR A MENU, not bottles on a shelf.'
       : 'THEY SAID THIS IS BOTTLES ON A SHELF, not a printed list.'),
+    /* A PRINTED CARD OFTEN STATES A PRICE and a shelf of bottles never
+       does, so the field is asked for but only answered from what is
+       actually printed - a guess at what a bottle costs is worse than
+       nothing, because the app grades somebody against it. */
+    'msrp IS A PRICE PRINTED ON THE LIST, in whole currency units: 79.99,',
+    'not 7999. Give it ONLY if a price is printed beside that bottling.',
+    'Never estimate one, and never carry a price from one line to another.',
     'Believe that unless the photograph plainly disagrees: they were standing',
     'in front of it and you were not.',
     '',
