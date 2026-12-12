@@ -2966,7 +2966,7 @@ check('no fixed svg id is emitted by a repeated drawing',
   counted = counted.replace(/\/\*[\s\S]*?\*\//g, ' ')
     .replace(/<!--[\s\S]*?-->/g, ' ');
   const hexes = (counted.match(/#[0-9A-Fa-f]{6}\b/g) || []).length;
-  const HEX_TODAY = 86;
+  const HEX_TODAY = 65;
   /* And the excluded block holds colours and nothing else. */
   check('nothing hides inside the colour scale',
     scale && /(function|=>|document\.|S\.)/.test(scale[0])

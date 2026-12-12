@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1285 |
+| functions | 1286 |
 | tables | 278 |
-| carrying a stated purpose | 1554 |
+| carrying a stated purpose | 1555 |
 
 ## Tables
 
@@ -717,6 +717,7 @@ QUESTION, not the name you were going to use.
 - **`L.holdSpec`** — A set of holds written out as the rows the engine reads.
 - **`L.homeFault`** — THE COUNTRY A CATEGORY CLAIMS AGAINST THE COUNTRY ITS HOUSE IS IN
 - **`L.hostCard`** — The sheet the host holds while pouring, which is the one that names
+- **`L.hostNameFor`** — THE HOST'S NAME WINS, because the host is the one reading the screen
 - **`L.houseCanon`** — UNKNOWN IS NOT WRONG
 - **`L.houseChoices`** — THE HOUSES SOMEBODY MAY CHOOSE FROM, in order
 - **`L.houseCountries`** — WHERE EVERY HOUSE THE MAP KNOWS ACTUALLY IS, as one house-key to country

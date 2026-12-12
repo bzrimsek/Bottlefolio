@@ -1853,12 +1853,26 @@ function step(n) {
            being there twice would share the pour to them twice over. */
         document.getElementById('scr-shelf').classList.remove('on');
         document.getElementById('scr-buddies').classList.add('on');
-        const add = L.guestAdd(S.guests, 'Nik', Date.now());
+        /* NAMED DIFFERENTLY FROM THE ACCOUNT ON PURPOSE - the two names come
+           from two different people, and a fixture where they match cannot
+           tell which of them a screen is reading. */
+        const add = L.guestAdd(S.guests, 'Smoky Nik', Date.now());
         const wasG = S.guests, wasWho = GUEST.who, wasOth = GUEST.others;
         S.guests = L.guestLink(add.guests, add.key, 'walk-b1');
         GUEST.who = add.key; GUEST.others = [];
         const both = pourPeople().map(x => x.id);
+        /* AND THE HOST KEEPS HIS OWN NAME FOR THEM. Being a buddy takes
+           somebody out of the Guests row and must not take away what the
+           host calls them: buddyName read the published name only, so a man
+           called Smoky Nik for years became "Nik" on every chip, sheet and
+           history line. Driven here because buddyName is SCREEN code and the
+           assertion suite cannot see it (rule 30). */
+        const hostCalls = buddyName('walk-b1');
+        const otherCalls = buddyName('walk-b2');
         S.guests = wasG; GUEST.who = wasWho; GUEST.others = wasOth;
+        /* WITH NO GUEST RECORD THE ACCOUNT'S NAME IS WHAT THERE IS, which is
+           the half a mutant that always prefers the guest would break. */
+        const plainCalls = buddyName('walk-b1');
         /* PUT THE SCREENS BACK EXACTLY AS THEY WERE. */
         document.querySelectorAll('.screen').forEach(s =>
           s.classList.remove('on'));
@@ -1868,7 +1882,9 @@ function step(n) {
         });
         SHARED.shelves = was.shelves; BUD.panel = was.panel;
         return { room: room.join(','), one: one.join(','), gone: gone,
-                 away: away, both: both.join(','), key: add.key };
+                 away: away, both: both.join(','), key: add.key,
+                 hostCalls: hostCalls, otherCalls: otherCalls,
+                 plainCalls: plainCalls };
       });
       if (venn.room !== 'walk-b1,walk-b2') {
         failures.push('venn: the room is about [' + venn.room + ']');
@@ -1876,6 +1892,18 @@ function step(n) {
       if (venn.one !== 'walk-b2') {
         failures.push('venn: one buddy\u2019s panel is about ['
           + venn.one + ']');
+      }
+      if (venn.hostCalls !== 'Smoky Nik') {
+        failures.push('venn: a linked guest is called \u201c' + venn.hostCalls
+          + '\u201d rather than the name the host gave them');
+      }
+      if (venn.otherCalls !== 'Tyson') {
+        failures.push('venn: a buddy who was never a guest is called \u201c'
+          + venn.otherCalls + '\u201d');
+      }
+      if (venn.plainCalls !== 'Nik') {
+        failures.push('venn: with no guest record a buddy is called \u201c'
+          + venn.plainCalls + '\u201d rather than their published name');
       }
       if (venn.gone) {
         failures.push('venn: a panel for somebody no longer sharing names '
@@ -7342,7 +7370,29 @@ function step(n) {
         const wrong = chips.filter(c => L.typeKey(c.textContent)
           !== L.typeKey(pours[0].sub))[0];
         if (!wrong) return { why: 'every type chip matched the answer' };
+        /* AND IT HAS TO LIGHT UP. Pressing a chip and reading the tally
+           proves the ANSWER landed and says nothing about the screen: the
+           two guess rows marked their pick with classList.add('on') and
+           this app has no .chip.on rule, so every chip somebody pressed
+           looked exactly like the ones they had not. THE PAINT IS THE
+           ASSERTION rather than the attribute - a mark nothing paints is
+           not a mark, and reading the attribute would have passed on the
+           bug the moment somebody set one. */
+        const wrongWord = wrong.textContent;
+        const wasBg = getComputedStyle(wrong).backgroundColor;
         wrong.click();
+        /* AND THE CHIP HAS TO BE FOUND AGAIN. The row REDRAWS, so the node
+           that was pressed is detached - and a detached element's computed
+           background is the empty string, which differs from every colour
+           there is. Held on to, this reads "it lit up" whatever the app
+           does: a check that cannot fail. */
+        const nowChip = Array.prototype.slice.call(
+          sheet.querySelectorAll('.chip'))
+          .filter(c => c.textContent === wrongWord)[0];
+        const lit = !!nowChip
+          && getComputedStyle(nowChip).backgroundColor !== wasBg;
+        const said = !!nowChip
+          && nowChip.getAttribute('aria-pressed') === 'true';
         const guessBtn = inside(sheet, 'Pour it');
         if (!guessBtn) return { why: 'the blind sheet offered no Pour it' };
         guessBtn.click();
@@ -7387,7 +7437,12 @@ function step(n) {
                  marked: L.lineupTasted(S.lineupMine, 'walk:1', 0),
                  onDisk: !!(disk && disk['walk:1'] && disk['walk:1']['0']),
                  askedBlind: askedBlind, revealed: revealed,
-                 marked: marked, smallChips: small,
+                 /* NOT `marked`: this object already had one, and the
+                    second spelling quietly replaced it - so "nothing
+                    marked the slot drunk" was reading the reveal's tick
+                    and L.lineupTasted was asserted by nothing. */
+                 verdictMarked: marked, smallChips: small,
+                 chipLit: lit, chipSaid: said,
                  guessOnDisk: !!((disk && disk['walk:1']
                    && disk['walk:1']['0'] || {}).guess || null),
                  tally: L.lineupTally(Object.assign({ id: 'walk:1' }, rec),
@@ -7451,8 +7506,16 @@ function step(n) {
       if (!out.revealed) {
         failures.push('lineup: pouring did not reveal the bottling');
       }
-      if (!out.marked) {
+      if (!out.verdictMarked) {
         failures.push('lineup: the reveal did not say how close the guess was');
+      }
+      if (!out.chipLit) {
+        failures.push('lineup: the guess chip you pressed is painted '
+          + 'exactly like the ones you did not');
+      }
+      if (!out.chipSaid) {
+        failures.push('lineup: the guess chip you pressed does not announce '
+          + 'itself as pressed');
       }
       if (!out.guessOnDisk) {
         failures.push('lineup: the guess never reached the disk');

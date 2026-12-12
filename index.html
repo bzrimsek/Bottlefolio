@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.30  Build 2026-12-12 09:36 AM ET
+     Version : v2.10.31  Build 2026-12-12 06:23 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.31  2026-12-12  A STATE IS DRAWN BY NO SCREEN, SO EIGHT GROUNDS WERE MEASURED BY NOTHING.
 // v2.10.30  2026-12-12  The privacy policy had never been rendered by any check, and it was painted in the app's retired palette.
 // v2.10.29  2026-12-12  The admin page's colour is measured now, in both themes, which nothing had ever done.
 // v2.10.28  2026-12-11  A curated list can only check what somebody remembered to curate, so the check reads the app now.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.24  2026-12-11  A guessed price is judged by a flat $10 band rather than a quarter of the price.
 // v2.10.23  2026-12-11  A blind glass asks you to guess what it is before it tells you, and a tasting card can be typed instead of photographed.
 // v2.10.22  2026-12-11  Opening the lineup and using it found three things 347 layout checks and 9,622 assertions did not.
-// v2.10.21  2026-12-11  A mutant rule set that deletes a named field's rule proves nothing on a bounded node.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -96,6 +96,21 @@ CHANGELOG
      it: 6.88, 4.86, 7.05 and 15.20, against the 4.5 a 12px word needs. */
   --tint-gold:#EDE9DF; --tint-wine:#F3E4E4;
   --tint-wood:#E6EAE6; --tint-grain:#EFE7D8;
+  /* AND THE STATE GROUNDS WERE THE SAME FAULT, MISSED. The four tints
+     above were moved into the theme because a hard-coded ground under an
+     ink that flips is invisible at night - and eight more grounds of the
+     same shape were left behind, because no pass here renders a state. A
+     field the lookup filled was 1.08:1 and a field a refusal is waiting
+     on was 1.01:1, photographed on a real phone. Each one takes the tint
+     whose MEANING it already carried: grain for attention, wine for a
+     refusal, wood for a thing settled, gold for a thing held. */
+  /* A FOLDER TAB CANNOT TAKE A TINT. A tab behind the front one has to
+     sit under the card, and every tint is paler than the paper - which is
+     the flat-beige fault the .ftab comment below already records. So the
+     folder keeps its own ground, now in both themes: at night the back
+     tabs go DARKER than the card, because emphasis in the dark is what
+     comes forward. */
+  --ftab:#CFC5AF; --ftab-hi:#D9D0BC; --ftab-ink:#5A5147;
   /* Card on paper was a 3% separation with a hairline nobody could see, so
      every surface read as one surface and nothing led. The paper goes
      deeper and the card stays near-white: a card is now an object sitting
@@ -204,6 +219,7 @@ CHANGELOG
     --felt:#232A25; --felt-ink:#E6EAE4;
     --tint-gold:#1D1809; --tint-wine:#1A0D08;
     --tint-wood:#0F1A15; --tint-grain:#1C1810;
+    --ftab:#131711; --ftab-hi:#1E241C; --ftab-ink:#9BA598;
     /* The type colours are the liquid and keep their hues; each is lifted
        until it carries on the dark card, because a colour that codes a
        column has to be told apart from its neighbours at night too. */
@@ -1787,8 +1803,8 @@ nav button[aria-current="page"]{
 .findtag{display:inline-block;margin-left:7px;padding:4px 8px;
   border-radius:var(--radius);font-size:12px;letter-spacing:.04em;
   text-transform:uppercase;vertical-align:middle;font-weight:600}
-.findtag.f-shelf{background:#E4EDE4;color:#2E6B4F}
-.findtag.f-allocated{background:#F1DFD8;color:var(--rust)}
+.findtag.f-shelf{background:var(--tint-wood);color:var(--ok)}
+.findtag.f-allocated{background:var(--tint-wine);color:var(--rust)}
 /* Nobody said. Muted, because it is an absence rather than a finding. */
 /* A tag that is also the way to go and find the bottle. Underlined rather
    than given a border, so a row of them still reads as tags. */
@@ -2124,12 +2140,12 @@ button.respline:hover{opacity:1;text-decoration:underline}
 .pourtag{display:inline-block;font-size:12px;letter-spacing:.06em;
   text-transform:uppercase;padding:4px 4px;border-radius:var(--radius);margin-left:6px;
   vertical-align:2px}
-.pourtag.wish{background:#EDE0C4;color:#6E5320}
+.pourtag.wish{background:var(--tint-gold);color:var(--gold)}
 /* A tag for an ABSENCE, which must not look like the tags that mark a
    thing being present. */
 .pourtag.quiet{background:transparent;color:var(--mute);
   border:1px solid var(--edge)}
-.pourtag.blend{background:#DCE6DE;color:#2F5D45}
+.pourtag.blend{background:var(--tint-wood);color:var(--ok)}
 .chip.pick{flex:none;padding-right:22px;position:relative}
 .chip.pick::after{content:'';position:absolute;right:9px;top:calc(50% - 2px);
   border:4px solid transparent;border-top-color:currentColor}
@@ -2252,12 +2268,12 @@ button.respline:hover{opacity:1;text-decoration:underline}
    depth comes from the ones behind being in shadow. */
 .ftab{flex:1 1 0;min-width:0;padding:8px 10px 12px;min-height:40px;
   border:1px solid var(--edge);border-bottom:none;
-  border-radius:var(--radius) 10px 0 0;background:#CFC5AF;color:#5A5147;
+  border-radius:var(--radius) 10px 0 0;background:var(--ftab);color:var(--ftab-ink);
   font-size:14px;letter-spacing:.01em;cursor:pointer;
   margin-bottom:-1px;position:relative;top:3px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
   box-shadow:inset 0 -3px 5px -3px rgba(36,27,19,.28)}
-.ftab:hover{background:#D9D0BC;color:var(--ink-deep)}
+.ftab:hover{background:var(--ftab-hi);color:var(--ink-deep)}
 /* The front of the folder: same fill as the panel, and the panel's top
    border does not cross it. */
 .ftab[aria-selected="true"]{background:var(--card);color:var(--ink-deep);
@@ -2376,10 +2392,10 @@ button.respline:hover{opacity:1;text-decoration:underline}
 .fcard.fresh{border-color:var(--gold)}
 .fcard .meta{font-size:12px;color:var(--mute);margin-top:6px}
 .done{border-left:3px solid var(--ok)}
-.warn{background:#FBF5EC;border:1px solid #E3D3B4;border-radius:var(--radius);padding:8px 12px;
+.warn{background:var(--tint-grain);border:1px solid var(--edge);border-radius:var(--radius);padding:8px 12px;
   font-size:14px;margin-bottom:8px}
 .warn b{color:var(--gold)}
-.ok{background:#EFF5F1;border-color:#CBDFD2}
+.ok{background:var(--tint-wood);border-color:var(--edge)}
 .ok b{color:var(--ok)}
 .snack{font-size:14px;color:var(--mute);margin-top:8px}
 .note{font-size:14px;padding:8px 0;border-top:1px solid var(--line);line-height:1.4}
@@ -2460,7 +2476,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
 .reels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .reel{background:var(--card);border-radius:var(--radius);padding:8px 4px 8px;text-align:center;
   border:2px solid transparent;cursor:pointer;overflow:hidden}
-.reel[data-held="true"]{border-color:var(--gold);background:#FBF4E2}
+.reel[data-held="true"]{border-color:var(--gold);background:var(--tint-gold)}
 /* In ordinary case, not capitals: at the 12px floor "RECOGNITION" was wider
    than its reel and read "RECOGNITIO" (release-2 pictures, 2026-09-15).
    A long word may break, with a hyphen, on the narrowest phones. */
@@ -2845,10 +2861,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
 .chartcol > .chartcard{margin-bottom:0}
 
 /* A field a refused buy is waiting on. */
-.field.needed{border-color:var(--rust);background:#FBECEA}
+.field.needed{border-color:var(--rust);background:var(--tint-wine)}
 /* A field somebody else filled in reads differently from one you typed. */
-.field.looked{background:#FBF6E9;border-color:#DCCB9F}
-.errs{background:#FBECEA;border:1px solid #E4C4BE;color:var(--rust);
+.field.looked{background:var(--tint-grain);border-color:var(--edge)}
+.errs{background:var(--tint-wine);border:1px solid var(--edge);color:var(--rust);
   border-radius:var(--radius);padding:8px 8px;font-size:14px}
 .danger{border-color:var(--rust);color:var(--rust);background:transparent}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 16px);
@@ -3303,7 +3319,7 @@ button.bar.tappable{cursor:pointer;border-radius:var(--radius)}
 button.bar.tappable:hover .track,button.bar.tappable:focus-visible .track{
   box-shadow:0 0 0 1px var(--gold)}
 .bar .t{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .track{background:#E7E0D2;border-radius:var(--radius);height:14px;overflow:hidden}
+.bar .track{background:var(--tint-grain);border-radius:var(--radius);height:14px;overflow:hidden}
 .bar .fill{height:100%;border-radius:var(--radius);background:var(--gold)}
 .bar .n{text-align:right;color:var(--mute);font-size:12px}
 .homemap{height:38vh;min-height:210px}
@@ -3979,8 +3995,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.30';
-const BUILD_TIME  = '2026-12-12 09:36 AM ET';
+const APP_VERSION = '2.10.31';
+const BUILD_TIME  = '2026-12-12 06:23 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10974,7 +10990,7 @@ L.FEATURES = [
   { term: 'Did that pour happen?', src: 'Buddies, above the tabs',
     def: 'Join me for a pour sends a text and nothing else \u2014 everyone pours whenever they get to it, so there is nothing true to log when it is sent. Proposing a pour from a bottle on the Venn sends the same text and is remembered the same way. This is the other half. It names the bottle and who you asked, with everybody ticked, and Log it writes the pour for whoever you leave ticked: only the people who actually poured get it on their record, because the ones who did not cannot see it to correct it. Not this time takes it off the list. It stops asking after a fortnight on its own, so a card nobody answers leaves rather than standing at the top of the tab being skipped.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
-    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it — INCLUDING YOU. The host card carries every answer, which is the one paper somebody tasting blind must not hold, so the host had nothing to write on as soon as anybody else was picked. Your sheet prints first, under the host card, and the rest are handed round; with nobody else picked it is the single blank sheet it always was. Your name on it is the name other people see, and it is blank if you have never set one. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for.' },
+    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it — INCLUDING YOU. The host card carries every answer, which is the one paper somebody tasting blind must not hold, so the host had nothing to write on as soon as anybody else was picked. Your sheet prints first, under the host card, and the rest are handed round; with nobody else picked it is the single blank sheet it always was. Your name on it is the name other people see, and it is blank if you have never set one. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record — and they keep the name YOU gave them rather than the one their account publishes, everywhere in the app, because being a buddy should not change what you call somebody. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for.' },
   { term: 'Yourself and your shelf', src: 'Home, below what you poured',
     def: 'The section holding the two cards that tell your taste apart from '
       + 'your collection: the radar, and the questions that shape it. '
@@ -14402,6 +14418,24 @@ L.guestList = function (guests) {
 /* What a guest is called. */
 L.guestName = function (guests, key) {
   return ((guests || {})[key] || {}).name || '';
+};
+
+/* WHAT THE HOST CALLS SOMEBODY WHO HOLDS AN ACCOUNT. A guest is named by the
+   host and a buddy names themselves, so linking the two threw the host's own
+   name away: guestLink keeps the record and NOTHING read its name again, and
+   guestsHere takes them out of the Guests row - so a man called Smoky Bill
+   for years became "William" on every chip, sheet and history line, with
+   nothing on any screen saying the two were one person.
+
+   THE HOST'S NAME WINS, because the host is the one reading the screen. The
+   account's name is the fallback, which is also what a buddy added through
+   the picker is stored with - so that path is unchanged. A guest taken off
+   the list is not consulted: guestList already drops them, and a retired
+   note must not go on naming somebody. */
+L.hostNameFor = function (guests, uid) {
+  if (!uid) return '';
+  const hit = L.guestList(guests).filter(g => g.uid === String(uid))[0];
+  return (hit && L.guestClean(hit.name)) || '';
 };
 
 /* WAS THIS GUEST AT THIS ONE. `g` IS ALWAYS A LIST, on a pour as much as on
@@ -60305,6 +60339,18 @@ function lineupOpen(rec, i) {
    text boxes. Nothing is required: pouring with every field blank records
    no guess and reveals the glass, which is one tap and is what somebody
    catching up on four days at once will do. */
+/* THE GUESS ROWS GO THROUGH peopleChips, THE ONE DOOR THAT DRAWS A CHIP.
+   They drew their own and marked the pick with classList.add('on') - and
+   there is no .chip.on rule in this app. The on-state is
+   .chiprow .chip[data-on="true"], an ATTRIBUTE, so every chip somebody
+   pressed looked exactly like the ones they had not, on the one screen
+   whose whole job is to take an answer. The two rows also spelled the same
+   "clear them all, then mark this one" five lines out twice, which is the
+   copy no check can see (30d), and neither set aria-pressed - so a screen
+   reader could not tell either. The door marks, announces, and is the same
+   one the room, the flight's guests and the flight's buddies draw through.
+   A SINGLE pick with a toggle off is peopleChips with isOn true for one
+   item; the redraw is what makes the other chips let go. */
 function lineupGuessSheet(rec, i, sl, ask) {
   const g = {};
   openModal(L.lineupSlotSay(rec, sl), m => {
@@ -60314,41 +60360,32 @@ function lineupGuessSheet(rec, i, sl, ask) {
     ask.forEach(id => {
       const a = L.GUESS_ASK.filter(x => x.id === id)[0];
       f.appendChild(el('div', 'sub', a.say));
-      if (id === 'type') {
-        const row = el('div', 'chiprow');
+      if (id === 'type' || id === 'proof') {
         /* THE REEL'S OWN FACES, which is the one place that says what
            types may be put in front of somebody - so the bar-shelf setting
            governs this list too, and a whisky machine does not offer
            tequila as a guess. `any` is dropped: it is a filter's word for
            no choice, and declining to guess is leaving it blank. */
-        L.reelFaces('type', S.offerAll).filter(fa => fa.v !== 'any')
-          .forEach(fa => {
-          const ty = fa.v;
-          const c = el('button', 'chip', fa.t);
-          c.type = 'button';
-          c.onclick = () => {
-            g.type = (g.type === ty) ? null : ty;
-            Array.prototype.slice.call(row.querySelectorAll('.chip'))
-              .forEach(x => x.classList.remove('on'));
-            if (g.type) c.classList.add('on');
-          };
-          row.appendChild(c);
-        });
-        f.appendChild(row);
-      } else if (id === 'proof') {
+        const items = id === 'type'
+          ? L.reelFaces('type', S.offerAll).filter(fa => fa.v !== 'any')
+            .map(fa => ({ id: fa.v, name: fa.t }))
+          : L.PROOF_BANDS.map(b => ({ name: b.label,
+            id: String(b.hi > 999 ? b.lo + 5 : (b.lo + b.hi) / 2) }));
+        const got = () => {
+          const v = id === 'type' ? g.type : g.proof;
+          return (v === null || v === undefined || v === '') ? null : String(v);
+        };
         const row = el('div', 'chiprow');
-        L.PROOF_BANDS.forEach(b => {
-          const c = el('button', 'chip', b.label);
-          c.type = 'button';
-          c.onclick = () => {
-            const mid = (b.hi > 999 ? b.lo + 5 : (b.lo + b.hi) / 2);
-            g.proof = (L.toNum(g.proof) === mid) ? null : mid;
-            Array.prototype.slice.call(row.querySelectorAll('.chip'))
-              .forEach(x => x.classList.remove('on'));
-            if (g.proof) c.classList.add('on');
-          };
-          row.appendChild(c);
-        });
+        const draw = () => {
+          row.innerHTML = '';
+          peopleChips(row, items, v => got() === v, v => {
+            const off = got() === v;
+            if (id === 'type') g.type = off ? null : v;
+            else g.proof = off ? null : Number(v);
+            draw();
+          });
+        };
+        draw();
         f.appendChild(row);
       } else {
         const pi = el('input', 'field lnnum');
@@ -65933,7 +65970,8 @@ function flightWith(f) {
 /* WHAT TO CALL A BUDDY ON A SCREEN OR A SHEET. One place, because a chip, a
    sheet and the host card must not disagree about somebody's name. */
 function buddyName(uid) {
-  return (((SHARED && SHARED.shelves) || {})[uid] || {}).name
+  return L.hostNameFor(S.guests, uid)
+    || (((SHARED && SHARED.shelves) || {})[uid] || {}).name
     || L.BUDDY_UNNAMED;
 }
 
@@ -70102,7 +70140,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.30</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.31</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

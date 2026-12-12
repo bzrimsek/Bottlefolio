@@ -1813,6 +1813,101 @@ async function drawScreen(p, entry) {
     }
   }
 
+
+  /* ------------------------------------------------------------------
+     EVERY GROUND IS PAINTED WITH A COLOUR THE THEME CAN MOVE.
+
+     A STATE IS DRAWN BY NO SCREEN HERE, so until 2026-12-12 it was measured
+     by nothing. A field the lookup filled, a field a refusal is waiting on,
+     an error box, a held reel: each is a class the app adds at a moment this
+     file never reaches, and each carried a hard-coded light ground under an
+     ink that FLIPS. .field.needed was 1.01:1 at night and .field.looked
+     1.08 - photographed on a real phone, with 305 layout checks green. The
+     repaint had already learned this once (the four --tint-* tokens exist
+     because the TAG grounds had the same fault) and left eight more behind.
+
+     SO THE QUESTION IS THE RULE, NOT THE RATIO. Measuring one was the first
+     attempt and it cried wolf on every mark in the app: a probe has to put
+     words inside the element to measure ink, and a syncdot, a meter fill
+     and a typing dot never hold any - 17 findings, none of them real.
+     A LITERAL GROUND IS WRONG EVEN WHERE IT IS LEGIBLE, which is the
+     stronger claim and the one that needs no words: a tag painted #E4EDE4
+     read at 5.26 in both themes and was still a daylight swatch sitting in
+     a dark card. Every ground the theme can move is already measured, on
+     real screens with real text, by the night pass above.
+
+     IT READS THE STYLESHEET, NOT A LIST, which is the whole difference from
+     a curated roster of states: a rule written tomorrow is judged tomorrow.
+     ARTWORK IS THE ONE ALLOWANCE and it is named with its reason - a felt,
+     a wooden board and a liquid are pictures of real things, not UI colours,
+     and --artflip is how the app turns a picture over at night. */
+  /* THREE GROUNDS ARE WRITTEN OUTSIDE THE THEME ON PURPOSE, each with the
+     reason it is right rather than a bare name - and the list is held to
+     being USED below, because an allowance that has stopped being needed
+     is a fault of its own. */
+  const GROUND_ALLOW = {
+    '.overlay':
+      'a scrim darkens whatever is behind it, which is right in either theme',
+    'nav button[aria-current="page"]':
+      'a 10% wash over the nav, and chrome does not flip',
+    '.mapctl button':
+      'these float on the map, a light illustration in BOTH themes - the '
+      + 'same reason their glyph is --ink-ground rather than --ink-deep'
+  };
+  const litGrounds = allow => p.evaluate(allow => {
+    const LIT = /#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\(/;
+    const out = [], used = [];
+    let rules = 0;
+    const read = rs => {
+      for (const r of rs) {
+        if (r.cssRules && r.conditionText !== undefined) {
+          if (window.matchMedia(r.conditionText).matches) read(r.cssRules);
+          continue;
+        }
+        if (!r.selectorText || !r.style) continue;
+        /* :root is where a literal belongs - that IS the theme. */
+        if (/(^|,)\s*:root\b/.test(r.selectorText)) continue;
+        const bg = r.style.getPropertyValue('background-color')
+          || r.style.getPropertyValue('background');
+        if (!bg) continue;
+        rules++;
+        if (!LIT.test(bg)) continue;
+        /* A picture of a real thing, turned over by --artflip. */
+        if (/gradient\(/.test(bg)) continue;
+        if (allow[r.selectorText]) { used.push(r.selectorText); continue; }
+        out.push(r.selectorText + ' { background: ' + bg.trim() + ' }');
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      let rs; try { rs = sheet.cssRules; } catch (e) { continue; }
+      read(rs);
+    }
+    return { lit: out, rules: rules, used: [...new Set(used)] };
+  }, allow);
+
+  const GROUND_FLOOR = 100;
+  {
+    const g = await litGrounds(GROUND_ALLOW);
+    const stale = Object.keys(GROUND_ALLOW)
+      .filter(k => g.used.indexOf(k) < 0);
+    if (g.rules < GROUND_FLOOR) {
+      bad('the ground scan read the stylesheet',
+        'it found only ' + g.rules + ' rule(s) painting a ground, under the '
+        + 'floor of ' + GROUND_FLOOR + ' - it has stopped reading them');
+    } else if (stale.length) {
+      bad('every ground written outside the theme still needs its allowance',
+        stale.join('\n') + '\nno longer paints a literal ground - take it off '
+        + 'GROUND_ALLOW, or the next one to land there is excused unseen');
+    } else if (g.lit.length) {
+      bad('every ground is painted with a colour the theme can move',
+        g.lit.length + ' of ' + g.rules + ' ground(s) are written outside it:\n'
+        + g.lit.join('\n'));
+    } else {
+      ok('all ' + g.rules + ' painted grounds take a colour the theme can '
+        + 'move (' + g.used.length + ' allowed, each with its reason)');
+    }
+  }
+
   if (threw.length) bad('the page threw while drawing', threw.join('\n'));
   await b.close();
   console.log('\n  ' + SCREENS.length + ' screenshots in shots/');

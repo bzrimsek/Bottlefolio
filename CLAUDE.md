@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,726 assertions
+node killer-bs-test.js    # 9,733 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 156 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2856,6 +2856,106 @@ blind glass did was withhold a name until you pressed.
   asks for exactly that collision; the check skips a `{ term:` and a mutant
   proves it still fires on real screen code.
 
+**A STATE IS DRAWN BY NO SCREEN, SO EIGHT GROUNDS WERE MEASURED BY NOTHING**
+(2026-12-12, photographed: an Add a bottle field of pale cream with pale text
+in it). `.field.looked` - the class a completed lookup adds to a field it
+filled - was `background:#FBF6E9` with `color:var(--ink)`, and **ink flips at
+night**: `#EBEFE8` on `#FBF6E9` is **1.08:1**. `.field.needed`, the field a
+refused buy waits on, was **1.01:1**. All 305 layout checks were green and
+correctly so - every one of them measures a screen, and a state class is added
+at a moment no screen in `SCREENS` reaches.
+
+- **THE REPAINT HAD ALREADY LEARNED THIS AND LEFT EIGHT BEHIND.** `--tint-gold`,
+  `--tint-wine`, `--tint-wood` and `--tint-grain` exist because the four TAG
+  grounds had this exact fault, and their own comment says so. The state
+  grounds are the same shape and were not looked for. Measured in a real
+  browser in both themes: `.warn` 1.07, `.ok` 1.05, `.errs` 3.40,
+  `.findtag.f-allocated` 3.03, `.ftab:hover` 1.32 and the bar's gold fill
+  against its track **1.94 against the 3:1 a graphical object owes**.
+- **EACH ONE TAKES THE TINT WHOSE MEANING IT ALREADY CARRIED** - grain for
+  attention, wine for a refusal, wood for a thing settled, gold for a thing
+  held - which is reuse rather than a parallel family of eight new tokens
+  saying the same thing (30d). The pairs were already established by
+  `.tag.gold/.tag.wine/.tag.wood/.tag.grain`. **THE FOLDER TABS COULD NOT TAKE
+  ONE**: every tint is paler than the paper, which is the flat-beige fault
+  `.ftab`'s own comment records, so they keep their own ground in both themes -
+  and at night the back tabs go DARKER than the card, because emphasis in the
+  dark is what comes forward. Four border hexes became `--edge`, the app's
+  declared boundary token. The hex ratchet came **down 86 to 65**.
+- **SO THE GUARD IS THE RULE, NOT THE RATIO.** Measuring one was the first
+  attempt and it reported 17 findings, none of them real: a probe has to put
+  words inside an element to measure ink, and a syncdot, a meter fill and a
+  typing dot never hold any. **A LITERAL GROUND IS WRONG EVEN WHERE IT IS
+  LEGIBLE** - `.findtag.f-shelf` read 5.26 in both themes and was still a
+  daylight swatch sitting in a dark card - and that claim needs no words at
+  all. Every ground the theme CAN move is already measured on real screens
+  with real text by the night pass.
+- **IT READS THE STYLESHEET, NOT A LIST**, which is the whole difference from
+  a curated roster of states: 149 painted grounds, and a rule written tomorrow
+  is judged tomorrow. **THREE ARE ALLOWED, each with its reason** - a scrim
+  darkens whatever is behind it, a 10% wash sits on chrome which does not
+  flip, and the map buttons float on a light illustration in BOTH themes,
+  which is the same reason their glyph is `--ink-ground`. An allowance that
+  stops being needed fails the check.
+
+**A CHIP THAT MARKS A CLASS NOBODY PAINTS IS A CHIP THAT NEVER LIGHTS**
+(2026-12-12, *"Selected answers do not light up"*). The lineup's guess sheet
+drew its own chips and marked the pick with `classList.add('on')`. **There is
+no `.chip.on` rule in this app** - the on-state is
+`.chiprow .chip[data-on="true"]`, an ATTRIBUTE - so on the one screen whose
+whole job is to take an answer, every chip somebody pressed looked exactly
+like the ones they had not.
+
+- **`peopleChips` IS THE DOOR** and the two rows had each spelled out their
+  own "clear them all, then mark this one" instead (30d). It marks, it sets
+  `aria-pressed` - which neither row did, so a screen reader could not tell
+  either - and it is the same door the room, a flight's guests and a flight's
+  buddies draw through. A SINGLE pick with a toggle off is `peopleChips` with
+  `isOn` true for one item; the redraw is what makes the others let go.
+  `lineupGuessSheet` came **down ten code lines** (30f).
+- **THE WALK PRESSED THAT CHIP AND ASKED ONLY THE TALLY.** It has pressed a
+  deliberately wrong type since the lineup shipped and asserted the verdict
+  read 0 of 1 - which proves the ANSWER landed and says nothing about the
+  screen. The same lesson `scoreRow` cost: five screens drew the rungs with
+  nothing showing which was yours.
+- **AND MY OWN FIRST ASSERTION COULD NOT FAIL.** It held the node it pressed
+  and compared its computed background before and after - but the row REDRAWS,
+  so that node is detached, and **a detached element's computed background is
+  the empty string**, which differs from every colour there is. It read "it
+  lit up" whatever the app did. The chip is found again after the click. The
+  paint is the assertion rather than the attribute, because a mark nothing
+  paints is not a mark.
+- **AND THE WALK'S OWN RETURN HAD `marked:` TWICE.** The second spelling
+  silently replaced the first, so *"nothing marked the slot drunk"* was
+  reading the reveal's tick and `L.lineupTasted` was asserted by nothing at
+  that point. A duplicate key in an object literal is legal JavaScript and
+  `lint.js` does not read the harnesses.
+
+**A GUEST IS NAMED BY THE HOST AND A BUDDY NAMES THEMSELVES, SO LINKING THEM
+THREW THE HOST'S NAME AWAY** (2026-12-12, *"William? That likely Smoky
+Bill"* - of a lineup's Who else is tasting it row). `L.guestLink` keeps the
+guest record *"because it is the host's note and it holds the evenings"* -
+and **nothing ever read its name again**: `L.guestsHere` takes a linked guest
+out of the Guests row, and `buddyName(uid)` read only the name the account
+published. So a man called Smoky Bill for years became "William" on every
+chip, sheet and history line, with nothing on any screen saying the two were
+one person.
+
+- **`L.hostNameFor` IS THE DOOR AND `buddyName` IS THE ONLY CALLER**, which
+  is why one change reached eleven call sites and `L.nudgeName` as well - that
+  function already takes what `buddyName` answers, on the stated ground that
+  *"a chip, a sheet and this row must not disagree"*.
+- **THE HOST'S NAME WINS, because the host is the one reading the screen.**
+  The account's name is the fallback - and it is also what a buddy added
+  through the picker is stored with, so that path is unchanged.
+- **A RETIRED NOTE MUST NOT GO ON NAMING SOMEBODY**, so it asks through
+  `L.guestList`, which already drops a guest stamped `off`.
+- **AND THE APP COULD NEVER HAVE OFFERED THIS LINK.** `L.guestMatch`'s loose
+  rung is `L.guestNamePrefix`, a word prefix either way, and "Smoky Bill" and
+  "William" share none - correctly, since a looser rung starts guessing at
+  nicknames. The host says it himself through the picker's *This is one of my
+  buddies*, which is the door that exists for exactly this.
+
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
 9,414 assertions green: a Penelope question answered "nothing" above a card
@@ -2979,7 +3079,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `shots.js` | **every tab the nav reaches, at phone size AND at 1024**, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47, 67 once a panel behind a tab had its own row, and 82 once the pour tab's four states were all driven rather than two. **A panel it does not name is measured by nothing, and anything inside a hidden one measures as a box of zeros** — see what this app has learned the hard way. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), a bar against 24px with its rows touching, and a vertical slider
 against its length and its own 20px thumb (the fill rail runs the height of
 the page and is dragged up and down; 44px wide would either cover the
-scale's numbers or push the rail into the words beside it). **THE DESKTOP PASS joined 2026-12-09** and 146 became 162: nothing in this project had ever measured a wide layout, so a shelf column sized when it held ONE star and left holding five painted 19px under Pour it on 356 rows with every check green. It drives the SAME `SCREENS` through the same `drawScreen`, so a screen is measured at both widths or at neither, and it asks the one thing a wide layout gets wrong - content given a box it does not fit. SVG is excluded out loud, because it lays itself out and answers `scrollWidth` by its own rules; and the shelf is forced into its LIST, because the tiles an untouched shelf shows are not the seven-column table the fault was in. **AND THE NIGHT PASS joined 2026-12-10**, 162 to 178: the dark theme is made entirely of token values, which is the one change every other check here is blind to, so `emulateMedia` re-evaluates the media query on the page already standing and only the COLOUR checks re-run - geometry, type and tap targets do not move with a palette. A night ink the colour of the night paper fails 15 of the 16. It also measures a mark that is not type, declared `data-ink`, against the 3:1 WCAG 1.4.11 asks of a graphical object - the text walk is `SHOW_TEXT` and measures every word and no drawing. **AND IT FINDS A RULE CANCELLED BY A LATER ONE OF THE SAME WEIGHT** (2026-12-10, 224 checks): it gathers every class combination the screens actually build and fails a declaration that a later single-class rule overrules on ALL of them, walking the media blocks `matchMedia` agrees with. Alive means alive SOMEWHERE - a base losing a property to a modifier is the cascade working, and a declaration dead at one width only is a responsive override rather than dead code, so it is asked at BOTH and believed where they agree. It reads class lists out of the SOURCE as well as the DOM, at the three places one is a class list by contract - el()'s second argument, `.className =` and a class attribute - because the screens this file draws are not all the screens, and both `recent gaplist` and `item scanrow` carried a dead rule on screens no row here reaches. **AND THE BOTTLE PAGE JOINED 2026-12-10**, 224 checks to 237: every row before it is reached from the nav and that one is reached by opening a bottle, so no pass in this file had ever drawn it - and it came back with FIVE faults on its first measurement, one of them a whole card of words at 1.02:1 in the dark. A detail page is drawn FOR something, so `drawScreen` passes the setup's choice as an argument; the bottle is picked off the real shelf by a sorted key, and it is the worst row there is - two bottles, one open and one sealed, so three controls stand beside a label. **AND THE LAST FIVE SCREENS JOINED THE SAME DAY**, 237 to 299: the app holds SEVENTEEN screens and this file drove twelve, so a flight being designed, the diagnostics page, a person, a buddy's shelf and Tidy your shelf were measured by nothing at all. Two take a named setup, because `renderPerson` and `renderTheirShelf` return without drawing when `PERSON` or `THEIRS` is unset - the screen IS the fixture. It found the column headers on a buddy's shelf at **17.4px**, which are sort controls: `.listhead.bcols` weighs 0,2,0 and the 560px rule that hides `.listhead` weighs 0,1,0, so the phone never hid them there - the same cascade family as the five dead rules, defeated by SPECIFICITY rather than order, which the dead-rule scan cannot see because it compares equal weights. The shelf tab sorts by its chips when its head is hidden; a buddy's shelf has no other sort control, so the head had to work, and the `bcols` template's 34px Age column became 44 - a header cell must carry the same columns as a row, so a column under the tap floor makes a control under the tap floor. **AND IT FAILS A CONTROL THE BROWSER WOULD PAINT FOR ITSELF** (2026-12-10, 300 checks): a range track, a checkbox tick, a progress bar and a meter are not text and are not declared marks, so a slider shipped in the browser's DEFAULT BLUE across this app's paper with all 299 of these green. `accent-color` is the question, because its initial value is `auto` - "whatever this browser thinks" - which is exactly the state nobody chose, and every one of those controls falls back to it for the parts a stylesheet does not paint |
+scale's numbers or push the rail into the words beside it). **THE DESKTOP PASS joined 2026-12-09** and 146 became 162: nothing in this project had ever measured a wide layout, so a shelf column sized when it held ONE star and left holding five painted 19px under Pour it on 356 rows with every check green. It drives the SAME `SCREENS` through the same `drawScreen`, so a screen is measured at both widths or at neither, and it asks the one thing a wide layout gets wrong - content given a box it does not fit. SVG is excluded out loud, because it lays itself out and answers `scrollWidth` by its own rules; and the shelf is forced into its LIST, because the tiles an untouched shelf shows are not the seven-column table the fault was in. **AND THE NIGHT PASS joined 2026-12-10**, 162 to 178: the dark theme is made entirely of token values, which is the one change every other check here is blind to, so `emulateMedia` re-evaluates the media query on the page already standing and only the COLOUR checks re-run - geometry, type and tap targets do not move with a palette. A night ink the colour of the night paper fails 15 of the 16. It also measures a mark that is not type, declared `data-ink`, against the 3:1 WCAG 1.4.11 asks of a graphical object - the text walk is `SHOW_TEXT` and measures every word and no drawing. **AND IT FINDS A RULE CANCELLED BY A LATER ONE OF THE SAME WEIGHT** (2026-12-10, 224 checks): it gathers every class combination the screens actually build and fails a declaration that a later single-class rule overrules on ALL of them, walking the media blocks `matchMedia` agrees with. Alive means alive SOMEWHERE - a base losing a property to a modifier is the cascade working, and a declaration dead at one width only is a responsive override rather than dead code, so it is asked at BOTH and believed where they agree. It reads class lists out of the SOURCE as well as the DOM, at the three places one is a class list by contract - el()'s second argument, `.className =` and a class attribute - because the screens this file draws are not all the screens, and both `recent gaplist` and `item scanrow` carried a dead rule on screens no row here reaches. **AND THE BOTTLE PAGE JOINED 2026-12-10**, 224 checks to 237: every row before it is reached from the nav and that one is reached by opening a bottle, so no pass in this file had ever drawn it - and it came back with FIVE faults on its first measurement, one of them a whole card of words at 1.02:1 in the dark. A detail page is drawn FOR something, so `drawScreen` passes the setup's choice as an argument; the bottle is picked off the real shelf by a sorted key, and it is the worst row there is - two bottles, one open and one sealed, so three controls stand beside a label. **AND THE LAST FIVE SCREENS JOINED THE SAME DAY**, 237 to 299: the app holds SEVENTEEN screens and this file drove twelve, so a flight being designed, the diagnostics page, a person, a buddy's shelf and Tidy your shelf were measured by nothing at all. Two take a named setup, because `renderPerson` and `renderTheirShelf` return without drawing when `PERSON` or `THEIRS` is unset - the screen IS the fixture. It found the column headers on a buddy's shelf at **17.4px**, which are sort controls: `.listhead.bcols` weighs 0,2,0 and the 560px rule that hides `.listhead` weighs 0,1,0, so the phone never hid them there - the same cascade family as the five dead rules, defeated by SPECIFICITY rather than order, which the dead-rule scan cannot see because it compares equal weights. The shelf tab sorts by its chips when its head is hidden; a buddy's shelf has no other sort control, so the head had to work, and the `bcols` template's 34px Age column became 44 - a header cell must carry the same columns as a row, so a column under the tap floor makes a control under the tap floor. **AND IT FAILS A CONTROL THE BROWSER WOULD PAINT FOR ITSELF** (2026-12-10, 300 checks): a range track, a checkbox tick, a progress bar and a meter are not text and are not declared marks, so a slider shipped in the browser's DEFAULT BLUE across this app's paper with all 299 of these green. `accent-color` is the question, because its initial value is `auto` - "whatever this browser thinks" - which is exactly the state nobody chose, and every one of those controls falls back to it for the parts a stylesheet does not paint. **AND IT READS THE STYLESHEET FOR A GROUND THE THEME CANNOT MOVE** (2026-12-12, 348 checks): a STATE is drawn by no screen here - a field the lookup filled, a field a refusal is waiting on, an error box, a held reel - so eight hard-coded light grounds sat under an ink that FLIPS, unmeasured, and `.field.needed` was **1.01:1 at night**. Measuring a ratio was the first attempt and cried wolf on every mark in the app, because a probe has to put words inside an element to measure ink and a syncdot holds none; a literal ground is wrong even where it is legible, which is the stronger claim and needs no words. Three allowances, each with its reason, and a stale one fails |
 | `persists.js` | **did the control write it down** — presses each control that changes state and asks the DISK, not the screen. It must be the CONTROL that saved: the first draft asked only whether the disk moved and passed on the mutant that put the real bug back, because `showBottle` queues a lookup and `spendLookups` flushes the shelf behind it — the very accident that hid `openBottle` never calling `save_` for as long as it existed. Three outcomes, not two: a case that moves NEITHER memory nor disk proved nothing and is reported as vacuous. `--selftest` holds the seven cases a healthy app cannot prove, **and they run on every run** — nothing in `checks.json` or `gate.py` asks for `--selftest`, so the first of them sat RED through every build from the day `savedByControl` was added to the judge: the fixture said only `{memMoved, diskMoved}` and fell into the branch below it. A selftest nobody runs is a check nobody asks, which is the fault the `checks.json` guard exists to catch one floor up. The judge is proved BEFORE the app is driven, because a broken verdict makes every line under it worthless and the proof costs no browser. The two controls on a bottle became one when the state picker replaced Open it and Seal it, and the case drives the REAL chip out of the DOM rather than calling a function — the fault it replaced was a picker that was never drawn at all, and a call cannot tell you whether anybody can reach it. Its `showBottle` goes in `setup`, before the snapshot, because that draw queues a lookup that flushes the shelf behind it |
 | `check.js` `checks.json` | **the one way to run the checks** — four at a time, longest first, only the ones a change can break; the table both it and `gate.py` read |
 | `cost.js` | **what the engine costs** — a synthetic load and a budget that ratchets down. Every other check proves the code RUNS; this one proves it runs fast enough |

@@ -911,6 +911,23 @@ eq('a guest taken off the list is still off it',
   L.guestsHere(gMix, {}).some(g => g.name === 'Gone'), false);
 eq('no guests at all is an empty list', L.guestsHere(null, null).length, 0);
 
+/* AND THE HOST KEEPS HIS OWN NAME FOR THEM. Being a buddy takes somebody out
+   of the Guests row; it must not take away what the host calls them. */
+eq('a linked guest is called what the host called them',
+  L.hostNameFor(gMix, 'u1'), 'Ren');
+eq('and so is the other one', L.hostNameFor(gMix, 'u9'), 'Kev');
+eq('a buddy who was never a guest has no host name',
+  L.hostNameFor(gMix, 'u404'), '');
+eq('no uid asks nothing', L.hostNameFor(gMix, null), '');
+eq('no guests at all answers nothing', L.hostNameFor(null, 'u1'), '');
+/* A RETIRED NOTE MUST NOT GO ON NAMING SOMEBODY. */
+eq('a guest taken off the list no longer names their account',
+  L.hostNameFor({ 'bill': { name: 'Smoky Bill', uid: 'u2', off: true } },
+    'u2'), '');
+eq('and names it while they are on it',
+  L.hostNameFor({ 'bill': { name: 'Smoky Bill', uid: 'u2' } }, 'u2'),
+  'Smoky Bill');
+
 /* AND THE OTHER DIRECTION: a guest you can point at an account you ALREADY
    hold. guestMatch only ever offered a link when a buddy REQUEST arrived,
    so somebody who signed up before the host wrote their name down could
