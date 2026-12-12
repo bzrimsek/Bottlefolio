@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,640 assertions
+node killer-bs-test.js    # 9,690 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2417,6 +2417,107 @@ the kind of thing a check here looks for.
   halves; this was that rule written fresh in the one place it was broken,
   **and an assertion had frozen the wrong behaviour in** - a test written
   from the code rather than from what the screen should say.
+
+**GUESSING WHAT IS IN THE GLASS, AND TYPING THE CARD** (2026-12-11, *"If
+blind we often try to guess type, proof and cost. Should we allow manual
+entry in addition to the photo?"*). Both halves were missing for the same
+reason: the only way into a lineup was a photograph, and the only thing a
+blind glass did was withhold a name until you pressed.
+
+- **THE THREE THINGS PEOPLE GUESS ARE THREE THINGS THE APP HOLDS.**
+  Measured on the real catalogue of 824: type on 822, proof on 814, the
+  maker's price on 648. `L.GUESS_ASK` is the table and **price is the
+  weakest of the three AND the wrong kind of number** - it is what the
+  maker asks, not what a bar charges - which is why the lineup says for
+  itself which it asks rather than asking all three always.
+- **WHICH QUESTIONS IT ASKS IS PICKED WHEN THE LINEUP IS BUILT** (*"I pick
+  when I build the lineup"*), so `ask` is on the SHARED record: everybody
+  tasting one card must be asked the same things or two people's tallies
+  are not about the same game. **`firebase-rules.json` therefore grew a
+  fourth optional field** - `$other: false` refuses a field nobody named,
+  so a required one would refuse every record an installed copy sends
+  without it, which is the slug cap that refused 45 writes in a day.
+  `rulestest.js` has three emulator cases and a mutant that unbounds it.
+- **AND MY OWN MUTANT CUT ANOTHER ONE IN HALF.** Inserted between the
+  guest-list mutant's `d = base()` and its `out.push`, my `d = base()`
+  stole the object - so the guest mutant would have pushed a rule set with
+  its hole already closed and been reported as an undetected break. A
+  mutant list built by mutating one shared variable is a list where any
+  insertion can silently disarm its neighbour.
+- **`L.lineupAsks` IS THE ONE DOOR and it answers nothing for a lineup that
+  is not blind.** A guess about a name already printed on the row is not a
+  guess, and that rule lives in the engine rather than in each screen that
+  draws the questions. The switches are GREYED rather than hidden when
+  Blind is off: a control that disappears is a control nobody knows they
+  had.
+- **THE GUESS IS ASKED FIRST, ON THE SAME SHEET, AND POURING COMMITS IT.**
+  `lineupOpen` hands a hidden slot to `lineupGuessSheet` and the name is
+  nowhere in that sheet - which is the whole feature, since a guess made
+  after the reveal is not a guess. Pouring is still ONE act: no extra
+  press, and every field left blank records no guess and reveals the glass
+  in one tap, which is what somebody catching up on four days at once
+  will do.
+- **A FACT THE APP DOES NOT HOLD CANNOT BE GOT WRONG.** `right` is true,
+  false or **null**, and the null is the one that matters: the maker's
+  price is absent for a fifth of the catalogue and always absent from a
+  photographed card, so `L.lineupTally` counts only what could be judged.
+  A card the library knows little about reports a small denominator rather
+  than a bad score - which is rule 13d about a population, applied to a
+  game.
+- **GRADED AGAINST THE RECORD'S OWN FACT, catalogue second.** `L.lineupFact`
+  asks the pour first because that is what every participant was published:
+  two people cannot be marked against two different answers for one glass.
+  The catalogue only fills what the card did not say.
+- **PROOF IS GUESSED AS A BAND, NOT A NUMBER.** `L.PROOF_BANDS` already
+  exists - it is the five filter pills - and 114 against 115 is the same
+  whisky to anybody guessing. Asking to the point would be a question
+  nobody can win, and inventing a tolerance for proof would be a second
+  spelling of a scale the app already has.
+- **AND THE TYPE CHIPS COME FROM `L.reelFaces`**, which is the one place
+  that says what categories may be put in front of somebody - so the bar
+  shelf setting governs the guess too and a whisky machine does not offer
+  tequila as an answer. `any` is dropped: that is a filter's word for no
+  choice, and declining to guess is leaving it blank. **The first draft
+  called a type table that does not exist** and `lint.js` passed - nothing
+  in this project lints a property read off `L.`, so a misremembered engine
+  name is caught only by running the thing. The paper check caught the same
+  name written here, which is why it is described rather than spelled.
+- **THE CARD IS AN EDITABLE LIST OF NAMES, however it arrived** (*"Both: a
+  way in, and editable after a photo"*). `L.lineupFromLines` reads one
+  bottling a line, stripping the numbering people actually type, and the
+  textarea is PRE-FILLED by the photo read - so one control answers two
+  things that were both missing: a card that arrived as text or was read
+  out at a bar had no door at all, and a misread name could only be fixed
+  by starting over. Names only, because whatever else the app knows it
+  resolves for itself and nobody types twelve rows of fields.
+- **AND THE SHEET IS AT ITS CEILING** (30f): 111 code lines, so the switch
+  row left as `lineupAskRow` - a thing in itself, the way `instanceRow`
+  and `caskBlock` were.
+- **A CHIP INSIDE A MODAL IS MEASURED BY NOTHING.** `shots.js` walks
+  screens and never opens one, so the guess sheet's fifteen chips are
+  checked for the 44px floor in the WALK, which is the only pass that can
+  reach them. The walk also presses a type chip that is deliberately
+  WRONG - a guess that happens to be right proves only half of a verdict -
+  and asserts the tally reads 0 of 1.
+- **AND A TYPED CARD CARRIES NOTHING BUT NAMES, so the facts are pinned on
+  when it is written.** Every reader would otherwise resolve those names
+  against their OWN library, and two people in one lineup graded against
+  two different answers is the exact fault `L.lineupFact` exists to prevent
+  one layer up. `L.lineupResolve` fills the blanks from the catalogue and
+  **never overwrites what the card said** - a photographed card's read is
+  what the host actually saw. The price is the one a card can never print,
+  so filling it is what makes a price guess gradeable at all, and an
+  assertion holds `L.LINEUP_FACTS` to the fields `L.GUESS_ASK` reads, so a
+  fourth question without a fact to carry it fails. **A pour inside the
+  published record is validated only as `hasChildren`**, which is how `k`
+  and `msrp` ride with nothing refused - it is also an unbounded node every
+  buddy reads, the class `view/$uid` is in, and tightening it is its own
+  job rather than this build's.
+- **AND THE NOTE TEST HAD TO MOVE.** On a lineup that asks, an unpoured
+  blind slot opens the guess sheet, so the note box is only ever reached on
+  a glass already poured - which is correct, and meant the walk's "writing
+  is not pouring" claim had nowhere to stand. It is an assertion now, where
+  an unpoured slot can be written about without a screen.
 
 - **THE WALK DRIVES THE REAL TAB AND THE REAL BUTTONS**, because the whole
   panel is screen code the suite cannot see (rule 30): a tab that does not

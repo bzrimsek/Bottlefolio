@@ -39658,6 +39658,15 @@ sec('\u00a7383 a lineup');
   eq('and clearing it leaves the glass poured',
     L.lineupTasted(L.lineupSetNote(poured, 'ln1', 1, ''), 'ln1', 1),
     '2026-12-11');
+  /* WRITING IS NOT POURING, and the walk cannot prove it on a lineup that
+     ASKS: an unpoured blind slot there opens the guess sheet, so the note
+     box is only ever reached on a glass already poured. */
+  eq('a note on an unpoured slot does not pour it',
+    L.lineupTasted(L.lineupSetNote({}, 'ln1', 2, 'before I drink it'),
+      'ln1', 2), null);
+  eq('and the note is there all the same',
+    L.lineupNote(L.lineupSetNote({}, 'ln1', 2, 'before I drink it'),
+      'ln1', 2), 'before I drink it');
   eq('clearing a note on an unpoured slot leaves nothing behind',
     L.lineupSetNote(L.lineupSetNote({}, 'ln1', 2, 'x'), 'ln1', 2, '')
       .ln1['2'], undefined);
@@ -39686,6 +39695,149 @@ sec('\u00a7383 a lineup');
       L.lineupMark({}, 'ln2', 0, '2026-12-08')), 'ln1', 0), '2026-12-09');
   eq('nothing from the other side changes nothing',
     L.mergeSyncValue('lineupMine', phone, null), phone);
+
+  /* GUESSING WHAT IS IN THE GLASS, which is the game people already play
+     around a blind card. All three facts are ones the app holds - on the
+     real catalogue of 824, type sits on 822, proof on 814 and the maker's
+     price on 648 - and the lineup says for itself which of them it asks. */
+  const grec = { id: 'g1', title: 'Blind night', days: 1, blind: true,
+    ask: ['type', 'proof', 'price'],
+    pours: [{ name: 'One', sub: 'rye', proof: 114 },
+            { name: 'Two', sub: 'bourbon', proof: 93 }] };
+
+  eq('a lineup asks what it was built to ask',
+    L.lineupAsks(grec), ['type', 'proof', 'price']);
+  eq('junk is not a question',
+    L.askClean(['type', 'colour', 'price']), ['type', 'price']);
+  eq('nothing is no question', L.askClean(null), []);
+  /* A GUESS IS MEANINGLESS WHERE THE NAME IS ALREADY ON THE ROW. */
+  eq('a lineup that is not blind asks nothing',
+    L.lineupAsks(Object.assign({}, grec, { blind: false })), []);
+  eq('and a blind one set up to ask nothing asks nothing',
+    L.lineupAsks(Object.assign({}, grec, { ask: [] })), []);
+  eq('a record carries the questions it was given',
+    L.lineupNew({ title: 'x', days: 1, blind: true,
+      ask: ['price', 'nope'], pours: grec.pours }).ask, ['price']);
+
+  /* COMMITTED BEFORE THE POUR, because a guess is the last thing true
+     while the whisky is still a mystery. */
+  let gm = L.lineupSetGuess({}, 'g1', 0, { type: 'bourbon', proof: 115,
+    price: '60' });
+  eq('a guess is kept', L.lineupGuess(gm, 'g1', 0).type, 'bourbon');
+  eq('and a price is a number', L.lineupGuess(gm, 'g1', 0).price, 60);
+  eq('an empty answer is not a guess',
+    L.lineupGuess(L.lineupSetGuess({}, 'g1', 0, { type: '' }), 'g1', 0), {});
+  eq('and a slot nobody guessed has none', L.lineupGuess(gm, 'g1', 1), {});
+  /* THE SAME MERGE EVERY OTHER WRITER ON THIS SLOT USES. */
+  gm = L.lineupSetNote(gm, 'g1', 0, 'peppery');
+  gm = L.lineupMark(gm, 'g1', 0, '2026-12-11');
+  eq('pouring keeps the guess', L.lineupGuess(gm, 'g1', 0).type, 'bourbon');
+  eq('and the note', L.lineupNote(gm, 'g1', 0), 'peppery');
+  eq('and the night', L.lineupTasted(gm, 'g1', 0), '2026-12-11');
+  eq('and the slot carries the guess', L.lineupSlots(grec, gm)[0].guess.type,
+    'bourbon');
+
+  /* GRADED AGAINST THE RECORD'S OWN FACT, because that is what everybody
+     tasting the card was published - two people cannot be marked against
+     two different answers for one glass. */
+  const v = L.guessVerdict(grec.pours[0], L.lineupGuess(gm, 'g1', 0),
+    L.lineupAsks(grec), {});
+  eq('a wrong type is wrong', v[0].right, false);
+  eq('and it says what it was', v[0].was, 'rye');
+  /* PROOF IS JUDGED BY THE FIVE BANDS THE APP ALREADY FILTERS BY: 115 and
+     114 are the same whisky to anybody guessing. */
+  eq('a proof in the right band is right', v[1].right, true);
+  /* A FACT THE APP DOES NOT HOLD CANNOT BE GOT WRONG. */
+  eq('an unknown price is unjudged, not wrong', v[2].right, null);
+  eq('and it still says what you said', v[2].said, 60);
+  eq('a field you left blank is not wrong either',
+    L.guessVerdict(grec.pours[0], {}, ['type'], {})[0].right, null);
+
+  /* THE SHEET ANSWERS A PROOF BAND BY SENDING ITS MIDDLE, so every band's
+     middle has to land back in that band - otherwise pressing "the 90s"
+     would be graded against a different band than the one pressed. The
+     open-ended top band has no middle, so it sends lo + 5. */
+  L.PROOF_BANDS.forEach((b, bi) => {
+    const mid = (b.hi > 999 ? b.lo + 5 : (b.lo + b.hi) / 2);
+    eq('the middle of ' + b.label + ' is in ' + b.label,
+      L.proofBand(mid), bi);
+  });
+
+  /* PRICE IS WITHIN A QUARTER EITHER WAY. On a $75 bottle that is $56 to
+     $94 - a number guessed to the dollar is not a game anybody wins. */
+  const priced = { name: 'Three', msrp: 75 };
+  eq('a price near enough is right',
+    L.guessVerdict(priced, { price: 60 }, ['price'], {})[0].right, true);
+  eq('and one too far is not',
+    L.guessVerdict(priced, { price: 40 }, ['price'], {})[0].right, false);
+
+  /* THE CATALOGUE FILLS WHAT THE CARD DID NOT SAY, and never overrules it:
+     a photographed card carries no price, so that fact can only come from
+     the library. */
+  const cat = { k1: { name: 'One', sub: 'bourbon', msrp: 100 } };
+  eq('the record wins where it speaks',
+    L.lineupFact(grec.pours[0], 'sub', cat), 'rye');
+  eq('and the catalogue fills where it does not',
+    L.lineupFact(grec.pours[0], 'msrp', cat), 100);
+  eq('with no catalogue there is simply no fact',
+    L.lineupFact(grec.pours[0], 'msrp', {}), null);
+
+  /* THE TALLY COUNTS ONLY WHAT COULD BE JUDGED, so a card the library
+     knows little about reports a small denominator rather than a bad
+     score. */
+  eq('two judged, one right', L.lineupTally(grec, gm, {}), { right: 1, of: 2 });
+  eq('a lineup nobody guessed on reports nothing',
+    L.lineupTally(grec, {}, {}), { right: 0, of: 0 });
+  eq('and one that asks nothing counts nothing',
+    L.lineupTally(Object.assign({}, grec, { blind: false }), gm, {}),
+    { right: 0, of: 0 });
+
+  /* THE FACTS ARE PINNED ONTO THE CARD WHEN IT IS WRITTEN, because a typed
+     card carries nothing but names - so every reader would resolve them
+     against their OWN library, and two people in one lineup graded against
+     two different answers is the fault L.lineupFact exists to prevent. */
+  const lcat = { k1: { name: 'Lagavulin 16', sub: 'scotch', proof: 86,
+    msrp: 120 } };
+  const fixed = L.lineupResolve(L.lineupFromLines('Lagavulin 16'), lcat);
+  eq('a typed name picks up its key', fixed[0].k, 'k1');
+  eq('and its type', fixed[0].sub, 'scotch');
+  eq('and its proof', fixed[0].proof, 86);
+  /* THE PRICE IS THE ONE A CARD CAN NEVER CARRY, so filling it is what
+     makes a price guess gradeable at all. */
+  eq('and the price no card prints', fixed[0].msrp, 120);
+  /* IT NEVER OVERWRITES WHAT THE CARD SAID: a photographed card's read is
+     what the host actually saw. */
+  const read = L.lineupResolve([{ name: 'Lagavulin 16', sub: 'irish',
+    proof: 90 }], lcat);
+  eq('a read type stands', read[0].sub, 'irish');
+  eq('a read proof stands', read[0].proof, 90);
+  eq('and the blank is still filled', read[0].msrp, 120);
+  eq('a bottling nobody holds is left alone',
+    L.lineupResolve([{ name: 'Something Nobody Has' }], lcat),
+    [{ name: 'Something Nobody Has' }]);
+  eq('and with no catalogue nothing is invented',
+    L.lineupResolve([{ name: 'Lagavulin 16' }], {}),
+    [{ name: 'Lagavulin 16' }]);
+  /* THE THREE FACTS ARE THE THREE THINGS A GLASS CAN BE GUESSED ON, which
+     is the only reason the record holds any of them. */
+  eq('the facts a card carries are the fields the guesses read',
+    L.LINEUP_FACTS, L.GUESS_ASK.map(g => g.of));
+
+  /* A CARD TYPED OUT, which until now had no door at all: the photograph
+     was the only way in, so a list you already had as text could not be
+     used and a misread name could only be fixed by starting over. */
+  eq('a typed card is a list of names',
+    L.lineupFromLines('Aberlour 12\nLagavulin 16'),
+    [{ name: 'Aberlour 12' }, { name: 'Lagavulin 16' }]);
+  eq('numbering and bullets are not part of a name',
+    L.lineupFromLines('1. Aberlour 12\n- Lagavulin 16\n\u2022 Redbreast 12')
+      .map(p => p.name), ['Aberlour 12', 'Lagavulin 16', 'Redbreast 12']);
+  eq('blank lines and stray characters are dropped',
+    L.lineupFromLines('Aberlour 12\n\n   \nx\nLagavulin 16').length, 2);
+  eq('nothing typed is no card', L.lineupFromLines(''), []);
+  eq('and it is capped like a read one',
+    L.lineupFromLines(new Array(200).join('Aberlour 12\n')).length,
+    L.LINEUP_POURS_MAX);
 }
 
 queueSection()

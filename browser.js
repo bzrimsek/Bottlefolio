@@ -7202,7 +7202,7 @@ function step(n) {
         /* Through the engine door, so the fixture cannot hold a shape the
            app does not write. */
         const rec = L.lineupNew({ title: 'Walk Calendar', days: 4,
-          blind: true, pours: pours });
+          blind: true, ask: ['type', 'proof'], pours: pours });
         if (!rec) return { why: 'the engine would not build the lineup' };
         S.lineups = { 'walk:1': rec };
         S.lineupMine = {};
@@ -7228,9 +7228,48 @@ function step(n) {
         const pour = inside(panel, 'Pour it');
         if (!pour) return { why: 'the next-glass card offered no Pour it' };
         pour.click();
-        const log = inside(document.getElementById('modal'), 'Log it');
-        if (!log) return { why: 'the glass sheet offered no Log it' };
-        log.click();
+
+        /* THE GUESS COMES FIRST AND THE NAME IS NOT ON THE SHEET YET. That
+           ordering is the whole feature: a guess made after the reveal is
+           not a guess, so the assertion is that the bottling's name appears
+           NOWHERE in the sheet until the pour commits. */
+        let sheet = document.getElementById('modal');
+        const askedBlind = sheet
+          && sheet.textContent.indexOf(pours[0].name) < 0;
+        /* AND THE DIAGNOSIS COMES BEFORE THE DRIVING. A sheet that has
+           already revealed the name carries score rungs, which are `.chip`
+           too and have no Pour it beneath them - so without this the step
+           failed on its own driving and reported a missing button rather
+           than the ordering that was broken. */
+        if (!askedBlind) {
+          return { why: 'the sheet named ' + pours[0].name + ' before it '
+            + 'asked anything \u2014 a guess made after the reveal is not '
+            + 'a guess' };
+        }
+        const chips = sheet
+          ? Array.prototype.slice.call(sheet.querySelectorAll('.chip')) : [];
+        if (!chips.length) return { why: 'the blind sheet asked nothing' };
+        /* AND A CHIP IN A MODAL IS MEASURED BY NOTHING ELSE: shots.js walks
+           screens and never opens one. */
+        const small = chips.map(c => c.getBoundingClientRect())
+          .filter(b => b.width < 44 || b.height < 44).length;
+        /* A WRONG TYPE ON PURPOSE, so the verdict has something to mark
+           wrong - a guess that happens to be right proves only half. */
+        const wrong = chips.filter(c => L.typeKey(c.textContent)
+          !== L.typeKey(pours[0].sub))[0];
+        if (!wrong) return { why: 'every type chip matched the answer' };
+        wrong.click();
+        const guessBtn = inside(sheet, 'Pour it');
+        if (!guessBtn) return { why: 'the blind sheet offered no Pour it' };
+        guessBtn.click();
+
+        /* AND NOW THE REVEAL, with the verdict on it. */
+        sheet = document.getElementById('modal');
+        const revealed = sheet
+          && sheet.textContent.indexOf(pours[0].name) >= 0;
+        const marked = sheet && /\u2717|\u2713/.test(sheet.textContent);
+        const log = inside(sheet, 'Log it');
+        if (log) log.click();
         const after = rows().map(r => r.querySelector('.nm').textContent);
         const last = (S.history || [])[0] || {};
 
@@ -7240,33 +7279,40 @@ function step(n) {
            mark, so all 347 layout checks passed over it. Driven as the real
            box and the real button: calling L.lineupSetNote would pass with
            no control drawn at all. */
-        const row2 = rows()[1];
-        if (!row2) return { why: 'no second slot to write about' };
-        row2.click();
-        const sheet = document.getElementById('modal');
-        const box = sheet && sheet.querySelector('.notebox textarea');
+        /* THE POURED GLASS, because on a lineup that ASKS, an unpoured
+           blind slot opens the guess sheet instead - which is the whole
+           ordering this step proves one assertion up. The note box lives
+           on the reveal, where the whisky has a name to write about. */
+        const row1 = rows()[0];
+        if (!row1) return { why: 'no poured slot to write about' };
+        row1.click();
+        const nsheet = document.getElementById('modal');
+        const box = nsheet && nsheet.querySelector('.notebox textarea');
         if (!box) return { why: 'the glass sheet offered no note box' };
         box.value = 'Sweet, short finish';
-        const saveIt = inside(sheet, 'Save note');
+        const saveIt = inside(nsheet, 'Save note');
         if (!saveIt) return { why: 'the note box offered no Save note' };
         saveIt.click();
 
         /* AND THE DISK, not the screen: a redraw that never saved looks
            identical until the next load. */
         const disk = JSON.parse(localStorage.getItem('kb.lineupMine') || 'null');
-        const slot2 = (disk && disk['walk:1'] && disk['walk:1']['1']) || {};
+        const slot2 = (disk && disk['walk:1'] && disk['walk:1']['0']) || {};
         return { before: before, after: after, name: pours[0].name,
                  ln: last.ln || null, slot: last.slot,
                  marked: L.lineupTasted(S.lineupMine, 'walk:1', 0),
                  onDisk: !!(disk && disk['walk:1'] && disk['walk:1']['0']),
+                 askedBlind: askedBlind, revealed: revealed,
+                 marked: marked, smallChips: small,
+                 guessOnDisk: !!((disk && disk['walk:1']
+                   && disk['walk:1']['0'] || {}).guess || null),
+                 tally: L.lineupTally(Object.assign({ id: 'walk:1' }, rec),
+                   S.lineupMine, S.catalog),
                  noteOnDisk: slot2.note || '',
-                 /* A NOTE WRITTEN BEFORE THE POUR MUST NOT MARK IT DRUNK:
-                    writing and pouring are two acts and two doors. */
-                 noteDidNotPour: !slot2.at,
                  /* AND THE ROW HAS TO SAY SO, or the note is a thing only
                     the person who wrote it can ever find again. */
                  rowSays: /noted/.test(
-                   (rows()[1].querySelector('.st') || {}).textContent || ''),
+                   (rows()[0].querySelector('.st') || {}).textContent || ''),
                  /* THE GLASS POURED EARLIER KEEPS ITS OWN NIGHT. */
                  firstStillPoured: L.lineupTasted(S.lineupMine, 'walk:1', 0),
                  next: L.lineupNext(Object.assign({ id: 'walk:1' }, rec),
@@ -7310,19 +7356,36 @@ function step(n) {
         failures.push('lineup: the next glass is ' + out.next
           + ' rather than the second');
       }
+      if (!out.askedBlind) {
+        failures.push('lineup: the blind sheet named the whisky before the '
+          + 'guess \u2014 a guess made after the reveal is not a guess');
+      }
+      if (out.smallChips) {
+        failures.push('lineup: ' + out.smallChips + ' guess chip(s) under '
+          + '44px, and nothing else measures a control inside a modal');
+      }
+      if (!out.revealed) {
+        failures.push('lineup: pouring did not reveal the bottling');
+      }
+      if (!out.marked) {
+        failures.push('lineup: the reveal did not say how close the guess was');
+      }
+      if (!out.guessOnDisk) {
+        failures.push('lineup: the guess never reached the disk');
+      }
+      if (out.tally.of !== 1 || out.tally.right !== 0) {
+        failures.push('lineup: a deliberately wrong type tallied '
+          + out.tally.right + ' of ' + out.tally.of + ' rather than 0 of 1');
+      }
       if (out.noteOnDisk !== 'Sweet, short finish') {
         failures.push('lineup: the note the sheet promises reached the disk as "'
           + out.noteOnDisk + '"');
-      }
-      if (!out.noteDidNotPour) {
-        failures.push('lineup: writing a note marked the glass drunk \u2014 '
-          + 'writing and pouring are two acts');
       }
       if (!out.rowSays) {
         failures.push('lineup: nothing on the row says the glass has a note');
       }
       if (!out.firstStillPoured) {
-        failures.push('lineup: writing about one glass unpoured another');
+        failures.push('lineup: writing a note unpoured the glass');
       }
     }
   }

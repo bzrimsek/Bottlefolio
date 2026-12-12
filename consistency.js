@@ -2058,7 +2058,7 @@ check('no fixed svg id is emitted by a repeated drawing',
     /* THE LINEUP'S OWN CONTROLS, 2026-12-11. Photograph a card is the only
        way in, so it is the whole of the empty state; Start it is the form's
        press, and Pour it is what the next-glass card offers. */
-    'Photograph a card', 'Start it', 'Blind',
+    'Photograph a card', 'Type the list', 'Start it', 'Blind',
     /* Added with the location lookup on Taste, 2026-10-09. */
     'Find where I am',
     /* Added with the seven suggested flights, 2026-10-19. */

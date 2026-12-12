@@ -377,6 +377,12 @@
               "host": {
                 ".validate": "newData.val() === $hostUid"
               },
+              "ask": {
+                "$i": {
+                  ".validate": "newData.isString() && newData.val().length <= 8"
+                },
+                ".validate": "newData.hasChildren() || !newData.exists()"
+              },
               "$other": {
                 ".validate": "false"
               }

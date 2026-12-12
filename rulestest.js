@@ -284,6 +284,20 @@ async function suite(env) {
   await check('and neither can anything else nobody named', 'refused',
     () => set(r('alice', 'lineups/alice/l5'),
       Object.assign({}, lineup, { email: 'x@y.z' })));
+  /* WHICH QUESTIONS A BLIND GLASS ASKS TRAVELS WITH THE CARD, because
+     everybody tasting one lineup must be asked the same things. It is
+     OPTIONAL, which is the whole point: a required field would refuse
+     every record an installed copy sends without one, the shape of the
+     slug cap that refused 45 writes in a day. */
+  await check('a lineup may say what it asks you to guess', 'ok',
+    () => set(r('alice', 'lineups/alice/l8'),
+      Object.assign({}, lineup, { ask: ['type', 'proof'] })));
+  await check('and a lineup that says nothing is still fine', 'ok',
+    () => set(r('alice', 'lineups/alice/l9'), lineup));
+  await check('but a question nobody could ask is refused', 'refused',
+    () => set(r('alice', 'lineups/alice/l10'),
+      Object.assign({}, lineup, { ask: ['a-very-long-field-name'] })));
+
   /* AND A LINEUP IS AT LEAST A TITLE, A PACE AND SOME POURS. */
   await check('a lineup with no pours is refused', 'refused',
     () => set(r('alice', 'lineups/alice/l6'),
@@ -493,6 +507,16 @@ function mutants() {
   delete w(d).lineups.$hostUid.$stamp.$other;
   out.push(['a lineup may carry a guest list', d,
     'a guest list cannot ride along']);
+
+  /* AND ONE THAT LETS THE QUESTION LIST CARRY ANYTHING. Unbounded, a
+     published record could hand every buddy's app a field of any size -
+     the same risk `view/$uid` carries and the reason every other field
+     here is capped. */
+  d = base();
+  w(d).lineups.$hostUid.$stamp.ask = { '$i': { '.validate': 'true' } };
+  out.push(['a lineup question may be any size', d,
+    'but a question nobody could ask is refused']);
+
   /* AND ONE THAT LETS A RECORD NAME ANY HOST, so the reader could not trust
      the path - the same shape the nudge's `from` field has.
 

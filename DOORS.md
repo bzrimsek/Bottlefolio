@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1274 |
-| tables | 276 |
-| carrying a stated purpose | 1542 |
+| functions | 1283 |
+| tables | 278 |
+| carrying a stated purpose | 1553 |
 
 ## Tables
 
@@ -100,6 +100,7 @@ QUESTION, not the name you were going to use.
 - **`L.GAPS_ON_THE_LABEL`** — This is the list the shelf's fill queue asks about
 - **`L.GIFT_PLAIN`** — WHAT TO TELL A SHOPPER, IN A VOICE THEY CAN ACT ON (BZ, 2026-10-17:
 - **`L.GIFT_PLAIN_TASTE`** — KEYED BY THE FAMILY ID, which is lowercase
+- **`L.GUESS_ASK`** — WHAT A BLIND GLASS MAY ASK YOU TO GUESS, before it tells you what it is.
 - **`L.GUEST_ROADS`** — THE PICK ROAD IS THE DEFAULT, because it is the one that was missing and
 - **`L.GUIDE_CALLED`** — WHAT HE IS TOLD TO CALL SOMEBODY
 - **`L.GUIDE_FACTS`** — THE FACTS OF ONE BOTTLE, and only the facts
@@ -133,6 +134,7 @@ QUESTION, not the name you were going to use.
 - **`L.LIBRARY_GAPS`** — It is still FILLED, at no cost
 - **`L.LIBRARY_OWN`** — AND WHAT THE LIBRARY WRITES ABOUT ITS OWN ROWS
 - **`L.LIKELY_SOURCES`** — What each source is, in words, so a row says where it came from.
+- **`L.LINEUP_FACTS`** — THE FACTS A CARD CAN CARRY
 - **`L.MAKE_FINER`** — WHICH PAIRS COUNT IS WRITTEN DOWN, not worked out from the strings
 - **`L.MAKE_OF`** — _no comment above it_
 - **`L.MAP_KEYS`** — A map key writes only the entries that changed
@@ -328,6 +330,7 @@ QUESTION, not the name you were going to use.
 - **`L.article`** — "A Amontillado" is what happens when a reason is assembled from parts.
 - **`L.askableHouse`** — Whether this entry is worth asking about, given what its house has
 - **`L.askAllSay`** — WHAT RUNNING THE WHOLE STILL MISSING LIST WOULD ASK AND COST (BZ,
+- **`L.askClean`** — THE QUESTIONS THAT ARE REAL QUESTIONS, which both the lineup being built
 - **`L.askGone`** — IS THE ACCOUNT STILL THERE? The tombstone, and nothing else
 - **`L.askLabel`** — What the button to ask for somebody's shelf should say.
 - **`L.askScore`** — What each ask has actually produced.
@@ -635,6 +638,7 @@ QUESTION, not the name you were going to use.
 - **`L.groupWorthGoing`** — Whether a group is worth naming as ground somebody covers.
 - **`L.guessScar`** — How scarce a bottling is, read from its house and then from its name.
 - **`L.guessSub`** — Which category a bottling is, read from its name and its house.
+- **`L.guessVerdict`** — HOW YOU DID, field by field
 - **`L.guestAdd`** — ADDING ONE, WHICH IS ALSO HOW ONE COMES BACK
 - **`L.guestBuddySay`** — THAT A GUEST IS A BUDDY, SAID OUT LOUD
 - **`L.guestByInvite`** — THIS GATE IS THE ONLY THING THAT RETIRES A USED TOKEN, and it has to be:
@@ -858,8 +862,12 @@ QUESTION, not the name you were going to use.
 - **`L.likelyByFlavour`** — MORE OF WHAT THE SHELF ACTUALLY TASTES OF.
 - **`L.likelyLine`** — WHAT CARRIED IT, by band and fit together, because a strong showing on flavour
 - **`L.likelyToLike`** — What somebody would probably enjoy that is not already theirs, read
+- **`L.lineupAsks`** — WHAT THIS LINEUP ASKS, and it answers nothing for a lineup that is not
 - **`L.lineupDayOf`** — WHICH DAY A GLASS BELONGS TO, counted from one
+- **`L.lineupFact`** — THE FACT A GUESS IS GRADED AGAINST
+- **`L.lineupFromLines`** — A TYPED CARD, one bottling a line
 - **`L.lineupFromRead`** — THE POURS A PHOTOGRAPHED CARD GIVES
+- **`L.lineupGuess`** — WHAT YOU SAID IT WAS
 - **`L.lineupMark`** — AND MARKING ONE DRUNK
 - **`L.lineupNew`** — A PLACE IS OPTIONAL AND IS NEVER INHERITED
 - **`L.lineupNext`** — THE OLDEST ONE NOT YET DRUNK, which is a DEFAULT and never a gate
@@ -869,12 +877,15 @@ QUESTION, not the name you were going to use.
 - **`L.lineupPaceSay`** — THE PACE IN WORDS, which is the half the number alone does not say.
 - **`L.lineupPour`** — A GLASS FROM A LINEUP, LOGGED
 - **`L.lineupProgress`** — HOW FAR THIS ACCOUNT HAS GOT
+- **`L.lineupResolve`** — THE FACTS A CARD CARRIES, filled in from the catalogue once, where the
 - **`L.lineupSay`** — THE LINE UNDER THE TITLE
 - **`L.lineupScoreKey`** — WHAT A LINEUP GLASS'S SCORE IS KEYED ON, before it is poured as well as
+- **`L.lineupSetGuess`** — COMMITTING ONE, merged onto the slot so neither the note nor the night is
 - **`L.lineupSetNote`** — WRITING ONE, WHICH IS NOT THE SAME ACT AS POURING
 - **`L.lineupSlots`** — EVERY SLOT, AS A SCREEN DRAWS IT
 - **`L.lineupSlotSay`** — WHAT TO CALL ONE SLOT
 - **`L.lineupSplit`** — HOW MANY GLASSES EACH DAY HOLDS
+- **`L.lineupTally`** — HOW YOU ARE DOING ACROSS THE WHOLE CARD
 - **`L.lineupTasted`** — WHEN THIS ACCOUNT DRANK A GIVEN SLOT, or null.
 - **`L.liquidAt`** — A step on the colour scale, shifted for age and held inside the
 - **`L.liquidColour`** — The step as something a screen can paint with, and WHERE it came from, or

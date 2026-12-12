@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.22  Build 2026-12-11 06:54 PM ET
+     Version : v2.10.23  Build 2026-12-11 07:31 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.23  2026-12-11  A blind glass asks you to guess what it is before it tells you, and a tasting card can be typed instead of photographed.
 // v2.10.22  2026-12-11  Opening the lineup and using it found three things 347 layout checks and 9,622 assertions did not.
 // v2.10.21  2026-12-11  A mutant rule set that deletes a named field's rule proves nothing on a bounded node.
 // v2.10.20  2026-12-11  Lineup, built.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.16  2026-12-11  A setting that decides what is offered has to reach the controls that offer it ("if off, should not be n the type selector").
 // v2.10.15  2026-12-11  The slot machine asked no door at all ("and these are not whiskey really", of a payout reading Standard Proof Cinnamon Spiced Whiskey).
 // v2.10.14  2026-12-11  The payout window is paper, not card ("white background is kinda jarring").
-// v2.10.13  2026-12-11  A payout is a window, the way a reel is ("we lost the feel of the slot machine a bit", "the glasses are much bigger than the text and the text is…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3968,8 +3968,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.22';
-const BUILD_TIME  = '2026-12-11 06:54 PM ET';
+const APP_VERSION = '2.10.23';
+const BUILD_TIME  = '2026-12-11 07:31 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10904,7 +10904,7 @@ L.FEATURES = [
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Lineup', src: 'Taste, under the title',
-    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card does the whole of the setting up: the card is read once and every bottling on it is held from the start, so a score given on day 7 lands on the real whisky rather than on a name you had to type. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses.' },
+    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card reads it once and every bottling on it is held from the start; Type the list is the same sheet with nothing filled in, for a card a bar reads out or one that arrived as text. Either way what the card holds is an editable list of names, one a line, so a misread name is corrected and a missing one added before anything is written rather than by starting over, so a score given on day 7 lands on the real whisky rather than on a name you had to type. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Guess before each reveal picks which of Type, Proof and Price each blind glass asks you for before it says what it is \u2014 the three are off unless you turn them on, they are greyed when Blind is off since a guess about a name already on the row is not a guess, and the reveal then tells you how close you were and the card keeps a running tally. Proof is answered in the five bands the app filters by rather than to the point, and Price is judged against the maker\u2019s price within a quarter either way; a bottling the app holds no price for leaves that guess unjudged rather than counting it wrong, so the tally counts only what could be judged. What you guessed is yours, like your score and your note. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses.' },
   { term: 'History', src: 'Taste, under the title',
     def: 'A clock rather than the word, because five worded tabs do not fit a phone once Lineup joined them. It says History when you hold it, and reads as History to a screen reader.' },
   { term: 'Who is with you', src: 'Taste, with a guest, above the box',
@@ -13785,6 +13785,13 @@ L.lineupNew = function (o) {
     Math.max(1, Math.floor(L.toNum(s.days) || 1)));
   const rec = { title: title, days: days, blind: !!s.blind,
     start: L.validDate(s.start) ? s.start : L.todayISO(),
+    /* WHICH QUESTIONS A BLIND GLASS ASKS, on the SHARED record: everybody
+       tasting one card must be asked the same things, or two people's
+       tallies are not about the same game. firebase-rules.json allows the
+       field, OPTIONAL - a required one would refuse every record an
+       installed copy sends without it, which is the shape of the slug cap
+       that refused 45 writes in a day. */
+    ask: L.askClean(s.ask),
     pours: pours, who: (s.who || []).filter(Boolean),
     g: (s.g || []).filter(Boolean) };
   const at = String(s.at || '').trim();
@@ -13828,6 +13835,191 @@ L.lineupMark = function (mine, id, i, when) {
    record, which is what the sheet promises. */
 L.LINEUP_NOTE_MAX = 600;
 
+/* WHAT A BLIND GLASS MAY ASK YOU TO GUESS, before it tells you what it is.
+   Guessing the type, the strength and the price is the game people already
+   play around a blind card, and all three are facts the app holds: measured
+   on the real catalogue of 824, type sits on 822, proof on 814 and the
+   maker's price on 648. Price is the weakest of the three AND it is the
+   MAKER'S price rather than what a bar charges, which is why a lineup says
+   for itself which of them it asks. */
+L.GUESS_ASK = [
+  { id: 'type', say: 'Type', of: 'sub' },
+  { id: 'proof', say: 'Proof', of: 'proof' },
+  { id: 'price', say: 'Price', of: 'msrp' }
+];
+
+/* HOW NEAR A PRICE HAS TO BE. Type is exact and proof is judged by the five
+   bands the app already has, so only money needs a tolerance - a quarter
+   either way, which on a $75 bottle is $56 to $94. A number guessed to the
+   dollar is not a game anybody wins. */
+L.GUESS_PRICE_TOL = 0.25;
+
+/* WHAT THIS LINEUP ASKS, which is the one place that decides it. A guess is
+   meaningless where the name is already on the row, so a lineup that is not
+   blind asks nothing however it was set up - and that rule lives here
+   rather than in each screen that draws the questions. */
+/* THE QUESTIONS THAT ARE REAL QUESTIONS, which both the lineup being built
+   and the lineup being read ask through, so neither can hold a guess field
+   the other does not know. */
+L.askClean = function (ids) {
+  return (Array.isArray(ids) ? ids : [])
+    .filter(id => L.GUESS_ASK.some(g => g.id === id));
+};
+
+/* WHAT THIS LINEUP ASKS, and it answers nothing for a lineup that is not
+   blind - a guess about a name already printed on the row is not a guess,
+   and that rule lives here rather than in each screen that draws it. */
+L.lineupAsks = function (rec) {
+  const r = rec || {};
+  return r.blind ? L.askClean(r.ask) : [];
+};
+
+/* WHAT YOU SAID IT WAS. Kept on the slot beside the note and the pour, for
+   the same reason: it is yours, and `lineupMine` rides in nothing that is
+   published - so nobody else in the lineup sees what you guessed. */
+L.lineupGuess = function (mine, id, i) {
+  const one = ((mine || {})[id] || {})[String(i)];
+  return (one && one.guess) || {};
+};
+
+/* COMMITTING ONE, merged onto the slot so neither the note nor the night is
+   lost. It is its own door beside L.lineupMark because a guess is made
+   BEFORE the glass is poured - it is the last thing true while the whisky
+   is still a mystery. */
+L.lineupSetGuess = function (mine, id, i, g) {
+  if (!id || !(i >= 0)) return mine || {};
+  const put = {};
+  L.GUESS_ASK.forEach(a => {
+    const v = (g || {})[a.id];
+    if (v === null || v === undefined || v === '') return;
+    put[a.id] = a.id === 'price' ? L.toNum(v) : String(v).slice(0, 40);
+  });
+  const out = Object.assign({}, mine || {});
+  out[id] = Object.assign({}, out[id] || {});
+  const had = Object.assign({}, out[id][String(i)] || {});
+  if (Object.keys(put).length) had.guess = put; else delete had.guess;
+  if (Object.keys(had).length) out[id][String(i)] = had;
+  else delete out[id][String(i)];
+  return out;
+};
+
+/* THE FACT A GUESS IS GRADED AGAINST. The RECORD'S OWN first, because that
+   is what was published to everybody tasting the card and so what everybody
+   must be graded against - two people cannot be marked against two
+   different answers for one glass. The catalogue only fills what the card
+   did not say, which for the maker's price is always, since a photographed
+   card carries no price. */
+L.lineupFact = function (pour, field, catalog) {
+  const p = pour || {};
+  if (p[field] !== null && p[field] !== undefined && p[field] !== '') {
+    return p[field];
+  }
+  const cat = catalog || {};
+  const hit = cat[p.k] || Object.keys(cat)
+    .filter(k => L.sameName(cat[k].name, p.name))
+    .map(k => cat[k])[0];
+  const v = hit ? hit[field] : null;
+  return (v === undefined || v === '') ? null : v;
+};
+
+/* HOW YOU DID, field by field. `right` is TRUE, FALSE or NULL, and null is
+   the one that matters: a glass the app holds no price for cannot be got
+   wrong, so it is left unjudged rather than counted against you. Stating
+   that is the difference between a game and an accusation. */
+L.guessVerdict = function (pour, guess, ask, catalog) {
+  const g = guess || {};
+  return (ask || []).map(id => {
+    const a = L.GUESS_ASK.filter(x => x.id === id)[0];
+    if (!a) return null;
+    const was = L.lineupFact(pour, a.of, catalog);
+    const said = g[id];
+    if (said === null || said === undefined || said === '') {
+      return { field: id, say: a.say, said: null, was: was, right: null };
+    }
+    let right = null;
+    if (was !== null && was !== undefined && was !== '') {
+      if (id === 'type') right = L.typeKey(said) === L.typeKey(was);
+      else if (id === 'proof') right = L.proofBand(said) !== null
+        && L.proofBand(said) === L.proofBand(was);
+      else right = L.toNum(was) > 0
+        && Math.abs(L.toNum(said) - L.toNum(was))
+          <= L.toNum(was) * L.GUESS_PRICE_TOL;
+    }
+    return { field: id, say: a.say, said: said, was: was, right: right };
+  }).filter(Boolean);
+};
+
+/* HOW YOU ARE DOING ACROSS THE WHOLE CARD. Only the guesses that COULD be
+   judged are counted, so a card the library knows little about reports a
+   small denominator rather than a bad score. */
+L.lineupTally = function (rec, mine, catalog) {
+  const ask = L.lineupAsks(rec);
+  let right = 0, of = 0;
+  if (!ask.length || !L.lineupOk(rec)) return { right: 0, of: 0 };
+  (rec.pours || []).forEach((p, i) => {
+    /* A SLOT NOBODY GUESSED AT IS SKIPPED BEFORE THE FACT IS LOOKED UP.
+       It would score nothing either way - a blank answer is unjudged - and
+       resolving a fact the record does not carry means a walk of the whole
+       catalogue by name, which this runs once per field per glass on every
+       draw of the head card. */
+    const g = L.lineupGuess(mine, rec.id, i);
+    if (!Object.keys(g).length) return;
+    L.guessVerdict(p, g, ask, catalog)
+      .forEach(v => { if (v.right === null) return; of++; if (v.right) right++; });
+  });
+  return { right: right, of: of };
+};
+
+/* THE FACTS PINNED ONTO THE CARD, ONCE, WHEN IT IS WRITTEN. A typed card
+   carries nothing but names, so every reader would resolve them against
+   their OWN library - and two people in one lineup grading a guess against
+   two different answers is the fault L.lineupFact exists to prevent one
+   layer up. Resolved here, the published record carries the answer and
+   everybody is marked against the same thing.
+
+   IT NEVER OVERWRITES WHAT THE CARD SAID: a photographed card's own read
+   is what the host actually saw, and the catalogue only fills the blanks.
+
+   THE FACTS A CARD CARRIES, filled in from the catalogue once, where the
+   whole lineup can be graded against the same answers. */
+L.lineupResolve = function (pours, catalog) {
+  const cat = catalog || {};
+  const keys = Object.keys(cat);
+  return (pours || []).map(p => {
+    const one = Object.assign({}, p);
+    const k = one.k && cat[one.k] ? one.k
+      : keys.filter(x => L.sameName(cat[x].name, one.name))[0];
+    const hit = k ? cat[k] : null;
+    if (!hit) return one;
+    if (!one.k) one.k = k;
+    L.LINEUP_FACTS.forEach(f => {
+      if ((one[f] === null || one[f] === undefined || one[f] === '')
+        && hit[f] !== null && hit[f] !== undefined && hit[f] !== '') {
+        one[f] = hit[f];
+      }
+    });
+    return one;
+  });
+};
+
+/* THE FACTS A CARD CAN CARRY: the three a glass may be guessed on, which is
+   the only reason the record holds any of them. */
+L.LINEUP_FACTS = ['sub', 'proof', 'msrp'];
+
+/* A TYPED CARD, one bottling a line. The way in used to be a photograph and
+   nothing else, so a card you already had as text had no door - and a
+   misread name could not be corrected without starting over. Names only:
+   whatever the app knows about a bottling it resolves for itself, and a
+   line is a name rather than a row of fields nobody wants to type twelve
+   times. */
+L.lineupFromLines = function (text) {
+  return String(text || '').split(/\r?\n/)
+    .map(l => l.replace(/^\s*[-*\u2022\d.)\s]+/, '').trim())
+    .filter(l => l.length >= 2)
+    .map(l => ({ name: l.slice(0, 120) }))
+    .slice(0, L.LINEUP_POURS_MAX);
+};
+
 /* READING ONE. */
 L.lineupNote = function (mine, id, i) {
   const one = ((mine || {})[id] || {})[String(i)];
@@ -13869,6 +14061,7 @@ L.lineupSlots = function (rec, mine) {
       sub: p.sub || null,
       dist: p.dist || null, proof: p.proof || null,
       note: L.lineupNote(mine, id, i),
+      guess: L.lineupGuess(mine, id, i),
       tasted: !!at, at: at, hidden: !!rec.blind && !at };
   });
 };
@@ -59745,10 +59938,21 @@ function lineupIntro() {
     + 'distillery tour. Photograph the card once and the app holds every '
     + 'bottling from the start; the screen withholds each name until you '
     + 'pour it.'));
-  const b = el('button', 'btn btn-gold wide', 'Photograph a card');
+  /* TWO WAYS IN, AND THE SECOND IS NOT A LESSER ONE. A bar reads the list
+     out, a calendar's card is in an email, a tour has a sheet you were
+     handed - none of those is a thing to photograph, and the photograph
+     was the only door. They share a sheet: typing starts the same
+     editable list a read fills in. */
+  const acts = el('div', 'sectionacts');
+  const b = el('button', 'btn btn-gold', 'Photograph a card');
   b.type = 'button';
   b.onclick = startLineup;
-  c.appendChild(b);
+  acts.appendChild(b);
+  const t = el('button', 'btn', 'Type the list');
+  t.type = 'button';
+  t.onclick = () => lineupBuildSheet([]);
+  acts.appendChild(t);
+  c.appendChild(acts);
   return c;
 }
 
@@ -59768,6 +59972,15 @@ function lineupHead(rec) {
   m.appendChild(f);
   c.appendChild(m);
   c.appendChild(el('div', 'sub', p.done + ' of ' + p.of + ' tasted.'));
+  /* AND HOW THE GUESSING IS GOING. Only what COULD be judged is counted, so
+     a card the library knows little about reports a small denominator
+     rather than a bad score - and a lineup nobody has guessed on yet says
+     nothing rather than 0 of 0. */
+  const tal = L.lineupTally(rec, S.lineupMine, S.catalog);
+  if (tal.of) {
+    c.appendChild(el('div', 'sub', 'Guessed ' + tal.right + ' of '
+      + tal.of + '.'));
+  }
   return c;
 }
 
@@ -59859,8 +60072,18 @@ function lineupRow(rec, sl, one, grp, isNext) {
 function lineupOpen(rec, i) {
   const sl = L.lineupSlots(rec, S.lineupMine)[i];
   if (!sl) return;
+  /* A GUESS IS THE LAST THING TRUE WHILE THE WHISKY IS STILL A MYSTERY, so
+     it is asked FIRST and on the same sheet - the glass is in your hand and
+     the name is not on the screen yet. Pouring is what commits it, so there
+     is no extra press and no second modal: the reveal and the pour are one
+     act, which is what makes blind a setting rather than a mechanic. */
+  const ask = L.lineupAsks(rec);
+  if (ask.length && sl.hidden) { lineupGuessSheet(rec, i, sl, ask); return; }
   openModal(L.lineupSlotSay(rec, sl), m => {
     m.appendChild(el('div', 'lnnext', sl.name));
+    /* AND HOW CLOSE YOU WERE, where the answer is. */
+    const vs = L.guessVerdict(rec.pours[i], sl.guess, ask, S.catalog);
+    if (vs.length) m.appendChild(guessVerdictRows(vs));
     const bits = [sl.sub ? L.sentenceCase(sl.sub) : '',
       sl.proof ? sl.proof + ' proof' : '', sl.dist || ''].filter(Boolean);
     if (bits.length) m.appendChild(el('div', 'src', bits.join(' \u00b7 ')));
@@ -59884,6 +60107,104 @@ function lineupOpen(rec, i) {
     m.appendChild(el('div', 'src', 'Yours alone. Nobody else in the lineup '
       + 'sees your score or your note.'));
   });
+}
+
+/* THE GUESS, ASKED BEFORE THE NAME. Type is a word, proof is one of the
+   five bands the app already filters by, and price is a number - so each
+   question is drawn in the shape the answer actually has, rather than three
+   text boxes. Nothing is required: pouring with every field blank records
+   no guess and reveals the glass, which is one tap and is what somebody
+   catching up on four days at once will do. */
+function lineupGuessSheet(rec, i, sl, ask) {
+  const g = {};
+  openModal(L.lineupSlotSay(rec, sl), m => {
+    m.appendChild(el('div', 'sub', 'What do you think it is? Pouring it '
+      + 'commits your guess and reveals the bottling.'));
+    const f = el('div', 'form');
+    ask.forEach(id => {
+      const a = L.GUESS_ASK.filter(x => x.id === id)[0];
+      f.appendChild(el('div', 'sub', a.say));
+      if (id === 'type') {
+        const row = el('div', 'chiprow');
+        /* THE REEL'S OWN FACES, which is the one place that says what
+           types may be put in front of somebody - so the bar-shelf setting
+           governs this list too, and a whisky machine does not offer
+           tequila as a guess. `any` is dropped: it is a filter's word for
+           no choice, and declining to guess is leaving it blank. */
+        L.reelFaces('type', S.offerAll).filter(fa => fa.v !== 'any')
+          .forEach(fa => {
+          const ty = fa.v;
+          const c = el('button', 'chip', fa.t);
+          c.type = 'button';
+          c.onclick = () => {
+            g.type = (g.type === ty) ? null : ty;
+            Array.prototype.slice.call(row.querySelectorAll('.chip'))
+              .forEach(x => x.classList.remove('on'));
+            if (g.type) c.classList.add('on');
+          };
+          row.appendChild(c);
+        });
+        f.appendChild(row);
+      } else if (id === 'proof') {
+        const row = el('div', 'chiprow');
+        L.PROOF_BANDS.forEach(b => {
+          const c = el('button', 'chip', b.label);
+          c.type = 'button';
+          c.onclick = () => {
+            const mid = (b.hi > 999 ? b.lo + 5 : (b.lo + b.hi) / 2);
+            g.proof = (L.toNum(g.proof) === mid) ? null : mid;
+            Array.prototype.slice.call(row.querySelectorAll('.chip'))
+              .forEach(x => x.classList.remove('on'));
+            if (g.proof) c.classList.add('on');
+          };
+          row.appendChild(c);
+        });
+        f.appendChild(row);
+      } else {
+        const pi = el('input', 'field lnnum');
+        pi.type = 'number';
+        pi.min = '0';
+        pi.inputMode = 'numeric';
+        pi.placeholder = 'What it costs';
+        pi.oninput = () => { g.price = pi.value; };
+        f.appendChild(pi);
+      }
+    });
+    const b = el('button', 'btn btn-gold wide', 'Pour it');
+    b.type = 'button';
+    b.onclick = () => {
+      S.lineupMine = L.lineupSetGuess(S.lineupMine, rec.id, i, g);
+      lineupLog(rec, i);
+      lineupOpen(rec, i);
+    };
+    f.appendChild(b);
+    m.appendChild(f);
+  });
+}
+
+/* HOW CLOSE EACH GUESS WAS. A field the app holds no fact for says so in
+   words rather than going quiet: an unjudged guess and a wrong one must not
+   look the same, which is the whole reason the tally counts only what could
+   be judged. */
+function guessVerdictRows(vs) {
+  const c = el('div', 'notebox');
+  vs.forEach(v => {
+    const r = el('div', 'src');
+    const was = (v.was === null || v.was === undefined || v.was === '')
+      ? null : String(v.was);
+    if (v.said === null) {
+      r.textContent = v.say + ' \u2014 you did not say'
+        + (was ? '; it is ' + was : '');
+    } else if (v.right === null) {
+      r.textContent = v.say + ' \u2014 you said ' + v.said
+        + ', and the app holds none for this one';
+    } else {
+      r.textContent = (v.right ? '\u2713 ' : '\u2717 ') + v.say
+        + ' \u2014 you said ' + v.said + ', it is ' + was;
+    }
+    c.appendChild(r);
+  });
+  return c;
 }
 
 /* THE BOX FOR WHAT YOU MADE OF A GLASS. The sheet's own closing sentence
@@ -59964,15 +60285,38 @@ function startLineup() {
    of it, because the card already says how many bottlings there are and
    two numbers that can disagree with a card of twelve is one too many. */
 function lineupBuildSheet(pours) {
-  const d = { title: '', at: '', days: Math.min(12, pours.length),
-    blind: true, who: [], g: [] };
+  const d = { title: '', at: '', days: Math.min(12, pours.length || 12),
+    blind: true, who: [], g: [], ask: ['type', 'proof'] };
+  /* THE CARD IS A LIST YOU CAN EDIT, whichever way it arrived. A photograph
+     fills it in and a typed card starts it empty, which makes ONE control
+     answer two things that were both missing: a card you already have as
+     text had no way in at all, and a misread name could only be fixed by
+     starting over. Names only - whatever else the app knows about a
+     bottling it resolves for itself, and nobody types twelve rows of
+     fields. */
+  let list = pours.slice();
   openModal('Start a lineup', m => {
-    m.appendChild(el('div', 'sub', pours.length
-      + ' bottlings read from the card'));
-    m.appendChild(el('div', 'src', pours.slice(0, 3).map(p => p.name)
-      .join(' \u00b7 ') + (pours.length > 3
-        ? ' \u00b7 ' + (pours.length - 3) + ' more' : '')));
     const f = el('div', 'form');
+    f.appendChild(el('div', 'sub', 'What is on the card'));
+    const li = document.createElement('textarea');
+    li.className = 'field';
+    li.rows = 6;
+    li.placeholder = 'One bottling a line';
+    li.value = list.map(p => p.name).join('\n');
+    const count = el('div', 'src', '');
+    const pace = el('div', 'src', '');
+    const retell = () => {
+      list = L.lineupFromLines(li.value);
+      d.days = Math.max(1, Math.min(d.days, list.length || 1));
+      count.textContent = list.length + ' bottling'
+        + (list.length === 1 ? '' : 's')
+        + (pours.length ? ' \u2014 ' + pours.length + ' read from the card'
+          : '');
+      pace.textContent = L.lineupPaceSay(list.length, d.days);
+    };
+    li.oninput = retell;
+    f.appendChild(li);
+    f.appendChild(count);
     f.appendChild(el('div', 'sub', 'What it is called'));
     const ti = el('input', 'field');
     ti.type = 'text';
@@ -59996,10 +60340,9 @@ function lineupBuildSheet(pours) {
     ni.max = String(L.LINEUP_DAYS_MAX);
     ni.inputMode = 'numeric';
     ni.value = String(d.days);
-    const pace = el('div', 'src', L.lineupPaceSay(pours.length, d.days));
     ni.oninput = () => {
       d.days = Math.max(1, Math.floor(L.toNum(ni.value) || 1));
-      pace.textContent = L.lineupPaceSay(pours.length, d.days);
+      pace.textContent = L.lineupPaceSay(list.length, d.days);
     };
     f.appendChild(ni);
     f.appendChild(pace);
@@ -60012,16 +60355,59 @@ function lineupBuildSheet(pours) {
         sw.setAttribute('aria-checked', d.blind ? 'true' : 'false');
       });
     f.appendChild(sw);
+
+    lineupAskRow(f, d, sw);
+
+    retell();
     lineupPeopleRows(f, d);
     const go = el('button', 'btn btn-gold wide', 'Start it');
     go.type = 'button';
     /* CLOSED BY THE PRESS, not by the write: saveLineup answers null for a
        lineup with no name, and closing then would throw the form away
        along with everything typed into it. */
-    go.onclick = () => { if (saveLineup(d, pours)) closeModal(); };
+    go.onclick = () => { if (saveLineup(d, list)) closeModal(); };
     f.appendChild(go);
     m.appendChild(f);
   });
+}
+
+/* WHAT A BLIND GLASS ASKS BEFORE IT TELLS YOU. Drawn under Blind and greyed
+   with it, because L.lineupAsks answers nothing for a lineup that is not
+   blind - a question about a name already on the row is not a guess. The
+   switches are not HIDDEN when blind is off: a control that disappears is a
+   control nobody knows they had. It redraws itself on every press, for the
+   same reason the people rows do - a chip that does not mark itself when
+   pressed is a control that looks dead. */
+function lineupAskRow(f, d, sw) {
+  const askRow = el('div', 'chiprow');
+  const draw = () => {
+    askRow.innerHTML = '';
+    L.GUESS_ASK.forEach(a => {
+      const on = d.ask.indexOf(a.id) >= 0;
+      const c = el('button', 'chip' + (on ? ' on' : ''), a.say);
+      c.type = 'button';
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      c.disabled = !d.blind;
+      c.onclick = () => {
+        const at = d.ask.indexOf(a.id);
+        if (at >= 0) d.ask.splice(at, 1); else d.ask.push(a.id);
+        draw();
+      };
+      askRow.appendChild(c);
+    });
+  };
+  draw();
+  f.appendChild(el('div', 'sub', 'Guess before each reveal'));
+  f.appendChild(askRow);
+  f.appendChild(el('div', 'src', 'Each glass asks what you think it is '
+    + 'before it says, and the reveal tells you how close you were. Price '
+    + 'is judged against the maker\u2019s price, which the app does not hold '
+    + 'for every bottling \u2014 where it has none, that guess is left '
+    + 'unjudged rather than counted wrong.'));
+  /* THE BLIND SWITCH GREYS THESE WITH IT, chained rather than rewritten,
+     so the switch keeps the flip it already owns. */
+  const wasFlip = sw.onclick;
+  sw.onclick = () => { if (wasFlip) wasFlip(); draw(); };
 }
 
 /* WHO ELSE IS DRINKING IT: buddies in `who`, guests in `g`, and never one
@@ -60059,7 +60445,8 @@ function lineupPeopleRows(f, d) {
 /* WRITTEN ONCE, AND THE SAME RECORD GOES TO EVERYBODY NAMED. The id is
    minted here so every device keys its progress the same way. */
 function saveLineup(d, pours) {
-  const rec = L.lineupNew(Object.assign({}, d, { pours: pours }));
+  const rec = L.lineupNew(Object.assign({}, d,
+    { pours: L.lineupResolve(pours, S.catalog) }));
   if (!rec) { toast('It needs a name'); return null; }
   const id = lineupId();
   S.lineups = Object.assign({}, S.lineups);
@@ -69525,7 +69912,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.22</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.23</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

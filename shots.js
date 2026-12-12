@@ -1309,7 +1309,8 @@ async function drawScreen(p, entry) {
         const rec = L.lineupNew({
           title: sit ? 'Buffalo Trace tour' : '12 Days of Christmas',
           days: sit ? 1 : (set === 'lineupgrp' ? 6 : 12),
-          blind: !sit, pours: pours, at: sit ? 'Buffalo Trace' : '' });
+          blind: !sit, ask: ['type', 'proof', 'price'],
+          pours: pours, at: sit ? 'Buffalo Trace' : '' });
         if (!rec) return 'SETUP could not build a lineup';
         S.lineups = { 'me:1000': rec };
         /* AND ONE GLASS DRUNK, so a shown row AND a hidden row are both on
@@ -1321,6 +1322,10 @@ async function drawScreen(p, entry) {
            fixture produces is measured by nothing. */
         S.lineupMine = L.lineupSetNote(S.lineupMine, 'me:1000', 0,
           'Sweet, short finish');
+        /* AND ONE GLASS GUESSED AT, so the head card's tally is drawn.
+           A line no fixture produces is a line measured by nothing. */
+        S.lineupMine = L.lineupSetGuess(S.lineupMine, 'me:1000', 0,
+          { type: 'bourbon', proof: 105, price: 60 });
         LINEUP.open = 'me:1000';
       } else if (set && set !== 'payout') {
         return 'SETUP unknown: ' + set;
@@ -1348,6 +1353,13 @@ async function drawScreen(p, entry) {
           && ![...document.querySelectorAll('#lineupBody .item.lncols .st')]
             .some(e => /noted/.test(e.textContent))) {
         return 'SETUP drew no noted glass';
+      }
+      /* AND THE TALLY MUST BE ON THE HEAD CARD, or the one line that says
+         how the guessing is going is drawn in no measured screen. */
+      if (set && set.indexOf('lineup') === 0 && set !== 'lineupsit'
+          && !/Guessed \d+ of \d+/.test(
+            (document.getElementById('lineupBody') || {}).textContent || '')) {
+        return 'SETUP drew no guess tally';
       }
       if (set === 'payout') {
         try { renderPayline(); }
