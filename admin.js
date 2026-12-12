@@ -1064,6 +1064,129 @@ async function open(browser, opts) {
     await page.close();
   }
 
+  /* ------------------------------------------------------------------
+     8. THE PAGE'S COLOUR, IN BOTH THEMES.
+
+     NOTHING HAD EVER MEASURED IT. Every colour pass in this project walks
+     index.html's screens: shots.js drives SCREENS, and this harness checked
+     wiring and behaviour only - so 4,753 lines carrying their own eight-token
+     palette and 60 var() uses had no contrast check of any kind, in either
+     theme, since the page shipped on 2026-10-27. The app's own faults of this
+     exact class were found one at a time by opening it at night: .field
+     keeping the UA's black text under font:inherit, .find painted the UA's
+     grey at 1.02:1, your own chat bubble at 1.32:1.
+
+     THE PAGE IS CLEAN, measured: 147 marks across all four tabs, nothing
+     below AA by day or at night. That is worth knowing rather than assuming,
+     and it is the reason this is a guard rather than a repair.
+
+     AND IT REFUSES TO MEASURE A GATED PAGE, which is the whole lesson of
+     writing it. The first run walked 24 marks and passed in both themes -
+     it was sitting on "Not an admin" and measuring the refusal message four
+     times over, because the boot omitted fbOpts. A screen switched on and
+     left empty passes every question asked of it. So the gate is asserted
+     shut, the walked count is PRINTED, and a count below the floor fails:
+     a pass that measured nothing must not read like a pass.
+     ------------------------------------------------------------------ */
+  {
+    const lum = c => {
+      const f = c.map(v => { v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+      return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+    };
+    const ratio = (a, b) => {
+      const x = lum(a), y = lum(b);
+      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    };
+    /* A FIELD'S VALUE IS NOT A TEXT NODE, so the walk collects controls
+       separately - even empty ones, because the colour belongs to the field
+       and an empty box is where the fault is invisible and still present. */
+    const WALK = `(() => {
+      const px = s => { const m = String(s||'').match(/[\\d.]+/g);
+        return m ? m.map(Number) : null; };
+      const opaque = el => {
+        let n = el;
+        while (n && n.nodeType === 1) {
+          const cs = getComputedStyle(n);
+          const c = px(cs.backgroundColor);
+          if (c && (c.length < 4 || c[3] > 0.95)) return [c[0], c[1], c[2]];
+          n = n.parentElement;
+        }
+        return [255, 255, 255];
+      };
+      const out = [];
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let t;
+      while ((t = w.nextNode())) {
+        const s = (t.nodeValue || '').trim();
+        if (!s) continue;
+        const el = t.parentElement;
+        if (!el || !el.getClientRects().length) continue;
+        const cs = getComputedStyle(el);
+        const fg = px(cs.color);
+        if (!fg) continue;
+        out.push({ text: s.slice(0, 36), cls: el.className || el.tagName,
+          size: parseFloat(cs.fontSize), weight: cs.fontWeight,
+          fg: [fg[0], fg[1], fg[2]], bg: opaque(el) });
+      }
+      [...document.querySelectorAll('input, textarea, select')].forEach(el => {
+        if (!el.getClientRects().length) return;
+        const cs = getComputedStyle(el);
+        const fg = px(cs.color); if (!fg) return;
+        out.push({ text: '[field ' + (el.type || el.tagName) + ']',
+          cls: el.className || el.tagName, size: parseFloat(cs.fontSize),
+          weight: cs.fontWeight, fg: [fg[0], fg[1], fg[2]], bg: opaque(el) });
+      });
+      return out;
+    })()`;
+    /* THE FLOOR, measured at 147 on 2026-12-11 and set well under it: the
+       number moves with the seed and the point is to catch a walk that
+       collapsed, not to pin an exact count. */
+    const FLOOR = 100;
+    for (const theme of ['light', 'dark']) {
+      const { page, errs } = await open(browser, {
+        seed: seedWith({}),
+        fbOpts: { user: { uid: ADMIN_UID, email: 'bz@example.com' } }
+      });
+      await page.emulateMedia({ colorScheme: theme });
+      await page.waitForTimeout(250);
+      const gated = await page.evaluate(() =>
+        !document.getElementById('gate').hidden);
+      check(theme + ': the gate stood down before anything was measured',
+        !gated);
+      const worst = {};
+      let walked = 0;
+      for (const tab of ['people', 'library', 'offers', 'scan']) {
+        await openTab(page, tab);
+        await page.waitForTimeout(150);
+        const marks = await page.evaluate(WALK);
+        walked += marks.length;
+        marks.forEach(m => {
+          const r = ratio(m.fg, m.bg);
+          const big = m.size >= 24 || (m.size >= 18.66 && +m.weight >= 700);
+          const need = big ? 3 : 4.5;
+          if (r >= need) return;
+          const key = m.cls + '|' + m.text;
+          if (!worst[key] || worst[key].r > r)
+            worst[key] = { r, need, tab, cls: m.cls, text: m.text,
+              size: m.size };
+        });
+      }
+      const bad = Object.values(worst).sort((a, b) => a.r - b.r);
+      check(theme + ': the walk reached the page (' + walked + ' marks)',
+        walked >= FLOOR, walked + ' marks, under the floor of ' + FLOOR);
+      check(theme + ': every word clears AA against what is behind it',
+        !bad.length,
+        bad.slice(0, 6).map(b => b.r.toFixed(2) + ':1 needs ' + b.need
+          + ' - ' + b.size + 'px .' + String(b.cls).slice(0, 24)
+          + ' on ' + b.tab + ' "' + b.text + '"').join(' | '));
+      check(theme + ': no page error', !errs.length, errs.join(' | '));
+      said.push(theme + ': ' + walked + ' marks measured, '
+        + (bad.length ? bad.length + ' below AA' : 'all clear of AA'));
+      await page.close();
+    }
+  }
+
   await browser.close();
 
   console.log('');

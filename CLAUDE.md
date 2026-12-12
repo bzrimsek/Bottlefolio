@@ -279,7 +279,8 @@ node sync.js              # push, load, reload, refuse (~60s)
 node ios.js               # the app in WebKit, at iPhone size (~11s)
 node says.js              # what every screen SAYS, on BZ's real shelf
 node update.js            # an old worker installed, a new build landing
-node admin.js             # the admin page, and index.html's anchors broken
+node admin.js             # the admin page, its colour in both themes, and
+                          #   index.html's anchors broken
 node cost.js              # what the engine COSTS, against a ratcheting budget
 node rulestest.js         # the Firebase rules, run in the emulator
 ```
@@ -2267,6 +2268,54 @@ ask the service for the same bad figure again tonight.
   the function is for. A closing line that states the purpose is the fix, and it
   is the second time in two builds this has been got wrong.
 
+**AND THE ADMIN PAGE'S COLOUR WAS MEASURED BY NOTHING AT ALL** (2026-12-12,
+*"yes, do admin.html too"*). Every colour pass in this project walks
+`index.html`'s screens - `shots.js` drives `SCREENS`, and `admin.js` checked
+wiring and behaviour only - so **4,753 lines carrying their own eight-token
+palette and 60 `var()` uses had no contrast check of any kind, in either
+theme, from the day the page shipped.** The app's own faults of exactly this
+class were each found by opening it at night: `.field` keeping the UA's black
+text under `font:inherit`, `.find` painted the UA's grey at 1.02:1, your own
+chat bubble at 1.32:1.
+
+- **THE PAGE IS CLEAN, and that is the finding.** 147 marks across all four
+  tabs, nothing below AA by day or at night. Its token block is the correct
+  shape - eight tokens on bare `:root`, only their VALUES redefined under
+  `prefers-color-scheme: dark` - which is the rule `--ink-deep` cost a build
+  to learn. So this is a guard rather than a repair, and it is worth knowing
+  rather than assuming.
+- **AND THE DOCUMENTATION CHECK DOES NOT TRANSFER, which is why this is a
+  colour pass and not the button check one floor up.** The admin page's
+  controls are deliberately absent from App use - its own entry says *nothing
+  in the app can change the library any more, which is why none of these
+  controls appear here* - so "is this named control documented" has no
+  reference to ask on that page. Measured anyway, in case the shape was worth
+  copying: 24 multi-word button labels, of which the chip and `wide` rules
+  leave **two**. There is no gap there to close.
+- **THE FIRST RUN WALKED 24 MARKS AND PASSED IN BOTH THEMES.** It was sitting
+  on *"Not an admin"* and measuring the refusal message four times over,
+  because the boot omitted `fbOpts` and the uid is what makes the account an
+  admin. A screen switched on and left empty passes every question asked of
+  it. So the gate is asserted shut BEFORE anything is measured, the walked
+  count is printed, and a count under a floor fails - **a pass that measured
+  nothing must not read like a pass**. The mutant that drops `fbOpts` reports
+  both guards and names that same 24.
+- **AND BOTH THEMES HAD TO BE PROVED SEPARATELY.** A day-only fault and a
+  night-only fault are different mutants, and a single pass that happened to
+  re-measure one theme twice would catch only one of them. `--sub` broken at
+  night reds the night pass and leaves the day clean; broken by day it reds
+  the day and leaves the night clean. 37 marks each way.
+- **`accent-color` IS MOOT THERE AND SAYS SO.** The question that caught the
+  browser's default-blue slider in the app needs a range, a checkbox, a
+  progress bar or a meter, and `admin.html` draws none - so a check for it
+  could never fail, and a check that cannot fail is not a check.
+- **AND MY OWN REGEX DIED IN A TEMPLATE LITERAL.** The walk is handed to the
+  page as a template string, where `\d` is not an escape and silently becomes
+  `d` - so `[\d.]+` matched no colour, every mark was skipped, and the walk
+  returned **0**. The floor caught it on the first run. It needs `\\d` in the
+  source, which is the same escaping trap every edit script here has to
+  survive.
+
 **A CURATED LIST CAN ONLY CHECK WHAT SOMEBODY REMEMBERED TO CURATE**
 (2026-12-11, *"Did you update the App Use with the new feature and other
 recent updates?"*). Two checks guarded named controls and both were ABOUT
@@ -2820,7 +2869,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `index.html` | the app |
 | `admin.html` | **the admin page** — a desktop page beside the app that reads the engine out of `index.html` rather than copying it. See The admin half |
 | `privacy.html` | **the privacy policy** — and `consistency.js` now holds it to the code: every host `index.html` contacts must map to a service the policy names, matched by suffix so a project subdomain needs no new entry. It said Anthropic receives "the bottle name or the photograph", which was true when a lookup was all there was; asking the in-app guide a question posts the whole `tool_result` back, which can carry this person's shelf and a buddy's name and counts. Prose cannot be checked — a host in no entry can, and the table forces a DECISION when a new address appears rather than letting it ship undeclared — a static page beside the app, no sign-in, no install, added 2026-11-02 for the stores. Every claim on it was read off the code, and writing it found two defects. Deliberately NOT in `sw.js`. See Store work |
-| `admin.js` | the admin page's check, including index.html's anchors broken on purpose |
+| `admin.js` | the admin page's check, including index.html's anchors broken on purpose - **and its CONTRAST in both themes since 2026-12-12**, which nothing measured before: every colour pass here walks `index.html`'s screens, so 4,753 lines with their own eight-token palette had none. The page is clean (147 marks, nothing below AA either way), so it is a guard rather than a repair. It asserts the gate is SHUT before measuring and fails a walk under a floor - the first run passed on 24 marks while sitting on "Not an admin" |
 | `sw.js` | service worker, cache name bumps with the version |
 | `lookup.gs` `shelf.gs` `label.gs` `recap.gs` | the service |
 | `data.json` | the shipped catalog, ~325 products |
