@@ -104,6 +104,11 @@ function kindOf(f) {
      index.html still reaches it, because the admin row also names engine and
      screens. */
   if (f === 'admin.html') return 'admin';
+  /* 2026-12-12: the policy page. It mapped to NOTHING, so editing it ran
+     only the always-run checks and never the harness that renders it -
+     which is how a page with no rendered check of any kind came to have
+     one and still not be reached by an edit to itself. */
+  if (f === 'privacy.html') return 'privacy';
   return null;
 }
 

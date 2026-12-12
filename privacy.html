@@ -13,25 +13,38 @@
      served from a stale cache after the policy changes.
 
      EVERY CLAIM HERE IS READ OFF THE CODE, not written from memory. The
-     destinations are the complete set of hosts index.html contacts; the
-     node paths are the ones the Firebase rules bound; the deletion list is
-     what runDeleteAccount actually clears. When any of those change, this
-     changes in the same build.
+     destinations are the complete set of hosts index.html contacts, and
+     consistency.js fails a host that reaches no entry in the table below;
+     the deletion list is what runDeleteAccount actually clears. When
+     either changes, this changes in the same build.
+
+     AND SO IS THE PAINT, since 2026-12-12. The tokens below are
+     index.html's own, held to it by consistency.js rather than by
+     somebody remembering: this page carried the pre-repaint palette for
+     five weeks and put every link on it at 4.27:1. admin.js renders it at
+     phone and desktop width, which until that day nothing did.
 ============================================================ -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1A1613">
+<meta name="theme-color" content="#E4E7E3">
 <title>Bottlefolio — Privacy</title>
 <link rel="icon" href="./icon-192.png">
 <style>
-/* The app's own palette, so the page reads as part of it. Light only: this
-   is a document, and a reader who lands here from a store listing has no
-   app theme set. */
+/* THE APP'S OWN PALETTE, TAKEN FROM index.html RATHER THAN REMEMBERED.
+   This page carried the pre-repaint colours for five weeks: four of its six
+   tokens existed nowhere in the app, and its gold put every link on the page
+   at 4.27:1 against the 4.5 AA asks of body text - on the one page a store
+   reviewer reads. The app had already fixed the same fault in its own --mute
+   and its own --gold; nothing carried either here, because no check had ever
+   loaded this file.
+
+   Light only, by decision: this is a document, and a reader who lands here
+   from a store listing has no app theme set. */
 :root{
-  --ink:#1A1613; --paper:#F2EDE3; --line:#D9CFBE; --muted:#6B6257;
-  --gold:#8C6A2F; --card:#FBF7EF;
+  --ink:#151A17; --paper:#E4E7E3; --line:#C5CCC4; --mute:#555E56;
+  --gold:#75561C; --card:#FBFCFA;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -42,37 +55,34 @@ body{
 .wrap{max-width:38rem; margin:0 auto}
 header{padding:40px 0 8px; border-bottom:1px solid var(--line)}
 h1{font-size:1.75rem; line-height:1.2; margin:0 0 .25em; text-wrap:balance}
-.sub{color:var(--muted); font-size:.95rem; margin:0}
+.sub{color:var(--mute); font-size:.875rem; margin:0}
 h2{
-  font-size:1.1rem; margin:2.25em 0 .4em; text-wrap:balance;
+  font-size:1.25rem; margin:2.25em 0 .4em; text-wrap:balance;
   font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
   letter-spacing:.01em;
 }
 p,li{margin:.7em 0}
 ul{padding-left:1.15em}
 a{color:var(--gold)}
-code{
-  font:0.88em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  background:var(--card); border:1px solid var(--line);
-  border-radius:3px; padding:.08em .3em; overflow-wrap:anywhere;
-}
 .card{
   background:var(--card); border:1px solid var(--line); border-radius:8px;
   padding:14px 16px; margin:1.25em 0;
 }
 .card p:first-child{margin-top:0}
 .card p:last-child{margin-bottom:0}
-.lead{font-size:1.05rem}
-table{border-collapse:collapse; width:100%; font-size:.93rem; margin:1em 0}
+.lead{font-size:1.125rem}
+table{border-collapse:collapse; width:100%; font-size:.875rem; margin:1em 0}
 th,td{text-align:left; padding:.45em .6em; border-bottom:1px solid var(--line);
   vertical-align:top}
-th{font-family:ui-sans-serif,system-ui,sans-serif; font-size:.85rem;
-  color:var(--muted); font-weight:600}
+th{font-family:ui-sans-serif,system-ui,sans-serif;
+  color:var(--mute); font-weight:600}
 .scroll{overflow-x:auto}
 footer{
   margin-top:3em; padding-top:1em; border-top:1px solid var(--line);
-  color:var(--muted); font-size:.9rem;
+  color:var(--mute); font-size:.875rem;
 }
+footer a{display:inline-flex; align-items:center; min-height:44px;
+  padding:0 .25em}
 strong{font-weight:600}
 </style>
 </head>

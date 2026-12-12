@@ -80,10 +80,13 @@ FAST = [
     # side could see it, because every check ever written for this app
     # reads index.html.
     ('appsscript',  ['node', 'gscheck.js']),
-    # THE ADMIN PAGE, which is a second file reading the engine out of
-    # index.html (2026-10-27). It is here rather than in SLOW because it
-    # takes three seconds, and it is here at all because index.html's two
-    # engine anchors now decide whether another page can boot.
+    # THE TWO PAGES BESIDE THE APP. admin.html is a second file reading the
+    # engine out of index.html (2026-10-27), so index.html's two engine
+    # anchors decide whether another page can boot; privacy.html joined on
+    # 2026-12-12, when it turned out nothing in this project had ever
+    # RENDERED the third page the site serves - and the one a store reviewer
+    # reads was painted in the app's pre-repaint palette with every link on
+    # it at 4.27:1. Still here rather than in SLOW: four seconds for both.
     ('admin',       ['node', 'admin.js']),
 ]
 

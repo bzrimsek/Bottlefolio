@@ -29,6 +29,7 @@
     "data": "data.json, map.json",
     "rules": "firebase-rules.json",
     "admin": "admin.html, the admin page",
+    "privacy": "privacy.html, the policy page",
     "harness": "a check's own file - it runs itself"
   },
   "checks": [
@@ -190,13 +191,14 @@
     {
       "name": "admin",
       "harness": "admin.js",
-      "secs": 3,
+      "secs": 4,
       "reaches": [
         "engine",
         "screens",
-        "admin"
+        "admin",
+        "privacy"
       ],
-      "note": "admin.html reads the engine, the config, the version and the SDK urls out of index.html, so index.html's two engine anchors are load-bearing in a second file now - this breaks each of them on purpose and demands the page SAY it cannot boot. It also drives Remove, the one irreversible thing on that page, and since 2026-12-12 it measures the page's CONTRAST in both themes - 4,753 lines carrying their own eight-token palette had no colour check of any kind, because every colour pass in this project walks index.html's screens"
+      "note": "admin.html reads the engine, the config, the version and the SDK urls out of index.html, so index.html's two engine anchors are load-bearing in a second file now - this breaks each of them on purpose and demands the page SAY it cannot boot. It also drives Remove, the one irreversible thing on that page, and since 2026-12-12 it measures the page's CONTRAST in both themes - 4,753 lines carrying their own eight-token palette had no colour check of any kind, because every colour pass in this project walks index.html's screens. It drives privacy.html too, at phone and desktop width: the third page the site serves had a favicon check and a host-table check and nothing that RENDERED it, and on its first measurement every link on it was 4.27:1 - it was carrying the app's pre-repaint palette. The contrast walk is defined once above both sections, because a third copy of one in this project is the fault rule 30d exists for"
     },
     {
       "name": "appsscript",

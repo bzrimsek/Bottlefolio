@@ -2877,6 +2877,67 @@ check('no fixed svg id is emitted by a repeated drawing',
            + 'addresses were reworded and this check has stopped reading them']);
   }
 
+  /* THE POLICY PAGE IS PAINTED IN THE APP'S OWN TOKENS, and the only thing
+     that can prove it is a comparison between the two files. privacy.html
+     says in its own stylesheet that it carries "the app's own palette, so the
+     page reads as part of it" - and it carried the PRE-REPAINT palette for
+     five weeks after the app moved: four of its six tokens existed nowhere in
+     index.html, and its gold put every link on the page at 4.27:1 against the
+     4.5 AA asks of body text. On the one page a store reviewer reads.
+
+     A COMMENT STATING AN INTENT IS NOT THE MECHANISM, which this project has
+     paid for before. Rendering the page catches the ratio (admin.js does);
+     only reading both files catches the DRIFT, which is what happens next
+     time the app is repainted and nobody remembers this file.
+
+     BY NAME AND VALUE, against index.html's own :root, which is why the two
+     stylesheets now spell --mute the same way. A token privacy.html invents
+     is as much a fault as one whose value has moved: it is a colour with
+     nowhere to follow from. */
+  {
+    const polPath = __dirname + '/privacy.html';
+    const pol = fs.existsSync(polPath) ? fs.readFileSync(polPath, 'utf8') : '';
+    const rootOf = text => {
+      const at = text.indexOf(':root{');
+      if (at < 0) return null;
+      const end = text.indexOf('}', at);
+      if (end < 0) return null;
+      const out = {};
+      const re = /(--[a-z-]+)\s*:\s*(#[0-9A-Fa-f]{6})/g;
+      let m;
+      while ((m = re.exec(text.slice(at, end)))) out[m[1]] = m[2].toUpperCase();
+      return out;
+    };
+    const app = rootOf(src);
+    const page = rootOf(pol);
+    const drift = [];
+    if (!app || !page) {
+      drift.push('one of the two :root blocks could not be read \u2014 '
+        + 'index.html: ' + (app ? Object.keys(app).length : 'none')
+        + ', privacy.html: ' + (page ? Object.keys(page).length : 'none'));
+    } else {
+      Object.keys(page).forEach(t => {
+        if (!app[t]) {
+          drift.push('privacy.html defines ' + t + ' and index.html\'s '
+            + ':root does not \u2014 a colour with nothing to follow');
+        } else if (app[t] !== page[t]) {
+          drift.push(t + ' is ' + page[t] + ' on privacy.html and '
+            + app[t] + ' in the app \u2014 the page stopped following the '
+            + 'repaint');
+        }
+      });
+    }
+    check('the privacy policy is painted in the app\'s own tokens ('
+      + (page ? Object.keys(page).length : 0) + ')', drift);
+    /* AND IT READ SOME. A page whose block stopped parsing would pass with
+       nothing compared, which is the shape of every vacuous check here. */
+    check('and that comparison had tokens to compare',
+      page && Object.keys(page).length >= 5 ? []
+        : ['privacy.html yielded ' + (page ? Object.keys(page).length : 0)
+           + ' tokens \u2014 the block was reworded and this check has '
+           + 'stopped reading it']);
+  }
+
   const PAGES = ['index.html', 'admin.html', 'privacy.html'];
   check('every page the site serves names itself in a tab',
     PAGES.filter(f => fs.existsSync(__dirname + '/' + f))
@@ -2892,8 +2953,20 @@ check('no fixed svg id is emitted by a repeated drawing',
         + 'colour would stop being counted at all']);
   let counted = scale ? src.replace(scale[0], '') : src;
   themes.forEach(t => { counted = counted.replace(t, ''); });
+  /* AND COMMENTS COME OUT, which is the lesson the !important ratchet below
+     learned in 2026-09-28 and this one did not: a hex inside a comment is a
+     measurement being EXPLAINED, not a colour anybody painted. Eight of the
+     file's hexes live only in prose - the --mute that measured 4.34, the
+     #8A6A28 that was 3.57:1 on the bar - and writing down why a token moved
+     made the ratchet fire on the build that moved it. Measured the same way
+     it comes DOWN rather than up, which is the only direction it goes (30f).
+
+     BOTH COMMENT FORMS. This file is HTML holding CSS holding JS, so the
+     prose that explains a colour is as often <!-- --> as it is a block. */
+  counted = counted.replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ');
   const hexes = (counted.match(/#[0-9A-Fa-f]{6}\b/g) || []).length;
-  const HEX_TODAY = 90;
+  const HEX_TODAY = 86;
   /* And the excluded block holds colours and nothing else. */
   check('nothing hides inside the colour scale',
     scale && /(function|=>|document\.|S\.)/.test(scale[0])

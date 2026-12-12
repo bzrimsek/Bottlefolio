@@ -262,7 +262,7 @@ check locally is worth removing: it teaches you to ignore red.
 python3 audit.py index.html  # the named lock matches index.html
 node killer-bs-test.js    # 9,726 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 154 wiring checks, incl. rules copied twice
+node consistency.js       # 156 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -279,8 +279,9 @@ node sync.js              # push, load, reload, refuse (~60s)
 node ios.js               # the app in WebKit, at iPhone size (~11s)
 node says.js              # what every screen SAYS, on BZ's real shelf
 node update.js            # an old worker installed, a new build landing
-node admin.js             # the admin page, its colour in both themes, and
-                          #   index.html's anchors broken
+node admin.js             # the admin page AND the policy page, their
+                          #   colour in both themes, and index.html's
+                          #   anchors broken
 node cost.js              # what the engine COSTS, against a ratcheting budget
 node rulestest.js         # the Firebase rules, run in the emulator
 ```
@@ -2316,6 +2317,92 @@ chat bubble at 1.32:1.
   source, which is the same escaping trap every edit script here has to
   survive.
 
+**AND THE THIRD PAGE THE SITE SERVES HAD NEVER BEEN LOADED AT ALL**
+(2026-12-12, *"yes, do privacy.html too"*). `admin.js` grew a colour pass the
+day before; `privacy.html` had a favicon check and a host-table check and
+**nothing that rendered it**, from the day it shipped on 2026-11-02. It is
+also the one page a store reviewer opens without installing anything, which
+is the whole reason the file exists. Four faults, and the first one is the
+only one that matters:
+
+- **EVERY LINK ON IT WAS 4.27:1** against the 4.5 AA asks of body text,
+  because the page was still painted in the app's **PRE-REPAINT PALETTE** -
+  `--ink:#1A1613`, `--paper:#F2EDE3`, `--gold:#8C6A2F` - and **four of its
+  six tokens existed nowhere in `index.html`**. Its own stylesheet said, in a
+  comment, that it carried *"the app's own palette, so the page reads as part
+  of it"*. **A COMMENT STATING AN INTENT IS NOT THE MECHANISM**, which this
+  file has recorded once already about a nested merge. The app had fixed this
+  exact fault in its own `--mute` (4.34, raised for that reason) and its own
+  `--gold`; nothing carried either here, because nothing was looking. On the
+  app's tokens every pair clears AA, worst 5.39, and links go 4.27 to 5.42.
+- **SO THE GUARD IS A COMPARISON BETWEEN THE TWO FILES, NOT A RATIO.**
+  Rendering the page catches the ratio, and `admin.js` does; only reading both
+  `:root` blocks catches the DRIFT, which is what happens the next time the
+  app is repainted and nobody remembers this file exists. `consistency.js`
+  holds every token `privacy.html` defines to `index.html`'s value AND its
+  name - which is why the policy page now spells `--mute` the way the app
+  does. A token it invents is as much a fault as one whose value has moved:
+  it is a colour with nowhere to follow from.
+- **AND THE APP'S OWN STATUS BAR WAS THE SAME RETIRED COLOUR.**
+  `<meta name="theme-color" content="#1A1613">`, a value `index.html` holds
+  nowhere else, and **one meta cannot be right in two themes**: the top of
+  this app is `--paper`, so a single dark value painted the phone's status bar
+  near-black over a pale page by day and a warm brown over a cool near-black
+  one at night. Two metas with `prefers-color-scheme` now, written out,
+  because a meta attribute does not resolve a `var()`. Found by reading
+  privacy.html's palette and asking where its colours had gone.
+- **EIGHT TYPE SIZES, THREE OF THEM INSIDE 0.8px OF EACH OTHER** - 14.4,
+  14.88 and 15.2 doing three different jobs - and a `.lead` 5% larger than
+  body text, which is a distinction nobody can see. **Five now**, and four of
+  the five are on the app's own 12/14/16/20/24 scale. The check names the
+  scale rather than accepting what it finds, and counts a setting as size,
+  weight AND face: dropping the face collapsed the 14px sans table header
+  into the 14px serif bold beside it, and those are two different things for
+  a reader to meet. Eight settings, measured, **with no headroom** - an
+  allowance with slack in it has already rotted (30f).
+- **THE PAGE'S ONE STANDALONE CONTROL WAS 97x16.** Every other link on it
+  sits inside a sentence, which WCAG 2.5.8 exempts; *back to the app* is the
+  only navigation there is and the only way back for somebody who arrived
+  from a store listing. **The exemption is three tags HTML itself calls
+  prose** - a paragraph, a list item, a table cell - rather than a list of
+  this page's own links, and **a footer is a landmark, not a sentence**,
+  which is why that control fell outside every rule in this project until
+  now. 101x44. And the check says how many links it measured of how many
+  there are, because if the exemption swallowed all three it would pass
+  having looked at none.
+- **PLUS A DEAD RULE**: seven lines styling `code`, for an element the page
+  does not have. It listed database node paths once and does not now.
+- **AND EDITING THE PAGE RAN NO CHECK THAT COULD SEE IT.** `kindOf` in
+  `check.js` mapped `privacy.html` to **nothing**, so a change to it ran only
+  the always-run three - which is how a page that finally HAS a rendered
+  check still would not have been reached by an edit to itself. It is its own
+  kind now, and the `admin` row reaches it.
+- **THE WALK IS DEFINED ONCE FOR BOTH PAGES.** It sat inside the admin
+  section while one page used it. A third contrast walk in this project is
+  the fault rule 30d exists for - there are already two, `shots.js`'s (which
+  opens gradients, because the app paints text over artwork) and this simpler
+  one - and the third would have been written the day somebody repainted,
+  with nobody able to say which of the three was right.
+- **AND THE MUTANT THAT WOULD NOT FIRE WAS THE WRONG MUTANT.** Taking
+  `overflow-x:auto` off the table's wrapper changed nothing, and this file's
+  own rule says a mutant that does not fire is either wrong or standing on a
+  bug. It was wrong: measured at 390px the table is **358px wide with a
+  358px scrollWidth** - three columns of short prose wrap to fit, so the
+  wrapper is insurance rather than a fix and removing it is correctly
+  invisible. A long unbroken node path - the shape this page used to carry -
+  takes it to **461 wide in a 390 frame**, and a card at `width:140%` fires
+  the other half. Deciding which of the two it was cost one probe; trusting
+  the green would have cost the check.
+- **THE HEX RATCHET WAS COUNTING PROSE, and explaining a colour tripped it.**
+  Writing *"`#1A1613` was the ink of the palette the app had before"* into a
+  comment put the count at 92 against an allowance of 90 - the identical
+  lesson the `!important` ratchet three lines below it learned in 2026-09-28
+  and this one never did. **A hex inside a comment is a measurement being
+  explained, not a colour anybody painted.** Eight of the file's hexes live
+  only in prose. Measured the same way the ratchet comes **DOWN, 90 to 86**,
+  which is the only direction it moves, and it still fires on a real new
+  colour in a real rule.
+
 **A CURATED LIST CAN ONLY CHECK WHAT SOMEBODY REMEMBERED TO CURATE**
 (2026-12-11, *"Did you update the App Use with the new feature and other
 recent updates?"*). Two checks guarded named controls and both were ABOUT
@@ -2868,8 +2955,8 @@ reporting it. One edit per script is the cheap way to avoid this.
 |---|---|
 | `index.html` | the app |
 | `admin.html` | **the admin page** — a desktop page beside the app that reads the engine out of `index.html` rather than copying it. See The admin half |
-| `privacy.html` | **the privacy policy** — and `consistency.js` now holds it to the code: every host `index.html` contacts must map to a service the policy names, matched by suffix so a project subdomain needs no new entry. It said Anthropic receives "the bottle name or the photograph", which was true when a lookup was all there was; asking the in-app guide a question posts the whole `tool_result` back, which can carry this person's shelf and a buddy's name and counts. Prose cannot be checked — a host in no entry can, and the table forces a DECISION when a new address appears rather than letting it ship undeclared — a static page beside the app, no sign-in, no install, added 2026-11-02 for the stores. Every claim on it was read off the code, and writing it found two defects. Deliberately NOT in `sw.js`. See Store work |
-| `admin.js` | the admin page's check, including index.html's anchors broken on purpose - **and its CONTRAST in both themes since 2026-12-12**, which nothing measured before: every colour pass here walks `index.html`'s screens, so 4,753 lines with their own eight-token palette had none. The page is clean (147 marks, nothing below AA either way), so it is a guard rather than a repair. It asserts the gate is SHUT before measuring and fails a walk under a floor - the first run passed on 24 marks while sitting on "Not an admin" |
+| `privacy.html` | **the privacy policy** — and `consistency.js` now holds it to the code: every host `index.html` contacts must map to a service the policy names, matched by suffix so a project subdomain needs no new entry. It said Anthropic receives "the bottle name or the photograph", which was true when a lookup was all there was; asking the in-app guide a question posts the whole `tool_result` back, which can carry this person's shelf and a buddy's name and counts. Prose cannot be checked — a host in no entry can, and the table forces a DECISION when a new address appears rather than letting it ship undeclared — a static page beside the app, no sign-in, no install, added 2026-11-02 for the stores. Every claim on it was read off the code, and writing it found two defects. Deliberately NOT in `sw.js`. **And NOTHING RENDERED IT until 2026-12-12** - it had this host check and a favicon check and no colour, type or layout pass of any kind, which is how it came to sit in the app's pre-repaint palette with every link on it at 4.27:1. `admin.js` draws it now and `consistency.js` holds its `:root` to the app's. See Store work |
+| `admin.js` | **the two pages beside the app**, in a real browser. The admin page's wiring, including index.html's anchors broken on purpose - **and its CONTRAST in both themes since 2026-12-12**, which nothing measured before: every colour pass here walks `index.html`'s screens, so 4,753 lines with their own eight-token palette had none. The page is clean (147 marks, nothing below AA either way), so it is a guard rather than a repair. It asserts the gate is SHUT before measuring and fails a walk under a floor - the first run passed on 24 marks while sitting on "Not an admin". **And `privacy.html` since the same day**, at phone and desktop width: colour, the page's own type scale, sideways scroll, and the one control on it that is not set in a sentence. That page came back with four faults on its first measurement, every link on it at 4.27:1. The walk is defined ONCE above both sections - a third copy of a contrast walk in this project is the fault 30d exists for. The name understates it and the file keeps it: renaming a harness three tables point at is risk for nothing |
 | `sw.js` | service worker, cache name bumps with the version |
 | `lookup.gs` `shelf.gs` `label.gs` `recap.gs` | the service |
 | `data.json` | the shipped catalog, ~325 products |

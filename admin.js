@@ -1065,6 +1065,68 @@ async function open(browser, opts) {
   }
 
   /* ------------------------------------------------------------------
+     THE CONTRAST WALK, USED BY THE TWO SECTIONS BELOW.
+
+     It sat inside section 8 while one page used it. The policy page needs
+     the same reading, and a second copy of a contrast walk is the fault
+     rule 30d exists for - this project already carries two, shots.js's
+     (which opens gradients, because the app paints text over artwork) and
+     this simpler one. A third would have been written the day somebody
+     repainted and nobody would have known which of the three was right.
+     ------------------------------------------------------------------ */
+  const lum = c => {
+    const f = c.map(v => { v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
+  };
+  const ratio = (a, b) => {
+    const x = lum(a), y = lum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+  /* A FIELD'S VALUE IS NOT A TEXT NODE, so the walk collects controls
+     separately - even empty ones, because the colour belongs to the field
+     and an empty box is where the fault is invisible and still present. */
+  const WALK = `(() => {
+    const px = s => { const m = String(s||'').match(/[\\d.]+/g);
+      return m ? m.map(Number) : null; };
+    const opaque = el => {
+      let n = el;
+      while (n && n.nodeType === 1) {
+        const cs = getComputedStyle(n);
+        const c = px(cs.backgroundColor);
+        if (c && (c.length < 4 || c[3] > 0.95)) return [c[0], c[1], c[2]];
+        n = n.parentElement;
+      }
+      return [255, 255, 255];
+    };
+    const out = [];
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let t;
+    while ((t = w.nextNode())) {
+      const s = (t.nodeValue || '').trim();
+      if (!s) continue;
+      const el = t.parentElement;
+      if (!el || !el.getClientRects().length) continue;
+      const cs = getComputedStyle(el);
+      const fg = px(cs.color);
+      if (!fg) continue;
+      out.push({ text: s.slice(0, 36), cls: el.className || el.tagName,
+        size: parseFloat(cs.fontSize), weight: cs.fontWeight,
+        family: cs.fontFamily.split(',')[0].replace(/['"]/g, ''),
+        fg: [fg[0], fg[1], fg[2]], bg: opaque(el) });
+    }
+    [...document.querySelectorAll('input, textarea, select')].forEach(el => {
+      if (!el.getClientRects().length) return;
+      const cs = getComputedStyle(el);
+      const fg = px(cs.color); if (!fg) return;
+      out.push({ text: '[field ' + (el.type || el.tagName) + ']',
+        cls: el.className || el.tagName, size: parseFloat(cs.fontSize),
+        weight: cs.fontWeight, fg: [fg[0], fg[1], fg[2]], bg: opaque(el) });
+    });
+    return out;
+  })()`;
+
+  /* ------------------------------------------------------------------
      8. THE PAGE'S COLOUR, IN BOTH THEMES.
 
      NOTHING HAD EVER MEASURED IT. Every colour pass in this project walks
@@ -1089,56 +1151,6 @@ async function open(browser, opts) {
      a pass that measured nothing must not read like a pass.
      ------------------------------------------------------------------ */
   {
-    const lum = c => {
-      const f = c.map(v => { v /= 255;
-        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-      return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2];
-    };
-    const ratio = (a, b) => {
-      const x = lum(a), y = lum(b);
-      return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-    };
-    /* A FIELD'S VALUE IS NOT A TEXT NODE, so the walk collects controls
-       separately - even empty ones, because the colour belongs to the field
-       and an empty box is where the fault is invisible and still present. */
-    const WALK = `(() => {
-      const px = s => { const m = String(s||'').match(/[\\d.]+/g);
-        return m ? m.map(Number) : null; };
-      const opaque = el => {
-        let n = el;
-        while (n && n.nodeType === 1) {
-          const cs = getComputedStyle(n);
-          const c = px(cs.backgroundColor);
-          if (c && (c.length < 4 || c[3] > 0.95)) return [c[0], c[1], c[2]];
-          n = n.parentElement;
-        }
-        return [255, 255, 255];
-      };
-      const out = [];
-      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      let t;
-      while ((t = w.nextNode())) {
-        const s = (t.nodeValue || '').trim();
-        if (!s) continue;
-        const el = t.parentElement;
-        if (!el || !el.getClientRects().length) continue;
-        const cs = getComputedStyle(el);
-        const fg = px(cs.color);
-        if (!fg) continue;
-        out.push({ text: s.slice(0, 36), cls: el.className || el.tagName,
-          size: parseFloat(cs.fontSize), weight: cs.fontWeight,
-          fg: [fg[0], fg[1], fg[2]], bg: opaque(el) });
-      }
-      [...document.querySelectorAll('input, textarea, select')].forEach(el => {
-        if (!el.getClientRects().length) return;
-        const cs = getComputedStyle(el);
-        const fg = px(cs.color); if (!fg) return;
-        out.push({ text: '[field ' + (el.type || el.tagName) + ']',
-          cls: el.className || el.tagName, size: parseFloat(cs.fontSize),
-          weight: cs.fontWeight, fg: [fg[0], fg[1], fg[2]], bg: opaque(el) });
-      });
-      return out;
-    })()`;
     /* THE FLOOR, measured at 147 on 2026-12-11 and set well under it: the
        number moves with the seed and the point is to catch a walk that
        collapsed, not to pin an exact count. */
@@ -1185,6 +1197,169 @@ async function open(browser, opts) {
         + (bad.length ? bad.length + ' below AA' : 'all clear of AA'));
       await page.close();
     }
+  }
+
+  /* ------------------------------------------------------------------
+     9. THE PRIVACY POLICY, THE THIRD PAGE THE SITE SERVES.
+
+     NOTHING HAD EVER LOADED IT. Every layout and colour pass in this project
+     walks index.html's screens; section 8 above added admin.html last build;
+     privacy.html had a favicon check and a host-table check and nothing that
+     rendered it, from the day it shipped on 2026-11-02. It is also the one
+     page a store reviewer reads without installing anything, which is the
+     whole reason it exists.
+
+     IT CAME BACK WITH FOUR FAULTS on its first measurement:
+
+       - EVERY LINK ON IT WAS 4.27:1 against the 4.5 AA asks of body text.
+         The page carried the app's PRE-REPAINT palette - four of its six
+         tokens existed nowhere in index.html - while its own stylesheet
+         said it carried "the app's own palette". The app had already fixed
+         this exact fault in its own --mute (4.34) and its own --gold; no
+         mechanism carried either here. consistency.js now compares the two
+         :root blocks, because rendering catches the ratio and only reading
+         both files catches the DRIFT.
+       - EIGHT TYPE SIZES, three of them inside 0.8px of each other (14.4,
+         14.88, 15.2) doing three different jobs, and a .lead 5% larger than
+         body text, which is a distinction nobody can see. Five now, four of
+         them on the app's own scale.
+       - THE ONE STANDALONE CONTROL WAS 97x16. Every other link here sits
+         inside a sentence, which WCAG 2.5.8 exempts; "back to the app" is
+         the page's only navigation and the only way back for a reader who
+         arrived from a store listing.
+       - A DEAD RULE: seven lines styling `code`, for an element the page
+         does not have. It listed database node paths once and does not now.
+
+     MEASURED AT BOTH WIDTHS, because a document is read on a phone and on a
+     desktop and nothing here had ever measured either.
+     ------------------------------------------------------------------ */
+  {
+    /* THE PAGE'S OWN SCALE, stated rather than inferred: a check that
+       accepts whatever it finds accepts the next size somebody adds. */
+    const SCALE = [14, 16, 18, 20, 28];
+    const SETTINGS_CAP = 8;
+    const MARK_FLOOR = 90;
+    const GEO = `(() => {
+      const doc = document.documentElement;
+      const out = { scrollW: doc.scrollWidth, clientW: doc.clientWidth,
+        paper: getComputedStyle(document.body).backgroundColor,
+        wide: [], taps: [], links: 0, inSentence: 0 };
+      [...document.querySelectorAll('*')].forEach(el => {
+        if (!el.getClientRects().length) return;
+        if (el.tagName === 'HTML' || el.tagName === 'BODY') return;
+        const b = el.getBoundingClientRect();
+        if (b.right > doc.clientWidth + 1 || b.left < -1)
+          out.wide.push(el.tagName + '.' + (el.className || '') + ' '
+            + Math.round(b.width) + 'px at ' + Math.round(b.left));
+      });
+      /* A LINK SET IN A RUNNING LINE IS EXEMPT, and the exemption is three
+         tags HTML itself calls prose rather than a list of this page's own
+         links: a paragraph, a list item, a table cell. A footer is a
+         landmark, not a sentence, which is why the one control that was
+         16px tall fell outside every rule until now. */
+      [...document.querySelectorAll('a')].forEach(el => {
+        if (!el.getClientRects().length) return;
+        out.links++;
+        if (el.closest('p, li, td')) { out.inSentence++; return; }
+        const b = el.getBoundingClientRect();
+        out.taps.push({ t: (el.textContent || '').trim().slice(0, 28),
+          w: Math.round(b.width), h: Math.round(b.height) });
+      });
+      return out;
+    })()`;
+    let litPaper = '';
+    for (const [w, h, wide] of [[390, 844, 'phone'], [1024, 768, 'desktop']]) {
+      const page = await browser.newPage({ viewport: { width: w, height: h } });
+      const errs = [];
+      page.on('pageerror', e => errs.push(String(e.message || e)));
+      page.on('console', m => {
+        if (m.type() === 'error') errs.push(m.text());
+      });
+      await wire(page, {}, {});
+      await page.goto('http://app.local/privacy.html');
+      await page.waitForTimeout(250);
+      const marks = await page.evaluate(WALK);
+      const geo = await page.evaluate(GEO);
+      const tag = 'the policy page, ' + wide + ': ';
+      check(tag + 'no page error', !errs.length, errs.join(' | '));
+      /* THE FLOOR FIRST. A page that failed to load answers every question
+         below with silence, and silence reads as a pass - which is exactly
+         how section 8's first run cleared both themes while sitting on
+         "Not an admin". */
+      check(tag + 'the walk reached it (' + marks.length + ' marks)',
+        marks.length >= MARK_FLOOR,
+        marks.length + ' marks, under the floor of ' + MARK_FLOOR);
+      const worst = {};
+      marks.forEach(m => {
+        const r = ratio(m.fg, m.bg);
+        const big = m.size >= 24 || (m.size >= 18.66 && +m.weight >= 700);
+        const need = big ? 3 : 4.5;
+        if (r >= need) return;
+        const key = m.cls + '|' + Math.round(m.size);
+        if (!worst[key] || worst[key].r > r)
+          worst[key] = { r, need, cls: m.cls, text: m.text, size: m.size };
+      });
+      const bad = Object.values(worst).sort((a, b) => a.r - b.r);
+      check(tag + 'every word clears AA against what is behind it',
+        !bad.length,
+        bad.slice(0, 6).map(b => b.r.toFixed(2) + ':1 needs ' + b.need
+          + ' - ' + b.size + 'px .' + String(b.cls).slice(0, 20)
+          + ' "' + b.text + '"').join(' | '));
+      const sizes = [...new Set(marks.map(m => Math.round(m.size * 100) / 100))]
+        .sort((a, b) => a - b);
+      check(tag + 'every type size is on the page\'s own scale',
+        sizes.filter(z => SCALE.indexOf(z) < 0).length === 0,
+        sizes.join(', ') + ' against the scale ' + SCALE.join('/'));
+      /* A SETTING IS SIZE, WEIGHT AND FACE. Dropping the face collapses the
+         14px sans table header into the 14px serif bold beside it, and those
+         are two different things for a reader to meet. Eight, measured, with
+         no headroom: an allowance with slack in it is an allowance that has
+         already rotted (30f). */
+      const faces = [...new Set(marks.map(m =>
+        Math.round(m.size) + '/' + m.weight + '/' + m.family))];
+      check(tag + 'the type settings are within the cap ('
+        + faces.length + ' of ' + SETTINGS_CAP + ')',
+        faces.length <= SETTINGS_CAP,
+        faces.sort().join('  '));
+      check(tag + 'nothing runs past the edge', !geo.wide.length,
+        geo.wide.slice(0, 5).join(' | '));
+      check(tag + 'and the page does not scroll sideways',
+        geo.scrollW <= geo.clientW + 1,
+        geo.scrollW + ' wide in a ' + geo.clientW + ' frame');
+      const small = geo.taps.filter(t => t.h < 44 || t.w < 44);
+      check(tag + 'every control outside a sentence is 44px ('
+        + geo.taps.length + ' of ' + geo.links + ' links measured)',
+        !small.length,
+        small.map(t => t.w + 'x' + t.h + ' "' + t.t + '"').join(' | '));
+      /* AND THERE IS SOMETHING TO MEASURE. If every link fell inside the
+         prose exemption the check above would pass having looked at none,
+         and the fault it was written for is a control nobody measured. */
+      check(tag + 'and it had a control to measure', geo.taps.length >= 1,
+        'all ' + geo.links + ' links were exempted as prose');
+      if (wide === 'phone') litPaper = geo.paper;
+      said.push('the policy page at ' + w + ': ' + marks.length
+        + ' marks, ' + sizes.length + ' sizes, '
+        + (bad.length ? bad.length + ' below AA' : 'all clear of AA'));
+      await page.close();
+    }
+    /* THE LIGHT-ONLY DECISION, MADE TESTABLE. The page redefines no token
+       under prefers-color-scheme on purpose - it is a document, and a reader
+       arriving from a store listing has no app theme set. The danger is not
+       that somebody changes that; it is that they change it and this harness
+       goes on measuring one theme, which is the hole admin.html sat in for
+       six weeks. A dark block here must come with a dark pass. */
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await wire(page, {}, {});
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('http://app.local/privacy.html');
+    await page.waitForTimeout(250);
+    const night = await page.evaluate(() =>
+      getComputedStyle(document.body).backgroundColor);
+    check('the policy page is light in both themes, as decided',
+      night === litPaper,
+      'the ground is ' + night + ' at night and ' + litPaper + ' by day — '
+        + 'privacy.html has grown a theme, so give it a night pass here');
+    await page.close();
   }
 
   await browser.close();
