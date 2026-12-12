@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.24  Build 2026-12-11 08:18 PM ET
+     Version : v2.10.25  Build 2026-12-11 08:57 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.25  2026-12-11  Edit details works again on the eight facts the library also holds, and a price a hundred times too big is raised as a contradiction.
 // v2.10.24  2026-12-11  A guessed price is judged by a flat $10 band rather than a quarter of the price.
 // v2.10.23  2026-12-11  A blind glass asks you to guess what it is before it tells you, and a tasting card can be typed instead of photographed.
 // v2.10.22  2026-12-11  Opening the lineup and using it found three things 347 layout checks and 9,622 assertions did not.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.18  2026-12-11  Cooper keeps your last three conversations, and the tab row is the evidence they exist.
 // v2.10.17  2026-12-11  Four faults BZ found by using the app, and the checks that could not see any of them.
 // v2.10.16  2026-12-11  A setting that decides what is offered has to reach the controls that offer it ("if off, should not be n the type selector").
-// v2.10.15  2026-12-11  The slot machine asked no door at all ("and these are not whiskey really", of a payout reading Standard Proof Cinnamon Spiced Whiskey).
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3968,8 +3968,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.24';
-const BUILD_TIME  = '2026-12-11 08:18 PM ET';
+const APP_VERSION = '2.10.25';
+const BUILD_TIME  = '2026-12-11 08:57 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10789,7 +10789,7 @@ L.FEATURES = [
   { term: 'Sharing what was poured', src: 'nothing to do \u2014 it follows a flight',
     def: 'When you log a flight you pick who was there, and the evening travels to them. A bottle they own is logged as a pour on their shelf; being there was the consent. A bottle they do not own is offered to their wishlist with the proof, the cask and the note, still under the name of whoever wrote it. Each guest’s own device applies it, so someone not on the list has nothing to read.' },
   { term: 'Scan the library for inconsistencies', src: 'the admin page',
-    def: 'Reads the whole library and reports what contradicts itself: the same whiskey under two names, a proof or size stranded in the name, one distillery spelled two ways, entries too bare to use, a mash bill that does not total 100, a Scotch region on something that is not Scotch, a name that states one style while the row stores another, a proof outside what whiskey is bottled at, and an entry with no distillery. Nothing is changed: some findings are correct and best left alone.' },
+    def: 'Reads the whole library and reports what contradicts itself: the same whiskey under two names, a proof or size stranded in the name, one distillery spelled two ways, entries too bare to use, a mash bill that does not total 100, a Scotch region on something that is not Scotch, a name that states one style while the row stores another, a proof outside what whiskey is bottled at, a price in four figures on a standard release with no age behind it, and an entry with no distillery. Nothing is changed: some findings are correct and best left alone.' },
   { term: 'How offers are sorted', src: 'the admin page',
     def: 'Everything offered is judged before you see it. Four answers. Go in: complete, contradicting nothing, and nothing like it already there. Go in and be filled: the same, short of a proof, a category or a note. Add nothing: no name, already in, removed before, or merged away. Need you: a judgment the search could not settle. Two people offering one bottle are merged, and only a field they state differently is a question.' },
   { term: 'Look up the ones it cannot settle', src: 'the admin page',
@@ -25930,13 +25930,15 @@ L.LIBRARY_CANON = ['dist', 'region', 'style', 'sub', 'fin', 'msrp', 'age',
    AN INDEX, NOT A LOOKUP PER PRODUCT. This runs inside rebuildCatalog on
    every change, and asking L.entryFor 800 times would put a resolve on the
    hot path for the sake of a few dozen rows. */
-L.takeLibraryCanon = function (cat, library, graves) {
+L.takeLibraryCanon = function (cat, library, graves, edits) {
   const lib = library || {};
   if (!Object.keys(lib).length) return cat || {};
   const out = {};
+  const mine = edits || {};
   let moved = 0;
   Object.keys(cat || {}).forEach(k => {
     const p = cat[k];
+    const said = mine[k] || {};
     const name = (p || {}).name || k;
     /* THROUGH THE DOOR THAT ALREADY ANSWERS "where is this filed", not an
        exact-key index. An index matched the two Angel's Envy rows and
@@ -25953,6 +25955,22 @@ L.takeLibraryCanon = function (cat, library, graves) {
       const theirs = e[f];
       if (theirs === null || theirs === undefined || theirs === '') return;
       if (rec[f] === theirs) return;
+      /* BUT NOT OVER WHAT THIS DEVICE SAID ITSELF. The overlay was built for
+         the SHIPPED catalogue - data.json carries the brand in the
+         distillery field for a whole house - and it could not tell that
+         from a value somebody typed into Edit details a moment ago, so it
+         painted over both. The control then looked dead: the edit reached
+         S.edits and survived there, the catalogue read the library's value
+         again on the next rebuild, and nothing on the screen said why.
+         Measured on the real shelf before it changed: the overlay wins six
+         fields and all six are shipped facts, so exempting this device's
+         own edits costs it nothing it was built for. The disagreement is
+         still reported - L.shelfFactsPlan raises the clash and Tidy your
+         shelf offers it to the library - which is the road a correction
+         already had. factSrc could not draw this line: it stamps only
+         proof, dist and sub, and five of the eight canon fields carry no
+         provenance at all. */
+      if (said[f] !== undefined && said[f] !== null && said[f] !== '') return;
       if (rec === p) rec = Object.assign({}, p);
       /* THE NAME ON THE LABEL IS NOT LOST WHEN THE DISTILLERY IS PUT RIGHT.
          The shipped catalogue's `dist` IS the brand for a whole class of
@@ -26882,6 +26900,19 @@ L.ROW_FAULT_SAYS = [
     why: 'The category says one country and the distillery is in another. '
       + 'Either the category is wrong, or the distillery named is a bottler '
       + 'rather than the maker.' },
+  /* A PRICE IN CENTS READS AS A PRICE IN DOLLARS, and nothing in the parse
+     can tell them apart - so the entry's own facts are what raise it. */
+  { id: 'pricebig',
+    one: ' entry costs four figures with nothing to explain it',
+    many: ' entries cost four figures with nothing to explain them',
+    why: 'A standard release is one anybody can walk in and buy, and an age '
+      + 'is what makes a whisky cost this much. Saying both at that price '
+      + 'contradicts itself, and a price a hundred times too big is usually '
+      + 'one read in cents.',
+    /* THE PRICE IS THE WRONG FACT, not the category: a four-year-old
+       standard bourbon is an ordinary row and only the figure is absurd.
+       Clearing it loses a number nobody should trust. */
+    clears: 'msrp', fix: 'Clear the price on' },
   { id: 'scarsays',
     one: ' entry is filed as a release its name disagrees with',
     many: ' entries are filed as releases their names disagree with',
@@ -28283,12 +28314,62 @@ L.proofFaultSay = function (p) {
 /* `houses` is OPTIONAL and is the house-to-country table L.houseCountries
    builds: without it this answers exactly as it always did, which is what
    made it safe to add to the door every caller already asks. */
+/* A PRICE A HUNDRED TIMES TOO BIG IS A PRICE IN CENTS. The library held
+   7999 for a four-year-old standard bourbon - $79.99 with the point lost -
+   and the bottle's page printed it as $7999, which is what BZ saw. The
+   parse lets it through: L.parseLookup bands a proof 20 to 200 and even
+   turns an ABV into one, while a price is accepted anywhere from 1 to
+   100,000, so whatever the service answers is what the library keeps.
+
+   THERE IS NO SAFE WAY TO SPOT THE DECIMAL POINT ITSELF. Dividing anything
+   that ends in 99 by a hundred would correct Georgia Moon at 1699 and
+   wreck Blade and Bow at 1200, which really is twelve hundred dollars. So
+   this does not guess at the number - it reads the two facts the entry
+   already states beside it.
+
+   A STANDARD RELEASE IS ONE ANYBODY CAN WALK IN AND BUY, and an age is
+   what makes a whisky cost four figures. A row claiming all three at once
+   contradicts itself, and which of them is wrong is the owner's to say -
+   the shape every other fault here has. Measured on the real library of
+   807 entries, 631 of them priced: it raises 3, and every one is a lost
+   decimal point - a 4-year-old at 7999, a 2-year-old at 3995 and an
+   unaged corn whiskey at 1699. The dear bottles that are genuinely dear
+   are untouched, because the age clears them - Macallan 25 at 2500 and
+   Glenfiddich 30 at 1299 - and the limited ones are never asked.
+
+   IT IS DELIBERATELY THE CONSERVATIVE TEST. Kilchoman PX at 8999 and
+   Silver Grove at 5999 are almost certainly the same fault and are filed
+   `limited`, so they go unraised: a check that cries wolf is worse here
+   than one that misses, and scarcity is the one field that can honestly
+   justify a price with no age behind it. */
+L.PRICE_ODD = 1000;
+L.PRICE_ODD_AGE = 10;
+
+/* Whether an entry's price contradicts what it says it is: four figures on
+   a standard release with no age behind it. */
+L.priceFault = function (r) {
+  const p = r || {};
+  const n = L.toNum(p.msrp);
+  if (n === null || n < L.PRICE_ODD) return null;
+  if ((p.scar || '') !== 'standard') return null;
+  const age = L.toNum(p.age);
+  if (age !== null && age >= L.PRICE_ODD_AGE) return null;
+  /* SAY THE AGE WHERE THERE IS ONE, because that is the half of the
+     contradiction a reader can act on - an unaged row says only that
+     nothing justifies the figure. */
+  const old = age !== null ? age + '-year-old ' : '';
+  return { id: 'pricebig',
+    say: 'a standard ' + old + 'release at $' + n,
+    text: p.name + ' \u2014 $' + n + ', filed standard'
+      + (age !== null ? ' at ' + age + ' years' : ' with no age') };
+};
+
 L.rowFaults = function (r, houses) {
   const p = r || {};
   const out = [];
   const bill = L.parseMash(p.mash || '');
 
-  const home = L.homeFault(p, houses); if (home) out.push(home);
+  [L.homeFault(p, houses), L.priceFault(p)].forEach(f => f && out.push(f));
 
   if (p.mash && p.sub && !L.isWhisky(p)
       && (bill || []).some(g => g.g && g.g !== 'other')) {
@@ -42499,7 +42580,8 @@ function rebuildCatalog() {
      for a whole house, and before this nothing ever overrode it. */
   S.catalog = L.takeLibraryCanon(L.catalogWithOwned(
     L.mergeCatalog(S.base, S.edits, S.custom, S.deleted),
-    S.bottles, lib.products, lib.graves, S.edits), lib.products, lib.graves);
+    S.bottles, lib.products, lib.graves, S.edits), lib.products, lib.graves,
+    S.edits);
   sayIfLost();
 }
 
@@ -69916,7 +69998,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.24</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.25</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

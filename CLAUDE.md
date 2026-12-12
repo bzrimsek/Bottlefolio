@@ -1,6 +1,6 @@
 # Bottlefolio
 
-A whiskey collection app. One file, `index.html`, about 3.01 MB, plus a
+A whiskey collection app. One file, `index.html`, about 3.21 MB, plus a
 service worker and four Apps Script files. No build step, no framework, no
 bundler — what is in `index.html` is what runs.
 
@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,693 assertions
+node killer-bs-test.js    # 9,708 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 152 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -495,6 +495,49 @@ naming it and nothing acting.
   left. The shipped `dist` IS the brand for that class of row, so it moves
   to `brand` as the real distiller moves in; `L.houseHas` reads either, so
   the question keeps working and gains the true distiller beside it.
+
+**AND IT PAINTED OVER WHAT THIS DEVICE HAD JUST TYPED** (2026-12-11,
+*"Unable to update this price."* — of a bottle page reading **MSRP $7999**).
+`rebuildCatalog` applies `L.takeLibraryCanon` ON TOP of
+`mergeCatalog(S.base, S.edits, ...)`, so Edit details was a dead control
+for all eight canon fields: the edit reached `S.edits` and survived there
+while the catalogue read the library's value again a moment later, with
+nothing on the screen saying why.
+
+- **THE OVERLAY WAS BUILT FOR THE SHIPPED CATALOGUE and could not tell it
+  from a person.** `data.json` carries the brand in the distillery field for
+  a whole house, which is what the entry above fixes; a value typed into
+  Edit details a second ago is a different kind of thing entirely, and
+  `takeLibraryCanon` received neither provenance nor the edits and so
+  treated both as stale. It takes `edits` now and leaves a field this device
+  has spoken about alone.
+- **IT COSTS THE CANON FIX NOTHING, which is why it is the right line.**
+  Measured on the real shelf before the change: the overlay wins **six**
+  fields and **all six** are shipped facts — **zero** land on an edit of
+  his. All six still move: both Angel's Envy rows, Elmer T. Lee's region and
+  price, and Barrell's price and age.
+- **`factSrc` COULD NOT DRAW IT.** The obvious line was "the library beats a
+  model's guess and not a person's", and `L.FACT_FIELDS` is `proof`, `dist`
+  and `sub` — three fields. Five of the eight canon fields, `msrp` among
+  them, carry no provenance at all, so the stamp answers nothing about the
+  one that was reported. `S.edits` is this device's claim either way, and
+  that is the whole distinction needed.
+- **A BLANK IS NOT A CLAIM.** An edits record exists for any bottle anybody
+  has touched at all, so an absent or emptied field has to read as nothing
+  said — otherwise one edit anywhere would freeze that entire row against
+  the library.
+- **AND THE DISAGREEMENT STILL TRAVELS.** Keeping the typed value is not
+  keeping it to yourself: `L.shelfFactsPlan` still raises the clash and Tidy
+  your shelf still offers it, which is the road a correction already had.
+- **THE CALL SITE IS WHERE NO ASSERTION CAN REACH.** The engine rule is
+  asserted and a mutant reds it — and dropping `S.edits` from
+  `rebuildCatalog`'s call restores the entire bug with **9,708 assertions,
+  `lint.js` and all 152 consistency checks green**, measured. So the walk
+  presses the real control: open a bottle the library prices, Edit details,
+  type a figure, Save, and read what the PAGE says. **And the first run of
+  that step failed on its own selector** — the bottle screen is
+  `scr-detail`, not `scr-bottle` — which is this file's standing rule about
+  a step that reports its own driving as the app's fault.
 
 **A CORRECTION HAS A ROAD OUT OF THE APP, AND ONLY ITS BLANKS TRAVEL
 ALONE** (2026-12-10). `L.libraryAccepts` refuses an offer whose key the
@@ -2134,6 +2177,51 @@ TOKEN - `none` by day, `invert(1)` at night - because a rule written inside
 the dark block exists in one theme only, which is how a page comes to draw
 one theme's ink on the other's ground. The opacity went from .22 to .38 at
 the same time: a mark nobody can make out is not a mark.
+
+**AND A PRICE A HUNDRED TIMES TOO BIG IS A PRICE IN CENTS** (2026-12-11,
+found under the bottle whose price could not be edited). The library held
+**7999** for a four-year-old standard bourbon — $79.99 with the point lost
+— and the page printed `$7999`. **`L.parseLookup` bands a proof 20 to 200
+and even turns an ABV into one; a price it accepts anywhere from 1 to
+100,000**, so whatever the service answers is what the library keeps.
+
+- **THERE IS NO SAFE WAY TO SPOT THE DECIMAL POINT ITSELF.** Dividing
+  anything ending in 99 by a hundred corrects Georgia Moon at 1699 and
+  wrecks Blade and Bow 30 at 1200, which really is twelve hundred dollars.
+  So `L.priceFault` does not guess at the number — it reads the two facts
+  the entry states beside it: **a standard release is one anybody can walk
+  in and buy, and an age is what makes a whisky cost four figures.** A row
+  claiming all three contradicts itself, and which of them is wrong is the
+  owner's to say.
+- **MEASURED ON THE REAL LIBRARY of 807 entries, 631 of them priced: it
+  raises 3, and every one is a lost decimal point** — a 4-year-old at 7999,
+  a 2-year-old at 3995 and an unaged corn whiskey at 1699. **Zero false
+  positives**: the genuinely dear bottles are cleared by their age (Macallan
+  25 at 2500, Glenfiddich 30 at 1299) and the limited ones are never asked.
+- **IT IS DELIBERATELY THE CONSERVATIVE TEST.** Kilchoman PX at 8999 and
+  Silver Grove at 5999 are almost certainly the same fault and are filed
+  `limited`, so they go unraised — a check that cries wolf is worse here
+  than one that misses, and scarcity is the one field that can honestly
+  justify a price with no age behind it.
+- **IT RIDES `L.rowFaults`, so it needed no assembly of its own** — the
+  shape `caskjunk` and `homecountry` set. The nightly intake already tests
+  that door and answers `ask`, so a bad price refuses at the gate AND shows
+  in the library scan AND on Tidy your shelf, and inherits the repair and
+  the bulk controls. **The repair clears the PRICE, not the category**: a
+  four-year-old standard bourbon is an ordinary row and only the figure is
+  absurd.
+- **AND ECHO SPIRITS HAD ALREADY SURFACED ONCE, misdiagnosed.** Cooper
+  offered it as "your dearest" at **$3,995** and this file recorded that as
+  a missing door to the price end of a shelf, which it also was. Nobody
+  looked at the price. A fault that has already been seen and explained
+  away is the hardest kind to find twice.
+- **AND ADDING IT PUT `rowFaults` OVER THE 100-LINE CEILING**, at 101, so
+  the two fault doors that answer null-or-a-fault are raised on one line.
+  The ratchet does not go up (30f).
+- **AND THE SIZE CLAIM IN THESE PAPERS HAD NO HEADROOM LEFT.**
+  `consistency.js` allows ±0.2 MB and the figure said 3.01 against a real
+  3.2101 — the gate was green twenty minutes earlier and roughly 5KB of
+  this build crossed it. Both papers say 3.21 now.
 
 **A CATEGORY IS A PLACE, AND NOTHING CHECKED IT** (2026-12-11, *"in admin I
 found a number of bottles that had mismatched data - mostly were scotch

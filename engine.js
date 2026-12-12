@@ -166,7 +166,7 @@ module.exports.catalogFor = function (shelf, dir) {
   return L.takeLibraryCanon(
     L.mergeCatalog(joined, shelf.edits || {}, shelf.custom || {},
       shelf.deleted || {}),
-    shelf.library || {}, shelf.graves || {});
+    shelf.library || {}, shelf.graves || {}, shelf.edits || {});
 };
 
 /* HIS SHELF INTO A PAGE, ONE DOOR (2026-11-02).

@@ -13784,6 +13784,38 @@ sec('§191 an addition is not an overwrite');
   eq('a clash with no shelf key cannot be acted on',
     L.canonClashes([{ field: 'dist', lib: 'Real', shelf: 'Wrong' }]).length, 0);
 
+  /* AND NEVER OVER WHAT THIS DEVICE SAID ITSELF. The overlay was built for
+     the SHIPPED catalogue and could not tell a stale data.json fact from a
+     value somebody typed into Edit details a moment ago, so it painted over
+     both - the edit reached S.edits and survived there while the screen
+     read the library's value again on the next rebuild, with nothing saying
+     why. Measured on the real shelf before this changed: the overlay wins
+     six fields and all six are shipped facts, so the exemption costs it
+     nothing it was built for. */
+  const typed = { 'Probe Dram Bourbon': { msrp: 79.99 } };
+  const mineKept = L.takeLibraryCanon(shipped, canonLib, {}, typed);
+  eq('a price this device typed is not painted over by the library',
+    mineKept['Probe Dram Bourbon'].msrp, 79.99);
+  eq('and the fields it did not type are still taken',
+    mineKept['Probe Dram Bourbon'].dist, 'Probe Distillery');
+  /* A BLANK IS NOT A CLAIM. An edits record exists for any bottle somebody
+     has touched at all, so an absent or emptied field must read as nothing
+     said rather than as a value to protect - otherwise one edit anywhere
+     would freeze that whole row against the library. */
+  eq('an edit that says nothing about the field protects nothing',
+    L.takeLibraryCanon(shipped, canonLib, {},
+      { 'Probe Dram Bourbon': { msrp: '', note: 'mine' } })['Probe Dram Bourbon']
+      .msrp, 40);
+  eq('and no edits at all is exactly the old behaviour',
+    L.takeLibraryCanon(shipped, canonLib, {})['Probe Dram Bourbon'].msrp, 40);
+  /* AND THE DISAGREEMENT STILL TRAVELS. Keeping the typed value is not
+     keeping it to yourself: L.shelfFactsPlan raises the clash and Tidy your
+     shelf offers it, which is the road a correction already had. */
+  eq('a kept edit is still raised as a clash the library can be told about',
+    L.shelfFactsPlan({ p1: { name: 'Probe Dram Single Barrel Bourbon',
+      msrp: 79.99 } }, {}, canonLib, {}, {}).clashes
+      .filter(c => c.field === 'msrp').length, 1);
+
   eq('a product the library does not hold is left alone',
     L.takeLibraryCanon({ x: { name: 'Nothing Like It', dist: 'Mine' } },
       canonLib, {}).x.dist, 'Mine');
@@ -27262,6 +27294,54 @@ sec('\u00a7355 what the library contradicts');
       L.rowFaults(irish).filter(f => f.id === 'homecountry').length, 0);
     eq('so the intake refuses a row that contradicts its own country',
       L.intakeVerdict(irish, { library: {}, homes: homes }).verdict, 'ask');
+  }
+  /* A PRICE A HUNDRED TIMES TOO BIG IS A PRICE IN CENTS, and the parse
+     cannot see it: L.parseLookup bands a proof 20 to 200 and accepts a
+     price anywhere from 1 to 100,000. So the entry's own facts raise it -
+     a standard release is one anybody can walk in and buy, and an age is
+     what makes a whisky cost four figures. */
+  {
+    const dear = { name: 'Probe Crush', msrp: 7999, scar: 'standard', age: 4 };
+    eq('a young standard release at four figures is a contradiction',
+      (L.priceFault(dear) || {}).id, 'pricebig');
+    eq('and it says which two facts disagree',
+      (L.priceFault(dear) || {}).say, 'a standard 4-year-old release at $7999');
+    /* THE AGE IS WHAT CLEARS IT, which is the whole reason the test is not
+       a ceiling on the number: Macallan 25 at 2500 and Glenfiddich 30 at
+       1299 are genuinely that dear and are standard releases. */
+    eq('an old one at the same price is not',
+      L.priceFault({ name: 'Probe 30', msrp: 2500, scar: 'standard', age: 30 }),
+      null);
+    /* AND SCARCITY IS THE OTHER HONEST REASON, so a limited bottling is
+       never asked - deliberately conservative, since a check that cries
+       wolf is worse here than one that misses. */
+    eq('and neither is a limited one',
+      L.priceFault({ name: 'Probe Rare', msrp: 7999, scar: 'limited' }), null);
+    eq('an ordinary price is never raised, whatever else the row says',
+      L.priceFault({ name: 'Probe', msrp: 79.99, scar: 'standard', age: 4 }),
+      null);
+    /* A ROW WITH NO PRICE AT ALL IS NOT A ROW WITH A BAD ONE - the library
+       prices 631 of its 807 entries. */
+    eq('a row with no price is not a fault',
+      [L.priceFault({ name: 'Probe' }),
+       L.priceFault({ name: 'Probe', msrp: '', scar: 'standard' }),
+       L.priceFault(null)], [null, null, null]);
+    /* AN UNAGED ROW IS RAISED, because nothing on it justifies the figure -
+       Georgia Moon, a corn whiskey, sat at 1699. */
+    eq('an unaged standard release at four figures is raised too',
+      (L.priceFault({ name: 'Probe Moon', msrp: 1699, scar: 'standard' })
+        || {}).say, 'a standard release at $1699');
+    /* AND IT RIDES THE DOOR EVERY CALLER ALREADY ASKS, so the intake, the
+       library scan and Tidy your shelf gain it at once - the shape
+       caskjunk and homecountry set. */
+    eq('rowFaults raises it',
+      L.rowFaults(dear).filter(f => f.id === 'pricebig').length, 1);
+    eq('so the intake refuses a row whose price contradicts it',
+      L.intakeVerdict(dear, { library: {} }).verdict, 'ask');
+    /* THE REPAIR CLEARS THE FIGURE, NOT THE CATEGORY: a four-year-old
+       standard bourbon is an ordinary row and only the number is absurd. */
+    eq('and the repair clears the price',
+      (L.faultFix('pricebig') || {}).clears, 'msrp');
   }
   eq('an empty library is not a crash', L.libraryAudit({}).length, 0);
   eq('and neither is nothing at all', L.libraryAudit(null).length, 0);

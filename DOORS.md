@@ -13,7 +13,7 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1283 |
+| functions | 1284 |
 | tables | 278 |
 | carrying a stated purpose | 1553 |
 
@@ -1155,6 +1155,7 @@ QUESTION, not the name you were going to use.
 - **`L.premiumText`** — UNDER retail, a discount, and must not read as a premium.
 - **`L.prepareImport`** — An imported file read into rows this app can act on, each one marked
 - **`L.priceBand`** — Occasion, said the way a host says it rather than the way a receipt does.
+- **`L.priceFault`** — Whether an entry's price contradicts what it says it is
 - **`L.priceVerdict`** — Is this a good price, for THIS shelf.
 - **`L.probeCandidates`** — Whose shelves to ask about, the people already seen first and the
 - **`L.project`** — A longitude and latitude as the map's own coordinates.
@@ -1296,7 +1297,7 @@ QUESTION, not the name you were going to use.
 - **`L.rotate`** — A window of n items from a list, moved along by one turn, so a screen
 - **`L.roundWeight`** — HOW MUCH A NUMBER IS WORTH BEYOND THE BOTTLES IT REACHES.
 - **`L.rowCost`** — What the money column says on a shelf row
-- **`L.rowFaults`** — `houses` is OPTIONAL and is the house-to-country table L.houseCountries
+- **`L.rowFaults`** — _no comment above it_
 - **`L.rowHave`** — How many you have and how they stand
 - **`L.rowType`** — THE SHELF'S TYPE COLUMN says the type (BZ, 2026-09-16
 - **`L.rungOf`** — Which rung a bottle sits on relative to the seed.

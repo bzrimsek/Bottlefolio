@@ -6407,6 +6407,90 @@ function step(n) {
     await page.waitForTimeout(80);
   }
 
+  step('an edit of a fact the library also holds reaches the screen');
+  /* 17b. THE CALL SITE, WHICH NO ASSERTION CAN SEE.
+
+     L.takeLibraryCanon overlays the library onto the catalogue and must not
+     paint over a value this device typed. The engine rule is asserted and a
+     mutant reds it - but rebuildCatalog is the half that hands it S.edits,
+     and dropping that one argument restores the whole bug with 9,708
+     assertions, lint and consistency all green. Measured, before this step
+     existed.
+
+     So this presses the real control: open a bottle the library prices,
+     Edit details, type a price, Save, and read what the PAGE says. The
+     fault BZ hit was exactly that - the edit reached S.edits and survived
+     there while the bottle's own page went on printing the library's
+     number, with nothing saying why. */
+  {
+    const k = await page.evaluate(() => {
+      const lib = (libNow().products || {});
+      return Object.keys(S.catalog).find(x => {
+        const p2 = S.catalog[x] || {};
+        const nm = p2.name || x;
+        const at = L.resolveLibKey(lib, L.libKey(nm), nm);
+        return at && lib[at] && L.toNum(lib[at].msrp) !== null;
+      }) || null;
+    });
+    if (!k) {
+      failures.push('edit: no catalogue product the library also prices, so '
+        + 'this step could not tell an overlay from a no-op');
+    } else {
+      await page.evaluate(key => { closeModal(); showBottle(key); }, k);
+      await page.waitForTimeout(120);
+      const opened = await page.evaluate(() => {
+        const b = [...document.querySelectorAll('button')]
+          .filter(x => /^Edit details$/.test((x.textContent || '').trim()))[0];
+        if (!b) return false;
+        b.click();
+        return true;
+      });
+      if (!opened) failures.push('edit: no Edit details button on the bottle');
+      else {
+        await page.waitForTimeout(160);
+        /* A DISTINCTIVE FIGURE, so finding it on the page cannot be an
+           accident of some other number already printed there. */
+        const saved = await page.evaluate(() => {
+          const f = document.querySelector('.modal .form');
+          const m = f && f.querySelector('[name="msrp"]');
+          if (!m) return { typed: false };
+          m.value = '12.34';
+          m.dispatchEvent(new Event('change'));
+          const go = [...document.querySelectorAll('.modal button')]
+            .filter(x => /^Save$/.test((x.textContent || '').trim()))[0];
+          if (!go) return { typed: true, pressed: false };
+          go.click();
+          return { typed: true, pressed: true };
+        });
+        if (!saved.typed) failures.push('edit: the form has no price field');
+        else if (!saved.pressed) failures.push('edit: the form has no Save');
+        else {
+          await page.waitForTimeout(220);
+          const after = await page.evaluate(key => ({
+            catalog: String((S.catalog[key] || {}).msrp),
+            edits: String(((S.edits || {})[key] || {}).msrp),
+            onPage: ((document.getElementById('scr-detail') || {}).textContent
+              || '').indexOf('12.34') >= 0
+          }), k);
+          if (after.edits !== '12.34') {
+            failures.push('edit: Save did not write the price at all ('
+              + after.edits + ')');
+          } else if (after.catalog !== '12.34') {
+            failures.push('edit: the price was saved and the library painted '
+              + 'over it — the catalogue reads ' + after.catalog
+              + ', so rebuildCatalog is not telling takeLibraryCanon what '
+              + 'this device typed');
+          } else if (!after.onPage) {
+            failures.push('edit: the price was saved and the bottle page '
+              + 'does not show it');
+          }
+        }
+      }
+      await page.evaluate(() => closeModal());
+      await page.waitForTimeout(80);
+    }
+  }
+
   step('the mash bill reaches the screen, the label sheet says what it would change, the name field reserves only the slots it has, sharing reads as on or off, a long read says it is still going, changing tabs closes an open sheet');
   /* 18. A field nobody can see is a field nobody fills.
 
