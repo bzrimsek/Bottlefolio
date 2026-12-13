@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.39  Build 2026-12-12 09:02 PM ET
+     Version : v2.10.40  Build 2026-12-12 09:16 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.40  2026-12-12  THE VERDICT REPORTED AN ANSWER NOBODY GAVE ("I said 90 for proof, you divided" - of a glass reading "Proof - you said 45, it is 86").
 // v2.10.39  2026-12-12  A SHARED LINEUP REACHED NOBODY ("Smoky Bill does not see the lineup.
 // v2.10.38  2026-12-12  A SHEET THAT OPENS WITH CHIPS MUST NOT OPEN A KEYBOARD ("the pour screen from lineup started with focus on the price field, causing a scroll").
 // v2.10.37  2026-12-12  AN EXPLICIT WAY BACK TO THE LINEUP ("we need an explicit way back to the lineup").
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.33  2026-12-12  THE READ CAME BACK IN THE CARD'S WORDS, NOT THE APP'S.
 // v2.10.32  2026-12-12  THE CARD WAS READ AND THE SHEET THREW THE READING AWAY.
 // v2.10.31  2026-12-12  A STATE IS DRAWN BY NO SCREEN, SO EIGHT GROUNDS WERE MEASURED BY NOTHING.
-// v2.10.30  2026-12-12  The privacy policy had never been rendered by any check, and it was painted in the app's retired palette.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4007,8 +4007,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.39';
-const BUILD_TIME  = '2026-12-12 09:02 PM ET';
+const APP_VERSION = '2.10.40';
+const BUILD_TIME  = '2026-12-12 09:16 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -14093,6 +14093,16 @@ L.lineupFact = function (pour, field, catalog) {
   return (v === undefined || v === '') ? null : v;
 };
 
+/* THE WORDS OF THE BAND SOMEBODY PICKED. Proof is guessed as one of the
+   five bands and the chip carries that band's MIDPOINT, so the stored
+   guess is a number nobody typed: picking "under 90" and being told "you
+   said 45" reports an answer the person did not give. The band is what was
+   said, so the band is what the verdict says back. */
+L.proofBandSay = function (proof) {
+  const i = L.proofBand(proof);
+  return i === null ? null : L.PROOF_BANDS[i].label;
+};
+
 /* HOW YOU DID, field by field. `right` is TRUE, FALSE or NULL, and null is
    the one that matters: a glass the app holds no price for cannot be got
    wrong, so it is left unjudged rather than counted against you. Stating
@@ -14115,7 +14125,8 @@ L.guessVerdict = function (pour, guess, ask, catalog) {
       else right = L.toNum(was) > 0
         && Math.abs(L.toNum(said) - L.toNum(was)) <= L.GUESS_PRICE_BAND;
     }
-    return { field: id, say: a.say, said: said, was: was, right: right };
+    const put = id === 'proof' ? (L.proofBandSay(said) || said) : said;
+    return { field: id, say: a.say, said: put, was: was, right: right };
   }).filter(Boolean);
 };
 
@@ -70455,7 +70466,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.39</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.40</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

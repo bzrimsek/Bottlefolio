@@ -39938,6 +39938,29 @@ sec('\u00a7383 a lineup');
      easier exactly where the guessing is hardest, which is the dear end -
      a quarter either way accepted $60 on an $80 bottle and called it a
      win. Flat, it is 13% either way at the catalogue's median. */
+  /* THE BAND IS WHAT WAS SAID, NOT ITS MIDPOINT. The chip carries the
+     middle of the band it stands for, so the stored guess is a number
+     nobody typed: picking "under 90" and being told "you said 45" reports
+     an answer the person did not give. */
+  eq('a proof answers with the words of the band it falls in',
+    L.proofBandSay(45), 'under 90');
+  eq('and the dearest band is named too',
+    L.proofBandSay(130), 'above 120');
+  eq('a proof no band holds has no words',
+    L.proofBandSay(0), null);
+  eq('the proof verdict says the band, not the number behind the chip',
+    L.guessVerdict({ name: 'Lag', proof: 86 }, { proof: 45 },
+      ['proof'], {})[0].said, 'under 90');
+  eq('and it is still judged on the band',
+    L.guessVerdict({ name: 'Lag', proof: 86 }, { proof: 45 },
+      ['proof'], {})[0].right, true);
+  eq('a proof no band holds says the number back',
+    L.guessVerdict({ name: 'Lag', proof: 86 }, { proof: 0 },
+      ['proof'], {})[0].said, 0);
+  eq('and the price is left as the figure somebody typed',
+    L.guessVerdict({ name: 'Lag', msrp: 90 }, { price: 75 },
+      ['price'], {})[0].said, 75);
+
   const priced = { name: 'Three', msrp: 75 };
   eq('a price inside the band is right',
     L.guessVerdict(priced, { price: 70 }, ['price'], {})[0].right, true);

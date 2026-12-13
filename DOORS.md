@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1290 |
+| functions | 1291 |
 | tables | 278 |
-| carrying a stated purpose | 1557 |
+| carrying a stated purpose | 1558 |
 
 ## Tables
 
@@ -1166,6 +1166,7 @@ QUESTION, not the name you were going to use.
 - **`L.project`** — A longitude and latitude as the map's own coordinates.
 - **`L.proofBand`** — Which of the five proof bands a number falls in, and nothing at all
 - **`L.proofBands`** — THE STRENGTH SPOKE'S ARITHMETIC, lifted for the same reason as the age
+- **`L.proofBandSay`** — THE WORDS OF THE BAND SOMEBODY PICKED
 - **`L.proofCell`** — A proof as a cell prints it, with a dash where there is none.
 - **`L.proofFaultSay`** — Why a proof is wrong, in the words a repair row prints.
 - **`L.proofFit`** — HOW NEAR A STRENGTH IS TO THE ONE SOMEBODY DRINKS AT, nought to one (BZ,
