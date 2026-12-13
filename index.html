@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.45  Build 2026-12-13 10:37 AM ET
+     Version : v2.10.46  Build 2026-12-13 11:04 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.46  2026-12-13  The new-card mark is on the lineup row only while a card is in the body.
 // v2.10.45  2026-12-13  The lineup tab opens on the first of its three states that applies, and the heading is an action rather than an absence.
 // v2.10.44  2026-12-13  The lineup row is three states and nothing else, and a glass you had poured opened nothing.
 // v2.10.43  2026-12-13  A bottle on the shelf read as one he did not own, because an exact name was the only rung a claim about a shelf was allowed.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.39  2026-12-12  A SHARED LINEUP REACHED NOBODY ("Smoky Bill does not see the lineup.
 // v2.10.38  2026-12-12  A SHEET THAT OPENS WITH CHIPS MUST NOT OPEN A KEYBOARD ("the pour screen from lineup started with focus on the price field, causing a scroll").
 // v2.10.37  2026-12-12  AN EXPLICIT WAY BACK TO THE LINEUP ("we need an explicit way back to the lineup").
-// v2.10.36  2026-12-12  THE SCORE RUNGS DID NOT LIGHT UP THE ANSWER ("the what did you make of it button not lighting up the answer"), reported from a real pour on a lineup…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4007,8 +4007,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.45';
-const BUILD_TIME  = '2026-12-13 10:37 AM ET';
+const APP_VERSION = '2.10.46';
+const BUILD_TIME  = '2026-12-13 11:04 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -60536,10 +60536,17 @@ function renderLineup() {
      card" is 92px of a 358px row and it is the LAST chip, so it is the
      first thing pushed off the edge - which would move the control from
      the foot of a long list to off the side of a sliding row. The word
-     survives as the title and the aria-label. */
-  table.push(['\u0000new', 'Another lineup',
-    '<svg viewBox="0 0 22 22" aria-hidden="true" class="ni">'
-    + '<path d="M11 5.5v11M5.5 11h11"/></svg>']);
+     survives as the title and the aria-label.
+
+     AND IT IS ONLY ON THE ROW WHILE A CARD IS IN THE BODY. It opens a
+     sheet offering Photograph a card and Type the list, which IS the
+     create state drawn below - so on that state it is the same two
+     controls twice, one of them behind a press. */
+  if (rec) {
+    table.push(['\u0000new', 'Another lineup',
+      '<svg viewBox="0 0 22 22" aria-hidden="true" class="ni">'
+      + '<path d="M11 5.5v11M5.5 11h11"/></svg>']);
+  }
   const row = el('div', 'chiprow');
   box.appendChild(row);
   tabChips(row, table, past ? '\u0000done' : LINEUP.open, id => {
@@ -70911,7 +70918,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.45</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.46</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

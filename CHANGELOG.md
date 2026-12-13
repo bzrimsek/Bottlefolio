@@ -2,6 +2,10 @@
 
 Newest first. The file header in index.html carries the headlines; the full entries live here.
 
+## v2.10.46  ·  2026-12-13 11:04 AM ET
+
+The new-card mark is on the lineup row only while a card is in the body. It opens a sheet offering Photograph a card and Type the list, which IS the create state drawn below it - so on that state the row carried the same two controls a second time, one of them behind a press, which is a duplicate rather than a second way in. Beside a card it is the only way to start another and it stays. The walk asserts it, which is the fifth thing that step now asks of the state no fixture in this project had, and the mutant that puts the mark back on every state reds it.
+
 ## v2.10.45  ·  2026-12-13 10:37 AM ET
 
 The lineup tab opens on the first of its three states that applies, and the heading is an action rather than an absence. The fallback said live || all[0], so with nothing running it opened the newest card of ANY state - finishing your only lineup left the tab opening for ever on a finished one with History lit, which is a tab announcing old news. A card still running is what the tab is for and it opens there; with none it opens on Create a lineup, which is the same two ways in the first-ever lineup is started from, drawn through the one door that draws them rather than a second copy (30d); History is a chip you go to and never a place you land, and no chip is marked while nothing is running. The heading was Nothing running for one draft and that tells somebody what they have not got, on the one screen whose whole job is to start one. THE WALK DRIVES THE STATE NO FIXTURE IN THIS PROJECT HAD - every slot of a card marked drunk - because the whole of it is screen code the suite cannot see (rule 30), and it asserts four things: it lands on starting another, it does NOT open on a finished card, the finished ones are still reachable from the row, and nothing is marked. The mutant that puts the old fallback back reds three of the four in the words this was reported in.

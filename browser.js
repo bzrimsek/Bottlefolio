@@ -7679,8 +7679,15 @@ function step(n) {
         const lit = Array.prototype.slice.call(
           (lb || document).querySelectorAll('.chip'))
           .filter(c => c.dataset.on === 'true').length;
+        /* AND THE NEW-CARD MARK IS NOT ON THE ROW BESIDE THE CREATE
+           STATE. It opens a sheet offering the same two buttons that
+           state already draws, so there it is one control twice. */
+        const plus = Array.prototype.slice.call(
+          (lb || document).querySelectorAll('.chip'))
+          .filter(c => (c.getAttribute('aria-label') || c.title || '')
+            .indexOf('Another lineup') >= 0).length;
         return { card: true, spoiled: spoiled, opened: opened,
-          dead: dead, glass: glass, keep: keep,
+          dead: dead, glass: glass, keep: keep, plus: plus,
           landed: landed, onOld: onOld, hist: onRow, lit: lit };
       } catch (e) { return { why: 'threw: ' + e.message, keep: keep }; }
     });
@@ -7722,6 +7729,10 @@ function step(n) {
       if (out.lit) {
         failures.push('lineup tab: ' + out.lit + ' chip(s) marked while '
           + 'nothing is running');
+      }
+      if (out.plus) {
+        failures.push('lineup tab: the new-card mark is on the row beside '
+          + 'the create state, which already draws both ways in');
       }
     }
   }
