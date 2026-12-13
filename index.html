@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.37  Build 2026-12-12 08:41 PM ET
+     Version : v2.10.38  Build 2026-12-12 08:56 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.38  2026-12-12  A SHEET THAT OPENS WITH CHIPS MUST NOT OPEN A KEYBOARD ("the pour screen from lineup started with focus on the price field, causing a scroll").
 // v2.10.37  2026-12-12  AN EXPLICIT WAY BACK TO THE LINEUP ("we need an explicit way back to the lineup").
 // v2.10.36  2026-12-12  THE SCORE RUNGS DID NOT LIGHT UP THE ANSWER ("the what did you make of it button not lighting up the answer"), reported from a real pour on a lineup…
 // v2.10.35  2026-12-12  THE SHEET SCROLLED SIDEWAYS AND THE WRAPPER WAS WHAT WOULD NOT SHRINK.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.31  2026-12-12  A STATE IS DRAWN BY NO SCREEN, SO EIGHT GROUNDS WERE MEASURED BY NOTHING.
 // v2.10.30  2026-12-12  The privacy policy had never been rendered by any check, and it was painted in the app's retired palette.
 // v2.10.29  2026-12-12  The admin page's colour is measured now, in both themes, which nothing had ever done.
-// v2.10.28  2026-12-11  A curated list can only check what somebody remembered to curate, so the check reads the app now.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4007,8 +4007,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.37';
-const BUILD_TIME  = '2026-12-12 08:41 PM ET';
+const APP_VERSION = '2.10.38';
+const BUILD_TIME  = '2026-12-12 08:56 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -60568,6 +60568,14 @@ function lineupGuessSheet(rec, i, sl, ask) {
       lineupOpen(rec, i);
     };
     f.appendChild(b);
+    /* AND A WAY OUT THAT IS NOT POURING. The reveal gained one at its foot
+       and this sheet is reached first, so leaving it still meant finding
+       the X at the very top - above a question long enough to fill the
+       screen. Leaving here pours nothing and keeps the glass unpoured. */
+    const back = el('button', 'btn wide', 'Back to the lineup');
+    back.type = 'button';
+    back.onclick = closeModal;
+    f.appendChild(back);
     m.appendChild(f);
   });
 }
@@ -63225,11 +63233,21 @@ function openModal(title, build) {
       }
     } catch (e) {}
   }
-  /* Focus the first field - UNLESS the sheet shows a camera: the typed
-     number is the fallback, and should not be what opens. */
+  /* Focus the first field ONLY WHERE TYPING IS THE FIRST THING ASKED, and
+     never where the sheet shows a camera: the typed number is the fallback
+     there and should not be what opens.
+
+     A SHEET THAT OPENS WITH CHIPS MUST NOT OPEN A KEYBOARD. The lineup's
+     guess asks type and proof as chips and only the price as a field, so
+     focusing the first `input` focused a box at the FOOT of the sheet -
+     which scrolled past the question it was asking and raised a keyboard
+     over it. So the test is the first CONTROL of any kind: if somebody is
+     meant to pick before they type, nothing is focused. */
   if (!m.querySelector('video')) {
-    const first = m.querySelector('input,select');
-    if (first) first.focus();
+    const first = Array.prototype.slice.call(
+      m.querySelectorAll('input,select,textarea,button'))
+      .filter(c => !c.classList.contains('modalclose'))[0];
+    if (first && first.tagName !== 'BUTTON') first.focus();
   }
   /* Focus INTO the sheet, or a keyboard is still on the page behind it. */
   if (!m.contains(document.activeElement)) {
@@ -70423,7 +70441,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.37</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.38</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
