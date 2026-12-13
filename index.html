@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.44  Build 2026-12-13 10:16 AM ET
+     Version : v2.10.45  Build 2026-12-13 10:37 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.45  2026-12-13  The lineup tab opens on the first of its three states that applies, and the heading is an action rather than an absence.
 // v2.10.44  2026-12-13  The lineup row is three states and nothing else, and a glass you had poured opened nothing.
 // v2.10.43  2026-12-13  A bottle on the shelf read as one he did not own, because an exact name was the only rung a claim about a shelf was allowed.
 // v2.10.42  2026-12-13  The rating moved to the blind side, beside the guesses.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.38  2026-12-12  A SHEET THAT OPENS WITH CHIPS MUST NOT OPEN A KEYBOARD ("the pour screen from lineup started with focus on the price field, causing a scroll").
 // v2.10.37  2026-12-12  AN EXPLICIT WAY BACK TO THE LINEUP ("we need an explicit way back to the lineup").
 // v2.10.36  2026-12-12  THE SCORE RUNGS DID NOT LIGHT UP THE ANSWER ("the what did you make of it button not lighting up the answer"), reported from a real pour on a lineup…
-// v2.10.35  2026-12-12  THE SHEET SCROLLED SIDEWAYS AND THE WRAPPER WAS WHAT WOULD NOT SHRINK.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4007,8 +4007,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.44';
-const BUILD_TIME  = '2026-12-13 10:16 AM ET';
+const APP_VERSION = '2.10.45';
+const BUILD_TIME  = '2026-12-13 10:37 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -60497,11 +60497,16 @@ function renderLineup() {
   box.innerHTML = '';
   const all = lineupsAll();
   if (!all.length) { box.appendChild(lineupIntro()); return; }
+  /* WHAT THE TAB OPENS ON IS THE FIRST OF THE THREE STATES THAT APPLIES.
+     A card still running is what this tab is for, so it opens there. With
+     nothing running it opens on starting another, NOT on the newest card
+     of any kind - the old fallback said `live || all[0]`, so finishing
+     your only lineup meant the tab opened for ever on a finished one with
+     History lit, which is the tab announcing old news. History is a place
+     you go, not a place you land. */
+  const open0 = L.lineupGroups(all, S.lineupMine).live[0];
   if (!all.some(r => r.id === LINEUP.open)) {
-    /* THE ONE WITH SOMETHING LEFT IN IT. That is what this tab was opened
-       to pour from; a finished lineup is a record and can wait. */
-    const live = all.filter(r => L.lineupNext(r, S.lineupMine) >= 0)[0];
-    LINEUP.open = (live || all[0]).id;
+    LINEUP.open = open0 ? open0.id : null;
   }
   /* THREE STATES AND NOTHING ELSE: the cards you are drinking, the ones
      you have finished, and a new one. A lineup is one of exactly those,
@@ -60543,6 +60548,22 @@ function renderLineup() {
     LINEUP.open = id;
     renderLineup();
   });
+  /* NOTHING RUNNING IS ITS OWN STATE, not an empty version of a card. The
+     two ways in are the same pair the first-ever lineup is started from,
+     through the one door that draws them (30d). */
+  if (!rec) {
+    const c = el('div', 'sheet');
+    /* THE HEADING IS THE ACTION, NOT THE STATE. "Nothing running" tells
+       somebody what they have not got; this is the one screen whose whole
+       job is to start one. */
+    c.appendChild(el('h3', null, 'Create a lineup'));
+    c.appendChild(el('div', 'sub', 'Photograph the card, or type the list '
+      + 'if it was read out to you. What you have finished is under '
+      + 'History.'));
+    c.appendChild(lineupNewActs());
+    box.appendChild(c);
+    return;
+  }
   box.appendChild(lineupHead(rec));
   const due = L.lineupDue(rec, S.lineupMine);
   if (due) box.appendChild(lineupNextCard(rec, due.i));
@@ -70890,7 +70911,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.44</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.45</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

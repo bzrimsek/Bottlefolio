@@ -7658,8 +7658,30 @@ function step(n) {
         mine2.click();
         const glass = !!document.querySelector('.overlay.on');
         closeModal();
+        /* AND WITH NOTHING RUNNING THE TAB OPENS ON STARTING ANOTHER.
+           The old fallback opened the newest card of ANY state, so
+           finishing your only lineup left the tab opening for ever on a
+           finished one with History lit - the tab announcing old news.
+           Every slot is marked drunk here, which is the state no fixture
+           in this project had. */
+        let mine3 = {};
+        L.lineupSlots(Object.assign({ id: 'walk:3' }, rec), null)
+          .forEach((sl, n) => { mine3 = L.lineupMark(mine3, 'walk:3', n,
+            { at: Date.now() }); });
+        S.lineupMine = mine3;
+        LINEUP.open = null;
+        renderLineup();
+        const lb = document.getElementById('lineupBody');
+        const said = lb ? lb.textContent : '';
+        const landed = said.indexOf('Photograph a card') >= 0;
+        const onOld = said.indexOf('tasted') >= 0;
+        const onRow = /History \(\d+\)/.test(said);
+        const lit = Array.prototype.slice.call(
+          (lb || document).querySelectorAll('.chip'))
+          .filter(c => c.dataset.on === 'true').length;
         return { card: true, spoiled: spoiled, opened: opened,
-          dead: dead, glass: glass, keep: keep, host: !!hist };
+          dead: dead, glass: glass, keep: keep,
+          landed: landed, onOld: onOld, hist: onRow, lit: lit };
       } catch (e) { return { why: 'threw: ' + e.message, keep: keep }; }
     });
     await page.evaluate(k => {
@@ -7684,6 +7706,22 @@ function step(n) {
       if (!out.glass) {
         failures.push('lineup on Home: tapping the logged glass opened '
           + 'nothing');
+      }
+      if (!out.landed) {
+        failures.push('lineup tab: with nothing running it does not open '
+          + 'on starting another');
+      }
+      if (out.onOld) {
+        failures.push('lineup tab: with nothing running it opened on a '
+          + 'FINISHED card \u2014 History is a place you go, not one you '
+          + 'land on');
+      }
+      if (!out.hist) {
+        failures.push('lineup tab: the finished cards are not on the row');
+      }
+      if (out.lit) {
+        failures.push('lineup tab: ' + out.lit + ' chip(s) marked while '
+          + 'nothing is running');
       }
     }
   }
