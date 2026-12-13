@@ -1837,13 +1837,28 @@ function step(n) {
           s.classList.remove('on'));
         document.getElementById('scr-buddies').classList.add('on');
         BUD.panel = 'all';
+        BUD.person = null;
         const room = vennBuddies().slice().sort();
-        BUD.panel = 'walk-b2';
+        /* THE PERSON, NOT THE TAB. BUD.panel is the SCOPE now - All or a
+           circle - and a circle is deliberately not a room, so a saved list
+           of people must never reach a pour nobody picked them for. */
+        BUD.person = 'walk-b2';
         const one = vennBuddies().slice();
         /* A PANEL FOR SOMEBODY WHO IS NOT A BUDDY ANY MORE is nobody, not a
            uid nothing can name. */
-        BUD.panel = 'walk-gone';
+        BUD.person = 'walk-gone';
         const gone = vennBuddies().length;
+        /* A CIRCLE IS A SCOPE, so the door a pour goes through must narrow
+           with the picture: the Venn is drawn for the circle's members and
+           this is what the pour is offered to, and the two being about
+           different sets is the fault the Join me button cost a build for.
+           The circle here holds walk-b1 only. */
+        BUD.person = null;
+        S.circles = { 'walk-circle': { key: 'walk-circle', name: 'Golf',
+          uids: ['walk-b1'] } };
+        BUD.panel = 'walk-circle';
+        const circleRoom = vennBuddies().slice().sort();
+        S.circles = {};
         /* OFF THE SCREEN, NOBODY. */
         BUD.panel = 'all';
         document.getElementById('scr-buddies').classList.remove('on');
@@ -1881,7 +1896,9 @@ function step(n) {
           if (e) e.classList.add('on');
         });
         SHARED.shelves = was.shelves; BUD.panel = was.panel;
+        BUD.person = null;
         return { room: room.join(','), one: one.join(','), gone: gone,
+                 circleRoom: circleRoom.join(','),
                  away: away, both: both.join(','), key: add.key,
                  hostCalls: hostCalls, otherCalls: otherCalls,
                  plainCalls: plainCalls };
@@ -1892,6 +1909,11 @@ function step(n) {
       if (venn.one !== 'walk-b2') {
         failures.push('venn: one buddy\u2019s panel is about ['
           + venn.one + ']');
+      }
+      if (venn.circleRoom !== 'walk-b1') {
+        failures.push('venn: a circle holding walk-b1 offers ['
+          + venn.circleRoom + '] \u2014 the pour has to be about the people '
+          + 'its Venn draws');
       }
       if (venn.hostCalls !== 'Smoky Nik') {
         failures.push('venn: a linked guest is called \u201c' + venn.hostCalls
@@ -4772,7 +4794,9 @@ function step(n) {
                         { id: '2', k: 'b', status: 'open' }] } };
       SHARED.names = { u1: 'Bartholomew Fitzwilliam-Smythe' };
       SHARED.granted = { u1: true };
-      BUD.panel = 'u1';
+      /* A PERSON IS OPENED FROM A TILE NOW, not by a tab: the strip holds
+         All and the circles, which are a scope rather than a person. */
+      BUD.person = 'u1';
       try { renderBuddiesTab(); } catch (e) { return 'threw: ' + e.message; }
       const svg = document.querySelector('#scr-buddies svg.venn');
       if (!svg) return 'no venn drawn';
@@ -8681,18 +8705,28 @@ function step(n) {
       const strip = document.getElementById('buddyStrip');
       if (!strip) { out.push('buddies: no panel strip'); return out; }
       const chips = [...strip.querySelectorAll('button')].map(b => b.textContent.trim());
-      /* All plus one per PERSON. Every buddy has a tab since
-         2026-09-25, not only the ones who shared back: the switch and the
-         ask live on that tab, so a tab only the sharers had would have put
-         the ask behind a door with no handle. Five people here. */
-      if (chips.length !== 6) {
-        out.push('buddies: ' + chips.length + ' chips, expected 6 ('
-          + chips.join(',') + ')');
-      }
-      ['All', 'Tyson', 'Dave', 'Eli', 'Nina'].forEach(n => {
-        if (chips.indexOf(n) < 0) out.push('buddies: no chip for ' + n);
-      });
+      /* ALL AND THE PLUS, AND NOT ONE PERSON. The strip held a tab per
+         buddy and `.ftab` is flex:1 1 0, so each one added shrank all of
+         them - six drew as "Bi...", "K...", "S...", "T..." on a real
+         phone. It holds the SCOPE now: All, the circles, and the + that
+         makes one. A person is opened from their tile, which the tiles
+         check below already drives.
 
+         A NAME APPEARING HERE IS THE WHOLE FAULT COMING BACK, so it is
+         asserted rather than counted: five people are in this fixture and
+         none of them may be a tab. */
+      if (chips.length !== 2) {
+        out.push('buddies: ' + chips.length + ' tabs, expected All and the '
+          + 'plus (' + chips.join(',') + ')');
+      }
+      if (chips.indexOf('All') < 0) out.push('buddies: no All tab');
+      if (chips.indexOf('+') < 0) out.push('buddies: no tab to make a circle');
+      ['Tyson', 'Dave', 'Eli', 'Nina'].forEach(n => {
+        if (chips.indexOf(n) >= 0) {
+          out.push('buddies: ' + n + ' is a TAB \u2014 one per person is '
+            + 'what makes the strip shrink to nothing');
+        }
+      });
       /* THE TILES CARRY EVERYBODY, BOTH WAYS. Five people: three whose
          shelves I can see, one who granted a shelf that has not landed, and
          one who can only see mine. Each is a tile, and each must be there
@@ -8728,6 +8762,12 @@ function step(n) {
           out.push('buddies: a shelf that has not arrived is not explained '
             + 'on its own panel');
         }
+        /* BACK TO THE LIST. The tile sets BUD.person, and this put
+           BUD.panel back - the field it used to set - so every check below
+           ran against one person's panel: no tiles, no group section, no
+           Dave to open. A reset that names the wrong field is invisible
+           until something downstream reads the right one. */
+        BUD.person = null;
         BUD.panel = 'all';
         renderBuddiesTab();
       }
@@ -8967,8 +9007,17 @@ function step(n) {
         }
       }
 
-      const dave = [...strip.querySelectorAll('button')]
-        .filter(b => b.textContent.trim() === 'Dave')[0];
+      /* OPENED FROM HIS TILE, not from a tab. The strip holds scopes now,
+         so this looked for a Dave tab, found none and died on the click -
+         which is the whole point of pressing the real control: a step that
+         called the render with BUD.person set would have passed with no
+         door to a person anywhere on the screen. */
+      const dave = [...document.querySelectorAll('#buddiesBody .rc-open')]
+        .filter(b => /Dave/.test(b.textContent || ''))[0];
+      if (!dave) {
+        out.push('buddies: no tile opens Dave');
+        return out;
+      }
       dave.click();
       const b2 = document.getElementById('buddiesBody');
       if (!b2.querySelector('svg.venn')) {
@@ -9063,6 +9112,118 @@ function step(n) {
     });
     bad.forEach(x => failures.push(x));
     if (!bad.length) process.stdout.write('  \u2713 the buddies tab panels one buddy each\n');
+  }
+
+  /* MAKING A CIRCLE, PRESSED. The sheet is a modal, which shots.js reaches
+     and no engine assertion can: the whole of it - the + tab, the name
+     field, the chips, Make it, Edit and Put it down - is screen code (rule
+     30). A step that called L.circleAdd would pass with no door to it
+     drawn anywhere, which is the fault the bottle's state picker was. */
+  {
+    process.stdout.write('  \u00b7 a circle is made, used and put down \u2026\n');
+    const bad = await page.evaluate(() => {
+      const out = [];
+      /* ITS OWN SHELVES. A step that changes app state cannot be trusted
+         about what it measures and neither can the steps after it, so this
+         does not inherit whatever the panels step left switched on - which
+         is how the first run read an empty room and called it a fault. */
+      const mk = n => ({ name: n,
+        catalog: { a: { k: 'a', name: 'A', proof: 90 },
+                   b: { k: 'b', name: 'B', proof: 90 } },
+        bottles: [{ id: n + '1', k: 'a', status: 'open' },
+                  { id: n + '2', k: 'b', status: 'open' }] });
+      SHARED.shelves = { cd: mk('Dave'), ce: mk('Eli'), cn: mk('Nina') };
+      SHARED.names = { cd: 'Dave', ce: 'Eli', cn: 'Nina' };
+      SHARED.granted = { cd: true, ce: true, cn: true };
+      SHARED.outList = [];
+      S.circles = {};
+      BUD.group = {};
+      BUD.panel = 'all';
+      BUD.person = null;
+      renderBuddiesTab();
+      const tabs = () => [...document.querySelectorAll('#buddyStrip .ftab')];
+      const plus = tabs().filter(b => b.textContent.trim() === '+')[0];
+      if (!plus) { out.push('circles: no + tab'); return out; }
+      plus.click();
+      const m = document.getElementById('modal');
+      const field = m && m.querySelector('input.field');
+      if (!field) { out.push('circles: the + tab opened no sheet'); return out; }
+      field.value = 'Golf league';
+      const chips = [...m.querySelectorAll('.chiprow .chip')];
+      if (!chips.length) { out.push('circles: the sheet offers nobody'); return out; }
+      chips[0].click();
+      /* THE ROW REDRAWS, so the node pressed is detached - a mark read off
+         it would be the empty string, which differs from every colour there
+         is and reads as "it lit up" whatever the app did. */
+      const on = [...m.querySelectorAll('.chiprow .chip')]
+        .filter(c => c.getAttribute('aria-pressed') === 'true');
+      if (on.length !== 1) {
+        out.push('circles: pressing a chip marked ' + on.length + ' of them');
+      }
+      /* TWO IN IT, because the group section is what the Venn is drawn
+         from and one person is not a diagram - a circle of one correctly
+         draws no switches, so asserting on it would be asserting the
+         empty case. */
+      [...m.querySelectorAll('.chiprow .chip')][1].click();
+      const make = [...m.querySelectorAll('button')]
+        .filter(b => b.textContent.trim() === 'Make it')[0];
+      if (!make) { out.push('circles: no Make it'); return out; }
+      make.click();
+      const named = tabs().map(b => b.textContent.trim());
+      if (named.indexOf('Golf league') < 0) {
+        out.push('circles: made one and it is not a tab (' + named.join(',') + ')');
+      }
+      /* AND THE WHOLE TAB IS ABOUT THAT CIRCLE ("A circle tab should show
+         the venn and provide the same features as the dynamic buddy
+         tab"). The tiles, the room and the pour door all narrow together:
+         a tab whose picture and whose button are about different sets is
+         the fault the Join me button cost a build for. */
+      const body = document.getElementById('buddiesBody');
+      const tiles = body.querySelectorAll('.rc-open').length;
+      if (tiles !== 2) {
+        out.push('circles: standing on a circle of two shows ' + tiles
+          + ' tile(s) of the three who share');
+      }
+      const sw = body.querySelectorAll('.sheet .swrow').length;
+      if (sw !== 2) {
+        out.push('circles: a circle of two offers ' + sw + ' in the room');
+      }
+      /* THE SCREEN HAS TO BE ON. vennBuddies answers nobody off it, by
+         design, so asking it from a step that has navigated away reports
+         an empty pour door and blames the circle. */
+      document.getElementById('scr-buddies').classList.add('on');
+      const vb = vennBuddies();
+      if (vb.length !== 2) {
+        out.push('circles: the pour door offers ' + vb.length
+          + ' where the circle draws 2');
+      }
+      const edit = [...body.querySelectorAll('button')]
+        .filter(b => /^Edit /.test(b.textContent.trim()))[0];
+      if (!edit) { out.push('circles: no way back into the circle'); return out; }
+      edit.click();
+      const m2 = document.getElementById('modal');
+      const drop = [...m2.querySelectorAll('button')]
+        .filter(b => b.textContent.trim() === 'Put it down')[0];
+      if (!drop) { out.push('circles: no way to put a circle down'); return out; }
+      drop.click();
+      const left = tabs().map(b => b.textContent.trim());
+      if (left.indexOf('Golf league') >= 0) {
+        out.push('circles: put down and still a tab');
+      }
+      if (document.getElementById('buddiesBody')
+          .querySelectorAll('.rc-open').length !== 3) {
+        out.push('circles: putting the circle down left the list narrowed');
+      }
+      if (vennBuddies().length !== 3) {
+        out.push('circles: putting the circle down left the pour door '
+          + 'narrowed to ' + vennBuddies().length);
+      }
+      return out;
+    });
+    bad.forEach(x => failures.push(x));
+    if (!bad.length) {
+      process.stdout.write('  \u2713 a circle is made, used and put down\n');
+    }
   }
 
   await browser.close();

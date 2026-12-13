@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,847 assertions
+node killer-bs-test.js    # 9,868 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 157 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -3198,3 +3198,92 @@ fact from one of them without checking it against the file first.
 - **AND STARTING ANOTHER MOVED TO THE ROW.** It was a `btn wide` under the whole slot list: twelve rows to scroll past to begin a thirteenth. **It is a MARK, not a word**, the way History is one tab row above - `+ New card` is 92px of a 358px row and it is the LAST chip, so it is the first thing pushed off a row that slides, which would move the control from the foot of a list to off the side of a strip.
 - **AND A TITLE HAD TO BE CUT, which needed a door rather than a second spelling.** Measured at 390px: the row holds 358, Finished is 97, the mark is 44 and the gaps are 12, leaving 205 for a title - and *Saints and Sinners 12 days 2026* is 31 characters. `L.tabLabel` is the cut and `L.guideLabel` now asks it; the conversation tabs had spelled the same slice out inline (30d). Measured after: the row ends at **315 in a 374px frame**, where it ran to 447 before.
 - **AND TYPING A LIST HAD BECOME UNREACHABLE.** The empty state draws both ways in and the only control once a lineup existed was *Photograph another card* - so a list read out to you at a bar could be typed on a first run and never again. `lineupNewActs` is the one place those two buttons live, drawn by the empty state and by the sheet the new-card mark opens.
+
+**A TAB PER PERSON IS A STRIP THAT SHRINKS WITH EVERY FRIEND** (2026-12-13,
+*"This tab layout won't scale"*, photographed: seven tabs reading **All**,
+**Bi…**, **K…**, **Nik**, **S…**, **T…**, **br…**). `.ftab` is `flex:1 1 0`,
+so each buddy added narrowed all of them - a strip that gets worse at exactly
+the rate the feature succeeds. A tab is a SCOPE, and a person is not one.
+
+- **THE TILE IS THE DOOR TO A PERSON** (*"the existing tiles can link to the
+  current tab content"*). `BUD.person` replaced `BUD.panel`, so the thing a
+  tile opens and the thing the strip holds became two fields rather than one
+  overloaded with both; `buddyBody` draws **Back to the list** above the
+  panel, which is the only control the move needed.
+- **AND THE STRIP HOLDS CIRCLES** - All, each circle, and a `+` that makes
+  one. A circle is a saved named selection: `L.circleAdd`, `L.circleRename`,
+  `L.circleSet`, `L.circleDrop`, `L.circleList`, `L.circleMembers`.
+- **A CIRCLE IS A SCOPE, AND ONE SET IS NARROWED** (*"A circle tab should
+  show the venn and provide the same features as the dynamic buddy tab"*,
+  which reverses the first answer, *"a circle only filters the list"*). The
+  first build filtered the TILES and handed the Venn, the room and
+  `vennBuddies` every buddy - a tab whose picture and whose button are about
+  different sets, which is **exactly the fault the Join me button cost this
+  app a build for**. `buddyBody` narrows `rows` AND `uids` once and every
+  part of the tab reads the same people; `vennBuddies` narrows with them, so
+  the pour a circle offers is the pour its Venn draws. A buddy switched on
+  under All cannot count toward a circle he is not in, with no second rule
+  saying so.
+- **A CIRCLE IS PUT DOWN WITH A STAMP.** `circles` is in `SYNC_MERGE` and
+  `mergeSyncValue` ends in `Object.assign(local, remote)`, so a deleted key
+  comes straight back from the other device; `L.circleDrop` writes `off` and
+  `L.circleOk` refuses it - the one door `L.circleList` already asks.
+- **AND `L.circleMembers` READS THE BUDDIES STILL VISIBLE**, so a circle
+  naming somebody whose sharing has gone does not draw a row for a person
+  who is not there.
+- **NO FIXTURE IN THIS PROJECT HAD EVER BEEN SIGNED IN**, so the folder tabs
+  had never been drawn by any pass - and the `circles` row found four faults
+  the moment one was: every tab 40px against the 44 floor, `--rust` at night
+  at **4.33:1**, a people chip at 42.7px (`.chiprow .chip` is `min-width:0`
+  so a TAB row can slide, which a person's chip inherited), and the new `+`
+  at 14px against the 20 a one-mark button is held to. **The row passed 460
+  checks on its first run while sitting on a Sign-in card** - a screen
+  switched on and left empty passes every question asked of it - so the
+  setup sets `FB.user` and the render is refused unless four tabs appear.
+- **AND THE SETUP HAD TO BE REPEATABLE.** It runs once at phone width and
+  again at 1024, so adding two circles to whatever was there left the
+  desktop pass with four of them and six tabs.
+- **THE STRIP WAS RAISED OVER THE PANEL, which is the wrong way round for a
+  folder** (*"Tabs still appear in front of the top sheet"*). `z-index:1` on
+  the strip put EVERY tab in front, so the 3px each back tab hangs down by
+  painted a row of tab-coloured notches across the panel's top edge. The
+  panel takes `z-index:1` and the front tab `2`; the strip takes none, or it
+  would make a stacking context the front tab could not rise out of.
+- **AND THE LAST TAB OVERHUNG A ROUNDED CORNER.** The panel is
+  `border-radius:0 11px 11px 11px`, so at the far right it has curved away
+  from under the tab above it. The strip stops 11px short on the right -
+  exactly that radius - and stays flush on the left, where the corner is
+  square.
+- **A BIGGER GLYPH IS A TALLER TAB.** The `+` at 20px with a normal
+  line-height drew **53px** beside its neighbours' 44 and sat 8px above
+  them; its line box is pinned. And raising every tab's TOP padding to reach
+  44 moved the words down and made the whole row sit heavier than the folder
+  it has always been - `min-height` alone carries the floor.
+- **AND STANDING ON A CIRCLE IS ITS OWN SCREEN.** The All tab measures none
+  of what a circle tab draws, so `circleopen` is its own `SCREENS` row with
+  shelves that OVERLAP and two people switched on - the circles fixture's
+  buddies hold no bottles at all, and a diagram of nothing passes every
+  question asked of it. 469 checks became 486, and the guard demands the
+  Venn and exactly the circle's two tiles.
+- **A RESET THAT NAMES THE WRONG FIELD IS INVISIBLE.** The walk's tile click
+  sets `BUD.person` and the step put `BUD.panel` back - the field it used to
+  set - so every check below it ran against one person's panel: no tiles, no
+  group section, no Dave to open. It read as three faults in the app and was
+  one line in the harness.
+- **AND A CIRCLE OF ONE IS NOT A DIAGRAM.** `buddyGroup` draws no switches
+  for a single person, which is right, so the first version of the walk step
+  asserted the empty case. It makes a circle of TWO now. `vennBuddies` also
+  answers nobody off the screen by design, so a step that asked it without
+  the screen on reported an empty pour door and blamed the circle.
+- **AND `L.circleMembers` ANSWERS IN THE ACCOUNT'S ORDER**, not the order
+  the chips were ticked - it filters the list rather than filtering the
+  circle. The tiles, the Venn and the pour door all read it, so a ticking
+  order would put the same people on the screen differently per circle.
+- **THE EDIT CONTROL IS QUIET.** Drawn as a filled button it was the darkest
+  thing on the panel, sitting above the people it is about: a control for
+  changing the scope reading as more important than the scope.
+- **AND THE SAMENESS PASS CRIED WOLF ON THE `+`**, reporting it drawn two
+  ways against the map's zoom button. A bare `+` or `×` is a MARK, not a
+  label: the two are not one control, and holding them to one drawing says
+  nothing to a reader. It compares WORDS now, and what governs a mark is the
+  20px floor one floor up.

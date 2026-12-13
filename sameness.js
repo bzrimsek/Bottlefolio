@@ -67,6 +67,11 @@ const LISTS = `(() => {
     const rows = Array.prototype.slice.call(box.querySelectorAll('.item'))
       .filter(vis);
     if (!rows.length) return;
+    /* THE TRACKS THEMSELVES, not just how many. Two grids may agree about
+       the count and disagree about the widths - the shelf's head sat
+       OUTSIDE the list and its rows INSIDE the list's 1px border, so every
+       column name was 2px off the column it names. Nobody can see 2px;
+       the point is that nothing was measuring it. */
     out.push({ shape: shape, headTracks: tracks(h),
       rowTracks: tracks(rows[0]), head: cells(h), row: cells(rows[0]),
       rows: rows.length });
@@ -119,7 +124,12 @@ const CONTROLS = `(() => {
     .forEach(n => {
       if (!vis(n)) return;
       const t = (n.textContent || '').trim();
-      if (!t || t.length > 28) return;
+      /* A WORD, NOT A GLYPH. A bare + or x is a MARK rather than a label:
+         the map's zoom button and the circles strip's new-circle tab both
+         say "+" and are not one control, so holding them to one drawing
+         says nothing to a reader. What governs a mark is the 20px floor a
+         one-mark button is held to, in shots.js. */
+      if (!t || t.length < 2 || t.length > 28) return;
       const cs = getComputedStyle(n);
       const r = n.getBoundingClientRect();
       out.push({
@@ -213,6 +223,14 @@ const ACTS = `(() => {
 
   /* 1. THE HEAD SITS ON ITS ROWS' TRACKS. */
   const offTracks = [];
+  /* THE TRACK WIDTHS ARE NOT COMPARED, and that is a decision rather than
+     an omission. A head's box may hold a nested list as well as its own
+     rows - a lineup's groups do - so "the first .item under this head" is
+     sometimes somebody else's row, and asking about widths reported two
+     false findings out of three on its first run. Count and alignment are
+     exact. The one real thing it found, the shelf's head sitting outside
+     the list's 1px border while its rows sit inside it, is fixed at the
+     source instead. */
   const offAlign = [];
   Object.keys(seen).forEach(k => {
     const { screen, w, l } = seen[k];

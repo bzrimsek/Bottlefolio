@@ -96,6 +96,17 @@ const SCREENS = [
      opening on its tiles. */
   ['pour', 'renderReels', 'scr-pour', null, null, 'payout'],
   ['buddies', 'renderBuddiesTab', 'scr-buddies'],
+  /* AND THE STRIP WITH CIRCLES IN IT. The tabs held one per PERSON and
+     `.ftab` is flex:1 1 0, so six buddies drew as "Bi...", "K...", "S..."
+     on a real phone and nothing here measured it - this file drew the
+     buddies tab with the fixture's own share list and never two circles
+     beside All and the + . A truncated tab is the fault, so the tab row is
+     a screen of its own. */
+  ['circles', 'renderBuddiesTab', 'scr-buddies', null, null, 'circles'],
+  /* AND STANDING ON ONE, which is a different screen: a circle tab draws
+     the Venn, the room and the pour button for its own members, so the All
+     tab measures none of it. */
+  ['circleopen', 'renderBuddiesTab', 'scr-buddies', null, null, 'circleopen'],
   ['flights', 'renderFlights', 'scr-flights'],
   /* COOPER OPENS EVERY THREAD HIMSELF, so a fresh guide screen holds only
      HIS bubbles - and .said.mine is the one mark in this app drawn on a
@@ -193,6 +204,11 @@ const MODALS = [
   ['lineupreveal', 'lineup', `S.lineupMine = L.lineupMark(S.lineupMine,
      LNP.id, 0, { at: Date.now() });
      lineupOpen(LNP.rec, 0)`],
+  /* THE CIRCLE SHEET. A field, a chip per buddy and two acts - the chips
+     are what grows, so it is measured against a real list rather than the
+     two the circles screen seeds. The buddies screen signs in and fills
+     SHARED, which is what this sheet reads. */
+  ['circlesheet', 'circles', `circleSheet(null)`],
   /* THE LONGEST LIST THE APP PUTS IN A SHEET. Thirty-three open bottles,
      capped at 46vh - which showed six of them, with no way to reach the
      rest, because the height sat on the element that clips rather than on
@@ -436,6 +452,57 @@ async function drawScreen(p, entry) {
         if (!k) return 'SETUP found no bottle with an open and a sealed one';
         S.showFill = true;
         arg = k;
+      } else if (set === 'circles') {
+        /* THE FIXTURE IS SIGNED OUT, so this screen draws a Sign in card
+           and no strip at all - and all 460 checks passed over it, which is
+           a screen switched on and left empty answering every question
+           asked of it. The buddies are built here. */
+        /* AND SIGNED IN, because renderBuddiesTab returns a Sign in card
+           without FB.user and draws no strip at all - which is how this
+           row passed 460 checks measuring an empty screen on its first
+           run. A pass that measured nothing must not read like a pass. */
+        FB.user = { uid: 'c-me', displayName: 'You' };
+        SHARED.shelves = { 'c-b1': { name: 'Nik', bottles: [] },
+                           'c-b2': { name: 'Tyson', bottles: [] } };
+        SHARED.names = { 'c-b1': 'Nik', 'c-b2': 'Tyson' };
+        SHARED.granted = { 'c-b1': true, 'c-b2': true };
+        SHARED.outList = ['c-b1', 'c-b2'];
+        /* FROM NOTHING EACH TIME. This runs once at phone width and again
+           at 1024, so adding to whatever is there left the desktop pass
+           with four circles and six tabs. */
+        S.circles = {};
+        const made = L.circleAdd(S.circles, 'Neighbours', ['c-b1'],
+          Date.now());
+        const two = L.circleAdd(made.circles, 'Golf league', ['c-b2'],
+          Date.now() + 1);
+        if (!made || !two) return 'SETUP could not make the circles';
+        S.circles = two.circles;
+        BUD.panel = 'all';
+        BUD.person = null;
+      } else if (set === 'circleopen') {
+        /* SHELVES THAT OVERLAP AND BOTH SWITCHED ON, because the Venn is
+           drawn for who is switched on and the circles fixture's buddies
+           hold no bottles at all - a diagram of nothing passes every
+           question asked of it. */
+        FB.user = { uid: 'c-me', displayName: 'You' };
+        const sh = n => ({ name: n,
+          catalog: { ca: { k: 'ca', name: 'A Shared Bottling', proof: 92 },
+                     cb: { k: 'cb', name: 'Another One', proof: 100 } },
+          bottles: [{ id: n + '1', k: 'ca', status: 'open' },
+                    { id: n + '2', k: 'cb', status: 'open' }] });
+        SHARED.shelves = { 'c-b1': sh('Nik'), 'c-b2': sh('Tyson'),
+                           'c-b3': sh('Mo') };
+        SHARED.names = { 'c-b1': 'Nik', 'c-b2': 'Tyson', 'c-b3': 'Mo' };
+        SHARED.granted = { 'c-b1': true, 'c-b2': true, 'c-b3': true };
+        SHARED.outList = ['c-b1', 'c-b2', 'c-b3'];
+        S.circles = {};
+        const made = L.circleAdd(S.circles, 'Golf league',
+          ['c-b1', 'c-b2'], Date.now());
+        if (!made) return 'SETUP could not make the circle';
+        S.circles = made.circles;
+        BUD.group = { 'c-b1': true, 'c-b2': true, 'c-b3': true };
+        BUD.panel = made.key;
+        BUD.person = null;
       } else if (set === 'histlist') {
         const all = Array.isArray(S.catalog) ? S.catalog
           : Object.values(S.catalog || {});
@@ -505,6 +572,20 @@ async function drawScreen(p, entry) {
       /* AND THE PAYOUT IS DRAWN AFTER THE REELS, not before: it is a second
          render rather than a fixture, which is why it cannot sit with the
          setups above. */
+      /* AND THE CIRCLE TAB MUST HAVE DRAWN ITS VENN AND ITS TWO TILES. A
+         circle tab is the whole tab about those people, so a screen that
+         narrowed nothing - or drew a diagram of nobody - would answer every
+         question on this page while measuring the All tab again. */
+      if (set === 'circleopen') {
+        const cb = document.getElementById('buddiesBody');
+        if (!cb || !cb.querySelector('svg.venn')) {
+          return 'SETUP drew no Venn on the circle tab';
+        }
+        const ct = cb.querySelectorAll('.rc-open').length;
+        if (ct !== 2) {
+          return 'SETUP drew ' + ct + ' tiles, wanted the circle\u2019s 2';
+        }
+      }
       /* AND YOUR OWN BUBBLE MUST BE ON THE SCREEN. A setup that writes
          state the render then ignores is a fixture proving nothing, which
          is the whole reason this mark went unmeasured in the first place. */
@@ -538,6 +619,16 @@ async function drawScreen(p, entry) {
           && !/Guessed \d+ of \d+/.test(
             (document.getElementById('lineupBody') || {}).textContent || '')) {
         return 'SETUP drew no guess tally';
+      }
+      /* THE TABS MUST BE THERE. This row passed 460 checks on its first
+         run measuring a Sign in card, because renderBuddiesTab returns
+         one without FB.user and draws no strip at all. */
+      if (set === 'circles') {
+        const t = document.querySelectorAll('#buddyStrip .ftab');
+        if (t.length !== 4) {
+          return 'SETUP drew ' + t.length + ' tab(s), wanted All, two '
+            + 'circles and the plus';
+        }
       }
       if (set === 'payout') {
         try { renderPayline(); }
@@ -701,6 +792,16 @@ if (require.main === module) (async () => {
          gutters on a screen drawing one. Refuse the box rather than
          measure it. */
       if (!c.getClientRects().length) return;
+      /* A SECTION IS NOT A CARD. `.folderbody > .sheet` is drawn with no
+         ground and no border on purpose - it is a band inside one card -
+         so counting its left edge reported the folder's own 16px padding
+         as a second gutter. A card is a thing with an edge or a ground;
+         ask the paint rather than the class. */
+      const cs = getComputedStyle(c);
+      const flat = /^rgba\(0, 0, 0, 0\)$|^transparent$/.test(
+        cs.backgroundColor) && parseFloat(cs.borderTopWidth) === 0
+        && parseFloat(cs.borderLeftWidth) === 0;
+      if (flat) return;
       const x = Math.round(c.getBoundingClientRect().left);
       (edges[x] = edges[x] || []).push((c.textContent || '').trim().slice(0, 30));
     });

@@ -15,7 +15,9 @@
     "`reaches` is what a check can be broken BY. A check appears under every",
     "kind of change that can break it, never under the one that usually does.",
     "`secs` was measured on BZ's PC on 2026-10-01 and is here so a change to",
-    "this table is made with its price in view.",
+    "this table is made with its price in view. The walk and sameness were",
+    "re-measured on 2026-12-13: the walk said 61 and ran 113, which is a",
+    "price nobody could see, and sameness said 22 and ran 7.",
     "",
     "ALWAYS means exactly that: run it whatever changed. They are the cheap",
     "ones that notice structural damage - something undefined, a rule written",
@@ -135,7 +137,7 @@
     {
       "name": "sameness",
       "harness": "sameness.js",
-      "secs": 22,
+      "secs": 7,
       "reaches": [
         "screens"
       ]
@@ -143,7 +145,7 @@
     {
       "name": "walk",
       "harness": "browser.js",
-      "secs": 61,
+      "secs": 113,
       "reaches": [
         "screens"
       ]

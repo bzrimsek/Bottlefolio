@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1303 |
+| functions | 1311 |
 | tables | 278 |
-| carrying a stated purpose | 1565 |
+| carrying a stated purpose | 1573 |
 
 ## Tables
 
@@ -438,6 +438,14 @@ QUESTION, not the name you were going to use.
 - **`L.catKeyFor`** — The key a thing is filed under, by what kind of thing it is.
 - **`L.changedKeys`** — Which keys have moved since the last push.
 - **`L.choroStep`** — a linear ramp would paint everything but Kentucky the same.
+- **`L.circleAdd`** — A NEW CIRCLE, and the name is capped where it is taken rather than at
+- **`L.circleDrop`** — STAMPED, NEVER DELETED
+- **`L.circleKey`** — The key is minted from the first name and never moves again, so renaming
+- **`L.circleList`** — THE CIRCLES, in an order the tab strip reads the same way twice.
+- **`L.circleMembers`** — WHO IS IN IT THAT YOU CAN STILL SEE, IN THE LIST'S OWN ORDER - it reads
+- **`L.circleOk`** — A circle anybody can still see
+- **`L.circleRename`** — A NEW NAME AND THE SAME KEY
+- **`L.circleSet`** — WHO IS IN IT
 - **`L.clampView`** — on a phone and disorienting.
 - **`L.clampZoom`** — A zoom held inside the map's limits.
 - **`L.classesDiffer`** — Whether two names state classes that cannot both be one bottle.

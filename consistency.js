@@ -2069,7 +2069,8 @@ check('no fixed svg id is emitted by a repeated drawing',
      the app DRAWS this control, and that App use DESCRIBES it. It only ever
      claimed the second half, and read the wrong text to claim it - see the
      two checks under the list. */
-  const CONTROLS = ['Photograph the label', 'Export everything', 'Export for import',
+  const CONTROLS = ['Back to the list', 'Put it down',
+    'Photograph the label', 'Export everything', 'Export for import',
     'Photograph', 'Fill what is missing', 'Import a collection',
     'Back up everything', 'Add to the shelf',
     /* Added with the setting that says what may be offered, 2026-12-11. */

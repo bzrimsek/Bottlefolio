@@ -890,6 +890,67 @@ eq('and is off the list', L.guestList(gOff).length, 0);
 eq('a drop of somebody who is not there changes nothing',
   Object.keys(L.guestDrop(gAdd.guests, 'nobody')).length, 1);
 
+/* A CIRCLE IS A SAVED NAMED SELECTION OF BUDDIES, and the Buddies strip
+   holds those rather than one tab per person: `.ftab` is flex:1 1 0, so six
+   buddies drew as "Bi...", "K...", "S...", "T..." on a real phone. */
+const cA = L.circleAdd({}, 'Golf league', ['u1', 'u2'], 1000);
+eq('a circle is made with a name and its people',
+  cA.circles[cA.key].name + '/' + cA.circles[cA.key].uids.join(','),
+  'Golf league/u1,u2');
+eq('and it is on the list', L.circleList(cA.circles).length, 1);
+/* THE KEY CARRIES THE NAME AND A MINT, so two circles called the same thing
+   are two circles rather than one overwriting the other. */
+eq('the key is built from the name', L.circleKey('Golf league', 0)
+  .indexOf('golf-league'), 0);
+eq('and two of one name are two circles',
+  L.circleKey('Golf', 1) === L.circleKey('Golf', 2), false);
+eq('a nameless circle still gets a key',
+  L.circleKey('', 0).indexOf('circle'), 0);
+eq('a circle with no name is not a circle',
+  L.circleAdd({}, '   ', ['u1'], 1000), null);
+/* THE NAME IS CAPPED WHERE THE TAB IS. A tab that truncates is the fault
+   this whole change exists to fix, so the cap is on the way IN. */
+const cLong = L.circleAdd({}, 'The Thursday Night Golf League', [], 1000);
+/* THE KEY IS MINTED FROM THE CAPPED NAME, not the typed one - asking for
+   the key of the long string answers a key that is in no record. */
+eq('a long name is cut to the cap',
+  cLong.circles[cLong.key].name.length, L.CIRCLE_NAME_MAX);
+/* RENAMING KEEPS THE KEY, so the tab somebody is standing on does not move
+   out from under them - the rule L.guestKey follows for the same reason. */
+const cR = L.circleRename(cA.circles, cA.key, 'Golf');
+eq('a rename keeps the key', Object.keys(cR)[0], cA.key);
+eq('and moves the name', cR[cA.key].name, 'Golf');
+eq('a rename of nothing changes nothing',
+  Object.keys(L.circleRename(cA.circles, 'nope', 'X')).length, 1);
+const cS = L.circleSet(cA.circles, cA.key, ['u3']);
+eq('the people can be set again', cS[cA.key].uids.join(','), 'u3');
+/* STAMPED, NEVER DELETED: `circles` is in SYNC_MERGE and a removed key
+   comes straight back from the other device's copy. */
+const cD = L.circleDrop(cA.circles, cA.key);
+eq('a circle is put down by a stamp', cD[cA.key].off, true);
+eq('the row is still there to merge', Object.keys(cD).length, 1);
+eq('and it is off the list', L.circleList(cD).length, 0);
+eq('a stamped circle is not ok', L.circleOk(cD[cA.key]), false);
+eq('a circle with no name is not ok', L.circleOk({ uids: [] }), false);
+/* A BUDDY WHO STOPPED SHARING IS NOT REMOVED FROM THE CIRCLE - they may
+   come back - but the circle must never name somebody this account can no
+   longer read, or the tiles it filters to are people who are not there. */
+eq('only the members you can still see are named',
+  L.circleMembers(cA.circles[cA.key], ['u2', 'u9']).join(','), 'u2');
+eq('a circle of nobody names nobody',
+  L.circleMembers(null, ['u1']).length, 0);
+/* THE ORDER IS THE ACCOUNT'S, NOT THE CIRCLE'S. The tiles, the Venn and
+   the pour door all read this, so a circle whose uids were ticked in
+   another order must not reorder the people on the screen. */
+eq('the members come back in the list\u2019s own order',
+  L.circleMembers({ name: 'C', uids: ['u3', 'u1'] },
+    ['u1', 'u2', 'u3']).join(','), 'u1,u3');
+/* AND A CIRCLE NAMING NOBODY WHO STILL SHARES IS EMPTY RATHER THAN
+   EVERYBODY - the screen says so with Edit beside it, and falling back to
+   the whole list would make a circle of nobody look like the All tab. */
+eq('a circle whose people have all gone names nobody',
+  L.circleMembers({ name: 'C', uids: ['gone'] }, ['u1', 'u2']).length, 0);
+
 /* A GUEST WHO IS A BUDDY NOW IS NOT ALSO A GUEST AT A FLIGHT - the one door
    the Guests row and the flight record both ask, so neither can name a
    person the other one also names. */
