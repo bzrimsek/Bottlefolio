@@ -1359,7 +1359,6 @@ eq('a bottle this shelf does not hold still logs',
 eq('and it carries no key, rather than a wrong one',
   (L.awayPour('Some Lost Bottling', null, {}, '2026-12-07', null, []) || {}).k,
   null);
-
 const asks = {
   a: { k: 'Ardbeg Ten', who: ['u1'], at: '2026-12-06' },
   b: { k: 'Weller', who: ['u1', 'u2'], at: '2026-12-01' },
@@ -39748,8 +39747,22 @@ sec('\u00a7383 a lineup');
       { name: 'Nothing I Own' }] });
   const g0 = L.lineupPour(Object.assign({}, own, { id: 'u1:5' }), 0,
     catalog, bottles, '2026-12-05');
-  eq('a glass of something you own keeps its key',
-    g0.k, 'Lagavulin 16 @ 86.0');
+  /* A NAME YOU ALSO OWN IS A COINCIDENCE, NOT THE SAME BOTTLE. The card's
+     glass is the card's; keying it to the shelf logged a calendar sample
+     as a pour of your own bottle and counted it in every tally that reads
+     the log. */
+  eq('a glass whose name you also own is still the card\'s bottle',
+    g0.k, null);
+  eq('and is named rather than keyed', g0.away, 'Lagavulin 16 Year');
+  /* AND THE SHEET IS TOLD WHICH BOTTLE IS YOURS, so saying you own it and
+     offering to pour it are one question asked once. */
+  const hs = L.lineupHolders({ name: 'Lagavulin 16 Year' },
+    { catalog: catalog, bottles: bottles }, {}, null);
+  eq('the holders door says the glass is one you own', hs.yours, true);
+  eq('and hands back the bottle itself', !!(hs.mine && hs.mine.k), true);
+  const hn = L.lineupHolders({ name: 'Nothing I Own' },
+    { catalog: catalog, bottles: bottles }, {}, null);
+  eq('and answers nothing for one you do not', hn.mine, null);
   eq('and names the lineup', g0.ln, 'Bar night');
   eq('and says which slot', g0.slot, 0);
   eq('and carries the place', g0.at2.place, 'The Aviary');
@@ -39763,8 +39776,11 @@ sec('\u00a7383 a lineup');
 
   /* THE SCORE KEY IS THE KEY THE POUR WOULD CARRY, so the score shown
      beside a slot and the score the pour recorded are one value. */
-  eq('a glass you own is scored on its bottling',
-    L.lineupScoreKey(own, 0, catalog, bottles), 'Lagavulin 16 @ 86.0');
+  /* EVERY GLASS IS SCORED ON ITS NAME, because no glass carries a key
+     any more: the score belongs to the sample in the card, not to the
+     bottle of the same name on your shelf. */
+  eq('a glass whose name you also own is scored on the name too',
+    L.lineupScoreKey(own, 0, catalog, bottles), 'away:lagavulin 16');
   eq('and one you do not is scored on its name',
     L.lineupScoreKey(own, 1, catalog, bottles),
     L.scoreKey({ away: 'Nothing I Own' }));

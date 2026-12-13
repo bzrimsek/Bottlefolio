@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.47  Build 2026-12-13 11:23 AM ET
+     Version : v2.10.49  Build 2026-12-13 12:49 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,8 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.49  2026-12-13  A lineup glass is the CARD'S bottle and is never logged against your shelf, and the reveal offers to pour the one that is yours.
+// v2.10.48  2026-12-13  A lineup glass of a bottle you own is logged against that bottle, and the rows already on a device find theirs.
 // v2.10.47  2026-12-13  History is a list down the lineup page rather than a chip and a modal, and opening a finished card no longer takes the page away.
 // v2.10.46  2026-12-13  The new-card mark is on the lineup row only while a card is in the body.
 // v2.10.45  2026-12-13  The lineup tab opens on the first of its three states that applies, and the heading is an action rather than an absence.
@@ -33,8 +35,6 @@ CHANGELOG
 // v2.10.42  2026-12-13  The rating moved to the blind side, beside the guesses.
 // v2.10.41  2026-12-12  A pour shared with buddies reached nobody, and two logs of one evening disagreed about its order.
 // v2.10.40  2026-12-12  THE VERDICT REPORTED AN ANSWER NOBODY GAVE ("I said 90 for proof, you divided" - of a glass reading "Proof - you said 45, it is 86").
-// v2.10.39  2026-12-12  A SHARED LINEUP REACHED NOBODY ("Smoky Bill does not see the lineup.
-// v2.10.38  2026-12-12  A SHEET THAT OPENS WITH CHIPS MUST NOT OPEN A KEYBOARD ("the pour screen from lineup started with focus on the price field, causing a scroll").
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4007,8 +4007,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.47';
-const BUILD_TIME  = '2026-12-13 11:23 AM ET';
+const APP_VERSION = '2.10.49';
+const BUILD_TIME  = '2026-12-13 12:49 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10989,7 +10989,7 @@ L.FEATURES = [
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Lineup', src: 'Taste, under the title',
-    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card reads it once and every bottling on it is held from the start; Type the list is the same sheet with nothing filled in, for a card a bar reads out or one that arrived as text. Either way what the card holds is an editable list of names, one a line, so a misread name is corrected and a missing one added before anything is written rather than by starting over, so a score given on day 7 lands on the real whisky rather than on a name you had to type. What each one is sits under that list, a line a bottling, and holds the three things a blind glass is guessed on — its type, its proof and its price. A photograph fills them in where the card printed them, and you can change any of them or fill one the card never said, because a guess is graded against these and a figure read wrongly marks you wrong on a glass you called right. A box left empty says nothing rather than storing a blank, and the app fills what it can from its own library for a bottling it recognises. Names are edited in the list above, not here. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Guess before each reveal picks which of Type, Proof and Price each blind glass asks you for before it says what it is \u2014 the three are off unless you turn them on, they are greyed when Blind is off since a guess about a name already on the row is not a guess, and the reveal then tells you how close you were and the card keeps a running tally. Proof is answered in the five bands the app filters by rather than to the point, and Price is judged against the maker\u2019s price within $10 either way; a bottling the app holds no price for leaves that guess unjudged rather than counting it wrong, so the tally counts only what could be judged. What you make of it is asked on that same blind sheet, beside the guesses \u2014 the five rungs are there before the name is, because an opinion formed after you know what you are drinking is an opinion about the label. It is not a guess and is not tallied: there is no right answer. The reveal still draws the rungs, with yours marked, so you can change your mind \u2014 a blind glass is often a bottling nobody owns, and that sheet is then the only door its score has. What you guessed is yours, like your score and your note. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. The reveal also says whether the bottling is one you own and which buddies hold it, which is the question a blind glass leaves hanging - it is read off your shelf and the shelves they have shared, and it says nothing at all when nobody has it. Back to the lineup sits at the foot of that sheet, because it is the longest one here — the verdict, the five rungs, Want and a note box — and its only way out was the × at the very top, so writing a note meant scrolling back up to leave. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses. Edit the card reopens that same sheet on a lineup already running, because a card is read by a machine from a photograph and is sometimes wrong — a name misread, a bottling missed, a pace that turned out not to suit. Everything moves, the card included, and a glass you have already poured moves with it: progress is kept by slot number, so a bottling still on the card keeps its record at its new place and one you take off loses it. Nothing already drunk is re-judged, because a glass is graded against the facts the pour itself carries. The row above the card holds the cards you are drinking, each its own chip, and + for a new one; with none running the page opens on Create a lineup instead. A card leaves the row the moment its last glass is poured and joins History, the list down the page under whatever you are drinking now \u2014 each finished card a row saying how many glasses it held and when it started, which opens under its own row and closes again, so reading an old card never takes the running one off the screen. A lineup with a glass left also draws a card on Home, above the shelf\u2019s story, because an advent calendar is drunk a day at a time and the first screen said nothing about it; the card names no whisky on a blind lineup, so the thing that tells you a glass is waiting cannot spoil it. And a glass in Recent pours opens the glass it was, where its score and note are \u2014 a lineup pour carries no bottle of yours to open, so those rows did nothing at all. Start over puts the whole lineup down for good, on every device and for everybody you shared it with; what you have already poured stays in your history as the pours out that they were. Both are drawn only on a lineup you built — somebody else’s is theirs.' },
+    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card reads it once and every bottling on it is held from the start; Type the list is the same sheet with nothing filled in, for a card a bar reads out or one that arrived as text. Either way what the card holds is an editable list of names, one a line, so a misread name is corrected and a missing one added before anything is written rather than by starting over, so a score given on day 7 lands on the real whisky rather than on a name you had to type. What each one is sits under that list, a line a bottling, and holds the three things a blind glass is guessed on — its type, its proof and its price. A photograph fills them in where the card printed them, and you can change any of them or fill one the card never said, because a guess is graded against these and a figure read wrongly marks you wrong on a glass you called right. A box left empty says nothing rather than storing a blank, and the app fills what it can from its own library for a bottling it recognises. Names are edited in the list above, not here. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Guess before each reveal picks which of Type, Proof and Price each blind glass asks you for before it says what it is \u2014 the three are off unless you turn them on, they are greyed when Blind is off since a guess about a name already on the row is not a guess, and the reveal then tells you how close you were and the card keeps a running tally. Proof is answered in the five bands the app filters by rather than to the point, and Price is judged against the maker\u2019s price within $10 either way; a bottling the app holds no price for leaves that guess unjudged rather than counting it wrong, so the tally counts only what could be judged. What you make of it is asked on that same blind sheet, beside the guesses \u2014 the five rungs are there before the name is, because an opinion formed after you know what you are drinking is an opinion about the label. It is not a guess and is not tallied: there is no right answer. The reveal still draws the rungs, with yours marked, so you can change your mind \u2014 a blind glass is often a bottling nobody owns, and that sheet is then the only door its score has. A glass is always the CARD\u2019S bottle and is never logged against your shelf, because a card row carrying a name you also own is a coincidence rather than the same bottle; where you do own one the reveal says so and offers Pour yours, which pours YOUR bottle as its own separate pour. What you guessed is yours, like your score and your note. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. The reveal also says whether the bottling is one you own and which buddies hold it, which is the question a blind glass leaves hanging - it is read off your shelf and the shelves they have shared, and it says nothing at all when nobody has it. Back to the lineup sits at the foot of that sheet, because it is the longest one here — the verdict, the five rungs, Want and a note box — and its only way out was the × at the very top, so writing a note meant scrolling back up to leave. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses. Edit the card reopens that same sheet on a lineup already running, because a card is read by a machine from a photograph and is sometimes wrong — a name misread, a bottling missed, a pace that turned out not to suit. Everything moves, the card included, and a glass you have already poured moves with it: progress is kept by slot number, so a bottling still on the card keeps its record at its new place and one you take off loses it. Nothing already drunk is re-judged, because a glass is graded against the facts the pour itself carries. The row above the card holds the cards you are drinking, each its own chip, and + for a new one; with none running the page opens on Create a lineup instead. A card leaves the row the moment its last glass is poured and joins History, the list down the page under whatever you are drinking now \u2014 each finished card a row saying how many glasses it held and when it started, which opens under its own row and closes again, so reading an old card never takes the running one off the screen. A lineup with a glass left also draws a card on Home, above the shelf\u2019s story, because an advent calendar is drunk a day at a time and the first screen said nothing about it; the card names no whisky on a blind lineup, so the thing that tells you a glass is waiting cannot spoil it. And a glass in Recent pours opens the glass it was, where its score and note are \u2014 a lineup pour carries no bottle of yours to open, so those rows did nothing at all. Start over puts the whole lineup down for good, on every device and for everybody you shared it with; what you have already poured stays in your history as the pours out that they were. Both are drawn only on a lineup you built — somebody else’s is theirs.' },
   { term: 'History', src: 'Taste, under the title',
     def: 'A clock rather than the word, because five worded tabs do not fit a phone once Lineup joined them. It says History when you hold it, and reads as History to a screen reader.' },
   { term: 'Who is with you', src: 'Taste, with a guest, above the box',
@@ -14131,11 +14131,16 @@ L.proofBandSay = function (proof) {
    question and it reads the host's own note first - a chip, a sheet and
    this row must not disagree about somebody's name (30d). */
 L.lineupHolders = function (pour, mine, shelves, brands) {
-  const out = { yours: false, uids: [] };
+  /* `mine` is the bottle itself rather than only a yes, because the sheet
+     offers to pour YOURS beside the glass and asking a second time would
+     be the same question down a second door. */
+  const out = { yours: false, mine: null, uids: [] };
   if (!pour) return out;
   const cat = (mine || {}).catalog;
   const list = L.ownedProducts(cat, (mine || {}).bottles);
-  out.yours = !!(list.length && L.seedOwned(list, pour, cat, brands, true));
+  out.mine = list.length
+    ? (L.seedOwned(list, pour, cat, brands, true) || null) : null;
+  out.yours = !!out.mine;
   Object.keys(shelves || {}).sort().forEach(uid => {
     const sh = shelves[uid] || {};
     const theirs = L.ownedProducts(sh.catalog, sh.bottles);
@@ -14450,7 +14455,17 @@ L.lineupSay = function (rec, names) {
 L.lineupPour = function (rec, i, catalog, bottles, when) {
   const one = L.lineupSlots(rec, null)[i];
   if (!one) return null;
-  const e = L.awayPour(one.name, rec.at || '', catalog, when, null, bottles);
+  /* A GLASS IS THE CARD'S BOTTLE AND NEVER YOURS, so no shelf is handed
+     to L.awayPour and its "yours after all" branch cannot fire. A lineup
+     is pours that are NOT off your own shelf - a calendar's samples, a
+     bar's flight - and a card row carrying the same name as something you
+     own is a coincidence, not the same bottle ("The 12 bottles were in a
+     calendar, not always on the shelf. That would be happy
+     coincidence."). Keying it logged a sample as a pour of your bottle,
+     counted against it in every tally that reads the log. `bottles` is
+     still taken, because what you own decides whether the sheet offers to
+     pour YOURS beside it - a separate pour of a different bottle. */
+  const e = L.awayPour(one.name, rec.at || '', catalog, when, null, []);
   if (!e) return null;
   e.ln = rec.title;
   e.slot = i;
@@ -60863,6 +60878,21 @@ function lineupOpen(rec, i) {
           + (whoHas.length === 1 ? ' has it too' : ' have it too')));
       }
       m.appendChild(own);
+      /* AND A WAY TO POUR THE ONE THAT IS YOURS. The glass is the CARD's
+         bottle and is never logged against the shelf, so saying you own it
+         and leaving no way to pour it is the screen stopping one step
+         short - this is a SECOND pour, of a different bottle, through the
+         door every pour in the app goes through. Only where something of
+         yours is open: a sealed bottle is not poured by a button on
+         somebody else's card. */
+      const mine = hold.mine;
+      if (mine && mine.k && L.pourable(mine.k, S.bottles)) {
+        const pb = el('button', 'btn wide btn-gold', 'Pour yours');
+        pb.type = 'button';
+        pb.style.marginTop = '8px';
+        pb.onclick = () => { closeModal(); pourAsking(mine.k, {}); };
+        m.appendChild(pb);
+      }
     }
     m.appendChild(lineupNoteBox(rec, i, sl));
     m.appendChild(el('div', 'src', 'Yours alone. Nobody else in the lineup '
@@ -62757,6 +62787,7 @@ function openPourRow(r, x, p) {
     lineupOpen(rec, x.slot);
   };
 }
+
 
 /* LATELY, under Recent pours on Home: a short paragraph on
    what you have been drinking, written from your last few sessions
@@ -70934,7 +70965,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.47</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.49</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
