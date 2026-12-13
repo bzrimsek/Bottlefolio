@@ -1154,6 +1154,12 @@ const TWO_DOORS_OK = [
      from the list a second time at each call site is the copy this allowance
      is cheaper than. */
   'lineupDue>lineupSlots',
+  /* THE SAME GLASS, ASKED TWO WAYS. lineupScoreKey is the key a glass is
+     scored under and lineupScoreWas is the one it USED to be scored
+     under; both build the pour first, because the pour is what carries
+     the card and the slot, and spelling that out at each call site is
+     the copy this allowance is cheaper than. */
+  'lineupScoreWas>lineupPour',
   /* A SECOND QUESTION, NOT A SECOND ANSWER. L.setState stays the one place
      that writes a bottle's status, and L.setLock asks it to. They are not
      one question: the stage slider asks where a bottle is along sealed to

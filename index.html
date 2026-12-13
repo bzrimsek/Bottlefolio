@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.49  Build 2026-12-13 12:49 PM ET
+     Version : v2.10.50  Build 2026-12-13 01:08 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.50  2026-12-13  A lineup score belongs to the glass ("Keep lineup scores separate"), keyed on the card and the slot.
 // v2.10.49  2026-12-13  A lineup glass is the CARD'S bottle and is never logged against your shelf, and the reveal offers to pour the one that is yours.
 // v2.10.48  2026-12-13  A lineup glass of a bottle you own is logged against that bottle, and the rows already on a device find theirs.
 // v2.10.47  2026-12-13  History is a list down the lineup page rather than a chip and a modal, and opening a finished card no longer takes the page away.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.43  2026-12-13  A bottle on the shelf read as one he did not own, because an exact name was the only rung a claim about a shelf was allowed.
 // v2.10.42  2026-12-13  The rating moved to the blind side, beside the guesses.
 // v2.10.41  2026-12-12  A pour shared with buddies reached nobody, and two logs of one evening disagreed about its order.
-// v2.10.40  2026-12-12  THE VERDICT REPORTED AN ANSWER NOBODY GAVE ("I said 90 for proof, you divided" - of a glass reading "Proof - you said 45, it is 86").
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4007,8 +4007,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.49';
-const BUILD_TIME  = '2026-12-13 12:49 PM ET';
+const APP_VERSION = '2.10.50';
+const BUILD_TIME  = '2026-12-13 01:08 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -12156,9 +12156,10 @@ L.scoreOk = function (v) {
 /* WHAT YOU LAST THOUGHT OF ONE BOTTLE. One door, so a screen asking whether
    to ask again and a profile asking how much to lean both read the same
    answer. Takes the map, not the log. */
-L.scoreOf = function (key, scores) {
+L.scoreOf = function (key, scores, was) {
   if (!key) return null;
-  const rec = (scores || {})[key];
+  const rec = (scores || {})[key]
+    || (was && !((scores || {})[key]) ? (scores || {})[was] : null);
   const v = (rec && typeof rec === 'object') ? rec.v : rec;
   return L.scoreOk(v) ? Number(v) : null;
 };
@@ -12255,9 +12256,36 @@ L.scoreMerge = function (mine, theirs) {
    named in a box - so it is filed under its name, which is exactly what the
    opinion walk this replaced did. One door, because a screen writing one
    spelling and a reader asking another is a score nobody can see. */
+/* A LINEUP GLASS IS SCORED AS ITSELF ("Keep lineup scores separate"). It
+   is not the bottle of that name on your shelf - that was settled when a
+   glass stopped carrying a key - and it is not every other pour of the
+   name either: a sample out of a calendar, a bar's measure and a card you
+   drank last year are three different whiskies in three different years,
+   and sharing one score made the last opinion overwrite the rest. Keyed on
+   the card and the slot, which is what L.lineupRemap keeps straight when a
+   card is edited. The TITLE rather than the id, because a log row carries
+   the title and the lineup carries both - one door has to answer from
+   either. */
+L.lineupSlotKey = function (title, slot) {
+  const t = L.shopNorm(String(title || '').trim());
+  return (t && slot >= 0) ? 'ln:' + t + ':' + slot : '';
+};
 L.scoreKey = function (entry) {
   const e = entry || {};
+  const ln = L.lineupSlotKey(e.ln, e.slot);
+  if (ln) return ln;
   if (e.k) return e.k;
+  const away = String(e.away || e.name || '').trim();
+  return away ? 'away:' + L.shopNorm(away) : '';
+};
+
+/* WHAT A GLASS WAS SCORED UNDER BEFORE IT HAD A KEY OF ITS OWN, read as a
+   fallback so an opinion given on a card already drunk still shows. Only
+   read: scoring again writes the glass's own key, and the old value is
+   left where any other pour of that name still reads it. */
+L.scoreWas = function (entry) {
+  const e = entry || {};
+  if (!L.lineupSlotKey(e.ln, e.slot)) return '';
   const away = String(e.away || e.name || '').trim();
   return away ? 'away:' + L.shopNorm(away) : '';
 };
@@ -14479,6 +14507,13 @@ L.lineupPour = function (rec, i, catalog, bottles, when) {
 L.lineupScoreKey = function (rec, i, catalog, bottles) {
   const e = L.lineupPour(rec, i, catalog, bottles, null);
   return e ? L.scoreKey(e) : '';
+};
+
+/* AND WHAT THAT GLASS WAS SCORED UNDER BEFORE IT HAD A KEY OF ITS OWN, so
+   a card already drunk still shows what you made of it. */
+L.lineupScoreWas = function (rec, i, catalog, bottles) {
+  const e = L.lineupPour(rec, i, catalog, bottles, null);
+  return e ? L.scoreWas(e) : '';
 };
 
 /* Who you poured with and where, on one line, any part allowed to be
@@ -47700,10 +47735,12 @@ function pourNow(k, opts) {
    columns that shrink hold all five together at any width this app draws at.
    Found by measuring how the rows wrap rather than whether they fit: nothing
    overflowed anything, so every fitting test was green. */
-function scoreRow(k, after) {
+function scoreRow(k, after, was) {
   const row = el('div', 'chiprow scale');
   row.style.marginTop = '10px';
-  let had = L.scoreOf(k, S.scores);
+  /* `was` is the key a lineup glass was scored under before glasses were
+     keyed on their own card and slot - read, never written back. */
+  let had = L.scoreOf(k, S.scores, was);
   const chips = [];
   const mark = () => chips.forEach(([c, n]) => {
     c.dataset.on = (had === n);
@@ -60786,7 +60823,7 @@ function lineupRow(rec, sl, one, grp, isNext) {
   r.appendChild(el('div', 'nm', sl.hidden ? 'Hidden' : sl.name));
   r.appendChild(el('div', 'when', sl.at ? L.showDate(sl.at) : ''));
   const sc = L.scoreOf(L.lineupScoreKey(rec, sl.i, S.catalog, S.bottles),
-    S.scores);
+    S.scores, L.lineupScoreWas(rec, sl.i, S.catalog, S.bottles));
   /* THE ROW SAYS A NOTE EXISTS, in the cell that already carries status -
      an eighth child would take an eighth track, which is what a row of this
      shape cannot spare. A note nothing announces is a note nobody opens the
@@ -60842,7 +60879,7 @@ function lineupOpen(rec, i) {
        given before the name. */
     m.appendChild(el('div', 'sub', 'What did you make of it'));
     m.appendChild(scoreRow(L.lineupScoreKey(rec, i, S.catalog, S.bottles),
-      () => {}));
+      () => {}, L.lineupScoreWas(rec, i, S.catalog, S.bottles)));
     const acts = el('div', 'sectionacts');
     if (sl.tasted) {
       m.appendChild(el('div', 'src', 'Poured ' + L.showDate(sl.at) + '.'));
@@ -60990,7 +61027,7 @@ function lineupGuessSheet(rec, i, sl, ask) {
        given blind cannot give the name away. */
     f.appendChild(el('div', 'sub', L.SCORE_ASK));
     f.appendChild(scoreRow(L.lineupScoreKey(rec, i, S.catalog, S.bottles),
-      () => {}));
+      () => {}, L.lineupScoreWas(rec, i, S.catalog, S.bottles)));
     f.appendChild(el('div', 'rowsay', 'Not a guess \u2014 there is no right '
       + 'answer, and it is yours alone.'));
     const b = el('button', 'btn btn-gold wide', 'Pour it');
@@ -70965,7 +71002,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.49</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.50</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

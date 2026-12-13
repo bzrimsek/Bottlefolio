@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1298 |
+| functions | 1301 |
 | tables | 278 |
-| carrying a stated purpose | 1561 |
+| carrying a stated purpose | 1563 |
 
 ## Tables
 
@@ -889,8 +889,10 @@ QUESTION, not the name you were going to use.
 - **`L.lineupResolve`** — _no comment above it_
 - **`L.lineupSay`** — THE LINE UNDER THE TITLE
 - **`L.lineupScoreKey`** — WHAT A LINEUP GLASS'S SCORE IS KEYED ON, before it is poured as well as
+- **`L.lineupScoreWas`** — AND WHAT THAT GLASS WAS SCORED UNDER BEFORE IT HAD A KEY OF ITS OWN, so
 - **`L.lineupSetGuess`** — COMMITTING ONE, merged onto the slot so neither the note nor the night is
 - **`L.lineupSetNote`** — WRITING ONE, WHICH IS NOT THE SAME ACT AS POURING
+- **`L.lineupSlotKey`** — A LINEUP GLASS IS SCORED AS ITSELF ("Keep lineup scores separate")
 - **`L.lineupSlots`** — EVERY SLOT, AS A SCREEN DRAWS IT
 - **`L.lineupSlotSay`** — WHAT TO CALL ONE SLOT
 - **`L.lineupSplit`** — HOW MANY GLASSES EACH DAY HOLDS
@@ -1331,7 +1333,7 @@ QUESTION, not the name you were going to use.
 - **`L.scarOutOfName`** — A scarcity worth proposing for a row that has none.
 - **`L.scoreAxis`** — One axis scored
 - **`L.scoreClear`** — TAKING AN OPINION BACK IS A STAMP, NEVER A DELETE
-- **`L.scoreKey`** — THE KEY A SCORE IS FILED UNDER
+- **`L.scoreKey`** — _no comment above it_
 - **`L.scoreMerge`** — Two devices' scores merged, the newer opinion winning per bottling.
 - **`L.scoreOf`** — WHAT YOU LAST THOUGHT OF ONE BOTTLE
 - **`L.scoreOk`** — A score is 1..5 and a whole number, or it is not a score
@@ -1340,6 +1342,7 @@ QUESTION, not the name you were going to use.
 - **`L.scoreSaid`** — A SCORE SAID OUT LOUD, as a number
 - **`L.scoreStars`** — The rungs drawn as a row of stars, filled up to the score
 - **`L.scoreToast`** — WHAT TO SAY BACK
+- **`L.scoreWas`** — WHAT A GLASS WAS SCORED UNDER BEFORE IT HAD A KEY OF ITS OWN, read as a
 - **`L.scoreWeight`** — The weight a bottle carries, scored or not
 - **`L.scotchRegions`** — The Scotch regions read out of the reference source.
 - **`L.scotlandLine`** — HOW MUCH OF SCOTLAND IS ON THE SHELF

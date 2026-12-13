@@ -39776,14 +39776,50 @@ sec('\u00a7383 a lineup');
 
   /* THE SCORE KEY IS THE KEY THE POUR WOULD CARRY, so the score shown
      beside a slot and the score the pour recorded are one value. */
-  /* EVERY GLASS IS SCORED ON ITS NAME, because no glass carries a key
-     any more: the score belongs to the sample in the card, not to the
-     bottle of the same name on your shelf. */
-  eq('a glass whose name you also own is scored on the name too',
-    L.lineupScoreKey(own, 0, catalog, bottles), 'away:lagavulin 16');
-  eq('and one you do not is scored on its name',
-    L.lineupScoreKey(own, 1, catalog, bottles),
-    L.scoreKey({ away: 'Nothing I Own' }));
+  /* EVERY GLASS IS SCORED AS ITSELF, on the card and the slot. Not the
+     bottle of that name on your shelf, and not every other pour of the
+     name either: a calendar sample, a bar's measure and last year's card
+     are three whiskies, and one shared score let the last opinion
+     overwrite the rest. */
+  eq('a glass says what it used to be scored under, from its card',
+    L.lineupScoreWas(own, 0, catalog, bottles), 'away:lagavulin 16');
+  eq('and a slot that does not exist has no fallback',
+    L.lineupScoreWas(own, 9, catalog, bottles), '');
+  eq('a slot key is the card and the number', L.lineupSlotKey('Bar night', 0),
+    'ln:bar night:0');
+  eq('and nothing without a card', L.lineupSlotKey('', 0), '');
+  eq('and nothing without a slot', L.lineupSlotKey('Bar night', -1), '');
+  eq('a glass is scored on its card and its slot',
+    L.lineupScoreKey(own, 0, catalog, bottles), 'ln:bar night:0');
+  eq('and the next slot is a different score',
+    L.lineupScoreKey(own, 1, catalog, bottles), 'ln:bar night:1');
+  eq('a glass whose name you also own is still its own score',
+    L.lineupScoreKey(own, 0, catalog, bottles) === 'Lagavulin 16 @ 86.0',
+    false);
+  eq('and the same bottling on another card is another score again',
+    L.lineupScoreKey(Object.assign({}, own, { title: 'Advent' }), 0,
+      catalog, bottles), 'ln:advent:0');
+  /* AND A POUR IN THE LOG ANSWERS THE SAME KEY, or the score beside a slot
+     and the score on the history row are two different values. */
+  eq('the log row of a glass answers the glass key',
+    L.scoreKey({ ln: 'Bar night', slot: 0, away: 'Lagavulin 16 Year' }),
+    'ln:bar night:0');
+  eq('a pour that is not a glass is unchanged',
+    L.scoreKey({ away: 'Lagavulin 16 Year' }), 'away:lagavulin 16');
+  /* AND AN OPINION GIVEN BEFORE A GLASS HAD A KEY OF ITS OWN STILL SHOWS,
+     read as a fallback and never written back. */
+  eq('a glass says what it used to be scored under',
+    L.scoreWas({ ln: 'Bar night', slot: 0, away: 'Lagavulin 16 Year' }),
+    'away:lagavulin 16');
+  eq('and a pour that is not a glass has no fallback',
+    L.scoreWas({ away: 'Lagavulin 16 Year' }), '');
+  eq('an old score still reads through the fallback',
+    L.scoreOf('ln:bar night:0', { 'away:lagavulin 16': { v: 4 } },
+      'away:lagavulin 16'), 4);
+  eq("and the glass's own score wins where there is one",
+    L.scoreOf('ln:bar night:0',
+      { 'ln:bar night:0': { v: 2 }, 'away:lagavulin 16': { v: 4 } },
+      'away:lagavulin 16'), 2);
   eq('no slot is no key', L.lineupScoreKey(own, 9, catalog, bottles), '');
 
   /* A LINEUP GLASS IS HALF EDITABLE, and which half is the point: the
