@@ -39938,6 +39938,125 @@ sec('\u00a7383 a lineup');
      easier exactly where the guessing is hardest, which is the dear end -
      a quarter either way accepted $60 on an $80 bottle and called it a
      win. Flat, it is 13% either way at the catalogue's median. */
+  /* A DRAIN POUR IS NEVER OFFERED AGAIN. The app records `drained` so the
+     bottling never resurfaces as a suggestion, and offering to put it on
+     the shopping list the moment it goes down the sink contradicts that.
+     An optional argument rather than a second door: every caller that
+     passes no reason gets exactly what it always got. */
+  const far = 'Nothing Owned Here';
+  eq('a bottle you finished may go on the list',
+    L.awayWishable(far, {}, [], [], 'finished'), true);
+  eq('and one you poured away never does',
+    L.awayWishable(far, {}, [], [], 'drain pour'), false);
+  eq('a broken bottle is still one you no longer have',
+    L.awayWishable(far, {}, [], [], 'broken'), true);
+  eq('and gifting it does not mean you would not have another',
+    L.awayWishable(far, {}, [], [], 'gifted'), true);
+  eq('a caller that names no reason is answered as it always was',
+    L.awayWishable(far, {}, [], []), true);
+  /* AND IT STILL ASKS EVERY RULE IT ASKED BEFORE: a bottling already on
+     the list is not offered a second time, whatever the reason. */
+  eq('something already on your list is not offered twice',
+    L.awayWishable(far, {}, [], [{ name: far }], 'finished'), false);
+
+  /* TWO WRITERS AT OPPOSITE ENDS OF ONE ARRAY. A pour of your own is
+     pushed and a tasting somebody shared is unshifted, so an index-only
+     tie-break put a glass drunk together BELOW everything else that day -
+     one evening, two logs, two orders. */
+  const hx = [
+    { kind: 'pour', k: 'own-morning', at: '2026-12-12', ts: 1000 },
+    { kind: 'pour', k: 'own-evening', at: '2026-12-12', ts: 3000 }
+  ];
+  hx.unshift({ kind: 'pour', k: 'shared-latest', at: '2026-12-12', ts: 5000 });
+  const hxCat = { 'own-morning': { k: 'own-morning', name: 'A' },
+    'own-evening': { k: 'own-evening', name: 'B' },
+    'shared-latest': { k: 'shared-latest', name: 'C' },
+    old: { k: 'old', name: 'D' } };
+  eq('the newest of a day is first however it was written',
+    L.historyRows(hx, hxCat, null).map(r => r.k).join(","),
+    'shared-latest,own-evening,own-morning');
+  /* AND THE DAY STILL WINS OVER THE MOMENT: a tasting shared today about
+     an evening last week belongs on last week. */
+  eq('an older day sorts below a newer one whatever its stamp',
+    L.historyRows([{ kind: 'pour', k: 'own-morning', at: '2026-12-12', ts: 1 },
+      { kind: 'pour', k: 'old', at: '2026-12-05', ts: 9999 }],
+      hxCat, null).map(r => r.k).join(","), 'own-morning,old');
+  /* A ROW WRITTEN BEFORE `ts` EXISTED STILL ORDERS, on the array index. */
+  eq('and a row with no moment falls back to where it sits',
+    L.historyRows([{ kind: 'pour', k: 'own-morning', at: '2026-12-12' },
+      { kind: 'pour', k: 'own-evening', at: '2026-12-12' }],
+      hxCat, null).map(r => r.k).join(","), 'own-evening,own-morning');
+
+  /* A TAB'S WORD, CUT TO WHAT A PHONE ROW HOLDS. One door, because the
+     conversation tabs had spelled the same slice out inline (30d). */
+  eq('a short label is left alone', L.tabLabel('Bar flight', 18), 'Bar flight');
+  eq('and a long one is cut with an ellipsis',
+    L.tabLabel('Saints and Sinners 12 days 2026', 18), 'Saints and Sinner\u2026');
+  eq('the cut counts the ellipsis, so the label never exceeds the cap',
+    L.tabLabel('Saints and Sinners 12 days 2026', 18).length, 18);
+  eq('runs of space are one space before it is measured',
+    L.tabLabel('  Bar    flight  ', 18), 'Bar flight');
+  eq('nothing is still nothing', L.tabLabel('', 18), '');
+  eq('a label exactly at the cap keeps all of it',
+    L.tabLabel('123456789012345678', 18), '123456789012345678');
+
+  /* FINISHED IS DERIVED, NEVER STAMPED. A card with no glass left is a
+     record; a `done` field would be a second answer to a question
+     L.lineupNext already answers, and one more thing to sync. */
+  const twoPour = { title: 'Card', days: 2, start: '2026-12-01',
+    pours: [{ name: 'One' }, { name: 'Two' }] };
+  const grpA = Object.assign({}, twoPour, { id: 'a' });
+  const grpB = Object.assign({}, twoPour, { id: 'b' });
+  const allDrunk = { b: { 0: { at: '2026-12-01' }, 1: { at: '2026-12-02' } } };
+  eq('a card with a glass left is live',
+    L.lineupGroups([grpA], {}).live.length, 1);
+  eq('and a card with every glass poured is finished',
+    L.lineupGroups([grpB], allDrunk).done.map(r => r.id).join(','), 'b');
+  eq('one of each splits one apiece',
+    L.lineupGroups([grpA, grpB], allDrunk).live.length
+      + ':' + L.lineupGroups([grpA, grpB], allDrunk).done.length, '1:1');
+  /* UN-POURING THE LAST GLASS OPENS IT AGAIN, with nothing to press,
+     which is the whole point of deriving it. */
+  eq('and taking the last pour back makes it live again',
+    L.lineupGroups([grpB], { b: { 0: { at: '2026-12-01' } } }).live.length, 1);
+  eq('a record this app will not open is in neither half',
+    L.lineupGroups([{ id: 'c', title: '', pours: [] }], {}).live.length
+      + L.lineupGroups([{ id: 'c', title: '', pours: [] }], {}).done.length, 0);
+
+  /* WHO HAS THIS ON A SHELF. Measured against the real card and the real
+     shelf before it was wired in: 3 of the 12 bottlings on Saints and
+     Sinners are ones BZ already owns, which is a door that answers rather
+     than one that is always silent. */
+  const holdCat = { a: { k: 'a', name: 'Lagavulin 16 Year Old Single Malt' },
+    b: { k: 'b', name: 'Nothing Anybody Owns' } };
+  const holdMine = { catalog: holdCat, bottles: [{ k: 'a' }] };
+  eq('a bottling you own is found by name alone, with no key on the card',
+    L.lineupHolders({ name: 'Lagavulin 16 Year Old Single Malt' },
+      holdMine, {}, null).yours, true);
+  eq('and one you do not own is not',
+    L.lineupHolders({ name: 'Nothing Anybody Owns' },
+      holdMine, {}, null).yours, false);
+  eq('a buddy holding it is named by uid, not by the name they published',
+    L.lineupHolders({ name: 'Lagavulin 16 Year Old Single Malt' },
+      { catalog: holdCat, bottles: [] },
+      { nik: { catalog: holdCat, bottles: [{ k: 'a' }] } }, null)
+      .uids.join(','), 'nik');
+  eq('a buddy whose shelf has not landed is not an answer',
+    L.lineupHolders({ name: 'Lagavulin 16 Year Old Single Malt' },
+      holdMine, { nik: {} }, null).uids.length, 0);
+  eq('nothing asked answers nothing',
+    L.lineupHolders(null, holdMine, {}, null).yours, false);
+  eq('the line names you first, then them',
+    L.lineupHolderSay({ yours: true, uids: ['n'] }, ['Nik']),
+    'On your shelf \u00b7 Nik has it');
+  eq('and two of them read as two',
+    L.lineupHolderSay({ yours: false, uids: ['n', 'm'] }, ['Nik', 'Mo']),
+    'Nik and Mo have it');
+  /* NOBODY HOLDING IT SAYS NOTHING. An absence announced is not a fact
+     reported, which is the line L.pourContext already draws. */
+  eq('and nobody holding it is not a sentence',
+    L.lineupHolderSay({ yours: false, uids: [] }, []), '');
+
   /* THE BAND IS WHAT WAS SAID, NOT ITS MIDPOINT. The chip carries the
      middle of the band it stands for, so the stored guess is a number
      nobody typed: picking "under 90" and being told "you said 45" reports

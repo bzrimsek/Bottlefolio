@@ -79,12 +79,14 @@ Individually, in gate order:
 
 ```
 python audit.py index.html   # the named lock file matches index.html
-node killer-bs-test.js       # 9,779 assertions against the engine
+node killer-bs-test.js       # 9,807 assertions against the engine
 node lint.js                 # nothing undefined, twice-defined, unreachable
 node consistency.js          # 157 wiring checks
 node screens.js              # 44 screens draw, every button measured
 node answers.js              # what the answers SAY, on a real shelf
-node shots.js                # every screen at 390px, photographed
+node shots.js                # every screen at 390px and 1024px, by day and
+                             #   at night, AND every sheet — photographed
+                             #   and measured
 node persists.js             # press a control, then ask the disk
 node seq.js                  # screens in pairs, for what one leaves behind
 node papers.js               # both papers, one landscape page each

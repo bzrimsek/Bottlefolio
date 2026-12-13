@@ -152,6 +152,109 @@ const SCREENS = [
   ['theirs', 'renderTheirShelf', 'scr-theirs', null, null, 'theirs']
 ];
 
+/* AND THE SHEETS, WHICH NOTHING IN THIS PROJECT HAD EVER MEASURED. Every
+   row above is a SCREEN, and a modal is not inside `.screen` at all - so
+   the whole of this file walked the page BEHIND a sheet and nothing in it.
+   Three faults shipped through that hole in two days: an edit sheet
+   596px wide in a 366px frame, a field at the FOOT of a sheet taking focus
+   and scrolling past the question above it, and a row of chips marking the
+   pick with a class no rule paints. All of them are what this file already
+   asks of a screen; none of them was ever asked of a sheet.
+
+   A SHEET IS OPENED, NOT RENDERED. It is built by a function that writes
+   into one persistent `#modal` node, so the fixture is a press rather than
+   a draw - and `open` is run through new Function in the page, where the
+   app's own top-level consts are in scope. */
+const MODALS = [
+  /* THE ONE THAT SHIPPED BROKEN. A long bottling name and three controls
+     a row, which is the shape that overflowed. */
+  ['lineupbuild', 'lineup', `lineupBuildSheet(LNP.rec.pours, LNP.rec, 'k')`],
+  /* THE GUESS, which is chips above a field - the sheet that opened a
+     keyboard on a question nobody had answered yet. */
+  ['lineupguess', 'lineup', `lineupGuessSheet(LNP.rec, 0,
+     L.lineupSlots(LNP.rec, S.lineupMine)[0], L.lineupAsks(LNP.rec))`],
+  /* THE REVEAL, the longest sheet in the app: a verdict, five rungs, Want,
+     a note box and a way back. */
+  ['lineupreveal', 'lineup', `S.lineupMine = L.lineupMark(S.lineupMine,
+     LNP.id, 0, { at: Date.now() });
+     lineupOpen(LNP.rec, 0)`],
+  /* THE LONGEST LIST THE APP PUTS IN A SHEET. Thirty-three open bottles,
+     capped at 46vh - which showed six of them, with no way to reach the
+     rest, because the height sat on the element that clips rather than on
+     a wrapper that scrolls. Built from the real shelf so the list is long
+     enough to be cut off. */
+  ['joinme', 'buddies', `showJoinMe(
+     L.ownedProducts(S.catalog, S.bottles).slice(0, 33),
+     { me: 'You', nik: 'Nik' }, [])`],
+  /* THE QUESTION A FINISHED BOTTLE ASKS. Three wide answers, and the one
+     that was unreachable until 2026-12-12 is the first of them. Seeded on
+     a bottling the shelf does NOT hold, or the wishlist half is correctly
+     absent and the sheet proves nothing about it. */
+  ['whatnow', 'shelf', `(() => {
+     const p = Object.values(S.catalog).filter(x =>
+       x && x.k && !L.ownsIt(x.name, S.catalog, S.bottles))[0];
+     if (!p) throw new Error('no unowned bottling to finish');
+     askWhatNow(p.k, 'finished');
+   })()`],
+  /* AND A CONFIRM, which is the shape every destructive answer in the app
+     is read in - two wide buttons read as one sentence. */
+  ['confirm', 'shelf', `confirmAsk('Delete this bottling and everything '
+     + 'recorded against it?', () => {}, 'Delete it')`]
+];
+
+/* THE LINEUP A SHEET IS OPENED ON, built through the app's own doors so the
+   fixture cannot hold a shape the app does not write. Blind and asking all
+   three questions, because that is the sheet with the most on it. */
+const LINEUP_FIXTURE = `(() => {
+  /* BUILT FROM BOTTLINGS THE SHELF OWNS, so the reveal's "who has this"
+     line is drawn rather than correctly absent - a line that says nothing
+     is the state this fixture must NOT be in, or the guard below passes on
+     a sheet that never had the sentence to lose. */
+  const all = L.ownedProducts(S.catalog, S.bottles);
+  const pours = all.slice(0, 12).map(p => ({ name: p.name, k: p.k,
+    sub: p.sub, proof: p.proof, msrp: p.msrp }));
+  if (pours.length < 6) return 'SETUP had no owned bottlings to build a card from';
+  const rec = L.lineupNew({ title: 'Saints and Sinners', days: 12,
+    pours: pours, blind: true, ask: ['type', 'proof', 'price'] });
+  if (!rec) return 'SETUP could not build the lineup';
+  const id = 'fixture:1';
+  S.lineups = Object.assign({}, S.lineups, { [id]: rec });
+  LINEUP.open = id;
+  /* TAKEN BACK OUT THE WAY THE SCREENS TAKE IT. lineupsAll attaches the id
+     and whose it is; L.lineupSlots reads rec.id, so the bare record
+     L.lineupNew answers is NOT what any screen is handed - every slot of it
+     reads untasted, and a reveal opened on one silently shows the GUESS
+     sheet instead. Both rows then measured the same sheet and reported the
+     same 23 runs of text, which is what gave it away. */
+  const got = lineupsAll().filter(r => r.id === id)[0];
+  if (!got) return 'SETUP could not read back the lineup it just wrote';
+  window.LNP = { id: id, rec: got };
+  return 'ok';
+})()`;
+
+/* OPEN THE SHEET AND PROVE IT OPENED. A press that draws nothing leaves
+   the page behind it standing, and every question below would then be
+   asked of that page and pass - which is this file's oldest lesson about a
+   check that cannot fail. */
+async function drawModal(p, open) {
+  return p.evaluate(([src, fix]) => {
+    try { closeModal(); } catch (e) { /* none standing */ }
+    const made = new Function('return ' + fix)();
+    if (made !== 'ok') return made;
+    try { new Function(src)(); }
+    catch (e) { return 'OPEN THREW ' + e.message; }
+    const m = document.getElementById('modal');
+    if (!m || !m.getClientRects().length) return 'NO SHEET OPENED';
+    if (!document.getElementById('overlay').classList.contains('on')) {
+      return 'THE OVERLAY IS NOT ON';
+    }
+    /* A HEADER AND NOTHING ELSE is a sheet that built nothing: openModal
+       writes the title and the close button before it calls the builder. */
+    if (m.children.length < 2) return 'THE SHEET IS ONLY ITS HEADER';
+    return 'ok';
+  }, [open, LINEUP_FIXTURE]);
+}
+
 (async () => {
   if (!fs.existsSync(OUT)) fs.mkdirSync(OUT);
   const b = await chromium.launch();
@@ -226,11 +329,19 @@ const SCREENS = [
 
   /* WHAT A PHONE ACTUALLY SHOWS. Measured per screen, because a page that
      scrolls sideways does it on one screen and not the others. */
-  const measure = () => p.evaluate(() => {
+  const measure = (rootSel) => p.evaluate((rs) => {
     const doc = document.scrollingElement || document.documentElement;
     const wide = [];
-    const on = document.querySelector('.screen.on');
+    /* ONE WALK, TWO ROOTS. A sheet is not a screen - it is not inside
+       `.screen` at all - so every question this file asks was asked of the
+       page behind it and of nothing in it. Handed a root the whole pass
+       runs INSIDE that element: the document-wide walks follow it, the nav
+       is left out because a sheet does not draw one, and the page width
+       becomes the sheet's own. Rooted at `.screen.on` by default, so the
+       screen pass is unchanged. */
+    const on = document.querySelector(rs || '.screen.on');
     if (!on) return { noScreen: true };
+    const scope = rs ? on : document;
     on.querySelectorAll('*').forEach(n => {
       if (!(n.scrollWidth > n.clientWidth + 2 && n.clientWidth > 0)) return;
       /* A DRAWING IS NOT A PARAGRAPH. An SVG's own width bears no relation
@@ -255,6 +366,42 @@ const SCREENS = [
     /* A CARD INSIDE A CARD, and cards that do not share a gutter. Neither
        overflows anything, so the measurement above cannot see either: a nested
        card is a correctly laid out card in the wrong place (2026-10-03). */
+    /* AND A CONTROL CUT OFF IN A BOX NOBODY CAN SCROLL. The sideways
+       question below asks about WIDTH; this asks about height - how a list
+       comes to show six of thirty-three bottles with no way to reach the
+       rest. Three times in this app now: the gaps list clipped by
+       `.recent`'s own overflow:hidden, the same rule on the shelf tools,
+       and Join me for a pour, which set a max-height straight onto the
+       clipping element instead of wrapping it. Each was an INLINE STYLE,
+       which no other check here can read, so it is asked of the rendered
+       box rather than of the stylesheet.
+
+       A CONTROL, NOT A WORD. The first draft reported any box taller than
+       its frame and found 242 on the shelf alone - every two-line name
+       clamp and every row with a fixed height, all of them deliberate
+       truncation with an ellipsis to say so. A clipped SENTENCE is a
+       design decision; a clipped BUTTON is a destination nobody can reach,
+       which is the same line the tap-target scan draws. */
+    const cut = [];
+    on.querySelectorAll('*').forEach(n => {
+      if (!(n.scrollHeight > n.clientHeight + 2 && n.clientHeight > 0)) return;
+      const cs = getComputedStyle(n);
+      if (cs.overflowY === 'auto' || cs.overflowY === 'scroll') return;
+      /* A BOX THAT IS NOT CAPPED CLIPS NOTHING - it is as tall as what is
+         in it and the page scrolls. Only one told to stop can cut off. */
+      if (cs.maxHeight === 'none' && cs.height === 'auto') return;
+      const floor = n.getBoundingClientRect().bottom;
+      const lost = [...n.querySelectorAll('button, a, [role="button"], '
+        + 'input, select, textarea')]
+        .filter(c => c.getClientRects().length
+          && c.getBoundingClientRect().top >= floor - 2);
+      if (!lost.length) return;
+      cut.push(String(n.className || n.tagName).slice(0, 24)
+        + ' shows ' + Math.round(n.clientHeight) + ' of '
+        + Math.round(n.scrollHeight) + 'px, putting ' + lost.length
+        + ' control(s) out of reach');
+    });
+
     const nested = [...on.querySelectorAll('.sheet .sheet')]
       .map(n => (n.className || '') + ': '
         + (n.textContent || '').trim().slice(0, 40));
@@ -354,7 +501,7 @@ const SCREENS = [
        the question is asked of every element on every screen rather than of
        a named list. */
     const ghost = [];
-    document.querySelectorAll('[hidden]').forEach(n => {
+    scope.querySelectorAll('[hidden]').forEach(n => {
       if (!n.getClientRects().length) return;
       ghost.push((n.id || n.className || n.tagName)
         + ' is marked hidden and renders ' + getComputedStyle(n).display);
@@ -377,7 +524,7 @@ const SCREENS = [
     };
     const outer = [];
     [...on.querySelectorAll('*'),
-      ...document.querySelectorAll('nav *, .nav *')].forEach(n => {
+      ...(rs ? [] : document.querySelectorAll('nav *, .nav *'))].forEach(n => {
       if (!tappable(n)) return;
       const r = n.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) return;
@@ -630,7 +777,7 @@ const SCREENS = [
     const seen = n => n.getClientRects().length > 0;
     const shape = [];
     let inkWalked = 0;
-    [...document.querySelectorAll('*')].forEach(row => {
+    [...scope.querySelectorAll('*')].forEach(row => {
       if (!seen(row)) return;
       const cs = getComputedStyle(row);
       if (cs.display.indexOf('flex') < 0 || cs.flexWrap !== 'wrap') return;
@@ -697,7 +844,7 @@ const SCREENS = [
        that is what a reader meets as a title. Body text repeating a word is
        ordinary writing; two titles carrying one word is the screen not
        knowing what it is called. */
-    const titles = [...document.querySelectorAll('h1, h2, h3, .wm')]
+    const titles = [...scope.querySelectorAll('h1, h2, h3, .wm')]
       .filter(seen)
       .map(h => (h.textContent || '').trim().toLowerCase()
         .replace(/[^a-z0-9 ]+/g, '').replace(/[ ]+/g, ' ').trim())
@@ -813,7 +960,11 @@ const SCREENS = [
     const dim = [];
     const dimSeen = {};
     let unread = 0;
-    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    /* WHAT THE WALK ACTUALLY JUDGED. A pass that measured nothing reads
+       exactly like a clean one, which is how a contrast walk sitting on
+       "Not an admin" cleared four tabs. */
+    let textWalked = 0;
+    const walk = document.createTreeWalker(rs ? on : document.body, NodeFilter.SHOW_TEXT);
     let tn;
     while ((tn = walk.nextNode())) {
       const txt = (tn.textContent || '').trim();
@@ -834,6 +985,7 @@ const SCREENS = [
       const size = parseFloat(cs.fontSize);
       const weight = parseInt(cs.fontWeight, 10) || 400;
       const need = (size >= 24 || (size >= 18.66 && weight >= 700)) ? 3 : 4.5;
+      textWalked++;
       const lf = lumOf(fg);
       let worst = 99, onto = null;
       grounds.forEach(g => {
@@ -867,7 +1019,7 @@ const SCREENS = [
        empty box is exactly where the fault is invisible and still
        present. */
     [].forEach.call(
-      document.querySelectorAll('input, textarea, select'), el => {
+      scope.querySelectorAll('input, textarea, select'), el => {
         const type = (el.getAttribute('type') || '').toLowerCase();
         /* A CHECKBOX, A RADIO AND A COLOUR WELL DRAW NO WORDS, and a
            hidden field draws nothing at all. */
@@ -929,7 +1081,7 @@ const SCREENS = [
       const h = parseInt(m[1], 16);
       return [(h >> 16) & 255, (h >> 8) & 255, h & 255];
     };
-    [].forEach.call(document.querySelectorAll('[data-ink]'), el => {
+    [].forEach.call(scope.querySelectorAll('[data-ink]'), el => {
       if (!seen(el)) return;
       inkWalked++;
       const cs = getComputedStyle(el);
@@ -1040,7 +1192,7 @@ const SCREENS = [
     const edge = [];
     let edgeWalked = 0;
     PSEUDO.forEach(d => {
-      [].forEach.call(document.querySelectorAll(d.host || d.sel), el => {
+      [].forEach.call(scope.querySelectorAll(d.host || d.sel), el => {
         if (!seen(el)) return;
         const ps = getComputedStyle(el, d.at);
         /* A PSEUDO-ELEMENT THAT IS NOT PAINTED IS NOT A MARK. It still
@@ -1105,7 +1257,7 @@ const SCREENS = [
        does not style fall back to it. */
     const chrome = [];
     let chromeN = 0;
-    [].forEach.call(document.querySelectorAll(
+    [].forEach.call(scope.querySelectorAll(
       'input[type=range],input[type=checkbox],input[type=radio],'
       + 'progress,meter'), el => {
       if (!el.getClientRects().length) return;
@@ -1130,7 +1282,7 @@ const SCREENS = [
        pixel or two short of the track. */
     const lone = [];
     let loneN = 0;
-    [].forEach.call(document.querySelectorAll('.sectionacts'), row => {
+    [].forEach.call(scope.querySelectorAll('.sectionacts'), row => {
       if (!row.getClientRects().length) return;
       /* BUTTONS ONLY. A row may also carry an explaining sentence beside
          its controls - "This entry has no size. The label has it." - and a
@@ -1170,7 +1322,12 @@ const SCREENS = [
       inkAll: inkWalked,
       edge: edge.slice(0, 6), edgeN: edge.length, edgeAll: edgeWalked,
       shape: shape.slice(0, 6), shapeN: shape.length,
-      page: doc.scrollWidth, view: window.innerWidth,
+      /* A SHEET'S OWN FRAME, not the window's. The sideways scroll that
+         shipped in v2.10.34 was 596px of controls in a 366px sheet while
+         the page behind it fitted 390 perfectly. */
+      cut: cut.slice(0, 6), cutN: cut.length,
+      page: rs ? on.scrollWidth : doc.scrollWidth,
+      view: rs ? on.clientWidth : window.innerWidth,
       pins: pins.slice(0, 6),
       small: small.slice(0, 6), smallN: small.length,
       ghost: ghost.slice(0, 6), ghostN: ghost.length,
@@ -1180,8 +1337,9 @@ const SCREENS = [
       glyphAt: Object.keys(glyphAt).sort().join(', '),
       geom: geom.slice(0, 6), geomN: geom.length,
       wide: wide.slice(0, 6),
-      dim: dim, dimN: dim.length, unread: unread };
-  });
+      dim: dim, dimN: dim.length, unread: unread,
+      textAll: textWalked };
+  }, rootSel);
 
   /* THE APP'S OWN LIST IS THE SOURCE. TAB_RENDER is what the nav drives,
      so a tab in it and not in SCREENS is a screen no phone-size
@@ -1448,6 +1606,14 @@ async function drawScreen(p, entry) {
     } else {
       ok(name + ' fits a ' + m.view + 'px phone');
     }
+    /* AND NOTHING CUT OFF THAT CANNOT BE REACHED. Asked of a screen as well
+       as a sheet: the gaps list that started this was on a screen. */
+    if (m.cutN) {
+      bad(name + ' cuts off ' + m.cutN + ' box(es) nobody can scroll',
+        m.cut.join(String.fromCharCode(10)));
+    } else {
+      ok(name + ' leaves nothing cut off that cannot be reached');
+    }
 
     /* A CARD INSIDE A CARD. Neither card overflows anything, so the measurement
        above cannot see it - it is a correctly laid out card in the wrong place,
@@ -1712,6 +1878,117 @@ async function drawScreen(p, entry) {
     });
     return { dead: dead, rules: rules.length, shapes: shapes.length };
   }, [...new Set(shapes)]);
+
+  /* AND THE SHEETS, AT PHONE WIDTH, through the SAME measure as a screen -
+     rooted at `#modal` rather than at `.screen.on`. A second copy of the
+     contrast walk is the fault 30d exists for, and this file already holds
+     the only two there should be, so the root moved rather than the walk.
+
+     DRIVEN BEFORE THE DESKTOP PASS and after the screens, because a sheet
+     is opened on a screen and leaves state behind it: the lineup fixture
+     writes S.lineups, which any screen measured afterwards would be
+     measuring. */
+  for (const [name, on, open] of MODALS) {
+    const base = SCREENS.filter(e => e[0] === on)[0];
+    if (!base) { bad(name + ' names a screen this file does not draw', on); continue; }
+    const drew = await drawScreen(p, base);
+    if (drew !== 'ok') { bad(name + ' could not reach ' + on, drew); continue; }
+    const got = await drawModal(p, open);
+    if (got !== 'ok') { bad(name + ' did not open', got); continue; }
+    await p.waitForTimeout(120);
+    await p.screenshot({ path: path.join(OUT, 'sheet-' + name + '.png') });
+    const m = await measure('#modal');
+    if (m.noScreen) { bad(name + ' has no sheet to measure', '#modal is gone'); continue; }
+
+    /* THE SHEET'S OWN FRAME. v2.10.34 shipped an edit sheet holding 596px
+       of controls in a 366px frame while the page behind it fitted a phone
+       perfectly - which is exactly why the page is the wrong thing to ask. */
+    if (m.page > m.view + 1) {
+      bad(name + ' scrolls sideways in its sheet',
+        m.page + 'px of sheet in a ' + m.view + 'px frame\n'
+        + m.wide.join('\n'));
+    } else if (m.wide.length) {
+      bad(name + ' has text wider than the box it sits in',
+        m.wide.join('\n'));
+    } else {
+      ok(name + ' fits its ' + m.view + 'px sheet');
+    }
+    if (m.cutN) {
+      bad(name + ' cuts off ' + m.cutN + ' box(es) nobody can scroll',
+        m.cut.join(String.fromCharCode(10)));
+    } else {
+      ok(name + ' leaves nothing cut off that cannot be reached');
+    }
+
+    /* A CHIP INSIDE A SHEET IS A CONTROL LIKE ANY OTHER, and the fifteen on
+       the guess sheet were held to the 44px floor by the walk alone, which
+       is the only other pass that can reach inside a modal. */
+    if (m.smallN) {
+      bad(name + ' has ' + m.smallN + ' control(s) under 44px in its sheet',
+        m.small.join(String.fromCharCode(10)));
+    } else {
+      ok(name + ' puts every control in its sheet within a thumb');
+    }
+
+    /* AND A COUNT, so a root that stops matching cannot look like a pass.
+       A sheet with nothing to measure is a sheet that did not build. */
+    /* A FLOOR, BECAUSE A SHEET THAT BUILT NOTHING PASSES EVERY QUESTION
+       ASKED OF IT. The first draft of this guard read `!m.dim` - an empty
+       array, which is truthy, so it could never fire: a check that cannot
+       fail is not a check, and that is the trap this whole pass exists to
+       close one floor down. */
+    if (m.textAll < 4) {
+      bad(name + ' measured almost nothing', 'the walk judged '
+        + m.textAll + ' run(s) of text in this sheet');
+    }
+    if (m.dimN) {
+      bad(name + ' sets ' + m.dimN + ' colour pair(s) below the contrast floor',
+        m.dim.join(String.fromCharCode(10)));
+    } else {
+      ok(name + ' reads at AA across ' + m.textAll + ' run(s) of text in its sheet'
+        + (m.unread ? ' (' + m.unread + ' over artwork this cannot read)' : ''));
+    }
+    if (m.inkN) {
+      bad(name + ' draws ' + m.inkN + ' mark(s) too close to their ground',
+        m.ink.join(String.fromCharCode(10)));
+    }
+
+    /* AND THE SAME SHEET AT NIGHT. Both faults this file has found inside a
+       control - the UA's grey on a bare <button>, a field keeping black text
+       under font:inherit - were invisible by day and unreadable in the dark. */
+    await p.emulateMedia({ colorScheme: 'dark' });
+    await p.waitForTimeout(90);
+    const night = await measure('#modal');
+    await p.emulateMedia({ colorScheme: 'light' });
+    await p.waitForTimeout(90);
+    if (night.dimN) {
+      bad(name + ' sets ' + night.dimN + ' colour pair(s) below the floor at night',
+        night.dim.join(String.fromCharCode(10)));
+    } else {
+      ok(name + ' reads at AA in its sheet in the dark too');
+    }
+    if (night.inkN) {
+      bad(name + ' draws ' + night.inkN + ' mark(s) too close to their ground at night',
+        night.ink.join(String.fromCharCode(10)));
+    }
+    /* AND THE ONE THING A SHEET SAYS THAT NO ASSERTION CAN REACH. The two
+       doors behind this line are tested in the suite; the CALL is a single
+       line of screen code, and dropping it leaves every check green - which
+       is the hole that put an edit bug back one build ago. The fixture is
+       built from bottlings the shelf owns, so the sentence has to be there. */
+    if (name === 'lineupreveal') {
+      const said = await p.evaluate(() =>
+        (document.getElementById('modal').textContent || ''));
+      if (said.indexOf('On your shelf') < 0) {
+        bad(name + ' does not say the bottling is on your own shelf',
+          'the card is built from bottles this shelf holds and the sheet '
+          + 'names none of them');
+      } else {
+        ok(name + ' says a revealed bottling is one you own');
+      }
+    }
+    await p.evaluate(() => { try { closeModal(); } catch (e) {} });
+  }
 
   /* THE SAME SCREENS AT A DESKTOP WIDTH, through the same drawScreen - so a
      screen added to SCREENS is measured at both widths or at neither. The

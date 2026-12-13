@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1291 |
+| functions | 1295 |
 | tables | 278 |
-| carrying a stated purpose | 1558 |
+| carrying a stated purpose | 1561 |
 
 ## Tables
 
@@ -677,7 +677,7 @@ QUESTION, not the name you were going to use.
 - **`L.guideGround`** — Which bottles the guide may answer about, asked of the same door every
 - **`L.guideHeard`** — Everything else depends on where they are
 - **`L.guideKey`** — The key an answer is remembered under, so one question is not paid for
-- **`L.guideLabel`** — WHAT TO CALL A CONVERSATION
+- **`L.guideLabel`** — _no comment above it_
 - **`L.guideLessons`** — THE LESSONS, WHICH NOTHING COULD SEE
 - **`L.guideNext`** — NO METER. A bar counting six steps is a form's idea of progress; in a
 - **`L.guideNote`** — THE NOTE A TASTING WRITES
@@ -868,7 +868,10 @@ QUESTION, not the name you were going to use.
 - **`L.lineupFact`** — THE FACT A GUESS IS GRADED AGAINST
 - **`L.lineupFromLines`** — A TYPED CARD, one bottling a line
 - **`L.lineupFromRead`** — _no comment above it_
+- **`L.lineupGroups`** — DERIVED, NEVER STAMPED
 - **`L.lineupGuess`** — WHAT YOU SAID IT WAS
+- **`L.lineupHolders`** — IT ANSWERS UIDS, NOT NAMES
+- **`L.lineupHolderSay`** — AND THE ONE LINE IT READS AS
 - **`L.lineupKeepFacts`** — WHAT THE CARD ITSELF SAID, put back on a line that still names it.
 - **`L.lineupMark`** — AND MARKING ONE DRUNK
 - **`L.lineupNew`** — A PLACE IS OPTIONAL AND IS NEVER INHERITED
@@ -1468,6 +1471,7 @@ QUESTION, not the name you were going to use.
 - **`L.syncMap`** — A MAP, MERGED ONTO THE ACCOUNT
 - **`L.syncSig`** — One signature for "is this the same data", used by every side of the
 - **`L.syncWriteUp`** — ONE KEY'S WORTH, whichever shape it is
+- **`L.tabLabel`** — A TAB'S WORD, CUT TO WHAT A PHONE ROW CAN HOLD
 - **`L.takeFor`** — `which` is 'all' for a bottle somebody is looking at
 - **`L.takeLibraryCanon`** — AN INDEX, NOT A LOOKUP PER PRODUCT
 - **`L.tapRadius`** — A target is never smaller than its own dot, and never reaches more than

@@ -2229,7 +2229,7 @@ check('no fixed svg id is emitted by a repeated drawing',
        entry now says either message can be copied. */
     'Text the list', 'Copy it instead',
     'With a guest', 'Whiskey only', 'The library', 'Add to wishlist',
-    'How much is left', 'Another one?', 'Gone', 'Photograph fill levels',
+    'How much is left', 'That was your last one', 'Gone', 'Photograph fill levels',
     'Their shelf',
     /* v2.5.46: the palate vocabulary's one visible line. */
     'Tastes of',
