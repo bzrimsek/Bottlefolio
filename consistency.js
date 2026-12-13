@@ -2395,6 +2395,7 @@ check('no fixed svg id is emitted by a repeated drawing',
          that poses it - its partner "Keep them" is a dismissal and is caught
          by the rule above, so only this one needs naming. */
       'Start over',
+      'Back to the lineup',
       /* A way back to the screen you came from, not a control with any
          behaviour of its own. */
       '\\u2039 What to look for'
