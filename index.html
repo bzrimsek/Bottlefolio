@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.42  Build 2026-12-13 08:48 AM ET
+     Version : v2.10.43  Build 2026-12-13 09:53 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.43  2026-12-13  A bottle on the shelf read as one he did not own, because an exact name was the only rung a claim about a shelf was allowed.
 // v2.10.42  2026-12-13  The rating moved to the blind side, beside the guesses.
 // v2.10.41  2026-12-12  A pour shared with buddies reached nobody, and two logs of one evening disagreed about its order.
 // v2.10.40  2026-12-12  THE VERDICT REPORTED AN ANSWER NOBODY GAVE ("I said 90 for proof, you divided" - of a glass reading "Proof - you said 45, it is 86").
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.36  2026-12-12  THE SCORE RUNGS DID NOT LIGHT UP THE ANSWER ("the what did you make of it button not lighting up the answer"), reported from a real pour on a lineup…
 // v2.10.35  2026-12-12  THE SHEET SCROLLED SIDEWAYS AND THE WRAPPER WAS WHAT WOULD NOT SHRINK.
 // v2.10.34  2026-12-12  EVERY VALUE ON A LINEUP CARD CAN BE EDITED ("I would need to edit all values on the lineup card").
-// v2.10.33  2026-12-12  THE READ CAME BACK IN THE CARD'S WORDS, NOT THE APP'S.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4007,8 +4007,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.42';
-const BUILD_TIME  = '2026-12-13 08:48 AM ET';
+const APP_VERSION = '2.10.43';
+const BUILD_TIME  = '2026-12-13 09:53 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -34228,6 +34228,34 @@ L.sealedPourSay = function (where) {
 
 /* The bottle on your shelf that a named seed is, by key, then by name,
    and only then by the loose test, which must land on exactly one. */
+/* THE WORDS THAT SAY WHICH BOTTLING, as against the ones every bottle of a
+   category carries. A card printed by a bar or read off a photograph spells
+   a bottling its own way - "Green Spot Chateau Leoville Barton Single Pot
+   Still" against a shelf's "Green Spot Leoville Barton Bordeaux Finished
+   Single Pot Still Irish Whiskey" - and an exact name is the only rung a
+   claim about a shelf was allowed, so a bottle somebody owns read as one
+   they do not.
+
+   CHATEAU, DOMAINE AND THE REST ARE IN HERE because they introduce a named
+   estate rather than name one: Chateau Leoville Barton and Leoville Barton
+   are one cask. The category words are here because every bottle of a class
+   carries them, so they tell two of that class apart not at all.
+
+   A STATED NUMBER IS NOT DULL AND MUST NOT BE. An age on one side and not
+   the other is a different whisky - the Aberlour 18 against Aberlour 12
+   pair - which is what keeps Wild Turkey 8 Year Old away from Wild Turkey
+   Rare Breed, measured on the real shelf. */
+L.BOTTLING_DULL = new RegExp('^(?:single|pot|still|irish|whiskey|whisky'
+  + '|bourbon|scotch|malt|blended|blend|straight|kentucky|tennessee|cask'
+  + '|casks|barrel|barrels|finish|finished|chateau|domaine|quinta|bodega'
+  + '|clos|edition|limited|year|years|yr|old|reserve|label|series|company'
+  + '|distillery|distilling|spirits|bottled|bond|proof|strength|aged)$');
+
+L.bottlingWords = function (name) {
+  return L.nameWords(name).filter(w => w && !L.NAME_FILLER.test(w)
+    && !L.BOTTLING_DULL.test(w));
+};
+
 L.seedOwned = function (shelf, seed, catalog, brands, sure) {
   if (!seed) return null;
   const list = (shelf || []).filter(Boolean);
@@ -34252,6 +34280,29 @@ L.seedOwned = function (shelf, seed, catalog, brands, sure) {
       return exact.length === 1 ? exact[0] : null;
     }
   }
+  /* AND THEN THE WORDS THAT SAY WHICH BOTTLING, which is the rung between
+     an exact name and a guess. Every one of the seed's own distinguishing
+     words must sit on the candidate - so a stated age, a colour or an
+     estate the shelf does not carry refuses - while the shelf may add as
+     many as it likes, because a shelf row spells a bottling out and a card
+     abbreviates it. Exactly one or nothing, the rule two guests of one name
+     already follow.
+
+     MEASURED ON THE REAL SHELF before it was written: of 356 owned
+     products 310 resolve to themselves, 46 to nothing where siblings share
+     every distinguishing word, and NONE to a different bottle - which is
+     the number that retired the loose rung below, where 94 of 356 landed
+     on the wrong whisky. On the twelve rows of a real advent card it is 12
+     right and 0 wrong, the four he owns included. */
+  const mine = L.bottlingWords(seed.name || '');
+  if (mine.length) {
+    const held = list.filter(p => {
+      const theirs = L.bottlingWords(p.name || '');
+      return mine.every(w => theirs.indexOf(w) >= 0);
+    });
+    if (held.length === 1) return held[0];
+  }
+
   /* AND THE LOOSE RUNG IS NOT FOR EVERY CALLER. `sameBottle` asks whether
      two names COULD be one bottle, which is right for a seed somebody
      typed - a near miss there is a help - and wrong for a claim about what
@@ -70711,7 +70762,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.42</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.43</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

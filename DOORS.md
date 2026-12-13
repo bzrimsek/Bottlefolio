@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1295 |
+| functions | 1296 |
 | tables | 278 |
-| carrying a stated purpose | 1561 |
+| carrying a stated purpose | 1560 |
 
 ## Tables
 
@@ -390,6 +390,7 @@ QUESTION, not the name you were going to use.
 - **`L.bottlesHeading`** — THE HEADING OVER YOUR BOTTLES OF A WHISKEY, which must not say "Your
 - **`L.bottleStage`** — WHERE A BOTTLE IS ALONG THE ROAD
 - **`L.bottleStory`** — The whole story of one bottle, in the order it happened
+- **`L.bottlingWords`** — _no comment above it_
 - **`L.brandHouses`** — WHICH HOUSE A BRAND BELONGS TO, LEARNED FROM THE CATALOGUE.
 - **`L.brandIndex`** — The brand registry turned into an index a name can be looked up in.
 - **`L.brandOf`** — Which brand a name opens with.
@@ -1350,7 +1351,7 @@ QUESTION, not the name you were going to use.
 - **`L.searchText`** — WHAT IDENTIFIES A BOTTLE, as against what it tastes of
 - **`L.secondSay`** — Sealed, because the rule is one open and the rest sealed - the rule
 - **`L.seedFromText`** — A TYPED NAME IS ENOUGH (BZ, 2026-09-20
-- **`L.seedOwned`** — The bottle on your shelf that a named seed is, by key, then by name,
+- **`L.seedOwned`** — _no comment above it_
 - **`L.sentAfterLoad`** — WHAT THE ACCOUNT IS NOW KNOWN TO HOLD.
 - **`L.sentenceCase`** — proper nouns and acronyms that carry their own capitals.
 - **`L.sentEntriesAfterLoad`** — THE SAME, FOR A MAP, which keeps its prints by entry key.

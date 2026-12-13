@@ -39938,6 +39938,60 @@ sec('\u00a7383 a lineup');
      easier exactly where the guessing is hardest, which is the dear end -
      a quarter either way accepted $60 on an $80 bottle and called it a
      win. Flat, it is 13% either way at the catalogue's median. */
+  /* THE WORDS THAT SAY WHICH BOTTLING. A card spells a bottling its own
+     way and an exact name was the only rung a claim about a shelf was
+     allowed, so a Green Spot somebody owns read as one they do not. */
+  eq('the category words say nothing about which bottling it is',
+    L.bottlingWords('Green Spot Single Pot Still Irish Whiskey').join(' '),
+    'green spot');
+  eq('and a chateau introduces an estate rather than naming one',
+    L.bottlingWords('Green Spot Chateau Leoville Barton Single Pot Still')
+      .join(' '), 'green spot leoville barton');
+  eq('a stated number stays in, because an age is a different whisky',
+    L.bottlingWords('Wild Turkey 8 Year Old').join(' '), 'wild turkey 8');
+
+  const spots = [
+    { k: 'a', name: 'Green Spot Leoville Barton Bordeaux Finished Single '
+      + 'Pot Still Irish Whiskey' },
+    { k: 'b', name: 'Green Spot Single Pot Still Irish Whiskey' },
+    { k: 'c', name: 'Green Spot Montelena' },
+    { k: 'd', name: "Green Spot Quail's Gate Pinot Noir Cask Finish Single "
+      + 'Pot Still Irish Whiskey' }
+  ];
+  /* THE SHELF MAY SPELL IT OUT; THE CARD MAY ABBREVIATE. */
+  eq('a card row lands on the one bottle carrying all of its words',
+    (L.seedOwned(spots, { name: 'Green Spot Chateau Leoville Barton Single '
+      + 'Pot Still' }, {}, null, true) || {}).k, 'a');
+  /* AND THE PLAIN BOTTLING IS NOT REACHED BY A FULLER CARD ROW, which is
+     the trap: every word of "Green Spot Single Pot Still" sits inside the
+     card row above, so a containment test in the other direction picks the
+     wrong whisky with perfect confidence. */
+  eq('and never on a sibling whose name is a subset of the card',
+    (L.seedOwned(spots, { name: 'Green Spot Chateau Leoville Barton Single '
+      + 'Pot Still' }, {}, null, true) || {}).name.indexOf('Leoville') >= 0,
+    true);
+  /* A NAME THAT COULD BE ANY OF THEM IS NOT AN IDENTIFICATION - the rule
+     two guests of one name already follow. Spelled on a pair whose shared
+     words are the whole of neither name, because L.shopNorm strips the
+     category words itself: a bare "Green Spot" normalises to exactly what
+     "Green Spot Single Pot Still Irish Whiskey" does, so that pair is
+     settled by the exact rung above and says nothing about this one. */
+  const craig = [{ k: 'p', name: 'Elijah Craig Toasted Barrel' },
+    { k: 'q', name: 'Elijah Craig Toasted Rye' }];
+  eq('a row every sibling could be answers nothing rather than picking one',
+    L.seedOwned(craig, { name: 'Elijah Craig Toasted' }, {}, null, true),
+    null);
+  /* A STATED WORD THE CANDIDATE LACKS REFUSES, which is what keeps a Blue
+     Label away from a Black Label and an 8 Year Old away from Rare Breed. */
+  eq('a colour the shelf does not carry refuses',
+    L.seedOwned([{ k: 'jw', name: 'Johnnie Walker Black Label 12 Year Old '
+      + 'Blended Scotch Whisky' }], { name: 'Johnnie Walker Blue Label' },
+      {}, null, true), null);
+  eq('and a stated age the shelf does not carry refuses',
+    L.seedOwned([{ k: 'wt', name: 'Wild Turkey Rare Breed Barrel Proof '
+      + 'Kentucky Straight Bourbon Whiskey' }],
+      { name: 'Wild Turkey 8 Year Old' }, {}, null, true), null);
+
   /* A DRAIN POUR IS NEVER OFFERED AGAIN. The app records `drained` so the
      bottling never resurfaces as a suggestion, and offering to put it on
      the shopping list the moment it goes down the sink contradicts that.
