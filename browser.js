@@ -7358,9 +7358,30 @@ function step(n) {
             + 'asked anything \u2014 a guess made after the reveal is not '
             + 'a guess' };
         }
+        /* THE GUESS CHIPS ONLY. The rating moved onto this sheet and its
+           rungs are `.chip` in a `.chiprow.scale`, so a bare `.chip` sweep
+           now picks up five chips that are not guesses at all - and the
+           wrong-on-purpose filter would happily press one of them and then
+           assert the tally. The step's own comment four lines up had
+           already learned this about the REVEAL's rungs; the blind sheet
+           has them now too. */
         const chips = sheet
-          ? Array.prototype.slice.call(sheet.querySelectorAll('.chip')) : [];
+          ? Array.prototype.slice.call(
+            sheet.querySelectorAll('.chiprow:not(.scale) .chip')) : [];
         if (!chips.length) return { why: 'the blind sheet asked nothing' };
+        /* AND THE RATING IS ASKED WHILE THE NAME IS STILL OFF THE SCREEN,
+           which is what `askedBlind` above proves about the whole sheet:
+           scoreRow draws rungs, keepScore writes silently and
+           L.scoreToast names no bottling, so a score given here cannot
+           give the answer away. */
+        const blindRungs = sheet
+          ? sheet.querySelectorAll('.chiprow.scale .chip').length : 0;
+        const blindRung = sheet
+          ? sheet.querySelector('.chiprow.scale .chip') : null;
+        if (blindRung) blindRung.click();
+        const blindKey = L.lineupScoreKey(
+          Object.assign({ id: 'walk:1' }, rec), 0, S.catalog, S.bottles);
+        const blindScored = L.scoreOf(blindKey, S.scores);
         /* AND A CHIP IN A MODAL IS MEASURED BY NOTHING ELSE: shots.js walks
            screens and never opens one. */
         const small = chips.map(c => c.getBoundingClientRect())
@@ -7387,7 +7408,7 @@ function step(n) {
            there is. Held on to, this reads "it lit up" whatever the app
            does: a check that cannot fail. */
         const nowChip = Array.prototype.slice.call(
-          sheet.querySelectorAll('.chip'))
+          sheet.querySelectorAll('.chiprow:not(.scale) .chip'))
           .filter(c => c.textContent === wrongWord)[0];
         const lit = !!nowChip
           && getComputedStyle(nowChip).backgroundColor !== wasBg;
@@ -7464,6 +7485,7 @@ function step(n) {
                     and L.lineupTasted was asserted by nothing. */
                  verdictMarked: marked, smallChips: small,
                  chipLit: lit, chipSaid: said,
+                 blindRungs: blindRungs, blindScored: blindScored,
                  guessOnDisk: !!((disk && disk['walk:1']
                    && disk['walk:1']['0'] || {}).guess || null),
                  tally: L.lineupTally(Object.assign({ id: 'walk:1' }, rec),
@@ -7528,6 +7550,20 @@ function step(n) {
       if (!out.askedBlind) {
         failures.push('lineup: the blind sheet named the whisky before the '
           + 'guess \u2014 a guess made after the reveal is not a guess');
+      }
+      /* THE RATING IS ASKED ON THE BLIND SIDE. It was drawn on the reveal
+         alone, so the first time anybody was asked what they made of a
+         whisky its name was already on the screen. `askedBlind` above
+         proves the sheet names nothing; these two prove the rungs are on
+         it and that pressing one lands on the real bottling. */
+      if (out.blindRungs !== 5) {
+        failures.push('lineup: the blind sheet drew ' + out.blindRungs
+          + ' score rung(s) rather than five \u2014 the rating is asked '
+          + 'after the reveal, when the name is already on the screen');
+      }
+      if (!out.blindScored) {
+        failures.push('lineup: a rung pressed before the reveal recorded '
+          + 'nothing against the bottling');
       }
       if (out.smallChips) {
         failures.push('lineup: ' + out.smallChips + ' guess chip(s) under '
