@@ -7682,12 +7682,40 @@ function step(n) {
         /* AND THE NEW-CARD MARK IS NOT ON THE ROW BESIDE THE CREATE
            STATE. It opens a sheet offering the same two buttons that
            state already draws, so there it is one control twice. */
+        /* AND A FINISHED CARD OPENS WITHOUT TAKING THE PAGE AWAY. It was
+           a chip and a modal, and selecting one put it in the body IN
+           PLACE OF what you are drinking - so reading a record had no way
+           back. The row above it must still be there afterwards, which is
+           the whole of the fix and is not something any layout check can
+           ask. */
+        const pastRows = Array.prototype.slice.call(
+          (lb || document).querySelectorAll('button.item'))
+          .filter(b => /Open|Close/.test(b.textContent));
+        let past = { rows: pastRows.length, opened: false, kept: false,
+          closed: false };
+        if (pastRows.length) {
+          pastRows[0].click();
+          const after = document.getElementById('lineupBody');
+          past.opened = !!(after
+            && after.querySelectorAll('.item.lncols').length);
+          past.kept = (after ? after.textContent : '')
+            .indexOf('Create a lineup') >= 0;
+          const again = Array.prototype.slice.call(
+            (after || document).querySelectorAll('button.item'))
+            .filter(b => /Close/.test(b.textContent))[0];
+          if (again) {
+            again.click();
+            const back = document.getElementById('lineupBody');
+            past.closed = !(back
+              && back.querySelectorAll('.item.lncols').length);
+          }
+        }
         const plus = Array.prototype.slice.call(
           (lb || document).querySelectorAll('.chip'))
           .filter(c => (c.getAttribute('aria-label') || c.title || '')
             .indexOf('Another lineup') >= 0).length;
         return { card: true, spoiled: spoiled, opened: opened,
-          dead: dead, glass: glass, keep: keep, plus: plus,
+          dead: dead, glass: glass, keep: keep, plus: plus, past: past,
           landed: landed, onOld: onOld, hist: onRow, lit: lit };
       } catch (e) { return { why: 'threw: ' + e.message, keep: keep }; }
     });
@@ -7729,6 +7757,23 @@ function step(n) {
       if (out.lit) {
         failures.push('lineup tab: ' + out.lit + ' chip(s) marked while '
           + 'nothing is running');
+      }
+      if (!out.past.rows) {
+        failures.push('lineup history: no finished card is listed down the '
+          + 'page');
+      } else {
+        if (!out.past.opened) {
+          failures.push('lineup history: opening a finished card drew none '
+            + 'of its glasses');
+        }
+        if (!out.past.kept) {
+          failures.push('lineup history: opening a finished card took the '
+            + 'page above it away \u2014 there is no way back');
+        }
+        if (!out.past.closed) {
+          failures.push('lineup history: an opened card does not close '
+            + 'again');
+        }
       }
       if (out.plus) {
         failures.push('lineup tab: the new-card mark is on the row beside '

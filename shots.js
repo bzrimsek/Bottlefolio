@@ -125,6 +125,12 @@ const SCREENS = [
   ['lineup', 'renderLineup', 'scr-pour', 'lineup', null, 'lineup'],
   ['lineupgrp', 'renderLineup', 'scr-pour', 'lineup', null, 'lineupgrp'],
   ['lineupsit', 'renderLineup', 'scr-pour', 'lineup', null, 'lineupsit'],
+  /* AND THE FINISHED ONES, which draw only once a card has no glass
+     left. They were behind a chip and a modal until 2026-12-13 and are a
+     list down the page now - a row per card with the one it opened
+     underneath it - so a panel nothing names here is a panel measured by
+     nothing. */
+  ['lineuppast', 'renderLineup', 'scr-pour', 'lineup', null, 'lineuppast'],
   /* AND THE ROOM, which draws only once somebody is named: with nobody
      picked the ladder has no "anyone else here" row at all, so the control
      added on 2026-12-07 would have been measured by nothing on the one
@@ -1482,6 +1488,7 @@ async function drawScreen(p, entry) {
            row carries a real type and a real name length; the sitting is
            5 glasses at a bar and the calendars are 12. */
         const sit = set === 'lineupsit';
+        const past = set === 'lineuppast';
         const n = sit ? 5 : 12;
         const all = Array.isArray(S.catalog) ? S.catalog
           : Object.values(S.catalog || {});
@@ -1509,6 +1516,18 @@ async function drawScreen(p, entry) {
         S.lineupMine = L.lineupSetGuess(S.lineupMine, 'me:1000', 0,
           { type: 'bourbon', proof: 105, price: 60 });
         LINEUP.open = 'me:1000';
+        /* AND THE WHOLE CARD DRUNK for the history row, which is the one
+           state that puts a card in that list: finished IS "no slot left
+           untasted", derived rather than stamped, so there is no flag to
+           set. It is opened too, because a row that never opens leaves the
+           card it reveals measured by nothing. */
+        if (past) {
+          L.lineupSlots(rec, null).forEach((sl, i) => {
+            S.lineupMine = L.lineupMark(S.lineupMine, 'me:1000', i,
+              L.todayISO());
+          });
+          LINEUP.past = 'me:1000';
+        }
       } else if (set && set !== 'payout') {
         return 'SETUP unknown: ' + set;
       }
@@ -1538,6 +1557,13 @@ async function drawScreen(p, entry) {
       }
       /* AND THE TALLY MUST BE ON THE HEAD CARD, or the one line that says
          how the guessing is going is drawn in no measured screen. */
+      /* AND THE HISTORY ROW MUST BE ON THE SCREEN for that setup, or the
+         list this row exists to measure is a list nothing drew. */
+      if (set === 'lineuppast'
+          && !/History \(\d+\)/.test(
+            (document.getElementById('lineupBody') || {}).textContent || '')) {
+        return 'SETUP drew no history list';
+      }
       if (set && set.indexOf('lineup') === 0 && set !== 'lineupsit'
           && !/Guessed \d+ of \d+/.test(
             (document.getElementById('lineupBody') || {}).textContent || '')) {
