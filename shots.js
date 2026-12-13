@@ -294,8 +294,12 @@ async function drawModal(p, open) {
   }, [open, LINEUP_FIXTURE]);
 }
 
-(async () => {
-  if (!fs.existsSync(OUT)) fs.mkdirSync(OUT);
+/* THE APP, OPENED ON THE REAL SHELF - the one door, so a second harness
+   walking these same screens cannot quietly grade a different app. It was
+   written inside the run below while one file used it; sameness.js walks
+   SCREENS too, and a second copy of a boot is how two passes come to
+   disagree about what they measured (30d). */
+async function boot() {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: PHONE, deviceScaleFactor: 2 });
   const threw = [];
@@ -335,6 +339,248 @@ async function drawModal(p, open) {
       pours: new Array((i % 4) + 1).fill(k) }));
     save_();
   });
+  return { b, p, threw };
+}
+
+/* DRAWING A SCREEN IS ONE ACT, so the phone pass and the desktop pass
+   cannot disagree about how a screen is reached. It was inline in the
+   phone loop; a second copy for desktop would be sixty lines holding every
+   panel switch and named fixture twice (rule 30d), and the copy would be
+   the one that went stale. */
+async function drawScreen(p, entry) {
+  const [, fn, id, where, tab, setup] = entry;
+    return p.evaluate(([f, scrId, wh, tb, set]) => {
+      /* A SCREEN DRAWN *FOR* SOMETHING TAKES IT AS AN ARGUMENT. Every tab
+         render takes none, and passing undefined to one is the same as
+         calling it bare; a detail page has to be told what it is showing. */
+      let arg;
+      if (typeof window[f] !== 'function') return 'MISSING ' + f;
+      document.querySelectorAll('.screen').forEach(s =>
+        s.classList.remove('on'));
+      /* NO FALLBACK. A name that matches no element is the fault, not a
+         reason to photograph whatever was left on screen. */
+      const scr = document.getElementById(scrId);
+      if (!scr) return 'NO SCREEN ' + scrId;
+      scr.classList.add('on');
+      /* SETTING POUR.where DRAWS NOTHING. renderPourWhere is what hides
+         and shows the four panels, and without it the At home reel stays up
+         - so three rows added on 2026-12-07 photographed that reel under
+         three other names and passed, and `log` had been doing it since it
+         was added. The road's own render is the fn; this is the switch. */
+      if (wh && typeof POUR === 'object') {
+        POUR.where = wh;
+        try { renderPourWhere(); }
+        catch (e) { return 'SWITCH THREW ' + e.message; }
+      }
+      if (tb && typeof SHELF === 'object') SHELF.tab = tb;
+      /* A STATE THE SCREEN CANNOT REACH ON ITS OWN, named rather than
+         passed as code: S, L and GUEST are top-level consts and not on
+         window, so a string run through new Function would be resolving
+         them in the wrong place - the same trap the walk's probes hit. An
+         unknown name is the fault, not a reason to photograph the screen
+         without its fixture. */
+      /* THE SHELF'S LIST, WHICH AN UNTOUCHED SHELF DOES NOT SHOW. The tiles
+         are what the tab opens on, so every row-level mark - the proof
+         spine above all - was drawn by nobody when this file ran, and a
+         band painted the colour of its own card passed every check. The
+         wide pass had already learned this and turned the list on for
+         itself; the colour, type and tap passes had not. */
+      if (set === 'list') {
+        S.shelfSub = 'all';
+      } else if (set === 'room') {
+        const a = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
+        const b = L.guestAdd(a.guests, 'Mo Tanaka', Date.now());
+        if (!a || !b) return 'SETUP could not add the guests';
+        S.guests = b.guests;
+        GUEST.who = a.key;
+        GUEST.others = [b.key];
+      } else if (set === 'said') {
+        /* A LINE OF YOUR OWN IN THE THREAD. Through L.guideThread, which is
+           the one door that adds a turn, so the fixture cannot hold a shape
+           the app does not write. */
+        S.guide = L.guideFresh();
+        S.guide.thread = L.guideThread(S.guide.thread, 'you',
+          'what should I pour tonight?');
+      } else if (set === 'person') {
+        /* A PERSON IS A ROW OUT OF L.guestPeople, and the screen returns
+           without drawing when PERSON is unset - so the fixture is the
+           screen. A guest who has had something poured to them, because a
+           person with no pours is the empty state and not this page. */
+        const a = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
+        if (!a) return 'SETUP could not add the guest';
+        S.guests = a.guests;
+        PERSON = L.guestPeople(S.guests, {}, false)
+          .filter(r => r.key === a.key)[0];
+        if (!PERSON) return 'SETUP could not find the person it just added';
+      } else if (set === 'theirs') {
+        /* A BUDDY'S SHELF IS A LIST HANDED IN, so the fixture is a real
+           list off the real catalogue rather than a made-up one: the row
+           that goes wrong is the one with a long name and a price. */
+        const all = Array.isArray(S.catalog) ? S.catalog
+          : Object.values(S.catalog || {});
+        const list = all.slice(0, 40);
+        if (list.length < 10) return 'SETUP had no catalogue to show';
+        THEIRS = { title: 'Nik\u2019s shelf', list: list, opts: {} };
+      } else if (set === 'bottle') {
+        /* THE WORST ROW THERE IS: two bottles, one open and one sealed, so
+           the sealed one draws three controls (Open it, Do not open, Retire)
+           beside a label naming the date. Chosen off the real shelf by a
+           sorted key rather than whichever came first, so the screen
+           measured does not move when the snapshot is refreshed. */
+        const keys = [...new Set((S.bottles || []).map(b => b.k))].sort();
+        const k = keys.filter(key => {
+          const mine = L.myBottles(key, S.bottles);
+          return mine.length > 1 && mine.some(b => L.isSealed(b))
+            && mine.some(b => L.isOpen(b));
+        })[0];
+        if (!k) return 'SETUP found no bottle with an open and a sealed one';
+        S.showFill = true;
+        arg = k;
+      } else if (set === 'histlist') {
+        const all = Array.isArray(S.catalog) ? S.catalog
+          : Object.values(S.catalog || {});
+        const own = all.filter(p => L.pourable(p.k, S.bottles));
+        if (own.length < 2) return 'SETUP found no pourable bottle';
+        const day = L.todayISO();
+        S.history = [
+          L.logEntry('pour', { k: own[0].k }, day),
+          Object.assign(L.logEntry('pour',
+            { k: null, away: own[1].name }, day), {}),
+          Object.assign(L.logEntry('pour',
+            { k: null, away: 'A Card Bottling Nobody Here Owns' }, day),
+            { ln: 'Saints and Sinners 12 days', slot: 0 })
+        ];
+        S.scores = Object.assign({}, S.scores,
+          { [own[0].k]: L.scoreRecord(4) });
+      } else if (set && set.indexOf('lineup') === 0) {
+        /* A LINEUP IS SOMEBODY ELSE'S CARD and the panel draws nothing at
+           all without one. The pours come off the real catalogue so each
+           row carries a real type and a real name length; the sitting is
+           5 glasses at a bar and the calendars are 12. */
+        const sit = set === 'lineupsit';
+        const past = set === 'lineuppast';
+        const n = sit ? 5 : 12;
+        const all = Array.isArray(S.catalog) ? S.catalog
+          : Object.values(S.catalog || {});
+        const pours = all.slice(0, n)
+          .map(p => ({ name: p.name, sub: p.sub, proof: p.proof }));
+        if (pours.length < n) return 'SETUP had no catalogue to read';
+        const rec = L.lineupNew({
+          title: sit ? 'Buffalo Trace tour' : '12 Days of Christmas',
+          days: sit ? 1 : (set === 'lineupgrp' ? 6 : 12),
+          blind: !sit, ask: ['type', 'proof', 'price'],
+          pours: pours, at: sit ? 'Buffalo Trace' : '' });
+        if (!rec) return 'SETUP could not build a lineup';
+        S.lineups = { 'me:1000': rec };
+        /* AND ONE GLASS DRUNK, so a shown row AND a hidden row are both on
+           the screen - a pass that only ever sees hidden rows measures half
+           of what a blind lineup draws. */
+        S.lineupMine = L.lineupMark({}, 'me:1000', 0, L.todayISO());
+        /* AND ONE GLASS IS WRITTEN ABOUT, so the status cell that
+           says a note exists is drawn at both widths. A mark no
+           fixture produces is measured by nothing. */
+        S.lineupMine = L.lineupSetNote(S.lineupMine, 'me:1000', 0,
+          'Sweet, short finish');
+        /* AND ONE GLASS GUESSED AT, so the head card's tally is drawn.
+           A line no fixture produces is a line measured by nothing. */
+        S.lineupMine = L.lineupSetGuess(S.lineupMine, 'me:1000', 0,
+          { type: 'bourbon', proof: 105, price: 60 });
+        LINEUP.open = 'me:1000';
+        /* AND THE WHOLE CARD DRUNK for the history row, which is the one
+           state that puts a card in that list: finished IS "no slot left
+           untasted", derived rather than stamped, so there is no flag to
+           set. It is opened too, because a row that never opens leaves the
+           card it reveals measured by nothing. */
+        if (past) {
+          L.lineupSlots(rec, null).forEach((sl, i) => {
+            S.lineupMine = L.lineupMark(S.lineupMine, 'me:1000', i,
+              L.todayISO());
+          });
+          LINEUP.past = 'me:1000';
+        }
+      } else if (set && set !== 'payout') {
+        return 'SETUP unknown: ' + set;
+      }
+      try { window[f](arg); } catch (e) { return 'THREW ' + e.message; }
+      /* AND THE PAYOUT IS DRAWN AFTER THE REELS, not before: it is a second
+         render rather than a fixture, which is why it cannot sit with the
+         setups above. */
+      /* AND YOUR OWN BUBBLE MUST BE ON THE SCREEN. A setup that writes
+         state the render then ignores is a fixture proving nothing, which
+         is the whole reason this mark went unmeasured in the first place. */
+      if (set === 'said'
+          && !document.querySelectorAll('#guideThread .said.mine .bubble').length) {
+        return 'SETUP drew no bubble of your own';
+      }
+      /* AND THE SLOTS MUST BE ON THE SCREEN. A setup that writes a lineup
+         the render then ignores is a fixture proving nothing. */
+      if (set && set.indexOf('lineup') === 0
+          && !document.querySelectorAll('#lineupBody .item.lncols').length) {
+        return 'SETUP drew no lineup slots';
+      }
+      /* AND THE NOTED MARK MUST BE ONE OF THEM, or the cell this setup
+         widened a column for is a cell nothing measures. */
+      if (set && set.indexOf('lineup') === 0
+          && ![...document.querySelectorAll('#lineupBody .item.lncols .st')]
+            .some(e => /noted/.test(e.textContent))) {
+        return 'SETUP drew no noted glass';
+      }
+      /* AND THE TALLY MUST BE ON THE HEAD CARD, or the one line that says
+         how the guessing is going is drawn in no measured screen. */
+      /* AND THE HISTORY ROW MUST BE ON THE SCREEN for that setup, or the
+         list this row exists to measure is a list nothing drew. */
+      if (set === 'lineuppast'
+          && !/History \(\d+\)/.test(
+            (document.getElementById('lineupBody') || {}).textContent || '')) {
+        return 'SETUP drew no history list';
+      }
+      if (set && set.indexOf('lineup') === 0 && set !== 'lineupsit'
+          && !/Guessed \d+ of \d+/.test(
+            (document.getElementById('lineupBody') || {}).textContent || '')) {
+        return 'SETUP drew no guess tally';
+      }
+      if (set === 'payout') {
+        try { renderPayline(); }
+        catch (e) { return 'PAYLINE THREW ' + e.message; }
+        if (!document.querySelectorAll('#payline .glass').length) {
+          return 'PAYLINE drew no glasses';
+        }
+      }
+      /* AND IT MUST HAVE DRAWN SOMETHING. A screen switched on and left
+         empty is what the two wrong ids produced, and an empty box passes
+         every measurement below. */
+      if (!scr.innerText.trim()) return 'DREW NOTHING into ' + scrId;
+      /* AND THE ROAD'S OWN PANEL MUST BE THE ONE SHOWING. The test above
+         reads the WHOLE screen, which carries a masthead and a tab row
+         whatever road is up - so it passes on a screen whose panel never
+         opened, which is exactly how the wrong reel was measured four
+         times over. Named per road, and an unknown road is the fault. */
+      const PANEL = { home: 'pourHome', away: 'awayBody',
+                      guest: 'guestBody', history: 'histBody',
+                      lineup: 'lineupBody' };
+      if (wh) {
+        const pid = PANEL[wh];
+        if (!pid) return 'NO PANEL NAMED for road ' + wh;
+        const panel = document.getElementById(pid);
+        if (!panel) return 'NO PANEL ' + pid;
+        if (panel.hidden) return 'PANEL ' + pid + ' is still hidden';
+        if (!panel.innerText.trim()) return 'PANEL ' + pid + ' drew nothing';
+      }
+      return 'ok';
+    }, [fn, id, where, tab, setup || null]);
+}
+
+/* THE TABLES ARE SHARED, NOT COPIED. sameness.js asks what every screen
+   has in common, which means walking exactly the screens this file walks:
+   a list of its own would drift, and the screen that fell out of it would
+   be the one nobody was comparing. */
+module.exports = { SCREENS, MODALS, drawScreen, boot, PHONE, DESK };
+
+/* RUN ONLY WHEN THIS FILE IS THE ONE INVOKED, so sameness.js can require
+   the tables and the draw without starting a second photograph run. */
+if (require.main === module) (async () => {
+  if (!fs.existsSync(OUT)) fs.mkdirSync(OUT);
+  const { b, p, threw } = await boot();
 
   /* EVERY SHAPE THE MARKUP ACTUALLY BUILDS, gathered across the screens and
      judged ONCE below. A dead rule is not a screen's fault and cannot be
@@ -1397,233 +1643,6 @@ async function drawModal(p, open) {
     ok('every tab the nav reaches is photographed');
   }
 
-/* DRAWING A SCREEN IS ONE ACT, so the phone pass and the desktop pass
-   cannot disagree about how a screen is reached. It was inline in the
-   phone loop; a second copy for desktop would be sixty lines holding every
-   panel switch and named fixture twice (rule 30d), and the copy would be
-   the one that went stale. */
-async function drawScreen(p, entry) {
-  const [, fn, id, where, tab, setup] = entry;
-    return p.evaluate(([f, scrId, wh, tb, set]) => {
-      /* A SCREEN DRAWN *FOR* SOMETHING TAKES IT AS AN ARGUMENT. Every tab
-         render takes none, and passing undefined to one is the same as
-         calling it bare; a detail page has to be told what it is showing. */
-      let arg;
-      if (typeof window[f] !== 'function') return 'MISSING ' + f;
-      document.querySelectorAll('.screen').forEach(s =>
-        s.classList.remove('on'));
-      /* NO FALLBACK. A name that matches no element is the fault, not a
-         reason to photograph whatever was left on screen. */
-      const scr = document.getElementById(scrId);
-      if (!scr) return 'NO SCREEN ' + scrId;
-      scr.classList.add('on');
-      /* SETTING POUR.where DRAWS NOTHING. renderPourWhere is what hides
-         and shows the four panels, and without it the At home reel stays up
-         - so three rows added on 2026-12-07 photographed that reel under
-         three other names and passed, and `log` had been doing it since it
-         was added. The road's own render is the fn; this is the switch. */
-      if (wh && typeof POUR === 'object') {
-        POUR.where = wh;
-        try { renderPourWhere(); }
-        catch (e) { return 'SWITCH THREW ' + e.message; }
-      }
-      if (tb && typeof SHELF === 'object') SHELF.tab = tb;
-      /* A STATE THE SCREEN CANNOT REACH ON ITS OWN, named rather than
-         passed as code: S, L and GUEST are top-level consts and not on
-         window, so a string run through new Function would be resolving
-         them in the wrong place - the same trap the walk's probes hit. An
-         unknown name is the fault, not a reason to photograph the screen
-         without its fixture. */
-      /* THE SHELF'S LIST, WHICH AN UNTOUCHED SHELF DOES NOT SHOW. The tiles
-         are what the tab opens on, so every row-level mark - the proof
-         spine above all - was drawn by nobody when this file ran, and a
-         band painted the colour of its own card passed every check. The
-         wide pass had already learned this and turned the list on for
-         itself; the colour, type and tap passes had not. */
-      if (set === 'list') {
-        S.shelfSub = 'all';
-      } else if (set === 'room') {
-        const a = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
-        const b = L.guestAdd(a.guests, 'Mo Tanaka', Date.now());
-        if (!a || !b) return 'SETUP could not add the guests';
-        S.guests = b.guests;
-        GUEST.who = a.key;
-        GUEST.others = [b.key];
-      } else if (set === 'said') {
-        /* A LINE OF YOUR OWN IN THE THREAD. Through L.guideThread, which is
-           the one door that adds a turn, so the fixture cannot hold a shape
-           the app does not write. */
-        S.guide = L.guideFresh();
-        S.guide.thread = L.guideThread(S.guide.thread, 'you',
-          'what should I pour tonight?');
-      } else if (set === 'person') {
-        /* A PERSON IS A ROW OUT OF L.guestPeople, and the screen returns
-           without drawing when PERSON is unset - so the fixture is the
-           screen. A guest who has had something poured to them, because a
-           person with no pours is the empty state and not this page. */
-        const a = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
-        if (!a) return 'SETUP could not add the guest';
-        S.guests = a.guests;
-        PERSON = L.guestPeople(S.guests, {}, false)
-          .filter(r => r.key === a.key)[0];
-        if (!PERSON) return 'SETUP could not find the person it just added';
-      } else if (set === 'theirs') {
-        /* A BUDDY'S SHELF IS A LIST HANDED IN, so the fixture is a real
-           list off the real catalogue rather than a made-up one: the row
-           that goes wrong is the one with a long name and a price. */
-        const all = Array.isArray(S.catalog) ? S.catalog
-          : Object.values(S.catalog || {});
-        const list = all.slice(0, 40);
-        if (list.length < 10) return 'SETUP had no catalogue to show';
-        THEIRS = { title: 'Nik\u2019s shelf', list: list, opts: {} };
-      } else if (set === 'bottle') {
-        /* THE WORST ROW THERE IS: two bottles, one open and one sealed, so
-           the sealed one draws three controls (Open it, Do not open, Retire)
-           beside a label naming the date. Chosen off the real shelf by a
-           sorted key rather than whichever came first, so the screen
-           measured does not move when the snapshot is refreshed. */
-        const keys = [...new Set((S.bottles || []).map(b => b.k))].sort();
-        const k = keys.filter(key => {
-          const mine = L.myBottles(key, S.bottles);
-          return mine.length > 1 && mine.some(b => L.isSealed(b))
-            && mine.some(b => L.isOpen(b));
-        })[0];
-        if (!k) return 'SETUP found no bottle with an open and a sealed one';
-        S.showFill = true;
-        arg = k;
-      } else if (set === 'histlist') {
-        const all = Array.isArray(S.catalog) ? S.catalog
-          : Object.values(S.catalog || {});
-        const own = all.filter(p => L.pourable(p.k, S.bottles));
-        if (own.length < 2) return 'SETUP found no pourable bottle';
-        const day = L.todayISO();
-        S.history = [
-          L.logEntry('pour', { k: own[0].k }, day),
-          Object.assign(L.logEntry('pour',
-            { k: null, away: own[1].name }, day), {}),
-          Object.assign(L.logEntry('pour',
-            { k: null, away: 'A Card Bottling Nobody Here Owns' }, day),
-            { ln: 'Saints and Sinners 12 days', slot: 0 })
-        ];
-        S.scores = Object.assign({}, S.scores,
-          { [own[0].k]: L.scoreRecord(4) });
-      } else if (set && set.indexOf('lineup') === 0) {
-        /* A LINEUP IS SOMEBODY ELSE'S CARD and the panel draws nothing at
-           all without one. The pours come off the real catalogue so each
-           row carries a real type and a real name length; the sitting is
-           5 glasses at a bar and the calendars are 12. */
-        const sit = set === 'lineupsit';
-        const past = set === 'lineuppast';
-        const n = sit ? 5 : 12;
-        const all = Array.isArray(S.catalog) ? S.catalog
-          : Object.values(S.catalog || {});
-        const pours = all.slice(0, n)
-          .map(p => ({ name: p.name, sub: p.sub, proof: p.proof }));
-        if (pours.length < n) return 'SETUP had no catalogue to read';
-        const rec = L.lineupNew({
-          title: sit ? 'Buffalo Trace tour' : '12 Days of Christmas',
-          days: sit ? 1 : (set === 'lineupgrp' ? 6 : 12),
-          blind: !sit, ask: ['type', 'proof', 'price'],
-          pours: pours, at: sit ? 'Buffalo Trace' : '' });
-        if (!rec) return 'SETUP could not build a lineup';
-        S.lineups = { 'me:1000': rec };
-        /* AND ONE GLASS DRUNK, so a shown row AND a hidden row are both on
-           the screen - a pass that only ever sees hidden rows measures half
-           of what a blind lineup draws. */
-        S.lineupMine = L.lineupMark({}, 'me:1000', 0, L.todayISO());
-        /* AND ONE GLASS IS WRITTEN ABOUT, so the status cell that
-           says a note exists is drawn at both widths. A mark no
-           fixture produces is measured by nothing. */
-        S.lineupMine = L.lineupSetNote(S.lineupMine, 'me:1000', 0,
-          'Sweet, short finish');
-        /* AND ONE GLASS GUESSED AT, so the head card's tally is drawn.
-           A line no fixture produces is a line measured by nothing. */
-        S.lineupMine = L.lineupSetGuess(S.lineupMine, 'me:1000', 0,
-          { type: 'bourbon', proof: 105, price: 60 });
-        LINEUP.open = 'me:1000';
-        /* AND THE WHOLE CARD DRUNK for the history row, which is the one
-           state that puts a card in that list: finished IS "no slot left
-           untasted", derived rather than stamped, so there is no flag to
-           set. It is opened too, because a row that never opens leaves the
-           card it reveals measured by nothing. */
-        if (past) {
-          L.lineupSlots(rec, null).forEach((sl, i) => {
-            S.lineupMine = L.lineupMark(S.lineupMine, 'me:1000', i,
-              L.todayISO());
-          });
-          LINEUP.past = 'me:1000';
-        }
-      } else if (set && set !== 'payout') {
-        return 'SETUP unknown: ' + set;
-      }
-      try { window[f](arg); } catch (e) { return 'THREW ' + e.message; }
-      /* AND THE PAYOUT IS DRAWN AFTER THE REELS, not before: it is a second
-         render rather than a fixture, which is why it cannot sit with the
-         setups above. */
-      /* AND YOUR OWN BUBBLE MUST BE ON THE SCREEN. A setup that writes
-         state the render then ignores is a fixture proving nothing, which
-         is the whole reason this mark went unmeasured in the first place. */
-      if (set === 'said'
-          && !document.querySelectorAll('#guideThread .said.mine .bubble').length) {
-        return 'SETUP drew no bubble of your own';
-      }
-      /* AND THE SLOTS MUST BE ON THE SCREEN. A setup that writes a lineup
-         the render then ignores is a fixture proving nothing. */
-      if (set && set.indexOf('lineup') === 0
-          && !document.querySelectorAll('#lineupBody .item.lncols').length) {
-        return 'SETUP drew no lineup slots';
-      }
-      /* AND THE NOTED MARK MUST BE ONE OF THEM, or the cell this setup
-         widened a column for is a cell nothing measures. */
-      if (set && set.indexOf('lineup') === 0
-          && ![...document.querySelectorAll('#lineupBody .item.lncols .st')]
-            .some(e => /noted/.test(e.textContent))) {
-        return 'SETUP drew no noted glass';
-      }
-      /* AND THE TALLY MUST BE ON THE HEAD CARD, or the one line that says
-         how the guessing is going is drawn in no measured screen. */
-      /* AND THE HISTORY ROW MUST BE ON THE SCREEN for that setup, or the
-         list this row exists to measure is a list nothing drew. */
-      if (set === 'lineuppast'
-          && !/History \(\d+\)/.test(
-            (document.getElementById('lineupBody') || {}).textContent || '')) {
-        return 'SETUP drew no history list';
-      }
-      if (set && set.indexOf('lineup') === 0 && set !== 'lineupsit'
-          && !/Guessed \d+ of \d+/.test(
-            (document.getElementById('lineupBody') || {}).textContent || '')) {
-        return 'SETUP drew no guess tally';
-      }
-      if (set === 'payout') {
-        try { renderPayline(); }
-        catch (e) { return 'PAYLINE THREW ' + e.message; }
-        if (!document.querySelectorAll('#payline .glass').length) {
-          return 'PAYLINE drew no glasses';
-        }
-      }
-      /* AND IT MUST HAVE DRAWN SOMETHING. A screen switched on and left
-         empty is what the two wrong ids produced, and an empty box passes
-         every measurement below. */
-      if (!scr.innerText.trim()) return 'DREW NOTHING into ' + scrId;
-      /* AND THE ROAD'S OWN PANEL MUST BE THE ONE SHOWING. The test above
-         reads the WHOLE screen, which carries a masthead and a tab row
-         whatever road is up - so it passes on a screen whose panel never
-         opened, which is exactly how the wrong reel was measured four
-         times over. Named per road, and an unknown road is the fault. */
-      const PANEL = { home: 'pourHome', away: 'awayBody',
-                      guest: 'guestBody', history: 'histBody',
-                      lineup: 'lineupBody' };
-      if (wh) {
-        const pid = PANEL[wh];
-        if (!pid) return 'NO PANEL NAMED for road ' + wh;
-        const panel = document.getElementById(pid);
-        if (!panel) return 'NO PANEL ' + pid;
-        if (panel.hidden) return 'PANEL ' + pid + ' is still hidden';
-        if (!panel.innerText.trim()) return 'PANEL ' + pid + ' drew nothing';
-      }
-      return 'ok';
-    }, [fn, id, where, tab, setup || null]);
-}
 
   for (const [name, fn, id, where, tab, setup] of SCREENS) {
     const drew = await drawScreen(p, [name, fn, id, where, tab, setup]);

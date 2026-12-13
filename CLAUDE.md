@@ -43,7 +43,7 @@ names.
 
 Two shared rules, as they apply here:
 
-- **22b, the linter:** `lint.js` is one of the twenty-three checks below, and
+- **22b, the linter:** `lint.js` is one of the twenty-four checks below, and
   its `ALLOWED` list is empty.
 - **30f, the size ratchet:** it measures `index.html` AND `admin.html` by
   one definition since 2026-10-27 — a function that moves between them is
@@ -250,7 +250,7 @@ his app runs 769, with 53 of his owned bottlings invisible. `engine.js`
 warns past 21 days. Read what it says before trusting an answers.js or
 says.js verdict.
 
-The gate, all twenty-three, in this order — `gate.py` runs them in the cloud
+The gate, all twenty-four, in this order — `gate.py` runs them in the cloud
 with the clock pinned to UTC. Nothing depends on that any more: §351 used to
 fail on BZ's PC and pass in the cloud, because it stamped a date at midnight
 UTC and `L.todayISO` answers the LOCAL calendar day on purpose — so the one
@@ -266,6 +266,7 @@ node consistency.js       # 157 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
+node sameness.js          # where one screen disagrees with another
 node persists.js          # press a control, then ask the DISK
 node agree.js             # where two identity doors contradict each other
 node instances.js         # every row a card can be drawn for, not one
@@ -290,7 +291,7 @@ node rulestest.js         # the Firebase rules, run in the emulator
 2026-09-16); on BZ's PC it prints SKIPPED, which is not a pass. It also runs
 the suite against rules broken on purpose and fails if it misses one.
 
-All twenty-three must pass. Report each one as it lands rather than running the
+All twenty-four must pass. Report each one as it lands rather than running the
 loop silently (rule 25c) — and read the whole output of each, not the last
 line; a check once sat broken for several builds because the failure was
 thirty lines above a blank final line.
@@ -3166,6 +3167,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `snapshot.js` | **refetches the four sealed shelf files from the live database**, dry-run by default. Nothing had this before 2026-11-02 and the snapshot was 42 days old |
 | `popular.js` | the nightly what's-popular count (`.github/workflows/popular.yml`) |
 | `thin.py` | **the delivered app** — index.html with its comments removed, 43% smaller, every code token proved identical. Run by `audit.py` and by `gate.yml`; `--selftest` holds the five scanner cases the whole file cannot prove |
+| `sameness.js` | **where one screen disagrees with another** — the fault every other check here is blind to, because each of them asks whether a screen is right about ITSELF. Four dimensions: a head sits on its rows' columns and is set the way they are; a list of columns has a head or none does; one label is one control wherever it appears; one act carries one name. Plus `sameness.json`, a RATCHET over what each list's rows let you do, because a buddy's bottle is not yours to pour and "fewer acts" is not wrong on its own — what fails is a CHANGE nobody looked at. **It walks `shots.js`'s own `SCREENS`**, which is why that file now exports its tables and its boot: a list of screens here would drift, and the screen that fell out of it is exactly the one nobody would be comparing (30d). Found three on its first honest run — a head set against its own column twice, a group label wearing `listhead`, and **Pour drawn 12px/400 on 356 shelf rows and 14px/600 on a lineup row**. Each of its five checks is proved by a mutant, and two of them could not fail when first written: one read the engine anchor out of comment-stripped text, the other counted an EMPTY `pourslot` cell as "you can pour here" |
 | `shots.js` | **every tab the nav reaches, at phone size AND at 1024**, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47, 67 once a panel behind a tab had its own row, and 82 once the pour tab's four states were all driven rather than two. **A panel it does not name is measured by nothing, and anything inside a hidden one measures as a box of zeros** — see what this app has learned the hard way. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), a bar against 24px with its rows touching, and a vertical slider
 against its length and its own 20px thumb (the fill rail runs the height of
 the page and is dragged up and down; 44px wide would either cover the

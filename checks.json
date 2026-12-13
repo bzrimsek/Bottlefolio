@@ -133,6 +133,14 @@
       ]
     },
     {
+      "name": "sameness",
+      "harness": "sameness.js",
+      "secs": 22,
+      "reaches": [
+        "screens"
+      ]
+    },
+    {
       "name": "walk",
       "harness": "browser.js",
       "secs": 61,

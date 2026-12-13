@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.52  Build 2026-12-13 04:41 PM ET
+     Version : v2.10.53  Build 2026-12-13 05:00 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.53  2026-12-13  Where one screen disagrees with another ("My consistency ask was much broader than you read").
 // v2.10.52  2026-12-13  Every row in the log opens the bottle it names.
 // v2.10.51  2026-12-13  The log is a table, its date is not a proof, and its X stops costing a column.
 // v2.10.50  2026-12-13  A lineup score belongs to the glass ("Keep lineup scores separate"), keyed on the card and the slot.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.46  2026-12-13  The new-card mark is on the lineup row only while a card is in the body.
 // v2.10.45  2026-12-13  The lineup tab opens on the first of its three states that applies, and the heading is an action rather than an absence.
 // v2.10.44  2026-12-13  The lineup row is three states and nothing else, and a glass you had poured opened nothing.
-// v2.10.43  2026-12-13  A bottle on the shelf read as one he did not own, because an exact name was the only rung a claim about a shelf was allowed.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -563,8 +563,12 @@ body.typing nav{display:none}
   min-width:56px;
   text-align:center;padding:4px 8px;
   border:1px solid var(--edge);border-radius:var(--radius);background:transparent;
-  color:var(--gold);font-size:12px;line-height:1;cursor:pointer;
-  white-space:nowrap;align-self:center}
+/* THE APP'S BUTTON TYPE, because this IS the app's Pour. It was 12px/400
+   on 356 shelf rows and 14px/600 on a lineup row - one word, one act, two
+   controls to anybody reading them. The word fits: measured, "Pour" at
+   14px/600 is 36px inside a 56px box. */
+  color:var(--gold);font-size:14px;font-weight:600;line-height:1;
+  cursor:pointer;white-space:nowrap;align-self:center}
 /* IT WRAPS INSIDE THE SEVEN-COLUMN ROW and nowhere else. Two words over two
    lines need 46px where one line needs 58, and those 12px are what let the
    stars beside it have the width they always needed. line-height goes back
@@ -1974,12 +1978,15 @@ nav button[aria-current="page"]{
   .item.hcols,.listhead.hcols{display:grid;gap:8px;align-items:center;
     grid-template-columns:minmax(0,1fr) 112px auto 32px}
   .item.hcols > :first-child{grid-row:1;grid-column:1;padding-right:0}
-  .item.hcols .when{grid-row:1;grid-column:2;justify-self:end;
-    text-align:right;font-size:14px;color:var(--ink-deep);font-weight:600}
+/* A DATE IS TEXT, NOT A FIGURE. Right-aligning it put the column's own
+   name on one edge and its values on the other - which is what the
+   agreement pass fails a head for, and it found this one. */
+  .item.hcols .when{grid-row:1;grid-column:2;justify-self:start;
+    text-align:left;font-size:14px;color:var(--ink-deep);font-weight:600}
   .item.hcols .act{grid-row:1;grid-column:3}
   .item.hcols .dismiss{position:static;grid-row:1;grid-column:4;
     justify-self:end;align-self:center}
-  .listhead.hcols b:nth-child(1){text-align:left}
+  .listhead.hcols b{text-align:left}
   .item.lncols,.listhead.lncols{display:grid;gap:8px;align-items:center;
     grid-template-columns:72px minmax(0,1fr) 92px 112px auto}
   .item.lncols .day,.item.lncols .nm,.item.lncols .st,
@@ -2031,7 +2038,7 @@ nav button[aria-current="page"]{
    plus the two control slots a row adds, which have no label. */
 /* A screen's own line about what it is showing. */
 .pageline{margin:2px 0 8px;line-height:1.35}
-.listhead{padding-top:0;padding-bottom:5px;
+.listhead,.grouphead{padding-top:0;padding-bottom:5px;
   font-size:12px;color:var(--mute)}
 /* Each label aligns the way its column's values align, or it sits over the
    wrong edge of the number it names. Type is left, the three numbers are
@@ -4051,8 +4058,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.52';
-const BUILD_TIME  = '2026-12-13 04:41 PM ET';
+const APP_VERSION = '2.10.53';
+const BUILD_TIME  = '2026-12-13 05:00 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -60766,7 +60773,11 @@ function renderLineup() {
    leaves the screen and closing the one you opened is the way back. */
 function lineupPast(box, done) {
   if (!(done || []).length) return;
-  const h = el('div', 'listhead');
+  /* A GROUP LABEL IS NOT A COLUMN HEAD. It wore `listhead`, which in this
+     app means "these words name the columns under me" - so one span sat
+     over a five-column row and nothing could tell the two apart. Two
+     meanings under one class, the fault the date's `pf` carried. */
+  const h = el('div', 'grouphead');
   h.appendChild(el('span', null, 'History (' + done.length + ')'));
   box.appendChild(h);
   done.forEach(r => {
@@ -71150,7 +71161,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.52</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.53</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -1,0 +1,9 @@
+{
+  "cols7 on shelflist": "pour+rate",
+  "hcols on histlist": "drop+pour+rate",
+  "lncols on lineup": "none",
+  "lncols on lineupgrp": "none",
+  "lncols on lineupsit": "none",
+  "lncols on lineuppast": "none",
+  "bcols on theirs": "none"
+}

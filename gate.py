@@ -41,6 +41,7 @@ FAST = [
     # reached BZ on 2026-09-15 with 4,700 assertions green.
     ('answers',     ['node', 'answers.js']),
     ('shots',       ['node', 'shots.js']),
+    ('sameness',    ['node', 'sameness.js']),
     # DID THE CONTROL WRITE IT DOWN. Every other check grades the code,
     # the engine or what a screen says; this one presses a control and
     # asks whether the change reached the disk - and whether the CONTROL

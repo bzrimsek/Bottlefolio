@@ -57,7 +57,7 @@ served from a cache older than the policy.
 
 ## Running the checks
 
-Twenty-three of them, and all twenty-three must pass. `check.js` runs them four at a
+Twenty-three of them, and all twenty-four must pass. `check.js` runs them four at a
 time, which is the one way to run them:
 
 ```
