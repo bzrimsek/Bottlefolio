@@ -7687,6 +7687,30 @@ function step(n) {
         const bare = Array.prototype.slice.call(
           document.querySelectorAll('#homeBody .favstar'))
           .filter(b => !b.classList.contains('stars')).length;
+
+        /* AND A GLASS OF SOMETHING ON THE SHELF OPENS THE BOTTLE, like
+           every other row in the list. It opened the CARD while the pour
+           above it opened the bottle - one list answering a tap two ways.
+           The glass above, which names nothing owned, still opens the card:
+           that is the fallback, not the rule. */
+        const g2 = L.logEntry('pour', { k: null, away: own.name },
+          L.todayISO());
+        g2.ln = rec.title;
+        g2.slot = 0;
+        S.history.unshift(g2);
+        renderHome();
+        const glassRow = Array.prototype.slice.call(
+          document.querySelectorAll('#homeBody .recent .item'))
+          .filter(r2 => r2.textContent.indexOf(own.name) >= 0)[0];
+        let toBottle = null;
+        if (glassRow) {
+          glassRow.click();
+          const det = document.getElementById('scr-detail');
+          toBottle = !!(det && det.classList.contains('on'))
+            && !document.querySelector('.overlay.on');
+          closeModal();
+          show('pour');
+        }
         /* AND WITH NOTHING RUNNING THE TAB OPENS ON STARTING ANOTHER.
            The old fallback opened the newest card of ANY state, so
            finishing your only lineup left the tab opening for ever on a
@@ -7744,7 +7768,7 @@ function step(n) {
           .filter(c => (c.getAttribute('aria-label') || c.title || '')
             .indexOf('Another lineup') >= 0).length;
         return { card: true, spoiled: spoiled, opened: opened,
-          offers: offers, bare: bare,
+          offers: offers, bare: bare, toBottle: toBottle,
           dead: dead, glass: glass, keep: keep, plus: plus, past: past,
           landed: landed, onOld: onOld, hist: onRow, lit: lit };
       } catch (e) { return { why: 'threw: ' + e.message, keep: keep }; }
@@ -7782,6 +7806,13 @@ function step(n) {
       if (out.bare) {
         failures.push('history row: ' + out.bare + ' score mark(s) drawn '
           + 'as a bare number where every other row draws the rungs');
+      }
+      if (out.toBottle === null) {
+        failures.push('history row: the lineup glass naming a bottle on '
+          + 'the shelf is not in the list');
+      } else if (!out.toBottle) {
+        failures.push('history row: a glass naming a bottle on the shelf '
+          + 'does not open that bottle \u2014 the row beside it does');
       }
       if (!out.landed) {
         failures.push('lineup tab: with nothing running it does not open '

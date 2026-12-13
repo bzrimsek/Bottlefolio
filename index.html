@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.51  Build 2026-12-13 04:15 PM ET
+     Version : v2.10.52  Build 2026-12-13 04:41 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.52  2026-12-13  Every row in the log opens the bottle it names.
 // v2.10.51  2026-12-13  The log is a table, its date is not a proof, and its X stops costing a column.
 // v2.10.50  2026-12-13  A lineup score belongs to the glass ("Keep lineup scores separate"), keyed on the card and the slot.
 // v2.10.49  2026-12-13  A lineup glass is the CARD'S bottle and is never logged against your shelf, and the reveal offers to pour the one that is yours.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.45  2026-12-13  The lineup tab opens on the first of its three states that applies, and the heading is an action rather than an absence.
 // v2.10.44  2026-12-13  The lineup row is three states and nothing else, and a glass you had poured opened nothing.
 // v2.10.43  2026-12-13  A bottle on the shelf read as one he did not own, because an exact name was the only rung a claim about a shelf was allowed.
-// v2.10.42  2026-12-13  The rating moved to the blind side, beside the guesses.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4051,8 +4051,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.51';
-const BUILD_TIME  = '2026-12-13 04:15 PM ET';
+const APP_VERSION = '2.10.52';
+const BUILD_TIME  = '2026-12-13 04:41 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -62941,10 +62941,20 @@ function lineupDueCard(host) {
    A ROW THAT OPENS NOTHING IS NOT DRAWN AS A BUTTON. An away pour of a
    bottle nobody holds has nowhere to go, and saying so in the cursor and
    to a screen reader is the difference between a control and a label. */
+/* EVERY ROW IN THE LOG OPENS THE BOTTLE IT NAMES. A lineup glass was put
+   first here and so behaved differently from every other row the moment the
+   row learned to resolve a bottle by name - a glass of something on your
+   shelf went to the card while the pour above it went to the bottle, which
+   is one list answering a tap two ways.
+
+   THE GLASS IS THE FALLBACK, not the rule: it is there for a row with no
+   bottle of yours, which is most of a calendar and which used to be a dead
+   button. The card keeps its own door on the Lineup tab, where the note
+   lives and where the reveal belongs. */
 function openPourRow(r, x, p) {
+  if (p) { r.onclick = () => showBottle(p.k); return; }
   const rec = L.lineupOfPour(x, lineupsAll());
   if (rec) { r.onclick = () => lineupOpen(rec, x.slot); return; }
-  if (p) { r.onclick = () => showBottle(p.k); return; }
   /* A ROW THAT OPENS NOTHING MUST ALSO HOLD NOTHING: disabling a <button>
      disables every control inside it, so the Pour beside it would be dead.
      pourRowBottle is what decides both, and a row with a bottle is never
@@ -71140,7 +71150,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.51</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.52</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
