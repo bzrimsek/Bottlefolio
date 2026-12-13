@@ -7421,6 +7421,26 @@ function step(n) {
         if (!row1) return { why: 'no poured slot to write about' };
         row1.click();
         const nsheet = document.getElementById('modal');
+        /* AND THE SCORE RUNGS HAVE TO LIGHT. This sheet was the one caller
+           of scoreRow passing no redraw, so the rung somebody pressed kept
+           data-on="false" and the answer never showed - the guess-chip
+           fault one screen along, reported from a real pour. THE PAINT IS
+           THE ASSERTION, and the chip is looked up again because the row
+           may redraw: a held node is detached and its computed background
+           is the empty string, which differs from every colour there is. */
+        const rungs = () => Array.prototype.slice.call(
+          (document.getElementById('modal') || document)
+            .querySelectorAll('.chiprow.scale .chip'));
+        const rung = rungs()[3];
+        if (!rung) return { why: 'the glass sheet drew no score rungs' };
+        const rungWord = rung.textContent;
+        const rungWas = getComputedStyle(rung).backgroundColor;
+        rung.click();
+        const rung2 = rungs().filter(c => c.textContent === rungWord)[0];
+        const rungLit = !!rung2
+          && getComputedStyle(rung2).backgroundColor !== rungWas;
+        const rungSaid = !!rung2
+          && rung2.getAttribute('aria-pressed') === 'true';
         const box = nsheet && nsheet.querySelector('.notebox textarea');
         if (!box) return { why: 'the glass sheet offered no note box' };
         box.value = 'Sweet, short finish';
@@ -7433,6 +7453,7 @@ function step(n) {
         const disk = JSON.parse(localStorage.getItem('kb.lineupMine') || 'null');
         const slot2 = (disk && disk['walk:1'] && disk['walk:1']['0']) || {};
         return { before: before, after: after, name: pours[0].name,
+                 rungLit: rungLit, rungSaid: rungSaid,
                  ln: last.ln || null, slot: last.slot,
                  marked: L.lineupTasted(S.lineupMine, 'walk:1', 0),
                  onDisk: !!(disk && disk['walk:1'] && disk['walk:1']['0']),
@@ -7473,6 +7494,15 @@ function step(n) {
       if (hid !== 4) {
         failures.push('lineup: a blind lineup showed ' + (4 - hid)
           + ' of 4 names before anything was poured, so this proved nothing');
+      }
+      if (!out.rungLit) {
+        failures.push('lineup: the score rung pressed on a poured glass is '
+          + 'painted exactly like the ones not pressed, so what you said '
+          + 'about the whisky does not show');
+      }
+      if (!out.rungSaid) {
+        failures.push('lineup: the score rung pressed does not announce '
+          + 'itself as pressed');
       }
       if (out.after[0] !== out.name) {
         failures.push('lineup: the glass poured still reads "'

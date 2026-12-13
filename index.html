@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.34  Build 2026-12-12 07:41 PM ET
+     Version : v2.10.36  Build 2026-12-12 08:34 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,8 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.36  2026-12-12  THE SCORE RUNGS DID NOT LIGHT UP THE ANSWER ("the what did you make of it button not lighting up the answer"), reported from a real pour on a lineup…
+// v2.10.35  2026-12-12  THE SHEET SCROLLED SIDEWAYS AND THE WRAPPER WAS WHAT WOULD NOT SHRINK.
 // v2.10.34  2026-12-12  EVERY VALUE ON A LINEUP CARD CAN BE EDITED ("I would need to edit all values on the lineup card").
 // v2.10.33  2026-12-12  THE READ CAME BACK IN THE CARD'S WORDS, NOT THE APP'S.
 // v2.10.32  2026-12-12  THE CARD WAS READ AND THE SHEET THREW THE READING AWAY.
@@ -33,8 +35,6 @@ CHANGELOG
 // v2.10.29  2026-12-12  The admin page's colour is measured now, in both themes, which nothing had ever done.
 // v2.10.28  2026-12-11  A curated list can only check what somebody remembered to curate, so the check reads the app now.
 // v2.10.27  2026-12-11  The app's own contradiction list is documented, which it was not.
-// v2.10.26  2026-12-11  The price repair puts the figure right rather than throwing it away.
-// v2.10.25  2026-12-11  Edit details works again on the eight facts the library also holds, and a price a hundred times too big is raised as a contradiction.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2783,6 +2783,13 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
    actionrow is the app's own answer to that and only needs telling to take
    the line. */
 .instrow > .actionrow{flex:1 1 100%;margin:0}
+/* THE ROWS MAY SHRINK. A block in a flex column carries
+   min-width:auto, so this container refused to go below its
+   content's min-content width and made a 596px form in a 366px
+   modal - the sheet scrolled sideways on a long bottling name while
+   .form itself measured a correct 334. Constraining the fields
+   inside does not help: the wrapper is what will not shrink. */
+.lnrows{min-width:0}
 /* THE LIFECYCLE, AS A ROAD. Sealed to Open to Finished is one journey and
    the handle says where this bottle is on it; do not open is not a stop on
    that road and is the lock beside it. The track takes a line of its own
@@ -4000,8 +4007,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.34';
-const BUILD_TIME  = '2026-12-12 07:41 PM ET';
+const APP_VERSION = '2.10.36';
+const BUILD_TIME  = '2026-12-12 08:34 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -47453,7 +47460,12 @@ function pourNow(k, opts) {
 function scoreRow(k, after) {
   const row = el('div', 'chiprow scale');
   row.style.marginTop = '10px';
-  const had = L.scoreOf(k, S.scores);
+  let had = L.scoreOf(k, S.scores);
+  const chips = [];
+  const mark = () => chips.forEach(([c, n]) => {
+    c.dataset.on = (had === n);
+    c.setAttribute('aria-pressed', had === n ? 'true' : 'false');
+  });
   L.SCORES.forEach(n => {
     const c = el('button', 'chip', n + ' \u00b7 ' + L.SCORE_SAY[n]);
     c.type = 'button';
@@ -47461,11 +47473,6 @@ function scoreRow(k, after) {
        nothing showing which one was yours, so a bottle you had scored looked
        exactly like one you had not and changing your mind looked like a first
        answer rather than a correction. */
-    /* A BOOLEAN, like every other mark in the file. This wrote '1' and the
-       stylesheet reads [data-on="true"], so the rung you chose was marked in
-       the DOM and looked exactly like the four you did not choose - the very
-       fault marking was added to fix, shipped with the fix. */
-    c.dataset.on = (had === n);
     /* PRESSING THE ONE YOU CHOSE TAKES IT BACK, which is what a Clear
        button beside the scale was for - a whole control, and a line of
        page, to undo a thing the rung itself can undo ("is Clear needed?
@@ -47477,12 +47484,22 @@ function scoreRow(k, after) {
        the other device. keepScore cannot do it, because L.scoreRecord
        answers null for anything that is not a rung. */
     c.onclick = () => {
-      if (had === n) { if (clearScore(k) && after) after(null); return; }
+      if (had === n) {
+        if (!clearScore(k)) return;
+        had = null;
+        mark();
+        if (after) after(null);
+        return;
+      }
       keepScore(k, n);
+      had = n;
+      mark();
       if (after) after(n);
     };
+    chips.push([c, n]);
     row.appendChild(c);
   });
+  mark();
   return row;
 }
 
@@ -60694,7 +60711,7 @@ function lineupBuildSheet(pours, was, id) {
     li.value = list.map(p => p.name).join('\n');
     const count = el('div', 'src', '');
     const pace = el('div', 'src', '');
-    const rows = el('div', null);
+    const rows = el('div', 'lnrows');
     const recount = () => {
       list = L.lineupKeepFacts(L.lineupFromLines(li.value), facts);
       d.days = Math.max(1, Math.min(d.days, list.length || 1));
@@ -70397,7 +70414,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.34</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.36</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
