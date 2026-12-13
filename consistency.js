@@ -4650,6 +4650,44 @@ check('no fixed svg id is emitted by a repeated drawing',
          + (appB || '(none)') + ' \u2014 bump both together']);
 }
 
+/* THE SHELF READ'S SHAPE IS A CONTRACT, AND THE APP READS IT.
+ *
+ * shelf.gs declares the item shape the model must answer in, and
+ * L.lineupFromRead reads fields off each item. Nothing held the two
+ * together, and it cost two faults in one evening: the shape had no price,
+ * so a tasting card printing one had nowhere to put it; and it had no abv,
+ * so a card stating strength as a percentage came back with proof null on
+ * all twelve rows. Both were found by sending a real photograph to the live
+ * service and reading what came back - which no check here does, because a
+ * fixture built by hand carries the app's own field names by construction.
+ *
+ * A reader asking for a field the shape never promises is the fault. The
+ * other direction is not: the shape may offer more than this reader wants,
+ * and `take` and `read` are not item fields at all.
+ */
+{
+  const bad = [];
+  const gs = fs.existsSync(__dirname + '/shelf.gs')
+    ? fs.readFileSync(__dirname + '/shelf.gs', 'utf8') : '';
+  const shape = (gs.match(/var shape = ([\s\S]*?);\n/) || [])[1] || '';
+  const promised = (shape.match(/"([a-z_]+)"\s*:/g) || [])
+    .map(x => x.replace(/[":]/g, '').trim());
+  const body = (src.match(
+    /L\.lineupFromRead = function[\s\S]*?\n};/) || [''])[0];
+  const read = [...new Set((body.match(/\bit\.([a-z_]+)/g) || [])
+    .map(x => x.slice(3)))];
+  if (!promised.length) bad.push('shelf.gs declares no item shape to read');
+  if (!read.length) bad.push('L.lineupFromRead reads no field off an item');
+  read.forEach(k => {
+    if (promised.indexOf(k) < 0) {
+      bad.push('L.lineupFromRead reads `' + k + '` and shelf.gs never '
+        + 'promises it \u2014 the model is not asked for it, so it is always '
+        + 'absent (shape offers: ' + promised.join(', ') + ')');
+    }
+  });
+  check('every field the card read asks for is one the service promises', bad);
+}
+
 /* THE SERVICE IS OFFERED THE SAME CATEGORIES THE APP CARRIES.
  *
  * BZ: we already widened the taxonomy. It was — L.TYPES carries rum,

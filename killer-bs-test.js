@@ -40047,9 +40047,13 @@ sec('\u00a7383 a lineup');
   eq('a card read keeps the price it printed',
     L.lineupFromRead({ items: [{ name: 'Lagavulin 16', msrp: 60 }] })[0].msrp,
     60);
-  eq('and takes price as the other spelling',
+  /* ONE SPELLING. The shape shelf.gs declares promises `msrp` and nothing
+     else, so a fallback to `price` was a field the model is never asked for
+     and can never send - dead code the shape-contract check found on its
+     first run. */
+  eq('and a field the service never promises is not read',
     L.lineupFromRead({ items: [{ name: 'Lagavulin 16', price: 60 }] })[0].msrp,
-    60);
+    undefined);
   eq('a card with no price states none',
     L.lineupFromRead({ items: [{ name: 'Lagavulin 16' }] })[0].msrp,
     undefined);

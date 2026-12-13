@@ -7579,7 +7579,10 @@ function step(n) {
         if (!ed) return { why: 'no Edit the card on a lineup I built' };
         ed.click();
         const m = document.getElementById('modal');
-        const ti = m && m.querySelector('input.field');
+        /* BY TYPE, not by class: the card's own rows carry number
+           fields of the same class above this one, so `input.field`
+           finds one of those and the step fails on its own driving. */
+        const ti = m && m.querySelector('input[type=text].field');
         const ta = m && m.querySelector('textarea.field');
         if (!ti || !ta) return { why: 'Edit the card opened no sheet' };
         const titleShown = ti.value;
@@ -7587,6 +7590,22 @@ function step(n) {
         /* THE CARD REORDERED AND SHORTENED, which is what moves a slot. */
         ta.value = 'Walk C\nWalk A';
         ta.dispatchEvent(new Event('input', { bubbles: true }));
+        /* AND THE VALUES, not only the names. A card read from a
+           photograph gets a figure wrong, and a blind guess is graded
+           against these - so a value nobody can correct marks somebody
+           wrong on a glass they called right. */
+        const vrow = m.querySelectorAll('.instrow')[0];
+        const vsel = vrow && vrow.querySelector('select');
+        const vnum = vrow && vrow.querySelectorAll('input[type=number]')[0];
+        if (!vsel || !vnum) {
+          return { why: 'the sheet draws no type or proof field for a '
+            + 'bottling on the card' };
+        }
+        const typeOpts = vsel.options.length;
+        vsel.value = 'irish';
+        vsel.dispatchEvent(new Event('change', { bubbles: true }));
+        vnum.value = '92';
+        vnum.dispatchEvent(new Event('input', { bubbles: true }));
         const save = Array.prototype.slice.call(m.querySelectorAll('button'))
           .filter(b => b.textContent.trim() === 'Save it')[0];
         if (!save) return { why: 'the sheet offers no Save it' };
@@ -7610,10 +7629,13 @@ function step(n) {
         const left = lineupsAll().filter(r => r.id === 'walk:2').length;
         const stamped = !!(S.lineups['walk:2'] || {}).off;
         const stillThere = 'walk:2' in (S.lineups || {});
+        const first = ((now.pours || [])[0] || {});
         return { titleShown: titleShown, cardShown: cardShown,
                  ids: ids.length, names: (now.pours || []).map(p => p.name),
                  moved: moved, oldSlot: oldSlot, asked: asked,
-                 left: left, stamped: stamped, stillThere: stillThere };
+                 left: left, stamped: stamped, stillThere: stillThere,
+                 typeOpts: typeOpts,
+                 setType: first.sub, setProof: first.proof };
       } finally {
         closeModal();
         S.lineups = keep.lineups;
@@ -7636,6 +7658,21 @@ function step(n) {
       if (out.ids !== 1) {
         failures.push('lineup edit: saving made a second lineup rather than '
           + 'rewriting the one being edited (' + out.ids + ' now)');
+      }
+      if (out.typeOpts < 5) {
+        failures.push('lineup edit: the type field offers only '
+          + out.typeOpts + ' choices, so it is not the app\u2019s own '
+          + 'vocabulary');
+      }
+      if (out.setType !== 'irish') {
+        failures.push('lineup edit: the type picked on a card row did not '
+          + 'reach the lineup (it reads ' + JSON.stringify(out.setType)
+          + '), so a guess is still graded against what the card said');
+      }
+      if (out.setProof !== 92) {
+        failures.push('lineup edit: the proof typed on a card row did not '
+          + 'reach the lineup (it reads ' + JSON.stringify(out.setProof)
+          + ')');
       }
       if (String(out.names) !== 'Walk C,Walk A') {
         failures.push('lineup edit: the card saved as ' + out.names);
