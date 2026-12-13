@@ -1156,10 +1156,14 @@ const TWO_DOORS_OK = [
   'lineupDue>lineupSlots',
   /* THE SAME GLASS, ASKED TWO WAYS. lineupScoreKey is the key a glass is
      scored under and lineupScoreWas is the one it USED to be scored
-     under; both build the pour first, because the pour is what carries
-     the card and the slot, and spelling that out at each call site is
-     the copy this allowance is cheaper than. */
-  'lineupScoreWas>lineupPour',
+     under - the second builds the pour the OLD way, with the shelf handed
+     in, which is the whole difference between them. */
+  'lineupScoreWas>scoreWas',
+  /* ONE DOOR, ASKED OF A POUR RATHER THAN OF A SEED. seedOwned matches a
+     seed against a list somebody hands it; pourMine is what says that list
+     is YOUR shelf and that the seed is a log row, whose name may sit in
+     `away`. Spelling that out at the row would be the copy. */
+  'pourMine>seedOwned',
   /* A SECOND QUESTION, NOT A SECOND ANSWER. L.setState stays the one place
      that writes a bottle's status, and L.setLock asks it to. They are not
      one question: the stage slider asks where a bottle is along sealed to
@@ -3391,6 +3395,19 @@ check('no fixed svg id is emitted by a repeated drawing',
     }
     return '(top level)';
   };
+  /* A DRAWING ACTION IS A SCREENS ACTION. An engine function reading the
+     same value is deciding with it, not showing it - weighting a tally,
+     counting what is left to ask - and policing those would mean a named
+     exception per reader, which is the curation a rule exists instead of.
+     `half: 'screens'` says so once. */
+  /* READ OFF `src`, NOT `codeOnly`. The banner IS a comment, and codeOnly
+     blanks comments - so indexOf answered -1 there, slice(0,-1) took almost
+     the whole file, and every line in the app counted as engine: the check
+     could not fail. The two texts are line-for-line, because comments are
+     blanked in place rather than removed. */
+  const bannerAt = src.indexOf('STATE + RENDER');
+  if (bannerAt < 0) throw new Error('the engine anchor is gone');
+  const firstScreenLine = src.slice(0, bannerAt).split('\n').length - 1;
   const bad = [];
   (ENGINE.ACTIONS || []).forEach(act => {
     if ((act.where || 'index.html') !== 'index.html') return;
@@ -3398,6 +3415,7 @@ check('no fixed svg id is emitted by a repeated drawing',
       const rx = new RegExp('\\bL\\.' + fn + '\\(');
       lines.forEach((l, i) => {
         if (!rx.test(l)) return;
+        if (act.half === 'screens' && i < firstScreenLine) return;
         const who = owner(i);
         if ((act.through || []).indexOf(who) >= 0) return;
         if (Object.keys(act.allow || {}).indexOf(who) >= 0) return;

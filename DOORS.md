@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1301 |
+| functions | 1303 |
 | tables | 278 |
-| carrying a stated purpose | 1563 |
+| carrying a stated purpose | 1565 |
 
 ## Tables
 
@@ -1155,6 +1155,7 @@ QUESTION, not the name you were going to use.
 - **`L.pourKind`** — What a pour is
 - **`L.pourKinship`** — How far a candidate is from the seed, the cask and the smoke counting
 - **`L.pourLabel`** — What to call it on a card or a ladder.
+- **`L.pourMine`** — L.seedOwned is the door because it is already the one that answers this
 - **`L.pourOptions`** — Which bottles could join a flight being built.
 - **`L.pourOrder`** — THE ORDER A FLIGHT IS POURED IN
 - **`L.pourProof`** — The proof a pour goes out at, blended or stated or read from the
@@ -1340,6 +1341,7 @@ QUESTION, not the name you were going to use.
 - **`L.scoreRecord`** — A SCORE SET, as the map stores it
 - **`L.scoreRun`** — ONE ROW PER BOTTLING, not per bottle
 - **`L.scoreSaid`** — A SCORE SAID OUT LOUD, as a number
+- **`L.scoreSay`** — A SCORE WITH ITS WORD, which five screens had each spelled out for
 - **`L.scoreStars`** — The rungs drawn as a row of stars, filled up to the score
 - **`L.scoreToast`** — WHAT TO SAY BACK
 - **`L.scoreWas`** — WHAT A GLASS WAS SCORED UNDER BEFORE IT HAD A KEY OF ITS OWN, read as a

@@ -2204,8 +2204,15 @@ function step(n) {
               + JSON.stringify(got) + ', expected ' + JSON.stringify(wanted));
           }
         };
-        want('an unrated row\u2019s control', three.iconBefore, 'Rate');
-        want('a rated row\u2019s control', three.iconAfter, '4');
+        /* THE RUNGS, ON EVERY ROW. This asked for 'Rate' and '4' - the log
+           row's own wording, frozen in from the one screen that drew a bare
+           digit while the shelf row and the bottle page drew five rungs. A
+           test written from the code rather than from what the screen
+           should say. */
+        want('an unrated row\u2019s control', three.iconBefore,
+          '\u2606\u2606\u2606\u2606\u2606');
+        want('a rated row\u2019s control', three.iconAfter,
+          '\u2605\u2605\u2605\u2605\u2606');
         want('the rung marked as yours', three.markedRung, ['4 \u00b7 Good']);
         want('and the mark is one a reader can see', three.markLooksDifferent,
           true);
@@ -7658,6 +7665,28 @@ function step(n) {
         mine2.click();
         const glass = !!document.querySelector('.overlay.on');
         closeModal();
+
+        /* A POUR OUT NAMING A BOTTLE ON THE SHELF OFFERS TO POUR IT, which
+           is the whole of "a bottle is a bottle - the pour history is about
+           what I poured, my bottle or otherwise". The key is null on such a
+           row, so nothing drew the button for three builds running. A
+           missing control is not a bad mark: only a press can see it. */
+        const own = L.ownedProducts(S.catalog, S.bottles)
+          .filter(p => L.pourable(p.k, S.bottles))[0];
+        if (!own) return { why: 'no pourable bottle to name', keep: keep };
+        S.history.unshift(L.logEntry('pour',
+          { k: null, away: own.name }, L.todayISO()));
+        renderHome();
+        const owned = Array.prototype.slice.call(
+          document.querySelectorAll('#homeBody .recent .item'))
+          .filter(r => r.textContent.indexOf(own.name) >= 0)[0];
+        const offers = owned ? !!owned.querySelector('.pourglass') : null;
+        /* AND ONE MARK FOR AN OPINION, EVERYWHERE. The log row drew a bare
+           digit where the shelf row and the bottle page drew five rungs,
+           off a flag three of four callers set the same way. */
+        const bare = Array.prototype.slice.call(
+          document.querySelectorAll('#homeBody .favstar'))
+          .filter(b => !b.classList.contains('stars')).length;
         /* AND WITH NOTHING RUNNING THE TAB OPENS ON STARTING ANOTHER.
            The old fallback opened the newest card of ANY state, so
            finishing your only lineup left the tab opening for ever on a
@@ -7715,6 +7744,7 @@ function step(n) {
           .filter(c => (c.getAttribute('aria-label') || c.title || '')
             .indexOf('Another lineup') >= 0).length;
         return { card: true, spoiled: spoiled, opened: opened,
+          offers: offers, bare: bare,
           dead: dead, glass: glass, keep: keep, plus: plus, past: past,
           landed: landed, onOld: onOld, hist: onRow, lit: lit };
       } catch (e) { return { why: 'threw: ' + e.message, keep: keep }; }
@@ -7741,6 +7771,17 @@ function step(n) {
       if (!out.glass) {
         failures.push('lineup on Home: tapping the logged glass opened '
           + 'nothing');
+      }
+      if (out.offers === null) {
+        failures.push('history row: a pour out naming a bottle on the '
+          + 'shelf is not in Recent pours at all');
+      } else if (!out.offers) {
+        failures.push('history row: a pour out naming a bottle on the '
+          + 'shelf offers no way to pour it');
+      }
+      if (out.bare) {
+        failures.push('history row: ' + out.bare + ' score mark(s) drawn '
+          + 'as a bare number where every other row draws the rungs');
       }
       if (!out.landed) {
         failures.push('lineup tab: with nothing running it does not open '

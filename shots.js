@@ -122,6 +122,15 @@ const SCREENS = [
      measured would leave the other two unmeasured, which is the shape of
      every hole this file has found. A blind lineup's hidden rows also paint
      no type edge, and that edge is the only colour mark a row carries. */
+  /* THE LOG, WITH POURS IN IT. The fixture shelf logs nothing, so every
+     pass here drew "Nothing logged yet" and the most-used list in the app
+     was measured by NOTHING - which is how a date button came to read
+     "Proof Dec 12, 2026" on every row of a phone, and how the X sat in a
+     track of its own painted in the hairline token. The same hole as the
+     shelf opening on its tiles. Three kinds of row, because they differ:
+     one off the shelf with a score, one lineup glass, one pour out naming
+     a bottle the shelf holds. */
+  ['histlist', 'renderHistory', 'scr-pour', 'history', null, 'histlist'],
   ['lineup', 'renderLineup', 'scr-pour', 'lineup', null, 'lineup'],
   ['lineupgrp', 'renderLineup', 'scr-pour', 'lineup', null, 'lineupgrp'],
   ['lineupsit', 'renderLineup', 'scr-pour', 'lineup', null, 'lineupsit'],
@@ -1482,6 +1491,22 @@ async function drawScreen(p, entry) {
         if (!k) return 'SETUP found no bottle with an open and a sealed one';
         S.showFill = true;
         arg = k;
+      } else if (set === 'histlist') {
+        const all = Array.isArray(S.catalog) ? S.catalog
+          : Object.values(S.catalog || {});
+        const own = all.filter(p => L.pourable(p.k, S.bottles));
+        if (own.length < 2) return 'SETUP found no pourable bottle';
+        const day = L.todayISO();
+        S.history = [
+          L.logEntry('pour', { k: own[0].k }, day),
+          Object.assign(L.logEntry('pour',
+            { k: null, away: own[1].name }, day), {}),
+          Object.assign(L.logEntry('pour',
+            { k: null, away: 'A Card Bottling Nobody Here Owns' }, day),
+            { ln: 'Saints and Sinners 12 days', slot: 0 })
+        ];
+        S.scores = Object.assign({}, S.scores,
+          { [own[0].k]: L.scoreRecord(4) });
       } else if (set && set.indexOf('lineup') === 0) {
         /* A LINEUP IS SOMEBODY ELSE'S CARD and the panel draws nothing at
            all without one. The pours come off the real catalogue so each

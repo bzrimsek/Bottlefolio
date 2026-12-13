@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.50  Build 2026-12-13 01:08 PM ET
+     Version : v2.10.51  Build 2026-12-13 04:15 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.51  2026-12-13  The log is a table, its date is not a proof, and its X stops costing a column.
 // v2.10.50  2026-12-13  A lineup score belongs to the glass ("Keep lineup scores separate"), keyed on the card and the slot.
 // v2.10.49  2026-12-13  A lineup glass is the CARD'S bottle and is never logged against your shelf, and the reveal offers to pour the one that is yours.
 // v2.10.48  2026-12-13  A lineup glass of a bottle you own is logged against that bottle, and the rows already on a device find theirs.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.44  2026-12-13  The lineup row is three states and nothing else, and a glass you had poured opened nothing.
 // v2.10.43  2026-12-13  A bottle on the shelf read as one he did not own, because an exact name was the only rung a claim about a shelf was allowed.
 // v2.10.42  2026-12-13  The rating moved to the blind side, beside the guesses.
-// v2.10.41  2026-12-12  A pour shared with buddies reached nobody, and two logs of one evening disagreed about its order.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -291,7 +291,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--gold)}
 /* The date on a log row is a control: a dotted rule says so without adding
    a way of setting type (the ceiling shots.js holds a screen to). */
-.item .pf.when{background:none;border:0;padding:5px 2px;text-decoration:underline dotted;text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--ink-deep);outline-offset:2px}
 /* A dark ring on a dark ground is no ring: the nav and the dark cards. */
 nav :focus-visible,.felted :focus-visible,.verdict :focus-visible,
@@ -601,13 +600,19 @@ body.typing nav{display:none}
 .favstar.stars[data-on="true"]{color:var(--gold)}
 /* Quiet until wanted: a finding is a suggestion, and the way to refuse one
    should not compete with the suggestion itself. */
+/* --mute, NOT --line. --line is the HAIRLINE token and this is TEXT: the
+   repaint moved 27 borders off it at 1.59:1 by day and 1.27 at night, and
+   missed this one because a glyph is not a border ("hard to see"). */
 .dismiss{flex:none;width:26px;height:26px;padding:0;margin-left:6px;
-  border:none;background:transparent;color:var(--line);font-size:16px;
+  border:none;background:transparent;color:var(--mute);font-size:20px;
   line-height:1;cursor:pointer;align-self:flex-start;position:relative}
-/* It LOOKS 26px, because a heavier X would compete with the row it sits on,
+/* 20px, the floor a button carrying ONE mark is held to; it was 16 and no
+   screen here had ever been drawn with one on it.
+   It LOOKS 26px wide, because a heavier X would compete with its row,
    and it is 44 tall to the thumb. Grown mostly downward and to the right:
    the 6px gap to its left belongs to the control beside it, and stealing
    that would send taps meant for a neighbor to the button that deletes. */
+.item.hcols .dismiss::after{display:none}
 .dismiss::after{content:'';position:absolute;top:-9px;right:-6px;bottom:-9px;
   left:-2px}
 .dismiss:hover,.dismiss:active{color:var(--rust)}
@@ -1933,9 +1938,48 @@ nav button[aria-current="page"]{
 .item.lncols .act{grid-row:1 / span 3;grid-column:2;align-self:center}
 .item.lncols .when{display:none}
 .listhead.lncols{display:none}
+/* THE LOG, AS A TABLE. Three columns somebody reads - what it was, when,
+   what you made of it - and the removal, which is not one of them and so
+   does not take a track on a phone. The same stacked-then-columns shape
+   .item.lncols has, because two lists of this kind drawn two ways is the
+   fault this row was found by. */
+.item.hcols,.listhead.hcols{display:grid;gap:2px 8px;min-height:44px;
+  grid-template-columns:minmax(0,1fr) auto}
+/* THE NAME TAKES THE WHOLE WIDTH AND THE REST SHARES ONE LINE. Giving the
+   name a column beside the actions squeezed it to 200px and clamped every
+   bottling in the log to two truncated lines, and stacking the date under
+   it took the row to 190px tall - measured, both worse than what it
+   replaced. The name spans; the date and the actions share row 2, which is
+   44px because the actions are. */
+/* `1 / span 2`, NOT `1 / -1`: measured, -1 lands on the first track's end
+   here and the name came out 259px of the 332 there are. */
+.item.hcols > :first-child{grid-row:1;grid-column:1 / span 2;
+  padding-right:44px}
+.item.hcols .when{grid-row:2;grid-column:1;justify-self:start;
+  align-self:center;text-align:left;min-height:44px;
+  font-size:12px;color:var(--mute);background:none;border:0;padding:0;
+  text-decoration:underline dotted;text-underline-offset:3px}
+.item.hcols .act{grid-row:2;grid-column:2;justify-self:end;
+  align-self:center;display:flex;align-items:center;gap:6px}
+/* OUT OF THE TRACKS, because a removal is not a column of the table and it
+   was costing the row one ("the X for deleting the row is an example of
+   taking too much space"). The name's cell keeps a 26px gutter so no word
+   can run under it. */
+.item.hcols .dismiss{position:absolute;top:2px;right:2px;margin-left:0;
+  width:44px;height:44px}
+.listhead.hcols{display:none}
 .notebox{margin-top:11px}
 .notebox .chip{margin-top:7px}
 @media (min-width:561px){
+  .item.hcols,.listhead.hcols{display:grid;gap:8px;align-items:center;
+    grid-template-columns:minmax(0,1fr) 112px auto 32px}
+  .item.hcols > :first-child{grid-row:1;grid-column:1;padding-right:0}
+  .item.hcols .when{grid-row:1;grid-column:2;justify-self:end;
+    text-align:right;font-size:14px;color:var(--ink-deep);font-weight:600}
+  .item.hcols .act{grid-row:1;grid-column:3}
+  .item.hcols .dismiss{position:static;grid-row:1;grid-column:4;
+    justify-self:end;align-self:center}
+  .listhead.hcols b:nth-child(1){text-align:left}
   .item.lncols,.listhead.lncols{display:grid;gap:8px;align-items:center;
     grid-template-columns:72px minmax(0,1fr) 92px 112px auto}
   .item.lncols .day,.item.lncols .nm,.item.lncols .st,
@@ -4007,8 +4051,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.50';
-const BUILD_TIME  = '2026-12-13 01:08 PM ET';
+const APP_VERSION = '2.10.51';
+const BUILD_TIME  = '2026-12-13 04:15 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -12286,8 +12330,17 @@ L.scoreKey = function (entry) {
 L.scoreWas = function (entry) {
   const e = entry || {};
   if (!L.lineupSlotKey(e.ln, e.slot)) return '';
+  if (e.k) return e.k;
   const away = String(e.away || e.name || '').trim();
   return away ? 'away:' + L.shopNorm(away) : '';
+};
+
+/* A SCORE WITH ITS WORD, which five screens had each spelled out for
+   themselves. A bare digit says nothing about what it is out of ("why a
+   random #4?"); L.scoreStars is the same answer drawn, and is what every
+   row uses. */
+L.scoreSay = function (v) {
+  return L.scoreOk(v) ? Number(v) + ' \u00b7 ' + L.SCORE_SAY[Number(v)] : '';
 };
 
 /* A SCORE SAID OUT LOUD, as a number. Cooper asks in the thread, so the
@@ -13659,6 +13712,31 @@ L.awayPour = function (name, where, catalog, when, kind, bottles) {
       { k: null, away: nm }), at);
 };
 
+/* WHICH BOTTLE OF YOURS A POUR NAMES, or nothing. A pour out carries a
+   name and no key - a lineup glass always, a bar's measure usually - so
+   every row of one offered no way to pour the bottle standing on the shelf
+   with that name on it. Whether THIS glass came out of THAT bottle is not
+   the question and is not knowable: "a bottle is a bottle - the pour
+   history is about what I poured, my bottle or otherwise."
+
+   L.seedOwned is the door because it is already the one that answers this
+   for the lineup's own reveal, and it asks in order - the key, then the
+   name through L.shopNorm, then a loose test that must land on exactly ONE
+   bottle or it answers nothing. Measured on the real shelf: it places all
+   356 owned bottlings from their own names and 202 of 202 from a card's
+   shortened spelling with none wrong, and claims a bottling you do NOT own
+   for 30 of 468, of which about half are the same whisky under a longer
+   name. */
+L.pourMine = function (entry, catalog, bottles, brands) {
+  const e = entry || {};
+  const nm = String(e.name || e.away || '').trim();
+  if (!e.k && !nm) return null;
+  const owned = L.ownedProducts(catalog, bottles);
+  if (!owned.length) return null;
+  return L.seedOwned(owned, { k: e.k, name: nm }, catalog, brands, true)
+    || null;
+};
+
 /* Whether a bottle poured away is worth offering to the wishlist: only if
    it is not already owned and not already wanted. Asked separately from
    the logging, because the pour happened either way and the wishlist is a
@@ -14512,8 +14590,20 @@ L.lineupScoreKey = function (rec, i, catalog, bottles) {
 /* AND WHAT THAT GLASS WAS SCORED UNDER BEFORE IT HAD A KEY OF ITS OWN, so
    a card already drunk still shows what you made of it. */
 L.lineupScoreWas = function (rec, i, catalog, bottles) {
-  const e = L.lineupPour(rec, i, catalog, bottles, null);
-  return e ? L.scoreWas(e) : '';
+  const one = L.lineupSlots(rec, null)[i];
+  if (!one) return '';
+  /* THE SHELF IS HANDED IN HERE AND NOWHERE ELSE. L.lineupPour deliberately
+     withholds it, so the glass is the card's bottle - but the key a glass
+     USED to be scored under is what L.awayPour answered WITH it: the shelf
+     key for a bottling you own, away:<name> for the rest. Asking only the
+     second lost every score on a glass whose name is on the shelf ("the
+     lineup should retain ratings for the ones on my shelf"). */
+  const was = L.awayPour(one.name, rec.at || '', catalog, null, null,
+    bottles || []);
+  if (!was) return '';
+  was.ln = rec.title;
+  was.slot = i;
+  return L.scoreWas(was);
 };
 
 /* Who you poured with and where, on one line, any part allowed to be
@@ -20798,6 +20888,31 @@ L.ACTIONS = [
       'filling a label gap': 'runs inside a read that already shows the '
         + 'working overlay',
       'a bottle story': 'fetched while the screen is already drawn'
+    }
+  },
+  /* EVERY ROW SHOWS AN OPINION THE SAME WAY. scoreIcon drew the five rungs
+     for the bottle page and the shelf row and a BARE DIGIT for the log row,
+     off one `stars` flag that three of its four callers set the same way -
+     so one screen said 4 where the others drew four stars, and the one that
+     differed was the one somebody asked about ("why a random #4?"). Nothing
+     here compared two screens drawing one thing, which is the whole of this
+     table's job: it is declared now, so a second way to show a score fails.
+     scoreRow is the ASKING - the rungs pressed rather than read - and is a
+     door of its own rather than an exception. */
+  {
+    id: 'show somebody\u2019s score',
+    through: ['scoreIcon', 'scoreRow'],
+    inner: ['scoreOf'],
+    half: 'screens',
+    pressed: [],
+    allow: {
+      lineupRow: 'a slot has a 112px cell and prints the number WITH its '
+        + 'word, which is the same answer said in full rather than a '
+        + 'second mark; the 44px slot of a log row cannot hold it',
+      shelfRowScore: 'asks only whether there IS one, to decide whether to '
+        + 'put the question; it draws nothing',
+      guideTurn: 'asks only whether there IS one, to decide whether Cooper '
+        + 'offers to ask; it draws nothing'
     }
   },
   /* EVERY GLASS GOES IN THE LOG THE SAME WAY. Six functions wrote a pour and
@@ -45650,7 +45765,7 @@ function showBottle(k) {
      score on the row were two ways to say one thing, and they could
      disagree - a bottle marked a favourite and scored 2 said both at once.
      The top rung is the mark now, so this draws the rungs. */
-  const fav = scoreIcon(k, () => showBottle(k), p.name, true);
+  const fav = scoreIcon(k, () => showBottle(k), p.name);
   fav.classList.add('big');
   _act.fav = fav;
 
@@ -46021,7 +46136,7 @@ function bottleTaste(body, p, k, notes, noteFill) {
      place to say you were wrong. */
   const had = L.scoreOf(k, S.scores);
   nb.appendChild(el('div', 'sub', had
-    ? 'You said ' + had + ' · ' + L.SCORE_SAY[had]
+    ? 'You said ' + L.scoreSay(had)
       + '. Press another, or press it again to take it back.'
     : L.SCORE_ASK));
   nb.appendChild(scoreRow(k, v => {
@@ -47747,7 +47862,7 @@ function scoreRow(k, after, was) {
     c.setAttribute('aria-pressed', had === n ? 'true' : 'false');
   });
   L.SCORES.forEach(n => {
-    const c = el('button', 'chip', n + ' \u00b7 ' + L.SCORE_SAY[n]);
+    const c = el('button', 'chip', L.scoreSay(n));
     c.type = 'button';
     /* WHAT YOU ALREADY SAID, MARKED. Five screens drew these rungs with
        nothing showing which one was yours, so a bottle you had scored looked
@@ -47847,7 +47962,7 @@ function redrawShelf() { renderShelfFilters(); renderShelf(); }
 /* ONE OPINION PER ROW. It was a star AND a Rate chip - two controls saying
    one thing, and the pair pushed Pour it onto a line of its own. */
 function rowOpinion(row, k) {
-  row.appendChild(scoreIcon(k, redrawShelf, undefined, true));
+  row.appendChild(scoreIcon(k, redrawShelf));
 }
 
 /* The score as a row of stars, opening the sheet that already asks it. */
@@ -47857,16 +47972,13 @@ function rowOpinion(row, k) {
    is the reading, not a second control. A row of five tappable rungs would
    be five targets under the 44px floor, so the stars SHOW the answer and
    open the sheet that already asks it. */
-function scoreIcon(k, after, say, stars) {
-  const b = el('button', 'favstar');
+function scoreIcon(k, after, say, was) {
+  const b = el('button', 'favstar stars');
   b.type = 'button';
-  const had = L.scoreOf(k, S.scores);
-  b.textContent = stars ? L.scoreStars(had)
-    : had === null ? 'Rate' : String(had);
-  if (stars) b.classList.add('stars');
+  const had = L.scoreOf(k, S.scores, was);
+  b.textContent = L.scoreStars(had);
   b.dataset.on = had !== null;
-  b.title = had === null ? L.SCORE_ASK
-    : 'You said ' + had + ' \u00b7 ' + L.SCORE_SAY[had];
+  b.title = had === null ? L.SCORE_ASK : 'You said ' + L.scoreSay(had);
   b.setAttribute('aria-label', b.title);
   b.onclick = ev => {
     ev.stopPropagation();
@@ -52239,7 +52351,7 @@ function guideReplies(row, g) {
      word or a digit either way, through L.guideScore. */
   if (g.stage === 'verdict') {
     L.SCORES.forEach(n => {
-      const c = el('button', 'chip', n + ' \u00b7 ' + L.SCORE_SAY[n]);
+      const c = el('button', 'chip', L.scoreSay(n));
       c.type = 'button';
       c.onclick = () => cooperHears(String(n));
       row.appendChild(c);
@@ -59060,9 +59172,21 @@ function pourAgainBtn(row, p, back) {
   if (p && L.pourable(p.k, S.bottles)) row.appendChild(pourIcon(p.k, back));
 }
 
+/* THE BOTTLE A LOG ROW CAN POUR. One door for both of the row's uses - the
+   button on it and what tapping it opens - so a row cannot offer to pour
+   one bottle and open another. */
+function pourRowBottle(x) {
+  return L.pourMine(x, S.catalog, S.bottles, refBrands());
+}
+
+/* THE DATE IS NOT A PROOF. It carried class `pf` for the type setting that
+   class happens to give, and under 560px `.item.cols7 > .pf::before` stamps
+   "Proof " in front of every one of them - so every row of the log read
+   "Proof Dec 12, 2026" on a phone. One class meaning two things is the
+   fault; the date has `when` now and the rule it needed moved with it. */
 function histRowActs(r, x, p, box) {
   const back = () => renderHistory(box);
-  const when = el('button', 'pf when');
+  const when = el('button', 'when');
   when.type = 'button';
   when.textContent = L.showDate(x.at);
   when.title = x.kind === 'flight' ? 'Edit this evening' : 'Edit this pour';
@@ -59075,14 +59199,19 @@ function histRowActs(r, x, p, box) {
      72px out of line with the row above it, measured at 978px, and an away
      pour and a flight row never have one. The slot carries the width; the
      button still decides whether it is drawn, through the one door. */
+  /* AND POUR AND RATE SHARE ONE CELL, because what you can DO with the row
+     is one column of the table rather than two: as two tracks on a phone
+     they spread across a line that was already mostly empty. */
+  const act = el('div', 'act');
   const ps = el('span', 'slot pourslot');
   pourAgainBtn(ps, p, back);
-  r.appendChild(ps);
+  act.appendChild(ps);
   const rs = el('span', 'slot rateslot');
   if (x.kind === 'pour' && L.scoreKey(x)) {
-    rs.appendChild(scoreIcon(L.scoreKey(x), back, x.label));
+    rs.appendChild(scoreIcon(L.scoreKey(x), back, x.label, L.scoreWas(x)));
   }
-  r.appendChild(rs);
+  act.appendChild(rs);
+  r.appendChild(act);
   r.appendChild(histDropBtn(x));
 }
 
@@ -60828,7 +60957,7 @@ function lineupRow(rec, sl, one, grp, isNext) {
      an eighth child would take an eighth track, which is what a row of this
      shape cannot spare. A note nothing announces is a note nobody opens the
      row to find, which is the fault a parked conversation had. */
-  r.appendChild(el('div', 'st', [sc ? sc + ' \u00b7 ' + L.SCORE_SAY[sc] : '',
+  r.appendChild(el('div', 'st', [L.scoreSay(sc),
     sl.note ? 'noted' : ''].filter(Boolean).join(' \u00b7 ')));
   const act = el('div', 'act');
   if (isNext) {
@@ -62813,16 +62942,15 @@ function lineupDueCard(host) {
    bottle nobody holds has nowhere to go, and saying so in the cursor and
    to a screen reader is the difference between a control and a label. */
 function openPourRow(r, x, p) {
-  const rec = p ? null : L.lineupOfPour(x, lineupsAll());
-  if (!p && !rec) {
-    r.disabled = true;
-    r.title = 'Poured out \u2014 there is no bottle here to open';
-    return;
-  }
-  r.onclick = () => {
-    if (p) { showBottle(p.k); return; }
-    lineupOpen(rec, x.slot);
-  };
+  const rec = L.lineupOfPour(x, lineupsAll());
+  if (rec) { r.onclick = () => lineupOpen(rec, x.slot); return; }
+  if (p) { r.onclick = () => showBottle(p.k); return; }
+  /* A ROW THAT OPENS NOTHING MUST ALSO HOLD NOTHING: disabling a <button>
+     disables every control inside it, so the Pour beside it would be dead.
+     pourRowBottle is what decides both, and a row with a bottle is never
+     disabled. */
+  r.disabled = true;
+  r.title = 'Poured out \u2014 there is no bottle here to open';
 }
 
 
@@ -63291,7 +63419,7 @@ function renderHistory(host, compact, withX) {
       r.appendChild(left);
       // No date: on a glance at the last three, the dates say nothing. The dated
       // record is on Taste.
-      pourAgainBtn(r, p, () => renderHistory(box, true, withX));
+      pourAgainBtn(r, pourRowBottle(x), () => renderHistory(box, true, withX));
       /* And a way to take it back: one tap to record is one tap to record by
          mistake, so removal lives wherever the log does. */
       if (withX) {
@@ -63324,7 +63452,7 @@ function renderHistory(host, compact, withX) {
         };
         r.appendChild(x2);
       }
-      openPourRow(r, x, p);
+      openPourRow(r, x, pourRowBottle(x));
       list.appendChild(r);
     });
     card.appendChild(list);
@@ -63333,10 +63461,20 @@ function renderHistory(host, compact, withX) {
     return;
   }
 
+  /* A HEADED TABLE, LIKE EVERY OTHER LIST HERE. It borrowed the shelf's
+     seven-column template for five things and was the one list in the app
+     with no head, which is why its columns said nothing and the X sat in a
+     track of its own ("Should that be a more formal table?"). */
+  const head = el('div', 'listhead hcols');
+  head.appendChild(el('b', null, 'Bottling'));
+  head.appendChild(el('b', null, 'Poured'));
+  head.appendChild(el('b', null, 'Score'));
+  head.appendChild(el('b', null, ''));
+  card.appendChild(head);
   const list = el('div', 'recent');
   rows.slice(0, 60).forEach(x => {
     const p = prod(x.k);
-    const r = el('button', 'item cols7 ' + (p ? typeClass(p) : ''));
+    const r = el('button', 'item hcols ' + (p ? typeClass(p) : ''));
     const left = el('div');
     // One line: a long name took three, and the log is one word wide.
     const nm = el('div', 'nm oneline');
@@ -63345,8 +63483,8 @@ function renderHistory(host, compact, withX) {
     left.appendChild(nm);
     if (x.ctx) left.appendChild(el('div', 'sub', x.ctx));
     r.appendChild(left);
-    histRowActs(r, x, p, box);
-    openPourRow(r, x, p);
+    histRowActs(r, x, pourRowBottle(x), box);
+    openPourRow(r, x, pourRowBottle(x));
     list.appendChild(r);
   });
   card.appendChild(list);
@@ -71002,7 +71140,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.50</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.51</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

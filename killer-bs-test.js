@@ -39781,10 +39781,36 @@ sec('\u00a7383 a lineup');
      name either: a calendar sample, a bar's measure and last year's card
      are three whiskies, and one shared score let the last opinion
      overwrite the rest. */
-  eq('a glass says what it used to be scored under, from its card',
-    L.lineupScoreWas(own, 0, catalog, bottles), 'away:lagavulin 16');
+  /* THE SHELF IS WHAT THE OLD KEY WAS BUILT FROM for a bottling you own,
+     because that is what L.awayPour answered with the shelf handed in.
+     Asking only for the away: form lost every score on exactly those
+     glasses ("the lineup should retain ratings for the ones on my
+     shelf"). */
+  eq('a glass whose name is on your shelf was scored under the shelf key',
+    L.lineupScoreWas(own, 0, catalog, bottles), 'Lagavulin 16 @ 86.0');
+  eq('and one you do not own was scored under its name',
+    L.lineupScoreWas(Object.assign({}, own, { id: 'u1:5' }), 1,
+      catalog, bottles), 'away:nothing i own');
   eq('and a slot that does not exist has no fallback',
     L.lineupScoreWas(own, 9, catalog, bottles), '');
+  eq('a log row of a glass falls back to the key it was logged with',
+    L.scoreWas({ ln: 'Bar night', slot: 0, k: 'Lagavulin 16 @ 86.0' }),
+    'Lagavulin 16 @ 86.0');
+  eq('and to its name where it was logged without one',
+    L.scoreWas({ ln: 'Bar night', slot: 0, away: 'Lagavulin 16 Year' }),
+    'away:lagavulin 16');
+  eq('a score reads as its number and its word', L.scoreSay(4), '4 \u00b7 Good');
+  eq('and nothing at all for a value that is not a rung', L.scoreSay(0), '');
+  /* THE BOTTLE A LOG ROW CAN POUR, which is not whether this glass came out
+     of it: "a bottle is a bottle - the pour history is about what I poured,
+     my bottle or otherwise." */
+  eq('a pour out naming a bottling you own answers that bottle',
+    (L.pourMine({ away: 'Lagavulin 16 Year' }, catalog, bottles, null) || {}).k,
+    'Lagavulin 16 @ 86.0');
+  eq('and one naming nothing you own answers nothing',
+    L.pourMine({ away: 'Nothing I Own' }, catalog, bottles, null), null);
+  eq('and a pour with no name and no key answers nothing',
+    L.pourMine({}, catalog, bottles, null), null);
   eq('a slot key is the card and the number', L.lineupSlotKey('Bar night', 0),
     'ln:bar night:0');
   eq('and nothing without a card', L.lineupSlotKey('', 0), '');
