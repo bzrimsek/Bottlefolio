@@ -1145,6 +1145,15 @@ const askBlock = (() => {
    relabels or clamps - but they are listed rather than reasoned about,
    because the point is to catch the NEXT one. */
 const TWO_DOORS_OK = [
+  /* WHICH GLASS IS DUE, AND THE WHOLE LIST OF THEM. L.lineupSlots is every
+     slot a card holds and is what draws the list; L.lineupDue is the one
+     that comes next, which is a different question and was being decided in
+     two screens at once - the Taste tab and the card on Home - so one could
+     offer a glass the other called drunk. It answers with the slot rather
+     than only its number because every caller needs both, and getting it
+     from the list a second time at each call site is the copy this allowance
+     is cheaper than. */
+  'lineupDue>lineupSlots',
   /* A SECOND QUESTION, NOT A SECOND ANSWER. L.setState stays the one place
      that writes a bottle's status, and L.setLock asks it to. They are not
      one question: the stage slider asks where a bottle is along sealed to

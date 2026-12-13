@@ -39938,6 +39938,32 @@ sec('\u00a7383 a lineup');
      easier exactly where the guessing is hardest, which is the dear end -
      a quarter either way accepted $60 on an $80 bottle and called it a
      win. Flat, it is 13% either way at the catalogue's median. */
+  /* THE GLASS THAT IS DUE, AND THE CARD A LOGGED GLASS CAME FROM. */
+  const lnp = { id: 'ln1', title: 'Saints and Sinners', days: 2, at: '',
+    pours: [{ name: 'One' }, { name: 'Two' }] };
+  eq('the glass that is due is the first on an untouched card',
+    (L.lineupDue(lnp, {}) || {}).i, 0);
+  eq('and it carries the slot, not only its number',
+    ((L.lineupDue(lnp, {}) || {}).slot || {}).name, 'One');
+  eq('a card with every glass drunk is due nothing',
+    L.lineupDue(lnp, { ln1: { 0: { at: '2026-12-01' },
+      1: { at: '2026-12-02' } } }), null);
+
+  eq('a logged glass finds the card it came from by the name it printed',
+    (L.lineupOfPour({ ln: 'Saints and Sinners', slot: 1 }, [lnp]) || {}).id,
+    'ln1');
+  eq('a glass naming no card finds none',
+    L.lineupOfPour({ slot: 1 }, [lnp]), null);
+  /* TWO CARDS OF ONE TITLE IS A QUESTION THIS CANNOT ANSWER, and opening
+     the wrong evening is worse than opening none. */
+  eq('and two cards of one title answer nothing rather than one of them',
+    L.lineupOfPour({ ln: 'Saints and Sinners' },
+      [lnp, Object.assign({}, lnp, { id: 'ln2' })]), null);
+  /* A CARD PUT DOWN IS NOT A DESTINATION. */
+  eq('a card that was put down is not opened by its old glasses',
+    L.lineupOfPour({ ln: 'Saints and Sinners' },
+      [Object.assign({}, lnp, { off: 1 })]), null);
+
   /* THE WORDS THAT SAY WHICH BOTTLING. A card spells a bottling its own
      way and an exact name was the only rung a claim about a shelf was
      allowed, so a Green Spot somebody owns read as one they do not. */

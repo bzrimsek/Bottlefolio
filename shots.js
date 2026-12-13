@@ -214,6 +214,30 @@ const LINEUP_FIXTURE = `(() => {
   const pours = all.slice(0, 12).map(p => ({ name: p.name, k: p.k,
     sub: p.sub, proof: p.proof, msrp: p.msrp }));
   if (pours.length < 6) return 'SETUP had no owned bottlings to build a card from';
+  /* AND THE FIRST SLOT IS SPELLED THE WAY A CARD SPELLS IT - shorter than
+     the shelf's own row and carrying no key - because a fixture built from
+     exact shelf names cannot tell a working guard from a broken one. Want
+     is refused for an exact name by L.ownsIt whatever this screen does, so
+     the mutant that offers it passed. This is BZ's real case: a card row
+     that IS a bottle on the shelf and does not read like one. */
+  const short = all.map(p => {
+    const w = L.bottlingWords(p.name);
+    for (let n = 2; n < w.length; n++) {
+      const part = w.slice(0, n);
+      const hits = all.filter(q => {
+        const qw = L.bottlingWords(q.name);
+        return part.every(x => qw.indexOf(x) >= 0);
+      });
+      if (hits.length === 1) return { say: part.join(' '), of: p.name };
+    }
+    return null;
+  }).filter(Boolean)[0];
+  if (!short) return 'SETUP found no bottling a card could abbreviate';
+  if (L.ownsIt(short.say, S.catalog, S.bottles)) {
+    return 'SETUP abbreviation still reads as owned, so Want is refused '
+      + 'by the wishlist rule and this sheet proves nothing';
+  }
+  pours[0] = { name: short.say };
   const rec = L.lineupNew({ title: 'Saints and Sinners', days: 12,
     pours: pours, blind: true, ask: ['type', 'proof', 'price'] });
   if (!rec) return 'SETUP could not build the lineup';
@@ -1985,6 +2009,21 @@ async function drawScreen(p, entry) {
           + 'names none of them');
       } else {
         ok(name + ' says a revealed bottling is one you own');
+      }
+      /* AND IT DOES NOT OFFER TO BUY WHAT YOU ALREADY HAVE. The sheet said
+         "On your shelf" and drew Want two lines below it - the screen
+         contradicting itself, which no contrast, type or tap check can
+         see. The fixture owns every bottling on the card, so Want must be
+         absent from this sheet entirely. */
+      const wants = await p.evaluate(() => Array.prototype.slice.call(
+        document.querySelectorAll('#modal button'))
+        .filter(b => b.textContent.trim() === 'Want').length);
+      if (wants) {
+        bad(name + ' offers Want for a bottle already on the shelf',
+          'the sheet says it is on your shelf and offers to put it on the '
+          + 'shopping list ' + wants + ' line(s) below');
+      } else {
+        ok(name + ' does not offer Want for a bottle you already own');
       }
     }
     await p.evaluate(() => { try { closeModal(); } catch (e) {} });

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.43  Build 2026-12-13 09:53 AM ET
+     Version : v2.10.44  Build 2026-12-13 10:16 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.44  2026-12-13  The lineup row is three states and nothing else, and a glass you had poured opened nothing.
 // v2.10.43  2026-12-13  A bottle on the shelf read as one he did not own, because an exact name was the only rung a claim about a shelf was allowed.
 // v2.10.42  2026-12-13  The rating moved to the blind side, beside the guesses.
 // v2.10.41  2026-12-12  A pour shared with buddies reached nobody, and two logs of one evening disagreed about its order.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.37  2026-12-12  AN EXPLICIT WAY BACK TO THE LINEUP ("we need an explicit way back to the lineup").
 // v2.10.36  2026-12-12  THE SCORE RUNGS DID NOT LIGHT UP THE ANSWER ("the what did you make of it button not lighting up the answer"), reported from a real pour on a lineup…
 // v2.10.35  2026-12-12  THE SHEET SCROLLED SIDEWAYS AND THE WRAPPER WAS WHAT WOULD NOT SHRINK.
-// v2.10.34  2026-12-12  EVERY VALUE ON A LINEUP CARD CAN BE EDITED ("I would need to edit all values on the lineup card").
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4007,8 +4007,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.43';
-const BUILD_TIME  = '2026-12-13 09:53 AM ET';
+const APP_VERSION = '2.10.44';
+const BUILD_TIME  = '2026-12-13 10:16 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10989,7 +10989,7 @@ L.FEATURES = [
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Lineup', src: 'Taste, under the title',
-    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card reads it once and every bottling on it is held from the start; Type the list is the same sheet with nothing filled in, for a card a bar reads out or one that arrived as text. Either way what the card holds is an editable list of names, one a line, so a misread name is corrected and a missing one added before anything is written rather than by starting over, so a score given on day 7 lands on the real whisky rather than on a name you had to type. What each one is sits under that list, a line a bottling, and holds the three things a blind glass is guessed on — its type, its proof and its price. A photograph fills them in where the card printed them, and you can change any of them or fill one the card never said, because a guess is graded against these and a figure read wrongly marks you wrong on a glass you called right. A box left empty says nothing rather than storing a blank, and the app fills what it can from its own library for a bottling it recognises. Names are edited in the list above, not here. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Guess before each reveal picks which of Type, Proof and Price each blind glass asks you for before it says what it is \u2014 the three are off unless you turn them on, they are greyed when Blind is off since a guess about a name already on the row is not a guess, and the reveal then tells you how close you were and the card keeps a running tally. Proof is answered in the five bands the app filters by rather than to the point, and Price is judged against the maker\u2019s price within $10 either way; a bottling the app holds no price for leaves that guess unjudged rather than counting it wrong, so the tally counts only what could be judged. What you make of it is asked on that same blind sheet, beside the guesses \u2014 the five rungs are there before the name is, because an opinion formed after you know what you are drinking is an opinion about the label. It is not a guess and is not tallied: there is no right answer. The reveal still draws the rungs, with yours marked, so you can change your mind \u2014 a blind glass is often a bottling nobody owns, and that sheet is then the only door its score has. What you guessed is yours, like your score and your note. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. The reveal also says whether the bottling is one you own and which buddies hold it, which is the question a blind glass leaves hanging - it is read off your shelf and the shelves they have shared, and it says nothing at all when nobody has it. Back to the lineup sits at the foot of that sheet, because it is the longest one here — the verdict, the five rungs, Want and a note box — and its only way out was the × at the very top, so writing a note meant scrolling back up to leave. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses. Edit the card reopens that same sheet on a lineup already running, because a card is read by a machine from a photograph and is sometimes wrong — a name misread, a bottling missed, a pace that turned out not to suit. Everything moves, the card included, and a glass you have already poured moves with it: progress is kept by slot number, so a bottling still on the card keeps its record at its new place and one you take off loses it. Nothing already drunk is re-judged, because a glass is graded against the facts the pour itself carries. Start over puts the whole lineup down for good, on every device and for everybody you shared it with; what you have already poured stays in your history as the pours out that they were. Both are drawn only on a lineup you built — somebody else’s is theirs.' },
+    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card reads it once and every bottling on it is held from the start; Type the list is the same sheet with nothing filled in, for a card a bar reads out or one that arrived as text. Either way what the card holds is an editable list of names, one a line, so a misread name is corrected and a missing one added before anything is written rather than by starting over, so a score given on day 7 lands on the real whisky rather than on a name you had to type. What each one is sits under that list, a line a bottling, and holds the three things a blind glass is guessed on — its type, its proof and its price. A photograph fills them in where the card printed them, and you can change any of them or fill one the card never said, because a guess is graded against these and a figure read wrongly marks you wrong on a glass you called right. A box left empty says nothing rather than storing a blank, and the app fills what it can from its own library for a bottling it recognises. Names are edited in the list above, not here. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Guess before each reveal picks which of Type, Proof and Price each blind glass asks you for before it says what it is \u2014 the three are off unless you turn them on, they are greyed when Blind is off since a guess about a name already on the row is not a guess, and the reveal then tells you how close you were and the card keeps a running tally. Proof is answered in the five bands the app filters by rather than to the point, and Price is judged against the maker\u2019s price within $10 either way; a bottling the app holds no price for leaves that guess unjudged rather than counting it wrong, so the tally counts only what could be judged. What you make of it is asked on that same blind sheet, beside the guesses \u2014 the five rungs are there before the name is, because an opinion formed after you know what you are drinking is an opinion about the label. It is not a guess and is not tallied: there is no right answer. The reveal still draws the rungs, with yours marked, so you can change your mind \u2014 a blind glass is often a bottling nobody owns, and that sheet is then the only door its score has. What you guessed is yours, like your score and your note. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. The reveal also says whether the bottling is one you own and which buddies hold it, which is the question a blind glass leaves hanging - it is read off your shelf and the shelves they have shared, and it says nothing at all when nobody has it. Back to the lineup sits at the foot of that sheet, because it is the longest one here — the verdict, the five rungs, Want and a note box — and its only way out was the × at the very top, so writing a note meant scrolling back up to leave. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses. Edit the card reopens that same sheet on a lineup already running, because a card is read by a machine from a photograph and is sometimes wrong — a name misread, a bottling missed, a pace that turned out not to suit. Everything moves, the card included, and a glass you have already poured moves with it: progress is kept by slot number, so a bottling still on the card keeps its record at its new place and one you take off loses it. Nothing already drunk is re-judged, because a glass is graded against the facts the pour itself carries. The row above the card is three things and nothing else: the cards you are drinking, each its own chip; History, holding every one you have finished; and + for a new one. A card leaves the row the moment its last glass is poured and History lights instead, with the card still on the screen \u2014 so finishing one is a move you can see rather than a card that vanishes, and a finished card is never a chip of its own beside the ones you are still drinking. A lineup with a glass left also draws a card on Home, above the shelf\u2019s story, because an advent calendar is drunk a day at a time and the first screen said nothing about it; the card names no whisky on a blind lineup, so the thing that tells you a glass is waiting cannot spoil it. And a glass in Recent pours opens the glass it was, where its score and note are \u2014 a lineup pour carries no bottle of yours to open, so those rows did nothing at all. Start over puts the whole lineup down for good, on every device and for everybody you shared it with; what you have already poured stays in your history as the pours out that they were. Both are drawn only on a lineup you built — somebody else’s is theirs.' },
   { term: 'History', src: 'Taste, under the title',
     def: 'A clock rather than the word, because five worded tabs do not fit a phone once Lineup joined them. It says History when you hold it, and reads as History to a screen reader.' },
   { term: 'Who is with you', src: 'Taste, with a guest, above the box',
@@ -14382,6 +14382,37 @@ L.lineupGroups = function (all, mine) {
 };
 
 /* HOW FAR THIS ACCOUNT HAS GOT. Its own, never the room's. */
+/* THE GLASS THAT IS DUE, OR NOTHING. Which slot comes next and what that
+   slot is are one decision, and the Taste tab and the card on Home both
+   ask it - two places deciding what "next" means is how one of them comes
+   to offer a glass the other says is drunk. */
+L.lineupDue = function (rec, mine) {
+  const i = L.lineupNext(rec, mine);
+  if (i < 0) return null;
+  const slot = L.lineupSlots(rec, mine)[i];
+  return slot ? { i: i, slot: slot } : null;
+};
+
+/* THE LINEUP A LOGGED GLASS CAME FROM. A glass is logged as an away pour,
+   so it carries no catalogue key and a history row had nothing to open -
+   every row of a twelve-day card was a dead button, which is what a row
+   drawn as a <button> cannot say for itself.
+
+   BY TITLE, because `ln` is what L.lineupPour stamps and what the row
+   already prints; the id is not on the record and putting it there now
+   would leave every glass already poured unreachable. EXACTLY ONE or
+   nothing, the rule two guests of one name follow - two cards of one title
+   is a question this cannot answer, and opening the wrong evening is worse
+   than opening none. A card that has been put down is not a destination,
+   which L.lineupOk already decides. */
+L.lineupOfPour = function (entry, all) {
+  const want = String((entry || {}).ln || '').trim();
+  if (!want) return null;
+  const hit = (all || []).filter(r => L.lineupOk(r)
+    && String(r.title || '').trim() === want);
+  return hit.length === 1 ? hit[0] : null;
+};
+
 L.lineupProgress = function (rec, mine) {
   const all = L.lineupSlots(rec, mine);
   return { done: all.filter(x => x.tasted).length, of: all.length };
@@ -48116,6 +48147,12 @@ function renderHome() {
     box.appendChild(keep);
   }
 
+  /* A LINEUP RUNNING IS THE ONE THING ON HOME THAT IS DUE TODAY, so it
+     sits above the story: an advent calendar is drunk a day at a time and
+     a twelve-day card said nothing on the first screen, while its glasses
+     piled up in Recent pours with nothing to open. */
+  lineupDueCard(box);
+
   /* The story the shelf tells, above the numbers. Templating only: every
      judgment and figure comes from L.shelfPortrait (rule 30). */
   homePortrait(box);
@@ -60466,22 +60503,29 @@ function renderLineup() {
     const live = all.filter(r => L.lineupNext(r, S.lineupMine) >= 0)[0];
     LINEUP.open = (live || all[0]).id;
   }
-  /* EXACTLY ONE OPEN WITH THE PAGE BELOW BELONGING TO IT is a tab row,
-     so it is drawn by the one door that draws every tab row here.
+  /* THREE STATES AND NOTHING ELSE: the cards you are drinking, the ones
+     you have finished, and a new one. A lineup is one of exactly those,
+     and the row is how you move between them.
 
-     ONLY THE CARDS WITH A GLASS LEFT. A finished one is a record and sits
-     behind a Finished chip, because this row is how somebody chooses what
-     to pour from - and the OPEN card is always on the row even when it is
-     a finished one, or reading an old card strands you on a tab nothing
-     draws. The last chip starts another, which lived under the whole slot
-     list until now: twelve rows to scroll past to begin a thirteenth. */
+     A FINISHED CARD IS NEVER A CHIP OF ITS OWN. The first version pinned
+     the open one onto the row so that reading an old card could not strand
+     you - and that put a card reading "12 of 12 tasted" on the row BESIDE
+     a Finished chip holding a different one, which is two finished cards
+     in two places and the confusion the grouping existed to remove.
+     Selecting History instead says where you are, and the card below still
+     draws, so nothing strands. Pouring the last glass of a card therefore
+     moves it off the row and lights History, with the card still on the
+     screen: the move is visible rather than a disappearance.
+
+     The last chip starts another, which lived under the whole slot list
+     until now: twelve rows to scroll past to begin a thirteenth. */
   const grp = L.lineupGroups(all, S.lineupMine);
   const rec = all.filter(r => r.id === LINEUP.open)[0];
-  const onRow = grp.live.slice();
-  if (rec && onRow.indexOf(rec) < 0) onRow.push(rec);
-  const table = onRow.map(r => [r.id, L.tabLabel(r.title, L.LINEUP_TAB_MAX)]);
+  const past = !!rec && grp.done.indexOf(rec) >= 0;
+  const table = grp.live.map(r =>
+    [r.id, L.tabLabel(r.title, L.LINEUP_TAB_MAX)]);
   if (grp.done.length) {
-    table.push(['\u0000done', 'Finished (' + grp.done.length + ')']);
+    table.push(['\u0000done', 'History (' + grp.done.length + ')']);
   }
   /* A MARK RATHER THAN A WORD, the way History is on the row above. "+ New
      card" is 92px of a 358px row and it is the LAST chip, so it is the
@@ -60493,15 +60537,15 @@ function renderLineup() {
     + '<path d="M11 5.5v11M5.5 11h11"/></svg>']);
   const row = el('div', 'chiprow');
   box.appendChild(row);
-  tabChips(row, table, LINEUP.open, id => {
+  tabChips(row, table, past ? '\u0000done' : LINEUP.open, id => {
     if (id === '\u0000new') { lineupNewPick(); return; }
     if (id === '\u0000done') { lineupDonePick(grp.done); return; }
     LINEUP.open = id;
     renderLineup();
   });
   box.appendChild(lineupHead(rec));
-  const next = L.lineupNext(rec, S.lineupMine);
-  if (next >= 0) box.appendChild(lineupNextCard(rec, next));
+  const due = L.lineupDue(rec, S.lineupMine);
+  if (due) box.appendChild(lineupNextCard(rec, due.i));
   lineupList(box, rec);
 }
 
@@ -60725,8 +60769,13 @@ function lineupOpen(rec, i) {
     if (bits.length) m.appendChild(el('div', 'src', bits.join(' \u00b7 ')));
     /* AND WHETHER IT CAN BE POURED AGAIN. */
     const hold = L.lineupHolders(rec.pours[i], S, SHARED.shelves, refBrands());
-    const say = L.lineupHolderSay(hold, hold.uids.map(buddyName));
-    if (say) m.appendChild(el('div', 'src', say));
+    const whoHas = hold.uids.map(buddyName);
+    /* A BOTTLE OF YOURS SAYS SO WHERE Want WOULD HAVE BEEN, below; up here
+       the line carries only the buddies, or the same fact is on the screen
+       twice. */
+    const elseSay = L.lineupHolderSay({ yours: false, uids: hold.uids },
+      whoHas);
+    if (elseSay) m.appendChild(el('div', 'src', elseSay));
     /* THE REVEAL KEEPS THE RUNGS so an opinion can still be revised - a
        blind glass is often a bottling nobody owns, and this sheet is then
        the only door its score has. What moved is where it is FIRST asked:
@@ -60744,10 +60793,33 @@ function lineupOpen(rec, i) {
       b.onclick = () => lineupLog(rec, i);
       acts.appendChild(b);
     }
-    const w = wishOfferBtn(sl.name, 'Poured in ' + rec.title + '.',
-      'Want', 'btn', rec.title, null);
+    /* AND Want IS NOT OFFERED FOR A BOTTLE YOU ALREADY HAVE. The sheet
+       printed "On your shelf" and offered to put it on the shopping list
+       two lines below, which is the screen contradicting itself - and it
+       is the SAME answer, so it is read off `hold` rather than asked of a
+       second door (30d). L.awayWishable would have refused it too, had it
+       been able to tell that a card's spelling of a bottling is a bottle
+       on the shelf; that is what L.bottlingWords settles one floor down,
+       and this screen already holds the answer. */
+    const w = hold.yours ? null
+      : wishOfferBtn(sl.name, 'Poured in ' + rec.title + '.',
+        'Want', 'btn', rec.title, null);
     if (w) acts.appendChild(w);
     if (acts.childNodes.length) m.appendChild(acts);
+    /* IT TAKES Want's PLACE AND ITS WEIGHT. A faint line above the rungs
+       is not where somebody looks for whether they own the whisky they
+       have just been told the name of; the app's settled-fact block is. */
+    if (hold.yours) {
+      const own = el('div', 'warn ok');
+      own.style.marginTop = '10px';
+      own.appendChild(el('b', null, 'On your shelf'));
+      if (whoHas.length) {
+        own.appendChild(document.createTextNode(' \u00b7 '
+          + L.andList(whoHas)
+          + (whoHas.length === 1 ? ' has it too' : ' have it too')));
+      }
+      m.appendChild(own);
+    }
     m.appendChild(lineupNoteBox(rec, i, sl));
     m.appendChild(el('div', 'src', 'Yours alone. Nobody else in the lineup '
       + 'sees your score or your note.'));
@@ -62586,6 +62658,62 @@ function shelfHeading(rows, types) {
       + (types ? ' · ' + types + ' types' : '');
 }
 
+/* THE LINEUP STILL RUNNING, on Home. Only a card with a glass left: a
+   finished one is a record and belongs where records are, and drawing it
+   here would put a dead row on the first screen for ever.
+
+   IT NAMES NO WHISKY ON A BLIND CARD. L.lineupSlotSay is the one door that
+   says what a slot is called, and on a blind lineup that is the day rather
+   than the bottling - so the card that tells you a glass is waiting cannot
+   be the thing that spoils it. */
+function lineupDueCard(host) {
+  const live = L.lineupGroups(lineupsAll(), S.lineupMine).live;
+  if (!live.length) return;
+  live.slice(0, 2).forEach(rec => {
+    const due = L.lineupDue(rec, S.lineupMine);
+    if (!due) return;
+    const sl = due.slot;
+    const pr = L.lineupProgress(rec, S.lineupMine);
+    const card = el('div', 'sheet');
+    const hd = el('div', 'hdr');
+    hd.appendChild(el('h3', null, rec.title || 'Your lineup'));
+    card.appendChild(hd);
+    card.appendChild(el('div', 'sub', L.lineupSlotSay(rec, sl)
+      + ' \u00b7 ' + pr.done + ' of ' + pr.of + ' poured'));
+    const b = el('button', 'btn wide btn-gold',
+      sl.hidden ? 'Pour the next glass' : 'Pour ' + sl.name);
+    b.type = 'button';
+    b.style.marginTop = '10px';
+    b.onclick = () => lineupOpen(rec, due.i);
+    card.appendChild(b);
+    host.appendChild(card);
+  });
+}
+
+/* WHAT A LOGGED POUR OPENS. A row with a catalogue key opens its bottle;
+   a lineup glass has no key, because it is logged as an away pour, so it
+   opens the glass it was - which is where its score, its note and what it
+   turned out to be all live. Spelling it at both call sites would be one
+   decision written twice (30d), and the compact list on Home and the full
+   log on Taste are exactly the two that must not disagree about what
+   tapping a row does.
+
+   A ROW THAT OPENS NOTHING IS NOT DRAWN AS A BUTTON. An away pour of a
+   bottle nobody holds has nowhere to go, and saying so in the cursor and
+   to a screen reader is the difference between a control and a label. */
+function openPourRow(r, x, p) {
+  const rec = p ? null : L.lineupOfPour(x, lineupsAll());
+  if (!p && !rec) {
+    r.disabled = true;
+    r.title = 'Poured out \u2014 there is no bottle here to open';
+    return;
+  }
+  r.onclick = () => {
+    if (p) { showBottle(p.k); return; }
+    lineupOpen(rec, x.slot);
+  };
+}
+
 /* LATELY, under Recent pours on Home: a short paragraph on
    what you have been drinking, written from your last few sessions
    (L.latelySessions) and kept on the account until a pour changes it. */
@@ -63084,7 +63212,7 @@ function renderHistory(host, compact, withX) {
         };
         r.appendChild(x2);
       }
-      r.onclick = () => { if (p) showBottle(p.k); };
+      openPourRow(r, x, p);
       list.appendChild(r);
     });
     card.appendChild(list);
@@ -63106,7 +63234,7 @@ function renderHistory(host, compact, withX) {
     if (x.ctx) left.appendChild(el('div', 'sub', x.ctx));
     r.appendChild(left);
     histRowActs(r, x, p, box);
-    r.onclick = () => { if (p) showBottle(p.k); };
+    openPourRow(r, x, p);
     list.appendChild(r);
   });
   card.appendChild(list);
@@ -70762,7 +70890,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.43</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.44</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

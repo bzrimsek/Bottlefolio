@@ -7603,6 +7603,91 @@ function step(n) {
     }
   }
 
+  step('a lineup due shows on Home and its glasses open');
+  /* SCREEN CODE, SO THE SUITE SEES NONE OF IT (rule 30). A card running
+     said nothing on the first screen while its glasses piled up in Recent
+     pours as rows that did NOTHING when tapped - a lineup glass is logged
+     as an away pour, so it carries no catalogue key and the row's only
+     action was to open a bottle that is not there. All 408 layout checks
+     passed over both, correctly: a control nobody drew is not a bad mark. */
+  {
+    const out = await page.evaluate(() => {
+      const keep = { lineups: S.lineups, mine: S.lineupMine,
+        open: LINEUP.open, history: S.history.slice() };
+      try {
+        const rec = L.lineupNew({ title: 'Walk Due', days: 2, blind: true,
+          ask: [], pours: [{ name: 'Due A' }, { name: 'Due B' }] });
+        if (!rec) return { why: 'the engine would not build the lineup' };
+        S.lineups = { 'walk:3': rec };
+        S.lineupMine = {};
+        renderHome();
+        const home = document.getElementById('homeBody') || document;
+        const cards = Array.prototype.slice.call(
+          home.querySelectorAll('.sheet'));
+        const card = cards.filter(c =>
+          c.textContent.indexOf('Walk Due') >= 0)[0];
+        if (!card) return { why: 'no card on Home for a lineup with a '
+          + 'glass left', keep: keep };
+        /* AND IT MUST NOT NAME THE WHISKY on a blind card: the thing that
+           tells you a glass is waiting cannot be the thing that spoils it. */
+        const spoiled = card.textContent.indexOf('Due A') >= 0;
+        const go = Array.prototype.slice.call(card.querySelectorAll('button'))
+          .filter(b => /Pour/.test(b.textContent))[0];
+        if (!go) return { why: 'the Home card offered nothing to press',
+          keep: keep };
+        go.click();
+        const opened = !!document.querySelector('.overlay.on');
+        closeModal();
+
+        /* AND A LOGGED GLASS OPENS THE GLASS IT WAS. */
+        const e = L.lineupPour(Object.assign({ id: 'walk:3' }, rec), 0,
+          S.catalog, S.bottles, null);
+        if (!e) return { why: 'the engine would not log the glass',
+          keep: keep };
+        S.history.unshift(e);
+        const hist = document.getElementById('homeHist')
+          || document.getElementById('homeBody') || document;
+        renderHome();
+        const rows = Array.prototype.slice.call(
+          document.querySelectorAll('#homeBody .recent .item'));
+        const mine2 = rows.filter(r =>
+          r.textContent.indexOf('Walk Due') >= 0)[0];
+        if (!mine2) return { why: 'the glass is not in Recent pours',
+          keep: keep };
+        const dead = mine2.disabled;
+        mine2.click();
+        const glass = !!document.querySelector('.overlay.on');
+        closeModal();
+        return { card: true, spoiled: spoiled, opened: opened,
+          dead: dead, glass: glass, keep: keep, host: !!hist };
+      } catch (e) { return { why: 'threw: ' + e.message, keep: keep }; }
+    });
+    await page.evaluate(k => {
+      if (!k) return;
+      S.lineups = k.lineups; S.lineupMine = k.mine; LINEUP.open = k.open;
+      S.history = k.history;
+      renderHome();
+    }, out.keep || null);
+    if (out.why) failures.push('lineup on Home: ' + out.why);
+    else {
+      if (out.spoiled) {
+        failures.push('lineup on Home: the card names the whisky of a '
+          + 'BLIND glass before it is poured');
+      }
+      if (!out.opened) {
+        failures.push('lineup on Home: pressing the card opened nothing');
+      }
+      if (out.dead) {
+        failures.push('lineup on Home: the glass in Recent pours is a dead '
+          + 'button \u2014 a lineup pour has no bottle of yours to open');
+      }
+      if (!out.glass) {
+        failures.push('lineup on Home: tapping the logged glass opened '
+          + 'nothing');
+      }
+    }
+  }
+
   step('a lineup can be edited and put down');
   /* THE WHOLE OF IT IS SCREEN CODE AND THE SUITE CAN SEE NONE OF IT (rule
      30): the two controls, the sheet opening on a record that exists, the
