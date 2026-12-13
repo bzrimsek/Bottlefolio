@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,761 assertions
+node killer-bs-test.js    # 9,772 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 156 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -3012,6 +3012,39 @@ apart separated them.
   it. The mutants are the progress not moving, the id being minted again,
   the key being deleted rather than stamped, and `lineupOk` ignoring the
   stamp.
+
+**AND THE READ CAME BACK IN THE CARD'S WORDS, NOT THE APP'S** (2026-12-12,
+found by sending BZ's real card through the LIVE service after the build that
+asked it for a price). The price came back on all twelve rows, which is what
+that build was for — and **`L.lineupFromRead` kept 12 rows with 0 carrying
+all three facts.** Two more faults, both invisible to every check here,
+because nothing in this project had ever sent a photograph to the real
+service and read what came back.
+
+- **A CARD PRINTS STRENGTH AS A PERCENTAGE.** *HP: 50.5%* is an ABV, and the
+  reader was asked for `proof`, so it correctly answered **null on all
+  twelve**. `L.parseLookup` has doubled an ABV since it was written — *43 is
+  not a proof, it is 86* — and that rule lived inside it, where a second
+  reader could not reach it. **`L.proofFrom` is the door now**, and the card
+  reader is told to put a printed percentage in `abv` rather than to do the
+  arithmetic itself. **43 in the `proof` field is still taken as a proof**,
+  because 20 to 200 is the band and nothing in a number says which it is —
+  which is exactly why the asking had to move rather than the parsing.
+- **AND A TYPE THE APP DOES NOT KNOW IS NOT A TYPE.** The read answered
+  *single malt scotch*, *irish whiskey*, *blended scotch*, *irish single
+  malt* — **`L.facesOf` settles every one of them to `any`**, measured, so
+  the type could never be guessed on. `L.TYPES` is the vocabulary
+  `L.parseLookup` has always held a lookup to and `L.lineupFromRead` had
+  never asked.
+- **THE VOCABULARY IS SENT, NOT WRITTEN INTO THE SERVICE.** `readShelf` puts
+  `L.TYPES` in the request and `shelf.gs` quotes it back in the prompt, so
+  the day a type is added there is no second list to forget (30d). The
+  service holds none of the app's words.
+- **AND NOTHING HERE COULD HAVE FOUND EITHER.** Every check grades the code
+  against a snapshot; the shape of what the model actually returns is not in
+  any of them, and a fixture built by hand would have carried the app's own
+  vocabulary by construction. The service's item shape is the contract and it
+  was never tested against a real answer.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

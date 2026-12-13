@@ -106,7 +106,7 @@ function readShelf_(req) {
   var shape = '{"items":[{"name":string,"dist":string|null,'
     + '"proof":number|null,"age":number|null,"sub":string|null,'
     + '"pour":string|null,"sure":"high"|"medium"|"low",'
-    + '"fill":number|null,"msrp":number|null}],'
+    + '"fill":number|null,"msrp":number|null,"abv":number|null}],'
     + '"take":string,"read":string}';
 
   var system = [
@@ -130,6 +130,20 @@ function readShelf_(req) {
     'msrp IS A PRICE PRINTED ON THE LIST, in whole currency units: 79.99,',
     'not 7999. Give it ONLY if a price is printed beside that bottling.',
     'Never estimate one, and never carry a price from one line to another.',
+    /* A CARD STATES STRENGTH AS A PERCENTAGE and the app wants US proof.
+       The engine doubles an `abv` for itself, so the honest thing is to
+       report what is printed rather than ask for arithmetic here. */
+    'A PERCENTAGE PRINTED BESIDE A BOTTLING IS AN ABV, however it is',
+    'labelled - "HP: 50.5%", "ABV 46%", "43%". Put that number in abv and',
+    'leave proof null. Use proof only where the list says the word proof.',
+    /* THE APP'S OWN VOCABULARY, SENT WITH THE REQUEST. Without it a read
+       answers the card's wording - "single malt scotch" - which every
+       screen in the app settles to `any`. */
+    (req && Array.isArray(req.types) && req.types.length
+      ? 'sub MUST BE ONE OF THESE EXACT WORDS, or null if none fits: '
+        + req.types.join(', ') + '. A card saying "single malt scotch" is '
+        + 'scotch; "irish whiskey" or "single pot still" is irish.'
+      : ''),
     'Believe that unless the photograph plainly disagrees: they were standing',
     'in front of it and you were not.',
     '',

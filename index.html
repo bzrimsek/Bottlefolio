@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.32  Build 2026-12-12 06:53 PM ET
+     Version : v2.10.33  Build 2026-12-12 07:09 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.33  2026-12-12  THE READ CAME BACK IN THE CARD'S WORDS, NOT THE APP'S.
 // v2.10.32  2026-12-12  THE CARD WAS READ AND THE SHEET THREW THE READING AWAY.
 // v2.10.31  2026-12-12  A STATE IS DRAWN BY NO SCREEN, SO EIGHT GROUNDS WERE MEASURED BY NOTHING.
 // v2.10.30  2026-12-12  The privacy policy had never been rendered by any check, and it was painted in the app's retired palette.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.26  2026-12-11  The price repair puts the figure right rather than throwing it away.
 // v2.10.25  2026-12-11  Edit details works again on the eight facts the library also holds, and a price a hundred times too big is raised as a contradiction.
 // v2.10.24  2026-12-11  A guessed price is judged by a flat $10 band rather than a quarter of the price.
-// v2.10.23  2026-12-11  A blind glass asks you to guess what it is before it tells you, and a tasting card can be typed instead of photographed.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3995,8 +3995,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.32';
-const BUILD_TIME  = '2026-12-12 06:53 PM ET';
+const APP_VERSION = '2.10.33';
+const BUILD_TIME  = '2026-12-12 07:09 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -7166,12 +7166,7 @@ L.parseLookup = function (raw, opts) {
 
   out.name = str(raw.name);
   out.dist = str(raw.dist || raw.distillery, 80);
-  out.proof = num(raw.proof, 20, 200);
-  // An ABV came back instead of a proof: 43 is not a proof, it is 86.
-  if (out.proof === null) {
-    const abv = num(raw.abv, 10, 100);
-    if (abv !== null) out.proof = Math.round(abv * 2 * 10) / 10;
-  }
+  out.proof = L.proofFrom(raw.proof, raw.abv);
   const sub = str(raw.sub || raw.type, 40);
   out.sub = sub && L.TYPES.indexOf(sub.toLowerCase()) >= 0 ? sub.toLowerCase() : null;
   out.style = str(raw.style, 40);
@@ -13833,14 +13828,40 @@ L.lineupPaceSay = function (n, days) {
 /* THE POURS A PHOTOGRAPHED CARD GIVES. The shelf read's own shape, narrowed
    to what a lineup keeps - a name is all a card ever promises, and what else
    the reader saw rides along for the catalogue join. */
+/* A STRENGTH, IN US PROOF, FROM WHATEVER WAS GIVEN. A proof in band stands;
+   otherwise an ABV is doubled, because 43 is not a proof, it is 86. Lifted
+   out of L.parseLookup when a second reader needed it: a printed tasting
+   card states strength as a PERCENTAGE - "HP: 50.5%" - so a card read that
+   only took `proof` came back with nothing on every row. */
+L.proofFrom = function (proof, abv) {
+  const band = (v, lo, hi) => {
+    const n = L.toNum(v);
+    return (n !== null && n >= lo && n <= hi) ? n : null;
+  };
+  const p = band(proof, 20, 200);
+  if (p !== null) return p;
+  const a = band(abv, 10, 100);
+  return a === null ? null : Math.round(a * 2 * 10) / 10;
+};
+
 L.lineupFromRead = function (seen) {
   return (((seen || {}).items) || []).map(it => {
     const nm = String((it || {}).name || '').trim();
     if (!nm) return null;
     const row = { name: nm };
     if (it.dist) row.dist = it.dist;
-    if (it.proof) row.proof = it.proof;
-    if (it.sub) row.sub = it.sub;
+    /* A CARD PRINTS STRENGTH AS A PERCENTAGE, so the ABV rule applies here
+       exactly as it does to a lookup answering 43 where it means 86. */
+    const str = L.proofFrom(it.proof, it.abv);
+    if (str !== null) row.proof = str;
+    /* AND A TYPE THE APP DOES NOT KNOW IS NOT A TYPE. A card says "single
+       malt scotch" and this app's word is "scotch", so an unchecked value
+       settles to `any` on every screen and the type can never be guessed
+       on - 0 of 12 on a real card. L.TYPES is the vocabulary L.parseLookup
+       has always held a lookup to. */
+    const sub = String(it.sub || '').toLowerCase().trim();
+    if (sub && L.TYPES.indexOf(sub) >= 0) row.sub = sub;
+
     /* THE PRICE IS ONE OF THE THREE A GLASS IS GUESSED ON and a tasting
        card prints it, so a read that drops it leaves the one question the
        app cannot fall back to the catalogue for. `price` as well, because
@@ -42109,7 +42130,7 @@ L.flightPoured = function (entry) {
    Code.gs states its own build and the two are compared rather than
    assumed. Bump BOTH whenever Code.gs changes; consistency.js fails the
    build if they disagree. */
-L.GS_BUILD = '2.6.15';
+L.GS_BUILD = '2.6.16';
 
 /* THE VERDICT WENT WITH CHECK THE SERVICE. It turned the
    comparison into words for somebody to act on, and the only presser was a
@@ -48362,6 +48383,11 @@ async function readShelf(images, where) {
         JSON.stringify({ mode: 'shelf', where: where,
                          images: [images[i]],
                          maxTokens: L.SHELF_READ_TOKENS,
+                         /* THE APP'S OWN WORDS FOR A CATEGORY, SENT rather
+                            than written into the service: a list typed into
+                            shelf.gs would be a second vocabulary, drifting
+                            the day a type is added (30d). */
+                         types: L.TYPES,
                          mine: mine }), 90000);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       one = await readService(res, 'shelf');
@@ -70295,7 +70321,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.32</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.33</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

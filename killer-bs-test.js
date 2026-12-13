@@ -32553,7 +32553,7 @@ sec('§441 a lookup asks who is asking');
      unanswerable. Only what is actually printed, in whole units, never
      estimated: the app grades somebody against it. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.15');
+    L.GS_BUILD, '2.6.16');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so
@@ -40053,6 +40053,39 @@ sec('\u00a7383 a lineup');
   eq('a card with no price states none',
     L.lineupFromRead({ items: [{ name: 'Lagavulin 16' }] })[0].msrp,
     undefined);
+
+  /* A CARD PRINTS STRENGTH AS A PERCENTAGE. Run against a real card the
+     reader came back with proof null on all twelve rows, because "HP:
+     50.5%" is an ABV and nothing doubled it. L.proofFrom is the one place
+     that rule lives, lifted out of L.parseLookup when a second reader
+     needed it. */
+  eq('a proof in band stands', L.proofFrom(101, null), 101);
+  eq('an ABV is doubled', L.proofFrom(null, 50.5), 101);
+  eq('and a half point survives it', L.proofFrom(null, 46.5), 93);
+  eq('a proof wins where both are given', L.proofFrom(90, 50), 90);
+  /* AND 43 IN THE PROOF FIELD IS TAKEN AS A PROOF, because 20 to 200 is the
+     band and nothing in a number says which it is. That limitation is
+     exactly why the card reader is told to put a printed percentage in abv
+     rather than to do the arithmetic itself. */
+  eq('a low number in the proof field is still a proof',
+    L.proofFrom(43, null), 43);
+  eq('neither given is nothing', L.proofFrom(null, null), null);
+  eq('and nonsense is nothing', L.proofFrom('abc', 'abc'), null);
+  eq('a card read doubles the percentage it printed',
+    L.lineupFromRead({ items: [{ name: 'A', abv: 50.5 }] })[0].proof, 101);
+
+  /* AND A TYPE THE APP DOES NOT KNOW IS NOT A TYPE. The same real card came
+     back with "single malt scotch", "irish whiskey" and "blended scotch",
+     none of which this app's screens settle to anything but `any` - so the
+     type could never be guessed on, 0 of 12. */
+  eq('a type the app knows is kept',
+    L.lineupFromRead({ items: [{ name: 'A', sub: 'Scotch' }] })[0].sub,
+    'scotch');
+  eq('and one it does not know is left unset',
+    L.lineupFromRead({ items: [{ name: 'A', sub: 'single malt scotch' }] })[0]
+      .sub, undefined);
+  eq('an empty type says nothing',
+    L.lineupFromRead({ items: [{ name: 'A', sub: '' }] })[0].sub, undefined);
 
   /* A LINEUP CAN BE PUT DOWN AND STARTED AGAIN. It had ONE write site and
      no door to change or remove it, so a card a machine had misread was

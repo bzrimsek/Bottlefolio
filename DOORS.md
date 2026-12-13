@@ -13,7 +13,7 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1289 |
+| functions | 1290 |
 | tables | 278 |
 | carrying a stated purpose | 1557 |
 
@@ -867,7 +867,7 @@ QUESTION, not the name you were going to use.
 - **`L.lineupDrop`** — PUTTING A LINEUP DOWN
 - **`L.lineupFact`** — THE FACT A GUESS IS GRADED AGAINST
 - **`L.lineupFromLines`** — A TYPED CARD, one bottling a line
-- **`L.lineupFromRead`** — THE POURS A PHOTOGRAPHED CARD GIVES
+- **`L.lineupFromRead`** — _no comment above it_
 - **`L.lineupGuess`** — WHAT YOU SAID IT WAS
 - **`L.lineupKeepFacts`** — WHAT THE CARD ITSELF SAID, put back on a line that still names it.
 - **`L.lineupMark`** — AND MARKING ONE DRUNK
@@ -1169,6 +1169,7 @@ QUESTION, not the name you were going to use.
 - **`L.proofCell`** — A proof as a cell prints it, with a dash where there is none.
 - **`L.proofFaultSay`** — Why a proof is wrong, in the words a repair row prints.
 - **`L.proofFit`** — HOW NEAR A STRENGTH IS TO THE ONE SOMEBODY DRINKS AT, nought to one (BZ,
+- **`L.proofFrom`** — A STRENGTH, IN US PROOF, FROM WHATEVER WAS GIVEN
 - **`L.proofInTen`** — Whether a proof falls in one of the ten-wide filter bands.
 - **`L.proofLooksDoubled`** — IT ANSWERS WITH THE HALF, NOT WITH A VERDICT
 - **`L.proofOutOfName`** — A proof stated inside a name, and the name with it taken out.
