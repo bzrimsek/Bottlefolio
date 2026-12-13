@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.38  Build 2026-12-12 08:56 PM ET
+     Version : v2.10.39  Build 2026-12-12 09:02 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.39  2026-12-12  A SHARED LINEUP REACHED NOBODY ("Smoky Bill does not see the lineup.
 // v2.10.38  2026-12-12  A SHEET THAT OPENS WITH CHIPS MUST NOT OPEN A KEYBOARD ("the pour screen from lineup started with focus on the price field, causing a scroll").
 // v2.10.37  2026-12-12  AN EXPLICIT WAY BACK TO THE LINEUP ("we need an explicit way back to the lineup").
 // v2.10.36  2026-12-12  THE SCORE RUNGS DID NOT LIGHT UP THE ANSWER ("the what did you make of it button not lighting up the answer"), reported from a real pour on a lineup…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.32  2026-12-12  THE CARD WAS READ AND THE SHEET THREW THE READING AWAY.
 // v2.10.31  2026-12-12  A STATE IS DRAWN BY NO SCREEN, SO EIGHT GROUNDS WERE MEASURED BY NOTHING.
 // v2.10.30  2026-12-12  The privacy policy had never been rendered by any check, and it was painted in the app's retired palette.
-// v2.10.29  2026-12-12  The admin page's colour is measured now, in both themes, which nothing had ever done.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4007,8 +4007,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.38';
-const BUILD_TIME  = '2026-12-12 08:56 PM ET';
+const APP_VERSION = '2.10.39';
+const BUILD_TIME  = '2026-12-12 09:02 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -62911,6 +62911,14 @@ function loadSharedShelves() {
     .then(dir => {
       dir.forEach(c => { const v = c.val(); if (v) SHARED.names[c.key] = v.name; });
       SHARED.loading = false;
+      /* AND NOW THE LINEUPS, because this is the read they depend on. A
+         lineup somebody shared lives under THEIR node, so the only way to
+         find one is to ask each buddy whose shelf this account can see -
+         and at sign-in that map is still empty, so the reader found
+         nothing and, replacing rather than merging, wrote an empty list.
+         Both Bills were named in a published lineup and neither could see
+         it. Judge nothing until the read has landed. */
+      try { fbReadLineups(); } catch (e) { /* never break a shelf load */ }
     })
     .catch(e => { SHARED.loading = false; throw e; });
 }
@@ -68992,7 +69000,13 @@ function shareLineup(id, rec) {
 function fbReadLineups() {
   if (!FB.user) return;
   const me = FB.user.uid;
-  Promise.all(Object.keys(SHARED.shelves || {}).map(uid =>
+  /* NOTHING TO ASK IS NOT AN ANSWER. The shelves are fetched asynchronously
+     and this list REPLACES what the device holds, so running against an
+     empty map would wipe every shared lineup rather than report that none
+     arrived - the shape of fault this project has learned to fear most. */
+  const from = Object.keys(SHARED.shelves || {});
+  if (!from.length) return;
+  Promise.all(from.map(uid =>
     firebase.database().ref('bz-apps/whisky/lineups/' + uid).once('value')
       .then(sn => ({ uid: uid, val: L.fbDecode(sn.val()) || {} }))
       .catch(() => ({ uid: uid, val: {} }))
@@ -70441,7 +70455,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.38</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.39</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
