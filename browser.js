@@ -8087,6 +8087,59 @@ function step(n) {
     }
   }
 
+  step('what others keep that you do not');
+  /* The card sits on Shop and every row of it once read "On your shelf" -
+     a shopping list of what you already own. Both branches are screen code
+     the suite cannot see (rule 30), and no fixture in this project has
+     popular totals, so nothing has ever drawn either one. Having them all
+     is an answer, not an empty card ("just note that I'm well covered
+     already"). */
+  {
+    const out = await page.evaluate(() => {
+      const box = document.createElement('div');
+      const mine = Object.keys(S.catalog || {})[0];
+      if (!mine) return { no: 'no catalogue to work with' };
+      const was = POP.totals;
+      const item = n => ({ shelves: 3, name: n });
+      POP.totals = { people: 3, items: { a: item(mine),
+        b: item('A Whisky Nobody Here Owns') } };
+      renderPopular(box);
+      const offered = [].slice.call(box.querySelectorAll('.item .nm'))
+        .map(n => n.textContent);
+      const box2 = document.createElement('div');
+      POP.totals = { people: 3, items: { a: item(mine) } };
+      renderPopular(box2);
+      const covered = box2.textContent;
+      POP.totals = was;
+      return { offered: offered, covered: covered,
+        rows2: box2.querySelectorAll('.item').length, mine: mine };
+    });
+    if (out.no) {
+      failures.push('popular: ' + out.no);
+    } else {
+      if (out.offered.indexOf(out.mine) >= 0) {
+        failures.push('popular: it offered ' + out.mine
+          + ', which is on the shelf');
+      }
+      if (out.offered.indexOf('A Whisky Nobody Here Owns') < 0) {
+        failures.push('popular: it did not offer the one nobody owns ('
+          + out.offered.join(', ') + ')');
+      }
+      if (out.rows2) {
+        failures.push('popular: a covered shelf was still offered '
+          + out.rows2 + ' row(s)');
+      }
+      if (!/already have all 1/.test(out.covered)) {
+        failures.push('popular: a covered shelf is not told it is covered '
+          + '\u2014 ' + out.covered.slice(0, 90));
+      }
+      if (!failures.length || out.offered.length === 1) {
+        process.stdout.write('  \u2713 only what you do not keep, and '
+          + 'covered is said\n');
+      }
+    }
+  }
+
   step('a fresh library read beats the cached copy');
   /* Two readers hold one library: fbSyncCatalog fills S.base from the live
      read, and withLibrary fills LIB.products from a localStorage cache it

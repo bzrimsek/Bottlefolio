@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.60  Build 2026-12-13 11:19 PM ET
+     Version : v2.10.61  Build 2026-12-13 11:35 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.61  2026-12-13  HAVING THEM ALL IS AN ANSWER, NOT AN EMPTY CARD ("But everyone has stuff I don't.
 // v2.10.60  2026-12-13  WHAT OTHERS KEEP THAT YOU DO NOT ("The idea is to point out what others keep that you don't.
 // v2.10.59  2026-12-13  TWO COPIES OF THE LIBRARY, AND THE DEAD ONE WON ("Penelope Valencia still reads MSRP 7999 despite my efforts", then "No way the library is in the way…
 // v2.10.58  2026-12-13  THE ASK BOX GOES BOTH WAYS AND ONLY SAID ONE OF THEM ("Ask him something.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.54  2026-12-13  A tab per person is a strip that shrinks with every friend, so the Buddies strip now holds circles rather than people.
 // v2.10.53  2026-12-13  Where one screen disagrees with another ("My consistency ask was much broader than you read").
 // v2.10.52  2026-12-13  Every row in the log opens the bottle it names.
-// v2.10.51  2026-12-13  The log is a table, its date is not a proof, and its X stops costing a column.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4121,8 +4121,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.60';
-const BUILD_TIME  = '2026-12-13 11:19 PM ET';
+const APP_VERSION = '2.10.61';
+const BUILD_TIME  = '2026-12-13 11:35 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -13772,10 +13772,18 @@ L.popularList = function (totals, catalog, bottles, limit) {
    BEFORE the limit, or a shelf holding the top eight shows nothing while
    the ninth is exactly what to buy.
 
-   Answers the most-kept bottlings somebody does not own. */
+   AND HAVING THEM ALL IS AN ANSWER, not an empty screen ("just note that
+   I'm well covered already"). The count of what qualified travels with the
+   rows so the card can say so, with the floor named: at three people
+   counting and a floor of three, "three or more keep it" and "all of us
+   keep it" are the same sentence, and a reader deserves to see why.
+
+   Answers the most-kept bottlings somebody does not own, and how many
+   cleared the floor at all. */
 L.popularMissing = function (totals, catalog, bottles, limit) {
-  return L.popularList(totals, catalog, bottles, 0)
-    .filter(r => !r.have).slice(0, limit || 8);
+  const all = L.popularList(totals, catalog, bottles, 0);
+  return { rows: all.filter(r => !r.have).slice(0, limit || 8),
+    of: all.length };
 };
 
 /* The whole story of one bottle, in the order it happened: how you came
@@ -55530,22 +55538,8 @@ function renderSuggestionResults(box) {
   box.appendChild(b);
 }
 
-/* WHAT'S POPULAR, from the nightly totals. Shown to everybody signed in;
-   counted only for those who switched it on. */
-function renderPopular(box) {
-  const rows = L.popularMissing(POP.totals, S.catalog, S.bottles, 8);
-  /* NOTHING TO POINT AT, NOTHING DRAWN. Every row of this once read "On
-     your shelf"; what it is for is the opposite. Measured the day it
-     changed: three people count theirs and the floor is three, so every
-     bottling that clears it is on all three shelves and all three of them
-     would be shown nothing - arithmetic, not a fault, and it comes back on
-     its own once more people count than the floor asks for. */
-  if (!rows.length) return;
-  const card = el('div', 'sheet');
-  card.style.marginTop = '9px';
-  card.appendChild(el('h3', null, 'What others keep that you do not'));
-  card.appendChild(el('div', 'sub', 'On the most shelves among the people '
-    + 'who count theirs. Nothing shows until three people have it.'));
+/* The rows of what others keep, each opening the shop. */
+function popularRows(rows) {
   const list = el('div', 'recent');
   list.style.marginTop = '9px';
   rows.forEach(r => {
@@ -55557,7 +55551,36 @@ function renderPopular(box) {
     row.onclick = () => suggestShop('Popular', r.name, null);
     list.appendChild(row);
   });
-  card.appendChild(list);
+  return list;
+}
+
+/* WHAT'S POPULAR, from the nightly totals. Shown to everybody signed in;
+   counted only for those who switched it on. */
+function renderPopular(box) {
+  const got = L.popularMissing(POP.totals, S.catalog, S.bottles, 8);
+  const rows = got.rows;
+  /* NOTHING TO POINT AT, NOTHING DRAWN. Every row of this once read "On
+     your shelf"; what it is for is the opposite. Measured the day it
+     changed: three people count theirs and the floor is three, so every
+     bottling that clears it is on all three shelves and all three of them
+     would be shown nothing - arithmetic, not a fault, and it comes back on
+     its own once more people count than the floor asks for. */
+  if (!got.of) return;
+  const card = el('div', 'sheet');
+  card.style.marginTop = '9px';
+  card.appendChild(el('h3', null, 'What others keep that you do not'));
+  card.appendChild(el('div', 'sub', 'On the most shelves among the people '
+    + 'who count theirs. Nothing shows until three people have it.'));
+  /* HAVING THEM ALL IS AN ANSWER. Drawing nothing reads as a broken card
+     rather than as a shelf that is already covered, and the floor is why:
+     with three counting and a floor of three, everything that qualifies is
+     on all three shelves. */
+  if (!rows.length) {
+    card.appendChild(el('div', 'sub', 'You already have all ' + got.of
+      + ' that three or more people keep.'));
+  } else {
+    card.appendChild(popularRows(rows));
+  }
   if (!S.popularOn) {
     /* The switch lives with "Let anyone find me by name", in How others see
        you: both decide what other people get from your shelf. */
@@ -71994,7 +72017,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.60</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.61</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

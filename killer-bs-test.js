@@ -3072,12 +3072,19 @@ sec('what is popular');
     eq('both are kept by three people',
       Object.keys(mix.items).sort(), ['glenfarclas_12', 'springbank_10']);
     eq('only what you do not own is offered',
-      L.popularMissing(mix, cat, bots, 8).map(r => r.key), ['glenfarclas_12']);
-    eq('a shelf holding them all is pointed at nothing',
-      L.popularMissing(L.popularTotals(three({ springbank_10: 'Springbank 10' }), 3),
-        cat, bots, 8).length, 0);
+      L.popularMissing(mix, cat, bots, 8).rows.map(r => r.key),
+      ['glenfarclas_12']);
+    /* HAVING THEM ALL IS AN ANSWER: the count of what cleared the floor
+       travels with the rows, so a covered shelf can be told it is covered
+       rather than shown an empty card. */
+    const all = L.popularMissing(
+      L.popularTotals(three({ springbank_10: 'Springbank 10' }), 3),
+      cat, bots, 8);
+    eq('a shelf holding them all is pointed at nothing', all.rows.length, 0);
+    eq('and is told how many that was', all.of, 1);
     eq('the filter runs before the limit',
-      L.popularMissing(mix, cat, bots, 1).map(r => r.key), ['glenfarclas_12']);
+      L.popularMissing(mix, cat, bots, 1).rows.map(r => r.key),
+      ['glenfarclas_12']);
     eq('a limit of nothing ranks the lot',
       L.popularList(mix, cat, bots, 0).length, 2);
     eq('where no limit still means eight',

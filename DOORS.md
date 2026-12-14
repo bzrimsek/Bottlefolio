@@ -1143,7 +1143,7 @@ QUESTION, not the name you were going to use.
 - **`L.popularContribution`** — What this account contributes to the popular count
 - **`L.popularLine`** — What the popular count says about a bottling, in one line.
 - **`L.popularList`** — The most popular bottlings, each marked with whether you have it.
-- **`L.popularMissing`** — Answers the most-kept bottlings somebody does not own.
+- **`L.popularMissing`** — Answers the most-kept bottlings somebody does not own, and how many
 - **`L.popularOf`** — What the popular count says about one bottling.
 - **`L.popularTotals`** — Every contribution added up, with anything under the floor dropped.
 - **`L.portraitCtx`** — WHISKEY ONLY, the same rule as L.tasteProfile and for the same reason:
