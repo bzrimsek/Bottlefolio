@@ -8040,6 +8040,53 @@ function step(n) {
     }
   }
 
+  step('arriving at a screen puts you at the top of it');
+  /* "Clocking a distillery on the map needs the page to scroll up to the
+     list." The active screen is the only thing that scrolls, so show()'s
+     window.scrollTo(0, 0) moved nothing and every arrival landed where
+     that screen had been left. Screen code, which the suite cannot see
+     (rule 30) - and both halves matter, because resetting on the way BACK
+     would throw away your place in the shelf. */
+  {
+    const out = await page.evaluate(() => {
+      const sh = document.getElementById('scr-shelf');
+      if (!sh) return { no: 'no shelf screen' };
+      show('shelf');
+      sh.scrollTop = 400;
+      const parked = sh.scrollTop;
+      /* A SCREEN THAT CANNOT SCROLL PROVES NOTHING. If the shelf is short
+         enough that 400 clamps to 0, the reset below is satisfied by the
+         starting state and the check is vacuous. */
+      if (!parked) return { vacuous: true };
+      goTo('home');
+      goTo('shelf');
+      const after = sh.scrollTop;
+      sh.scrollTop = 400;
+      show('shelf', true);
+      return { parked: parked, after: after, onReturn: sh.scrollTop };
+    });
+    if (out.no) {
+      failures.push('scroll: ' + out.no);
+    } else if (out.vacuous) {
+      failures.push('scroll: the shelf does not scroll here, so this '
+        + 'proves nothing');
+    } else {
+      if (out.after !== 0) {
+        failures.push('scroll: arriving at the shelf left it '
+          + out.after + 'px down, where it had been parked at '
+          + out.parked);
+      }
+      if (out.onReturn === 0) {
+        failures.push('scroll: coming BACK to the shelf threw away your '
+          + 'place in the list');
+      }
+      if (out.after === 0 && out.onReturn !== 0) {
+        process.stdout.write('  \u2713 forward lands at the top, back keeps '
+          + 'your place\n');
+      }
+    }
+  }
+
   step('a stored null does not become the state');
   /* typeof null is 'object', so a stored null passed every test in load()
      and replaced an object default with nothing - leaving the next reader
@@ -9225,13 +9272,27 @@ function step(n) {
         out.push('circles: a pour from the circle offers [' + who.join(',')
           + '] and not its guest');
       }
+      /* THE SCOPE'S CONTROL IS IN THE HEADER ROW, not on a line of its
+         own. Both halves fail separately: an Edit that is gone, and one
+         that is back to standing above the card eating a whole line. */
+      const ed = [...body.querySelectorAll('button')]
+        .filter(b => (b.textContent || '').trim() === 'Edit');
+      if (ed.length !== 1) {
+        out.push('circles: ' + ed.length + ' control(s) say Edit');
+      } else if (!ed[0].closest('.hdr')) {
+        out.push('circles: Edit is not in the header row');
+      } else if (!ed[0].parentElement.textContent.includes('+ Invite')) {
+        out.push('circles: Edit does not sit beside + Invite');
+      }
       /* AND NO SWITCHES, because being in the circle is the switch. */
       if (body.querySelectorAll('.swrow').length) {
         out.push('circles: a circle tab draws '
           + body.querySelectorAll('.swrow').length + ' switch row(s)');
       }
-      const edit = [...body.querySelectorAll('button')]
-        .filter(b => /^Edit /.test(b.textContent.trim()))[0];
+      /* THE LABEL IS THE WHOLE LABEL. It read /^Edit / while the control
+         said "Edit Bees"; the name came off it and the step reported the
+         app had no way back into the circle. */
+      const edit = ed[0];
       if (!edit) { out.push('circles: no way back into the circle'); return out; }
       edit.click();
       const m2 = document.getElementById('modal');
@@ -9250,6 +9311,71 @@ function step(n) {
       if (vennBuddies().length !== 3) {
         out.push('circles: putting the circle down left the pour door '
           + 'narrowed to ' + vennBuddies().length);
+      }
+
+      /* AND A BUDDY CAN BE REMOVED ("We need a way to delete a buddy, I
+         don't see one"). The whole of it is screen code the suite cannot
+         see, so the control is PRESSED: a missing control is not a bad
+         mark, and the tab passed every layout check with no way off it.
+         Last in this step because it takes somebody off the list.
+
+         COUNTED BEFORE THE TILE IS OPENED. Opening it sets BUD.person and
+         the panel draws no tiles at all, so a count taken after the click
+         is 0 and the step reported 0 of 0 - its own driving, read as the
+         app's fault. */
+      const body2 = document.getElementById('buddiesBody');
+      const was = body2.querySelectorAll('.rc-open').length;
+      const hadGrants = Object.keys(SHARED.granted || {}).length;
+      const tile = body2.querySelectorAll('.rc-open')[0];
+      if (!tile) { out.push('remove: no tile to open'); return out; }
+      /* THE NETWORK ACT IS STOOD IN FOR, and only it. The page loads the
+         real Firebase SDK, so a remove() against no network never settles
+         and the whole callback - the local cleanup, the redraw, the way
+         back to the list - was never reached: the step read it as the app
+         doing nothing. What is being checked here is the SCREEN, which is
+         the half the suite cannot see (rule 30); what fbDropBuddy deletes
+         is bounded by firebase-rules.json and proved in rulestest.js. */
+      const realDrop = window.fbDropBuddy;
+      let dropped = null;
+      /* SYNCHRONOUS, like the ref stub above: a real promise settles on a
+         microtask, which has not run when this block ends, so the step
+         would measure the screen before the callback had touched it. */
+      window.fbDropBuddy = u => {
+        dropped = u;
+        return { then: fn => { fn(); return { catch: () => {} }; } };
+      };
+      tile.click();
+      const rm = [...document.getElementById('buddiesBody')
+        .querySelectorAll('button')]
+        .filter(x => (x.textContent || '').trim() === 'Remove')[0];
+      if (!rm) { out.push('remove: a person\u2019s panel offers no Remove');
+                 return out; }
+      rm.click();
+      const m3 = document.getElementById('modal');
+      if (!/stop seeing/.test(m3.textContent || '')) {
+        out.push('remove: the question does not say what it cuts');
+      }
+      const yes = [...m3.querySelectorAll('button')]
+        .filter(x => x.textContent.trim() === 'Delete it')[0];
+      if (!yes) { out.push('remove: the question offers no way through');
+                  return out; }
+      yes.click();
+      window.fbDropBuddy = realDrop;
+      if (!dropped) {
+        out.push('remove: pressing it asked nobody to remove anything');
+      }
+      const now = document.getElementById('buddiesBody')
+        .querySelectorAll('.rc-open').length;
+      if (now !== was - 1) {
+        out.push('remove: pressed Remove and the list shows ' + now
+          + ' where it showed ' + was);
+      }
+      /* BOTH DIRECTIONS, which is the half the switch never did: their
+         grant to ME is what keeps a tile on the tab. */
+      const nowGrants = Object.keys(SHARED.granted || {}).length;
+      if (nowGrants !== hadGrants - 1) {
+        out.push('remove: their grant to me survived \u2014 ' + nowGrants
+          + ' where there were ' + hadGrants);
       }
       return out;
     });

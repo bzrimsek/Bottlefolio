@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,874 assertions
+node killer-bs-test.js    # 9,888 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 157 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2403,6 +2403,83 @@ only one that matters:
   only in prose. Measured the same way the ratchet comes **DOWN, 90 to 86**,
   which is the only direction it moves, and it still fires on a real new
   colour in a real rule.
+
+**A FAILED READ IS NOT A FACT, AND THE BUDDIES TAB DREW ONE AS THE OTHER**
+(2026-12-13, *"All of may shared buddy status have gone red. Fix it."*).
+Every light went red at once on a shelf whose database was entirely intact
+- **five people had granted him, six could read his**, every grant mirrored,
+and the rules permit every read the app makes. `fbChildrenOf` catches a
+failed enumeration and **returns an empty list**, so "the read did not land"
+and "nobody shares with you" arrived at the drawing as the same thing.
+
+- **THE EVIDENCE WAS ALREADY BEING KEPT.** `S.buddySeen` is who shared last
+  time and `rememberBuddies` only ever adds to it - and the comment beside
+  that call already said *"an empty answer is the failure this survives"*.
+  It was distrusted enough not to be WRITTEN DOWN and still drawn as fact.
+  `L.shareUnknown` is that same reasoning applied to the drawing.
+- **"NOBODY" IS THE ANSWER THAT GETS BIGGER WHEN A READ HAS NOT LANDED**,
+  which is this file's oldest lesson about a missing read, met one floor
+  lower than usual: not a judgment built on absent data, but a NETWORK
+  FAILURE flattened into a value before any judgment began.
+- **THREE LIGHTS, BECAUSE THERE ARE THREE.** Green you can see theirs, red
+  they have not shared, muted where nothing came back. A red light is a
+  CLAIM ABOUT SOMEBODY and this app may only make it when it has heard from
+  the database; the tile says "not loaded" rather than "nothing back yet",
+  and the masthead says the read did not load rather than counting nought
+  and telling him to **ask people who had already shared**.
+- **AND NO CHECK HERE COULD HAVE SEEN IT.** Every check grades the code
+  against a snapshot and the fault is in what the NETWORK did; `livescan.js`
+  reads the live database and found the graph consistent, correctly. It was
+  found by reading the catch.
+
+**AND A BUDDY COULD NOT BE REMOVED** (2026-12-13, *"We need a way to delete
+a buddy, I don't see one."*). The tile's switch has only ever revoked what
+**you** grant, so somebody who shared with you stayed on the tab for ever
+with no control that took them off. The rules had allowed the other half all
+along - both share nodes let the person on the RECEIVING end delete, and
+only delete - so nothing in the database had to change.
+
+- **BOTH DIRECTIONS, ON THE PERSON'S OWN PANEL** (his call, asked before it
+  was built). `fbDropBuddy` goes through `fbRevoke` for the half that
+  already existed rather than spelling those two removes again (30d).
+- **IT IS APPENDED BY `buddyBody`, NOT DRAWN INSIDE THE PANEL**, because
+  `buddiesOnePanel` returns early for somebody whose shelf has not landed -
+  and that is exactly the person somebody most wants to remove, so a control
+  drawn in one branch would be missing where it is wanted most.
+- **AND THE MEMORY HAS TO LET GO.** `L.forgetBuddy` takes them out of
+  `S.buddySeen`, or the empty answer that follows reads as a failed read for
+  ever by the rule directly above, and the probe keeps asking after a grant
+  this device itself deleted. The two doors meet in an assertion.
+- **`confirmDelete` GAINED AN OPTIONAL THIRD ARGUMENT** so a delete can say
+  what it costs where the name does not - the shape `confirmAsk`'s fourth
+  argument already has. A removal that cuts both ways has to say so before
+  it is pressed.
+- **THE WALK PRESSES IT**, because the whole of it is screen code (rule 30)
+  and the tab passed every layout check with no way off it.
+
+**AND `window.scrollTo` MOVED NOTHING, ON EVERY SCREEN, FOR AS LONG AS THE
+LAYOUT HAS BEEN THIS SHAPE** (2026-12-13, *"Clocking a distillery on the map
+needs the page to scroll up to the list."*). `.screen`'s own comment says it:
+*"The active screen is the only thing that scrolls, inside a body sized to
+the viewport."* So the `window.scrollTo(0, 0)` closing `show()` was a line
+claiming to do a thing it could not do, and **every forward arrival landed
+wherever that screen had last been left**.
+
+- **IT SHOWED UP ON THE MAP BECAUSE THAT IS WHERE IT IS WORST.** A pin
+  filters the shelf and goes there, so the list it had just built was off
+  the top of the screen and the tap read as having done nothing.
+- **THE SECOND SPELLING WAS ALREADY THERE**, on another path to the shelf:
+  `show('shelf')` followed by that screen's own `scrollTo({top: 0})`. One
+  place fixing the symptom it happened to meet is how a third gets written
+  (30d); the reset is in `show()` and the copy is gone.
+- **NOT ON THE WAY BACK, which was right BY ACCIDENT.** Nothing scrolled a
+  screen, so returning from a bottle to the shelf kept your place in the
+  list. That is worth keeping deliberately, so the reset asks `isReturn`
+  and `_navBack` - and the walk holds BOTH halves, since a fix that reset
+  on the way back would pass a check that only looked forward.
+- **AND THE CHECK REFUSES A SHELF TOO SHORT TO SCROLL.** Parking it at
+  400px and finding 0 means the reset is satisfied by the starting state,
+  which is a check that cannot fail; it reports vacuous rather than green.
 
 **A CURATED LIST CAN ONLY CHECK WHAT SOMEBODY REMEMBERED TO CURATE**
 (2026-12-11, *"Did you update the App Use with the new feature and other

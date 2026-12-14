@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1312 |
+| functions | 1314 |
 | tables | 278 |
-| carrying a stated purpose | 1574 |
+| carrying a stated purpose | 1575 |
 
 ## Tables
 
@@ -209,7 +209,7 @@ QUESTION, not the name you were going to use.
 - **`L.QUIZ_SKIP`** — A CATCH-ALL IS NOT AN ANSWER
 - **`L.QUIZ_TRICKS`** — Every one of these is checkable, and several contradict what a confident
 - **`L.RECAP_REFUSED_SAY`** — What to say about a write-up that claimed something it was never told.
-- **`L.RECAP_SPANS`** — The stretches a write-up can cover.
+- **`L.RECAP_SPANS`** — The stretches a write-up can cover
 - **`L.RECEIPT_HEADERS`** — The column names a receipt or order file may use for each field.
 - **`L.REEL_HELP`** — are the two nobody could guess, hence the help.
 - **`L.REELS`** — The four reels of the slot machine and every face each one can show.
@@ -610,6 +610,7 @@ QUESTION, not the name you were going to use.
 - **`L.flightsLine`** — FLIGHTS: how many are one bottle short of being an evening.
 - **`L.flightsUnlockedBy`** — Which flights one bottle would complete, so buying it can be shown as
 - **`L.foldNotes`** — back in. Absent and empty are not the same answer.
+- **`L.forgetBuddy`** — TAKING SOMEBODY OUT OF WHO SHARED LAST TIME
 - **`L.fromLine`** — Where a bottle came from, in one line.
 - **`L.fromLookup`** — BOTH SHAPES ARE READ, because stored accounts and library rows written
 - **`L.gapIsNamed`** — Whether a gap names a particular bottle rather than describing
@@ -1299,7 +1300,7 @@ QUESTION, not the name you were going to use.
 - **`L.regionOf`** — Which region a bottling is from
 - **`L.rekeyPlan`** — Owned bottles showing under no entry, and the key each should move to.
 - **`L.relabel`** — they are always relabelled from the current order rather than stored.
-- **`L.rememberBuddies`** — PRUNED ONLY ON A GOOD READ, which is the caller's business
+- **`L.rememberBuddies`** — _no comment above it_
 - **`L.rememberRead`** — Keeps a photographed read, with enough of what was seen to put it back
 - **`L.removePour`** — Takes a pour out of a flight and relabels the letters.
 - **`L.repoint`** — POINTING BOTTLES AT ANOTHER PRODUCT
@@ -1378,6 +1379,7 @@ QUESTION, not the name you were going to use.
 - **`L.sharedPourable`** — WHAT OF YOURS THEY HAVE TOO, out of the same maps the Venn is drawn from.
 - **`L.shareHealth`** — WHAT A SHARE LOOKS LIKE FROM ALL FOUR SIDES
 - **`L.shareRepairOps`** — WHAT TO DO ABOUT A HALF-LANDED SHARE
+- **`L.shareUnknown`** — Answers whether an empty who-shares-with-me list may be drawn as nobody
 - **`L.sheetCare`** — WHAT GOES ON A SHEET ABOUT DRINKING IT.
 - **`L.sheetColumns`** — The two columns a tasting sheet asks, by what the flight varies.
 - **`L.sheetLeaks`** — Whether a sheet gives away what the flight is asking, guest names

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.55  Build 2026-12-13 07:35 PM ET
+     Version : v2.10.56  Build 2026-12-13 09:29 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.56  2026-12-13  A FAILED READ IS NOT A FACT, AND THE BUDDIES TAB WAS REPORTING ONE AS THE OTHER.
 // v2.10.55  2026-12-13  A circle holds guests as well as buddies, because the golf league is not all accounts.
 // v2.10.54  2026-12-13  A tab per person is a strip that shrinks with every friend, so the Buddies strip now holds circles rather than people.
 // v2.10.53  2026-12-13  Where one screen disagrees with another ("My consistency ask was much broader than you read").
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.49  2026-12-13  A lineup glass is the CARD'S bottle and is never logged against your shelf, and the reveal offers to pour the one that is yours.
 // v2.10.48  2026-12-13  A lineup glass of a bottle you own is logged against that bottle, and the rows already on a device find theirs.
 // v2.10.47  2026-12-13  History is a list down the lineup page rather than a chip and a modal, and opening a finished card no longer takes the page away.
-// v2.10.46  2026-12-13  The new-card mark is on the lineup row only while a card is in the body.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1359,8 +1359,11 @@ nav button[aria-current="page"]{
 .rc-d .swtog[aria-checked="true"] .sw{background:var(--ok)}
 .rc-d .swtog[aria-checked="true"] .sw::after{transform:translateX(20px)}
 /* THE LIGHT IS NOT A CONTROL, and must not look like one: it is the one
-   thing on the tile you cannot set. Green is you can see theirs, red is
-   nothing back yet, and the ask sits beside it. */
+   thing on the tile you cannot set. THREE STATES, because there are three:
+   green you can see theirs, red they have not shared, and muted where the
+   read did not land - a red light is a claim about somebody and the app
+   may only make it when it has heard from the database. The ask sits
+   beside it. */
 /* A DIAGNOSTIC ROW: label, then value, lined up down the card. */
 .diagrow{display:grid;grid-template-columns:minmax(90px,30%) 1fr;
   gap:8px;align-items:baseline;padding:4px 0;
@@ -1589,6 +1592,9 @@ nav button[aria-current="page"]{
   border:1px solid rgba(0,0,0,.18)}
 .rc-d i.on{background:var(--ok)}
 .rc-d i.off{background:var(--rust)}
+/* The read did not land: not green, and not a red light accusing somebody
+   of having stopped sharing. */
+.rc-d i.unk{background:var(--mute)}
 
 /* TWO CARDS ABREAST where there is room. Who is in and how to add somebody
    are different jobs, and stacked they pushed the whole tab down a screen.
@@ -4115,8 +4121,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.55';
-const BUILD_TIME  = '2026-12-13 07:35 PM ET';
+const APP_VERSION = '2.10.56';
+const BUILD_TIME  = '2026-12-13 09:29 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -11222,6 +11228,15 @@ L.FEATURES = [
       + 'shelves of different sizes is noise with a number on it. It says what '
       + 'it counted from, and says nothing at all unless both shelves have at '
       + 'least a dozen bottles with notes.' },
+  { term: 'Remove', src: 'Buddies, press a tile, at the foot of the panel',
+    def: 'Takes somebody off Buddies in both directions at once: they stop '
+      + 'seeing your shelf and you stop seeing theirs. The switch on the '
+      + 'tile is the other half on its own — it only revokes what you '
+      + 'grant, so somebody who shares with you stays on the tab. It asks '
+      + 'first and says what it cuts, and it cannot be undone from here: '
+      + 'either of you can share again afterwards, which starts over. They '
+      + 'are not told. Removing somebody also takes them out of every '
+      + 'circle, because a circle names the buddies you still have.' },
   { term: 'Their shelf', src: 'Buddies, press a section or a group',
     def: 'A buddy\u2019s bottles on their own screen, with a title naming what you are looking at, a search box and a way back to Buddies. Sorted by proof. Open or sealed is shown where the bottles are all theirs. Tap one to propose it as a pour or log it.' },
   { term: 'Text the list, or text a link', src: 'Shelf, the wishlist',
@@ -12459,16 +12474,20 @@ L.recapScoreSay = function (r) {
   return parts.join(', ');
 };
 
-/* The stretches a write-up can cover. */
+/* The stretches a write-up can cover. `label` is the phrase as it reads
+   inside a sentence; `chip` is the same span as a CONTROL, which has a row
+   to fit into - three of the long ones wrap at 390px and leave the last one
+   stranded on a line of its own. */
 L.RECAP_SPANS = [
-  { id: 'month', label: 'the last month', days: 30 },
-  { id: 'quarter', label: 'the last three months', days: 91 },
+  { id: 'month', label: 'the last month', chip: 'Last month', days: 30 },
+  { id: 'quarter', label: 'the last three months', chip: 'Last 3 months',
+    days: 91 },
   /* NO `all of it` ("i don't think all of it makes sense as a
      choice - at the extreme we are summarizing infinity"). It was the only
      unbounded one, and the only one that got worse at its job the longer the
      app was used: a month asks what a month was like, and everything asks
      what somebody's drinking has been, which gets vaguer with every pour. */
-  { id: 'year', label: 'the last year', days: 365 }
+  { id: 'year', label: 'the last year', chip: 'Last year', days: 365 }
 ];
 
 /* One stretch by its id, for everything that reads the recap's windows. */
@@ -12533,7 +12552,8 @@ L.recapWindows = function (history, catalog, today) {
        how it was found. */
     const live = n > held;
     if (n > held) held = n;
-    return { id: sp.id, label: sp.label, sessions: n, live: live };
+    return { id: sp.id, label: sp.label, chip: sp.chip, sessions: n,
+      live: live };
   });
 };
 
@@ -29948,6 +29968,37 @@ L.poolPlan = function (pours, pool, meLabel) {
    PRUNED ONLY ON A GOOD READ, which is the caller's business: an empty
    answer is the failure this exists to survive, not proof that everybody
    stopped. */
+/* WHETHER "NOBODY SHARES WITH YOU" IS SOMETHING THIS APP MAY SAY. A read
+   that fails becomes an empty list one layer down - the catch returns [] -
+   so a refused or dropped enumeration is indistinguishable from the truth,
+   and every buddy is then drawn with a red light claiming they do not
+   share. That is the dangerous direction: "nobody" is the answer that gets
+   BIGGER when a read has not landed.
+
+   The evidence that it did not land is already kept. S.buddySeen is who
+   shared last time, and rememberBuddies only ever adds to it - so an empty
+   answer where we remember somebody is a failure, not a fact. The same
+   reasoning the comment beside that call already makes about writing it
+   down, applied to drawing it.
+
+   Answers whether an empty who-shares-with-me list may be drawn as nobody
+   sharing, or only as a read that has not landed. */
+L.shareUnknown = function (owners, seen) {
+  if ((owners || []).length) return false;
+  return Object.keys(seen || {}).length > 0;
+};
+
+/* TAKING SOMEBODY OUT OF WHO SHARED LAST TIME. rememberBuddies only ever
+   adds, which is right while a short read is the thing to survive - but a
+   buddy deliberately removed must leave, or L.shareUnknown reads the empty
+   answer that follows as a failed read for ever, and the probe keeps
+   asking after a grant this device itself deleted. */
+L.forgetBuddy = function (seen, uid) {
+  const out = Object.assign({}, seen || {});
+  delete out[uid];
+  return out;
+};
+
 L.rememberBuddies = function (seen, uids, names) {
   const out = {};
   (uids || []).forEach(u => {
@@ -44057,7 +44108,17 @@ function show(name, isReturn) {
   // so no tab is marked current while they are open.
   document.querySelectorAll('nav button').forEach(b =>
     b.setAttribute('aria-current', b.dataset.scr === name ? 'page' : 'false'));
-  window.scrollTo(0, 0);
+  /* ARRIVING SOMEWHERE PUTS YOU AT THE TOP OF IT. The active screen is the
+     only thing that scrolls, inside a body sized to the viewport - so
+     window.scrollTo(0, 0) moved nothing at all and every arrival landed
+     wherever that screen had been left. Tapping a distillery on the map
+     filters the shelf and comes here, and the list it filtered was off the
+     top of the screen.
+
+     NOT ON THE WAY BACK, which is the half that was right by accident:
+     returning from a bottle to the shelf keeps your place in the list,
+     and resetting there would throw it away. */
+  if (!isReturn && !_navBack) t.scrollTop = 0;
 }
 
 /* --- shelf ---------------------------------------------------------- */
@@ -47633,8 +47694,6 @@ function barBlock(title, rows, opts) {
         renderShelfFilters();
         renderShelf();
         show('shelf');
-        const sc = document.getElementById('scr-shelf');
-        if (sc && sc.scrollTo) sc.scrollTo({ top: 0 });
       };
     } else if (o.match && r.n) {
       row.onclick = () => showBarBottles(title + ': ' + r.label, o.match(r.label));
@@ -52299,7 +52358,7 @@ function renderGuide() {
     /* The band every other screen carries under its title. Above the
        thread rather than inside it: the thread scrolls inside itself, and
        a header that scrolls away is not a header. */
-    const mast = el('div', 'brand flightmast');
+  const mast = el('div', 'brand flightmast');
     mast.id = 'guideMast';
     box.appendChild(mast);
     const tb = el('div', 'chiprow');
@@ -53160,31 +53219,7 @@ function renderBuddiesTab() {
 
   /* A masthead saying what the page is for, like Home and Flights. The name
      and the switch live behind the gear. */
-  const mast = el('div', 'brand flightmast');
-  const mwm = el('div', 'wm');
-  mwm.textContent = 'Sharing';
-  const mline = el('span');
-  /* Named apart from the `seen` and `out` this function already uses
-     further down — one scope, one name each. */
-  const canSee = Object.keys((SHARED && SHARED.shelves) || {}).length;
-  const seesMine = (SHARED && SHARED.out) || 0;
-  mline.textContent = canSee && seesMine
-    ? 'You can see ' + canSee + (canSee === 1 ? ' shelf' : ' shelves')
-      + ', and ' + seesMine + (seesMine === 1 ? ' person sees' : ' people see')
-      + ' yours.'
-    : seesMine
-      ? (seesMine === 1
-          ? 'One person can see your shelf. Ask them to share back and the '
-            + 'flights will know what you both have open.'
-          : seesMine + ' people can see your shelf. Ask them to share back '
-            + 'and the flights will know what you both have open.')
-      : canSee
-        ? 'You can see ' + canSee + (canSee === 1 ? ' shelf' : ' shelves')
-          + ' beside your own.'
-        : 'Share a shelf and you can each see what the other has open.';
-  mwm.appendChild(mline);
-  mast.appendChild(mwm);
-  box.appendChild(mast);
+  sharingMast(box);
 
   /* One column: a lone card across half a desktop is worse than full
      width. */
@@ -53291,6 +53326,7 @@ function buddyBody(inner, rows, uids, names, mySet, circles, tabs) {
     inner.appendChild(brow);
     buddiesOnePanel(inner, BUD.person, names, mySet,
       rows.filter(r => r.uid === BUD.person)[0]);
+    inner.appendChild(buddyRemoveRow(BUD.person, buddyName(BUD.person)));
     return;
   }
   /* A CIRCLE IS A SCOPE, AND ONE SET IS NARROWED ("A circle tab should
@@ -53563,20 +53599,12 @@ function budAsk(r) {
    order is one thing, so the tab above decides only WHICH panel to draw. */
 function buddiesEveryone(box, rows, uids, names, mySet, circle) {
   if (circle) {
-    /* QUIET, BECAUSE IT IS NOT WHAT THE TAB IS FOR. Drawn as a filled
-       button it was the darkest thing on the panel, sitting above the
-       people it is about - a control for changing the scope reading as
-       more important than the scope itself. */
-    const ed = el('button', 'btn btn-sm ghost', 'Edit ' + circle.name);
-    ed.type = 'button';
-    ed.onclick = () => circleSheet(circle.key);
-    box.appendChild(ed);
     if (!rows.length) {
       box.appendChild(el('div', 'sub', 'Nobody in this circle shares with '
         + 'you yet \u2014 add them with Edit.'));
     }
   }
-  buddyTiles(box, rows, names, mySet);
+  buddyTiles(box, rows, names, mySet, circle);
   /* THE GUESTS IN IT, SAID PLAINLY. They hold no account and no shelf, so
      there is nothing to compare and no tile to draw - and leaving them off
      entirely would mean a circle you put four people in shows two, with
@@ -53726,14 +53754,62 @@ function buddyGroup(box, rows, names, mySet) {
     })));
 }
 
-function buddyTiles(box, rows, names, mySet) {
+/* THE SHARING MASTHEAD: how many shelves you can see, how many see
+   yours, and what to do about it. Its own function because
+   renderBuddiesTab sits at its allowance and the ratchet does not go
+   up (30f) - and a masthead that states where you stand is a thing
+   in itself, the way instanceRow and caskBlock are. */
+function sharingMast(box) {
+  const mast = el('div', 'brand flightmast');
+  const mwm = el('div', 'wm');
+  mwm.textContent = 'Sharing';
+  const mline = el('span');
+  /* Named apart from the `seen` and `out` this function already uses
+     further down — one scope, one name each. */
+  const canSee = Object.keys((SHARED && SHARED.shelves) || {}).length;
+  const seesMine = (SHARED && SHARED.out) || 0;
+  /* A read that did not land must not be read out as a count of nought,
+     which says "ask them to share back" to people who already have. */
+  mline.textContent = SHARED.unknown
+    ? 'Who shares with you did not load. Reopen the tab to try again.'
+    : canSee && seesMine
+    ? 'You can see ' + canSee + (canSee === 1 ? ' shelf' : ' shelves')
+      + ', and ' + seesMine + (seesMine === 1 ? ' person sees' : ' people see')
+      + ' yours.'
+    : seesMine
+      ? (seesMine === 1
+          ? 'One person can see your shelf. Ask them to share back and the '
+            + 'flights will know what you both have open.'
+          : seesMine + ' people can see your shelf. Ask them to share back '
+            + 'and the flights will know what you both have open.')
+      : canSee
+        ? 'You can see ' + canSee + (canSee === 1 ? ' shelf' : ' shelves')
+          + ' beside your own.'
+        : 'Share a shelf and you can each see what the other has open.';
+  mwm.appendChild(mline);
+  mast.appendChild(mwm);
+  box.appendChild(mast);
+}
+
+function buddyTiles(box, rows, names, mySet, circle) {
   const card = el('div', 'sheet');
   const hd = el('div', 'hdr');
   hd.style.marginBottom = '4px';
   hd.appendChild(el('h3', null, 'Who you share with'));
+  /* THE SCOPE'S OWN CONTROL RIDES THIS ROW, rather than standing on a line
+     of its own above the card: the header already ends in white space and a
+     control for changing the circle belongs beside the one that adds to it.
+     It says only Edit - what it edits is the tab you are standing on. */
+  if (circle) {
+    const ed = el('button', 'chip', 'Edit');
+    ed.type = 'button';
+    ed.style.marginLeft = 'auto';
+    ed.onclick = () => circleSheet(circle.key);
+    hd.appendChild(ed);
+  }
   const inv = el('button', 'chip');
   inv.textContent = '+ Invite';
-  inv.style.marginLeft = 'auto';
+  if (!circle) inv.style.marginLeft = 'auto';
   inv.onclick = () => showInvite();
   hd.appendChild(inv);
   card.appendChild(hd);
@@ -53766,8 +53842,12 @@ function buddyTiles(box, rows, names, mySet) {
       open.appendChild(pair);
     } else {
       open.appendChild(el('div', 'rc-n', '\u2014'));
+      /* NOT LOADED IS NOT NOTHING BACK. Saying "nothing back yet" about a
+         read that failed tells somebody their buddy stopped sharing. */
       open.appendChild(el('div', 'rc-s', r.theyShare
-        ? 'shelf on its way' : 'nothing back yet'));
+        ? 'shelf on its way'
+        : (SHARED.unknown ? 'not loaded \u2014 reopen the tab'
+                          : 'nothing back yet')));
     }
     open.setAttribute('aria-label', n
       ? r.name + ': ' + n.shelf + ' on their shelf, ' + n.both
@@ -53781,8 +53861,14 @@ function buddyTiles(box, rows, names, mySet) {
        facts twice. */
     const ctl = el('div', 'rc-d');
     ctl.appendChild(budSwitch(r));
-    const back = el('i', r.theyShare ? 'on' : 'off');
-    back.title = r.theyShare ? 'You see theirs' : 'You cannot see theirs';
+    /* THREE STATES, BECAUSE THERE ARE THREE. Green you can see theirs, red
+       they have not shared, and muted where the read did not land - a red
+       light is a claim about them and this app may only make it when it
+       has heard from the database. */
+    const unk = !r.theyShare && SHARED.unknown;
+    const back = el('i', unk ? 'unk' : (r.theyShare ? 'on' : 'off'));
+    back.title = unk ? 'Not loaded \u2014 reopen the tab'
+      : (r.theyShare ? 'You see theirs' : 'You cannot see theirs');
     ctl.appendChild(back);
     if (!r.theyShare) {
       const ask = budAsk(r);
@@ -54213,6 +54299,35 @@ function tasteBetweenCard(box, uid, names) {
   card.appendChild(el('div', 'src', 'From the notes on ' + b.n
     + ' of your bottles and ' + b.them + ' of theirs.'));
   box.appendChild(card);
+}
+
+/* REMOVE, AT THE FOOT OF THE PERSON'S OWN PANEL. Appended by buddyBody
+   rather than inside buddiesOnePanel, which returns early for somebody
+   whose shelf has not landed - and that is exactly the person somebody
+   most wants to remove, so a control drawn in only one branch would be
+   missing where it is wanted most. Quiet, and last: a destructive act
+   does not lead a panel somebody opened to read. */
+function buddyRemoveRow(uid, name) {
+  const row = el('div', 'backrow');
+  row.style.marginTop = '12px';
+  const go = el('button', 'btn btn-sm ghost', 'Remove');
+  go.type = 'button';
+  go.onclick = () => confirmDelete(name + ' as a buddy', () => {
+    fbDropBuddy(uid).then(() => {
+      delete SHARED.shelves[uid];
+      delete SHARED.granted[uid];
+      SHARED.outList = (SHARED.outList || []).filter(x => x.uid !== uid);
+      SHARED.out = SHARED.outList.length;
+      S.buddySeen = L.forgetBuddy(S.buddySeen, uid);
+      save_();
+      BUD.person = null;
+      renderBuddiesTab();
+      renderBuddies();
+      toast(name + ' removed');
+    }).catch(e => toast(sayError(e)));
+  }, 'They stop seeing your shelf and you stop seeing theirs.');
+  row.appendChild(go);
+  return row;
 }
 
 function buddiesOnePanel(box, uid, names, mySet, row) {
@@ -58362,7 +58477,12 @@ function showInvite(inv) {
 }
 
 
-
+/* The find-people card: incoming requests, whether you are findable, and
+   who you could ask. ITS LAST SENTENCE DRAWS ONLY ON A SHELF WITH NO
+   BUDDIES - "nobody else is findable yet" standing above six working tiles
+   is a sentence nobody can act on, and it explains something only where
+   the directory below it is genuinely empty. All three parts empty means
+   an empty card, which is not appended at all. */
 function renderBuddies() {
   const card = document.getElementById('buddyCard');
   if (!card) return;
@@ -58487,12 +58607,12 @@ function renderBuddies() {
           row.appendChild(ask);
           find.appendChild(row);
         });
-      } else {
+      } else if (!shared.length) {
         find.appendChild(el('div', 'src',
           'Nobody else is findable yet. They each need to set a name and turn '
           + 'the switch on.'));
       }
-      card.appendChild(find);
+      if (find.childNodes.length) card.appendChild(find);
 
       /* Guarded on the screen, not on #buddyStrip: the strip only exists when
          there are rows, so an empty cache could never trigger the repaint
@@ -63517,7 +63637,7 @@ function recapWaiting(card) {
    data gets there"). */
 function recapChip(sp) {
   const c = el('button', 'chip' + (sp.live ? '' : ' dormant'),
-    L.sentenceCase(sp.label));
+    sp.chip || L.sentenceCase(sp.label));
   c.type = 'button';
   c.dataset.on = (sp.id === RECAP.span);
   if (!sp.live) {
@@ -63989,8 +64109,11 @@ function renderHistory(host, compact, withX) {
    tab can draw that direction too (cached when the buddies card loads it,
    so Home needs no fetch). `out` is its length rather than a second field,
    so the two can never disagree (rule 30d). */
+/* `unknown` is whether the who-shares-with-me read has actually landed.
+   It starts TRUE of nothing: before any read there is nothing to doubt,
+   and L.shareUnknown only raises it where we remember somebody. */
 const SHARED = { shelves: {}, granted: {}, names: {}, nudges: {},
-  loading: false,
+  loading: false, unknown: false,
                  loadAt: 0, outList: [], out: 0, outSig: null };
 
 // Shelves shared WITH you. Nobody's shelf is fetched until you ask, and the
@@ -64026,6 +64149,14 @@ function loadSharedShelves() {
       /* REMEMBERED FOR THE NEXT COLD START, and only when the read found
          somebody: an empty answer is the failure this survives. */
       if (owners.length) rememberBuddies(owners);
+      /* AN EMPTY ANSWER WHERE WE REMEMBER BUDDIES IS A FAILED READ, and the
+         tab must not report it as nobody sharing. */
+      SHARED.unknown = L.shareUnknown(owners, S.buddySeen);
+      if (SHARED.unknown) {
+        appLog('shared shelves: nobody came back, but '
+          + Object.keys(S.buddySeen || {}).length
+          + ' shared last time \u2014 reporting this as not loaded');
+      }
       return Promise.all(owners.map(uid =>
         fbReadShelf(uid).then(v => ({ uid: uid, shelf: v }))
           .catch(() => ({ uid: uid, shelf: null }))));
@@ -66097,8 +66228,12 @@ function confirmAsk(question, onYes, yesLabel, onNo) {
   });
 }
 
-function confirmDelete(what, onYes) {
+/* `say` is what this particular delete costs, where that is not obvious
+   from its name - a removal that cuts in BOTH directions has to say so
+   before it is pressed. Optional, so every existing caller is unchanged. */
+function confirmDelete(what, onYes, say) {
   openModal('Delete ' + what + '?', m => {
+    if (say) m.appendChild(el('p', null, say));
     /* True of every caller: library entries, access, cache, backups. */
     m.appendChild(el('p', null, 'This cannot be undone.'));
     const yes = el('button', 'btn wide danger', 'Delete it');
@@ -69885,6 +70020,20 @@ function fbRevoke(uid) {
     .then(() => fbSharedWithRef().child(uid).child(FB.user.uid).remove());
 }
 
+/* REMOVING A BUDDY, BOTH WAYS. The switch has only ever revoked what YOU
+   grant, so somebody who shared with you stayed on the tab for ever with
+   no control that took them off it. It goes through fbRevoke for that
+   half rather than spelling the same two removes again (30d), and deletes
+   their grant in the other direction itself - which the rules allow a
+   reader to do: both nodes let the person on the receiving end delete,
+   and only delete. */
+function fbDropBuddy(uid) {
+  const me = FB.user.uid;
+  return fbRevoke(uid)
+    .then(() => fbShareRef().child(uid).child(me).remove())
+    .then(() => fbSharedWithRef().child(me).child(uid).remove());
+}
+
 /* A DOT ON BUDDIES WHILE SOMEBODY IS WAITING. Live, so a request appears on
    the other device without a reload; watches only requests/<uid>. Redraws
    the tab if it is open. */
@@ -71634,7 +71783,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.55</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.56</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

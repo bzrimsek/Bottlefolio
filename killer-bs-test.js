@@ -945,6 +945,65 @@ eq('a circle of nobody names nobody',
 eq('the members come back in the list\u2019s own order',
   L.circleMembers({ name: 'C', uids: ['u3', 'u1'] },
     ['u1', 'u2', 'u3']).join(','), 'u1,u3');
+/* "NOBODY SHARES WITH YOU" IS THE ANSWER THAT GETS BIGGER WHEN A READ HAS
+   NOT LANDED, so the app may only say it when it has heard back. The catch
+   below the enumeration returns an empty list, which is how a refused read
+   became a red light on every buddy. */
+{
+  eq('an empty answer where somebody shared last time is a failed read',
+    L.shareUnknown([], { u1: { at: 1 } }), true);
+  eq('and one that came back is not',
+    L.shareUnknown(['u1'], { u1: { at: 1 } }), false);
+  /* A FIRST RUN IS NOT A FAILURE. Nothing remembered means nothing to
+     doubt, so an empty answer there is the plain truth. */
+  eq('an empty answer with nobody remembered is simply nobody',
+    L.shareUnknown([], {}), false);
+  eq('and it holds for a missing memory as for an empty one',
+    L.shareUnknown([], null), false);
+  /* IT JUDGES THE ANSWER, NEVER THE REASON. A read that failed and one
+     that was refused both arrive here as the same empty list, which is
+     exactly why the drawing cannot be allowed to tell them apart. */
+  eq('a missing answer counts as empty',
+    L.shareUnknown(null, { u1: { at: 1 } }), true);
+}
+/* A BUDDY REMOVED ON PURPOSE LEAVES THE MEMORY, or the empty answer that
+   follows reads as a failed read for ever. */
+{
+  const seen = { u1: { at: 1 }, u2: { at: 2 } };
+  eq('a removed buddy is out of who shared last time',
+    Object.keys(L.forgetBuddy(seen, 'u1')).join(','), 'u2');
+  eq('and the memory itself is not written through',
+    Object.keys(seen).join(','), 'u1,u2');
+  eq('removing the last one empties it',
+    Object.keys(L.forgetBuddy({ u1: { at: 1 } }, 'u1')).length, 0);
+  /* AND THE TWO DOORS MEET: forgetting the last buddy makes the empty
+     answer that follows a plain fact again, not a failed read. */
+  eq('so the empty answer after it is no longer unknown',
+    L.shareUnknown([], L.forgetBuddy({ u1: { at: 1 } }, 'u1')), false);
+  eq('a uid that was never there changes nothing',
+    Object.keys(L.forgetBuddy({ u1: { at: 1 } }, 'nope')).join(','), 'u1');
+}
+/* A SPAN READS TWO WAYS: as a phrase inside a sentence, and as a CONTROL in
+   a row that has to hold three of them. Measured at 390px the long labels
+   want 412px of a 332px row and the last one is stranded on its own line;
+   the short ones take 297. A span added without a chip label falls back to
+   the long one and puts the wrap straight back, silently. */
+{
+  const spans = L.RECAP_SPANS;
+  eq('every span has a short label for its chip',
+    spans.filter(s => s.chip && s.chip.length).length, spans.length);
+  eq('and each is shorter than the phrase it reads as in a sentence',
+    spans.filter(s => s.chip.length < s.label.length).length, spans.length);
+  /* THE PROSE LABEL IS UNTOUCHED, because it is read inside a sentence -
+     "nothing here yet that the last month does not already hold". */
+  eq('the phrase still reads as a phrase',
+    L.recapSpan('month').label, 'the last month');
+  /* AND IT SURVIVES THE WINDOW, which rebuilds the objects rather than
+     passing them on - which is where the first attempt lost it. */
+  const w = L.recapWindows([], {}, '2026-12-13');
+  eq('the window carries the chip label through',
+    w.filter(x => x.chip && x.chip.length).length, w.length);
+}
 /* A CIRCLE HOLDS GUESTS TOO, in a field of their own - the golf league is
    not all accounts. Kept apart because a buddy is a uid an evening is
    published to and a guest is a name published to nobody, which is the two
