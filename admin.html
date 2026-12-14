@@ -2697,10 +2697,25 @@ function libraryPutBack(list, btn) {
 function libraryMergeWrite(pairs) {
   const ups = {};
   pairs.forEach(d => {
+    // THE NAME IT SHOWED UNDER, NOT ONLY THE KEY. A shelf bottle's own k is
+    // a DISPLAY NAME and the catalogue is keyed by display name, so a grave
+    // written on slugs alone leaves that bottle showing nowhere -
+    // L.showsUnder answers '' for it, measured, while the identity doors
+    // resolve fine and say nothing is wrong. One of BZ's bottles was
+    // stranded exactly this way the moment its entry was merged: the entry
+    // went, the forwarding address was a slug, and the catalogue had no row
+    // under the name the bottle still carried. Read BEFORE the delete,
+    // because the entry is what knows its own name.
+    const was = (LIB.products || {})[d.drop] || {};
+    const kept = (LIB.products || {})[d.keep] || {};
     ups['catalog/products/' + d.drop] = null;
     LIB.graves = A.L.buryKey(LIB.graves, d.drop, d.keep);
     ups['renamed/' + d.drop] = { to: A.L.mergedInto(LIB.graves, d.keep),
       at: Date.now() };
+    if (was.name && kept.name && was.name !== kept.name) {
+      LIB.graves = A.L.buryKey(LIB.graves, was.name, kept.name);
+      ups['renamed/' + was.name] = { to: kept.name, at: Date.now() };
+    }
     appLog('merge: dropping ' + d.drop + ' into ' + d.keep
       + ' (in library: ' + !!(LIB.products || {})[d.drop] + ')');
   });

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.62  Build 2026-12-14 09:36 AM ET
+     Version : v2.10.63  Build 2026-12-14 10:23 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.63  2026-12-14  TWO KEYS THAT ARE ONE BOTTLING, AND NOTHING LOOKED FOR THEM.
 // v2.10.62  2026-12-14  A BAR HIDDEN ON PURPOSE IS NOT A BAR THAT FAILED TO MEASURE, found by reading what seven accounts' logs actually say rather than the code.
 // v2.10.61  2026-12-13  HAVING THEM ALL IS AN ANSWER, NOT AN EMPTY CARD ("But everyone has stuff I don't.
 // v2.10.60  2026-12-13  WHAT OTHERS KEEP THAT YOU DO NOT ("The idea is to point out what others keep that you don't.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.56  2026-12-13  A FAILED READ IS NOT A FACT, AND THE BUDDIES TAB WAS REPORTING ONE AS THE OTHER.
 // v2.10.55  2026-12-13  A circle holds guests as well as buddies, because the golf league is not all accounts.
 // v2.10.54  2026-12-13  A tab per person is a strip that shrinks with every friend, so the Buddies strip now holds circles rather than people.
-// v2.10.53  2026-12-13  Where one screen disagrees with another ("My consistency ask was much broader than you read").
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4121,8 +4121,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.62';
-const BUILD_TIME  = '2026-12-14 09:36 AM ET';
+const APP_VERSION = '2.10.63';
+const BUILD_TIME  = '2026-12-14 10:23 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -22783,16 +22783,84 @@ L.livePath = function (path) {
    keyed past the cap the rules allowed, so the library held bottlings no
    contributor could ever offer. The admin path writes a different node and
    never felt it. */
+/* ONE SHAPE FOR A FINDING ABOUT N THINGS: the count, singular or plural,
+   what is wrong with them, and the first three by name. Written out in two
+   places it is two decisions about how a counted finding reads, which the
+   copy check catches and is right to.
+
+   Answers a live-scan finding about a list of things, naming the first
+   three. */
+L.countedFinding = function (kind, items, one, many, tail, how, population) {
+  return L.liveFinding(kind,
+    items.length + (items.length === 1 ? one : many) + tail
+      + items.slice(0, 3).join('; '), how, population);
+};
+
+/* TWO KEYS THAT ARE ONE BOTTLING, spelled a character apart. A label read
+   that drops a letter files a second entry beside the real one - "Aged
+   Yearu" beside "Aged Years", both admitted by one intake run in the same
+   millisecond - and nothing here looked for it, so the pair sat in the
+   library until somebody read the keys by hand.
+
+   THE DIFFERING CHARACTERS MUST BOTH BE LETTERS, which is what makes it
+   safe to raise. Measured on the real library of 808: 33 pairs differ by
+   exactly one character and 32 of them differ in a DIGIT - Octomore 14.1
+   against 14.2, Blood Oath pact 10 against 11, cask strength batch 012
+   against 013, a 2023 against a 2024 - and every one is a different
+   bottling. The single letters pair is a true duplicate, Screwball against
+   Skrewball at one distillery and one proof. So it raises 1 and cries wolf
+   0 times, where the same rule without the letter test would raise 33.
+
+   Answers the pairs of library keys that are one bottling under two
+   spellings. */
+L.twinKeys = function (products) {
+  const byLen = {};
+  Object.keys(products || {}).forEach(k => {
+    (byLen[k.length] = byLen[k.length] || []).push(k);
+  });
+  const letter = c => c >= 'a' && c <= 'z';
+  const out = [];
+  Object.keys(byLen).forEach(len => {
+    const g = byLen[len];
+    for (let i = 0; i < g.length; i++) {
+      for (let j = i + 1; j < g.length; j++) {
+        let n = 0, at = -1;
+        for (let c = 0; c < g[i].length; c++) {
+          if (g[i][c] !== g[j][c]) { n++; at = c; if (n > 1) break; }
+        }
+        if (n === 1 && letter(g[i][at]) && letter(g[j][at])) {
+          out.push({ a: g[i], b: g[j] });
+        }
+      }
+    }
+  });
+  return out;
+};
+
+/* Answers the finding for library entries that are one bottling filed
+   twice. */
+L.liveTwinFaults = function (products) {
+  if (!products) return [];
+  const twins = L.twinKeys(products);
+  if (!twins.length) return [];
+  return [L.countedFinding('twin', twins.map(t => t.a + ' / ' + t.b),
+    ' pair of library entries is', ' pairs of library entries are',
+    ' one bottling under two spellings: ',
+    'Merge the wrong one into the right one on the admin page, which '
+      + 'leaves a forwarding address so a shelf holding it follows.',
+    Object.keys(products).length + ' library entries')];
+};
+
 L.liveKeyFaults = function (products, offers) {
   const out = [];
   if (products) {
     const keys = Object.keys(products);
     const bad = keys.filter(k => L.keyRefused(k));
     if (bad.length) {
-      out.push(L.liveFinding('key',
-        bad.length + (bad.length === 1 ? ' library entry is'
-          : ' library entries are') + ' keyed in a way the rules refuse: '
-        + bad.slice(0, 3).map(k => k + ' (' + L.keyRefused(k) + ')').join('; '),
+      out.push(L.countedFinding('key',
+        bad.map(k => k + ' (' + L.keyRefused(k) + ')'),
+        ' library entry is', ' library entries are',
+        ' keyed in a way the rules refuse: ',
         'Nobody but an admin can offer these, because the write is refused '
           + 'before it reaches the queue. Raise the cap in '
           + 'firebase-rules.json or re-key the entries.',
@@ -23008,6 +23076,7 @@ L.liveFaults = function (snap, now) {
   }
   const found = []
     .concat(L.liveKeyFaults(products, contrib ? offers : null))
+    .concat(L.liveTwinFaults(products))
     .concat(contrib ? L.liveQueueFaults(offers, now) : [])
     .concat(wiped ? L.liveOrphanFaults(wiped, nodes) : [])
     .concat(nodes.shares && nodes.sharedWith
@@ -72028,7 +72097,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.62</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.63</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

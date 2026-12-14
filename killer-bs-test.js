@@ -4467,6 +4467,65 @@ sec('a buried key is never the right place');
                 dead_slug: { k: 'dead_slug', name: 'Dead Slug' } };
   const bottles = [{ id: '1', k: 'dead_slug', status: 'open' }];
 
+  /* A GRAVE'S SHAPE DECIDES WHETHER A SHELF CAN FOLLOW IT. A merge buries
+     the library KEY, and a shelf bottle's own k is a DISPLAY NAME against a
+     catalogue keyed by display name - so a slug-only grave leaves the bottle
+     showing nowhere while every identity door answers correctly and nothing
+     reports a fault. One of BZ's bottles was stranded exactly that way when
+     its entry was merged on 2026-12-14, and the repair was to write the name
+     grave beside the slug one. */
+  {
+    const kept = { 'Aged Years': { k: 'Aged Years', name: 'Aged Years' } };
+    eq('a slug-only grave leaves a bottle keyed by name showing nowhere',
+      L.showsUnder(kept, { aged_yearu: 'aged_years' }, 'Aged Yearu'), '');
+    eq('and the name grave is what lets it follow',
+      L.showsUnder(kept, { 'Aged Yearu': 'Aged Years' }, 'Aged Yearu'),
+      'Aged Years');
+    eq('a grave to a name the catalogue does not hold still shows nowhere',
+      L.showsUnder(kept, { 'Aged Yearu': 'Aged Nothing' }, 'Aged Yearu'), '');
+  }
+
+  /* THE ONE SHAPE A COUNTED FINDING READS IN. Singular and plural are the
+     whole of it, and only the first three are named however many there are -
+     a finding that prints forty keys is one nobody reads. */
+  {
+    const one = L.countedFinding('key', ['a'], ' thing is', ' things are',
+      ' wrong: ', 'do this', '9 of them');
+    eq('one reads as one', one.what, '1 thing is wrong: a');
+    eq('and carries what to do', one.how, 'do this');
+    eq('and the population', one.of || one.population, '9 of them');
+    eq('many read as many',
+      L.countedFinding('key', ['a', 'b'], ' thing is', ' things are',
+        ' wrong: ', 'x', 'y').what, '2 things are wrong: a; b');
+    eq('and only the first three are named',
+      L.countedFinding('key', ['a', 'b', 'c', 'd'], ' thing is',
+        ' things are', ' wrong: ', 'x', 'y').what,
+      '4 things are wrong: a; b; c');
+  }
+
+  /* TWO KEYS THAT ARE ONE BOTTLING. The letter test is the whole guard: a
+     digit apart is an edition, a batch or a year, and every one of those is
+     a different whisky. */
+  {
+    const twins = L.twinKeys({ aged_years: 1, aged_yearu: 1,
+      octomore_14_1: 1, octomore_14_2: 1, batch_012: 1, batch_013: 1 });
+    eq('one letter apart is one bottling filed twice',
+      twins.map(t => t.a + '/' + t.b), ['aged_years/aged_yearu']);
+    eq('a digit apart is a different bottling',
+      L.twinKeys({ octomore_14_1: 1, octomore_14_2: 1 }).length, 0);
+    eq('two letters apart is not a twin',
+      L.twinKeys({ aged_years: 1, aged_yeruu: 1 }).length, 0);
+    eq('a different length is not a twin',
+      L.twinKeys({ aged_years: 1, aged_year: 1 }).length, 0);
+    eq('and an empty library raises nothing', L.twinKeys({}).length, 0);
+    eq('the finding names the pair',
+      /aged_years \/ aged_yearu/.test(
+        (L.liveTwinFaults({ aged_years: 1, aged_yearu: 1 })[0] || {}).what
+        || ''), true);
+    eq('a library that did not load is judged as nothing',
+      L.liveTwinFaults(null).length, 0);
+  }
+
   /* WITHOUT the address, the local entry wins and nothing can move it - which
      is the fault, so this is what must no longer happen. */
   eq('a local entry alone would call the dead key filed',

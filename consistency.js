@@ -5779,6 +5779,27 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('the library read that fills S.base also fills LIB.products', bad);
 }
 
+/* A MERGE BURIES THE NAME AS WELL AS THE KEY. A shelf bottle's own k is a
+   DISPLAY NAME and the catalogue is keyed by display name, so a forwarding
+   address written on library slugs alone leaves that bottle showing nowhere
+   - L.showsUnder answers '' for it - while every identity door resolves and
+   reports nothing wrong. One of BZ's bottles was stranded exactly that way
+   the moment its entry was merged. The assertions hold the engine side; this
+   holds the WRITE, which is screen code on the admin page. */
+{
+  const bad2 = [];
+  const i = ADMIN.indexOf('function libraryMergeWrite(');
+  if (i < 0) {
+    bad2.push('libraryMergeWrite is not on the admin page');
+  } else {
+    const body = ADMIN.slice(i, ADMIN.indexOf('\n}', i));
+    ['was.name', 'kept.name', 'buryKey'].filter(w => body.indexOf(w) < 0)
+      .forEach(w => bad2.push('libraryMergeWrite never mentions ' + w
+        + ', so a merge may bury the key and not the name it showed under'));
+  }
+  check('a merge buries the display name as well as the key', bad2);
+}
+
 /* THE PAPERS COUNT THESE CHECKS CORRECTLY (v2.8.47).
  *
  * CLAUDE.md and README.md both said "80 wiring checks" while this file ran

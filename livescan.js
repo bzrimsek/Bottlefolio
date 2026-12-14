@@ -147,7 +147,18 @@ function selftest() {
       null],
     ['a node that did not load silences its question',
       of({ products: null }),
-      /judged nothing about: products/]
+      /judged nothing about: products/],
+    /* ONE BOTTLING FILED TWICE, a letter apart. A quiet night cannot show
+       this: on the real library it raises exactly one pair, and that pair
+       is a true duplicate. */
+    ['two keys one letter apart are one bottling filed twice',
+      of({ products: { aged_years: { name: 'Aged Years' },
+                       aged_yearu: { name: 'Aged Yearu' } } }),
+      /one bottling under two spellings/],
+    ['a digit apart is an edition, not a duplicate',
+      of({ products: { octomore_14_1: { name: 'A' },
+                       octomore_14_2: { name: 'B' } } }),
+      null]
   ];
   let bad = 0;
   const NOW = 40 * 864e5;

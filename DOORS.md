@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1318 |
+| functions | 1321 |
 | tables | 279 |
-| carrying a stated purpose | 1577 |
+| carrying a stated purpose | 1579 |
 
 ## Tables
 
@@ -469,6 +469,7 @@ QUESTION, not the name you were going to use.
 - **`L.cooperAsk`** — What the reference knows about a question
 - **`L.correctionFor`** — What somebody's edit says the library has wrong
 - **`L.countBy`** — How many items fall to each value of a field.
+- **`L.countedFinding`** — Answers a live-scan finding about a list of things, naming the first
 - **`L.countIntake`** — Adds to today's lookup tally.
 - **`L.countLookup`** — Today's tally with a spend added - and zero is a real count, since an
 - **`L.countryBuckets`** — THE ONE SPOKE NEVER HANDED THE LIBRARY, which is why "Australia, 1 short"
@@ -920,11 +921,12 @@ QUESTION, not the name you were going to use.
 - **`L.liveFaults`** — JUDGE NOTHING THAT HAS NOT LOADED
 - **`L.liveFaultsSay`** — THE SCAN'S OWN REPORT, so the wording is written once and the harness and
 - **`L.liveFinding`** — ONE QUESTION PER FUNCTION, because the scan grew past the ceiling as one
-- **`L.liveKeyFaults`** — A KEY ALREADY STORED THAT THE RULES WOULD NOT TAKE
+- **`L.liveKeyFaults`** — _no comment above it_
 - **`L.liveOrphanFaults`** — A RECORD THAT OUTLIVED ITS ACCOUNT
 - **`L.livePath`** — A PATH, SHORTENED, BECAUSE THE WORKFLOW LOG IS PUBLIC
 - **`L.liveQueueFaults`** — STILL WAITING MEANS NO VERDICT, and `dropped` is the whole of that answer
 - **`L.liveShareFaults`** — A SHARE WITH ONE END ONLY, asked of L.shareHealth and nothing else - the
+- **`L.liveTwinFaults`** — Answers the finding for library entries that are one bottling filed
 - **`L.loadStuck`** — A load still marked as running, long after anything could still be
 - **`L.lockWhyNot`** — WHY A BOTTLE CANNOT BE LOCKED, in one place and in ONE WORDING
 - **`L.logEntry`** — One log entry, stamped with the day and the moment.
@@ -1559,6 +1561,7 @@ QUESTION, not the name you were going to use.
 - **`L.ttbCsvRows`** — The registry's own CSV of label approvals.
 - **`L.ttbInUS`** — Whether a label filing is an American one.
 - **`L.ttbSub`** — The category an approval's class states
+- **`L.twinKeys`** — Answers the pairs of library keys that are one bottling under two
 - **`L.typedName`** — A name as somebody typed it, tidied only where they said nothing:
 - **`L.typeGroup`** — WHICH GROUP A PRODUCT IS FILED UNDER, which is not the same question as what it
 - **`L.typeKey`** — A TYPE OR A STYLE, SETTLED FOR COMPARING - and NOT through shopNorm, which
