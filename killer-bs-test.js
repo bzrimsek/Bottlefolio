@@ -12512,6 +12512,11 @@ eq('mass noun takes bottles', L.plural('scotch', 29), 'scotch bottles');
 eq('irish takes bottles', L.plural('irish', 4), 'irish bottles');
 eq('multi-word category', L.plural('american single malt', 2),
   'american single malt bottles');
+// A consonant before the y takes -ies. No word in L.TYPES ends that way, so
+// the rule reaches the app's own central noun and moves no category.
+eq('consonant and y takes -ies', L.plural('whisky', 4), 'whiskies');
+eq('and one of them is one', L.plural('whisky', 1), 'whisky');
+eq('a vowel before the y just takes s', L.plural('day', 2), 'days');
 
 // Genuinely new: unknown distillery, unknown category.
 fit = L.shelfFit({ name: 'Kavalan Solist', dist: 'Kavalan', sub: 'world', proof: 114 },
@@ -16414,6 +16419,10 @@ sec('\u00a7223 what the shelf adds up to');
   eq('everything shown is just the count', L.shelfCountLine(12, 12),
     '12 whiskies');
   eq('a filtered shelf says so', L.shelfCountLine(3, 12), '3 of 12');
+  /* A SHELF OF ONE. The masthead read "1 whiskies · 1 types" on a live
+     first run while the two sentences under it said "1 whisky" - both
+     plurals were written out unconditionally. */
+  eq('a shelf of one is singular', L.shelfCountLine(1, 1), '1 whisky');
 
   /* BOTTLES THE SHELF CANNOT SHOW. Two counts of BZ's one shelf disagreed by
      twenty-two - 366 bottles in the settings, 344 on the masthead - because one

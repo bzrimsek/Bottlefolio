@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.69  Build 2026-12-14 03:02 PM ET
+     Version : v2.10.70  Build 2026-12-14 03:31 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.70  2026-12-14  Two faults found by driving the live app signed out at phone size and at night, and the fixture gap that hid each.
 // v2.10.69  2026-12-14  The copy of your shelf your buddies read is bounded at last.
 // v2.10.68  2026-12-14  Four checks were sharpened and each one found something nobody could see before.
 // v2.10.67  2026-12-14  THE STATE EVERY NEW USER MEETS WAS DRAWN BY NOTHING.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.63  2026-12-14  TWO KEYS THAT ARE ONE BOTTLING, AND NOTHING LOOKED FOR THEM.
 // v2.10.62  2026-12-14  A BAR HIDDEN ON PURPOSE IS NOT A BAR THAT FAILED TO MEASURE, found by reading what seven accounts' logs actually say rather than the code.
 // v2.10.61  2026-12-13  HAVING THEM ALL IS AN ANSWER, NOT AN EMPTY CARD ("But everyone has stuff I don't.
-// v2.10.60  2026-12-13  WHAT OTHERS KEEP THAT YOU DO NOT ("The idea is to point out what others keep that you don't.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2978,6 +2978,10 @@ select.field{appearance:none;background-image:linear-gradient(45deg,transparent 
   .sectionacts.pairs > .btn{grid-column:span 3}
   .sectionacts.pairs .btn.danger{justify-self:stretch;width:100%}
   .sectionacts.pairs > .btn.third{grid-column:span 2}
+  /* A SEALED BOTTLE HAS NO POUR, so Share is the only half of its pair. Left
+     at span 3 the row reflows to Share+Find above and two thirds below, both
+     lines ending in a hole. Alone, it takes the line. */
+  .sectionacts.pairs > .btn.solo{grid-column:span 6}
 }
 
 /* One lane of the home charts. Below the two-column breakpoint the lanes
@@ -4119,8 +4123,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.69';
-const BUILD_TIME  = '2026-12-14 03:02 PM ET';
+const APP_VERSION = '2.10.70';
+const BUILD_TIME  = '2026-12-14 03:31 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -4906,7 +4910,8 @@ L.shelfBooksLine = function (n) {
 
 /* How many whiskies are listed, against how many are owned. */
 L.shelfCountLine = function (shown, ownedAll) {
-  return shown === ownedAll ? ownedAll + ' whiskies' : shown + ' of ' + ownedAll;
+  return shown === ownedAll ? ownedAll + ' ' + L.plural('whisky', ownedAll)
+    : shown + ' of ' + ownedAll;
 };
 
 /* AND BOTH OF ITS NUMBERS, FROM ONE SET. Counting the rows one way and the owned
@@ -8984,7 +8989,8 @@ L.NO_PLURAL = ['scotch', 'irish', 'wheat', 'world', 'tequila', 'canadian',
 /* A word in its plural, for the few that take bottles instead. */
 L.plural = function (word, n) {
   if (n === 1) return word;
-  return L.NO_PLURAL.indexOf(word) >= 0 ? word + ' bottles' : word + 's';
+  if (L.NO_PLURAL.indexOf(word) >= 0) return word + ' bottles';
+  return /[^aeiou]y$/.test(word) ? word.slice(0, -1) + 'ies' : word + 's';
 };
 
 /* The middle of a set of numbers. */
@@ -46272,7 +46278,7 @@ function showBottle(k) {
   _act.fav = fav;
 
   if (L.pourable(k, S.bottles)) _act.pb = pourBtn(k);
-  _act.shr = shareBtn(k, p);
+  _act.shr = shareBtn(k, p, !_act.pb);
   /* ADD TO THE LIST, drawn only when it would do something - and that
      decision lives in one place, because a bottle's own page and a lineup
      glass were both asking L.awayWishable for themselves (rule 30d). */
@@ -59687,8 +59693,8 @@ function pourBtn(k) {
    a buddy about a bottle is worth doing whether or not there is any left.
    The record is spread first and the key put on top, so a stale k on the
    record cannot overrule the one being drawn. */
-function shareBtn(k, p) {
-  const b = el('button', 'btn btn-sm ghost', 'Share');
+function shareBtn(k, p, solo) {
+  const b = el('button', 'btn btn-sm ghost' + (solo ? ' solo' : ''), 'Share');
   b.onclick = () => shareBottle(Object.assign({}, p, { k: k }));
   return b;
 }
@@ -63794,7 +63800,7 @@ function shelfHeading(rows, types) {
      and was joining the two itself - one heading, worded in one place. */
   c.textContent = !r.length ? ''
     : L.shelfCountText(S.catalog, S.bottles, r)
-      + (types ? ' · ' + types + ' types' : '');
+      + (types ? ' · ' + types + ' ' + L.plural('type', types) : '');
 }
 
 /* THE LINEUP STILL RUNNING, on Home. Only a card with a glass left: a
@@ -72128,7 +72134,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.69</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.70</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

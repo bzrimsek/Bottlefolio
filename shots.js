@@ -166,6 +166,10 @@ const SCREENS = [
      Drawn with the fill rail up, because the rail takes the left of the page
      and the narrow row is where it goes wrong. */
   ['bottle', 'showBottle', 'scr-detail', null, null, 'bottle'],
+  /* AND THE SAME PAGE WITH NOTHING OPEN. Pour is drawn only for a
+     pourable bottling, so the row above measures the five-button block
+     and never the four-button one. */
+  ['bottlesealed', 'showBottle', 'scr-detail', null, null, 'sealed'],
   /* AND THE LAST FIVE SCREENS THE NAV DOES NOT REACH. The app holds
      seventeen and this file drove twelve: a flight being designed, the
      diagnostics page, a person, a buddy's shelf and Tidy your shelf were
@@ -439,8 +443,8 @@ async function drawScreen(p, entry) {
         THEIRS = { title: 'Nik\u2019s shelf', list: list, opts: {} };
       } else if (set === 'bottle') {
         /* THE WORST ROW THERE IS: two bottles, one open and one sealed, so
-           the sealed one draws three controls (Open it, Do not open, Retire)
-           beside a label naming the date. Chosen off the real shelf by a
+           the sealed one draws the stages slider and the lock beside a
+           label naming the date. Chosen off the real shelf by a
            sorted key rather than whichever came first, so the screen
            measured does not move when the snapshot is refreshed. */
         const keys = [...new Set((S.bottles || []).map(b => b.k))].sort();
@@ -452,6 +456,25 @@ async function drawScreen(p, entry) {
         if (!k) return 'SETUP found no bottle with an open and a sealed one';
         S.showFill = true;
         arg = k;
+      } else if (set === 'sealed') {
+        /* A SEALED BOTTLE HAS NO POUR, and the row above cannot show it:
+           every sealed bottle on the real shelf is a second bottle of
+           something already open, so that page always draws Pour - and the
+           action block reflowed into two lines each ending in a hole with
+           all 493 checks green. A bottling is ADDED rather than an open one
+           flipped, because a fixture that reseals the shelf lies to every
+           screen drawn after it, and it is keyed so the desktop pass finds
+           the one the phone pass made rather than adding a second. */
+        const own = L.ownedCounts(S.bottles) || {};
+        const spare = Object.values(S.catalog || {})
+          .filter(x => x && x.k && !own[x.k])
+          .sort((a, b) => (a.k < b.k ? -1 : 1))[0];
+        if (!spare) return 'SETUP found no unowned bottling to seal';
+        S.bottles = (S.bottles || []).filter(b => b.id !== 'shots-sealed');
+        S.bottles.push({ id: 'shots-sealed', k: spare.k,
+          status: 'sealed', got: L.todayISO() });
+        if (L.pourable(spare.k, S.bottles)) return 'SETUP could not seal it';
+        arg = spare.k;
       } else if (set === 'circles') {
         /* THE FIXTURE IS SIGNED OUT, so this screen draws a Sign in card
            and no strip at all - and all 460 checks passed over it, which is
@@ -1727,8 +1750,41 @@ if (require.main === module) (async () => {
       });
     });
 
+    /* A DECLARED COLUMN PLAN WHOSE LINES END IN A HOLE. .sectionacts.pairs
+       is six columns holding two halves above three thirds - nine columns
+       of button over six - so dropping ONE of the five reflows it into
+       3+2 and 2+2, each line stopping short of the edge with a ragged gap
+       beside it. The lone check above cannot see this: no button is alone
+       on its line. Measured off the LAST button of each line rather than a
+       column count, because the hole is what a reader sees. */
+    const ragged = [];
+    let raggedN = 0;
+    [].forEach.call(scope.querySelectorAll('.sectionacts.pairs'), row => {
+      if (!row.getClientRects().length) return;
+      const kids = [].filter.call(row.children,
+        el => el.getClientRects().length && el.classList.contains('btn'));
+      if (kids.length < 2) return;
+      raggedN++;
+      const box = row.getBoundingClientRect();
+      const lines = {};
+      kids.forEach(el => {
+        const r = el.getBoundingClientRect();
+        (lines[Math.round(r.top)] = lines[Math.round(r.top)] || []).push(el);
+      });
+      Object.keys(lines).forEach(key => {
+        const row2 = lines[key];
+        const last = row2[row2.length - 1].getBoundingClientRect();
+        const gap = box.right - last.right;
+        if (gap <= box.width * 0.1) return;
+        ragged.push(Math.round(gap) + 'px short of ' + Math.round(box.width)
+          + ' after "' + (row2[row2.length - 1].textContent || '').trim()
+            .slice(0, 16) + '"');
+      });
+    });
+
     return { said: said, saidN: said.length,
       lone: lone, loneN: loneN,
+      ragged: ragged, raggedN: raggedN,
       chrome: chrome, chromeN: chromeN,
       ink: ink, inkN: ink.length, inkUnread: inkUnread,
       /* THE NUMBER MEASURED, NOT THE NUMBER DECLARED. This printed
@@ -1969,6 +2025,16 @@ if (require.main === module) (async () => {
     } else if (m.loneN) {
       ok(name + ' wraps its ' + m.loneN + ' action row(s) with nothing '
         + 'left hanging');
+    }
+
+    /* AND A SIX-COLUMN PLAN LEFT RAGGED BY A BUTTON THAT IS NOT DRAWN. */
+    if (m.ragged && m.ragged.length) {
+      bad(name + ' ends ' + m.ragged.length
+        + ' line(s) of its action grid in a hole',
+        m.ragged.join(String.fromCharCode(10)));
+    } else if (m.raggedN) {
+      ok(name + ' fills every line of its ' + m.raggedN
+        + ' six-column action row(s)');
     }
 
     /* AND THE CONTROLS THE BROWSER WOULD PAINT FOR ITSELF. */

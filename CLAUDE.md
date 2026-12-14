@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,959 assertions
+node killer-bs-test.js    # 9,963 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 163 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -3410,6 +3410,58 @@ score.
   the three in `L.LINEUP_FACTS`, so a `$other: false` written from the facts
   list alone would refuse every photographed card.
 
+**A BOTTLE WITH NOTHING OPEN LEFT ITS ACTION GRID RAGGED, AND NO FIXTURE
+HERE HELD ONE** (2026-12-14, found by driving the live app signed out).
+`.sectionacts.pairs` is six columns carrying Pour and Share as HALVES over
+Find, + Another and Delete as THIRDS - nine columns of button over six, which
+fits because every one of the five is drawn. `pourBtn` is built only for a
+pourable bottling, so a SEALED bottle drops one and the row reflows to
+Share+Find above and two thirds below, **each line stopping short with a
+ragged gap beside it**, and all 493 layout checks passed.
+
+- **THE FIXTURE WAS THE HOLE, not the check.** `shots.js`'s bottle row picks
+  "the worst row there is - two bottles, one open and one sealed", so
+  `L.pourable` is TRUE there and Pour is always drawn. And the real shelf
+  cannot show the other state at all: **all 15 of BZ's sealed bottles are
+  second bottles of something already open**, which is the same population
+  note `guestSeedTop` records one floor down.
+- **THE FIXTURE ADDS A BOTTLING RATHER THAN RESEALING ONE.** A setup's
+  mutation persists for every screen drawn after it in the same page, so
+  flipping an open bottle to sealed would lie to the shelf, the tiles and
+  the pour tab; and it is keyed `shots-sealed` so the desktop pass finds the
+  one the phone pass made rather than adding a second - the repeatability
+  the `circles` fixture already documents.
+- **THE LONE-BUTTON CHECK COULD NOT SEE IT**, correctly: it fires on a line
+  holding exactly ONE button, and here both lines hold two. The hole is
+  measured off the LAST button of each line against the row's right edge,
+  because a gap is what a reader meets - a column count would be a second
+  spelling of the CSS. The mutant reports `57px short of 332 after "Find"`
+  and `113px short of 332 after "Delete"`, which is what was photographed,
+  **and the open bottle still passes** - so the check is about the state the
+  fixture adds and not about the page.
+- **AND THE FIXTURE'S OWN COMMENT NAMED CONTROLS THAT NO LONGER EXIST** -
+  "Open it, Do not open, Retire", all three replaced by the stages slider
+  and the lock two builds earlier. A comment describing a screen that has
+  been rebuilt is worse than one saying nothing (9z).
+
+**AND THE MASTHEAD SAID "1 whiskies . 1 types"** (2026-12-14, the same walk,
+on a shelf of one bottle). Two sentences on that very screen read "1 whisky"
+and "1 whisky to search, filter and sort", so the screen disagreed with
+itself three lines apart - the `agree.js` fault one floor up, inside one
+masthead.
+
+- **THE DOOR ALREADY EXISTED AND NEITHER SITE ASKED IT.** `L.plural(word, n)`
+  has handled the singular since it was written; `L.shelfCountLine` wrote
+  `ownedAll + ' whiskies'` and the types suffix wrote `types + ' types'`,
+  both unconditional. Find the file, not just the function.
+- **AND IT COULD NOT HAVE ANSWERED, because a naive plural gives
+  "whiskys".** The real English rule is consonant + y takes -ies, so the
+  door learned the rule rather than the word. **It cannot move either
+  existing caller**: both pass a category out of `L.TYPES`, and measured,
+  no type there ends in a consonant and a y.
+- **A FIRST RUN IS WHERE THIS LIVES.** A shelf of one is the state nobody
+  reaches twice, and it is every new user's second screen.
+
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
 9,414 assertions green: a Penelope question answered "nothing" above a card
@@ -3704,7 +3756,10 @@ the rate the feature succeeds. A tab is a SCOPE, and a person is not one.
   screens still passed. It measures a button whose only content is one
   drawing by that drawing's smaller side now, and **found three more marks
   nobody had ever measured** - the History tab chip at 18px on two screens
-  and the find-me pin at 19. 484 checks became 493.
+  and the find-me pin at 19. 484 checks became 493, and **513 once a SEALED
+  bottle got its own row** - every sealed bottle on the real shelf is a
+  second bottle of something already open, so the bottle row had only ever
+  drawn the five-button action block.
   - **THE NAV'S 18px MARKS ARE NOT THE SAME CASE, which is the line that
     settles it.** They sit under a WORD, and the word carries the meaning;
     an icon chip has no word, so the mark carries it alone and takes the
