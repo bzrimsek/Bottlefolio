@@ -8087,6 +8087,57 @@ function step(n) {
     }
   }
 
+  step('a fresh library read beats the cached copy');
+  /* Two readers hold one library: fbSyncCatalog fills S.base from the live
+     read, and withLibrary fills LIB.products from a localStorage cache it
+     re-fetches lazily, once a session. rebuildCatalog overlays LIB.products
+     ON TOP of S.base, so the cache won - a price corrected in the library
+     went on reading the old figure on the bottle page, and clearing the
+     field made it permanent, since a blank reads as nothing said and hands
+     the row back to the overlay. Screen code, which the suite cannot see
+     (rule 30). */
+  {
+    const out = await page.evaluate(() => {
+      const name = Object.keys(S.catalog || {})
+        .filter(k => (S.catalog[k] || {}).name)[0];
+      if (!name) return { no: 'no catalogue row to work with' };
+      const key = L.libKey(name);
+      const stale = { name: name, msrp: 7999 };
+      const fresh = { name: name, msrp: 79.99 };
+      /* The device starts holding the stale copy, which is the state a
+         cache written before a correction leaves it in. */
+      LIB.products = { [key]: stale };
+      S.base = Object.assign({}, S.base);
+      S.base[name] = Object.assign({}, S.base[name], fresh, { k: name });
+      delete (S.edits[name] || {}).msrp;
+      rebuildCatalog();
+      const before = (S.catalog[name] || {}).msrp;
+      holdLibrary({ [key]: fresh }, 0);
+      rebuildCatalog();
+      return { before: before, after: (S.catalog[name] || {}).msrp,
+        held: (LIB.products[key] || {}).msrp, name: name };
+    });
+    if (out.no) {
+      failures.push('library: ' + out.no);
+    } else if (out.before !== 7999) {
+      failures.push('library: the stale copy did not reach the catalogue, '
+        + 'so this proves nothing (read ' + out.before + ')');
+    } else {
+      if (out.held !== 79.99) {
+        failures.push('library: the fresh read did not replace what the '
+          + 'device holds (' + out.held + ')');
+      }
+      if (out.after !== 79.99) {
+        failures.push('library: after a fresh read ' + out.name
+          + ' still prices at ' + out.after + ', where the library says 79.99');
+      }
+      if (out.held === 79.99 && out.after === 79.99) {
+        process.stdout.write('  \u2713 a corrected price reaches the bottle '
+          + 'page\n');
+      }
+    }
+  }
+
   step('a stored null does not become the state');
   /* typeof null is 'object', so a stored null passed every test in load()
      and replaced an object default with nothing - leaving the next reader

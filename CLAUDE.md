@@ -262,7 +262,7 @@ check locally is worth removing: it teaches you to ignore red.
 python3 audit.py index.html  # the named lock matches index.html
 node killer-bs-test.js    # 9,915 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 157 wiring checks, incl. rules copied twice
+node consistency.js       # 158 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -3165,6 +3165,48 @@ service and read what came back.
   any of them, and a fixture built by hand would have carried the app's own
   vocabulary by construction. The service's item shape is the contract and it
   was never tested against a real answer.
+
+**TWO COPIES OF THE LIBRARY, AND THE DEAD ONE WON** (2026-12-13, *"Penelope
+Valencia still reads MSRP 7999 despite my efforts"*, then *"No way the
+library is in the way of a single field edit"*). Two readers hold one
+library: `fbSyncCatalog` re-reads the live catalogue on EVERY start and
+writes `S.base`, while `withLibrary` fills `LIB.products` from a
+localStorage cache and re-fetches lazily, once a session, only when a screen
+asks. `rebuildCatalog` overlays `LIB.products` ON TOP of `S.base` through
+`takeLibraryCanon` - so **the cache beat the fresh read**, and a price
+corrected in the library two days earlier went on printing the old figure
+through 809 entries re-read three times in one morning.
+
+- **AND THE ONE CONTROL THAT SHOULD HAVE FIXED IT MADE IT PERMANENT.**
+  Clearing the field reads as nothing said - correctly, because an edits
+  record exists for any bottle anybody has touched - which hands the row
+  straight back to the overlay. Typing a value would have stuck; emptying
+  one could not.
+- **THE EDITING RULE WAS NEVER THE FAULT, and taking `msrp` out of
+  `L.LIBRARY_CANON` was the wrong fix** - tried, measured at 9,912 of 9,915
+  assertions, and reverted. *"If you don't have a price, the library can
+  provide. If you do, it should stand."* is exactly what the per-field guard
+  already does for all eight canon fields. A rule that looks broken because
+  its INPUT is stale is not a broken rule.
+- **`holdLibrary` IS THE ONE DOOR** and `fbSyncCatalog` calls it, so both
+  copies come from one answer. A full read replaces the held copy; an
+  incremental one carries its changed rows over what is there, because it is
+  only ever a subset.
+- **NO CHECK HERE COULD HAVE SEEN IT, and both new ones were needed.**
+  `consistency.js` fails a sync that fills `S.base` without calling
+  `holdLibrary` - which catches the wiring and is blind to a door that
+  merges the wrong way round. The walk holds the behaviour: a stale copy,
+  a fresh read, and the catalogue asked. The mutant that keeps the stale
+  copy's last word reports **0** consistency failures and reds the walk with
+  BZ's own symptom.
+- **AND NOTHING IN THE ACCOUNT EXPLAINED IT**, which is what made it cost a
+  morning. The library said 79.99, `data.json` held no such row, his edits
+  carried no `msrp`, the bottle no price, and `bottleSaid`, `reads` and
+  `upcs` no `7999` anywhere; `libraryProduct`, `mergeCatalog` and
+  `takeLibraryCanon` each answered 79.99 when run on the real entry, and so
+  did a full rebuild against his real shelf. Every one of those reads was
+  right. The stale value lived only in one device's localStorage, which is
+  the one place none of them can see.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

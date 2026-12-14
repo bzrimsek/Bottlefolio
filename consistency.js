@@ -5737,6 +5737,38 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('the papers quote the app, the gate and the site correctly', bad);
 }
 
+/* ONE ANSWER FILLS BOTH COPIES OF THE LIBRARY.
+
+        fbSyncCatalog reads the live library and writes S.base; withLibrary
+        fills LIB.products from a localStorage cache and re-fetches lazily,
+        once a session, only when a screen asks for it. rebuildCatalog then
+        overlays LIB.products ON TOP of S.base through takeLibraryCanon, so
+        whichever copy is stale wins all eight canon fields - a price
+        corrected in the library went on reading the old figure on the
+        bottle page through every re-read of the library, and clearing the
+        field made it permanent rather than fixing it, because a blank reads
+        as nothing said and hands the row back to the overlay. */
+{
+  const bodyOf = n => {
+    const i = src.indexOf('function ' + n + '(');
+    return i < 0 ? null : src.slice(i, src.indexOf('\n}', i));
+  };
+  const sync = bodyOf('fbSyncCatalog');
+  const hold = bodyOf('holdLibrary');
+  const bad = [];
+  if (sync === null) bad.push('fbSyncCatalog is not in the app');
+  else if (sync.indexOf('holdLibrary(') < 0) {
+    bad.push('fbSyncCatalog fills S.base and never calls holdLibrary');
+  }
+  if (hold === null) bad.push('holdLibrary is not in the app');
+  else {
+    ['LIB.products =', 'libraryCacheWrite(']
+      .filter(w => hold.indexOf(w) < 0)
+      .forEach(w => bad.push('holdLibrary never does: ' + w));
+  }
+  check('the library read that fills S.base also fills LIB.products', bad);
+}
+
 /* THE PAPERS COUNT THESE CHECKS CORRECTLY (v2.8.47).
  *
  * CLAUDE.md and README.md both said "80 wiring checks" while this file ran
@@ -5774,5 +5806,3 @@ check('no fixed svg id is emitted by a repeated drawing',
 
 console.log('\n  ' + (bad ? '\u2716 ' + bad + ' of ' + checks + ' checks found something'
   : '\u2713 all ' + checks + ' consistency checks pass'));
-
-

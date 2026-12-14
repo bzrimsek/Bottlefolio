@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.58  Build 2026-12-13 10:21 PM ET
+     Version : v2.10.59  Build 2026-12-13 10:47 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.59  2026-12-13  TWO COPIES OF THE LIBRARY, AND THE DEAD ONE WON ("Penelope Valencia still reads MSRP 7999 despite my efforts", then "No way the library is in the way…
 // v2.10.58  2026-12-13  THE ASK BOX GOES BOTH WAYS AND ONLY SAID ONE OF THEM ("Ask him something.
 // v2.10.57  2026-12-13  A RECAP THAT DOES NOT KNOW A LINEUP READS A CARD AS A WANDERING MONTH ("Any recap should know about a lineup as part of the story.
 // v2.10.56  2026-12-13  A FAILED READ IS NOT A FACT, AND THE BUDDIES TAB WAS REPORTING ONE AS THE OTHER.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.52  2026-12-13  Every row in the log opens the bottle it names.
 // v2.10.51  2026-12-13  The log is a table, its date is not a proof, and its X stops costing a column.
 // v2.10.50  2026-12-13  A lineup score belongs to the glass ("Keep lineup scores separate"), keyed on the card and the slot.
-// v2.10.49  2026-12-13  A lineup glass is the CARD'S bottle and is never logged against your shelf, and the reveal offers to pour the one that is yours.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4121,8 +4121,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.58';
-const BUILD_TIME  = '2026-12-13 10:21 PM ET';
+const APP_VERSION = '2.10.59';
+const BUILD_TIME  = '2026-12-13 10:47 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -26669,6 +26669,15 @@ L.shelfFactsPlan = function (edits, custom, library, graves, removed) {
    four clashes were the first kind and one was the second - a brand written
    into the distillery field twice, a shop's price over a maker's, and a
    Barrell Private Release whose proof is its own.
+
+   A PRICE YOU HAVE STANDS; A PRICE YOU HAVE NOT IS FILLED ("If you don't
+   have a price, the library can provide. If you do, it should stand."),
+   which is what the per-field guard below already does for all eight: a
+   value this device typed is left alone, and a field it has said nothing
+   about is taken. The fault that looked like the opposite was a STALE
+   LIBRARY - see fbSyncCatalog, which fills S.base from the live read while
+   LIB.products came from a cache nothing refreshed, and the overlay reads
+   the cache.
 
    So the canon list is what may be taken without asking, and everything
    else is left exactly as it was. */
@@ -70706,6 +70715,27 @@ function saveAndRedrawShelf(say) {
 
    AND NOT AGAINST A LIBRARY NOBODY HAS READ, because against an empty one every
    bottle differs and this would write the whole shelf over it. */
+/* WHAT THIS DEVICE HOLDS AS THE LIBRARY, written from the answer that
+   built the base. A full read replaces it; an incremental one carries its
+   changed rows over what is already held, because it is only ever a subset.
+   LIB_TEXT moves with it so withLibrary's own "has it moved" comparison
+   stays honest. */
+function holdLibrary(got, since) {
+  const fresh = L.libraryFromValue(got);
+  LIB.products = since ? Object.assign({}, LIB.products || {}, fresh) : fresh;
+  LIB_TEXT = JSON.stringify(LIB.products);
+  libraryCacheWrite(LIB_TEXT);
+}
+
+/* AND ONE ANSWER FILLS BOTH COPIES OF THE LIBRARY. Two readers hold one:
+   this sync, which fills S.base, and withLibrary, which fills LIB.products
+   from a localStorage cache and re-fetches lazily, once a session, only when
+   a screen asks. rebuildCatalog overlays LIB.products ON TOP of S.base
+   through takeLibraryCanon - so the cache won, and a price corrected in the
+   library went on reading the old figure on the bottle page however many
+   times the device re-read it. A full read replaces the copy; an incremental
+   one carries its changed rows over what is already held, because it is only
+   ever a subset. */
 function fbSyncCatalog() {
   if (!FB.user) return Promise.resolve(false);
   const since = fbCatalogStamp();
@@ -70757,6 +70787,7 @@ function fbSyncCatalog() {
     });
     if (skipped) appLog('library: ' + skipped + ' unreadable entr'
       + (skipped === 1 ? 'y' : 'ies') + ' skipped');
+    holdLibrary(got, since);
     S.base = base;
     /* HEALED HERE because this is the first moment the app can tell a
        duplicate from a whisky nobody has met. */
@@ -71919,7 +71950,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.58</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.59</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
