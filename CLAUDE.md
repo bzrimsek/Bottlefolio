@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,868 assertions
+node killer-bs-test.js    # 9,874 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 157 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -3168,7 +3168,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `popular.js` | the nightly what's-popular count (`.github/workflows/popular.yml`) |
 | `thin.py` | **the delivered app** — index.html with its comments removed, 43% smaller, every code token proved identical. Run by `audit.py` and by `gate.yml`; `--selftest` holds the five scanner cases the whole file cannot prove |
 | `sameness.js` | **where one screen disagrees with another** — the fault every other check here is blind to, because each of them asks whether a screen is right about ITSELF. Four dimensions: a head sits on its rows' columns and is set the way they are; a list of columns has a head or none does; one label is one control wherever it appears; one act carries one name. Plus `sameness.json`, a RATCHET over what each list's rows let you do, because a buddy's bottle is not yours to pour and "fewer acts" is not wrong on its own — what fails is a CHANGE nobody looked at. **It walks `shots.js`'s own `SCREENS`**, which is why that file now exports its tables and its boot: a list of screens here would drift, and the screen that fell out of it is exactly the one nobody would be comparing (30d). Found three on its first honest run — a head set against its own column twice, a group label wearing `listhead`, and **Pour drawn 12px/400 on 356 shelf rows and 14px/600 on a lineup row**. Each of its five checks is proved by a mutant, and two of them could not fail when first written: one read the engine anchor out of comment-stripped text, the other counted an EMPTY `pourslot` cell as "you can pour here" |
-| `shots.js` | **every tab the nav reaches, at phone size AND at 1024**, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47, 67 once a panel behind a tab had its own row, and 82 once the pour tab's four states were all driven rather than two. **A panel it does not name is measured by nothing, and anything inside a hidden one measures as a box of zeros** — see what this app has learned the hard way. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), a bar against 24px with its rows touching, and a vertical slider
+| `shots.js` | **every tab the nav reaches, at phone size AND at 1024** - and since 2026-12-13 it holds a DRAWN mark to the same 20px floor as a one-glyph label, because swapping the new-circle `+` for an SVG took that rule off it silently and nothing else measures a mark's size, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47, 67 once a panel behind a tab had its own row, and 82 once the pour tab's four states were all driven rather than two. **A panel it does not name is measured by nothing, and anything inside a hidden one measures as a box of zeros** — see what this app has learned the hard way. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), a bar against 24px with its rows touching, and a vertical slider
 against its length and its own 20px thumb (the fill rail runs the height of
 the page and is dragged up and down; 44px wide would either cover the
 scale's numbers or push the rail into the words beside it). **THE DESKTOP PASS joined 2026-12-09** and 146 became 162: nothing in this project had ever measured a wide layout, so a shelf column sized when it held ONE star and left holding five painted 19px under Pour it on 356 rows with every check green. It drives the SAME `SCREENS` through the same `drawScreen`, so a screen is measured at both widths or at neither, and it asks the one thing a wide layout gets wrong - content given a box it does not fit. SVG is excluded out loud, because it lays itself out and answers `scrollWidth` by its own rules; and the shelf is forced into its LIST, because the tiles an untouched shelf shows are not the seven-column table the fault was in. **AND THE NIGHT PASS joined 2026-12-10**, 162 to 178: the dark theme is made entirely of token values, which is the one change every other check here is blind to, so `emulateMedia` re-evaluates the media query on the page already standing and only the COLOUR checks re-run - geometry, type and tap targets do not move with a palette. A night ink the colour of the night paper fails 15 of the 16. It also measures a mark that is not type, declared `data-ink`, against the 3:1 WCAG 1.4.11 asks of a graphical object - the text walk is `SHOW_TEXT` and measures every word and no drawing. **AND IT FINDS A RULE CANCELLED BY A LATER ONE OF THE SAME WEIGHT** (2026-12-10, 224 checks): it gathers every class combination the screens actually build and fails a declaration that a later single-class rule overrules on ALL of them, walking the media blocks `matchMedia` agrees with. Alive means alive SOMEWHERE - a base losing a property to a modifier is the cascade working, and a declaration dead at one width only is a responsive override rather than dead code, so it is asked at BOTH and believed where they agree. It reads class lists out of the SOURCE as well as the DOM, at the three places one is a class list by contract - el()'s second argument, `.className =` and a class attribute - because the screens this file draws are not all the screens, and both `recent gaplist` and `item scanrow` carried a dead rule on screens no row here reaches. **AND THE BOTTLE PAGE JOINED 2026-12-10**, 224 checks to 237: every row before it is reached from the nav and that one is reached by opening a bottle, so no pass in this file had ever drawn it - and it came back with FIVE faults on its first measurement, one of them a whole card of words at 1.02:1 in the dark. A detail page is drawn FOR something, so `drawScreen` passes the setup's choice as an argument; the bottle is picked off the real shelf by a sorted key, and it is the worst row there is - two bottles, one open and one sealed, so three controls stand beside a label. **AND THE LAST FIVE SCREENS JOINED THE SAME DAY**, 237 to 299: the app holds SEVENTEEN screens and this file drove twelve, so a flight being designed, the diagnostics page, a person, a buddy's shelf and Tidy your shelf were measured by nothing at all. Two take a named setup, because `renderPerson` and `renderTheirShelf` return without drawing when `PERSON` or `THEIRS` is unset - the screen IS the fixture. It found the column headers on a buddy's shelf at **17.4px**, which are sort controls: `.listhead.bcols` weighs 0,2,0 and the 560px rule that hides `.listhead` weighs 0,1,0, so the phone never hid them there - the same cascade family as the five dead rules, defeated by SPECIFICITY rather than order, which the dead-rule scan cannot see because it compares equal weights. The shelf tab sorts by its chips when its head is hidden; a buddy's shelf has no other sort control, so the head had to work, and the `bcols` template's 34px Age column became 44 - a header cell must carry the same columns as a row, so a column under the tap floor makes a control under the tap floor. **AND IT FAILS A CONTROL THE BROWSER WOULD PAINT FOR ITSELF** (2026-12-10, 300 checks): a range track, a checkbox tick, a progress bar and a meter are not text and are not declared marks, so a slider shipped in the browser's DEFAULT BLUE across this app's paper with all 299 of these green. `accent-color` is the question, because its initial value is `auto` - "whatever this browser thinks" - which is exactly the state nobody chose, and every one of those controls falls back to it for the parts a stylesheet does not paint. **AND IT READS THE STYLESHEET FOR A GROUND THE THEME CANNOT MOVE** (2026-12-12, 348 checks): a STATE is drawn by no screen here - a field the lookup filled, a field a refusal is waiting on, an error box, a held reel - so eight hard-coded light grounds sat under an ink that FLIPS, unmeasured, and `.field.needed` was **1.01:1 at night**. Measuring a ratio was the first attempt and cried wolf on every mark in the app, because a probe has to put words inside an element to measure ink and a syncdot holds none; a literal ground is wrong even where it is legible, which is the stronger claim and needs no words. Three allowances, each with its reason, and a stale one fails **AND THE SHEETS JOINED 2026-12-12**, 348 checks to 403: every row in `SCREENS` is a SCREEN, and a modal is not inside `.screen` at all - so every question this file asks was asked of the page BEHIND a sheet and of nothing in it. Three faults shipped through that hole in two days: an edit sheet holding 596px of controls in a 366px frame while the page behind it fitted a phone perfectly, a field at the FOOT of a sheet taking focus and scrolling past the question above it, and a row of chips marking the pick with a class no rule paints. `MODALS` is the table and the root MOVED rather than the walk - `measure` takes one, defaulting to `.screen.on`, so a third copy of the contrast walk was not written (30d). A sheet is OPENED rather than rendered, so the fixture is a press, and four guards stand in front of the measurement because a sheet that did not build passes every question asked of it: the overlay must be on, the sheet must hold more than its header, and the walk must judge at least four runs of text. **THE FIRST DRAFT OF THAT LAST GUARD READ `!m.dim`** - an empty array, which is truthy, so it could never fire; a check that cannot fail is not a check, which is the very fault this pass exists to close one floor down. **AND IT ASKS WHAT IS CUT OFF**, which is the same question one axis over: a box capped in HEIGHT with no overflow set clips, and Join me for a pour showed six of thirty-three open bottles with no way to reach the rest - a max-height set on `.recent`, whose own `overflow:hidden` is what rounds its rows. Three times in this app now, every one an INLINE STYLE no other check here can read. **IT REPORTS A CONTROL, NOT A WORD**: the first draft failed any box taller than its frame and found 242 on the shelf alone, every one a deliberate two-line name clamp. A clipped sentence is a design decision and a clipped BUTTON is a destination nobody can reach, which is the line the tap scan already draws. The mutant reports `recent shows 386 of 1948px, putting 26 control(s) out of reach`. |
@@ -3208,8 +3208,14 @@ the rate the feature succeeds. A tab is a SCOPE, and a person is not one.
 - **THE TILE IS THE DOOR TO A PERSON** (*"the existing tiles can link to the
   current tab content"*). `BUD.person` replaced `BUD.panel`, so the thing a
   tile opens and the thing the strip holds became two fields rather than one
-  overloaded with both; `buddyBody` draws **Back to the list** above the
-  panel, which is the only control the move needed.
+  overloaded with both; `buddyBody` draws a quiet **Back** at the panel's
+  upper right, which is the only control the move needed. Filled and on
+  the left it was the darkest thing on the panel and sat ABOVE the
+  person's own heading (*"That back button is horrible. Just a Back in the
+  upper right."*) - the way out reading as more important than what you
+  came to read. One word also names no scope, which is what the longer
+  label was reaching for: the list behind the panel may be a circle or
+  everybody.
 - **AND THE STRIP HOLDS CIRCLES** - All, each circle, and a `+` that makes
   one. A circle is a saved named selection: `L.circleAdd`, `L.circleRename`,
   `L.circleSet`, `L.circleDrop`, `L.circleList`, `L.circleMembers`.
@@ -3282,6 +3288,92 @@ the rate the feature succeeds. A tab is a SCOPE, and a person is not one.
 - **THE EDIT CONTROL IS QUIET.** Drawn as a filled button it was the darkest
   thing on the panel, sitting above the people it is about: a control for
   changing the scope reading as more important than the scope.
+- **A CIRCLE HOLDS GUESTS TOO, IN A FIELD OF THEIR OWN** (*"we need to put
+  a guest in a circle"*). The golf league is not all accounts. `uids` and
+  `g`, kept apart for the reason every pour and flight in this app keeps
+  them apart: a buddy is a uid an evening is published to and a guest is a
+  name published to nobody, so one list of both is a list nothing can act
+  on. `L.circleGuests` is the mirror of `L.circleMembers` and asks
+  `L.guestList`, which is the one place that says which guests exist.
+- **AND THE TWO HALVES MEET WHERE THEY ALREADY MET.** `pourPeople` has
+  always built its list from `guestRoom()` plus `vennBuddies()`, so a
+  circle answers BOTH sides: its buddies through `vennBuddies`, its guests
+  through `circleGuestsNow`, which carries the same screen guard - a scope
+  belonging to the Buddies tab must not reach a pour poured elsewhere.
+  Nothing new had to be threaded through the pour.
+- **THE SWITCHES ARE GONE FROM A CIRCLE, BECAUSE BEING IN IT IS THE
+  SWITCH** (*"I would not have it so you switch on for a circle. It's
+  implied."*). Answered inside `groupOn`, which is already the one place
+  that says who is switched on - so the Venn, the room and Join me all
+  follow with no second rule, which is the mismatch that cost this app a
+  build. The picks made on All are LEFT ALONE rather than cleared, so
+  leaving the circle puts you back where you were, and `buddyGroup`'s
+  "somebody who stopped sharing cannot stay in a group" sweep is asked on
+  the All tab only - on a narrowed list it would throw those picks away.
+- **AND `buddyName` COULD NOT NAME SOMEBODY WITHOUT A SHELF** (*"A buddy
+  makes no sense here. Buddies are listed."* - of a chip reading **a
+  buddy** in a list where everybody is one). It read `SHARED.shelves` and
+  nothing else, so a person who sees your shelf and has not shared theirs
+  had no name at all - while `SHARED.names`, filled from the directory, sat
+  right there. It reads the directory FIRST now, which is the order
+  `L.buddyRows` already declared and this door did not, and the directory
+  entry is the validated one. The one door for what to call a buddy, so it
+  reached every chip, sheet and history row at once.
+- **THE FIRST TAB NAMES WHAT IT HOLDS** (*"in place of all we say
+  Buddies"*). "All" is a filter's word and says all of WHAT; the tab is
+  everybody you share with, and every circle beside it is a subset of
+  exactly that.
+- **AND THE NEW-CIRCLE TAB IS A CIRCLE WITH A PLUS IN IT.** A bare `+`
+  says only "add" and leaves the thing being added unnamed. **FILLED
+  SHAPES, NOT STROKES** - the night walk reads a mark's COMPUTED fill, and
+  a stroke-only drawing has none - and `currentColor` is set in CSS,
+  because a presentation attribute does not resolve a `var()`.
+- **A GLYPH SITS ON A TEXT BASELINE AND A DRAWING DOES NOT.** The tab came
+  out **47px** beside its neighbours' 44, which is the same 3px
+  misalignment the 20px `+` caused: `.ftab` is not a flex box, so the svg
+  took a line box with leading. `display:flex` on the add tab alone.
+- **AND SWAPPING A GLYPH FOR A DRAWING TOOK THE SIZE FLOOR WITH IT**, which
+  is this file's oldest lesson about a check that stops running. The 20px
+  one-mark floor read `textContent`, so the moment the `+` became an SVG
+  the whole rule stopped applying to it - the contrast walk measures a
+  mark's COLOUR and the tap scan measures the BUTTON, and **nothing was
+  left asserting the mark's SIZE**. The count fell 486 to 484 and both
+  screens still passed. It measures a button whose only content is one
+  drawing by that drawing's smaller side now, and **found three more marks
+  nobody had ever measured** - the History tab chip at 18px on two screens
+  and the find-me pin at 19. 484 checks became 493.
+  - **THE NAV'S 18px MARKS ARE NOT THE SAME CASE, which is the line that
+    settles it.** They sit under a WORD, and the word carries the meaning;
+    an icon chip has no word, so the mark carries it alone and takes the
+    app's floor. `.chip.iconchip .ni` is three classes, to BEAT
+    `.chip .ni` rather than tie with it - an equal-weight pair is the
+    cancelled-rule fault one floor down.
+- **AND A STEP THAT FINDS A CONTROL BY ITS TEXT BREAKS WHEN THE TEXT
+  BECOMES A DRAWING.** Two walk steps looked for `'+'` and reported *"no +
+  tab"* - the harness's own driving, read as the app's fault, which is
+  this file's standing rule. They ask `aria-label` now, which is what the
+  control says to anybody who cannot see it and the one thing a mark and a
+  glyph both carry.
+- **AND THE SAMENESS PASS CANNOT SEE A DIFFERENCE AN ATTRIBUTE DRIVES.**
+  Naming the tab Buddies collided with the Settings Back button, which is
+  labelled from `SCREEN_NAMES` - same word, and the difference was the
+  CORNER, a folder tab's top-only radius, which is the app's own stated
+  exception for a roundness that means something. Tabs are partitioned
+  into their own bucket rather than dropped, so a tab drawn two ways among
+  tabs still fails. **The mutant for that would not fire**, and the reason
+  is worth knowing: `ctrls` keeps one record per CLASS STRING, and
+  `aria-selected` is an attribute - so the tab you are standing on and the
+  one you are not are one record. Keying on the look as well would surface
+  it and would then fire on every legitimate on-state in the app. A
+  non-tab mutant proves the check still works: *"Pour" at 390px is drawn 2
+  ways: 14px/600 on shelflist and 13px/600 on lineup*.
+- **AND THE CARD BELOW THE TILES NAMED THE CONTROL, NOT THE ANSWER**
+  (*"We can do better than 'a group' below the tiles"*). "A group" was the
+  switches' name, and on a circle there are no switches to name - so one
+  card doing one job had two headings. **What you have in common**, on
+  both tabs; the switches are how you choose on All, not a second idea.
+  The hint under it then repeated the heading word for word and says what
+  to do instead.
 - **AND THE SAMENESS PASS CRIED WOLF ON THE `+`**, reporting it drawn two
   ways against the map's zoom button. A bare `+` or `×` is a MARK, not a
   label: the two are not one control, and holding them to one drawing says

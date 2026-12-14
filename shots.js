@@ -467,6 +467,10 @@ async function drawScreen(p, entry) {
         SHARED.names = { 'c-b1': 'Nik', 'c-b2': 'Tyson' };
         SHARED.granted = { 'c-b1': true, 'c-b2': true };
         SHARED.outList = ['c-b1', 'c-b2'];
+        /* AND GUESTS, because the sheet draws a SECOND chip row for them
+           and a fixture with none would measure half of it. */
+        S.guests = { 'c-g1': { name: 'Ren Takeda' },
+                     'c-g2': { name: 'Mo Tanaka' } };
         /* FROM NOTHING EACH TIME. This runs once at phone width and again
            at 1024, so adding to whatever is there left the desktop pass
            with four circles and six tabs. */
@@ -495,9 +499,14 @@ async function drawScreen(p, entry) {
         SHARED.names = { 'c-b1': 'Nik', 'c-b2': 'Tyson', 'c-b3': 'Mo' };
         SHARED.granted = { 'c-b1': true, 'c-b2': true, 'c-b3': true };
         SHARED.outList = ['c-b1', 'c-b2', 'c-b3'];
+        /* TWO GUESTS IN THE CIRCLE, so the card that names them is drawn
+           and measured - it is the one part of a circle tab that no other
+           screen in this table can reach. */
+        S.guests = { 'c-g1': { name: 'Ren Takeda' },
+                     'c-g2': { name: 'Mo Tanaka' } };
         S.circles = {};
         const made = L.circleAdd(S.circles, 'Golf league',
-          ['c-b1', 'c-b2'], Date.now());
+          ['c-b1', 'c-b2'], Date.now(), ['c-g1', 'c-g2']);
         if (!made) return 'SETUP could not make the circle';
         S.circles = made.circles;
         BUD.group = { 'c-b1': true, 'c-b2': true, 'c-b3': true };
@@ -584,6 +593,13 @@ async function drawScreen(p, entry) {
         const ct = cb.querySelectorAll('.rc-open').length;
         if (ct !== 2) {
           return 'SETUP drew ' + ct + ' tiles, wanted the circle\u2019s 2';
+        }
+        if (!/Mo Tanaka/.test(cb.textContent || '')) {
+          return 'SETUP drew no card for the circle\u2019s guests';
+        }
+        if (cb.querySelectorAll('.swrow').length) {
+          return 'SETUP drew switches on a circle, where being in it is '
+            + 'the switch';
         }
       }
       /* AND YOUR OWN BUBBLE MUST BE ON THE SCREEN. A setup that writes
@@ -1101,13 +1117,30 @@ if (require.main === module) (async () => {
       const cs = getComputedStyle(n);
       if (cs.visibility === 'hidden' || cs.display === 'none') return;
       const txt = (n.textContent || '').trim();
-      if (!txt || txt.length > 2) return;
-      if (/[0-9a-z]/i.test(txt)) return;
-      const px = Math.round(parseFloat(cs.fontSize) * 10) / 10;
+      /* A DRAWN MARK IS A MARK TOO, and the floor has to follow it there.
+         The new-circle tab was a one-character "+" held to this floor and
+         became an SVG ring, which took it out of the check entirely - the
+         contrast walk measures a mark's COLOUR and the tap scan measures
+         the BUTTON, so nothing was left asserting the mark's SIZE. A
+         button whose whole content is one drawing is measured by the
+         drawing's smaller side. */
+      let px;
+      if (!txt) {
+        const svg = n.querySelector('svg');
+        if (!svg || n.children.length !== 1) return;
+        const r = svg.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        px = Math.round(Math.min(r.width, r.height) * 10) / 10;
+      } else {
+        if (txt.length > 2) return;
+        if (/[0-9a-z]/i.test(txt)) return;
+        px = Math.round(parseFloat(cs.fontSize) * 10) / 10;
+      }
       glyphN++;
       glyphAt[px + 'px'] = (glyphAt[px + 'px'] || 0) + 1;
       if (px < 20) {
-        glyph.push('"' + txt + '" on ' + String(n.className || n.tagName)
+        glyph.push('"' + (txt || 'a drawn mark') + '" on '
+          + String(n.className || n.tagName)
           .slice(0, 30) + ' draws at ' + px + 'px, floor 20');
       }
     });

@@ -1173,6 +1173,13 @@ const TWO_DOORS_OK = [
      OPEN bottle cannot be told not to be opened, and then writes through
      the same door rather than touching status itself. */
   'setLock>setState',
+  /* IT ASKS THE LIST RATHER THAN RE-DERIVING IT. L.guestList is the one
+     place that says which guests exist - named, not stamped off - and
+     L.circleGuests keeps the ones a circle names, in that list's order.
+     Spelling the "which guests exist" test out beside the circle is exactly
+     the copy this check exists to stop, and the screens call guestList
+     directly wherever the whole list is wanted. */
+  'circleGuests>guestList',
   /* A LAYER, NOT A SECOND ANSWER. L.awayPour stays the one place that
      decides whether a poured bottle is one you own or a name you met
      elsewhere; L.lineupPour asks it and then names the lineup on the entry.
@@ -2069,7 +2076,7 @@ check('no fixed svg id is emitted by a repeated drawing',
      the app DRAWS this control, and that App use DESCRIBES it. It only ever
      claimed the second half, and read the wrong text to claim it - see the
      two checks under the list. */
-  const CONTROLS = ['Back to the list', 'Put it down',
+  const CONTROLS = ['Back', 'Put it down',
     'Photograph the label', 'Export everything', 'Export for import',
     'Photograph', 'Fill what is missing', 'Import a collection',
     'Back up everything', 'Add to the shelf',

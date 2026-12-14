@@ -8719,8 +8719,14 @@ function step(n) {
         out.push('buddies: ' + chips.length + ' tabs, expected All and the '
           + 'plus (' + chips.join(',') + ')');
       }
-      if (chips.indexOf('All') < 0) out.push('buddies: no All tab');
-      if (chips.indexOf('+') < 0) out.push('buddies: no tab to make a circle');
+      if (chips.indexOf('Buddies') < 0) out.push('buddies: no Buddies tab');
+      /* BY ITS LABEL, NOT ITS TEXT. The new-circle tab is a DRAWING, so it
+         has no textContent at all - a step that looked for "+" broke the
+         day the mark replaced the glyph and reported it as the app's
+         fault. aria-label is what it says to anybody who cannot see it. */
+      if (!document.querySelector('.foldertabs .ftab[aria-label="New circle"]')) {
+        out.push('buddies: no tab to make a circle');
+      }
       ['Tyson', 'Dave', 'Eli', 'Nina'].forEach(n => {
         if (chips.indexOf(n) >= 0) {
           out.push('buddies: ' + n + ' is a TAB \u2014 one per person is '
@@ -9136,13 +9142,17 @@ function step(n) {
       SHARED.names = { cd: 'Dave', ce: 'Eli', cn: 'Nina' };
       SHARED.granted = { cd: true, ce: true, cn: true };
       SHARED.outList = [];
+      /* AND A GUEST, because a circle holds both kinds and the sheet draws
+         a second chip row for them. */
+      S.guests = { cg1: { name: 'Ren Takeda' } };
       S.circles = {};
       BUD.group = {};
       BUD.panel = 'all';
       BUD.person = null;
       renderBuddiesTab();
       const tabs = () => [...document.querySelectorAll('#buddyStrip .ftab')];
-      const plus = tabs().filter(b => b.textContent.trim() === '+')[0];
+      const plus = tabs()
+        .filter(b => b.getAttribute('aria-label') === 'New circle')[0];
       if (!plus) { out.push('circles: no + tab'); return out; }
       plus.click();
       const m = document.getElementById('modal');
@@ -9165,6 +9175,13 @@ function step(n) {
          draws no switches, so asserting on it would be asserting the
          empty case. */
       [...m.querySelectorAll('.chiprow .chip')][1].click();
+      /* THE GUEST CHIP, PRESSED. A guest and a buddy are picked from two
+         different rows into two different fields, so a step that pressed
+         only a buddy would pass with the guest half drawn and dead. */
+      const gChip = [...m.querySelectorAll('.chiprow .chip')]
+        .filter(c => c.textContent.trim() === 'Ren Takeda')[0];
+      if (!gChip) { out.push('circles: the sheet offers no guests'); return out; }
+      gChip.click();
       const make = [...m.querySelectorAll('button')]
         .filter(b => b.textContent.trim() === 'Make it')[0];
       if (!make) { out.push('circles: no Make it'); return out; }
@@ -9184,9 +9201,9 @@ function step(n) {
         out.push('circles: standing on a circle of two shows ' + tiles
           + ' tile(s) of the three who share');
       }
-      const sw = body.querySelectorAll('.sheet .swrow').length;
-      if (sw !== 2) {
-        out.push('circles: a circle of two offers ' + sw + ' in the room');
+      const sw = body.querySelectorAll('.roomgrid .roomcell').length;
+      if (sw < 1) {
+        out.push('circles: a circle of two draws no room panel');
       }
       /* THE SCREEN HAS TO BE ON. vennBuddies answers nobody off it, by
          design, so asking it from a step that has navigated away reports
@@ -9196,6 +9213,22 @@ function step(n) {
       if (vb.length !== 2) {
         out.push('circles: the pour door offers ' + vb.length
           + ' where the circle draws 2');
+      }
+      /* THE GUEST IS NAMED ON THE TAB AND REACHES A POUR. Two halves that
+         fail separately: a card nobody draws, and a guest a pour from the
+         circle never names. */
+      if (!/Ren Takeda/.test(body.textContent || '')) {
+        out.push('circles: the circle\u2019s guest is on no card');
+      }
+      const who = pourPeople().map(x => x.name);
+      if (who.indexOf('Ren Takeda') < 0) {
+        out.push('circles: a pour from the circle offers [' + who.join(',')
+          + '] and not its guest');
+      }
+      /* AND NO SWITCHES, because being in the circle is the switch. */
+      if (body.querySelectorAll('.swrow').length) {
+        out.push('circles: a circle tab draws '
+          + body.querySelectorAll('.swrow').length + ' switch row(s)');
       }
       const edit = [...body.querySelectorAll('button')]
         .filter(b => /^Edit /.test(b.textContent.trim()))[0];

@@ -945,6 +945,33 @@ eq('a circle of nobody names nobody',
 eq('the members come back in the list\u2019s own order',
   L.circleMembers({ name: 'C', uids: ['u3', 'u1'] },
     ['u1', 'u2', 'u3']).join(','), 'u1,u3');
+/* A CIRCLE HOLDS GUESTS TOO, in a field of their own - the golf league is
+   not all accounts. Kept apart because a buddy is a uid an evening is
+   published to and a guest is a name published to nobody, which is the two
+   fields every pour and flight in this app already carries. */
+{
+  const gs = { bill: { name: 'Big Bill' }, mo: { name: 'Mo' },
+               gone: { name: 'Gone', off: true } };
+  const mk = L.circleAdd({}, 'Bees', ['u1'], 7, ['bill', 'gone']);
+  eq('a circle keeps its buddies and its guests apart',
+    mk.circles[mk.key].uids.join(',') + '|' + mk.circles[mk.key].g.join(','),
+    'u1|bill,gone');
+  eq('and only the guests who still exist are named',
+    L.circleGuests(mk.circles[mk.key], gs).join(','), 'bill');
+  /* THE GUEST LIST'S OWN ORDER, the rule circleMembers follows: read the
+     list and keep the ones named, so two circles cannot put the same
+     people on screen in different orders. */
+  eq('the guests come back in the list\u2019s order',
+    L.circleGuests({ g: ['mo', 'bill'] }, gs).join(','), 'bill,mo');
+  eq('a circle with no guests names none',
+    L.circleGuests({ uids: ['u1'] }, gs).length, 0);
+  /* AND SETTING ONE WRITES BOTH HALVES, or editing a circle to change its
+     buddies would quietly drop everybody without an account. */
+  const set = L.circleSet(mk.circles, mk.key, ['u2'], ['mo']);
+  eq('setting a circle writes both halves',
+    set[mk.key].uids.join(',') + '|' + set[mk.key].g.join(','), 'u2|mo');
+  eq('and it keeps the name it had', set[mk.key].name, 'Bees');
+}
 /* AND A CIRCLE NAMING NOBODY WHO STILL SHARES IS EMPTY RATHER THAN
    EVERYBODY - the screen says so with Edit beside it, and falling back to
    the whole list would make a circle of nobody look like the All tab. */

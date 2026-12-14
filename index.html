@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.54  Build 2026-12-13 06:37 PM ET
+     Version : v2.10.55  Build 2026-12-13 07:35 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.55  2026-12-13  A circle holds guests as well as buddies, because the golf league is not all accounts.
 // v2.10.54  2026-12-13  A tab per person is a strip that shrinks with every friend, so the Buddies strip now holds circles rather than people.
 // v2.10.53  2026-12-13  Where one screen disagrees with another ("My consistency ask was much broader than you read").
 // v2.10.52  2026-12-13  Every row in the log opens the bottle it names.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.48  2026-12-13  A lineup glass of a bottle you own is logged against that bottle, and the rows already on a device find theirs.
 // v2.10.47  2026-12-13  History is a list down the lineup page rather than a chip and a modal, and opening a finished card no longer takes the page away.
 // v2.10.46  2026-12-13  The new-card mark is on the lineup row only while a card is in the body.
-// v2.10.45  2026-12-13  The lineup tab opens on the first of its three states that applies, and the heading is an action rather than an absence.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -887,7 +887,7 @@ body.typing nav{display:none}
   font-size:20px;line-height:1;padding:0;
   display:flex;align-items:center;justify-content:center}
 /* The question card, in the nav's own stroke family. */
-.instbtn .qi{width:19px;height:19px;fill:none;stroke:currentColor;
+.instbtn .qi{width:20px;height:20px;fill:none;stroke:currentColor;
   stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;
   position:relative;z-index:1}
 .instbtn::before{content:'';position:absolute;z-index:-1;
@@ -1393,6 +1393,13 @@ nav button[aria-current="page"]{
 .iconchip{min-width:44px;height:44px;padding:0;font-size:16px;
   line-height:1;display:inline-flex;align-items:center;
   justify-content:center}
+/* A DRAWN MARK TAKES THE SAME FLOOR AS A ONE-GLYPH LABEL when it is the
+   control's ONLY content. The nav's marks are 18px and sit under a WORD,
+   which is what carries the meaning there; an icon chip has no word, so
+   the mark carries it alone and takes the app's 20px floor. It shipped at
+   18 because the floor was only ever asked of TEXT. Three classes, to
+   beat `.chip .ni` rather than tie with it. */
+.chip.iconchip .ni{height:20px}
 .rowacts{display:flex;gap:8px;flex:none;align-items:center;flex-wrap:wrap}
 /* THE TEXT SIDE ONLY. Applied to every child, this let the PILL
    container shrink below the width of its own buttons, and they spilled
@@ -1987,7 +1994,11 @@ nav button[aria-current="page"]{
 /* THE LINE BOX IS PINNED, or the bigger glyph makes a taller tab: at 20px
    with a normal line-height this drew 53px beside its neighbours' 44 and
    sat 8px above them in the row. 23px of padding + 21px of line = 44. */
-.ftab.addtab{font-size:20px;line-height:21px;flex:0 0 44px}
+/* The mark carries the tab's own colour; the glyph sizing that used to
+   set this tab's height went with the + it was for. */
+.ftab.addtab{display:flex;flex:0 0 44px;align-items:center;
+  justify-content:center}
+.ftab.addtab svg{fill:currentColor}
 .notebox{margin-top:11px}
 .notebox .chip{margin-top:7px}
 @media (min-width:561px){
@@ -2340,6 +2351,12 @@ button.respline:hover{opacity:1;text-decoration:underline}
    at the very edge the panel has curved away from under it - so that one
    tab's bottom corner sat over the paper with nothing beneath it. The left
    is flush because the panel's top-left corner is square. */
+/* The way out of a person's panel, pushed to the trailing edge. The
+   border goes with the fill: .btn.ghost drops only the background, and a
+   boxed control in the corner is the heavy thing this replaced. It keeps
+   .btn's 44px floor and its padding, so it is still a thing to press. */
+.backrow{display:flex;justify-content:flex-end;margin:-4px -4px 0 0}
+.backrow .btn{border-color:transparent}
 .foldertabs{display:flex;align-items:flex-end;gap:4px;
   padding:8px 11px 0 0;position:relative}
 /* A TAB BEHIND IS DARKER, NOT PALER. The first pass made the inactive ones
@@ -4098,8 +4115,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.54';
-const BUILD_TIME  = '2026-12-13 06:37 PM ET';
+const APP_VERSION = '2.10.55';
+const BUILD_TIME  = '2026-12-13 07:35 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10957,7 +10974,7 @@ L.FEATURES = [
   { term: 'Import an edited library', src: 'the admin page, Library',
     def: 'Export the library, edit it in a spreadsheet, bring it back. It merges rather than replaces: rows left out are untouched, and a blank cell keeps what is there. A name it does not know becomes a new entry, not a rename. It shows what would change, field by field, before anything is written.' },
   { term: 'Circles', src: 'Buddies, the tabs',
-    def: 'A circle is a name for a few of your buddies \u2014 neighbours, work, the golf league. The + at the end of the tabs makes one: give it a name and tick who is in it. Its tab is then that whole tab about those people \u2014 the tiles, the switches, what your shelves have in common and who a pour is offered to. Edit changes it or puts it down. The people themselves are opened from their tile, and Back to the list returns you to it. Put it down removes a circle; the buddies in it are untouched.' },
+    def: 'A circle is a name for a few of your people \u2014 neighbours, work, the golf league. The circled + at the end of the tabs makes one: give it a name and tick who is in it. BUDDIES AND GUESTS BOTH: a guest holds no account and so has no shelf to compare, but a pour from that circle is for them too, and they are named on its tab under Also in. Its tab is then that whole tab about those people \u2014 the tiles, the switches, what your shelves have in common and who a pour is offered to. Edit changes it or puts it down. The people themselves are opened from their tile, and Back, in the upper right, returns you to it. Put it down removes a circle; the buddies in it are untouched.' },
   { term: 'You and them, together', src: 'Buddies, each buddy',
     def: 'The two shelves read as one collection and get a title the way Home gives yours — usually a different answer from either shelf alone: a sherry-led shelf beside a peated one becomes Smoke and Sherry. A whiskey you both own counts as one whiskey and two bottles. The step you are on for your own shelf does not apply here.' },
   { term: 'What you both have', src: 'Buddies, each buddy',
@@ -14872,12 +14889,13 @@ L.circleOk = function (rec) {
 /* A NEW CIRCLE, and the name is capped where it is taken rather than at
    each caller: the key is minted from the capped name, so the two cannot
    disagree about what this circle is called. */
-L.circleAdd = function (circles, name, uids, now) {
+L.circleAdd = function (circles, name, uids, now, gkeys) {
   const nm = String(name || '').trim().slice(0, L.CIRCLE_NAME_MAX);
   if (!nm) return null;
   const key = L.circleKey(nm, now);
   const out = Object.assign({}, circles || {});
-  out[key] = { name: nm, uids: (uids || []).slice(), at: now || 0 };
+  out[key] = { name: nm, uids: (uids || []).slice(),
+               g: (gkeys || []).slice(), at: now || 0 };
   return { circles: out, key: key };
 };
 
@@ -14894,11 +14912,12 @@ L.circleRename = function (circles, key, name) {
 
 /* WHO IS IN IT. The whole list, not a toggle - the sheet redraws its chips
    from this, so one door decides membership and nothing merges. */
-L.circleSet = function (circles, key, uids) {
+L.circleSet = function (circles, key, uids, gkeys) {
   const had = (circles || {})[key];
   if (!had) return circles || {};
   const out = Object.assign({}, circles);
-  out[key] = Object.assign({}, had, { uids: (uids || []).slice() });
+  out[key] = Object.assign({}, had, { uids: (uids || []).slice(),
+                                      g: (gkeys || []).slice() });
   return out;
 };
 
@@ -14933,6 +14952,23 @@ L.circleList = function (circles) {
 L.circleMembers = function (rec, uids) {
   const want = (rec || {}).uids || [];
   return (uids || []).filter(u => want.indexOf(u) >= 0);
+};
+
+/* THE GUESTS IN IT THAT STILL EXIST, in the guest list's own order - the
+   mirror of circleMembers, and the same discipline: read the list and keep
+   the ones named, never read the circle and keep the ones that are there,
+   or two circles would put the same people on screen in different orders.
+
+   A CIRCLE HOLDS BOTH KINDS, because the golf league is not all accounts
+   ("we need to put a guest in a circle"). They are kept in SEPARATE fields
+   for the reason every other record in this app keeps them apart: a buddy
+   is a uid an evening is published to and a guest is a name published to
+   nobody, so one list of both would be a list nothing could act on. `g` is
+   the field a pour and a flight already use for exactly this. */
+L.circleGuests = function (rec, guests) {
+  const want = (rec || {}).g || [];
+  return L.guestList(guests).map(g => g.key)
+    .filter(k => want.indexOf(k) >= 0);
 };
 
 /* WHO IS ON THE LIST, in an order a picker reads the same way twice. */
@@ -47774,7 +47810,13 @@ function vennBuddies() {
    know which it is. A buddy already named as a guest is dropped: being in
    the room twice would share the pour to them twice over. */
 function pourPeople(room) {
-  const keys = guestRoom();
+  /* THE ROOM YOU NAMED, PLUS THE OPEN CIRCLE'S GUESTS. A circle is the
+     selection on both sides: its buddies reach this through vennBuddies and
+     its guests through here, so a pour off a circle tab names the people in
+     it without anybody switching anything on. roomOf is the one door that
+     joins a seed to the rest and deduplicates, so a guest already in the
+     room is not offered twice. */
+  const keys = L.roomOf(null, guestRoom().concat(circleGuestsNow()));
   const mine = {};
   keys.forEach(key => {
     const uid = ((S.guests || {})[key] || {}).uid;
@@ -53232,14 +53274,21 @@ function buddyBody(inner, rows, uids, names, mySet, circles, tabs) {
   if (BUD.person) {
     /* A WAY BACK, because the person is no longer a tab somebody can leave
        by pressing another one: the tab row shows the SCOPE they were picked
-       from and stays where it was. It says "the list" rather than
-       "everyone" - the scope behind this panel may be a circle, and a
-       control that says Everyone while it returns you to four people is
-       naming the wrong thing. */
-    const back = el('button', 'btn btn-sm', 'Back to the list');
+       from and stays where it was.
+
+       QUIET, AND IN THE UPPER RIGHT ("That back button is horrible. Just a
+       Back in the upper right."). Drawn filled and left it was the darkest
+       thing on the panel, sitting ABOVE the person's own heading - the way
+       out reading as more important than what you came to read. One word,
+       which also names no scope: the list behind this panel may be a circle
+       or everybody, and a control that says one while returning you to the
+       other is naming the wrong thing. */
+    const brow = el('div', 'backrow');
+    const back = el('button', 'btn btn-sm ghost', 'Back');
     back.type = 'button';
     back.onclick = () => { BUD.person = null; renderBuddiesTab(); };
-    inner.appendChild(back);
+    brow.appendChild(back);
+    inner.appendChild(brow);
     buddiesOnePanel(inner, BUD.person, names, mySet,
       rows.filter(r => r.uid === BUD.person)[0]);
     return;
@@ -53274,7 +53323,10 @@ function buddyBody(inner, rows, uids, names, mySet, circles, tabs) {
    one that could not scale. The row now holds a set the owner decides the
    size of. */
 function buddyTabStrip(strip, circles) {
-  [['all', 'All']].concat((circles || [])
+  /* IT NAMES WHAT IT HOLDS ("in place of all we say Buddies"). "All" is a
+     filter's word and says all of WHAT; this tab is everybody you share
+     with, and the circles beside it are subsets of exactly that. */
+  [['all', 'Buddies']].concat((circles || [])
     .map(c => [c.key, L.tabLabel(c.name, L.CIRCLE_NAME_MAX)]))
     .forEach(([id, label]) => {
       const b = el('button', 'ftab', label);
@@ -53289,12 +53341,48 @@ function buddyTabStrip(strip, circles) {
       };
       strip.appendChild(b);
     });
-  const add = el('button', 'ftab addtab', '+');
+  /* A CIRCLE WITH A PLUS IN IT, because a bare + says only "add" and the
+     thing being added is a circle - the one mark that names it. Filled
+     shapes rather than strokes: the night walk reads a mark's COMPUTED
+     fill, and a stroke-only drawing has none. The ring is the declared
+     mark; currentColor is set in CSS, because a presentation attribute
+     does not resolve a var() and a colour captured at draw time would be
+     a daylight value the night pass would then read as the truth. */
+  const add = el('button', 'ftab addtab');
   add.type = 'button';
+  add.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" '
+    + 'aria-hidden="true">'
+    + '<path data-ink="the new-circle mark" fill-rule="evenodd" '
+    + 'd="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 '
+    + '8 8 0 0 1 0-16z"/>'
+    + '<path d="M11 7h2v4h4v2h-4v4h-2v-4H7v-2h4z"/>'
+    + '</svg>';
   add.title = 'New circle';
   add.setAttribute('aria-label', 'New circle');
   add.onclick = () => circleSheet(null);
   strip.appendChild(add);
+}
+
+/* THE GUEST HALF OF A CIRCLE'S PICKER. Its own function because the sheet
+   sat at its 100-line ceiling and the ratchet does not go up (30f) - and a
+   row of people who are picked a different way is a thing in itself, the
+   way lineupAskRow and instanceRow are. The picked list is handed in and
+   written through, because the sheet saves it when Make it is pressed. */
+function circleGuestRow(m, gHere, gPicked) {
+  const gr = el('div', 'chiprow');
+  gr.style.marginTop = '9px';
+  const drawG = () => {
+    gr.innerHTML = '';
+    peopleChips(gr, gHere.map(g => ({ id: g.key, name: g.name })),
+      k => gPicked.indexOf(k) >= 0,
+      k => {
+        const i = gPicked.indexOf(k);
+        if (i < 0) gPicked.push(k); else gPicked.splice(i, 1);
+        drawG();
+      });
+  };
+  drawG();
+  m.appendChild(gr);
 }
 
 /* NAMING A CIRCLE AND SAYING WHO IS IN IT - the same sheet for making one
@@ -53308,9 +53396,14 @@ function circleSheet(key) {
   const rows = L.buddyRows(SHARED.shelves, SHARED.outList, SHARED.names,
                            SHARED.granted);
   const picked = rec ? L.circleMembers(rec, rows.map(r => r.uid)).slice() : [];
+  /* THE GUESTS WHO ARE NOT ALREADY BUDDIES. guestsHere is the one door that
+     drops a guest linked to an account: being a buddy is strictly more, and
+     offering both would put one person in the circle twice. */
+  const gHere = L.guestsHere(S.guests, SHARED.shelves);
+  const gPicked = rec ? L.circleGuests(rec, S.guests).slice() : [];
   openModal(rec ? 'Edit ' + rec.name : 'New circle', m => {
     m.appendChild(el('div', 'sub',
-      'A circle is a name for a few of your buddies. Its tab is this whole '
+      'A circle is a name for a few of your people. Its tab is this whole '
       + 'tab about them \u2014 their tiles, what your shelves have in '
       + 'common, and who a pour is offered to.'));
     const nameIn = el('input', 'field');
@@ -53320,6 +53413,9 @@ function circleSheet(key) {
     nameIn.value = rec ? rec.name : '';
     nameIn.setAttribute('aria-label', 'What to call it');
     m.appendChild(nameIn);
+    /* TWO ROWS, LABELLED, because a buddy and a guest are different things
+       and the circle keeps them in different fields. One row of both would
+       also let a guest key and a uid collide in the picked list. */
     const rr = el('div', 'chiprow');
     rr.style.marginTop = '9px';
     const draw = () => {
@@ -53332,8 +53428,22 @@ function circleSheet(key) {
           draw();
         });
     };
-    draw();
-    m.appendChild(rr);
+    /* THE LABELS CLEAR THE FIELD ABOVE THEM. `sub` carries no top margin,
+       so the first one sat on the input's border. */
+    const lbl = words => {
+      const d = el('div', 'sub', words);
+      d.style.marginTop = '12px';
+      return d;
+    };
+    if (rows.length) {
+      m.appendChild(lbl('Buddies'));
+      draw();
+      m.appendChild(rr);
+    }
+    if (gHere.length) {
+      m.appendChild(lbl('Guests \u2014 no shelf, but the pour is theirs too'));
+      circleGuestRow(m, gHere, gPicked);
+    }
     const acts = el('div', 'sectionacts');
     const save = el('button', 'btn btn-gold', rec ? 'Save' : 'Make it');
     save.type = 'button';
@@ -53342,10 +53452,10 @@ function circleSheet(key) {
       if (!nm) { toast('Give it a name'); return; }
       if (rec) {
         S.circles = L.circleSet(L.circleRename(S.circles, key, nm),
-          key, picked);
+          key, picked, gPicked);
         BUD.panel = key;
       } else {
-        const made = L.circleAdd(S.circles, nm, picked, Date.now());
+        const made = L.circleAdd(S.circles, nm, picked, Date.now(), gPicked);
         if (!made) { toast('Give it a name'); return; }
         S.circles = made.circles;
         BUD.panel = made.key;
@@ -53355,7 +53465,7 @@ function circleSheet(key) {
       closeModal();
       renderBuddiesTab();
       appLog('a circle was ' + (rec ? 'changed' : 'made'));
-      toast(nm + ' \u2014 ' + picked.length + ' in it');
+      toast(nm + ' \u2014 ' + (picked.length + gPicked.length) + ' in it');
     };
     acts.appendChild(save);
     if (rec) {
@@ -53467,6 +53577,25 @@ function buddiesEveryone(box, rows, uids, names, mySet, circle) {
     }
   }
   buddyTiles(box, rows, names, mySet);
+  /* THE GUESTS IN IT, SAID PLAINLY. They hold no account and no shelf, so
+     there is nothing to compare and no tile to draw - and leaving them off
+     entirely would mean a circle you put four people in shows two, with
+     nothing saying where the others went. */
+  if (circle) {
+    const gk = L.circleGuests(circle, S.guests);
+    if (gk.length) {
+      const gc = el('div', 'sheet');
+      gc.appendChild(el('h3', null, 'Also in ' + circle.name));
+      gc.appendChild(el('div', 'sub', gk
+        .map(k => L.guestName(S.guests, k)).join(', ')));
+      gc.appendChild(el('div', 'sub', gk.length === 1
+        ? 'No account, so no shelf to compare \u2014 a pour from this '
+          + 'circle is for them too.'
+        : 'No accounts, so no shelves to compare \u2014 a pour from this '
+          + 'circle is for them too.'));
+      box.appendChild(gc);
+    }
+  }
   buddyGroup(box, rows, names, mySet);
   if (uids.length) buddiesRoomPanel(box, uids, names, mySet);
 }
@@ -53479,7 +53608,25 @@ function buddiesEveryone(box, rows, uids, names, mySet, circle) {
    not the venn result?"). Naming the room in the sentence was the first
    attempt at this and it only made the mismatch honest. */
 function groupOn(uids) {
+  /* A CIRCLE IS THE SELECTION, AND IT IS IMPLIED ("I would not have it so
+     you switch on for a circle. It's implied."). Answered HERE because this
+     is already the one place that says who is switched on - so the Venn,
+     the room and Join me all follow with no second rule, which is the
+     mismatch that cost this app a build. The switches stay on All, and the
+     picks made there are left alone rather than cleared: leaving the circle
+     puts you back where you were. */
+  if (L.circleOk((S.circles || {})[BUD.panel])) return (uids || []).slice();
   return (uids || []).filter(u => BUD.group[u]);
+}
+
+/* THE OPEN CIRCLE'S GUESTS, and nobody off this screen - the same guard
+   vennBuddies uses, for the same reason: a scope that belongs to the
+   Buddies tab must not reach a pour poured from somewhere else. */
+function circleGuestsNow() {
+  const scr = document.getElementById('scr-buddies');
+  if (!scr || !scr.classList.contains('on')) return [];
+  const c = (S.circles || {})[BUD.panel];
+  return L.circleOk(c) ? L.circleGuests(c, S.guests) : [];
 }
 
 /* A SELECTION IS AN ANSWER TO "WHO IS HERE", and with none everyone who has
@@ -53495,31 +53642,44 @@ function roomNow(uids) {
    past that it says the two numbers that need none. */
 function buddyGroup(box, rows, names, mySet) {
   const able = rows.filter(r => SHARED.shelves[r.uid]);
-  /* Somebody who has stopped sharing cannot stay in a group. */
-  Object.keys(BUD.group).forEach(u => {
-    if (!able.some(r => r.uid === u)) delete BUD.group[u];
-  });
+  const inCircle = L.circleOk((S.circles || {})[BUD.panel]);
+  /* Somebody who has stopped sharing cannot stay in a group - asked on the
+     All tab only, where `rows` is everybody. On a circle the list is
+     narrowed, so this would throw away the picks made on All. */
+  if (!inCircle) {
+    Object.keys(BUD.group).forEach(u => {
+      if (!able.some(r => r.uid === u)) delete BUD.group[u];
+    });
+  }
   if (able.length < 2) return;
 
   const card = el('div', 'sheet');
-  card.appendChild(el('h3', null, 'A group'));
-  /* THE SAME SWITCH AS EVERYTHING ELSE, through the same switchRow that
-     Settings uses: the whole row is the control, name on the left and the
-     slider on the right. It matches the switches on the tiles directly
-     above, which is the point - one shape for on and off across the tab. */
-  able.forEach(r => {
-    card.appendChild(switchRow(!!BUD.group[r.uid], r.name, null, () => {
-      if (BUD.group[r.uid]) delete BUD.group[r.uid];
-      else BUD.group[r.uid] = true;
-      renderBuddiesTab();
-    }));
-  });
+  /* ONE HEADING ON BOTH TABS, because it is one card doing one job: it
+     draws what these shelves share. "A group" named the CONTROL rather
+     than the answer, and on a circle there is no control to name - being
+     in it is the switch. The switches are how you choose on All; they are
+     not a different idea. */
+  card.appendChild(el('h3', null, 'What you have in common'));
+  if (!inCircle) {
+    /* THE SAME SWITCH AS EVERYTHING ELSE, through the same switchRow that
+       Settings uses: the whole row is the control, name on the left and the
+       slider on the right. It matches the switches on the tiles directly
+       above, which is the point - one shape for on and off across the tab. */
+    able.forEach(r => {
+      card.appendChild(switchRow(!!BUD.group[r.uid], r.name, null, () => {
+        if (BUD.group[r.uid]) delete BUD.group[r.uid];
+        else BUD.group[r.uid] = true;
+        renderBuddiesTab();
+      }));
+    });
+  }
 
   const on = groupOn(able.map(r => r.uid));
   const picked = able.filter(r => on.indexOf(r.uid) >= 0);
   if (!picked.length) {
-    card.appendChild(el('div', 'sub', 'Switch somebody on and this draws '
-      + 'what your shelves have in common.'));
+    /* THE HEADING ALREADY SAYS WHAT IT DRAWS, so this says what to do. */
+    card.appendChild(el('div', 'sub',
+      'Switch on the people you want to compare.'));
     box.appendChild(card);
     return;
   }
@@ -60790,7 +60950,8 @@ function mapPinButton() {
   find.type = 'button';
   find.title = 'Find where I am';
   find.setAttribute('aria-label', 'Find where I am');
-  find.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19"'
+  /* 20, the app's floor for a mark that is a control's only content. */
+  find.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20"'
     + ' aria-hidden="true" fill="none" stroke="currentColor"'
     + ' stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8'
     + ' 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>';
@@ -67286,6 +67447,13 @@ function flightWith(f) {
    sheet and the host card must not disagree about somebody's name. */
 function buddyName(uid) {
   return L.hostNameFor(S.guests, uid)
+    /* THE DIRECTORY BEFORE THE SHELF, which is the order L.buddyRows already
+       declares and this door did not: it read the shelf alone, so somebody
+       who sees your shelf and has not shared theirs had no name at all and
+       drew "a buddy" in a list where everybody is one. The directory entry
+       is also the validated one - name, 2 to 24 characters - where a shelf
+       carries whatever was set when the snapshot was written. */
+    || ((SHARED && SHARED.names) || {})[uid]
     || (((SHARED && SHARED.shelves) || {})[uid] || {}).name
     || L.BUDDY_UNNAMED;
 }
@@ -71466,7 +71634,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.54</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.55</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

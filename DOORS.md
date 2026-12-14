@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1311 |
+| functions | 1312 |
 | tables | 278 |
-| carrying a stated purpose | 1573 |
+| carrying a stated purpose | 1574 |
 
 ## Tables
 
@@ -440,6 +440,7 @@ QUESTION, not the name you were going to use.
 - **`L.choroStep`** — a linear ramp would paint everything but Kentucky the same.
 - **`L.circleAdd`** — A NEW CIRCLE, and the name is capped where it is taken rather than at
 - **`L.circleDrop`** — STAMPED, NEVER DELETED
+- **`L.circleGuests`** — A CIRCLE HOLDS BOTH KINDS, because the golf league is not all accounts
 - **`L.circleKey`** — The key is minted from the first name and never moves again, so renaming
 - **`L.circleList`** — THE CIRCLES, in an order the tab strip reads the same way twice.
 - **`L.circleMembers`** — WHO IS IN IT THAT YOU CAN STILL SEE, IN THE LIST'S OWN ORDER - it reads

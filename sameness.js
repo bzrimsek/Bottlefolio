@@ -140,7 +140,17 @@ const CONTROLS = `(() => {
         /* A SHEET'S ANSWER IS A SENTENCE, not a named control - Delete it
            and Keep it are read as a pair with the question above them.
            That is the same line the App use check already draws. */
-        inSheet: !!n.closest('.sheet, .modal, .overlay')
+        inSheet: !!n.closest('.sheet, .modal, .overlay'),
+        /* A TAB IS COMPARED WITH TABS. Its corner is rounded at the TOP
+           ONLY because it is a folder tab, which is the app's stated
+           exception for a roundness that means something, and the one in
+           front is set heavier because it is the one you are standing on.
+           Both differences are what being a tab IS, so holding a tab to a
+           plain button's drawing says nothing to a reader - the line the
+           bare + mark already drew. Partitioned rather than dropped, so a
+           tab drawn two ways among tabs still fails. */
+        isTab: n.classList.contains('ftab')
+          || !!n.closest('.chiprow[role="tablist"]')
       });
     });
   return out;
@@ -189,8 +199,16 @@ const ACTS = `(() => {
       const drew = await drawScreen(p, entry);
       if (drew !== 'ok') continue;
       (await p.evaluate(CONTROLS)).forEach(c => {
-        const k = c.label + '\u0000' + w;
+        const k = c.label + '\u0000' + w + '\u0000' + (c.isTab ? 'tab' : '');
         if (!ctrls[k]) ctrls[k] = [];
+        /* ONE RECORD PER CLASS STRING, so 356 identical shelf rows are one
+           control rather than 356. A KNOWN LIMIT: a difference driven by
+           an ATTRIBUTE rather than a class is invisible here - the tab you
+           are standing on is marked with aria-selected and carries the
+           same classes, so the second drawing is dropped as a duplicate.
+           Keying on the look as well would surface it, and would then fire
+           on every legitimate on-state in the app; the state belongs in
+           the key before that is worth doing. */
         if (!ctrls[k].some(x => x.cls === c.cls)) {
           c.screen = entry[0];
           ctrls[k].push(c);
@@ -302,14 +320,15 @@ const ACTS = `(() => {
      comparison with a page control, for the reason CONTROLS gives. */
   const twoWays = [];
   Object.keys(ctrls).forEach(k => {
-    const [label, w] = k.split('\u0000');
+    const [label, w, kind] = k.split('\u0000');
     const page = ctrls[k].filter(c => !c.inSheet);
     if (page.length < 2) return;
     const look = c => c.size + '/' + c.weight + '/' + c.radius;
     const kinds = {};
     page.forEach(c => { (kinds[look(c)] = kinds[look(c)] || []).push(c); });
     if (Object.keys(kinds).length < 2) return;
-    twoWays.push('"' + label + '" at ' + w + 'px is drawn '
+    twoWays.push('"' + label + '"' + (kind ? ' (tab)' : '') + ' at ' + w
+      + 'px is drawn '
       + Object.keys(kinds).length + ' ways: ' + Object.keys(kinds)
         .map(x => x + ' on ' + kinds[x].map(c => c.screen).join('/'))
         .join('   and   '));
