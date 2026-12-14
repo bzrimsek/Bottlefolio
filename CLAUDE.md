@@ -1877,12 +1877,44 @@ function written out whole on ONE line, ending `{ return y; };`, swallows
 every function after it until one ends that way. `L.bottleLocked` had eaten
 `canLock` and `setLock` whole and was reported as returning what
 `L.setState` returned. The existing one-liners `L.isKeeper`, `L.isOpen` and
-`L.isOwned` sit inside `L.isSealed`'s body for the same reason, so the hole
+`L.isOwned` sat inside `L.isSealed`'s body for the same reason, so the hole
 is older than this build. Splitting the new ones onto their own lines made
 the check name the real pair, `setLock>setState`, which is a declared
-allowance with its reason. **Widening the regex is the real fix and is its
-own job**: it would surface every pair those swallowed bodies have been
-hiding.
+allowance with its reason.
+
+**AND THE REGEX WAS WIDENED ON 2026-12-14, which was the real fix.**
+`fnBodies` matches braces instead, and **FOUR checks shared the hole**, not
+one - the two-doors check and the three copy checks, over the engine, the
+screens and the admin page. Measured: **22 bodies were invisible** (7 engine,
+11 screen, 4 admin) and the longest engine body read **101,610 characters
+where the real one is 19,158**, so a swallowed neighbour was both a pair
+reported that nobody wrote and a pair hidden that somebody did. The mutant
+that types `scoreOk`'s rule out again inside `exitLine` - one of the seven -
+reports `exitLine + scoreOk`, and passed before.
+
+- **A WALK HAS TO SKIP WHAT IS NOT CODE, and each branch was added because a
+  real function here broke without it.** Strings and `//` comments first;
+  then regex literals, told from division by the token before the slash -
+  `escHtml` replaces `/'/g`, `csvCell` returns `/[",\n\r]/.test(t)` after
+  the word `return`, and `templateCSV` opens a continuation line with
+  `/[",]/` straight after an arrow. **Block comments are not optional
+  either**: the copy checks hand over the source with its comments still in,
+  so one apostrophe in a sentence of prose opened a string and the walk ran
+  past the end of the function - eleven engine functions reported as copies
+  of each other, every window reaching into a neighbour.
+- **AND THE WIDENED CHECK IMMEDIATELY REPORTED A PAIR NOBODY WROTE**, which
+  is what a sharper check is for. `L.isSealed` reads `return L.isOwned(b) &&
+  !L.isOpen(b) && !L.isKeeper(b)` - a rule of its own that happens to OPEN
+  with a call, and a text match on `return` followed by the call cannot tell
+  that from a function handing an answer straight back. `handsBack` walks the call's own brackets
+  and reads what follows: a semicolon means the answer was handed back,
+  anything else means the function went on to do something with it. The
+  standing `guestPeople>guestList` allowance survives it, correctly - that
+  pair fires through the variable branch, not the return.
+- **THE DECLARATION IS NOT PART OF THE BODY the copy checks shape.** Every
+  function here opens with the same half-dozen tokens, so shaping the
+  `= function (p) {` line would group functions by their SIGNATURE rather
+  than by what they decide.
 
 **A BOTTLE'S ACTIONS ARE THREE GROUPS, NOT FIVE BUTTONS IN A QUEUE**
 (2026-12-10, *"add and delete are a pair. Pour and share are a pair. Find

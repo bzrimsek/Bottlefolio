@@ -1357,9 +1357,8 @@ const TWO_DOORS_OK = [
   const engineSrc = src.slice(0, cut).replace(/\/\*[\s\S]*?\*\//g, ' ');
   const appSrc = src.slice(cut).replace(/\/\*[\s\S]*?\*\//g, ' ')
     .replace(/^\s*\/\/.*$/gm, ' ');
-  const bodies = {};
-  const fre = /^L\.([a-z][A-Za-z0-9]*)\s*=\s*function[\s\S]*?\n};/gm;
-  let fm; while ((fm = fre.exec(engineSrc))) bodies[fm[1]] = fm[0];
+  const bodies = fnBodies(engineSrc,
+    /^L\.([a-z][A-Za-z0-9]*)\s*=\s*function/gm);
   const fns = Object.keys(bodies);
   const inApp = n =>
     (appSrc.match(new RegExp('L\\.' + n + '\\(', 'g')) || []).length;
@@ -1369,7 +1368,7 @@ const TWO_DOORS_OK = [
     const body = bodies[a2];
     if (body.indexOf('L.' + b2 + '(') < 0) return;
     if (!inApp(a2) || !inApp(b2)) return;
-    const direct = new RegExp('return\\s+L\\.' + b2 + '\\(').test(body);
+    const direct = handsBack(body, b2);
     let flows = false;
     const asg = new RegExp('(?:const|let|var)\\s+(\\w+)\\s*=\\s*L\\.'
       + b2 + '\\(', 'g');
@@ -1508,6 +1507,122 @@ const COPIES_OK = [
      both quote the door that does. */
   'buryKey + carryCustomToGraves'
 ];
+/* WHERE A FUNCTION BODY ENDS, by matching braces rather than by looking for
+   the first `};` at the start of a line. Four checks cut bodies that way -
+   the two-doors check and the three copy checks - and a function written out
+   whole on ONE line does not end that way, so it swallowed every function
+   after it until one did: measured on this engine, 7 of 1321 bodies were
+   invisible and the longest body read 101,610 characters where the real one
+   is 19,158. A swallowed neighbour is both a pair reported that nobody
+   wrote and a pair hidden that somebody did.
+
+   STRINGS, LINE COMMENTS AND REGEX LITERALS ARE SKIPPED, because a brace or
+   a quote inside any of them is not code. Telling a regex from a division
+   needs the token before it: after a value a slash divides, and after `(`
+   `,` `=` `:` `[` `!` `&` `|` `?` `{` `;` `+` `>` or a keyword it opens a
+   pattern. Each of those was added because a real function here broke
+   without it - escHtml replaces /'/g, csvCell returns /[",\n\r]/.test(t),
+   and templateCSV opens a line with /[",]/ straight after an arrow.
+
+   Answers the body text of every function a pattern declares, keyed by
+   name. */
+/* DOES THIS FUNCTION HAND BACK THAT ONE'S ANSWER, or merely start a return
+   with it? `return L.door(x)` is one door quoting another; `return L.isOwned(b)
+   && !L.isOpen(b) && !L.isKeeper(b)` is a rule of its own that happens to
+   open with a call, and reading the two alike is how this check came to
+   report pairs nobody wrote. Matching on the text alone cannot tell them
+   apart, so the call's own brackets are walked and what follows is read: a
+   semicolon means the answer was handed back, anything else means the
+   function went on to do something with it.
+
+   Answers whether a function returns another's answer unchanged. */
+function handsBack(body, name) {
+  const re = new RegExp('return\\s+L\\.' + name + '\\s*\\(', 'g');
+  let m;
+  while ((m = re.exec(body))) {
+    let i = body.indexOf('(', m.index + 7);
+    let depth = 0;
+    for (; i < body.length; i++) {
+      const c = body[i];
+      if (c === '\\') { i++; continue; }
+      if (c === '"' || c === "'" || c === '`') {
+        const q = c;
+        for (i++; i < body.length; i++) {
+          if (body[i] === '\\') { i++; continue; }
+          if (body[i] === q) break;
+        }
+        continue;
+      }
+      if (c === '(') depth++;
+      else if (c === ')' && !--depth) break;
+    }
+    if (/^\s*;/.test(body.slice(i + 1))) return true;
+  }
+  return false;
+}
+
+function fnBodies(text, declRe) {
+  const out = {};
+  const re = new RegExp(declRe.source, declRe.flags.replace('g', '') + 'g');
+  const opens = /[(,=:[!&|?{;+>]\s*$/;
+  const words =
+    /(^|[^.\w])(return|typeof|case|new|throw|delete|void|yield|await|in|of|do|else)\s*$/;
+  let m;
+  while ((m = re.exec(text))) {
+    let i = text.indexOf('{', m.index);
+    if (i < 0) continue;
+    let depth = 0;
+    for (; i < text.length; i++) {
+      const c = text[i];
+      if (c === '\\') { i++; continue; }
+      if (c === '/' && text[i + 1] === '/') {
+        const nl = text.indexOf('\n', i);
+        if (nl < 0) { i = text.length; break; }
+        i = nl; continue;
+      }
+      // A BLOCK COMMENT IS SKIPPED WHOLE, and this is not optional: the copy
+      // checks hand over the source with its comments still in it, so one
+      // apostrophe in a sentence of prose opens a string and the walk runs
+      // past the end of the function. Measured when it was missing - eleven
+      // engine functions reported as copies of each other, every window
+      // reaching into a neighbour.
+      if (c === '/' && text[i + 1] === '*') {
+        const end = text.indexOf('*/', i + 2);
+        if (end < 0) { i = text.length; break; }
+        i = end + 1; continue;
+      }
+      if (c === '"' || c === "'" || c === '`') {
+        const q = c;
+        for (i++; i < text.length; i++) {
+          if (text[i] === '\\') { i++; continue; }
+          if (text[i] === q) break;
+        }
+        continue;
+      }
+      if (c === '/') {
+        const before = text.slice(Math.max(0, i - 18), i);
+        if (opens.test(before) || words.test(before)) {
+          let cls = false;
+          for (i++; i < text.length; i++) {
+            if (text[i] === '\\') { i++; continue; }
+            if (text[i] === '[') cls = true;
+            else if (text[i] === ']') cls = false;
+            else if (text[i] === '\n') break;
+            else if (text[i] === '/' && !cls) break;
+          }
+          continue;
+        }
+      }
+      if (c === '{') depth++;
+      else if (c === '}' && !--depth) {
+        out[m[1]] = text.slice(m.index, i + 1);
+        break;
+      }
+    }
+  }
+  return out;
+}
+
 /* THE SHAPE OF CODE, for finding the same rule written twice. Comments
    gone, strings and numbers made alike, local names made alike, the "is
    there one" iterators made alike - and the names that make two lines the
@@ -1536,16 +1651,19 @@ function copyGroups(text, fnRe, width, counts) {
     return out;
   };
   const where = {};
-  let fm;
-  fnRe.lastIndex = 0;
-  while ((fm = fnRe.exec(text))) {
-    const tk = shape(fm[2]);
+  const bodies = fnBodies(text, fnRe);
+  Object.keys(bodies).forEach(name => {
+    const whole = bodies[name];
+    // The declaration itself is not the rule: every function here opens with
+    // the same half-dozen tokens, so shaping it would group functions by
+    // their signature rather than by what they decide.
+    const tk = shape(whole.slice(whole.indexOf('{') + 1, whole.lastIndexOf('}')));
     for (let i = 0; i + width <= tk.length; i++) {
       const w = tk.slice(i, i + width);
       if (!counts(w)) continue;
-      (where[w.join(' ')] = where[w.join(' ')] || new Set()).add(fm[1]);
+      (where[w.join(' ')] = where[w.join(' ')] || new Set()).add(name);
     }
-  }
+  });
   const groups = {};
   Object.keys(where).forEach(k => {
     const names = [...where[k]].sort();
@@ -1559,7 +1677,7 @@ function copyGroups(text, fnRe, width, counts) {
 {
   const cut = src.indexOf('STATE + RENDER');
   const engineGroups = copyGroups(src.slice(0, cut),
-    /^L\.([A-Za-z0-9_]+)\s*=\s*function\s*\([^)]*\)\s*\{([\s\S]*?)\n\};/gm,
+    /^L\.([A-Za-z0-9_]+)\s*=\s*function\s*\([^)]*\)\s*\{/gm,
     COPY_WINDOW,
     w => w.some(x => x.indexOf('L.') === 0)
       && w.some(x => x === '===' || x === '!==' || x === '<' || x === '>'));
@@ -1602,7 +1720,7 @@ function copyGroups(text, fnRe, width, counts) {
   };
   const screenGroups = copyGroups(
     src.slice(cut, src.lastIndexOf('</script>')),
-    /^(?:async\s+)?function\s+([A-Za-z0-9_]+)\s*\([^)]*\)\s*\{([\s\S]*?)\n\}/gm,
+    /^(?:async\s+)?function\s+([A-Za-z0-9_]+)\s*\([^)]*\)\s*\{/gm,
     SCREEN_COPY_WINDOW, screenCopyRule);
   const screenCopies = Object.keys(screenGroups).sort()
     .filter(g => SCREEN_COPIES_OK.indexOf(g) < 0)
@@ -1657,7 +1775,7 @@ function copyGroups(text, fnRe, width, counts) {
     /* AND index.html's OWN PREDICATE, not a second copy of it. A copy check
        written out twice would be a poor joke, and the two would drift. */
     const adminGroups = copyGroups(body,
-      /^(?:async\s+)?function\s+([A-Za-z0-9_]+)\s*\([^)]*\)\s*\{([\s\S]*?)\n\}/gm,
+      /^(?:async\s+)?function\s+([A-Za-z0-9_]+)\s*\([^)]*\)\s*\{/gm,
       SCREEN_COPY_WINDOW, screenCopyRule);
     const adminCopies = Object.keys(adminGroups).sort()
       .filter(g => ADMIN_COPIES_OK.indexOf(g) < 0)
