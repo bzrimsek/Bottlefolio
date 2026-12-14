@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.57  Build 2026-12-13 10:01 PM ET
+     Version : v2.10.58  Build 2026-12-13 10:21 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.58  2026-12-13  THE ASK BOX GOES BOTH WAYS AND ONLY SAID ONE OF THEM ("Ask him something.
 // v2.10.57  2026-12-13  A RECAP THAT DOES NOT KNOW A LINEUP READS A CARD AS A WANDERING MONTH ("Any recap should know about a lineup as part of the story.
 // v2.10.56  2026-12-13  A FAILED READ IS NOT A FACT, AND THE BUDDIES TAB WAS REPORTING ONE AS THE OTHER.
 // v2.10.55  2026-12-13  A circle holds guests as well as buddies, because the golf league is not all accounts.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.51  2026-12-13  The log is a table, its date is not a proof, and its X stops costing a column.
 // v2.10.50  2026-12-13  A lineup score belongs to the glass ("Keep lineup scores separate"), keyed on the card and the slot.
 // v2.10.49  2026-12-13  A lineup glass is the CARD'S bottle and is never logged against your shelf, and the reveal offers to pour the one that is yours.
-// v2.10.48  2026-12-13  A lineup glass of a bottle you own is logged against that bottle, and the rows already on a device find theirs.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4121,8 +4121,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.57';
-const BUILD_TIME  = '2026-12-13 10:01 PM ET';
+const APP_VERSION = '2.10.58';
+const BUILD_TIME  = '2026-12-13 10:21 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -52546,7 +52546,9 @@ function guideAsking(g) {
        the walk said so before a person had to. The common state is the
        one that gets the glyph, beside a field where it is self-evident. */
     go.textContent = cooperThinking ? 'Stop' : '↵';
-    go.setAttribute('aria-label', cooperThinking ? 'Stop' : 'Ask');
+    /* THE SAME FAULT ONE CONTROL ALONG: it sends whatever is in the box,
+       which is an answer as often as a question. */
+    go.setAttribute('aria-label', cooperThinking ? 'Stop' : 'Send');
     /* THE GLYPH IS SET AT 24, THE WORD AT 14. A return mark drawn at the
        button's 14px label size is a speck in a 44px square; a four-letter
        word at 24 is shouting. The size belongs to which of the two is in
@@ -52555,10 +52557,17 @@ function guideAsking(g) {
   }
   const inp = document.getElementById('guideSay');
   if (!inp) return;
+  /* THE BOX GOES BOTH WAYS, and "Ask him something" describes one of them
+     ("Ask him something. Is not always right."). He asks as often as he
+     answers, and a reply to a question of his is typed in the same box, so
+     naming it an ask mis-describes the half where he spoke last. The three
+     stage prompts are right because each IS a question he has just put;
+     only the open state had to stop claiming a direction. His name comes
+     from the one place it lives. */
   inp.placeholder = g.stage === 'tasting' ? 'What do you find?'
     : g.stage === 'picking' ? 'Which whisky?'
       : g.stage === 'verdict' ? 'Would you pour it again?'
-        : 'Ask him something';
+        : 'Chat with ' + L.GUIDE_NAME;
 }
 
 /* HIS FIRST WORDS, once. */
@@ -71910,7 +71919,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.57</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.58</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
