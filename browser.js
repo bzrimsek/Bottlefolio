@@ -8255,6 +8255,58 @@ function step(n) {
      called for real: there is no key in the gate, a check that spends money
      every run gets switched off, and prose cannot be asserted. The wiring
      round it can, and that is where the faults live. */
+  step('Cooper can read the log, lineups and all');
+  /* "Cooper should understand this part of the history too." Every tool he
+     had read the SHELF - what somebody owns - so the log had no door at all.
+     guideOpen is screen code the suite cannot see (rule 30), and a tool
+     declared but not dispatched comes back refused rather than throwing, so
+     only a press can tell a wired door from a named one. */
+  {
+    const out = await page.evaluate(() => {
+      S.lineups = Object.assign({}, S.lineups, {
+        wk1: { id: 'wk1', title: 'Walk Calendar', days: 6, start: '2026-12-01',
+               pours: [{ name: 'One' }, { name: 'Two' }, { name: 'Three' }] } });
+      S.lineupMine = Object.assign({}, S.lineupMine,
+        { wk1: { 0: { at: '2026-12-02' } } });
+      const rec = guideOpen('read_their_history', { quality: 'recent' });
+      const lin = guideOpen('read_their_history', { quality: 'lineups' });
+      const bad = guideOpen('read_their_history', { quality: 'nonsense' });
+      const names = L.GUIDE_TOOLS.map(t => t.name);
+      return { rec: rec, lin: lin, bad: bad, names: names };
+    });
+    if (out.names.indexOf('read_their_history') < 0) {
+      failures.push('guide: the history door is not among his tools');
+    }
+    if (out.rec && out.rec.refused) {
+      failures.push('guide: the history door is named but not wired ('
+        + out.rec.refused + ')');
+    } else if (!out.rec || out.rec.of !== 'recent') {
+      failures.push('guide: asking for the log answered '
+        + JSON.stringify(out.rec));
+    }
+    const run = (out.lin && out.lin.running) || [];
+    const mine = run.filter(x => x.title === 'Walk Calendar')[0];
+    if (!mine) {
+      failures.push('guide: a card being tasted is not among the ones he '
+        + 'can see (' + run.map(x => x.title).join(',') + ')');
+    } else {
+      if (mine.tasted !== 1 || mine.left !== 2) {
+        failures.push('guide: he reads the card as ' + mine.tasted
+          + ' drunk and ' + mine.left + ' left, where it is 1 and 2');
+      }
+      /* THE SHAPE IN WORDS, so he needs none of this app's vocabulary -
+         and a calendar must not be read as a change of taste. */
+      if (!/calendar/.test(mine.is || '')) {
+        failures.push('guide: the card does not say what kind it is');
+      }
+    }
+    if (!out.bad || !out.bad.refused) {
+      failures.push('guide: a quality he invented was answered rather than '
+        + 'refused');
+    }
+    process.stdout.write('  \u2713 he can read the log and the cards in it\n');
+  }
+
   step('Cooper answers, opens a door, or falls back');
   {
     await page.setViewportSize({ width: 390, height: 844 });

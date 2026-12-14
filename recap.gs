@@ -452,6 +452,14 @@ var LATELY_RULES_ = [
   '   treat its bottles as favourites.',
   '7. Name only bottles, places and flights given below, and state nothing',
   '   about a bottle that its line does not say. Never invent.',
+  '6b. A LINEUP is a card of bottlings tasted as one thing, and a session',
+  '   that lists one says what kind it is. Read its glasses as that card',
+  '   rather than as choices made one at a time: where the card is a',
+  '   calendar the variety is the card\u2019s and says nothing about their',
+  '   palate, so do not read a wandering fortnight as restlessness or as a',
+  '   change of taste. Where it is one sitting, what the bottlings share IS',
+  '   the point and is worth saying. Name a lineup by its title if at all,',
+  '   and never treat its bottles as favourites.',
   '8. NEVER COUNT ACROSS SESSIONS, and never place anything in a sequence:',
   '   no "the fourth Barton bottle", no "your third visit", no "the first',
   '   time". You are shown at most sixteen sessions and at most twelve pours',
@@ -477,6 +485,12 @@ function latelyFacts_(r) {
     out.push((s.order || 'a session') + ', ' + s.where + ':');
     (s.flights || []).forEach(function (f) {
       out.push('  the flight "' + f.title + '" (' + f.n + ' pours)');
+    });
+    /* The shape arrives as a sentence, not as this app's word for it, so
+       the writer needs none of its vocabulary to use it. */
+    (s.lineups || []).forEach(function (n) {
+      out.push('  the lineup "' + n.title + '" (' + n.pours + ' of its '
+        + 'glasses here) \u2014 ' + (n.is || 'a card tasted as one thing'));
     });
     (s.pours || []).forEach(function (p) { out.push('  ' + p); });
   });

@@ -13,8 +13,8 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1314 |
-| tables | 278 |
+| functions | 1316 |
+| tables | 279 |
 | carrying a stated purpose | 1575 |
 
 ## Tables
@@ -135,6 +135,7 @@ QUESTION, not the name you were going to use.
 - **`L.LIBRARY_OWN`** — AND WHAT THE LIBRARY WRITES ABOUT ITS OWN ROWS
 - **`L.LIKELY_SOURCES`** — What each source is, in words, so a row says where it came from.
 - **`L.LINEUP_FACTS`** — THE FACTS A CARD CAN CARRY
+- **`L.LINEUP_SHAPES`** — Derived from `days`, which L.lineupNew has always written, rather than a
 - **`L.MAKE_FINER`** — WHICH PAIRS COUNT IS WRITTEN DOWN, not worked out from the strings
 - **`L.MAKE_OF`** — _no comment above it_
 - **`L.MAP_KEYS`** — A map key writes only the entries that changed
@@ -717,6 +718,7 @@ QUESTION, not the name you were going to use.
 - **`L.healCollisions`** — Moves custom entries that have collided with the shipped catalogue,
 - **`L.hillNumber`** — q = 1 IS THE ONE THIS APP USES
 - **`L.histDropRun`** — Removing a RUN removes the pours it logged
+- **`L.historyFor`** — Answers what the log holds over a stretch, and how far through each
 - **`L.historyRows`** — THE LOG, AS ROWS A SCREEN CAN DRAW
 - **`L.histRestore`** — Puts a removed log entry back where it was.
 - **`L.histRestoreRun`** — the whole of what the X did.
@@ -844,7 +846,7 @@ QUESTION, not the name you were going to use.
 - **`L.ladderScore`** — The rungs you hold, discounted by the holes between them.
 - **`L.latelyAsk`** — `opening` tells the service how to start
 - **`L.latelyBottle`** — WHAT A BOTTLE IS, in one line, so the writer can find what joins a
-- **`L.latelySessions`** — `days` is the window
+- **`L.latelySessions`** — _no comment above it_
 - **`L.latelyStamp`** — A stamp that changes when the sessions a write-up covers change.
 - **`L.leadWith`** — ONE OF THEM FIRST, whatever the sort says - IN PLACE, because the caller
 - **`L.lessonSay`** — ONE LINE THAT IS THE SHAPE
@@ -902,6 +904,7 @@ QUESTION, not the name you were going to use.
 - **`L.lineupScoreWas`** — AND WHAT THAT GLASS WAS SCORED UNDER BEFORE IT HAD A KEY OF ITS OWN, so
 - **`L.lineupSetGuess`** — COMMITTING ONE, merged onto the slot so neither the note nor the night is
 - **`L.lineupSetNote`** — WRITING ONE, WHICH IS NOT THE SAME ACT AS POURING
+- **`L.lineupShape`** — _no comment above it_
 - **`L.lineupSlotKey`** — A LINEUP GLASS IS SCORED AS ITSELF ("Keep lineup scores separate")
 - **`L.lineupSlots`** — EVERY SLOT, AS A SCREEN DRAWS IT
 - **`L.lineupSlotSay`** — WHAT TO CALL ONE SLOT
@@ -1392,7 +1395,7 @@ QUESTION, not the name you were going to use.
 - **`L.shelfCount`** — BY TYPE MEANS BY WHISKY TYPE, over owned whiskies only
 - **`L.shelfCountLine`** — How many whiskies are listed, against how many are owned.
 - **`L.shelfCountText`** — AND BOTH OF ITS NUMBERS, FROM ONE SET
-- **`L.shelfEnd`** — The bottle at one end of the shelf, counted over whiskies rather than
+- **`L.shelfEnd`** — _no comment above it_
 - **`L.shelfFactsKeep`** — AND WHAT IS LEFT OF A SHELF RECORD once its shared facts have gone
 - **`L.shelfFactsPlan`** — ONLY THE THIRD IS A JUDGEMENT, and the library wins it - so they are named and
 - **`L.shelfFaultLine`** — AND THE SENTENCE ABOVE THE BUTTON, in the engine because a screen that words its

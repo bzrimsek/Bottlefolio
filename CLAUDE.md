@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,888 assertions
+node killer-bs-test.js    # 9,915 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 157 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -2480,6 +2480,48 @@ wherever that screen had last been left**.
 - **AND THE CHECK REFUSES A SHELF TOO SHORT TO SCROLL.** Parking it at
   400px and finding 0 means the reset is satisfied by the starting state,
   which is a check that cannot fail; it reports vacuous rather than green.
+
+**A RECAP THAT DOES NOT KNOW A LINEUP READS A CARD AS A WANDERING MONTH**
+(2026-12-13, *"Any recap should know about a lineup as part of the story. A
+calendar is intentionally variable where a tasting at a distillery would be
+focused."*). A lineup glass is logged as an away pour stamped `ln`, so the
+writer met six unrelated whiskies in a fortnight with nothing saying they
+were one thing - and **variety read as restlessness**.
+
+- **THE DISTINCTION WAS ALREADY IN THE RECORD.** `L.lineupNew` has always
+  written `days`, so a card over DAYS is a calendar whose variety belongs to
+  the card, and one drunk in a SITTING is a set chosen to hang together.
+  `L.lineupShape` derives it rather than storing a kind - a second answer to
+  a question the record already holds is one that can disagree with it.
+- **NAMED ONCE PER SESSION, THE WAY A FLIGHT IS**, not once per glass, and
+  the loose pours beside it are untouched. `latelySessions` takes the
+  lineups OPTIONALLY, so handed none it behaves exactly as it did - which is
+  what made it safe to leave every other caller alone.
+- **THE SHAPE TRAVELS AS A SENTENCE, NOT AS THIS APP'S WORD.** The service
+  is told what a calendar IS, so the writer needs none of this vocabulary;
+  `recap.gs`'s rules now say a calendar's variety is the card's.
+- **AND A GLASS POINTING AT A CARD THIS DEVICE HAS NEVER SEEN NAMES
+  NOTHING**, rather than inventing a title for it.
+
+**AND COOPER HAD NO DOOR TO THE LOG AT ALL** (*"Cooper should understand
+this part of the history too"*). Every tool he held read the SHELF - what
+somebody owns - and "what have I been drinking" fell through to the
+catalogue. `read_their_history` reads through the **same doors the recap
+does**, `latelySessions` and `lineupGroups`, so he and the paragraph on
+Taste cannot disagree about what a month held.
+
+- **NO DATES, ONLY AN ORDER**, which is the rule the write-up already
+  follows: a pour is often logged long after it was drunk.
+- **A QUALITY HE INVENTS IS REFUSED**, never answered as the default - a
+  tool that quietly answers a different question from the one it was asked
+  is worse than one that says no.
+- **`guideOpen` IS SCREEN CODE AND A TOOL NOT DISPATCHED COMES BACK REFUSED
+  RATHER THAN THROWING**, so nothing but a press can tell a wired door from
+  a named one. The mutant that unwires it reds the step.
+- **AND THE RULES-VERSION GUARD EARNED ITS PLACE.** A kept write-up carries
+  the rules version it was written to, so changing `recap.gs`'s rules
+  without bumping `L.LATELY_RULES` leaves every stored paragraph counting
+  as current and **nobody ever sees the new rules**. 9 to 10, hash recorded.
 
 **A CURATED LIST CAN ONLY CHECK WHAT SOMEBODY REMEMBERED TO CURATE**
 (2026-12-11, *"Did you update the App Use with the new feature and other

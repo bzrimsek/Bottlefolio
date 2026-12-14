@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.56  Build 2026-12-13 09:29 PM ET
+     Version : v2.10.57  Build 2026-12-13 10:01 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.57  2026-12-13  A RECAP THAT DOES NOT KNOW A LINEUP READS A CARD AS A WANDERING MONTH ("Any recap should know about a lineup as part of the story.
 // v2.10.56  2026-12-13  A FAILED READ IS NOT A FACT, AND THE BUDDIES TAB WAS REPORTING ONE AS THE OTHER.
 // v2.10.55  2026-12-13  A circle holds guests as well as buddies, because the golf league is not all accounts.
 // v2.10.54  2026-12-13  A tab per person is a strip that shrinks with every friend, so the Buddies strip now holds circles rather than people.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.50  2026-12-13  A lineup score belongs to the glass ("Keep lineup scores separate"), keyed on the card and the slot.
 // v2.10.49  2026-12-13  A lineup glass is the CARD'S bottle and is never logged against your shelf, and the reveal offers to pour the one that is yours.
 // v2.10.48  2026-12-13  A lineup glass of a bottle you own is logged against that bottle, and the rows already on a device find theirs.
-// v2.10.47  2026-12-13  History is a list down the lineup page rather than a chip and a modal, and opening a finished card no longer takes the page away.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4121,8 +4121,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.56';
-const BUILD_TIME  = '2026-12-13 09:29 PM ET';
+const APP_VERSION = '2.10.57';
+const BUILD_TIME  = '2026-12-13 10:01 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10840,7 +10840,17 @@ L.FEATURES = [
       + 'many of each category, how many are open, what the shelf is '
       + 'worth at list, the far end of any one quality, what this app '
       + 'makes of your collection and what it judges to be missing. He '
-      + 'can read the shelves your buddies share with you too \u2014 what '
+      + 'He can read your LOG as well, which is a different question '
+      + 'from your shelf: the evenings of the last three months, newest '
+      + 'first, where each one was, and the lineups you are tasting with '
+      + 'how far through each you are. A lineup reaches him as one thing '
+      + 'rather than as loose glasses, and says which kind it is \u2014 a '
+      + 'calendar wanders by design, so he will not read it as a change '
+      + 'of taste, while a sitting was chosen to hang together and what '
+      + 'its bottlings share is worth saying. He is never told a date, '
+      + 'only an order, because a pour is often logged long after it was '
+      + 'drunk. '
+      + 'He can read the shelves your buddies share with you too \u2014 what '
       + 'each of them has, by category, and what they own that you do '
       + 'not. He says how many matched, not just the handful he names, '
       + 'and when a door comes back empty he says so rather than '
@@ -12802,7 +12812,29 @@ L.LATELY_DAYS = 14;
 
 /* `days` is the window: two weeks for Lately, the chosen stretch for the
    recap, null for all of it. */
-L.latelySessions = function (history, catalog, today, max, days) {
+/* WHAT KIND OF LINEUP THIS IS, which is the whole of what a reader needs to
+   judge its variety. A card spread over DAYS is a calendar: it is meant to
+   wander, and naming six unrelated whiskies in a fortnight says nothing
+   about a palate. A card drunk in ONE SITTING is a tasting - a distillery
+   flight, a bar's set - where the bottlings were chosen to sit together, so
+   what they have in common IS the point.
+
+   Derived from `days`, which L.lineupNew has always written, rather than a
+   field somebody has to set: a second answer to a question the record
+   already holds is one that can disagree with it. */
+L.LINEUP_SHAPES = {
+  calendar: 'a calendar, opened a day at a time, where the variety is the '
+    + 'point and the bottlings are not meant to resemble each other',
+  sitting: 'one sitting - a tasting set chosen to be drunk together, where '
+    + 'what the bottlings share is the point'
+};
+
+L.lineupShape = function (rec) {
+  if (!rec) return null;
+  return (L.toNum(rec.days) || 1) > 1 ? 'calendar' : 'sitting';
+};
+
+L.latelySessions = function (history, catalog, today, max, days, lineups) {
   const cat = catalog || {};
   const day = s => Date.parse(String(s) + 'T00:00:00Z');
   const span = days === undefined ? L.LATELY_DAYS : days;
@@ -12811,7 +12843,8 @@ L.latelySessions = function (history, catalog, today, max, days) {
   const inFlight = {};
   const out = {};
   const session = (at, where) => out[at + '|' + where]
-    || (out[at + '|' + where] = { at: at, where: where, pours: [], ks: [], flights: [] });
+    || (out[at + '|' + where] = { at: at, where: where, pours: [],
+      ks: [], flights: [], lineups: [] });
   recent.filter(h => h.kind === 'flight').forEach(f => {
     (f.pours || []).forEach(p => { inFlight[f.at + '|' + p] = true; });
     session(f.at, 'home').flights.push({ title: f.flight, n: (f.pours || []).length });
@@ -12823,6 +12856,16 @@ L.latelySessions = function (history, catalog, today, max, days) {
     const s = session(h.at, h.at2 ? 'out at ' + (L.placeLine(h.at2) || 'somewhere') : 'home');
     s.pours.push(name);
     s.ks.push(h.k || null);
+    /* A LINEUP GLASS IS NOT A LOOSE POUR, and a reader told only the names
+       sees a wandering month where there is a card being worked through.
+       Named the way a flight already is, and counted per session rather
+       than per glass. */
+    const rec = h.ln && (lineups || {})[h.ln];
+    if (!rec) return;
+    const had = s.lineups.filter(x => x.id === h.ln)[0];
+    if (had) { had.n++; return; }
+    s.lineups.push({ id: h.ln, title: rec.title,
+      shape: L.lineupShape(rec), n: 1 });
   });
   return Object.values(out)
     .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
@@ -12831,9 +12874,10 @@ L.latelySessions = function (history, catalog, today, max, days) {
 
 /* THE RECAP'S WRITING FOR ONE STRETCH: its sessions, what they stamp, its
    words, and the paragraph kept for it, if any. */
-L.recapWriting = function (history, catalog, spanId, today, saved) {
+L.recapWriting = function (history, catalog, spanId, today, saved, lineups) {
   const span = L.recapSpan(spanId);
-  const sessions = L.latelySessions(history, catalog, today, 16, span.days || null);
+  const sessions = L.latelySessions(history, catalog, today, 16,
+    span.days || null, lineups);
   return { sessions: sessions, stamp: L.latelyStamp(sessions),
     label: span.label, opening: L.recapOpening(spanId),
     kept: (saved || {})[spanId] || {} };
@@ -12843,7 +12887,7 @@ L.recapWriting = function (history, catalog, spanId, today, saved) {
    changes it: one lookup per evening, not per opening of the app. */
 /* The rules the paragraph is written to: a change to them is a reason to
    write it again, as a new pour is. */
-L.LATELY_RULES = 9;
+L.LATELY_RULES = 10;
 
 /* A stamp that changes when the sessions a write-up covers change. */
 L.latelyStamp = function (sessions) {
@@ -12942,7 +12986,12 @@ L.latelyAsk = function (sessions, catalog, span, opening) {
     sessions: sessions.map((s, i) => ({
       order: i === 0 ? 'most recent' : 'before that', where: s.where,
       pours: s.pours.slice(0, 12).map((n, j) => L.latelyBottle(n, cat[(s.ks || [])[j]])),
-      flights: s.flights })) };
+      flights: s.flights,
+      /* WITH WHAT THE SHAPE MEANS, not just its name. The service is given
+         the sentence rather than the word `calendar`, so the writer does
+         not have to know this app's vocabulary to use it. */
+      lineups: (s.lineups || []).map(x => ({ title: x.title, pours: x.n,
+        is: L.LINEUP_SHAPES[x.shape] || '' })) })) };
 };
 
 /* What comes back, checked before it is shown. The failure worth guarding
@@ -30948,6 +30997,31 @@ L.GUIDE_TOOLS = [
     }
   },
   {
+    name: 'read_their_history',
+    door: 'historyFor',
+    description: 'What they have actually been DRINKING, which is not what '
+      + 'they own: sessions over the last three months, newest first, with '
+      + 'where each was, and lineups with how far through them they are. '
+      + 'Use it whenever they ask what they have been drinking, how a card '
+      + 'or calendar is going, or what they thought of a stretch. Their '
+      + 'SHELF is a different question and read_their_shelf answers it.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        quality: { type: 'string', enum: ['recent', 'lineups'],
+          description: '"recent" is the sessions themselves, an evening at '
+            + 'a time. "lineups" is the cards they are tasting - a lineup '
+            + 'is several bottlings tasted as ONE thing, and each says '
+            + 'which kind it is. A CALENDAR is opened a day at a time and '
+            + 'its variety belongs to the card, so never read a wandering '
+            + 'card as restlessness or a change of taste; a SITTING was '
+            + 'chosen to be drunk together, so what its bottlings share is '
+            + 'worth saying.' }
+      },
+      required: ['quality']
+    }
+  },
+  {
     name: 'read_their_shelf',
     door: 'shelfStats',
     description: 'Facts about the shelf they actually own: how many bottles '
@@ -31091,6 +31165,48 @@ L.buddyShelves = function (shelves, names, mine, catalog, whose, about) {
 
 /* The bottle at one end of the shelf, counted over whiskies rather than
    over everything on it. */
+/* WHAT THEY HAVE BEEN DRINKING, for the guide. The shelf doors answer what
+   somebody OWNS, which is a different question and was the only one Cooper
+   could ask - so "what have I been drinking" had nowhere to go and fell
+   through to the catalogue.
+
+   IT READS THROUGH THE SAME DOORS THE RECAP DOES - latelySessions for the
+   stretch, lineupGroups and lineupSlots for a card - so the paragraph on
+   Taste and Cooper cannot disagree about what a month held. A SESSION IS
+   THE UNIT, not a glass: several pours one evening is an evening.
+
+   NO DATES, which is the rule the write-up already follows: a pour is often
+   logged long after it was drunk, so an order is honest and a day is not.
+
+   Answers what the log holds over a stretch, and how far through each
+   lineup this account has got. */
+L.historyFor = function (quality, history, catalog, today, lineups, mine) {
+  const q = String(quality || 'recent');
+  const lns = lineups || {};
+  if (q === 'lineups') {
+    const all = Object.keys(lns).map(k =>
+      Object.assign({ id: k }, lns[k]));
+    const g = L.lineupGroups(all, mine);
+    const say = r => {
+      const slots = L.lineupSlots(r, mine);
+      const had = slots.filter(x => x && x.at).length;
+      return { title: r.title, is: L.LINEUP_SHAPES[L.lineupShape(r)] || '',
+        glasses: slots.length, tasted: had,
+        left: Math.max(0, slots.length - had), blind: !!r.blind };
+    };
+    return { of: 'lineups', running: g.live.map(say),
+      finished: g.done.map(say) };
+  }
+  if (q !== 'recent') return null;
+  const ses = L.latelySessions(history, catalog, today, 12, 90, lns);
+  return { of: 'recent', over: 'the last three months',
+    sessions: ses.map((x, i) => ({
+      order: i === 0 ? 'most recent' : 'before that', where: x.where,
+      pours: x.pours.slice(0, 12), flights: x.flights,
+      lineups: (x.lineups || []).map(n => ({ title: n.title, pours: n.n,
+        is: L.LINEUP_SHAPES[n.shape] || '' })) })) };
+};
+
 L.shelfEnd = function (quality, catalog, bottles, favs, also, type) {
   const cat = catalog || {};
   const with_ = also || {};
@@ -42747,7 +42863,7 @@ L.flightPoured = function (entry) {
    Code.gs states its own build and the two are compared rather than
    assumed. Bump BOTH whenever Code.gs changes; consistency.js fails the
    build if they disagree. */
-L.GS_BUILD = '2.6.16';
+L.GS_BUILD = '2.6.17';
 
 /* THE VERDICT WENT WITH CHECK THE SERVICE. It turned the
    comparison into words for somebody to act on, and the only presser was a
@@ -52914,6 +53030,13 @@ function guideOpen(name, input) {
     return L.buddyShelves(SHARED.shelves, SHARED.names, S.bottles,
       S.catalog, String(arg.whose || ''), String(arg.about || ''));
   }
+  if (name === 'read_their_history') {
+    /* THE SAME DOORS THE RECAP READS, so the paragraph on Taste and Cooper
+       cannot disagree about what a month held. */
+    return L.historyFor(String(arg.quality || 'recent'), S.history, S.catalog,
+      L.todayISO(), S.lineups, S.lineupMine)
+      || { refused: 'that is not a thing the log is read by' };
+  }
   if (name === 'read_their_shelf') {
     /* THE SAME MATERIAL THE SHOP TAB WORKS FROM: the flights he could
        complete, the wishlist he should not suggest back, what has been
@@ -59871,7 +59994,8 @@ function renderRecap(box) {
      on Home, over the stretch chosen here: sessions, each
      bottle with what it is, a flight as one event, and kept on the account
      until a pour changes it. */
-  const w = L.recapWriting(S.history, S.catalog, RECAP.span, L.todayISO(), S.recaps);
+  const w = L.recapWriting(S.history, S.catalog, RECAP.span, L.todayISO(),
+    S.recaps, S.lineups);
   if (w.kept.text && w.kept.stamp === w.stamp) {
     /* NO FOLD: it hid the half that differed between windows. */
     card.appendChild(proseBlock(w.kept.text, null, 'writeup', true));
@@ -63656,7 +63780,10 @@ function recapWindowsNow() {
 
 function latelyBlock(host) {
   const hd = host.querySelector('.hdr');
-  const sessions = L.latelySessions.apply(null, logNow());
+  /* THE LINEUPS GO IN POSITIONALLY, so logNow stays the three things every
+     reader of the log needs and this one caller says what else it wants. */
+  const sessions = L.latelySessions(S.history, S.catalog, L.todayISO(),
+    undefined, undefined, S.lineups);
   if (!hd || !sessions.length) return;
   /* REPLACES ITSELF. This redraws after a rewrite lands and after one
      fails, and appending left a second paragraph and a second button behind
@@ -71783,7 +71910,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.56</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.57</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

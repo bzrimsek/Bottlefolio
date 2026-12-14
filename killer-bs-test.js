@@ -1004,6 +1004,107 @@ eq('the members come back in the list\u2019s own order',
   eq('the window carries the chip label through',
     w.filter(x => x.chip && x.chip.length).length, w.length);
 }
+/* A RECAP THAT DOES NOT KNOW A LINEUP READS A CARD AS A WANDERING MONTH.
+   "A calendar is intentionally variable where a tasting at a distillery
+   would be focused." Both halves are in `days`, which the record has always
+   carried, so nothing new is stored. */
+{
+  eq('a card spread over days is a calendar',
+    L.lineupShape({ days: 12 }), 'calendar');
+  eq('and one drunk in a sitting is a tasting',
+    L.lineupShape({ days: 1 }), 'sitting');
+  /* A RECORD WITH NO DAYS IS ONE SITTING, not an unknown: lineupNew floors
+     days at 1, so an older record that predates the field is a sitting. */
+  eq('a record with no days reads as a sitting',
+    L.lineupShape({}), 'sitting');
+  eq('and nothing at all answers nothing', L.lineupShape(null), null);
+  eq('every shape has words a writer can use without this app\u2019s own',
+    Object.keys(L.LINEUP_SHAPES).filter(k => L.LINEUP_SHAPES[k].length > 20)
+      .length, Object.keys(L.LINEUP_SHAPES).length);
+
+  const lns = { c1: { title: 'Advent 2026', days: 12 },
+                s1: { title: 'Springbank at the distillery', days: 1 } };
+  const hist = [
+    { kind: 'pour', at: '2026-12-10', away: 'Glen A', ln: 'c1', slot: 0 },
+    { kind: 'pour', at: '2026-12-10', away: 'Glen B', ln: 'c1', slot: 1 },
+    { kind: 'pour', at: '2026-12-10', away: 'Loose one' }
+  ];
+  const ses = L.latelySessions(hist, {}, '2026-12-11', 8, 30, lns);
+  eq('the session names the lineup once, not once per glass',
+    ses[0].lineups.length, 1);
+  eq('and counts the glasses from it', ses[0].lineups[0].n, 2);
+  eq('with its title', ses[0].lineups[0].title, 'Advent 2026');
+  eq('and its shape', ses[0].lineups[0].shape, 'calendar');
+  /* THE LOOSE POUR IS STILL A POUR. Naming the lineup must not swallow
+     what was drunk beside it. */
+  eq('the pours themselves are untouched', ses[0].pours.length, 3);
+  /* AND WITHOUT THE LINEUPS IT BEHAVES EXACTLY AS IT DID, which is what
+     made it safe to leave every other caller alone. */
+  const bare = L.latelySessions(hist, {}, '2026-12-11', 8, 30);
+  eq('handed no lineups it names none', bare[0].lineups.length, 0);
+  eq('and still holds every pour', bare[0].pours.length, 3);
+  /* A GLASS WHOSE CARD IS GONE IS NOT A LINEUP GLASS. lineupDrop stamps
+     rather than deletes, but a record this device has never seen must not
+     invent a title. */
+  const orphan = L.latelySessions(
+    [{ kind: 'pour', at: '2026-12-10', away: 'X', ln: 'nope' }],
+    {}, '2026-12-11', 8, 30, lns);
+  eq('a glass pointing at no card names nothing',
+    orphan[0].lineups.length, 0);
+
+  const ask = L.latelyAsk(ses, {}, 'the last month');
+  eq('the ask carries the lineup to the writer',
+    ask.sessions[0].lineups[0].title, 'Advent 2026');
+  eq('and tells it what the shape MEANS rather than the word',
+    /calendar/.test(ask.sessions[0].lineups[0].is), true);
+}
+/* COOPER HAD NO DOOR TO THE LOG AT ALL ("Cooper should understand this part
+   of the history too"). Every tool he had read the SHELF, which is what
+   somebody owns - a different question from what they have been drinking,
+   and the one that was falling through to the catalogue. */
+{
+  const lns = { c1: { id: 'c1', title: 'Advent 2026', days: 12,
+                      pours: [{ name: 'A' }, { name: 'B' }, { name: 'C' }] },
+                s1: { id: 's1', title: 'Springbank day', days: 1,
+                      pours: [{ name: 'D' }, { name: 'E' }] } };
+  /* THE SITTING IS DRUNK THROUGH, so it is FINISHED - which is derived from
+     having no slot left rather than from a flag, the way the tab row is. */
+  const mine = { c1: { 0: { at: '2026-12-09' } },
+                 s1: { 0: { at: '2026-12-01' }, 1: { at: '2026-12-01' } } };
+  const hist = [{ kind: 'pour', at: '2026-12-10', away: 'A', ln: 'c1' },
+                { kind: 'pour', at: '2026-12-10', away: 'Loose' }];
+
+  const r = L.historyFor('recent', hist, {}, '2026-12-11', lns, mine);
+  eq('it answers the log, an evening at a time', r.of, 'recent');
+  eq('and the evening carries its lineup',
+    r.sessions[0].lineups[0].title, 'Advent 2026');
+  /* NO DATES. A pour is logged long after it was drunk, which is the rule
+     the write-up already follows - so an ORDER is honest and a day is not. */
+  eq('a session is placed in order, never dated',
+    r.sessions[0].order, 'most recent');
+  eq('and no session carries a date at all',
+    r.sessions.filter(x => x.at || x.when).length, 0);
+
+  const l = L.historyFor('lineups', hist, {}, '2026-12-11', lns, mine);
+  eq('the cards still running are named', l.running.length, 1);
+  eq('with how far through this account is', l.running[0].tasted, 1);
+  eq('and how much is left', l.running[0].left, 2);
+  /* THE SHAPE TRAVELS AS WORDS, so he needs none of this app's vocabulary:
+     a calendar wanders by design and a sitting was chosen to hang together. */
+  eq('a calendar says what a calendar is',
+    /calendar/.test(l.running[0].is), true);
+  eq('a finished card is not still running', l.finished.length, 1);
+  eq('and a card drunk in one go reads as a sitting',
+    /sitting/.test(l.finished[0].is), true);
+  /* AN UNKNOWN QUALITY IS REFUSED, not answered with the default - a tool
+     that quietly answers a different question than it was asked is worse
+     than one that says no. */
+  eq('a quality it does not know is refused',
+    L.historyFor('nonsense', hist, {}, '2026-12-11', lns, mine), null);
+  /* AND AN EMPTY LOG IS AN EMPTY ANSWER, never a thrown one. */
+  eq('nothing logged answers nothing',
+    L.historyFor('recent', [], {}, '2026-12-11', {}, {}).sessions.length, 0);
+}
 /* A CIRCLE HOLDS GUESTS TOO, in a field of their own - the golf league is
    not all accounts. Kept apart because a buddy is a uid an evening is
    published to and a guest is a name published to nobody, which is the two
@@ -32698,8 +32799,11 @@ sec('§441 a lookup asks who is asking');
      one of the three guesses the catalogue most often cannot answer was
      unanswerable. Only what is actually printed, in whole units, never
      estimated: the app grades somebody against it. */
+  /* 2.6.17: the write-up is told when a session's glasses came off a
+     LINEUP, and what kind of card it is - a calendar wanders by design and
+     says nothing about a palate, a sitting was chosen to hang together. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.16');
+    L.GS_BUILD, '2.6.17');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so
