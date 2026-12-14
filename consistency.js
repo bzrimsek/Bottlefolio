@@ -5766,6 +5766,16 @@ check('no fixed svg id is emitted by a repeated drawing',
       .filter(w => hold.indexOf(w) < 0)
       .forEach(w => bad.push('holdLibrary never does: ' + w));
   }
+  /* AND NOBODY ELSE FILLS THE HELD COPY. Three readers wrote it before
+     this - the sync, withLibrary's lazy fetch and the library screen's own
+     load - and two of them wrote neither the cache nor where the copy came
+     from, which is how a stale one went unnoticed. Only holdLibrary, which
+     is the door, and libraryCacheRead, which is the cache itself. */
+  const fills = (src.match(/LIB\.products = /g) || []).length;
+  if (fills !== 2) {
+    bad.push(fills + ' places fill LIB.products; only holdLibrary and '
+      + 'libraryCacheRead may');
+  }
   check('the library read that fills S.base also fills LIB.products', bad);
 }
 

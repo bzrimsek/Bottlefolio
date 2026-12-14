@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1316 |
+| functions | 1318 |
 | tables | 279 |
-| carrying a stated purpose | 1575 |
+| carrying a stated purpose | 1577 |
 
 ## Tables
 
@@ -866,6 +866,7 @@ QUESTION, not the name you were going to use.
 - **`L.libraryLine`** — THE LIBRARY: what it is short of, as a sentence rather than four counts.
 - **`L.libraryLists`** — The library in three lists
 - **`L.libraryMissing`** — WHAT YOU ARE MISSING, FROM THE LIBRARY
+- **`L.libraryPrint`** — Answers the count and a short hash of what a library holds, for telling
 - **`L.libraryProduct`** — A library row as a product, with the library's own bookkeeping
 - **`L.libraryRename`** — Renaming an entry in the shared library.
 - **`L.libraryRows`** — A row's `k` is where it was found
@@ -1142,6 +1143,7 @@ QUESTION, not the name you were going to use.
 - **`L.popularContribution`** — What this account contributes to the popular count
 - **`L.popularLine`** — What the popular count says about a bottling, in one line.
 - **`L.popularList`** — The most popular bottlings, each marked with whether you have it.
+- **`L.popularMissing`** — Answers the most-kept bottlings somebody does not own.
 - **`L.popularOf`** — What the popular count says about one bottling.
 - **`L.popularTotals`** — Every contribution added up, with anything under the floor dropped.
 - **`L.portraitCtx`** — WHISKEY ONLY, the same rule as L.tasteProfile and for the same reason:

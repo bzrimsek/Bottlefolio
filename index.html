@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.59  Build 2026-12-13 10:47 PM ET
+     Version : v2.10.60  Build 2026-12-13 11:19 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.60  2026-12-13  WHAT OTHERS KEEP THAT YOU DO NOT ("The idea is to point out what others keep that you don't.
 // v2.10.59  2026-12-13  TWO COPIES OF THE LIBRARY, AND THE DEAD ONE WON ("Penelope Valencia still reads MSRP 7999 despite my efforts", then "No way the library is in the way…
 // v2.10.58  2026-12-13  THE ASK BOX GOES BOTH WAYS AND ONLY SAID ONE OF THEM ("Ask him something.
 // v2.10.57  2026-12-13  A RECAP THAT DOES NOT KNOW A LINEUP READS A CARD AS A WANDERING MONTH ("Any recap should know about a lineup as part of the story.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.53  2026-12-13  Where one screen disagrees with another ("My consistency ask was much broader than you read").
 // v2.10.52  2026-12-13  Every row in the log opens the bottle it names.
 // v2.10.51  2026-12-13  The log is a table, its date is not a proof, and its X stops costing a column.
-// v2.10.50  2026-12-13  A lineup score belongs to the glass ("Keep lineup scores separate"), keyed on the card and the slot.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4121,8 +4121,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.59';
-const BUILD_TIME  = '2026-12-13 10:47 PM ET';
+const APP_VERSION = '2.10.60';
+const BUILD_TIME  = '2026-12-13 11:19 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -13698,7 +13698,6 @@ L.suggestionSay = function (res) {
    three people. The floor is what keeps one person's obscure bottle from
    naming them. */
 L.POPULAR_FLOOR = 3;
-L.POPULAR_DAYS = 90;
 
 /* What this account contributes to the popular count: what is on the
    shelf and what has been poured lately, by key and nothing else. */
@@ -13709,28 +13708,20 @@ L.popularContribution = function (catalog, bottles, history, today) {
     const key = L.libKey(p.name);
     if (key) into[key] = String(p.name).slice(0, 200);
   };
-  const shelf = {}, poured = {};
+  const shelf = {};
   const held = L.ownedCounts(bottles || []);
   Object.keys(held).forEach(k => add(shelf, cat[k]));
-  const now = Date.parse(today || L.todayISO());
-  const since = now - L.POPULAR_DAYS * 86400000;
-  (history || []).forEach(h => {
-    if (!h || h.kind !== 'pour' || !h.k) return;
-    const at = Date.parse(h.at);
-    if (!(at >= since && at <= now)) return;
-    add(poured, cat[h.k]);
-  });
-  return { shelf: shelf, poured: poured };
+  return { shelf: shelf };
 };
 
 /* Every contribution added up, with anything under the floor dropped. */
 L.popularTotals = function (contributions, floor) {
   const min = floor || L.POPULAR_FLOOR;
   const tally = {};
-  const count = (list, field) => Object.keys(list || {}).forEach(key => {
+  const count = list => Object.keys(list || {}).forEach(key => {
     if (!/^[a-z0-9_]{1,120}$/.test(key)) return;
-    const t = tally[key] || (tally[key] = { names: {}, shelves: 0, poured: 0 });
-    t[field]++;
+    const t = tally[key] || (tally[key] = { names: {}, shelves: 0 });
+    t.shelves++;
     const nm = String(list[key] || '');
     if (nm) t.names[nm] = (t.names[nm] || 0) + 1;
   });
@@ -13738,16 +13729,13 @@ L.popularTotals = function (contributions, floor) {
   (contributions || []).forEach(c => {
     if (!c) return;
     people++;
-    count(c.shelf, 'shelves');
-    count(c.poured, 'poured');
+    count(c.shelf);
   });
   const items = {};
   Object.keys(tally).forEach(key => {
     const t = tally[key];
-    const item = {};
-    if (t.shelves >= min) item.shelves = t.shelves;
-    if (t.poured >= min) item.poured = t.poured;
-    if (!item.shelves && !item.poured) return;
+    if (t.shelves < min) return;
+    const item = { shelves: t.shelves };
     item.name = Object.keys(t.names).sort((a, b) =>
       t.names[b] - t.names[a] || a.localeCompare(b))[0] || key;
     items[key] = item;
@@ -13763,11 +13751,8 @@ L.popularOf = function (totals, name) {
 
 /* What the popular count says about a bottling, in one line. */
 L.popularLine = function (item) {
-  if (!item) return '';
-  const shelves = item.shelves ? 'On ' + item.shelves + ' shelves' : '';
-  if (!item.poured) return shelves;
-  return shelves ? shelves + ' · poured by ' + item.poured + ' lately'
-    : 'Poured by ' + item.poured + ' lately';
+  if (!item || !item.shelves) return '';
+  return 'On ' + item.shelves + ' shelves';
 };
 
 /* The most popular bottlings, each marked with whether you have it. */
@@ -13776,8 +13761,21 @@ L.popularList = function (totals, catalog, bottles, limit) {
   return Object.keys(items).map(key => Object.assign({ key: key }, items[key],
     { have: !!L.ownsIt(items[key].name, catalog, bottles) }))
     .sort((a, b) => (b.shelves || 0) - (a.shelves || 0)
-      || (b.poured || 0) - (a.poured || 0) || a.name.localeCompare(b.name))
-    .slice(0, limit || 8);
+      || a.name.localeCompare(b.name))
+    .slice(0, limit === 0 ? undefined : (limit || 8));
+};
+
+/* WHAT OTHERS KEEP THAT YOU DO NOT ("The idea is to point out what others
+   keep that you don't. Period."). This sits on SHOP and every row of it
+   read "On your shelf" - a shopping list of what you already own, which is
+   the one thing it cannot help anybody do. The filtering has to happen
+   BEFORE the limit, or a shelf holding the top eight shows nothing while
+   the ninth is exactly what to buy.
+
+   Answers the most-kept bottlings somebody does not own. */
+L.popularMissing = function (totals, catalog, bottles, limit) {
+  return L.popularList(totals, catalog, bottles, 0)
+    .filter(r => !r.have).slice(0, limit || 8);
 };
 
 /* The whole story of one bottle, in the order it happened: how you came
@@ -26350,6 +26348,30 @@ L.libraryFromValue = function (v) {
       .map(p => [L.libKey(p.name), p]));
   }
   return (v && typeof v === 'object') ? v : {};
+};
+
+/* A SHORT STAMP FOR A WHOLE LIBRARY, so two copies of it can be compared
+   without sending either anywhere. The count alone cannot see an entry
+   whose PRICE was corrected, which is exactly the change that went unseen
+   on a device holding a stale cache; the stamp moves when any field of any
+   entry does. Keys are sorted, so two copies built in different orders
+   still agree, and the per-entry text is hashed rather than kept.
+
+   Not a fingerprint: that word already means the shape of somebody's taste.
+
+   Answers the count and a short hash of what a library holds, for telling
+   one copy of it from another. */
+L.libraryPrint = function (products) {
+  const lib = products || {};
+  const keys = Object.keys(lib).sort();
+  let h = 0;
+  keys.forEach(k => {
+    const t = k + '=' + JSON.stringify(lib[k]);
+    for (let i = 0; i < t.length; i++) {
+      h = ((h << 5) - h + t.charCodeAt(i)) | 0;
+    }
+  });
+  return keys.length + ':' + (h >>> 0).toString(36);
 };
 
 /* The library entry that is already this bottling, if there is one. */
@@ -50118,6 +50140,11 @@ const LIB_CACHE_KEY = 'kb.lib';
 let LIB_ASKED = false;
 let LIB_DONE = false;
 let LIB_TEXT = '';
+/* WHERE THE HELD COPY CAME FROM, and when. A cache written before a
+   correction looks exactly like a live read until something says which it
+   was, and that is the one thing no report here could answer. */
+let LIB_FROM = 'nothing read';
+let LIB_AT = 0;
 const LIB_WAIT = [];
 
 function libraryCacheRead() {
@@ -50127,6 +50154,7 @@ function libraryCacheRead() {
     const got = L.libraryFromValue(JSON.parse(raw));
     if (!Object.keys(got).length) return;
     LIB.products = got;
+    LIB_FROM = 'this device\u2019s cache';
     /* STRINGIFIED FROM THE DECODED MAP, not kept as it was read, so the
        comparison below is between two values made the same way. */
     LIB_TEXT = JSON.stringify(got);
@@ -50165,14 +50193,16 @@ function withLibrary(then) {
   LIB_ASKED = true;
   fbLibraryRef().once('value')
     .then(sn => {
-      LIB.products = L.libraryFromValue(sn.val());
-      const text = JSON.stringify(LIB.products);
-      libraryCacheWrite(text);
+      /* THROUGH THE ONE DOOR, which is also what stamps where the held
+         copy came from: this path filling it quietly was the second
+         spelling of holdLibrary (30d), and a live read that cannot say it
+         was one is why a stale cache went unnoticed. */
+      const was = LIB_TEXT;
+      holdLibrary(sn.val(), 0);
       /* COMPARED BY WHAT IT SAYS rather than by how many entries it holds: a
          count cannot see an entry renamed, and a name is what the screens
          read it for. */
-      const moved = text !== LIB_TEXT;
-      LIB_TEXT = text;
+      const moved = LIB_TEXT !== was;
       /* AND THE SHELF IS REJOINED TO IT. S.catalog is a stored value, not a
          view: without this the library landed, every caller redrew, and each
          of them read the same short catalogue it had drawn the first time -
@@ -55503,14 +55533,19 @@ function renderSuggestionResults(box) {
 /* WHAT'S POPULAR, from the nightly totals. Shown to everybody signed in;
    counted only for those who switched it on. */
 function renderPopular(box) {
-  const rows = L.popularList(POP.totals, S.catalog, S.bottles, 8);
+  const rows = L.popularMissing(POP.totals, S.catalog, S.bottles, 8);
+  /* NOTHING TO POINT AT, NOTHING DRAWN. Every row of this once read "On
+     your shelf"; what it is for is the opposite. Measured the day it
+     changed: three people count theirs and the floor is three, so every
+     bottling that clears it is on all three shelves and all three of them
+     would be shown nothing - arithmetic, not a fault, and it comes back on
+     its own once more people count than the floor asks for. */
   if (!rows.length) return;
   const card = el('div', 'sheet');
   card.style.marginTop = '9px';
-  card.appendChild(el('h3', null, 'Popular'));
-  card.appendChild(el('div', 'sub', 'On the most shelves and poured most '
-    + 'lately, among the people who count theirs. Nothing shows until three '
-    + 'people have it.'));
+  card.appendChild(el('h3', null, 'What others keep that you do not'));
+  card.appendChild(el('div', 'sub', 'On the most shelves among the people '
+    + 'who count theirs. Nothing shows until three people have it.'));
   const list = el('div', 'recent');
   list.style.marginTop = '9px';
   rows.forEach(r => {
@@ -55519,7 +55554,6 @@ function renderPopular(box) {
     left.appendChild(el('div', 'nm', r.name));
     left.appendChild(el('div', 'sub', L.popularLine(r)));
     row.appendChild(left);
-    row.appendChild(el('div', 'pf', r.have ? 'On your shelf' : ''));
     row.onclick = () => suggestShop('Popular', r.name, null);
     list.appendChild(row);
   });
@@ -57786,6 +57820,13 @@ function diagReport() {
           ? ' yours + ' + S_.flights.length + ' shipped' : ' yours')],
       ['map loaded', String(!!MAPDATA)],
       ['catalog stamp', String(fbCatalogStamp() || 'built-in')],
+      /* WHICH COPY OF THE LIBRARY THIS DEVICE IS HOLDING. The count alone
+         cannot see a corrected price, and a cache written before that
+         correction looks like a live read until it says which it was - the
+         pair that cost a morning. */
+      ['library held', L.libraryPrint(LIB.products) + ' \u00b7 ' + LIB_FROM
+        + (LIB_AT ? ' \u00b7 ' + Math.round((Date.now() - LIB_AT) / 60000)
+          + ' min ago' : '')],
       ['pours logged', String((S_.history || []).filter(x => x.kind === 'pour').length)],
       ['flights run', String((S_.history || []).filter(x => x.kind === 'flight').length)],
       ['your edits', String(Object.keys(S_.edits || {}).length)],
@@ -58190,8 +58231,9 @@ function renderLibrary(box) {
     card.appendChild(el('div', 'sub', 'Loading\u2026'));
     fbLibraryRef().once('value').then(sn => {
       const v = sn.val();
-      // Either shape: a library imported before the keyed change is a list.
-      LIB.products = L.libraryFromValue(v);
+      // Through the one door: either shape (a library imported before the
+      // keyed change is a list), the cache, and where this copy came from.
+      holdLibrary(v, 0);
       /* WHAT AN ADMIN HAS JUDGED UNFIT, read beside the library: both automatic
          write paths consult it, so a removed entry is not written back. */
       firebase.database().ref('bz-apps/whisky/shared/removed').once('value')
@@ -69848,7 +69890,7 @@ function fbPushPopular() {
   const sig = JSON.stringify(c);
   if (sig === POP.sent) return;
   popularRef().child('in').child(FB.user.uid)
-    .set({ at: Date.now(), shelf: c.shelf, poured: c.poured })
+    .set({ at: Date.now(), shelf: c.shelf })
     .then(() => { POP.sent = sig; })
     .catch(e => appLog('popular: your list did not save: ' + sayError(e)));
 }
@@ -70724,6 +70766,8 @@ function holdLibrary(got, since) {
   const fresh = L.libraryFromValue(got);
   LIB.products = since ? Object.assign({}, LIB.products || {}, fresh) : fresh;
   LIB_TEXT = JSON.stringify(LIB.products);
+  LIB_FROM = 'a live read';
+  LIB_AT = Date.now();
   libraryCacheWrite(LIB_TEXT);
 }
 
@@ -71950,7 +71994,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.59</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.60</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

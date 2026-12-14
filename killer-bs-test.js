@@ -2804,6 +2804,32 @@ sec('the sorting acts on its own');
     ['ardbeg_ten']);
   eq('and nothing is an empty library', L.libraryFromValue(null), {});
 
+  /* TELLING ONE COPY OF THE LIBRARY FROM ANOTHER. A device holds the
+     library twice over and the stale copy wins the overlay, so the report
+     has to say WHICH copy it is holding - and a count cannot, because the
+     change that went unseen was a corrected price inside an entry that was
+     already there. */
+  {
+    const a = { one: { name: 'One', msrp: 79.99 },
+                two: { name: 'Two', msrp: 40 } };
+    const b = { two: { name: 'Two', msrp: 40 },
+                one: { name: 'One', msrp: 79.99 } };
+    const priced = { one: { name: 'One', msrp: 7999 },
+                     two: { name: 'Two', msrp: 40 } };
+    const renamed = { one: { name: 'One!', msrp: 79.99 },
+                      two: { name: 'Two', msrp: 40 } };
+    eq('two copies in different order print the same',
+      L.libraryPrint(a), L.libraryPrint(b));
+    eq('a corrected price moves the print',
+      L.libraryPrint(a) !== L.libraryPrint(priced), true);
+    eq('and so does a rename, which a count cannot see',
+      L.libraryPrint(a) !== L.libraryPrint(renamed), true);
+    eq('the count leads it', L.libraryPrint(a).split(':')[0], '2');
+    eq('an empty library still prints', L.libraryPrint(null).split(':')[0], '0');
+    eq('the stamp is short enough to read out',
+      L.libraryPrint(a).length <= 16, true);
+  }
+
   /* WHICH OFFERS NEED WORK. */
   const rows = [
     { uid: 'u', slug: 'a', entry: { name: 'Lagavulin 16 Year Old' } },
@@ -2997,11 +3023,18 @@ sec('what is popular');
     { kind: 'pour', k: 'sb', at: '2026-05-01' },
     { kind: 'pour', away: 'Somewhere', at: '2026-09-02' }
   ];
+  /* SHELVES, NOT RECENT POURS ("And I'd focus on shelves, not recent
+     pours"). What people KEEP is the question a shopping list asks; what
+     they drank lately answers a different one, and it let a bottling onto
+     the list that nobody had kept. The device stops sending its pours at
+     all, which matters less for this list than for what leaves the phone:
+     the rules make `poured` optional, so an installed copy that has not
+     updated still writes without being refused. */
   const mine = L.popularContribution(cat, bots, hist, '2026-09-16');
   eq('whiskies on the shelf, keyed as the library keys them', mine.shelf,
     { springbank_10: 'Springbank 10' });
-  eq('poured in the last 90 days, a gone bottle included', mine.poured,
-    { buffalo_trace: 'Buffalo Trace' });
+  eq('and nothing about what was poured leaves the device',
+    mine.poured, undefined);
 
   const p = (shelf, poured) => ({ shelf: shelf, poured: poured || {} });
   const totals = L.popularTotals([
@@ -3014,17 +3047,42 @@ sec('what is popular');
   eq('three people is enough', totals.items.springbank_10, { shelves: 3, name: 'Springbank 10' });
   eq('two is not - one person\u2019s bottle cannot be picked out',
     totals.items.ardbeg_ten, undefined);
-  eq('poured counts on its own', totals.items.buffalo_trace, { poured: 3, name: 'Buffalo Trace' });
+  eq('pours no longer put a bottling on the list',
+    totals.items.buffalo_trace, undefined);
   eq('a key that is not a library key is ignored', Object.keys(totals.items).sort(),
-    ['buffalo_trace', 'springbank_10']);
+    ['springbank_10']);
 
   eq('a bottle finds its line', L.popularOf(totals, 'Springbank 10'), totals.items.springbank_10);
-  eq('said plainly', L.popularLine({ shelves: 6, poured: 4 }), 'On 6 shelves \u00b7 poured by 4 lately');
-  eq('poured alone', L.popularLine({ poured: 4 }), 'Poured by 4 lately');
+  eq('said plainly', L.popularLine({ shelves: 6 }), 'On 6 shelves');
+  eq('a pour count says nothing now', L.popularLine({ poured: 4 }), '');
   eq('nothing, nothing', L.popularLine(null), '');
   const list = L.popularList(totals, cat, bots, 8);
-  eq('ranked by shelves, then pours', list.map(r => r.key), ['springbank_10', 'buffalo_trace']);
-  eq('and marks what you already have', list.map(r => r.have), [true, false]);
+  eq('ranked by shelves', list.map(r => r.key), ['springbank_10']);
+  eq('and marks what you already have', list.map(r => r.have), [true]);
+
+  /* WHAT OTHERS KEEP THAT YOU DO NOT. The card sits on Shop and every row
+     of it read "On your shelf". The filtering has to happen BEFORE the
+     limit, or a shelf holding the top eight shows nothing while the ninth
+     is exactly what to buy. */
+  {
+    const three = n => [p(n), p(n), p(n)];
+    const mix = L.popularTotals(
+      three({ springbank_10: 'Springbank 10' })
+        .concat(three({ glenfarclas_12: 'Glenfarclas 12' })), 3);
+    eq('both are kept by three people',
+      Object.keys(mix.items).sort(), ['glenfarclas_12', 'springbank_10']);
+    eq('only what you do not own is offered',
+      L.popularMissing(mix, cat, bots, 8).map(r => r.key), ['glenfarclas_12']);
+    eq('a shelf holding them all is pointed at nothing',
+      L.popularMissing(L.popularTotals(three({ springbank_10: 'Springbank 10' }), 3),
+        cat, bots, 8).length, 0);
+    eq('the filter runs before the limit',
+      L.popularMissing(mix, cat, bots, 1).map(r => r.key), ['glenfarclas_12']);
+    eq('a limit of nothing ranks the lot',
+      L.popularList(mix, cat, bots, 0).length, 2);
+    eq('where no limit still means eight',
+      L.popularList(mix, cat, bots).length <= 8, true);
+  }
 }
 
 sec('reference data: distilleries and brands');
