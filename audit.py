@@ -438,7 +438,13 @@ def run_audit(html_path):
         # nothing about the admin page.
         pairs = [(f'bottlefolio-v{version}.html', 'index.html'),
                  (f'bottlefolio-v{version}-sw.js', 'sw.js'),
-                 (f'bottlefolio-v{version}-admin.html', 'admin.html')]
+                 (f'bottlefolio-v{version}-admin.html', 'admin.html'),
+                 # privacy.html joined on 2026-12-14. The site served it from
+                 # 2026-11-02 with nothing proving the delivered copy was the
+                 # checked one - and nothing rendered it at all until
+                 # 2026-12-12, which is how it came to sit in the app's
+                 # pre-repaint palette with every link on it at 4.27:1.
+                 (f'bottlefolio-v{version}-privacy.html', 'privacy.html')]
         for lock, source in pairs:
             lp = os.path.join(base, lock)
             if not os.path.exists(lp):

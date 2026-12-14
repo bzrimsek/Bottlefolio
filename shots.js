@@ -2057,22 +2057,37 @@ if (require.main === module) (async () => {
   const deadAt = () => p.evaluate(shapes => {
     const rules = [];
     let n = 0;
-    const read = rs => {
+    const read = (rs, depth) => {
       for (const r of rs) {
         if (r.cssRules && r.conditionText !== undefined) {
-          if (window.matchMedia(r.conditionText).matches) read(r.cssRules);
+          if (window.matchMedia(r.conditionText).matches) {
+            read(r.cssRules, depth + 1);
+          }
           continue;
         }
         if (!r.selectorText) continue;
         n++;
+        /* WHETHER THIS RULE CAME OUT OF A MEDIA BLOCK. A breakpoint copy of
+           the same selector is a responsive VALUE, not a duplicate: the base
+           applies BETWEEN the breakpoints, which two measured widths cannot
+           see. `.tiles.books { --scale: 1 }` is overridden at 390px and at
+           1024px and is exactly what draws at 600px. */
+        const cond = depth > 0;
         /* THE CSSOM HANDS BACK LONGHANDS, so `padding` arrives as its four
            sides and `border` as its twelve - which is why these compare
            exactly rather than having to know which shorthand covers what. */
         const props = [];
         for (let i = 0; i < r.style.length; i++) props.push(r.style[i]);
         r.selectorText.split(',').map(x => x.trim()).forEach(sel => {
-          if (/^\.[A-Za-z0-9_-]+$/.test(sel)) {
-            rules.push({ cls: sel.slice(1), props: props, order: n });
+          /* ANY SELECTOR MADE ONLY OF CLASSES, not just a single one. A
+             compound like `.chiprow .chip` cannot be judged from a flat
+             class list - it asks where the node SITS - so only selectors
+             whose whole text is classes on one element are read, and the
+             count of them is the specificity. */
+          if (/^(\.[A-Za-z0-9_-]+)+$/.test(sel)) {
+            const need = sel.split('.').filter(Boolean);
+            rules.push({ need: need, props: props, order: n,
+              spec: need.length, sel: sel, cond: cond });
           }
         });
       }
@@ -2080,29 +2095,51 @@ if (require.main === module) (async () => {
     for (const sheet of document.styleSheets) {
       let rs;
       try { rs = sheet.cssRules; } catch (e) { continue; }
-      read(rs);
+      read(rs, 0);
     }
-    const byCls = {};
-    rules.forEach(r => { (byCls[r.cls] = byCls[r.cls] || []).push(r); });
-    const uses = {};
-    shapes.forEach(sh => {
-      const t = sh.split(' ').filter(c => byCls[c]);
-      t.forEach(c => { (uses[c] = uses[c] || []).push(t); });
-    });
+    const sets = shapes.map(sh => sh.split(' ').filter(Boolean));
+    const on = r => sets.filter(t => r.need.every(c => t.indexOf(c) >= 0));
+    /* WHICH OF TWO RULES WINS: more classes first, and only then the later
+       one. Order alone was the whole test until 2026-12-14, so a
+       declaration beaten by a HIGHER-specificity selector read as alive
+       however completely it was overruled - the cascade family that put the
+       shelf's list header at 17.4px on a phone, where `.listhead.bcols`
+       (0,2,0) beat the 560px rule hiding `.listhead` (0,1,0). */
+    const beats = (d, r) => d.spec > r.spec
+      || (d.spec === r.spec && d.order > r.order);
+    /* AND A MODIFIER ON THE SAME BASE IS SPECIALISATION, NOT A COLLISION.
+       `.portveto.portturn` beating `.portveto` is the pattern working: a
+       base rule holds the complete definition and a variant specialises it,
+       and on a base whose only drawn shape carries the variant EVERY
+       overridden declaration reads as dead - which is a tail with no end and
+       nothing in it anybody wrote by mistake. What surprises is a rule from
+       somewhere ELSE winning: `.sticky-act { margin-top: 10px }` has never
+       once applied, because its only shape is `btn wide btn-gold sticky-act`
+       and `.btn.wide` (0,2,0) beats it (0,1,0) - the same cascade family as
+       the 76 gold buttons drawn as ordinary dark ones. So a winner whose
+       classes are a superset of the loser's is skipped, and an unrelated
+       class is reported. */
+    const kin = (d, r) => r.need.every(c => d.need.indexOf(c) >= 0);
     const dead = [];
-    Object.keys(byCls).forEach(c => {
-      const seen = uses[c] || [];
+    rules.forEach(r => {
+      const seen = on(r);
       if (!seen.length) return;
-      byCls[c].forEach(r => r.props.forEach(pr => {
-        const alive = seen.some(t => !t.some(d => d !== c
-          && byCls[d].some(rd => rd.order > r.order
-            && rd.props.indexOf(pr) >= 0)));
+      r.props.forEach(pr => {
+        let winner = '';
+        const alive = seen.some(t => !rules.some(d => {
+          if (d === r || !beats(d, r) || d.props.indexOf(pr) < 0) return false;
+          if (d.spec > r.spec && kin(d, r)) return false;
+          if (d.cond && !r.cond && d.spec === r.spec && kin(d, r)) return false;
+          if (!d.need.every(c => t.indexOf(c) >= 0)) return false;
+          winner = d.sel;
+          return true;
+        }));
         if (!alive) {
-          dead.push('.' + c + ' { ' + pr + ' } never applies \u2014 a later '
-            + 'rule overrules it on all ' + seen.length + ' shape(s) it is '
-            + 'drawn on');
+          dead.push(r.sel + ' { ' + pr + ' } never applies \u2014 ' + winner
+            + ' overrules it on all ' + seen.length + ' shape(s) '
+            + r.sel + ' is drawn on');
         }
-      }));
+      });
     });
     return { dead: dead, rules: rules.length, shapes: shapes.length };
   }, [...new Set(shapes)]);
@@ -2324,10 +2361,10 @@ if (require.main === module) (async () => {
   } else {
     const both = phoneDead.dead.filter(d => deskDead.dead.indexOf(d) >= 0);
     if (both.length) {
-      bad('no rule is cancelled by a later one of the same weight',
+      bad('no declaration is overruled everywhere it is drawn',
         both.join('\n'));
     } else {
-      ok('no rule is cancelled by a later one of the same weight ('
+      ok('no declaration is overruled everywhere it is drawn ('
         + phoneDead.rules + ' class rules over ' + phoneDead.shapes
         + ' element shapes, at both widths)');
     }

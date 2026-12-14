@@ -213,6 +213,27 @@ const ops = [
 const got = {};
 ops.forEach(([label, fn]) => { got[label] = timed(fn); });
 
+/* AND AN OPERATION THAT WENT OVER IS MEASURED AGAIN BEFORE IT IS BELIEVED.
+   This check is already `alone` in checks.json so no other check shares the
+   machine with it - but nothing owns the machine: on 2026-12-14 identBackfill
+   read 9.2x of 9 with a browser window open beside it, and 4.6, 5.8 and 5.1
+   on three runs straight after. A timing check that reds for whatever else
+   the desktop is doing teaches you to ignore red, which costs more than the
+   regression it is watching for.
+
+   ONLY THE ONES THAT WENT OVER, and only once: a real regression is over on
+   both readings, and re-timing the whole table would double the slowest
+   check in the gate for nothing. The SECOND reading is the one kept, not the
+   better of the two - keeping the better one would quietly widen every
+   allowance by the size of the noise. */
+const again = ops.filter(([label]) =>
+  BUDGET[label] !== undefined && got[label] > BUDGET[label] * REF);
+if (again.length) {
+  console.log('  \u00b7 ' + again.length + ' over on the first reading - '
+    + 'measuring ' + again.map(o => o[0].split(',')[0]).join(', ') + ' again');
+  again.forEach(([label, fn]) => { got[label] = timed(fn); });
+}
+
 if (process.argv.indexOf('--budget') >= 0) {
   /* The table to paste when something has genuinely improved. Headroom of
      three times the measured figure, and NEVER ABOVE WHAT IS ALREADY SET: a

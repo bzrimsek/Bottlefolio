@@ -13554,8 +13554,8 @@ sec('§181 the App use tab names controls that exist');
     ['Find',                  'Find, + Another'],
     ['+ Another',             'Find, + Another'],
     /* "Edit details" since 2026-09-15, beside Edit tasting notes. */
-    ['Edit details',          'Look up, Edit details, Delete'],
-    ['Delete',                'Look up, Edit details, Delete']
+    ['Edit details',          'Find, Edit details, Delete'],
+    ['Delete',                'Find, Edit details, Delete']
   ];
   // A label is either a quoted string the script sets, or text between
   // tags in the markup. Both are the words printed on the control.

@@ -130,6 +130,17 @@ const CONTROLS = `(() => {
          says nothing to a reader. What governs a mark is the 20px floor a
          one-mark button is held to, in shots.js. */
       if (!t || t.length < 2 || t.length > 28) return;
+      /* AND A NAME, NOT A DATUM. A tile reads "Bourbon134" - its words
+         plus the count it carries - and a shelf drawing that tile large and
+         the same type small is two sizes of one thing rather than two names
+         for one act. A label holding a digit is content, so it is left to
+         the type and tap passes, which measure it where it is drawn. This
+         walk is handed to the page as a template string, so a backtick in a
+         comment here ends the template - the same trap a bare escape is. */
+      if (/[0-9]/.test(t)) return;
+      /* AND A WORD, NOT A ROW OF MARKS: five stars are a mark the same way
+         a bare + is, and the 20px floor in shots.js is what governs it. */
+      if (!/[A-Za-z]/.test(t)) return;
       const cs = getComputedStyle(n);
       const r = n.getBoundingClientRect();
       out.push({
@@ -140,7 +151,16 @@ const CONTROLS = `(() => {
         /* A SHEET'S ANSWER IS A SENTENCE, not a named control - Delete it
            and Keep it are read as a pair with the question above them.
            That is the same line the App use check already draws. */
-        inSheet: !!n.closest('.sheet, .modal, .overlay'),
+        inSheet: !!n.closest('.modal, .overlay'),
+        /* A BUTTON THAT FILLS ITS LINE IS READ WITH THE SENTENCE ABOVE IT,
+           which is the one case the rename let keep the word: "Pour it"
+           under "Next for you" is an answer, and "Pour" on a shelf row is a
+           verb in a row of controls. That is the same line the App use
+           check draws with this class. Until 2026-12-14 the .sheet CARD
+           class stood in for it by accident - .sheet is a card here, not a
+           modal, so that filter was excluding most of the app from the
+           comparison rather than excluding an answer. */
+        wide: n.classList.contains('wide'),
         /* A TAB IS COMPARED WITH TABS. Its corner is rounded at the TOP
            ONLY because it is a folder tab, which is the app's stated
            exception for a roundness that means something, and the one in
@@ -150,7 +170,17 @@ const CONTROLS = `(() => {
            bare + mark already drew. Partitioned rather than dropped, so a
            tab drawn two ways among tabs still fails. */
         isTab: n.classList.contains('ftab')
-          || !!n.closest('.chiprow[role="tablist"]')
+          || !!n.closest('.chiprow[role="tablist"]'),
+        /* THE STATE A CONTROL IS IN, because a control in two states is two
+           drawings on purpose: the tab you stand on is set heavier, the
+           chip you picked is filled. Those are marked by an ATTRIBUTE and
+           carry the same classes, so until 2026-12-14 the second drawing
+           was dropped as a duplicate and an on-state could be drawn two
+           ways with nothing to see it. With the state in the key an
+           on-state is only ever compared with other on-states, which is
+           what makes comparing the LOOK safe. */
+        state: ['aria-selected', 'aria-pressed', 'data-on']
+          .map(a => n.getAttribute(a) || '').join('|')
       });
     });
   return out;
@@ -199,17 +229,20 @@ const ACTS = `(() => {
       const drew = await drawScreen(p, entry);
       if (drew !== 'ok') continue;
       (await p.evaluate(CONTROLS)).forEach(c => {
-        const k = c.label + '\u0000' + w + '\u0000' + (c.isTab ? 'tab' : '');
+        const k = c.label + '\u0000' + w + '\u0000' + (c.isTab ? 'tab' : '')
+          + '\u0000' + c.state;
         if (!ctrls[k]) ctrls[k] = [];
-        /* ONE RECORD PER CLASS STRING, so 356 identical shelf rows are one
-           control rather than 356. A KNOWN LIMIT: a difference driven by
-           an ATTRIBUTE rather than a class is invisible here - the tab you
-           are standing on is marked with aria-selected and carries the
-           same classes, so the second drawing is dropped as a duplicate.
-           Keying on the look as well would surface it, and would then fire
-           on every legitimate on-state in the app; the state belongs in
-           the key before that is worth doing. */
-        if (!ctrls[k].some(x => x.cls === c.cls)) {
+        /* ONE RECORD PER CLASS STRING AND DRAWING, so 356 identical shelf
+           rows are one control rather than 356, while a row drawn
+           differently is still two. The class string alone was the test
+           until 2026-12-14, which made every difference an ATTRIBUTE
+           drives invisible - a selected tab carries the same classes as an
+           unselected one. The state is in the key above, so like is
+           compared with like and the drawing can be part of what counts as
+           a second record. */
+        const way = c.cls + '\u0000' + c.size + '/' + c.weight;
+        if (!ctrls[k].some(x => x.cls + '\u0000' + x.size + '/' + x.weight
+          === way)) {
           c.screen = entry[0];
           ctrls[k].push(c);
         }
@@ -352,6 +385,7 @@ const ACTS = `(() => {
   Object.keys(ctrls).forEach(k => {
     const label = k.split('\u0000')[0];
     ctrls[k].forEach(c => {
+      if (c.wide) return;
       if (!words[label]) words[label] = c;
     });
   });

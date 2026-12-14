@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.67  Build 2026-12-14 12:15 PM ET
+     Version : v2.10.68  Build 2026-12-14 01:57 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.68  2026-12-14  Four checks were sharpened and each one found something nobody could see before.
 // v2.10.67  2026-12-14  THE STATE EVERY NEW USER MEETS WAS DRAWN BY NOTHING.
 // v2.10.66  2026-12-14  A PUBLISHED POUR ROW WAS BOUNDED BY NOTHING, ON A NODE EVERY BUDDY READS.
 // v2.10.65  2026-12-14  A CARD'S OWN WORDS FOR A TYPE ARE SETTLED, NOT TESTED - AND THE ASSERTION FROZE THE WRONG HALF IN.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.61  2026-12-13  HAVING THEM ALL IS AN ANSWER, NOT AN EMPTY CARD ("But everyone has stuff I don't.
 // v2.10.60  2026-12-13  WHAT OTHERS KEEP THAT YOU DO NOT ("The idea is to point out what others keep that you don't.
 // v2.10.59  2026-12-13  TWO COPIES OF THE LIBRARY, AND THE DEAD ONE WON ("Penelope Valencia still reads MSRP 7999 despite my efforts", then "No way the library is in the way…
-// v2.10.58  2026-12-13  THE ASK BOX GOES BOTH WAYS AND ONLY SAID ONE OF THEM ("Ask him something.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -254,7 +254,6 @@ body{overflow:hidden}
    to nothing — which is what keeps the bar on the glass however tall the
    content above it becomes. */
 nav{flex:0 0 auto}
-.screen.on{min-height:0}
 body{
   background:var(--paper); color:var(--ink);
   font-family:'Archivo',system-ui,sans-serif;
@@ -410,7 +409,7 @@ body.typing nav{display:none}
      only a starting size, and the column shrank it to 38 the moment the
      content below wanted room — putting Shop's bar at 70 while the rest sat
      at 76. flex:none pins it as an item as well as a box. */
-  flex-wrap:nowrap;height:44px;flex:none;margin-bottom:12px}
+  height:44px;flex:none;margin-bottom:12px}
 /* A SECTION HEADING IS NOT THE PAGE HEADER. Twelve headings inside cards
    reuse `.hdr` for "a row with a heading and a button in it", and took the
    paper ground, the fixed 44px and the sticky layer with them: the heading
@@ -1226,7 +1225,6 @@ nav button{position:relative}
   .datagrid .datawhy{font-size:14px;margin-bottom:2px}
 }
 
-.instbtn{position:relative}
 /* The add-a-bottle mark reads as the primary thing on the shelf, so it
    carries the gold rather than sitting as another outline. */
 /* BLACK BUTTON, WHITE BOTTLE. And the reason three attempts failed: the
@@ -1379,7 +1377,7 @@ nav button[aria-current="page"]{
 /* AN ACTION THAT DOES NOT SCROLL AWAY. Any sheet long enough to scroll
    can push its own button off the screen, which reads as nothing having
    happened. */
-.sticky-act{position:sticky;bottom:0;margin-top:10px;
+.sticky-act{position:sticky;bottom:0;
   box-shadow:0 -10px 14px var(--card)}
 
 /* Actions grouped at the end of a row, so a third one does not wrap and
@@ -1773,7 +1771,7 @@ nav button[aria-current="page"]{
    runs off the edge. Not wrapping - the walk asks that a card row hold one
    line, and pills that fall under the name are as wrong as pills that spill
    past it. */
-.item{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;
+.item{display:flex;flex-wrap:nowrap;gap:8px;
   padding-left:15px;padding-right:11px}
 .item > :first-child{flex:1 1 auto;min-width:0}
 .item > :not(:first-child){flex:0 0 auto}
@@ -1969,8 +1967,9 @@ nav button[aria-current="page"]{
    does not take a track on a phone. The same stacked-then-columns shape
    .item.lncols has, because two lists of this kind drawn two ways is the
    fault this row was found by. */
-.item.hcols,.listhead.hcols{display:grid;gap:2px 8px;min-height:44px;
+.item.hcols,.listhead.hcols{gap:2px 8px;min-height:44px;
   grid-template-columns:minmax(0,1fr) auto}
+.item.hcols{display:grid}
 /* THE NAME TAKES THE WHOLE WIDTH AND THE REST SHARES ONE LINE. Giving the
    name a column beside the actions squeezed it to 200px and clamped every
    bottling in the log to two truncated lines, and stacking the date under
@@ -2275,6 +2274,7 @@ button.respline:hover{opacity:1;text-decoration:underline}
   align-items:center;gap:.2em}
 .gapmore .find{margin-top:6px}
 .scrollbox{max-height:40vh;overflow-y:auto;margin-top:6px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   border-top:1px solid var(--line);padding-bottom:10px;
   -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent);
   mask-image:linear-gradient(to bottom,#000 calc(100% - 14px),transparent)}
@@ -3075,8 +3075,6 @@ a.tocchip{border:1px solid var(--edge);border-radius:var(--radius);
    end hands the scroll to whatever is under it, so the sheet slides away
    while you are reading it ("scrolling should be the list
    not the page"). */
-.scrollbox{max-height:40vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
-  overscroll-behavior:contain}
 .ringsvg{display:block;width:100%;max-width:320px;margin:10px auto 2px}
 .ringsvg .redge{stroke:var(--line);stroke-width:1.5}
 .ringsvg .redge.pend{stroke-dasharray:3 3}
@@ -4121,8 +4119,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.67';
-const BUILD_TIME  = '2026-12-14 12:15 PM ET';
+const APP_VERSION = '2.10.68';
+const BUILD_TIME  = '2026-12-14 01:57 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -11312,9 +11310,9 @@ L.FEATURES = [
     def: 'Empties the log so the next thing starts at the top. Clear it, do the thing that goes wrong, then Copy the log.' },
   { term: 'The waiting badge', src: 'the masthead, admin only',
     def: 'A number beside the sync dot when something needs a decision: bottles someone has offered to the library, and your own that could be published. Shown only when there is something.' },
-  { term: 'Look up, Edit details, Delete', src: 'under the bottle\u2019s own details',
-    def: 'They act on the WHISKEY: what it is, who made it, what it costs. Look '
-      + 'up appears only when something is missing and names what it would go '
+  { term: 'Find, Edit details, Delete', src: 'under the bottle\u2019s own details',
+    def: 'They act on the WHISKEY: what it is, who made it, what it costs. Find '
+      + 'appears only when something is missing and names what it would go '
       + 'and get. Delete refuses while you still hold a bottle of it \u2014 '
       + 'finish those first, and finishing the last one offers the removal '
       + 'itself.' },
@@ -72130,7 +72128,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.67</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.68</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -487,8 +487,10 @@ def seal_shelf(dry=False):
 
 def wanted(v):
     names = APP + ['bottlefolio-v%s.html' % v, 'bottlefolio-v%s-sw.js' % v,
-                   # The admin page's lock, from 2026-10-27.
-                   'bottlefolio-v%s-admin.html' % v]
+                   # The admin page's lock, from 2026-10-27, and the privacy
+                   # policy's from 2026-12-14 - both pages the site serves.
+                   'bottlefolio-v%s-admin.html' % v,
+                   'bottlefolio-v%s-privacy.html' % v]
     names += DOCS + TOOLING + SERVICE + [n + '.gpg' for n in SHELF]
     for n in names:
         for pat in NEVER:

@@ -2466,7 +2466,24 @@ check('no fixed svg id is emitted by a repeated drawing',
 
      NOT A BARE NAME ANYWHERE, which would be simpler and would also match
      every passing mention in prose. */
-  const draws = c => ["'", '"', '`', '>'].some(q => drawn.indexOf(q + c) >= 0);
+  /* A LABEL IS DRAWN WHEN SOMETHING CARRIES IT WHOLE, not when something
+     STARTS with it. The test used to ask for a quote followed by the words,
+     so `Look up` was satisfied by `Look up the ones it cannot settle` - a
+     control that no longer exists passing on the strength of an unrelated
+     sentence. Three ways to carry it: a literal equal to it, a literal that
+     is it plus a space (a label finished by concatenation, like
+     `'Tastes of ' + what`), and the text between two tags.
+
+     ONE ALLOWANCE, WITH ITS REASON: the five-rung score control is a row of
+     stars and carries no word at all - its aria-label says what you chose,
+     not what pressing it does - so `Rate` names the act rather than a label.
+     An icon is not something anybody looks up (check 21's own line), and
+     this is the entry that documents one. */
+  const ICON_ONLY = ['Rate'];
+  const draws = c => ICON_ONLY.indexOf(c) >= 0
+    || ["'", '"', '`'].some(q => drawn.indexOf(q + c + q) >= 0
+      || drawn.indexOf(q + c + ' ' + q) >= 0)
+    || drawn.indexOf('>' + c + '<') >= 0;
   check('every named control is described in App use',
     CONTROLS.filter(c => draws(c) && ref.indexOf(c) < 0));
   /* AND THE OTHER WAY ROUND, as the tab check below has had since BZ counted

@@ -181,8 +181,12 @@ A red gate leaves the live site, service and rules exactly as they were. The
 service goes before the site, because a page that needs a new service must
 never arrive first.
 
-**A delivery is `index.html` + `sw.js` + `admin.html` + three named lock
-files** — `bottlefolio-vX.Y.Z.html`, `-sw.js` and `-admin.html`.
+**A delivery is `index.html` + `sw.js` + `admin.html` + `privacy.html` +
+four named lock files** — `bottlefolio-vX.Y.Z.html`, `-sw.js`,
+`-admin.html` and `-privacy.html`. The policy page's lock joined on
+2026-12-14: the site had served it since 2026-11-02 with nothing proving the
+delivered copy was the checked one, which is the fault a lock exists to
+catch.
 
 ---
 

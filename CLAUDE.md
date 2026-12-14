@@ -321,9 +321,14 @@ Picking checks by what changed saves less than it looks: any edit to
 expensive one. Running them at once is what actually shortened it. The cloud
 gate has run its groups in parallel since it was split.
 
-A delivery is `index.html` + `sw.js` + `admin.html` + **three** named lock
-files — `bottlefolio-vX.Y.Z.html`, `-sw.js` and `-admin.html`. The admin lock
-joined on 2026-10-27, the day after the page itself did: for one day
+A delivery is `index.html` + `sw.js` + `admin.html` + `privacy.html` +
+**four** named lock files — `bottlefolio-vX.Y.Z.html`, `-sw.js`,
+`-admin.html` and `-privacy.html`. **The policy page's lock joined on
+2026-12-14**, for the reason the admin page's did and two years later: the
+site has served it since 2026-11-02, every claim on it is read off the code,
+and nothing proved the delivered copy was the copy that was checked. It is
+also the one page a store reviewer opens without installing anything. The
+admin lock joined on 2026-10-27, the day after the page itself did: for one day
 `audit.py` could prove the delivered app was the tested file and nothing
 proved it for the admin page, which is the exact fault a lock exists to
 catch. Rule 25 still says three files in total; the wording is the rules
@@ -3737,3 +3742,104 @@ the rate the feature succeeds. A tab is a SCOPE, and a person is not one.
   label: the two are not one control, and holding them to one drawing says
   nothing to a reader. It compares WORDS now, and what governs a mark is the
   20px floor one floor up.
+
+**A LABEL IS DRAWN WHEN SOMETHING CARRIES IT WHOLE, NOT WHEN SOMETHING STARTS
+WITH IT** (2026-12-14). The check that fails a documented control the app no
+longer draws asked for a quote followed by the words - a PREFIX - so `Look up`
+was satisfied by the unrelated sentence `Look up the ones it cannot settle`.
+Three ways to carry a label count now: a literal equal to it, a literal that is
+it plus a space (a label finished by concatenation, like `'Tastes of ' + what`)
+and the text between two tags. One allowance with its reason, the five-rung
+score control, which is a row of stars carrying no word at all.
+
+- **AND THE ENTRY IT WAS HIDING NAMED THE WRONG CONTROL.** App use described
+  the bottle page's actions as **"Look up, Edit details, Delete"** and that
+  page draws **Find** - residue of the rename that took `it` off six labels
+  at 24 sites. The prose said it twice.
+- **THE HOLE IS NOT CLOSED, and the measurement says why.** A term naming a
+  control that exists on ANOTHER screen still passes: `Look up ` is a real
+  label on the admin page. Catching that means matching each entry's `src`
+  to the screen it names, which is its own job. **And a general "App use
+  prose names a control nobody draws" check was measured and not shipped** -
+  101 of 199 terms are concepts (`The books`, `Drinking responsibly`), and
+  the narrowest honest filter still left 13 candidates of which 12 were
+  headings. A check needing twelve allowances is the curated list it was
+  meant to replace, wearing a check's clothes.
+
+**AND A DECLARATION BEATEN BY A HIGHER-SPECIFICITY RULE WAS INVISIBLE**
+(2026-12-14). The dead-rule scan compared ORDER among equal weights, so the
+cascade family that put the shelf's list header at 17.4px - `.listhead.bcols`
+(0,2,0) beating the 560px rule hiding `.listhead` (0,1,0) - could only ever be
+found by measuring a control. It reads any selector made only of classes now,
+judged by specificity and then order, and it reports **272 class rules over 424
+element shapes, at both widths**. Four real collisions, every one of them
+written by hand and none visible before:
+
+- **`.sticky-act { margin-top: 10px }` HAD NEVER ONCE APPLIED.** Its only
+  shape is `btn wide btn-gold sticky-act`, and `.btn.wide{margin-top:8px}`
+  (0,2,0) beats it - the same cascade family as the 76 gold buttons drawn as
+  ordinary dark ones. The bar has always sat at 8px.
+- **AND THREE PROPERTIES WERE DECLARED TWICE, IDENTICALLY** - `.hdr`'s
+  `flex-wrap`, `.screen.on`'s `min-height` and `.instbtn`'s `position`, each
+  set in two rules of the same weight. `.scrollbox` was two halves of one
+  rule and is one.
+- **A MODIFIER ON ITS OWN BASE IS SPECIALISATION, NOT A COLLISION.** The
+  first widened run reported `.portveto`, `.favstar` and `.awayverdict`
+  wholesale, because each is only ever drawn WITH its variant - a tail with
+  no end and nothing in it anybody wrote by mistake. Three base rules were
+  edited on that reading and the edits were REVERTED: a base holding the
+  complete definition is the pattern working. A winner whose classes are a
+  superset of the loser's is skipped; an unrelated class is reported.
+- **AND A BREAKPOINT COPY IS A VALUE, NOT A DUPLICATE.**
+  `.tiles.books { --scale: 1 }` is overridden at 390px and at 1024px and is
+  exactly what draws at 600px, so a same-selector winner from inside a media
+  block is skipped. Two measured widths cannot see between the breakpoints.
+- **THREE MUTANTS, ONE PER BRANCH**: the cross-class defeat reports
+  `.sticky-act { margin-top } never applies - .btn.wide overrules it on all 1
+  shape(s)`, an equal-weight duplicate still reports, and a base-plus-modifier
+  override stays silent.
+
+**AND THE SAMENESS PASS WAS EXCLUDING MOST OF THE APP FROM ITS OWN
+COMPARISON** (2026-12-14). `inSheet` read `.closest('.sheet, .modal,
+.overlay')` on the stated ground that a sheet's answer is a sentence - but
+**`.sheet` is this app's CARD class**, and a modal is not inside `.screen.on`
+at all, so the `.modal, .overlay` half could never match and the filter did
+one thing only: drop every control sitting in a card. Found by following a
+mutant that would not fire.
+
+- **THE STATE IS IN THE KEY, which is what made comparing the drawing safe.**
+  `ctrls` kept one record per CLASS STRING, so a difference an ATTRIBUTE
+  drives was dropped as a duplicate - the tab you stand on carries the same
+  classes as the one you do not. With `aria-selected`, `aria-pressed` and
+  `data-on` in the key, an on-state is only ever compared with other
+  on-states, and the file's own objection (*"would then fire on every
+  legitimate on-state"*) no longer holds. **Measured**: `Your shelf` on at
+  14px/600 and off at 14px/400 are two buckets where they were one.
+- **AND THE PROOF NEEDED A MUTANT AT THE SOURCE, because `pourIcon` is one
+  door.** The shelf row's Pour and the lineup row's Pour are the same
+  function (30d), so no selector can make them differ - three CSS mutants
+  were aimed at screens and rows that do not exist and reported nothing, each
+  read as the check failing rather than as the mutant missing. An inline
+  style at one caller keeps the class string identical and is decisive: the
+  widened record reports the 390px difference **and** the 1024px one, the old
+  class-string dedup reports only 1024 and is blind to the phone.
+- **A NAME, NOT A DATUM.** With the card filter corrected the check reported
+  19 labels, and most were tiles - `Bourbon134`, its words plus the count it
+  carries - drawn large and small on one screen. A label holding a digit is
+  content and is left to the type and tap passes; a label of only glyphs is a
+  mark, governed by the 20px floor.
+- **AND A BUTTON THAT FILLS ITS LINE IS AN ANSWER.** The one finding left was
+  `Pour` on a shelf row against `Pour it` on a lineup card - and `wide` is
+  precisely the case the rename let keep the word, which is the line the App
+  use check already draws with that class. The `.sheet` filter had been
+  standing in for it by accident. 218 labels are each drawn one way.
+
+**AND A TIMING CHECK THAT REDS FOR THE DESKTOP TEACHES YOU TO IGNORE RED**
+(2026-12-14). `identBackfill` read **9.2x of 9** in one gate and 4.6, 5.8 and
+5.1 on three runs straight after, with a browser window open beside the first.
+`cost.js` is already `alone` in `checks.json` so no other CHECK shares the
+machine - and nothing owns the machine. An operation that goes over is
+measured again before it is believed: only the ones that went over, only
+once, and **the second reading is the one kept rather than the better of the
+two**, or every allowance quietly widens by the size of the noise. A real
+regression is over on both readings, which is the mutant.
