@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1321 |
+| functions | 1322 |
 | tables | 279 |
-| carrying a stated purpose | 1579 |
+| carrying a stated purpose | 1580 |
 
 ## Tables
 
@@ -1236,6 +1236,7 @@ QUESTION, not the name you were going to use.
 - **`L.quizRecord`** — THE TALLY: how many right against how many tried, and nothing else. Not
 - **`L.quizSay`** — What the quiz says back about an answer.
 - **`L.quizSentences`** — An entry's definition is several sentences and usually only one of them
+- **`L.quizStandalone`** — Whether a sentence can be read as a claim with only its term in front.
 - **`L.quizTally`** — How the quiz has gone so far, in words.
 - **`L.quizTopic`** — WHAT A QUESTION IS ABOUT, for the Learn search behind "Learn more".
 - **`L.quizTrick`** — THE WRITTEN ONES, in the order they were written, each asked once before

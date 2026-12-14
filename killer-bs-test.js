@@ -3596,21 +3596,91 @@ sec('a statement to agree with or refuse');
     for (let i = 0; i < 30; i++) {
       const q = L.quizTrueFalse(state, bank);
       if (!q) break;
-      /* Everything after the FIRST dash: the sentence may contain one of
-         its own, and cutting at it hid the half that carries the fact. */
-      const parts = q.ask.split('\u2014');
-      if (!L.quizCheckable(parts.slice(1).join('\u2014'))) vague++;
+      /* Everything after the FIRST colon: the sentence may carry one of its
+         own, and cutting at that hid the half with the fact in it. The
+         separator was an em dash until the sentences' own dashes made the
+         statement unreadable. */
+      const parts = q.ask.split(': ');
+      if (!L.quizCheckable(parts.slice(1).join(': '))) vague++;
       state = L.quizRecord(state, q, q.answer, '2026-09-20');
     }
     return vague;
   })(), 0);
+  /* A STATEMENT IS READ WITH NOTHING BUT ITS TERM IN FRONT OF IT. */
+  eq('a pointer to a sentence that did not come with it is refused',
+    [L.quizStandalone('Congress declared bourbon exactly that in 1964, '
+       + 'which is why no other country may sell one.'),
+     L.quizStandalone('It distills without stopping and reaches a higher '
+       + 'strength than a pot still can.'),
+     L.quizStandalone('Worth knowing precisely: it is a resolution '
+       + 'expressing the sense of Congress.'),
+     L.quizStandalone('Everything south of the line the Regulations draw '
+       + 'between the two.')],
+    [false, false, false, false]);
+  /* A PRONOUN FOR THE TERM IS NOT A POINTER, because the term is printed
+     in front of the sentence - and a definition fragment states a claim
+     without ever reaching a verb. */
+  eq('but a definition that leans on its own term is kept',
+    [L.quizStandalone('Usually somewhere between 100 and 130 proof, and it '
+       + 'falls as a barrel ages in a damp climate.'),
+     L.quizStandalone('At least 51% wheat, distilled at no more than 160 '
+       + 'proof, entered into new charred oak.'),
+     L.quizStandalone('A class of its own since January 2025.')],
+    [true, true, true]);
+  eq('and a fragment that claims nothing is refused',
+    [L.quizStandalone('On the Bourbon wheel.'), L.quizStandalone(''),
+     L.quizStandalone('Scotch, Irish and Japanese stop below 94.8%.')],
+    [false, false, true]);
+  /* THE SEPARATOR IS A COLON. An em dash cannot be told from the dashes
+     the sentences carry: 'On the rocks - A tulip - Glencairn or copita -
+     gathers aroma at the rim' read as three clauses with two subjects. */
+  eq('the term and its sentence are parted by a colon',
+    [tf.ask.indexOf(tf.about + ': '), tf.ask.indexOf('\u2014') === 0],
+    [0, false]);
+  eq('and every statement it asks stands on its own', (() => {
+    let state = {}, weak = 0;
+    for (let i = 0; i < 30; i++) {
+      const q = L.quizTrueFalse(state, bank);
+      if (!q) break;
+      if (!L.quizStandalone(q.ask.split(': ').slice(1).join(': '))) weak++;
+      state = L.quizRecord(state, q, q.answer, '2026-09-20');
+    }
+    return weak;
+  })(), 0);
+  /* AND IT REMEMBERS WHOSE SENTENCE IT BORROWED, so the next false one
+     reaches for a different sibling: taking the nearest every time gave
+     60 asks only 37 distinct statements, one of them used four times. */
+  eq('a borrowed sentence is remembered by its source', (() => {
+    let state = {};
+    for (let i = 0; i < 12; i++) {
+      const q = L.quizTrueFalse(state, bank);
+      if (!q) break;
+      state = L.quizRecord(state, q, q.answer, '2026-09-20');
+    }
+    return Object.keys(state.done).filter(k => k.indexOf('tfsrc:') === 0)
+      .length > 0;
+  })(), true);
+  eq('and asking the same bank twice gives more statements than sources',
+    (() => {
+      let state = {}; const said = [];
+      for (let i = 0; i < 40; i++) {
+        const q = L.quizTrueFalse(state, bank);
+        if (!q) break;
+        said.push(q.ask.split(': ').slice(1).join(': '));
+        state = L.quizRecord(state, q, q.answer, '2026-09-20');
+      }
+      /* Measured at 34 of 40 when this was written; the floor is what
+         stops it sliding back toward the 24 the nearest-every-time
+         version gave over the same run. */
+      return new Set(said).size >= 30 && said.length === 40;
+    })(), true);
   eq('two choices, and one of them is the answer',
     [tf.choices, tf.choices[tf.at], tf.kind], [['True', 'False'], tf.answer, 'tf']);
   eq('it asks a term against a sentence, and the sentence names nobody',
     [tf.ask.indexOf(tf.about),
-     /* The sentence itself - everything after the dash - must not name the
-        entry it was taken from, or a false one answers itself. */
-     tf.ask.split('\u2014')[1].toLowerCase()
+     /* The sentence itself - everything after the first colon - must not
+        name the entry it was taken from, or a false one answers itself. */
+     tf.ask.split(': ').slice(1).join(': ').toLowerCase()
        .indexOf(tf.really.toLowerCase())],
     [0, -1]);
   eq('and it asks whether that is so', L.quizPrompt(tf), 'True or false?');

@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,963 assertions
+node killer-bs-test.js    # 9,970 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 163 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -3461,6 +3461,60 @@ masthead.
   no type there ends in a consonant and a y.
 - **A FIRST RUN IS WHERE THIS LIVES.** A shelf of one is the state nobody
   reaches twice, and it is every new user's second screen.
+
+**A TRUE-OR-FALSE STATEMENT IS LIFTED OUT OF A PARAGRAPH AND HAS TO STAND
+UP ALONE** (2026-12-14, *"todays question is horrible"*, of a question
+reading **On the rocks — A tulip — Glencairn or copita — gathers aroma at
+the rim, and most tasters prefer one; a tumbler lets it go**). The form is
+`<term> <separator> <sentence>` and the reader judges whether the sentence
+is what the term is. It was working exactly as built, which is what made it
+worth reading rather than debugging.
+
+- **THE SEPARATOR WAS AN EM DASH AND SO ARE THE SENTENCES' OWN.** 27 of the
+  bank's 130 checkable sentences carry one, so the separator stopped being
+  visible and the statement read as three dashed clauses with TWO subjects.
+  A colon cannot be mistaken for the sentence's own punctuation and says
+  what the form means: this term, so defined. **Rejecting those 27 was the
+  other option and was wrong** - the sentence was never the problem.
+- **AND A SENTENCE THAT POINTS AT ONE THAT DID NOT COME WITH IT CANNOT BE
+  JUDGED AT ALL**: *"Congress declared bourbon exactly that in 1964"*, where
+  *that* is a heading three sentences back. `L.quizStandalone` is the door.
+  **A pronoun for the TERM is not that fault and must not be refused** - the
+  term is printed right in front of the sentence, so *"Usually between 100
+  and 130 proof, and it falls as a barrel ages"* needs no repair, and a
+  first draft that rejected any `it` threw away 56 of 130 sentences to catch
+  13. **Nor is a missing verb**: *"At least 51% wheat, distilled at no more
+  than 160 proof, entered into new charred oak"* is exactly what this form
+  wants, and a finite-verb test refused 59 sentences, most of them the best
+  ones there are.
+- **THE LEAD-IN IS WRITTEN AS A SHAPE, NOT AS ITS WORDS.** *"Worth knowing
+  precisely: it is a resolution expressing the sense of Congress"* is one
+  sentence in the whole bank, and a named exception for it would be a list
+  that goes stale; a colon introducing a pronoun is the shape, and it catches
+  the next one too.
+- **AND THE OPENING TWO SENTENCES ONLY.** A definition leads with what the
+  thing IS and a later sentence leans on the ones before it, so the further
+  in this reached the more often it came back with something unreadable.
+  Measured: the first two yield a statement for **67 entries where every
+  sentence yields 71** - four entries for every late back-reference.
+- **A DAILY QUESTION IS JUDGED BY WHAT A READER MEETS OVER WEEKS, so the
+  repetition is a fault too.** Taking the NEAREST sibling every time gave 60
+  asks only **37 distinct statements**, one sentence used four times.
+  Rotating within the nearest four moved that to 39 - **barely anything,
+  because most entries have no sentence that can stand alone and the same
+  few were all the loop could reach**. The quiz already remembers what it has
+  asked, so it remembers what it has BORROWED: 37 to **48 of 60**, worst
+  repeat 4 down to 2.
+- **AND TWO MUTANTS WERE NEEDED, because one of the assertions judges with
+  the very function it is testing.** Breaking `L.quizStandalone` reds the
+  rule's own assertions and leaves *"every statement it asks stands on its
+  own"* green - that one can only ever catch the SELECTION forgetting to ask
+  the rule, which is the call-site hole this file has recorded twice. The
+  second mutant drops the filter and reds exactly that line.
+- **THE OTHER THREE KINDS WERE READ AND LEFT ALONE.** A definition, an
+  odd-one-out and a written trick all hold up over 80 draws - and *"Congress
+  declared bourbon exactly that in 1964"* is a GOOD definition question,
+  because there the struck-out term is the thing *that* points at.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.71  Build 2026-12-14 04:43 PM ET
+     Version : v2.10.72  Build 2026-12-14 05:14 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.72  2026-12-14  The daily true or false question, rewritten where it was unreadable.
 // v2.10.71  2026-12-14  Column names now sit over their own columns, and the check that was supposed to prove it was vacuous twice over.
 // v2.10.70  2026-12-14  Two faults found by driving the live app signed out at phone size and at night, and the fixture gap that hid each.
 // v2.10.69  2026-12-14  The copy of your shelf your buddies read is bounded at last.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.65  2026-12-14  A CARD'S OWN WORDS FOR A TYPE ARE SETTLED, NOT TESTED - AND THE ASSERTION FROZE THE WRONG HALF IN.
 // v2.10.64  2026-12-14  THE HOLE THAT HID DUPLICATE CODE WAS FOUR CHECKS WIDE, NOT ONE.
 // v2.10.63  2026-12-14  TWO KEYS THAT ARE ONE BOTTLING, AND NOTHING LOOKED FOR THEM.
-// v2.10.62  2026-12-14  A BAR HIDDEN ON PURPOSE IS NOT A BAR THAT FAILED TO MEASURE, found by reading what seven accounts' logs actually say rather than the code.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.71';
-const BUILD_TIME  = '2026-12-14 04:43 PM ET';
+const APP_VERSION = '2.10.72';
+const BUILD_TIME  = '2026-12-14 05:14 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10478,6 +10478,31 @@ L.quizCheckable = function (said) {
   return /\s[A-Z][a-z]{2,}/.test(s);
 };
 
+/* A SENTENCE THAT CAN BE JUDGED WITH NOTHING BUT THE TERM IN FRONT OF IT.
+   A true-or-false statement is written as "<term>: <sentence>", so the
+   sentence is lifted out of its paragraph and has to stand up alone. Two
+   things stop it, and both were on screen: a pointer to a sentence that
+   did not come with it - "Congress declared bourbon exactly that in 1964"
+   - and a fragment that states no claim at all, "On the Bourbon wheel."
+   A pronoun for the TERM is fine and is the ordinary way a definition
+   reads, because the term is printed right there: "Usually between 100 and
+   130 proof, and it falls as a barrel ages" needs no repair. */
+/* The last alternative is an editorial lead-in - "Worth knowing precisely:
+   it is a resolution expressing the sense of Congress" - where the colon
+   introduces a pronoun whose referent stayed behind in the paragraph. One
+   sentence in the bank reads that way today; it is written as the shape
+   rather than as that sentence's opening words, so the next one is caught
+   too. */
+L.QUIZ_BACKREF =
+  /^(It|This|That|They|These|Those|Both|Either|Neither|The wheel)\b|\b(exactly that|the other|the two|the same one|the latter|the former)\b|^[^:]{1,30}:\s*(it|its|this|that|they|them)\b/;
+L.QUIZ_CLAIM_WORDS = 5;
+/* Whether a sentence can be read as a claim with only its term in front. */
+L.quizStandalone = function (said) {
+  const s = String(said || '').trim();
+  if (L.QUIZ_BACKREF.test(s)) return false;
+  return s.split(/\s+/).filter(Boolean).length >= L.QUIZ_CLAIM_WORDS;
+};
+
 /* WHAT A QUESTION IS ABOUT, for the Learn search behind "Learn more".
    Most answers ARE the term, and for those this is the answer itself. A
    true or false answer is the word True, which is not a thing to look up
@@ -10542,15 +10567,41 @@ L.quizTrueFalse = function (quiz, bank) {
         - L.quizNearness(mine, L.quizAsk(a.def, a.term), df)
         || L.quizRank(a.term) - L.quizRank(b.term));
     const wantTrue = seed % 2 === 0 || !pool.length;
-    const tries = wantTrue ? [cand] : pool.slice(0, 4).concat([cand]);
+    /* WHICH OF THE NEAREST FOUR, rotated by the term's own rank. Taking
+       the nearest every time meant different terms borrowing the SAME
+       sentence: measured over 60 of these, 60 asks produced 37 distinct
+       statements and one sentence was used four times, which on a question
+       asked once a day is the thing a reader notices first. The rotation is
+       inside the nearest four, so a false statement is still built from a
+       close sibling rather than from anything in the bank, and it is the
+       term's rank rather than the day, so one term is always asked the
+       same question. */
+    const top = pool.slice(0, 4);
+    /* AND ONE NOT BORROWED FROM BEFORE, where there is one. Rotating alone
+       moved 60 asks from 37 distinct statements to 39: most entries have no
+       sentence that can stand alone, so the same few siblings were the only
+       ones the loop could reach. The quiz already remembers what it has
+       asked, so it remembers what it has borrowed too. */
+    const fresh = top.filter(x => !done['tfsrc:' + x.term]);
+    const use = fresh.length ? fresh : top;
+    const spin = use.length ? seed % use.length : 0;
+    const tries = wantTrue ? [cand]
+      : use.slice(spin).concat(use.slice(0, spin)).concat([cand]);
     for (let j = 0; j < tries.length && !said; j++) {
       const src = tries[j];
       /* ANY sentence that can be judged, not only the opening one: an
          entry often leads with what a thing IS and carries the number a
          line later, and only a third of them qualified on the first
          sentence alone. */
+      /* THE OPENING TWO, not any sentence in the entry. A definition leads
+         with what the thing IS and a later sentence leans on the ones
+         before it, so the further in this reached the more often it came
+         back with something that cannot be read alone. Measured on the
+         real bank: the first two yield a statement for 67 entries where
+         every sentence yields 71, which is four entries for every
+         late-sentence back-reference. */
       const one = L.quizSentences(L.quizAsk(src.def, src.term))
-        .filter(L.quizCheckable)[0];
+        .slice(0, 2).filter(L.quizCheckable).filter(L.quizStandalone)[0];
       if (!one) continue;
       pick = cand; from = src; said = one;
       isTrue = src.term === cand.term;
@@ -10558,7 +10609,13 @@ L.quizTrueFalse = function (quiz, bank) {
   }
   if (!said) return null;
   return { kind: 'tf', key: 'tf:' + pick.term,
-    ask: pick.term + ' \u2014 ' + said,
+    /* A COLON, NOT AN EM DASH. The sentences carry em dashes of their own -
+       27 of the bank's 130 do - so the separator stopped being visible and
+       the statement read as three dashed clauses with two subjects:
+       "On the rocks - A tulip - Glencairn or copita - gathers aroma at the
+       rim". A colon cannot be mistaken for the sentence's own punctuation,
+       and it says what the form means: this term, so defined. */
+    ask: pick.term + ': ' + said,
     answer: isTrue ? 'True' : 'False', at: isTrue ? 0 : 1,
     choices: ['True', 'False'], about: pick.term, really: from.term,
     defs: {}, full: pick.def, section: pick.section, group: pick.group };
@@ -10597,7 +10654,12 @@ L.quizRecord = function (quiz, q, chose, todayISO) {
   return {
     /* An odd-one-out is remembered by its section, not by the term it
        happened to borrow: the term itself is still worth asking about. */
-    done: Object.assign({}, was.done, q ? { [q.key || q.answer]: 1 } : {}),
+    /* A false statement also records the entry it BORROWED its sentence
+       from, so the next one reaches for a different sibling. The term it was
+       asked ABOUT is still free to be asked about on its own day. */
+    done: Object.assign({}, was.done, q ? { [q.key || q.answer]: 1 } : {},
+      (q && q.kind === 'tf' && q.really && q.really !== q.about)
+        ? { ['tfsrc:' + q.really]: 1 } : {}),
     asked: (was.asked || 0) + 1,
     right: (was.right || 0) + (right ? 1 : 0),
     day: String(todayISO)
@@ -72172,7 +72234,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.71</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.72</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
