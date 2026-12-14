@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.68  Build 2026-12-14 01:57 PM ET
+     Version : v2.10.69  Build 2026-12-14 03:02 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.69  2026-12-14  The copy of your shelf your buddies read is bounded at last.
 // v2.10.68  2026-12-14  Four checks were sharpened and each one found something nobody could see before.
 // v2.10.67  2026-12-14  THE STATE EVERY NEW USER MEETS WAS DRAWN BY NOTHING.
 // v2.10.66  2026-12-14  A PUBLISHED POUR ROW WAS BOUNDED BY NOTHING, ON A NODE EVERY BUDDY READS.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.62  2026-12-14  A BAR HIDDEN ON PURPOSE IS NOT A BAR THAT FAILED TO MEASURE, found by reading what seven accounts' logs actually say rather than the code.
 // v2.10.61  2026-12-13  HAVING THEM ALL IS AN ANSWER, NOT AN EMPTY CARD ("But everyone has stuff I don't.
 // v2.10.60  2026-12-13  WHAT OTHERS KEEP THAT YOU DO NOT ("The idea is to point out what others keep that you don't.
-// v2.10.59  2026-12-13  TWO COPIES OF THE LIBRARY, AND THE DEAD ONE WON ("Penelope Valencia still reads MSRP 7999 despite my efforts", then "No way the library is in the way…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4119,8 +4119,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.68';
-const BUILD_TIME  = '2026-12-14 01:57 PM ET';
+const APP_VERSION = '2.10.69';
+const BUILD_TIME  = '2026-12-14 03:02 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -72128,7 +72128,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.68</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.69</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -196,6 +196,32 @@ async function suite(env) {
   await check('you can revoke it', 'ok', () => remove(r('alice', 'shares/alice/bob')));
   await check('and then the buddy cannot read it', 'refused', () => get(r('bob', 'view/alice')));
 
+  /* AND THE COPY OF YOUR SHELF YOUR BUDDIES READ IS BOUNDED, since
+     2026-12-14. It carried a read rule and a write rule and nothing else,
+     so an account could put any field of any shape there and every buddy
+     of theirs fetched it - the oldest node in the class the lineup's rows
+     were closed in. The SHELF's own shape stays free, for the reason
+     bz-apps/whisky/$uid has no shape rule either: it changes with every
+     feature. What is bounded is the set of top-level fields and the NAME,
+     which buddyName paints onto every chip, sheet and history row. */
+  await check('a published shelf may carry everything the app sends', 'ok',
+    () => set(r('alice', 'view/alice'), {
+      name: 'Alice', at: at(),
+      bottles: [{ id: 'B001', k: 'lagavulin_16', status: 'open' }],
+      edits: { lagavulin_16: { proof: 86 } },
+      custom: { mine: { name: 'A dram of my own' } },
+      deleted: { something_old: true },
+      wish: [{ name: 'Redbreast 12' }],
+      proposals: [{ title: 'Three Islays' }] }));
+  await check('the published shelf refuses a field nobody named', 'refused',
+    () => set(r('alice', 'view/alice'),
+      { name: 'Alice', at: at(), guests: { bill: { name: 'Smoky Bill' } } }));
+  await check('a published name longer than the cap is refused', 'refused',
+    () => set(r('alice', 'view/alice'),
+      { name: 'x'.repeat(25), at: at() }));
+  await check('and a stamp that is not a number', 'refused',
+    () => set(r('alice', 'view/alice'), { name: 'Alice', at: 'just now' }));
+
   /* LEAVING A SHARE SOMEBODY GAVE YOU (2026-09-29). A pairing has two ends and
      the far one lives under the GIVER, so a person closing their own account
      could not clear it and the record outlived the account - which is how
@@ -638,6 +664,20 @@ function mutants() {
   w(d).lineups.$hostUid.$stamp.pours = { '.validate': 'newData.hasChildren()' };
   out.push(['a published pour row may be any shape at all', d,
     'a published pour row refuses a field nobody named']);
+  /* AND THE SHELF VIEW AS IT STOOD FOR TWO YEARS: a read rule, a write rule
+     and nothing to say what may be written. A guest must never travel, and
+     an unbounded node is where one would ride. */
+  d = base();
+  const vw = w(d).view.$uid;
+  w(d).view.$uid = { '.read': vw['.read'], '.write': vw['.write'] };
+  out.push(['the published shelf may be any shape at all', d,
+    'the published shelf refuses a field nobody named']);
+  /* AND A PUBLISHED NAME OF ANY LENGTH, against an app that caps it at
+     L.NAME_MAX - the asymmetry every one of these caps exists to close. */
+  d = base();
+  w(d).view.$uid.name = { '.validate': 'newData.isString()' };
+  out.push(['a published name may be as long as it likes', d,
+    'a published name longer than the cap is refused']);
   /* AND THE CAP A TYPED NAME USED TO BE WRITTEN WITH, against a photograph
      reader that had none: 120 in the app and nothing in the rules is the
      half that let a bad read publish whatever it liked. */

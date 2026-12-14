@@ -86,9 +86,19 @@ function disagreements(products, lib) {
   return found;
 }
 
-if (selftest) {
-  /* THE CASES A CATALOGUE THAT HAPPENS TO AGREE CANNOT PROVE. A clean run
-     looks identical whether this file is right or wrong. */
+/* THE CASES A CATALOGUE THAT HAPPENS TO AGREE CANNOT PROVE. A clean run
+   looks identical whether this file is right or wrong.
+
+   AND THEY RUN ON EVERY RUN, not only under --selftest, which is the shape
+   persists.js already has. Until 2026-12-14 this was `if (selftest)` and
+   the branch EXITED, so the cases ran INSTEAD of the check - and nothing
+   passes that flag: not checks.json, not gate.py, not the workflows. Six
+   cases proving the door that every disagreement is measured through had
+   never run in a gate. A selftest nobody runs is a check nobody asks.
+
+   They are proved BEFORE the catalogue is read, because a broken judge
+   makes every line under it worthless and these cost no shelf load. */
+{
   let bad = 0;
   const t = (what, got, want) => {
     const ok = JSON.stringify(got) === JSON.stringify(want);
@@ -117,8 +127,9 @@ if (selftest) {
   t('a disagreement names which door joins and which splits',
     d, [{ pair: 'a||b', joins: 'j', splits: 's' }]);
   console.log(bad ? '✖ ' + bad + ' selftest case(s) failed'
-    : '✓ all 6 selftest cases pass');
-  process.exit(bad ? 1 : 0);
+    : '  · 6 selftest cases hold, before the catalogue is read');
+  if (bad) process.exit(1);
+  if (selftest) process.exit(0);
 }
 
 const shelf = E.shelf(__dirname);

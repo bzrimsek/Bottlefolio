@@ -5087,6 +5087,68 @@ check('no fixed svg id is emitted by a repeated drawing',
             + 'which the app never sends')));
   }
 
+  /* AND THE COPY OF YOUR SHELF YOUR BUDDIES READ, which is the oldest node
+     in this class and the one this paper has flagged longest: view/$uid
+     carried a read rule and a write rule and NOTHING ELSE, so an account
+     could put any field, of any shape, there and every buddy of theirs
+     fetched it. The lineup's rows were the same fault one node over.
+
+     THE SHELF'S OWN SHAPE IS LEFT FREE, deliberately and for the stated
+     reason bz-apps/whisky/$uid carries no shape rule either (REVIEW.md
+     1.3, 2026-09-03): a .validate on a node whose shape changes with every
+     feature would break weekly. What is bounded is the SET of top-level
+     fields, which changes rarely, and the NAME - which buddyName paints
+     onto every chip, sheet and history row, and which the app caps at
+     L.NAME_MAX.
+
+     THE FIELD LIST IS READ OFF THE BUILDER, not typed here, so a field
+     added to fbBuildShared without a rule fails this gate rather than
+     being published unbounded. Measured against the live node before it
+     shipped: seven accounts carry six of the eight keys between them, and
+     the two nobody has turned on are wish and proposals - so refusing an
+     unnamed field refuses nothing that exists. */
+  {
+    const rules = JSON.parse(rulesText);
+    const node = (((((rules.rules || {})['bz-apps'] || {}).whisky || {})
+      .view || {})['$uid']) || {};
+    const bodies = fnBodies(src, /function (fbBuildShared)\s*\(/);
+    const body = bodies['fbBuildShared'] || '';
+    const fields = [...new Set([
+      ...[...body.matchAll(/^\s{4}([a-z]+):/gm)].map(m => m[1]),
+      ...[...body.matchAll(/\bout\.([a-z]+)\s*=/g)].map(m => m[1])
+    ])];
+    const bound = Object.keys(node)
+      .filter(k => k !== '.read' && k !== '.write' && k !== '.validate'
+        && k !== '$other');
+    const nameSaid = ((node.name || {})['.validate']) || '';
+    const nameCap = /length <= (\d+)/.exec(nameSaid);
+    check('the published shelf is bounded field by field', !body
+      ? ['consistency.js cannot find fbBuildShared — the builder was '
+         + 'renamed, and nothing now holds the rules to what it publishes']
+      : !fields.length
+      ? ['consistency.js read no fields out of fbBuildShared — the '
+         + 'object literal was reshaped and this check is blind']
+      : [].concat(
+        (node['$other'] || {})['.validate'] === false ? []
+          : ['view/$uid does not refuse an unnamed field — the node '
+             + 'every buddy reads is unbounded'],
+        fields.filter(w => bound.indexOf(w) < 0)
+          .map(w => 'the rules bound no `' + w + '` on the published shelf, '
+            + 'and fbBuildShared sends one'),
+        bound.filter(n => fields.indexOf(n) < 0)
+          .map(n => 'the rules bound `' + n + '` on the published shelf, '
+            + 'which fbBuildShared never sends')));
+    check('the rules cap a published name where the engine does',
+      !nameCap
+        ? ['firebase-rules.json has no published-name cap this check can '
+           + 'read — the field was reworded or removed, and nothing '
+           + 'now holds the rules to L.NAME_MAX']
+        : Number(nameCap[1]) === ENGINE.NAME_MAX ? []
+        : ['firebase-rules.json caps a published name at ' + nameCap[1]
+           + ' and L.NAME_MAX is ' + ENGINE.NAME_MAX
+           + ' — the database refuses the name the app publishes']);
+  }
+
   /* AND THE SAME FOR A CORRECTION'S FIELD LIST, which is the one of these
      that rides an EXISTING node rather than a new one. contrib/$uid/$slug
      had no $other:false, so an unbounded `fix` would have been accepted by

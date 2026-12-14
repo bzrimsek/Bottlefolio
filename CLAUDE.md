@@ -262,7 +262,7 @@ check locally is worth removing: it teaches you to ignore red.
 python3 audit.py index.html  # the named lock matches index.html
 node killer-bs-test.js    # 9,959 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 161 wiring checks, incl. rules copied twice
+node consistency.js       # 163 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -3843,3 +3843,58 @@ measured again before it is believed: only the ones that went over, only
 once, and **the second reading is the one kept rather than the better of the
 two**, or every allowance quietly widens by the size of the noise. A real
 regression is over on both readings, which is the mutant.
+
+**THE COPY OF YOUR SHELF YOUR BUDDIES READ WAS BOUNDED BY NOTHING**
+(2026-12-14). `view/$uid` carried a read rule and a write rule and **nothing
+else** - no `.validate`, no `$other` - so an account could put any field, of
+any shape and any size, there and every buddy of theirs fetched it. This paper
+has named it as the one in that class worth knowing about since the day the
+three unvalidated nodes were counted, and the lineup's published rows were the
+same fault one node over.
+
+- **THE SHELF'S OWN SHAPE IS STILL FREE, deliberately.** A `.validate` on a
+  node whose shape changes with every feature would break weekly, which is the
+  stated reason `bz-apps/whisky/$uid` carries no shape rule either (REVIEW.md
+  1.3, 2026-09-03). What is bounded is the SET of top-level fields - which
+  changes rarely - and the NAME, which `buddyName` paints onto every chip,
+  sheet and history row and which the app caps at `L.NAME_MAX`.
+- **THE FIELD LIST IS READ OFF THE BUILDER, not typed into the check.**
+  `fbBuildShared` is the one writer and the guard parses its object literal
+  and its `out.x =` assignments, so a field added there without a rule fails
+  the gate rather than being published unbounded. The lineup check names its
+  six by hand; this one cannot go stale.
+- **AND IT WAS MEASURED AGAINST THE LIVE NODE BEFORE IT SHIPPED.** Seven
+  accounts carry six of the eight keys the code can write - `wish` and
+  `proposals` are the two nobody has turned on - so refusing an unnamed field
+  refuses nothing that exists. A bound written from the code alone is the
+  slug cap that refused 45 writes in a day; reading the accounts first is what
+  stops that, and `shallow=true` means counting keys does not pull seven
+  shelves into the check.
+- **A FIELD IS OPTIONAL BECAUSE FIREBASE DROPS AN EMPTY MAP.** Three of the
+  seven accounts carry no `custom`, `deleted` or `bottles` at all, since an
+  empty object is not written - so a `hasChildren` requirement on any of them
+  would refuse an ordinary first run.
+- **AND THE MUTANTS WERE CHECKED LOCALLY BEFORE THE PUSH, because the cloud
+  is the only place they run.** v2.10.66's gate failed on
+  `no check named "..."` - each mutant rule set names the case that must
+  catch it, and a renamed case leaves it naming nothing. 150 cases and 27
+  mutants now, and the comparison that failed that build is run here with a
+  dozen lines of node rather than discovered 280 seconds into a push.
+
+**AND SIX CASES PROVING `agree.js`'s JUDGE RAN INSTEAD OF THE CHECK, NEVER
+BESIDE IT** (2026-12-14). `if (selftest) { ... process.exit() }` - so the
+cases and the check were alternatives, and **nothing passes that flag**: not
+`checks.json`, not `gate.py`, not a workflow. The door every identity
+disagreement is measured through had six cases that had never run in a gate.
+This file had already recorded the same fault for `persists.js` and the fix
+is the shape persists already has: they run on every run, before the
+catalogue is read, because a broken judge makes every line under it
+worthless and these cost no shelf load. `--selftest` still runs them alone.
+The mutant - a pair written in arrival order rather than smaller-first, so
+two doors can never compare - reds a plain run with exit 1, where before it
+was invisible.
+
+- **THE OTHER SIX SELFTESTS ARE FINE, which is worth knowing rather than
+  assuming.** The four nightly jobs run theirs in their own workflows,
+  `thin.py --selftest` runs in `gate.yml`, and `persists.js` runs its cases
+  on every run. `cards.js` is a tool rather than a check and is in no gate.

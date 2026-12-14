@@ -138,7 +138,35 @@
         "view": {
           "$uid": {
             ".read": "auth != null && ($uid === auth.uid || root.child('bz-apps/whisky/shares').child($uid).child(auth.uid).exists())",
-            ".write": "auth != null && ($uid === auth.uid || (!newData.exists() && root.child('bz-apps/whisky/admins').child(auth.uid).exists()))"
+            ".write": "auth != null && ($uid === auth.uid || (!newData.exists() && root.child('bz-apps/whisky/admins').child(auth.uid).exists()))",
+            ".validate": "newData.hasChildren()",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 24"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() > 0"
+            },
+            "bottles": {
+              ".validate": "newData.hasChildren()"
+            },
+            "edits": {
+              ".validate": "newData.hasChildren()"
+            },
+            "custom": {
+              ".validate": "newData.hasChildren()"
+            },
+            "deleted": {
+              ".validate": "newData.hasChildren()"
+            },
+            "wish": {
+              ".validate": "newData.hasChildren()"
+            },
+            "proposals": {
+              ".validate": "newData.hasChildren()"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "admins": {
