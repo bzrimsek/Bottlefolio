@@ -37,7 +37,8 @@ function bad(w, d) {
 const LISTS = `(() => {
   const vis = n => n.getClientRects().length > 0;
   const tracks = n => getComputedStyle(n).gridTemplateColumns
-    .split(' ').filter(Boolean).length;
+    .split(' ').filter(Boolean)
+    .map(v => Math.round(parseFloat(v)) || v).join(' ');
   const cells = n => Array.prototype.slice.call(n.children)
     .filter(c => getComputedStyle(c).position !== 'absolute')
     .map(c => ({
@@ -298,12 +299,19 @@ const ACTS = `(() => {
          placed by justify-self, by text-align or by the track's own size,
          and all three put the words somewhere. What a reader meets is the
          edge. */
-      const hEdge = (h.left - l.head[0].left) <= 2 ? 'left' : 'right';
-      const rEdge = (r.left - l.row[0].left) <= 2 ? 'left' : 'right';
-      if (h.align !== r.align && h.text && r.text) {
+      /* THE EDGE, RESOLVED. The two lines that used to stand here computed
+         an edge for each cell and then tested h.align !== r.align - the
+         textAlign word the comment above says this does NOT use, with the
+         edges dropped on the floor. A cell that does not stretch is placed
+         by justify-self and its textAlign says nothing. */
+      const side = c => (c.just && c.just !== 'auto' && c.just !== 'stretch'
+        ? (c.just === 'end' ? 'right' : c.just === 'start' ? 'left' : c.just)
+        : (c.align === 'right' ? 'right'
+          : c.align === 'center' ? 'center' : 'left'));
+      if (side(h) !== side(r) && h.text && r.text) {
         offAlign.push(l.shape + ' on ' + screen + ' at ' + w + 'px, column '
-          + (i + 1) + ': the head "' + h.text + '" is ' + h.align
-          + ' and the row "' + r.text + '" is ' + r.align);
+          + (i + 1) + ': the head "' + h.text + '" sits ' + side(h)
+          + ' and the row "' + r.text + '" sits ' + side(r));
       }
     }
   });

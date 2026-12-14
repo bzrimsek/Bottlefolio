@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.70  Build 2026-12-14 03:31 PM ET
+     Version : v2.10.71  Build 2026-12-14 04:43 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.71  2026-12-14  Column names now sit over their own columns, and the check that was supposed to prove it was vacuous twice over.
 // v2.10.70  2026-12-14  Two faults found by driving the live app signed out at phone size and at night, and the fixture gap that hid each.
 // v2.10.69  2026-12-14  The copy of your shelf your buddies read is bounded at last.
 // v2.10.68  2026-12-14  Four checks were sharpened and each one found something nobody could see before.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.64  2026-12-14  THE HOLE THAT HID DUPLICATE CODE WAS FOUR CHECKS WIDE, NOT ONE.
 // v2.10.63  2026-12-14  TWO KEYS THAT ARE ONE BOTTLING, AND NOTHING LOOKED FOR THEM.
 // v2.10.62  2026-12-14  A BAR HIDDEN ON PURPOSE IS NOT A BAR THAT FAILED TO MEASURE, found by reading what seven accounts' logs actually say rather than the code.
-// v2.10.61  2026-12-13  HAVING THEM ALL IS AN ANSWER, NOT AN EMPTY CARD ("But everyone has stuff I don't.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2007,15 +2007,31 @@ nav button[aria-current="page"]{
 .notebox{margin-top:11px}
 .notebox .chip{margin-top:7px}
 @media (min-width:561px){
+/* EVERY TRACK IS DECLARED, because a head and its rows are separate grids
+   and an `auto` track is sized by whatever that grid happens to hold. The
+   third one held the word "Score" in the head and the pour and score
+   controls in a row, so it resolved 33px there and 135px here and the
+   column name sat 102px left of the column it names. Rows are their own
+   grids too, so two rows carrying different controls disagreed with each
+   other as well. 136px is those two controls and the gap between them. */
   .item.hcols,.listhead.hcols{display:grid;gap:8px;align-items:center;
-    grid-template-columns:minmax(0,1fr) 112px auto 32px}
+    grid-template-columns:minmax(0,1fr) 112px 136px 44px}
   .item.hcols > :first-child{grid-row:1;grid-column:1;padding-right:0}
 /* A DATE IS TEXT, NOT A FIGURE. Right-aligning it put the column's own
    name on one edge and its values on the other - which is what the
    agreement pass fails a head for, and it found this one. */
   .item.hcols .when{grid-row:1;grid-column:2;justify-self:start;
     text-align:left;font-size:14px;color:var(--ink-deep);font-weight:600}
-  .item.hcols .act{grid-row:1;grid-column:3}
+/* AND THE CONTROLS SIT WHERE THE NAME DOES. The phone rule sets
+   justify-self:end on this cell and nothing here reset it, so at a desktop
+   width the head said "Score" at the left of the track and the stars sat
+   at the right of it - the column's name on one edge and its values on the
+   other, which is the fault the date one line below was already fixed for.
+   AND THE LAST TRACK IS 44px, NOT 32. The X that drops a row is 44x44 by
+   the tap floor and sat in a 32px track, reaching 4px back over the
+   controls beside it - invisible until the column plan above was restored,
+   because .recent .item had been collapsing this template altogether. */
+  .item.hcols .act{grid-row:1;grid-column:3;justify-self:start}
   .item.hcols .dismiss{position:static;grid-row:1;grid-column:4;
     justify-self:end;align-self:center}
   .listhead.hcols b{text-align:left}
@@ -2030,6 +2046,14 @@ nav button[aria-current="page"]{
   .item.lncols .st{grid-column:4;text-align:right}
   .item.lncols .act{grid-column:5}
   .listhead.lncols b:nth-child(1),.listhead.lncols b:nth-child(2){text-align:left}
+/* A HEAD IS INSET THE WAY ITS ROWS ARE. Both of these lists draw their head
+   above a .recent card and their rows inside it, so the head laid its
+   columns out over the card's full width and the rows over 26px less - the
+   card's 1px border and the row's own 12px padding, each side. Written as
+   that border and that padding rather than as 13px, so it stays true if
+   either moves. */
+  .listhead.lncols,.listhead.hcols{border-left:1px solid transparent;
+    border-right:1px solid transparent;padding-left:12px;padding-right:12px}
 }
 /* A HIDDEN SLOT DRAWS NO TYPE EDGE AT ALL. .item::before is the type's
    colour down the left of every row, and on a blind lineup that edge WOULD
@@ -3473,8 +3497,16 @@ button.bar.tappable:hover .track,button.bar.tappable:focus-visible .track{
    two-line row — a bottle name and the count under it — left the text
    nearly touching the rule above and below, so a list of fourteen read as
    one block rather than fourteen things. */
-.recent .item{padding:8px 12px;align-items:center;
-  grid-template-columns:minmax(0,1fr);
+.recent .item{padding:8px 12px;align-items:center}
+/* A ROW THAT BRINGS ITS OWN COLUMN PLAN KEEPS IT. This rule is (0,2,0) and
+   sits below the .item.<x>cols templates, which are (0,2,0) too - so it won
+   on order and re-planned every table row drawn inside a .recent card,
+   while the head above the card kept the declared tracks. At 1024px the
+   lineup's head was 72 620 92 112 over rows of 474 240 71 85 and the log's
+   701 112 33 32 over 589 84 135 44: every column name pointing at a column
+   that is not under it. Matched on the naming rather than a list of the
+   shapes, because a list is the thing that goes stale. */
+.recent .item:not([class*="cols"]){grid-template-columns:minmax(0,1fr);
   grid-auto-flow:column;grid-auto-columns:auto}
 /* A long bottle name is three lines on a phone. Where a row is a shortcut
    rather than the subject, one line and an ellipsis says enough. */
@@ -4123,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.70';
-const BUILD_TIME  = '2026-12-14 03:31 PM ET';
+const APP_VERSION = '2.10.71';
+const BUILD_TIME  = '2026-12-14 04:43 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -61750,12 +61782,18 @@ function lineupNewPick() {
 /* `named` false where the card is drawn UNDER a row that already says its
    title - the history list - or the page prints one name as a heading
    twice, one directly above the other. */
-function lineupHead(rec, named) {
+/* THE NAME IS DRAWN ONCE. The tab row above the open card carries it and
+   the history row's own button carries it there, so the h3 under either was
+   the same words a line apart ("redundant info is not necessary"). The
+   Blind pill is NOT a repeat - nothing else on the screen says the names
+   are withheld - so the open card keeps it, and a finished card still shows
+   neither: every glass on it is revealed, which is what the tally under it
+   reports. */
+function lineupHead(rec, mark) {
   const c = el('div', 'sheet');
-  if (named !== false) {
+  if (mark !== false && rec.blind) {
     const t = el('div', 'titlerow');
-    t.appendChild(el('h3', null, rec.title));
-    if (rec.blind) t.appendChild(el('span', 'pill', 'Blind'));
+    t.appendChild(el('span', 'pill', 'Blind'));
     c.appendChild(t);
   }
   c.appendChild(el('div', 'src', L.lineupSay(rec, lineupNames(rec))));
@@ -72134,7 +72172,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.70</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.71</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
