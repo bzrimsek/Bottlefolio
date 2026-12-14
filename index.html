@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.64  Build 2026-12-14 11:26 AM ET
+     Version : v2.10.65  Build 2026-12-14 11:45 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.65  2026-12-14  A CARD'S OWN WORDS FOR A TYPE ARE SETTLED, NOT TESTED - AND THE ASSERTION FROZE THE WRONG HALF IN.
 // v2.10.64  2026-12-14  THE HOLE THAT HID DUPLICATE CODE WAS FOUR CHECKS WIDE, NOT ONE.
 // v2.10.63  2026-12-14  TWO KEYS THAT ARE ONE BOTTLING, AND NOTHING LOOKED FOR THEM.
 // v2.10.62  2026-12-14  A BAR HIDDEN ON PURPOSE IS NOT A BAR THAT FAILED TO MEASURE, found by reading what seven accounts' logs actually say rather than the code.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.58  2026-12-13  THE ASK BOX GOES BOTH WAYS AND ONLY SAID ONE OF THEM ("Ask him something.
 // v2.10.57  2026-12-13  A RECAP THAT DOES NOT KNOW A LINEUP READS A CARD AS A WANDERING MONTH ("Any recap should know about a lineup as part of the story.
 // v2.10.56  2026-12-13  A FAILED READ IS NOT A FACT, AND THE BUDDIES TAB WAS REPORTING ONE AS THE OTHER.
-// v2.10.55  2026-12-13  A circle holds guests as well as buddies, because the golf league is not all accounts.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4121,8 +4121,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.64';
-const BUILD_TIME  = '2026-12-14 11:26 AM ET';
+const APP_VERSION = '2.10.65';
+const BUILD_TIME  = '2026-12-14 11:45 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -14125,13 +14125,20 @@ L.lineupFromRead = function (seen) {
        exactly as it does to a lookup answering 43 where it means 86. */
     const str = L.proofFrom(it.proof, it.abv);
     if (str !== null) row.proof = str;
-    /* AND A TYPE THE APP DOES NOT KNOW IS NOT A TYPE. A card says "single
-       malt scotch" and this app's word is "scotch", so an unchecked value
-       settles to `any` on every screen and the type can never be guessed
-       on - 0 of 12 on a real card. L.TYPES is the vocabulary L.parseLookup
-       has always held a lookup to. */
-    const sub = String(it.sub || '').toLowerCase().trim();
-    if (sub && L.TYPES.indexOf(sub) >= 0) row.sub = sub;
+    /* AND A TYPE THE APP DOES NOT KNOW IS NOT A TYPE, but a type it can
+       SETTLE is one. A card says "single malt scotch" and this app's word is
+       "scotch", so an unchecked value settles to `any` on every screen and
+       the type can never be guessed on - 0 of 12 on a real card. Testing
+       the raw words against L.TYPES fixed the `any` and threw the type away
+       instead: measured on eight real card phrasings it keeps ONE, a bare
+       "bourbon", while L.readSub settles SEVEN - and the service answered
+       "single malt scotch", "irish whiskey", "blended scotch" and "irish
+       single malt" on the real card even having been sent the vocabulary.
+       L.readSub is the one door that turns a raw type into one of the app's
+       own, aliases and a word inside the value included, and answers null
+       where there is none. */
+    const sub = L.readSub(it.sub);
+    if (sub) row.sub = sub;
 
     /* THE PRICE IS ONE OF THE THREE A GLASS IS GUESSED ON and a tasting
        card prints it, so a read that drops it leaves the one question the
@@ -14427,11 +14434,23 @@ L.guessVerdict = function (pour, guess, ask, catalog) {
     }
     let right = null;
     if (was !== null && was !== undefined && was !== '') {
-      if (id === 'type') right = L.typeKey(said) === L.typeKey(was);
-      else if (id === 'proof') right = L.proofBand(said) !== null
-        && L.proofBand(said) === L.proofBand(was);
-      else right = L.toNum(was) > 0
-        && Math.abs(L.toNum(said) - L.toNum(was)) <= L.GUESS_PRICE_BAND;
+      // A FACT THE APP CANNOT READ IS NOT A FACT IT HOLDS. Present and
+      // readable are two different tests, and all three arms used to run
+      // the second one inside the TRUTH test - so an unreadable fact came
+      // out `false` rather than null and the person was marked WRONG about
+      // something the app cannot place: a price of "$109.99", a proof of
+      // "86 proof", a type of "single malt scotch". Each reader already
+      // answers whether its own field can be read, so the question is asked
+      // first and the arm stays silent where the answer is no.
+      const w = id === 'type' ? L.readSub(was)
+        : id === 'proof' ? L.proofBand(was) : L.toNum(was);
+      const got = id === 'proof' ? w !== null : (id === 'type' ? !!w : w > 0);
+      if (got) {
+        if (id === 'type') right = L.typeKey(said) === w;
+        else if (id === 'proof') right = L.proofBand(said) !== null
+          && L.proofBand(said) === w;
+        else right = Math.abs(L.toNum(said) - w) <= L.GUESS_PRICE_BAND;
+      }
     }
     const put = id === 'proof' ? (L.proofBandSay(said) || said) : said;
     return { field: id, say: a.say, said: put, was: was, right: right };
@@ -72097,7 +72116,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.64</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.65</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

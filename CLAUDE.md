@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,943 assertions
+node killer-bs-test.js    # 9,954 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 159 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -3278,6 +3278,54 @@ every layout check here already uses.
   followed tested the previous version while reporting the previous version's
   words. An edit script that asserts writes nothing when an assert fails
   (16a); read the file, not the run, to know which version ran.
+
+**A CARD'S OWN WORDS FOR A TYPE ARE SETTLED, NOT TESTED - AND THE ASSERTION
+FROZE THE WRONG HALF IN** (2026-12-14). The build that taught `shelf.gs` to
+answer a type sent `L.TYPES` with the request and then tested the model's
+words against that list RAW, which fixed a type settling to `any` by
+throwing the type away instead. Measured on eight real card phrasings: the
+membership test keeps **one**, a bare `bourbon`, where `L.readSub` settles
+**seven** - and the live service answered *single malt scotch*, *irish
+whiskey*, *blended scotch* and *irish single malt* on the real card even
+having been handed the vocabulary.
+
+- **`L.readSub` IS THE ONE DOOR** that turns a raw type into one of the
+  app's own - aliases, and a word inside the value, so *Single Malt Scotch
+  Whisky* is Scotch - and answers null where there is none. A type nothing
+  can place is still dropped, which is the half that was right.
+- **AND THE ASSERTION DEMANDED THE FAULT.** `and one it does not know is
+  left unset` fed it *single malt scotch* and required `undefined`, under a
+  comment whose own words are *"the type could never be guessed on, 0 of
+  12"* - so the test guaranteed the thing the comment complained about. A
+  test written from the code rather than from what the screen should say,
+  which is a lesson this file already records about a lineup with no place.
+  It states the behaviour now and the unplaceable case uses a value nothing
+  can settle.
+
+**AND A FACT THE APP CANNOT READ IS NOT A FACT IT CAN BE WRONG ABOUT**
+(2026-12-14). `L.guessVerdict` ran the readable test INSIDE the truth test
+in all three arms, so an unreadable fact came out `false` rather than null
+and the person was marked **WRONG** about something the app cannot place: a
+price of `$109.99` (`L.toNum` answers null), a proof of `86 proof`
+(`L.proofBand` answers null), a type of *single malt scotch*. The feature's
+own rule is the opposite and is written three paragraphs up - *right is
+true, false or null, and the null is the one that matters* - so a card the
+library knows little about reports a small denominator rather than a bad
+score.
+
+- **PRESENT AND READABLE ARE TWO DIFFERENT TESTS**, and `was !== ''` is only
+  the first. Each field's reader already answers the second, so the question
+  is asked first and the arm stays silent when the answer is no.
+- **THE WIN IS BIGGER THAN THE NULL.** Asking `L.readSub` for the fact means
+  a card saying *single malt scotch* and a guess of *scotch* now grades
+  **true** - it was graded **false**, telling somebody they were wrong about
+  a Lagavulin.
+- **FOUND WHILE READING THE WRITE PATH FOR A DIFFERENT JOB** - bounding the
+  published lineup's pour rows in `firebase-rules.json`, which is still
+  open. That reading also turned up the thing that job has to know:
+  **`L.lineupFromRead` keeps `dist`**, a fifth field beyond `name`, `k` and
+  the three in `L.LINEUP_FACTS`, so a `$other: false` written from the facts
+  list alone would refuse every photographed card.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

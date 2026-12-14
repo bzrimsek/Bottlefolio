@@ -40606,6 +40606,27 @@ sec('\u00a7383 a lineup');
   eq('and it is still judged on the band',
     L.guessVerdict({ name: 'Lag', proof: 86 }, { proof: 45 },
       ['proof'], {})[0].right, true);
+  /* A FACT THE APP CANNOT READ IS NOT A FACT IT CAN BE WRONG ABOUT. All
+     three arms ran the readable test inside the truth test, so an
+     unreadable fact answered false rather than null and the person was
+     marked WRONG about something the app cannot place. */
+  const unread = (f, was, said) => L.guessVerdict({ name: 'x',
+    sub: f === 'type' ? was : null, proof: f === 'proof' ? was : null,
+    msrp: f === 'price' ? was : null }, { [f]: said }, [f], {})[0].right;
+  eq('a price the app cannot read is graded by nobody',
+    unread('price', '$109.99', 110), null);
+  eq('a price it can read is still graded', unread('price', '109.99', 110), true);
+  eq('and a wrong price is still wrong', unread('price', 109.99, 500), false);
+  eq('a proof the app cannot read is graded by nobody',
+    unread('proof', '86 proof', 86), null);
+  eq('a proof it can read is still graded', unread('proof', 86, 86), true);
+  eq('and a wrong band is still wrong', unread('proof', 86, 130), false);
+  eq('a type nothing can place is graded by nobody',
+    unread('type', 'nonsense words', 'scotch'), null);
+  eq("and a card's own words are graded, not refused",
+    unread('type', 'single malt scotch', 'scotch'), true);
+  eq('and a wrong type is still wrong', unread('type', 'scotch', 'bourbon'), false);
+
   eq('a proof no band holds says the number back',
     L.guessVerdict({ name: 'Lag', proof: 86 }, { proof: 0 },
       ['proof'], {})[0].said, 0);
@@ -40753,15 +40774,26 @@ sec('\u00a7383 a lineup');
   eq('a card read doubles the percentage it printed',
     L.lineupFromRead({ items: [{ name: 'A', abv: 50.5 }] })[0].proof, 101);
 
-  /* AND A TYPE THE APP DOES NOT KNOW IS NOT A TYPE. The same real card came
-     back with "single malt scotch", "irish whiskey" and "blended scotch",
-     none of which this app's screens settle to anything but `any` - so the
-     type could never be guessed on, 0 of 12. */
+  /* AND A TYPE THE APP DOES NOT KNOW IS NOT A TYPE, BUT ONE IT CAN SETTLE
+     IS. The same real card came back with "single malt scotch", "irish
+     whiskey" and "blended scotch", none of which this app's screens settle
+     to anything but `any` - so the type could never be guessed on, 0 of 12.
+     Testing those words against the vocabulary fixed the `any` by throwing
+     the type away, and THIS ASSERTION FROZE THAT IN: it demanded "single
+     malt scotch" be left unset, which is what guaranteed the type still
+     could not be guessed on. Measured on eight real phrasings, the raw test
+     keeps 1 and L.readSub settles 7. */
   eq('a type the app knows is kept',
     L.lineupFromRead({ items: [{ name: 'A', sub: 'Scotch' }] })[0].sub,
     'scotch');
-  eq('and one it does not know is left unset',
+  eq('and a card saying single malt scotch is scotch',
     L.lineupFromRead({ items: [{ name: 'A', sub: 'single malt scotch' }] })[0]
+      .sub, 'scotch');
+  eq('and irish whiskey is irish',
+    L.lineupFromRead({ items: [{ name: 'A', sub: 'irish whiskey' }] })[0]
+      .sub, 'irish');
+  eq('and one nothing can place is left unset',
+    L.lineupFromRead({ items: [{ name: 'A', sub: 'single malt whisky' }] })[0]
       .sub, undefined);
   eq('an empty type says nothing',
     L.lineupFromRead({ items: [{ name: 'A', sub: '' }] })[0].sub, undefined);
