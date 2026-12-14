@@ -39979,6 +39979,27 @@ sec('\u00a7383 a lineup');
     { name: 'Redbreast 12', dist: 'Midleton' }
   ] }), [{ name: 'Lagavulin 16', proof: 86, sub: 'scotch' },
          { name: 'Redbreast 12', dist: 'Midleton' }]);
+  /* ONE CAP FOR A NAME ON A CARD, both ways in. A typed card capped at a
+     literal 120 and a photographed one at nothing at all, so a bad read
+     published whatever it liked to a node every buddy of the host reads;
+     firebase-rules.json bounds the same field and consistency.js holds the
+     two numbers together. */
+  eq('a read name is capped',
+    L.lineupFromRead({ items: [{ name: 'y'.repeat(400) }] })[0].name.length,
+    L.LINEUP_NAME_MAX);
+  eq('and a typed name at the same number',
+    L.lineupFromLines('x'.repeat(400))[0].name.length, L.LINEUP_NAME_MAX);
+  eq('and a distillery too',
+    L.lineupFromRead({ items: [{ name: 'A', dist: 'd'.repeat(400) }] })[0]
+      .dist.length, L.LINEUP_NAME_MAX);
+  /* AND A PRICE IS A NUMBER OR IT IS NOTHING, so the rules can say what the
+     field is. A figure nothing can read was never gradeable. */
+  eq('a price arrives as a number',
+    L.lineupFromRead({ items: [{ name: 'A', msrp: '109.99' }] })[0].msrp, 109.99);
+  eq('and one nothing can read is not carried',
+    L.lineupFromRead({ items: [{ name: 'A', msrp: '$109.99' }] })[0].msrp,
+    undefined);
+
   eq('no read is no pours', L.lineupFromRead(null), []);
   eq('a read of nothing is no pours', L.lineupFromRead({ items: [] }), []);
 

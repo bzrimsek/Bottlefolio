@@ -5019,6 +5019,57 @@ check('no fixed svg id is emitted by a repeated drawing',
          + ' and L.INV_CAP is ' + ENGINE.INV_CAP
          + ' \u2014 the database refuses what the app sends']);
 
+  /* AND A NAME ON A PUBLISHED CARD, which is the one of these on a node
+     EVERY BUDDY READS. `pours` was validated as `hasChildren()` and nothing
+     else, so a host could put a row of any shape and any size under it and
+     every buddy of theirs fetched it - the class view/$uid is in. The app
+     capped a TYPED name at a literal 120 and a PHOTOGRAPHED one at nothing,
+     which is the asymmetry a single number closes. L.LINEUP_NAME_MAX is the
+     number; the rules follow.
+
+     IT READS THE NODE RATHER THAN SCANNING THE TEXT, because the first
+     version of this did scan and matched a `name` capped at 300 somewhere
+     else in the file - a check reading the wrong field reports a fault that
+     is not there, which costs the same as missing one. */
+  {
+    const rules = JSON.parse(rulesText);
+    const row = (((((rules.rules || {})['bz-apps'] || {}).whisky || {})
+      .lineups || {})['$hostUid'] || {})['$stamp'];
+    const pours = ((row || {}).pours || {})['$i'];
+    const capSaid = ((pours || {}).name || {})['.validate'] || '';
+    const capNum = /length <= (\d+)/.exec(capSaid);
+    check('the rules cap a card name where the engine does',
+      !pours || !capNum
+        ? ['firebase-rules.json has no published-name cap this check can '
+           + 'read \u2014 the node was reworded or removed, and nothing now '
+           + 'holds the rules to L.LINEUP_NAME_MAX']
+        : Number(capNum[1]) === ENGINE.LINEUP_NAME_MAX ? []
+        : ['firebase-rules.json caps a card name at ' + capNum[1]
+           + ' and L.LINEUP_NAME_MAX is ' + ENGINE.LINEUP_NAME_MAX
+           + ' \u2014 the database refuses what the app publishes']);
+
+    /* AND A PUBLISHED ROW MUST REFUSE A FIELD NOBODY NAMED, for the reason
+       the lineup's own top level already does: a guest must never travel,
+       and an unbounded row is where one would ride. The six the app can
+       send are name, k, dist, sub, proof and msrp - `dist` is the one a
+       bound written from L.LINEUP_FACTS alone would have refused, since
+       only the photograph reader sends it. */
+    const named = Object.keys(pours || {})
+      .filter(k => k !== '.validate' && k !== '$other');
+    const want = ['name', 'k', 'dist', 'sub', 'proof', 'msrp'];
+    check('a published pour row is bounded field by field',
+      [].concat(
+        ((pours || {})['$other'] || {})['.validate'] === false ? []
+          : ['a published pour row does not refuse an unnamed field '
+             + '\u2014 a node every buddy reads is unbounded'],
+        want.filter(w => named.indexOf(w) < 0)
+          .map(w => 'the rules bound no `' + w + '` on a published pour row, '
+            + 'and the app can send one'),
+        named.filter(n => want.indexOf(n) < 0)
+          .map(n => 'the rules bound `' + n + '` on a published pour row, '
+            + 'which the app never sends')));
+  }
+
   /* AND THE SAME FOR A CORRECTION'S FIELD LIST, which is the one of these
      that rides an EXISTING node rather than a new one. contrib/$uid/$slug
      had no $other:false, so an unbounded `fix` would have been accepted by

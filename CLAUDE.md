@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,954 assertions
+node killer-bs-test.js    # 9,959 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 159 wiring checks, incl. rules copied twice
+node consistency.js       # 161 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -3278,6 +3278,84 @@ every layout check here already uses.
   followed tested the previous version while reporting the previous version's
   words. An edit script that asserts writes nothing when an assert fails
   (16a); read the file, not the run, to know which version ran.
+
+**AND THE STATE EVERY NEW USER MEETS WAS DRAWN BY NOTHING** (2026-12-14).
+Every pass in this project boots a shelf - the real one, or a fixture. A
+FIRST RUN has neither: no bottles, no log, no flights, nobody signed in, and
+the only fault ever found in it was found by OPENING the app, which is how
+the live site came to read **"Your shelf / Your shelf / Rate your shelf"**.
+`screens.js` empties the shelf for the Shelf tab's own row test and nothing
+else. It walks all eight tabs now and asks four things: that each one draws
+ITS OWN screen, that it says something, that it offers something to press -
+the nav does not count, it is on every screen and leads away from this one -
+and that no two lines next to each other say the same words.
+
+- **IT PASSED ON ONE SCREEN READ EIGHT TIMES.** `show()` takes a TAB'S NAME
+  and not a screen's id, so `show('scr-shelf')` moved nothing and every tab
+  measured whatever the previous test left standing - *Tidy your shelf*,
+  eight times, green. Found by making the check PRINT what it measured
+  rather than reasoning about it, which is this file's own standing advice
+  about a step that will not fire. It records which screen answered and
+  fails a tab that leaves another one standing; the mutant that puts the id
+  back reports seven tabs stranded on `scr-scan`.
+- **AND THE STUTTER TEST COULD NOT FIRE EITHER, for a second reason.** It
+  gathered headings and chips, and the masthead is neither - so the one
+  fault it exists for was outside what it read. It compares the RENDERED
+  LINES now, which is what a person meets; on a first run there are no rows,
+  which is what makes two identical lines a fault rather than two bottles of
+  one name.
+- **AND MY OWN FIXTURE INVENTED THE THING IT MEASURED.** `allFlights()` is
+  `S.flights.concat(S.customFlights)` - both ARRAYS - so emptying one to
+  `{}` made `concat` append the object itself and the tab read **"1
+  flights"** on a shelf with none. A fixture that is not the state it claims
+  is a check aimed beside the thing.
+
+**A PUBLISHED POUR ROW WAS BOUNDED BY NOTHING, ON A NODE EVERY BUDDY READS**
+(2026-12-14). `lineups/$hostUid/$stamp/pours` was `hasChildren()` and
+nothing else, so a host could put a row of any shape and any size under it
+and every buddy of theirs fetched it - the same class as `view/$uid`, and
+the job this file had left open. `who` was the same. The lineup's own top
+level has refused an unnamed field since it shipped, which is what makes the
+gap inside it worth closing: **a guest must never travel, and an unbounded
+row is where one would ride.**
+
+- **THE APP CAPPED A TYPED NAME AT A LITERAL 120 AND A PHOTOGRAPHED ONE AT
+  NOTHING.** Measured: `L.lineupFromLines` sliced to 120 and
+  `L.lineupFromRead` published a 400-character name unchanged.
+  `L.LINEUP_NAME_MAX` is the one number both readers ask and the rules are
+  held to, the discipline `L.KEY_CAP`, `L.INV_CAP`, `L.FIX_CAP` and
+  `L.NUDGE_NOTE_MAX` already have.
+- **AND A PRICE IS A NUMBER OR IT IS NOTHING.** The field was kept raw, so
+  whatever shape the model answered in was published and the rules could not
+  be told what the field is. `L.toNum` is the door, and a figure it cannot
+  read was never gradeable anyway. **The live card answered numbers** - this
+  is the shape the reader ACCEPTS, not one measured coming back.
+- **`dist` IS THE FIELD A BOUND WRITTEN FROM `L.LINEUP_FACTS` WOULD HAVE
+  REFUSED.** Only the photograph reader sends it, and the facts list is
+  `sub`, `proof`, `msrp` - so the six a row may carry are name, k, dist,
+  sub, proof and msrp, read off the two readers rather than off the table
+  that looked like the answer.
+- **AND THE RULES WERE BEING PROVED AGAINST A SHAPE THE APP HAS NEVER
+  SENT.** `rulestest.js`'s fixture wrote `who: {alice: true}`, a map of
+  booleans; `L.lineupNew` builds a LIST of uids and the one real published
+  lineup carries one. A fixture that does not match the writer is a guard
+  aimed beside the thing.
+- **THE CHECK READS THE NODE, NOT THE TEXT.** The first version scanned
+  `firebase-rules.json` for a `"name"` cap and matched one of **300**
+  somewhere else in the file, reporting a fault that was not there - which
+  costs what missing one costs. It parses the file and walks to the node
+  now, and it fails three ways: a cap that disagrees with the engine, a
+  field the app can send that nothing bounds, and a field the rules bound
+  that the app never sends - an allowance that stops being needed is a
+  fault of its own. Four mutants, one per message.
+- **AND A MUTANT HAS TO MAKE THE RULE WRONG, NOT ABSENT.** Deleting a
+  field's rule on a bounded node makes the row STRICTER, because `$other`
+  then refuses that field - so each rule mutant replaces the whole `$i` node
+  or the whole field with the loose version that shipped.
+- **MY OWN `sed` DISARMED A NEIGHBOURING CHECK.** An unanchored rename hit
+  the buddy-note check's `!nm2` instead of mine, which `node` caught as an
+  undefined name - the unbounded-replace trap, two builds after it was
+  written down. Anchor the match and assert the count.
 
 **A CARD'S OWN WORDS FOR A TYPE ARE SETTLED, NOT TESTED - AND THE ASSERTION
 FROZE THE WRONG HALF IN** (2026-12-14). The build that taught `shelf.gs` to

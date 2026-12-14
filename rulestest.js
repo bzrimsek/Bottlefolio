@@ -263,8 +263,11 @@ async function suite(env) {
      because a GUEST must never travel: `g` holds guest keys built from the
      name the host typed, so a field nobody named is refused rather than
      quietly carried into a record every buddy reads. */
+  /* `who` IS A LIST OF UIDS, which is what L.lineupNew builds and what the
+     one real published lineup carries - this fixture said `{alice: true}`
+     and so proved the rules against a shape the app has never sent. */
   const lineup = { title: '12 Days 2026', days: 12, blind: true,
-    start: '2026-12-01', host: 'alice', who: { alice: true, bob: true },
+    start: '2026-12-01', host: 'alice', who: ['alice', 'bob'],
     pours: [{ name: 'Lagavulin 16' }, { name: 'Redbreast 12' }] };
   await check('you can publish a lineup you started', 'ok',
     () => set(r('alice', 'lineups/alice/l1'), lineup));
@@ -284,6 +287,45 @@ async function suite(env) {
   await check('and neither can anything else nobody named', 'refused',
     () => set(r('alice', 'lineups/alice/l5'),
       Object.assign({}, lineup, { email: 'x@y.z' })));
+  /* A PUBLISHED POUR ROW IS BOUNDED FIELD BY FIELD. `pours` was
+     `hasChildren()` and nothing else, so a row of any shape and any size
+     rode onto a node every buddy of the host fetches - the class view/$uid
+     is in. The six the app can send are name, k, dist, sub, proof and
+     msrp; `dist` comes only from the photograph reader, so a bound written
+     from the three guessable facts would have refused every photographed
+     card. */
+  const rows = p => Object.assign({}, lineup, { pours: p });
+  await check('a row may carry everything the app sends', 'ok',
+    () => set(r('alice', 'lineups/alice/l11'), rows([
+      { name: 'Lagavulin 16', k: 'lagavulin_16', dist: 'Lagavulin',
+        sub: 'scotch', proof: 86, msrp: 109.99 },
+      { name: 'Redbreast 12' }])));
+  await check('a published pour row refuses a field nobody named', 'refused',
+    () => set(r('alice', 'lineups/alice/l12'), rows([
+      { name: 'Lagavulin 16', note: 'anything at all' },
+      { name: 'Redbreast 12' }])));
+  await check('a row must name its bottling', 'refused',
+    () => set(r('alice', 'lineups/alice/l13'), rows([
+      { k: 'lagavulin_16' }, { name: 'Redbreast 12' }])));
+  await check('a name longer than the cap is refused', 'refused',
+    () => set(r('alice', 'lineups/alice/l14'), rows([
+      { name: 'x'.repeat(121) }, { name: 'Redbreast 12' }])));
+  /* A PRICE IS A NUMBER OR IT IS NOTHING: the reader coerces it, so a
+     string is a shape the app cannot send and the rules say so. */
+  await check('a price that is not a number is refused', 'refused',
+    () => set(r('alice', 'lineups/alice/l15'), rows([
+      { name: 'Lagavulin 16', msrp: '$109.99' }, { name: 'Redbreast 12' }])));
+  await check('and a proof outside any strength there is', 'refused',
+    () => set(r('alice', 'lineups/alice/l16'), rows([
+      { name: 'Lagavulin 16', proof: 9000 }, { name: 'Redbreast 12' }])));
+  /* AND WHO IS TASTING IT IS A LIST OF UIDS. */
+  await check('a room of uids is fine', 'ok',
+    () => set(r('alice', 'lineups/alice/l17'),
+      Object.assign({}, lineup, { who: ['alice', 'bob'] })));
+  await check('a room of anything else is refused', 'refused',
+    () => set(r('alice', 'lineups/alice/l18'),
+      Object.assign({}, lineup, { who: [{ uid: 'alice' }] })));
+
   /* WHICH QUESTIONS A BLIND GLASS ASKS TRAVELS WITH THE CARD, because
      everybody tasting one lineup must be asked the same things. It is
      OPTIONAL, which is the whole point: a required field would refuse
@@ -584,6 +626,39 @@ function mutants() {
   w(d).gift.$token['.write'] = 'true';
   out.push(['anybody may write a gift link', d,
     'a stranger cannot write a gift link']);
+  /* THE PUBLISHED POUR ROW AS IT SHIPPED, unbounded, kept as a mutant so
+     the field-by-field bound is proven able to fail. `hasChildren()` and
+     nothing else is what let a row of any shape ride onto a node every
+     buddy of the host reads. Each of these replaces the WHOLE $i node
+     rather than deleting one field, because a bounded node refuses an
+     unnamed field through $other and deleting a field's rule therefore
+     makes the row stricter, not looser - a mutant has to make the rule
+     wrong, not absent. */
+  d = base();
+  w(d).lineups.$hostUid.$stamp.pours = { '.validate': 'newData.hasChildren()' };
+  out.push(['a published pour row may be any shape at all', d,
+    'a published pour row refuses a field nobody named']);
+  /* AND THE CAP A TYPED NAME USED TO BE WRITTEN WITH, against a photograph
+     reader that had none: 120 in the app and nothing in the rules is the
+     half that let a bad read publish whatever it liked. */
+  d = base();
+  w(d).lineups.$hostUid.$stamp.pours.$i.name = {
+    '.validate': 'newData.isString()' };
+  out.push(['a card name may be as long as it likes', d,
+    'a name longer than the cap is refused']);
+  /* AND A PRICE OF ANY SHAPE, which is what the reader published before it
+     coerced one. */
+  d = base();
+  w(d).lineups.$hostUid.$stamp.pours.$i.msrp = { '.validate': 'true' };
+  out.push(['a published price may be a string', d,
+    'a price that is not a number is refused']);
+  /* AND A ROOM OF ANYTHING, which `hasChildren()` allowed: `who` is a list
+     of uids and the fixture itself had been proving the rules against a map
+     of booleans the app has never sent. */
+  d = base();
+  w(d).lineups.$hostUid.$stamp.who = { '.validate': 'newData.hasChildren()' };
+  out.push(['a room may hold anything at all', d,
+    'a room of anything else is refused']);
   /* AND THE RULE THAT MADE DELETING IMPOSSIBLE, kept as a mutant so the
      check above is proven able to fail. This is the rule that shipped. */
   d = base();

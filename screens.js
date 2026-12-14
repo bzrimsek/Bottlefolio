@@ -721,6 +721,104 @@ const dir = __dirname;
         delete S.edits['Probe Clash'];
       } catch (e) { r['tidy:drew'] = 'THREW ' + e.message; }
 
+      /* THE STATE EVERY NEW USER MEETS, AND THE ONE NOTHING HERE DREW.
+         Every pass in this project boots a shelf: the real one, or a
+         fixture. A first run has neither - no bottles, no log, no flights,
+         nobody signed in - and the only fault ever found in it was found by
+         OPENING the app, which is how the masthead came to read "Your shelf
+         / Your shelf / Rate your shelf" on the live site. The shelf tab's
+         own bare-shelf test above is the one piece of it anything covers.
+
+         IT GOES LAST AND PUTS EVERYTHING BACK, because a pass that changes
+         the state cannot be trusted about what it measures and neither can
+         the ones after it. */
+      try {
+        const keep = { b: S.bottles, h: S.history, c: S.customFlights,
+          sc: S.scores, w: S.wish, u: FB.user };
+        /* BOTH FLIGHT LISTS, AND BOTH ARE ARRAYS. allFlights() is
+           S.flights.concat(S.customFlights), so emptying one to `{}` makes
+           concat append the object itself and the tab reads "1 flights" on
+           a shelf with none - a fixture inventing the thing it measures. */
+        S.bottles = []; S.history = []; S.flights = []; S.customFlights = [];
+        S.scores = {}; S.wish = []; FB.user = null;
+        const shown = e => e.getClientRects().length > 0;
+        const empties = [], mute = [], blank = [], stutters = [];
+        const diag = {}, seen = {};
+        let drew = 0;
+        Object.keys(TAB_RENDER).forEach(tab => {
+          /* show() TAKES THE TAB'S OWN NAME, not the screen's id. Passing
+             'scr-shelf' moves nothing and leaves the previous screen
+             standing, so every tab measured whatever the test above left on
+             - one screen, read eight times, passing. */
+          try { show(tab); } catch (e) {}
+          try { TAB_RENDER[tab](); } catch (e) {
+            empties.push(tab + ' threw: ' + e.message); return;
+          }
+          const scr = document.querySelector('.screen.on');
+          if (!scr) { empties.push(tab + ' has no screen'); return; }
+          /* AND IT MUST BE THIS TAB'S SCREEN. A screen that did not move is
+             the vacuous pass this check was written with. */
+          if (seen[scr.id]) {
+            empties.push(tab + ' left ' + scr.id + ' standing');
+            return;
+          }
+          seen[scr.id] = tab;
+          drew++;
+          const words = (scr.innerText || '').replace(/\s+/g, ' ').trim();
+          if (words.length < 20) blank.push(tab + ' says ' + words.length + ' chars');
+          /* A FIRST RUN WITH NOTHING TO PRESS IS A DEAD END, and the nav
+             does not count: it is on every screen and leads away from this
+             one. */
+          const acts = [...scr.querySelectorAll('button,a,input,select')]
+            .filter(shown);
+          if (!acts.length) mute.push(tab);
+          /* AND NO TWO LINES NEXT TO EACH OTHER MAY SAY THE SAME WORDS,
+             which is the fault that actually shipped: the live site read
+             "Your shelf / Your shelf / Rate your shelf", the masthead's bare
+             label stuttering against the chip below it.
+
+             IT READS THE LINES, NOT A LIST OF SELECTORS. The first version
+             gathered headings and chips and could not fire on that very
+             fault, because the masthead is neither - a check that cannot
+             fail is not a check. What a person meets is the rendered text,
+             so that is what is compared; on a first run there are no rows,
+             which is what makes two identical lines a fault rather than two
+             bottles of one name. */
+          words.split('\n');
+          const lines = (scr.innerText || '').split('\n')
+            .map(l => l.trim()).filter(Boolean);
+          diag[tab] = { lines: lines.length, acts: acts.length };
+          lines.forEach((l, i) => {
+            if (i && l === lines[i - 1]) {
+              stutters.push(tab + ': "' + l.slice(0, 40) + '" twice over');
+            }
+          });
+        });
+        /* WHAT IT MEASURED IS PRINTED WITH THE VERDICT, because this check
+           passed on ONE screen read eight times before the counts were put
+           where they could be seen: show() takes a tab's name and not a
+           screen's id, so nothing moved and the stale screen answered every
+           question. */
+        const lineTotal = Object.keys(diag)
+          .reduce((n, k) => n + diag[k].lines, 0);
+        r['firstrun:drew'] = empties.length
+          ? 'EMPTY ' + empties.join('; ')
+          : drew < 8 ? 'EMPTY only ' + drew + ' tabs drew on a first run'
+          : 'ok(' + drew + ' tabs, ' + lineTotal + ' lines)';
+        r['firstrun:says'] = blank.length
+          ? 'EMPTY a first run says almost nothing on ' + blank.join('; ')
+          : 'ok';
+        r['firstrun:actionable'] = mute.length
+          ? 'EMPTY nothing to press on a first run: ' + mute.join(', ')
+          : 'ok';
+        r['firstrun:stutter'] = stutters.length
+          ? 'EMPTY ' + stutters.join('; ') : 'ok';
+        S.bottles = keep.b; S.history = keep.h; S.customFlights = keep.c;
+        S.scores = keep.sc; S.wish = keep.w; FB.user = keep.u;
+        show('scr-home');
+        try { TAB_RENDER.home(); } catch (e) {}
+      } catch (e) { r['firstrun:drew'] = 'THREW ' + e.message; }
+
       r.named=document.querySelectorAll('#scr-shop .sheet').length;
       r.backs=document.querySelectorAll('#shopBack').length;
     } catch(e){ r.named='THREW '+e.message; r.where=(e.stack||'').split('\n')[1]; }

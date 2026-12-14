@@ -360,10 +360,37 @@
                 ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 60"
               },
               "pours": {
-                ".validate": "newData.hasChildren()"
+                ".validate": "newData.hasChildren()",
+                "$i": {
+                  ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.hasChildren(['name'])",
+                  "name": {
+                    ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+                  },
+                  "k": {
+                    ".validate": "newData.isString() && newData.val().length <= 120"
+                  },
+                  "dist": {
+                    ".validate": "newData.isString() && newData.val().length <= 120"
+                  },
+                  "sub": {
+                    ".validate": "newData.isString() && newData.val().length <= 24"
+                  },
+                  "proof": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+                  },
+                  "msrp": {
+                    ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
               },
               "who": {
-                ".validate": "newData.hasChildren()"
+                ".validate": "newData.hasChildren()",
+                "$i": {
+                  ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 64"
+                }
               },
               "at": {
                 ".validate": "newData.isString() && newData.val().length <= 60"

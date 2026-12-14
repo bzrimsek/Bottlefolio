@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.65  Build 2026-12-14 11:45 AM ET
+     Version : v2.10.67  Build 2026-12-14 12:15 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,8 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.67  2026-12-14  THE STATE EVERY NEW USER MEETS WAS DRAWN BY NOTHING.
+// v2.10.66  2026-12-14  A PUBLISHED POUR ROW WAS BOUNDED BY NOTHING, ON A NODE EVERY BUDDY READS.
 // v2.10.65  2026-12-14  A CARD'S OWN WORDS FOR A TYPE ARE SETTLED, NOT TESTED - AND THE ASSERTION FROZE THE WRONG HALF IN.
 // v2.10.64  2026-12-14  THE HOLE THAT HID DUPLICATE CODE WAS FOUR CHECKS WIDE, NOT ONE.
 // v2.10.63  2026-12-14  TWO KEYS THAT ARE ONE BOTTLING, AND NOTHING LOOKED FOR THEM.
@@ -33,8 +35,6 @@ CHANGELOG
 // v2.10.60  2026-12-13  WHAT OTHERS KEEP THAT YOU DO NOT ("The idea is to point out what others keep that you don't.
 // v2.10.59  2026-12-13  TWO COPIES OF THE LIBRARY, AND THE DEAD ONE WON ("Penelope Valencia still reads MSRP 7999 despite my efforts", then "No way the library is in the way…
 // v2.10.58  2026-12-13  THE ASK BOX GOES BOTH WAYS AND ONLY SAID ONE OF THEM ("Ask him something.
-// v2.10.57  2026-12-13  A RECAP THAT DOES NOT KNOW A LINEUP READS A CARD AS A WANDERING MONTH ("Any recap should know about a lineup as part of the story.
-// v2.10.56  2026-12-13  A FAILED READ IS NOT A FACT, AND THE BUDDIES TAB WAS REPORTING ONE AS THE OTHER.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4121,8 +4121,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.65';
-const BUILD_TIME  = '2026-12-14 11:45 AM ET';
+const APP_VERSION = '2.10.67';
+const BUILD_TIME  = '2026-12-14 12:15 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -14046,6 +14046,13 @@ L.pourEdit = function (entry, patch) {
 L.LINEUP_TITLE_MAX = 60;
 L.LINEUP_DAYS_MAX = 60;
 L.LINEUP_POURS_MAX = 60;
+/* HOW LONG A NAME ON A CARD MAY BE. One number, because the rules bound the
+   same field and two spellings of a cap is how 45 writes came to be refused
+   in a day; consistency.js fails firebase-rules.json if it disagrees. A
+   typed card capped at a literal 120 and a photographed one at nothing at
+   all, so a bad read published whatever it liked to a node every buddy
+   reads. */
+L.LINEUP_NAME_MAX = 120;
 
 /* HOW MANY GLASSES EACH DAY HOLDS. ONE number is set - over how many days -
    and this says the rest, because the card already knows how many bottlings
@@ -14117,10 +14124,11 @@ L.proofFrom = function (proof, abv) {
 
 L.lineupFromRead = function (seen) {
   return (((seen || {}).items) || []).map(it => {
-    const nm = String((it || {}).name || '').trim();
+    const nm = String((it || {}).name || '').trim()
+      .slice(0, L.LINEUP_NAME_MAX);
     if (!nm) return null;
     const row = { name: nm };
-    if (it.dist) row.dist = it.dist;
+    if (it.dist) row.dist = String(it.dist).slice(0, L.LINEUP_NAME_MAX);
     /* A CARD PRINTS STRENGTH AS A PERCENTAGE, so the ABV rule applies here
        exactly as it does to a lookup answering 43 where it means 86. */
     const str = L.proofFrom(it.proof, it.abv);
@@ -14146,8 +14154,14 @@ L.lineupFromRead = function (seen) {
        shelf.gs declares promises `msrp` and nothing else, so a fallback to
        `price` was a field the model is never asked for and can never
        send. */
-    const ask = it.msrp;
-    if (ask !== null && ask !== undefined && ask !== '') row.msrp = ask;
+    /* AND A PRICE IS A NUMBER OR IT IS NOTHING. The field was kept raw, so
+       whatever shape the model answered in was published and the rules
+       could not be told what the field is. A figure L.toNum cannot read was
+       never gradeable anyway - L.guessVerdict leaves it unjudged - so
+       keeping it serves nobody. The live card answered numbers; this is the
+       shape the reader ACCEPTS, not one measured coming back. */
+    const ask = L.toNum(it.msrp);
+    if (ask !== null) row.msrp = ask;
     return row;
   }).filter(Boolean).slice(0, L.LINEUP_POURS_MAX);
 };
@@ -14556,7 +14570,7 @@ L.lineupFromLines = function (text) {
   return String(text || '').split(/\r?\n/)
     .map(l => l.replace(/^\s*[-*\u2022\d.)\s]+/, '').trim())
     .filter(l => l.length >= 2)
-    .map(l => ({ name: l.slice(0, 120) }))
+    .map(l => ({ name: l.slice(0, L.LINEUP_NAME_MAX) }))
     .slice(0, L.LINEUP_POURS_MAX);
 };
 
@@ -72116,7 +72130,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.65</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.67</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
