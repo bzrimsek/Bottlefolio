@@ -10,7 +10,7 @@ Live at **https://bzrimsek.github.io/Bottlefolio/**.
 
 ## The shape of it
 
-**One file.** `index.html` is about 3.21 MB and is the whole app — markup,
+**One file.** `index.html` is about 3.32 MB and is the whole app — markup,
 CSS, engine and screens. No framework and no bundler.
 
 There is one build step, and it only deletes comments. `thin.py` writes the

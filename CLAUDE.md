@@ -1,6 +1,6 @@
 # Bottlefolio
 
-A whiskey collection app. One file, `index.html`, about 3.21 MB, plus a
+A whiskey collection app. One file, `index.html`, about 3.32 MB, plus a
 service worker and four Apps Script files. No build step, no framework, no
 bundler — what is in `index.html` is what runs.
 
@@ -3207,6 +3207,45 @@ through 809 entries re-read three times in one morning.
   did a full rebuild against his real shelf. Every one of those reads was
   right. The stale value lived only in one device's localStorage, which is
   the one place none of them can see.
+
+**A BAR HIDDEN ON PURPOSE WAS DIAGNOSED AS A BAR THAT FAILED TO MEASURE**
+(2026-12-14, found by reading the accounts' logs rather than the code).
+`could not measure the bar: no box after three frames` stood at **22 lines,
+on iPhone AND Android, last two days ago** - the only ongoing fault in seven
+accounts' logs. `body.typing nav{display:none}` takes the bar out of the
+layout whole while somebody types, and `getBoundingClientRect` answers zeros
+for an element with no box, so `navSelfHeal` waited three frames and reported
+a failure for the app doing exactly what it was built to do. The keyboard
+guard beside it cannot catch this: it fires only once the visual viewport has
+shrunk past three quarters, and the class goes on from the field's own focus.
+Whether a thing is on the screen at all is `getClientRects().length`, which
+every layout check here already uses.
+
+- **AND THE CHECK FOR IT PASSED FOUR TIMES WITH THE GUARD REMOVED**, which is
+  this file's oldest rule meeting four different ways to be green for
+  nothing, in one step. **The log line was the wrong assertion**: it fires at
+  `NAV_WAITS === 3` and nowhere else, so any state that had already waited
+  three frames silenced the mutant. **The counter was right and the fixture
+  was not**: `body.typing` is toggled from whether a field holds focus and
+  the app clears it again within a frame, so adding the class by hand and
+  waiting measured a bar that was already back - `stillTyping:false`,
+  `rectsAfter:1`, measured. **And no screen the step could reach had a field
+  to focus**, because `show()` only moves the `on` class and does not redraw.
+  Each wrong version was diagnosed by making the step PRINT what it measured
+  rather than by reasoning about it.
+- **SO IT IS TWO CLAIMS, NOT ONE.** That typing takes the bar out of the
+  layout is a CSS rule, read from the stylesheet; that a boxless bar is never
+  measured is behaviour, driven by giving the bar no box. Welding them
+  together is what made the fixture load-bearing.
+- **AND BOTH EARLY RETURNS ABOVE THE WAIT LEAVE THE COUNTER AT 0**, which is
+  a vacuous pass wearing the right number, so the step names six conditions
+  it refuses to grade under and reports each in words.
+- **THE EDIT THAT WOULD NOT APPLY WAS THE SAME LESSON ONE FLOOR DOWN.** Two
+  steps in `browser.js` share `const out = await page.evaluate(async () => {`,
+  so a count assert refused and **nothing was written** - and the run that
+  followed tested the previous version while reporting the previous version's
+  words. An edit script that asserts writes nothing when an assert fails
+  (16a); read the file, not the run, to know which version ran.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

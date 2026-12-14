@@ -8087,6 +8087,85 @@ function step(n) {
     }
   }
 
+  step('a bar with no box is never measured');
+  /* 22 log lines, on iPhone and Android, last two days ago: the nav is
+     display:none under body.typing, getBoundingClientRect answers zeros for
+     an element with no box, and navSelfHeal read that as "no box after three
+     frames" - a fault logged for the app doing what it was built to do.
+     Screen code the suite cannot see (rule 30).
+
+     TWO HALVES, BECAUSE THE PRODUCTION TRIGGER AND THE BEHAVIOUR ARE
+     DIFFERENT CLAIMS. That typing takes the bar out of the layout is a CSS
+     rule, read here from the stylesheet; that a boxless bar is never
+     measured is behaviour, driven by giving the bar no box. Holding the real
+     class instead cost four runs and graded nothing: it is toggled from
+     whether a field holds focus and the app clears it again within a frame,
+     and show() does not redraw, so no screen this step could reach had a
+     field to focus.
+
+     THE COUNTER IS THE ASSERTION, not the log line. With the guard the
+     function returns before it waits at all, so NAV_WAITS stays 0; without
+     it the chain climbs to 4 and logs on the way. Watching the log passed on
+     the mutant twice - the line fires at NAV_WAITS === 3 and nowhere else,
+     so any state that had already waited three frames silenced it. Both
+     early returns above the wait leave the counter at 0 too, which is a
+     vacuous pass wearing the right number, so the step names them. */
+  {
+    const out = await page.evaluate(async () => {
+      const waits = n => new Promise(r => {
+        let i = 0;
+        const t = () => (++i >= n ? r() : requestAnimationFrame(t));
+        requestAnimationFrame(t);
+      });
+      const nav = document.querySelector('nav');
+      if (!nav) return { no: 'there is no nav element' };
+      let rule = '';
+      for (const sh of document.styleSheets) {
+        let rs = [];
+        try { rs = sh.cssRules || []; } catch (e) { continue; }
+        for (const cr of rs) {
+          if (cr.selectorText && /body\.typing\s+nav/.test(cr.selectorText)) {
+            rule = cr.style.display;
+          }
+        }
+      }
+      const m = appHeightNow();
+      const r = { rule: rule, vh: m.h, keyboard: !!m.keyboard,
+        drawn: nav.getClientRects().length };
+      NAV_WAITS = 0;
+      r.reset = NAV_WAITS;
+      nav.style.display = 'none';
+      r.hidden = nav.getClientRects().length === 0;
+      navSelfHeal();
+      await waits(8);
+      r.waited = NAV_WAITS;
+      nav.style.display = '';
+      await waits(2);
+      r.height = nav.getBoundingClientRect().height;
+      return r;
+    });
+    const why = out.no ? out.no
+      : out.rule !== 'none' ? 'no stylesheet rule hides nav under '
+        + 'body.typing, so the state this guards cannot arise'
+        : out.reset !== 0 ? 'NAV_WAITS will not reset, so nothing can be driven'
+          : !out.drawn ? 'the bar had no box to begin with'
+            : !out.hidden ? 'the bar kept its box when hidden'
+              : out.vh < 200 ? 'the viewport is ' + out.vh + 'px, under the '
+                + '200 navSelfHeal refuses to act on'
+                : out.keyboard ? 'the keyboard guard is already returning'
+                  : out.height < 10 ? 'the bar never got its box back'
+                    : null;
+    if (why) {
+      failures.push('nav: vacuous \u2014 ' + why);
+    } else if (out.waited) {
+      failures.push('nav: a bar with no box was measured anyway \u2014 '
+        + 'navSelfHeal waited ' + out.waited + ' frame(s) on it');
+    } else {
+      process.stdout.write('  \u2713 typing hides the bar, and a bar with no '
+        + 'box is never measured (' + Math.round(out.height) + 'px back)\n');
+    }
+  }
+
   step('what others keep that you do not');
   /* The card sits on Shop and every row of it once read "On your shelf" -
      a shopping list of what you already own. Both branches are screen code

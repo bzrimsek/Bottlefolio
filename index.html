@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.61  Build 2026-12-13 11:35 PM ET
+     Version : v2.10.62  Build 2026-12-14 09:36 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.62  2026-12-14  A BAR HIDDEN ON PURPOSE IS NOT A BAR THAT FAILED TO MEASURE, found by reading what seven accounts' logs actually say rather than the code.
 // v2.10.61  2026-12-13  HAVING THEM ALL IS AN ANSWER, NOT AN EMPTY CARD ("But everyone has stuff I don't.
 // v2.10.60  2026-12-13  WHAT OTHERS KEEP THAT YOU DO NOT ("The idea is to point out what others keep that you don't.
 // v2.10.59  2026-12-13  TWO COPIES OF THE LIBRARY, AND THE DEAD ONE WON ("Penelope Valencia still reads MSRP 7999 despite my efforts", then "No way the library is in the way…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.55  2026-12-13  A circle holds guests as well as buddies, because the golf league is not all accounts.
 // v2.10.54  2026-12-13  A tab per person is a strip that shrinks with every friend, so the Buddies strip now holds circles rather than people.
 // v2.10.53  2026-12-13  Where one screen disagrees with another ("My consistency ask was much broader than you read").
-// v2.10.52  2026-12-13  Every row in the log opens the bottle it names.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4121,8 +4121,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.61';
-const BUILD_TIME  = '2026-12-13 11:35 PM ET';
+const APP_VERSION = '2.10.62';
+const BUILD_TIME  = '2026-12-14 09:36 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -68571,6 +68571,17 @@ function navSelfHeal() {
   try {
     const n = document.querySelector('nav');
     if (!n) return;
+    // A BAR THAT IS NOT DRAWN IS NOT A BAR THAT FAILED TO MEASURE.
+    // `body.typing nav{display:none}` takes it out of the layout whole while
+    // somebody types, and getBoundingClientRect answers zeros for an element
+    // with no box - which reads below as "no box after three frames" and
+    // logged a fault 22 times, on iPhone and Android, for the app doing
+    // exactly what it was built to do. The keyboard guard underneath cannot
+    // catch it: that one fires only once the visual viewport has shrunk past
+    // three quarters, and the class goes on from the field's own focus.
+    // Whether a thing is on the screen at all is getClientRects().length,
+    // which is the test every layout check here already uses.
+    if (!n.getClientRects().length) { NAV_WAITS = 0; return; }
     const m = appHeightNow();
     const vh = m.h;
     if (vh < 200) return;
@@ -72017,7 +72028,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.61</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.62</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
