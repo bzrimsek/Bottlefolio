@@ -451,6 +451,25 @@ async function suite(env) {
   await check('you can write your own diagnostics', 'ok', () => set(r('alice', 'diagnostics/alice'), { at: at() }));
   await check('an admin can read them', 'ok', () => get(r('admin', 'diagnostics/alice')));
   await check('nobody else can', 'refused', () => get(r('bob', 'diagnostics/alice')));
+  /* AND THE REPORT IS BOUNDED FIELD BY FIELD. The node carried a read rule
+     and a write rule and nothing else until 2026-12-14 - the class
+     view/$uid and the lineup's published rows were in, and the last one of
+     them every account writes. Each field is OPTIONAL, because an older
+     installed copy omitting one must not be refused; what is refused is a
+     field nobody named and a report of any size. */
+  await check('a diagnostic may carry everything the app sends', 'ok',
+    () => set(r('alice', 'diagnostics/alice'),
+      { at: at(), version: '2.10.73', why: 'threw', text: 'a short report' }));
+  await check('a diagnostic refuses a field nobody named', 'refused',
+    () => set(r('alice', 'diagnostics/alice'),
+      { at: at(), text: 'a short report', shelf: 'anything at all' }));
+  await check('a report longer than the cap is refused', 'refused',
+    () => set(r('alice', 'diagnostics/alice'),
+      { at: at(), text: 'x'.repeat(70001) }));
+  await check('and a report that is not a string is refused', 'refused',
+    () => set(r('alice', 'diagnostics/alice'), { at: at(), text: 17 }));
+  await check('nobody else may write your diagnostic', 'refused',
+    () => set(r('bob', 'diagnostics/alice'), { at: at(), text: 'not mine' }));
   await check('nobody can make themselves an admin', 'refused', () => set(r('alice', 'admins/alice'), true));
   await check('a person cannot write the shared barcodes', 'refused', () => set(r('alice', 'upc/012345678905'), { name: 'Ardbeg Ten', at: at() }));
   await check('an admin can', 'ok', () => set(r('admin', 'upc/012345678905'), { name: 'Ardbeg Ten', at: at() }));
@@ -747,6 +766,25 @@ function mutants() {
     + " && !root.child('bz-apps/whisky/wiped').child($toUid).exists()";
   out.push(['the tombstone also refuses a delete', d,
     'an admin can still clear one']);
+  /* AND THE PUBLISHED DIAGNOSTIC, UNBOUNDED BOTH WAYS. Deleting $other
+     accepts a field nobody named; deleting the report's own rule accepts
+     one of any size - which is what an unvalidated field on a node every
+     account writes and an admin fetches actually means. */
+  d = base();
+  delete w(d).diagnostics.$uid.$other;
+  out.push(['a diagnostic may carry a field nobody named', d,
+    'a diagnostic refuses a field nobody named']);
+  /* REPLACED, NOT DELETED. Deleting a field's rule on a node that refuses
+     an unnamed field makes it STRICTER - $other then refuses the field
+     outright - which this paper already records and this build repeated:
+     the deleting version made the emulator refuse every report and the
+     over-cap case passed for the wrong reason. The loose rule is the one
+     that shipped before the cap. */
+  d = base();
+  w(d).diagnostics.$uid.text['.validate'] = 'newData.isString()';
+  out.push(['a report may be any size at all', d,
+    'a report longer than the cap is refused']);
+
   return out;
 }
 

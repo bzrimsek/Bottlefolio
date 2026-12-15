@@ -5149,6 +5149,69 @@ check('no fixed svg id is emitted by a repeated drawing',
            + ' — the database refuses the name the app publishes']);
   }
 
+  /* AND WHAT A DEVICE PUBLISHES ABOUT ITSELF. diagnostics/$uid carried a
+     read rule and a write rule and NOTHING ELSE - the same class as
+     view/$uid and the lineup's published rows, and the last node in it that
+     every account writes. An admin's People tab fetches whatever is there.
+
+     THE CAPS SIT ABOVE THE APP'S OWN rather than exactly on them, which is
+     the direction L.INV_CAP's check already states: a rule capping what the
+     app sends to the character refuses the write the moment either side is
+     reworded, and fbPushDiag swallows its own failure on purpose, so
+     nobody would ever be told. Measured against the live node before it
+     shipped: two accounts, carrying exactly the four fields the writer
+     sends, with reports of 5,356 and 4,713 characters against a 60,000
+     cap - so refusing a fifth field refuses nothing that exists.
+
+     THE FIELD LIST IS READ OFF THE WRITER, not typed here, so a field
+     added to fbPushDiag without a rule fails this gate rather than being
+     published unbounded. */
+  {
+    const rules = JSON.parse(rulesText);
+    const node = (((((rules.rules || {})['bz-apps'] || {}).whisky || {})
+      .diagnostics || {})['$uid']) || {};
+    const bodies = fnBodies(src, /function (fbPushDiag)\s*\(/);
+    const body = bodies['fbPushDiag'] || '';
+    const fields = [...new Set(
+      [...body.matchAll(/^\s{8}([a-z]+):/gm)].map(m => m[1]))];
+    const bound = Object.keys(node)
+      .filter(k => k !== '.read' && k !== '.write' && k !== '.validate'
+        && k !== '$other');
+    const capOf = f => {
+      const m = /length <= (\d+)/.exec(((node[f] || {})['.validate']) || '');
+      return m ? Number(m[1]) : null;
+    };
+    check('the published diagnostic is bounded field by field', !body
+      ? ['consistency.js cannot find fbPushDiag \u2014 the writer was '
+         + 'renamed, and nothing now holds the rules to what it publishes']
+      : !fields.length
+      ? ['consistency.js read no fields out of fbPushDiag \u2014 the '
+         + 'object literal was reshaped and this check is blind']
+      : [].concat(
+        (node['$other'] || {})['.validate'] === false ? []
+          : ['diagnostics/$uid does not refuse an unnamed field \u2014 a '
+             + 'node an admin fetches is unbounded'],
+        fields.filter(w => bound.indexOf(w) < 0)
+          .map(w => 'the rules bound no `' + w + '` on the published '
+            + 'diagnostic, and fbPushDiag sends one'),
+        bound.filter(n => fields.indexOf(n) < 0)
+          .map(n => 'the rules bound `' + n + '` on the published '
+            + 'diagnostic, which fbPushDiag never sends')));
+    check('and its caps sit above what the app sends',
+      [].concat(
+        [['why', 'DIAG_WHY_MAX'], ['text', 'DIAG_TEXT_MAX']].map(pair => {
+          const cap = capOf(pair[0]);
+          return cap === null
+            ? 'firebase-rules.json has no `' + pair[0] + '` cap this check '
+              + 'can read \u2014 nothing now holds it to L.' + pair[1]
+            : cap > ENGINE[pair[1]] ? null
+            : 'firebase-rules.json caps `' + pair[0] + '` at ' + cap
+              + ' and L.' + pair[1] + ' is ' + ENGINE[pair[1]]
+              + ' \u2014 the database refuses what the app publishes, and '
+              + 'fbPushDiag swallows the refusal';
+        }).filter(Boolean)));
+  }
+
   /* AND THE SAME FOR A CORRECTION'S FIELD LIST, which is the one of these
      that rides an EXISTING node rather than a new one. contrib/$uid/$slug
      had no $other:false, so an unbounded `fix` would have been accepted by

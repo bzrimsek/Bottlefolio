@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.72  Build 2026-12-14 05:14 PM ET
+     Version : v2.10.73  Build 2026-12-14 08:44 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.73  2026-12-14  The report a device publishes about itself, bounded.
 // v2.10.72  2026-12-14  The daily true or false question, rewritten where it was unreadable.
 // v2.10.71  2026-12-14  Column names now sit over their own columns, and the check that was supposed to prove it was vacuous twice over.
 // v2.10.70  2026-12-14  Two faults found by driving the live app signed out at phone size and at night, and the fixture gap that hid each.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.66  2026-12-14  A PUBLISHED POUR ROW WAS BOUNDED BY NOTHING, ON A NODE EVERY BUDDY READS.
 // v2.10.65  2026-12-14  A CARD'S OWN WORDS FOR A TYPE ARE SETTLED, NOT TESTED - AND THE ASSERTION FROZE THE WRONG HALF IN.
 // v2.10.64  2026-12-14  THE HOLE THAT HID DUPLICATE CODE WAS FOUR CHECKS WIDE, NOT ONE.
-// v2.10.63  2026-12-14  TWO KEYS THAT ARE ONE BOTTLING, AND NOTHING LOOKED FOR THEM.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.72';
-const BUILD_TIME  = '2026-12-14 05:14 PM ET';
+const APP_VERSION = '2.10.73';
+const BUILD_TIME  = '2026-12-14 08:44 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -42326,6 +42326,18 @@ L.inviteText = function (name, link) {
 L.NAME_MIN = 2;
 L.NAME_MAX = 24;
 
+// WHAT A DEVICE PUBLISHES ABOUT ITSELF, bounded. diagnostics/<uid> is
+// written by its owner and read by its owner or an admin, and carried no
+// shape rule of any kind until 2026-12-14 - so an account could put a field
+// of any size there and an admin's People tab fetched it. The report itself
+// is built by diagText() in the screens; these are the numbers the rules are
+// held to, and they live here because that is the half consistency.js can
+// read. The rules' own caps sit ABOVE these rather than exactly on them, the
+// discipline L.INV_CAP has: a cap below what the app sends refuses the write
+// and tells nobody why.
+L.DIAG_WHY_MAX = 40;
+L.DIAG_TEXT_MAX = 60000;
+
 // Reserved so nobody can pass themselves off as the app or as a system
 // message in a shared list.
 L.NAME_TAKEN = ['admin', 'administrator', 'system', 'killer bs', 'killerbs',
@@ -70100,9 +70112,10 @@ function fbPushDiag(why) {
       .set({
         at: Date.now(),
         version: APP_VERSION,
-        why: String(why || 'boot').slice(0, 40),
+        why: String(why || 'boot').slice(0, L.DIAG_WHY_MAX),
         /* Capped hard. The tail is the useful end of a log. */
-        text: text.length > 60000 ? text.slice(-60000) : text
+        text: text.length > L.DIAG_TEXT_MAX
+          ? text.slice(-L.DIAG_TEXT_MAX) : text
       })
       .catch(e => appLog('diagnostic not published: '
         + ((e && e.message) || e)));
@@ -72234,7 +72247,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.72</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.73</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

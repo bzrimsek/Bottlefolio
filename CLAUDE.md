@@ -262,7 +262,7 @@ check locally is worth removing: it teaches you to ignore red.
 python3 audit.py index.html  # the named lock matches index.html
 node killer-bs-test.js    # 9,970 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 163 wiring checks, incl. rules copied twice
+node consistency.js       # 165 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -1428,20 +1428,23 @@ re-checked against the file that day rather than copied forward.
   `Object.assign(local, remote)`, so a removed key comes straight back from
   the other device's copy. A value saying "not any more" merges and wins.
   The same reason `asked` is stamped rather than cleared.
-- **Three nodes bound who writes and not what shape, not one.**
-  `bz-apps/whisky/$uid` is the one that was accepted with its eyes open
-  (REVIEW.md §1.3, 2026-09-03): a `.validate` on a node whose shape changes
-  with every feature would break weekly. This paper said it was **the only**
-  such write, and reading all 40 read and write rules on 2026-12-10 found
-  **three** in that class — `$uid`, `view/$uid` and `diagnostics/$uid`, each
-  owner-written with no shape rule. `view/$uid` is the one worth knowing
-  about, because it is the node a BUDDY READS: an account may put anything of
-  any size there and every buddy of theirs fetches it. Three more are
-  unvalidated but admin-only, which is a different risk: `shared`,
-  `shared/stamp` and `shared/catalog`. Everything else is bounded, and the
-  one node every signed-in person can read is tight — `directory/$uid`
-  requires exactly `uid`, `name` and `key`, each 2 to 24 characters, with
-  `$other: false` refusing a fourth field.
+- **ONE node now binds who writes and not what shape, and it is the one
+  that was accepted with its eyes open.** `bz-apps/whisky/$uid` carries no
+  `.validate` by decision (REVIEW.md §1.3, 2026-09-03): a shape rule on a
+  node that changes with every feature would break weekly. This paper said
+  that was **the only** such write; reading all 40 read and write rules on
+  2026-12-10 found **three** — `$uid`, `view/$uid` and `diagnostics/$uid`.
+  **`view/$uid` was bounded on 2026-12-14** (v2.10.69) and
+  **`diagnostics/$uid` the same day**, each as a bounded SET of top-level
+  fields with the shape inside left free, the field list read off its
+  writer so it cannot go stale. Three remain unvalidated and are
+  **admin-only**, which is a different risk and is the job still open:
+  `shared`, `shared/stamp` and `shared/catalog` — and
+  `shared/catalog/products/$key` is itself bounded, so what is loose is the
+  three parents. Everything else is bounded, and the one node every
+  signed-in person can read is tight — `directory/$uid` requires exactly
+  `uid`, `name` and `key`, each 2 to 24 characters, with `$other: false`
+  refusing a fourth field.
 
 ---
 
@@ -3516,6 +3519,49 @@ worth reading rather than debugging.
   declared bourbon exactly that in 1964"* is a GOOD definition question,
   because there the struck-out term is the thing *that* points at.
 
+**AND THE REPORT A DEVICE PUBLISHES ABOUT ITSELF WAS BOUNDED BY NOTHING**
+(2026-12-14). `diagnostics/$uid` carried a read rule and a write rule and
+NOTHING ELSE — the same class as `view/$uid` and the lineup's published
+rows, and **the last node in that class every account writes**. An admin's
+People tab fetches whatever is sitting there.
+
+- **THE CAPS SIT ABOVE THE APP'S OWN, which is the direction that matters
+  here.** `fbPushDiag` capped `why` at a literal 40 and the report at a
+  literal 60,000, and **it swallows its own failure on purpose** — *"a
+  diagnostic must never be the thing that breaks"* — so a rule capping to
+  the character would refuse the write the moment either side was reworded
+  and nobody would ever be told. `L.DIAG_WHY_MAX` and `L.DIAG_TEXT_MAX` are
+  the numbers and the rules sit above them, the discipline `L.INV_CAP`
+  already has.
+- **MEASURED AGAINST THE LIVE NODE BEFORE IT SHIPPED**, which is what stops
+  this being the slug cap that refused 45 writes in a day: two accounts,
+  carrying **exactly the four fields the writer sends**, with reports of
+  5,356 and 4,713 characters against a 60,000 cap — so refusing a fifth
+  field refuses nothing that exists. The probe read field NAMES and
+  lengths only; a person's device log is not something a check prints.
+- **EVERY FIELD IS OPTIONAL AND THE SET IS CLOSED.** Requiring all four
+  would refuse an older installed copy that omits one, and the live node
+  shows the shape unchanged as far back as v2.9.5 — but that is evidence
+  about two accounts, not a guarantee. What is refused is a field nobody
+  named and a report of any size.
+- **AND THE PAPER'S OWN COUNT WAS THE THING TO CORRECT.** It said three
+  nodes bind who writes and not what shape; two of the three were closed
+  the same day, so it now says one — `bz-apps/whisky/$uid`, the one
+  accepted with its eyes open. The three still loose are admin-only and
+  are the job left open.
+- **FOUR MUTANTS, ONE PER BRANCH**, because both checks passed on their
+  first run: no `$other` reports the unnamed field, a missing field rule
+  reports the field the writer sends, a cap written EQUAL to the engine's
+  reports that the database refuses what the app publishes, and a bound
+  field the writer never sends reports itself.
+- **AND THE EMULATOR'S POINTERS WERE VERIFIED HERE, not 280 seconds into a
+  push.** Each mutant rule set names the case that must catch it; v2.10.66
+  failed its gate on `no check named "..."`. A dozen lines of node read
+  every `check(` name and every pointer: 160 cases, 29 mutants, every
+  pointer resolving. It also surfaced four case names used twice —
+  pre-existing, and no mutant points at one, so a pointer is never
+  ambiguous today.
+
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
 9,414 assertions green: a Penelope question answered "nothing" above a card
@@ -3986,7 +4032,7 @@ same fault one node over.
 - **AND THE MUTANTS WERE CHECKED LOCALLY BEFORE THE PUSH, because the cloud
   is the only place they run.** v2.10.66's gate failed on
   `no check named "..."` - each mutant rule set names the case that must
-  catch it, and a renamed case leaves it naming nothing. 150 cases and 27
+  catch it, and a renamed case leaves it naming nothing. 160 cases and 29
   mutants now, and the comparison that failed that build is run here with a
   dozen lines of node rather than discovered 280 seconds into a push.
 

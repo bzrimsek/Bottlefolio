@@ -291,7 +291,22 @@
         "diagnostics": {
           "$uid": {
             ".write": "auth != null && auth.uid == $uid",
-            ".read": "auth != null && (auth.uid == $uid || root.child('bz-apps/whisky/admins').child(auth.uid).exists())"
+            ".read": "auth != null && (auth.uid == $uid || root.child('bz-apps/whisky/admins').child(auth.uid).exists())",
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 60000"
+            },
+            "version": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "why": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 70000"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         },
         "popular": {
