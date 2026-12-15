@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.73  Build 2026-12-14 08:44 PM ET
+     Version : v2.10.74  Build 2026-12-14 10:17 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.74  2026-12-14  The two account check runs on every build, and says what it caught.
 // v2.10.73  2026-12-14  The report a device publishes about itself, bounded.
 // v2.10.72  2026-12-14  The daily true or false question, rewritten where it was unreadable.
 // v2.10.71  2026-12-14  Column names now sit over their own columns, and the check that was supposed to prove it was vacuous twice over.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.67  2026-12-14  THE STATE EVERY NEW USER MEETS WAS DRAWN BY NOTHING.
 // v2.10.66  2026-12-14  A PUBLISHED POUR ROW WAS BOUNDED BY NOTHING, ON A NODE EVERY BUDDY READS.
 // v2.10.65  2026-12-14  A CARD'S OWN WORDS FOR A TYPE ARE SETTLED, NOT TESTED - AND THE ASSERTION FROZE THE WRONG HALF IN.
-// v2.10.64  2026-12-14  THE HOLE THAT HID DUPLICATE CODE WAS FOUR CHECKS WIDE, NOT ONE.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.73';
-const BUILD_TIME  = '2026-12-14 08:44 PM ET';
+const APP_VERSION = '2.10.74';
+const BUILD_TIME  = '2026-12-14 10:17 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -72247,7 +72247,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.73</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.74</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

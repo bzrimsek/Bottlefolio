@@ -225,9 +225,11 @@
       "harness": "rulestest.js",
       "secs": 40,
       "reaches": [
-        "rules"
+        "rules",
+        "engine",
+        "screens"
       ],
-      "note": "needs Java, so it runs in the cloud gate only"
+      "note": "needs Java, so it runs in the cloud gate only. It reaches the ENGINE and the SCREENS as well as the rules file because half of what it runs is syncemu.js, which drives the real app through two devices and two accounts against the emulator - so a change to the auth or persistence path can break it. Scoped to the rules file alone it ran once in four builds, and the one time it did it reported a cross-account leak with nothing since v2.10.69 to compare against. It costs no wall clock: the slow group runs in parallel and takes as long as the walk, which is longer."
     },
     {
       "name": "agree",

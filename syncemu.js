@@ -129,21 +129,65 @@ module.exports = async function syncOnEmulator() {
     say(!back, 'removed on one device, it stays removed when the other reloads',
       back ? 'Springbank 10 came back on the wishlist' : '');
 
-    /* 3. Another account on device B's browser. */
+    /* 3. Another account on device B's browser.
+
+       THE GUARD IS `kb.owner` AND IT IS WRITTEN LATE. fbFirstLoad compares
+       that stamp to the uid that just signed in and calls
+       forgetOtherAccount, which puts the previous account's shelf away
+       rather than merging it. But fbLoaded writes the stamp AFTER the
+       shelf has loaded, and fbAuthSignedIn points FB.base at the new
+       account before an async suspension check that fbFirstLoad sits
+       behind - so a device that never finished loading has no stamp to
+       compare, and anything that pushes in that window pushes the previous
+       account's shelf into the new one.
+
+       THIS REPORTED ONE MESSAGE FOR TWO DIFFERENT FAULTS until 2026-12-14,
+       when it went red once and green on the re-run and nothing in its own
+       words could say which half had fired. The stamp, the two halves and
+       the guard's own log line are read separately now: a check that
+       cannot name what it caught sends somebody to read the code instead
+       of the output. */
     await b.evaluate(() => fbSignOut());
     await b.close();
     const b2 = await B.open();
+    /* READ BEFORE ANYBODY SIGNS IN: localStorage only, because S is still
+       loading and a boxless read would report whatever happened to be up. */
+    const stamp = await b2.evaluate(() => {
+      try { return localStorage.getItem('kb.owner') || null; }
+      catch (e) { return 'unreadable'; }
+    });
     await signIn(b2, 'somebody-else@example.com');
     await loaded(b2);
     await b2.waitForTimeout(2500);
     const theirs = await b2.evaluate(() => ({
       local: (S.bottles || []).some(x => x.id === 'B7001'),
-      uid: FB.user.uid }));
+      uid: FB.user.uid,
+      forgot: (S.log || []).some(l => String(l)
+        .indexOf('a different account signed in here') >= 0) }));
     const acct = await (await fetch(DB + '/bz-apps/whisky/' + theirs.uid
       + '/bottles.json?ns=' + NS, { headers: { Authorization: 'Bearer owner' } })).json();
-    const leaked = theirs.local || JSON.stringify(acct || '').indexOf('B7001') >= 0;
-    say(!leaked, 'a second account on the same browser is not handed the first one’s shelf',
-      leaked ? 'the first account’s bottle reached the second account' : '');
+    const onAccount = JSON.stringify(acct || '').indexOf('B7001') >= 0;
+    /* THE STAMP IS THE PRECONDITION, so a run where it never landed is
+       reported as such rather than as a clean pass: with no stamp the
+       guard cannot fire, and a device that happens not to push in the
+       window looks identical to one the guard protected. */
+    say(!!stamp && stamp !== 'unreadable',
+      'the browser knows whose shelf it is holding',
+      !stamp ? 'kb.owner was never written — fbLoaded did not run for the '
+        + 'first account, so the guard had nothing to compare and this run '
+        + 'proves nothing about it'
+        : stamp === 'unreadable' ? 'localStorage could not be read' : '');
+    say(!theirs.local,
+      'a second account on the same browser is not shown the first one’s shelf',
+      theirs.local ? 'B7001 is still in S.bottles after signing in as '
+        + 'somebody else' + (theirs.forgot
+          ? ' — forgetOtherAccount DID run and the bottle came back after it'
+          : ' — forgetOtherAccount never ran') : '');
+    say(!onAccount,
+      'and the first one’s shelf is not pushed into their account',
+      onAccount ? 'B7001 reached the second account’s own node in the '
+        + 'database' + (theirs.forgot ? ' — after forgetOtherAccount ran'
+          : ' — forgetOtherAccount never ran') : '');
 
     const errs = A.errors.concat(B.errors);
     say(!errs.length, 'nothing threw', errs.slice(0, 3).join(' | '));

@@ -317,7 +317,7 @@ distrust the whole table. Re-read them off `check.js --all` when they look
 wrong.
 
 Picking checks by what changed saves less than it looks: any edit to
-`index.html` reaches `engine` or `screens`, which is 15 of the 17 and every
+`index.html` reaches `engine` or `screens`, which is 16 of the 24 and every
 expensive one. Running them at once is what actually shortened it. The cloud
 gate has run its groups in parallel since it was split.
 
@@ -3561,6 +3561,48 @@ People tab fetches whatever is sitting there.
   pointer resolving. It also surfaced four case names used twice —
   pre-existing, and no mutant points at one, so a pointer is never
   ambiguous today.
+
+**AND THE CHECK THAT DRIVES TWO ACCOUNTS THROUGH ONE BROWSER WAS SCOPED TO
+A FILE IT DOES NOT TEST** (2026-12-14). `checks.json` gave `rules` a
+`reaches` of `rules` — `firebase-rules.json` — and **half of what that
+harness runs is `syncemu.js`**, which drives the real app through two
+devices and two accounts against the emulator. So the one check in this
+project that asks whether signing into a second account hands over the
+first one's shelf ran **only when the rules file changed**: once in four
+builds, and the one time it ran it came back red.
+
+- **IT NEEDS JAVA, SO IT RUNS IN THE CLOUD ONLY** — which is what hid the
+  mis-scoping. Locally it prints SKIPPED, and a SKIP is not a pass; in the
+  cloud it was simply never selected. Guards follow the code, and this one
+  had been left pointing at a JSON file while the behaviour it tests moved
+  with every build of the app.
+- **AND WIDENING IT COSTS NO WALL CLOCK, which is the measurement that
+  settles it.** `gate.py` runs the slow group through a ThreadPoolExecutor
+  and the group takes as long as its slowest member: the walk at 96.6s
+  against `rules` at 74.1s. It now reaches `engine` and `screens` as well,
+  so it runs on 16 of 24 rather than on a rules edit alone.
+- **THE RED IT CAME BACK WITH IS NOT FROM THAT BUILD, and the locks proved
+  it rather than a hunch.** `fbSignOut`, `fbWatch`, `save_`, `KEYS` and
+  `SYNC_KEYS` are **byte-identical** between v2.10.69, which passed the
+  check, and v2.10.73. It passed on the re-run. So it is intermittent, and
+  the window it is intermittent about is real: **`kb.owner` is the guard
+  and it is written LATE.** `fbFirstLoad` compares that stamp to the uid
+  that just signed in and calls `forgetOtherAccount`, which puts the
+  previous account's shelf away rather than merging it — but `fbLoaded`
+  writes the stamp only AFTER the shelf has loaded, while
+  `fbAuthSignedIn` points `FB.base` at the new account at its top and
+  `fbFirstLoad` sits behind an async suspension check. A device that never
+  finished loading has no stamp to compare.
+- **SO THE CHECK WAS REPORTING ONE MESSAGE FOR TWO FAULTS AND A
+  PRECONDITION.** *"the first account's bottle reached the second
+  account"* was true whether the bottle merely sat in `S.bottles` or was
+  pushed into the other account's node, and said nothing about whether the
+  guard had run or could have. It reads three things apart now — the
+  stamp before anybody signs in, the local half, the account half — and
+  each failure says whether `forgetOtherAccount` ran, off the guard's own
+  log line. **A run with no stamp is reported as proving nothing** rather
+  than as a pass: with no stamp the guard cannot fire, and a device that
+  happens not to push in the window looks identical to one it protected.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
