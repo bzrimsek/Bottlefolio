@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.75  Build 2026-12-14 10:37 PM ET
+     Version : v2.10.76  Build 2026-12-14 11:08 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.76  2026-12-14  Pours follow a library merge, and the daily question lifts a cleaner sentence.
 // v2.10.75  2026-12-14  Whose shelf is in this browser, settled before anything can push.
 // v2.10.74  2026-12-14  The two account check runs on every build, and says what it caught.
 // v2.10.73  2026-12-14  The report a device publishes about itself, bounded.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.69  2026-12-14  The copy of your shelf your buddies read is bounded at last.
 // v2.10.68  2026-12-14  Four checks were sharpened and each one found something nobody could see before.
 // v2.10.67  2026-12-14  THE STATE EVERY NEW USER MEETS WAS DRAWN BY NOTHING.
-// v2.10.66  2026-12-14  A PUBLISHED POUR ROW WAS BOUNDED BY NOTHING, ON A NODE EVERY BUDDY READS.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.75';
-const BUILD_TIME  = '2026-12-14 10:37 PM ET';
+const APP_VERSION = '2.10.76';
+const BUILD_TIME  = '2026-12-14 11:08 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -10496,6 +10496,28 @@ L.quizCheckable = function (said) {
 L.QUIZ_BACKREF =
   /^(It|This|That|They|These|Those|Both|Either|Neither|The wheel)\b|\b(exactly that|the other|the two|the same one|the latter|the former)\b|^[^:]{1,30}:\s*(it|its|this|that|they|them)\b/;
 L.QUIZ_CLAIM_WORDS = 5;
+/* WHICH SENTENCE OF AN ENTRY READS BEST LIFTED OUT OF IT. Position was the
+   first rule - the opening two, on the ground that a later sentence leans on
+   the ones before it - and it was a blunt proxy for what L.quizStandalone
+   tests directly and far better. It also BLOCKED the best sentence: the
+   glassware entry opens with a dash parenthetical carrying a semicolon too,
+   and its third sentence is the clean one a reader can actually judge, which
+   a position rule could never reach. Ranked by how much punctuation somebody
+   has to hold while reading it, then by position, because an opening
+   sentence is still the most definitional. */
+L.quizLift = function (sentences) {
+  const ok = (sentences || []).filter(L.quizCheckable)
+    .filter(L.quizStandalone);
+  /* A dash, a semicolon or a colon each ask the reader to hold a clause
+     open; the separator in front of the statement is a colon, so one inside
+     it costs the most. */
+  const held = s => (String(s).match(/[\u2014;]/g) || []).length
+    + 2 * (String(s).match(/:/g) || []).length;
+  return ok.map((x, i) => ({ s: x, held: held(x), at: i }))
+    .sort((a, b) => (a.held - b.held) || (a.at - b.at))
+    .map(x => x.s)[0] || null;
+};
+
 /* Whether a sentence can be read as a claim with only its term in front. */
 L.quizStandalone = function (said) {
   const s = String(said || '').trim();
@@ -10600,8 +10622,7 @@ L.quizTrueFalse = function (quiz, bank) {
          real bank: the first two yield a statement for 67 entries where
          every sentence yields 71, which is four entries for every
          late-sentence back-reference. */
-      const one = L.quizSentences(L.quizAsk(src.def, src.term))
-        .slice(0, 2).filter(L.quizCheckable).filter(L.quizStandalone)[0];
+      const one = L.quizLift(L.quizSentences(L.quizAsk(src.def, src.term)));
       if (!one) continue;
       pick = cand; from = src; said = one;
       isTrue = src.term === cand.term;
@@ -12949,7 +12970,13 @@ L.latelySessions = function (history, catalog, today, max, days, lineups) {
   });
   recent.filter(h => h.kind === 'pour').forEach(h => {
     if (h.k && inFlight[h.at + '|' + h.k]) return;
-    const name = h.k ? ((cat[h.k] || {}).name || h.k) : h.away;
+    /* THE SAME TEST HISTORY APPLIES, or the write-up counts glasses the
+       reader cannot find. Falling back to the RAW KEY kept a pour whose
+       entry the catalogue no longer holds, under a name nobody uses - so a
+       paragraph discussed a bottle poured twice while the rows beneath it
+       showed neither. L.historyRows keeps a pour for a key the catalogue
+       holds or an away name; this keeps exactly those. */
+    const name = h.k ? (cat[h.k] || {}).name : h.away;
     if (!name) return;
     const s = session(h.at, h.at2 ? 'out at ' + (L.placeLine(h.at2) || 'somewhere') : 'home');
     s.pours.push(name);
@@ -27309,6 +27336,37 @@ L.carryFlightsToGraves = function (flights, graves, catalog) {
     });
   });
   return plan.length ? L.carryFlights(flights, plan) : null;
+};
+
+/* Which logged pours name entries that have since been merged away.
+
+   THE LOG WAS THE ONE THING NOTHING CARRIED. A pour records the key the
+   bottling had the night it was poured; a merge buries that key, and the two
+   readers of the log then disagree about the same glass - L.historyRows keeps
+   a pour only for a key the catalogue holds, so it drops the row, while
+   L.latelySessions falls back to the raw key, so the write-up goes on
+   counting it. Two pours of one bottle sat in a write-up and nowhere in
+   history, and the row had been there the night before the merge. */
+L.carryHistoryToGraves = function (history, graves, catalog) {
+  const gr = graves || {};
+  if (!Object.keys(gr).length || !Array.isArray(history) || !history.length) {
+    return null;
+  }
+  let moved = 0;
+  const out = history.map(h => {
+    if (!h || h.kind !== 'pour' || !h.k) return h;
+    const to = L.mergedInto(gr, h.k);
+    if (!to || to === h.k) return h;
+    /* ONLY WHERE THE DESTINATION IS A REAL ENTRY, which is the rule the
+       flights carry already follows: a grave pointing at something this
+       device has never heard of would move a pour onto nothing at all, and
+       a row naming nothing is the fault this is fixing rather than a cure
+       for it. */
+    if (catalog && !catalog[to]) return h;
+    moved++;
+    return Object.assign({}, h, { k: to });
+  });
+  return moved ? { history: out, moved: moved } : null;
 };
 
 /* Moves a flight's pours onto the entries they were merged into. */
@@ -69766,6 +69824,18 @@ function joinDroppedOffers() {
       appLog('flights: ' + flew.moved + ' pour'
         + (flew.moved === 1 ? '' : 's') + ' followed a library rename');
     }
+    /* AND THE LOG FOLLOWS THE SAME RENAMES, which it never did - the custom
+       copies, the bottles' identities and the flights were all carried here
+       and the one record of what was actually drunk was left pointing at
+       buried keys. See L.carryHistoryToGraves. */
+    const walked = L.carryHistoryToGraves(S.history, LIB.graves || {},
+      S.catalog);
+    if (walked) {
+      S.history = walked.history;
+      save_();
+      appLog('history: ' + walked.moved + ' pour'
+        + (walked.moved === 1 ? '' : 's') + ' followed a library rename');
+    }
 
     /* NOW THE SUBSCRIPTION, which is the part that needed an answer. */
     if (!got) return;
@@ -72268,7 +72338,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.75</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.76</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

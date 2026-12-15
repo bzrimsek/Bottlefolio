@@ -494,6 +494,40 @@ const log = [
   { kind: 'pour', k: 'gone', at: '2026-08-20' },
   { kind: 'flight', flight: 'DELETED FLIGHT', at: '2026-08-21' }
 ];
+/* THE LOG FOLLOWS A LIBRARY MERGE, which nothing carried until 2026-12-14.
+   A pour records the key the bottling had that night; the merge buries it,
+   and history then drops the row while the write-up keeps counting it. */
+{
+  const gr = { 'Black Art Yearu': 'Black Art Years' };
+  const cat = { 'Black Art Years': { name: 'Black Art Years' }, a: { name: 'A' } };
+  const hist = [
+    { kind: 'pour', at: '2026-12-13', k: 'Black Art Yearu' },
+    { kind: 'pour', at: '2026-12-13', k: 'a' },
+    { kind: 'flight', at: '2026-12-12', flight: 'Peat' }];
+  const w = L.carryHistoryToGraves(hist, gr, cat);
+  eq('a pour on a buried key follows it', [w.moved, w.history[0].k],
+    [1, 'Black Art Years']);
+  eq('and a live key and a flight are left alone',
+    [w.history[1].k, w.history[2].kind], ['a', 'flight']);
+  eq('a grave pointing at nothing this device holds moves nothing',
+    L.carryHistoryToGraves(hist, { 'Black Art Yearu': 'never heard of' }, cat),
+    null);
+  eq('no graves, nothing to carry',
+    [L.carryHistoryToGraves(hist, {}, cat), L.carryHistoryToGraves([], gr, cat)],
+    [null, null]);
+  /* AND THE TWO READERS OF THE LOG AGREE ABOUT THE SAME GLASS, which is the
+     fault itself: the write-up discussed a bottle poured twice while the
+     rows beneath it showed neither. */
+  const shown = L.historyRows(w.history, cat, [], 'pour').length;
+  const counted = L.latelySessions(w.history, cat, '2026-12-13', 99, 30)
+    .reduce((n, s) => n + s.pours.length, 0);
+  eq('what the write-up counts is what history shows', [shown, counted],
+    [2, 2]);
+  const stale = L.latelySessions(hist, cat, '2026-12-13', 99, 30)
+    .reduce((n, s) => n + s.pours.length, 0);
+  eq('and uncarried, neither reader keeps a pour it cannot name',
+    [L.historyRows(hist, cat, [], 'pour').length, stale], [1, 1]);
+}
 eq('newest first', L.historyRows(log, hCat, hFl).map(x => x.at),
   ['2026-08-15', '2026-08-01', '2026-06-01']);
 // An entry whose bottle or flight has been deleted is dropped, not shown as
@@ -3674,6 +3708,26 @@ sec('a statement to agree with or refuse');
          version gave over the same run. */
       return new Set(said).size >= 30 && said.length === 40;
     })(), true);
+  /* THE SENTENCE A STATEMENT IS LIFTED FROM. Position was the first rule and
+     it blocked the best sentence: the glassware entry opens with a dash
+     parenthetical carrying a semicolon, and its clean third sentence could
+     never be reached. */
+  eq('the cleanest sentence is the one lifted', L.quizLift([
+    'A tulip \u2014 Glencairn or copita \u2014 gathers aroma at the rim, and '
+      + 'most tasters prefer one; a tumbler lets it go.',
+    'It concentrates the ethanol along with everything else.',
+    'There is no ISO spirits glass, whatever a shop says: ISO 3591 is a '
+      + 'wine glass.']),
+    'There is no ISO spirits glass, whatever a shop says: ISO 3591 is a '
+      + 'wine glass.');
+  eq('and an opening sentence still wins a tie', L.quizLift([
+    'At least 51% rye, aged in new charred oak.',
+    'Distilled at no more than 160 proof and bottled at 80 or above.']),
+    'At least 51% rye, aged in new charred oak.');
+  eq('a set with nothing that stands alone lifts nothing',
+    L.quizLift(['It is that, exactly.', 'On the wheel.']), null);
+  eq('and no sentences at all lift nothing', [L.quizLift([]), L.quizLift(null)],
+    [null, null]);
   eq('two choices, and one of them is the answer',
     [tf.choices, tf.choices[tf.at], tf.kind], [['True', 'False'], tf.answer, 'tf']);
   eq('it asks a term against a sentence, and the sentence names nobody',

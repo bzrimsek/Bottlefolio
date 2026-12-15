@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1322 |
+| functions | 1324 |
 | tables | 279 |
-| carrying a stated purpose | 1580 |
+| carrying a stated purpose | 1582 |
 
 ## Tables
 
@@ -428,6 +428,7 @@ QUESTION, not the name you were going to use.
 - **`L.carryCustomToGraves`** — AN EMPTY ONE GOES
 - **`L.carryFlights`** — Moves a flight's pours onto the entries they were merged into.
 - **`L.carryFlightsToGraves`** — Which flight pours point at entries that have since been merged away.
+- **`L.carryHistoryToGraves`** — THE LOG WAS THE ONE THING NOTHING CARRIED
 - **`L.carryKeyed`** — ONE MAP, CARRIED ALONG A RE-KEY PLAN
 - **`L.caskBench`** — Two casks means two things moving, so it cannot sit in the six of either
 - **`L.caskBuckets`** — ONE CASK SPOKE'S WHOLE ARITHMETIC
@@ -1226,6 +1227,7 @@ QUESTION, not the name you were going to use.
 - **`L.quizDocFreq`** — HOW MANY ENTRIES USE EACH WORD
 - **`L.quizDue`** — WHETHER TO ASK AT ALL TODAY
 - **`L.quizExplain`** — WHY, IN ONE LINE
+- **`L.quizLift`** — WHICH SENTENCE OF AN ENTRY READS BEST LIFTED OUT OF IT
 - **`L.quizNames`** — Whether a sentence gives the answer away by naming the term.
 - **`L.quizNearness`** — How close two pieces of text are, rarer shared words counting for more.
 - **`L.quizNext`** — The next quiz question, rotating through the three shapes.
