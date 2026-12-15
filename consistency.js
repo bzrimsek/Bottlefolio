@@ -5263,6 +5263,36 @@ check('no fixed svg id is emitted by a repeated drawing',
              + 'with two writers is a stamp that can disagree with itself']));
   }
 
+  /* AND A CARRIED POUR LEAVES AN IDENTITY BEHIND. L.recordId reads `k`, so
+     moving a pour onto the entry its bottling was merged into MINTS a new
+     record - and the buried one stands on the account untombstoned, where
+     "a record absent from one side and not tombstoned is kept" brings it
+     straight back on the next load. Carrying it again then stacks a third.
+     Two pours of one bottle read as eight on a real account.
+
+     THE ENGINE ANSWERS `gone` AND ONLY THE CALL SITE CAN ACT ON IT, which
+     is where no assertion reaches (rule 30): dropping the tombstone loop
+     restores the whole fault with every assertion green. L.pourEdit makes
+     the same move for the same reason, and that one is screen code too. */
+  {
+    const at = src.indexOf('S.history = walked.history;');
+    const near = at < 0 ? '' : src.slice(at, at + 400);
+    const before = at < 0 ? '' : src.slice(Math.max(0, at - 400), at);
+    check('a pour carried onto a merged entry buries the identity it left',
+      at < 0
+        ? ['consistency.js cannot find where the history carry is applied '
+           + '— nothing now holds it to burying the old identity']
+        : [].concat(
+          /S\.removed\s*=\s*walked\.removed/.test(near) ? []
+            : ['the history carry is applied without taking its removed map '
+               + '— the buried copy merges back beside the carried one '
+               + 'on the next load'],
+          /S\.removed\s*\)/.test(before) ? []
+            : ['the history carry is not handed S.removed — it would '
+               + 'answer a map holding only this run’s burials and every '
+               + 'earlier one would be forgotten']));
+  }
+
   /* AND THE SAME FOR A CORRECTION'S FIELD LIST, which is the one of these
      that rides an EXISTING node rather than a new one. contrib/$uid/$slug
      had no $other:false, so an unbounded `fix` would have been accepted by

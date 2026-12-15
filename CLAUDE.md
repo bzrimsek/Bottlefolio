@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,980 assertions
+node killer-bs-test.js    # 9,990 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 166 wiring checks, incl. rules copied twice
+node consistency.js       # 167 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -3639,6 +3639,50 @@ merging it. The rule was right and **both halves of its timing were wrong**.
   on this build still cannot be judged — the stamp is written then, and it
   is protected from that point on. There is no way to recover a stamp that
   was never written.
+
+**REWRITING A FIELD THE IDENTITY READS MINTS A NEW RECORD** (2026-12-15,
+*"i only poured 2"* — of a history list showing the same bottling six
+times). The build before carried a pour onto the entry its bottling had been
+merged into, which was right and which `L.recordId` reads: the identity is
+kind, key, day and moment, so rewriting `k` MINTED a record and left the
+buried one standing on the account. `L.mergeRecords`'s own opening comment
+says what happens next — *"a record absent from one side and not
+tombstoned is kept, because only the side that has it can be right"* — so
+every load merged the old copy back beside the carried one, and carrying it
+again stacked a third.
+
+- **THE MOVE WAS ALREADY WRITTEN DOWN ONE FUNCTION OVER.** `L.pourEdit`
+  answers `was` and `is` *"for exactly that"*, because changing the night
+  moves the identity the same way; its caller tombstones. The carry did the
+  same thing to the same field and did not. **It answers `removed`, the map
+  with the identities buried**, rather than a list for the screen to walk —
+  which also kept `joinDroppedOffers` under the 100-line ceiling it went two
+  over (30f).
+- **AND THE SAME POUR UNDER BOTH NAMES IS ONE POUR.** Where the list already
+  holds the identity a row is carried to — same kind, same moment, same
+  day — the row IS that row, so it is dropped rather than added beside
+  itself.
+- **ONE SIDE MAY HOLD A RECORD TWICE AND NEITHER MERGE LOOP ASKED.** Both
+  branches checked only the SECOND side for an identity already seen, so a
+  record stacked by an earlier merge never collapsed however many loads it
+  survived. That is why six rows could not heal themselves.
+- **AND A POUR'S IDENTITY IS EXACT ONLY ONCE THE MOMENT IS ON IT.**
+  `L.idExact` is the line: a bottle's id, a flight's title and a wish's name
+  each name exactly one thing, and so does a pour carrying a `ts` — nobody
+  pours twice in the same millisecond. A pour logged BEFORE `ts` joined the
+  identity is kind, key and DAY, and *"two tastes of one bottle on one night
+  were one record to the sync"* is `L.logEntry`'s own comment saying it from
+  the other side. **Measured on the real log before any of it shipped: 5
+  pre-moment pairs from one night in September, which are real and are kept,
+  and 2 identities held three times over, which are one pour each.** A blind
+  collapse would have taken the five.
+- **THE CALL SITE IS WHERE NO ASSERTION REACHES**, the third build running.
+  `consistency.js` holds it: the carry must be handed `S.removed` and its
+  answer taken, and both mutants report in the words of the fault.
+- **AND NOTHING HERE COULD HAVE FOUND IT.** Every check grades the code
+  against a snapshot and the stacking only happens across LOADS of a live
+  account. It was found by reading the account: 118 rows, 109 distinct
+  identities, 7 held more than once.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

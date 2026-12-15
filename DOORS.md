@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1324 |
+| functions | 1325 |
 | tables | 279 |
-| carrying a stated purpose | 1582 |
+| carrying a stated purpose | 1583 |
 
 ## Tables
 
@@ -428,7 +428,7 @@ QUESTION, not the name you were going to use.
 - **`L.carryCustomToGraves`** — AN EMPTY ONE GOES
 - **`L.carryFlights`** — Moves a flight's pours onto the entries they were merged into.
 - **`L.carryFlightsToGraves`** — Which flight pours point at entries that have since been merged away.
-- **`L.carryHistoryToGraves`** — THE LOG WAS THE ONE THING NOTHING CARRIED
+- **`L.carryHistoryToGraves`** — AND THE SAME POUR UNDER BOTH NAMES IS ONE POUR
 - **`L.carryKeyed`** — ONE MAP, CARRIED ALONG A RE-KEY PLAN
 - **`L.caskBench`** — Two casks means two things moving, so it cannot sit in the six of either
 - **`L.caskBuckets`** — ONE CASK SPOKE'S WHOLE ARITHMETIC
@@ -770,6 +770,7 @@ QUESTION, not the name you were going to use.
 - **`L.identityPairable`** — Whether two identities are near enough to stand in one flight.
 - **`L.identOf`** — Which bottling a record is, resolved through the library and refused
 - **`L.identString`** — AND WRITTEN ONE WAY, so two records of one bottling cannot differ by a
+- **`L.idExact`** — Measured on the real log
 - **`L.importAudit`** — Everything a catalogue contradicts itself about, each finding keyed so
 - **`L.importChanges`** — Which fields an imported row would change on a bottle already owned.
 - **`L.importKey`** — THE NAME, FOR DECIDING WHETHER IT IS THE SAME BOTTLE

@@ -528,6 +528,63 @@ const log = [
   eq('and uncarried, neither reader keeps a pour it cannot name',
     [L.historyRows(hist, cat, [], 'pour').length, stale], [1, 1]);
 }
+/* AND CARRYING A POUR MOVES ITS IDENTITY, which the first version did not
+   say. L.recordId reads `k`, so the buried copy stands on the account
+   untombstoned and every load merges it back beside the carried one - two
+   pours showed as eight. */
+{
+  const gr = { u: 'y' };
+  const cat = { y: { name: 'Y' } };
+  const one = { kind: 'pour', at: '2026-12-13', k: 'u', ts: 7 };
+  const w = L.carryHistoryToGraves([one], gr, cat, { keep: 1 });
+  eq('the identity it leaves behind comes back buried',
+    [!!w.removed[L.recordId('history', one)], !!w.removed.keep],
+    [true, true]);
+  eq('and nothing already buried is forgotten to do it',
+    Object.keys(L.carryHistoryToGraves([one], gr, cat).removed).length, 1);
+  /* THE SAME POUR UNDER BOTH NAMES IS ONE POUR: same kind, same moment,
+     same day, so the carried row IS the row already there. */
+  const both = [one, { kind: 'pour', at: '2026-12-13', k: 'y', ts: 7 }];
+  const w2 = L.carryHistoryToGraves(both, gr, cat);
+  eq('a pour carried onto one the list already holds is not added twice',
+    [w2.history.length, w2.history[0].k,
+      !!w2.removed[L.recordId('history', one)]], [1, 'y', true]);
+  eq('and two real pours of the carried bottling both survive',
+    L.carryHistoryToGraves(
+      [one, { kind: 'pour', at: '2026-12-13', k: 'y', ts: 8 }], gr, cat
+    ).history.length, 2);
+}
+/* WHETHER TWO RECORDS SHARING AN IDENTITY ARE ONE RECORD. A pour's identity
+   is exact only once the moment is on it; before that it is kind, key and
+   DAY, and two tastes of one bottle on one night are two real pours. */
+eq('a pour with a moment names exactly one pour',
+  L.idExact('history', { kind: 'pour', k: 'a', at: '2026-12-13', ts: 9 }), true);
+eq('and one logged before the moment joined the identity does not',
+  L.idExact('history', { kind: 'pour', k: 'a', at: '2026-09-03' }), false);
+eq('every other kind names exactly one record',
+  [L.idExact('bottles', { id: 3 }), L.idExact('wish', { name: 'x' })],
+  [true, true]);
+/* ONE SIDE MAY HOLD A RECORD TWICE, and until 2026-12-15 neither merge loop
+   asked: only the SECOND side was checked for an identity already seen, so
+   a record stacked by an earlier merge never collapsed. */
+{
+  const twice = [
+    { kind: 'pour', k: 'a', at: '2026-12-13', ts: 5 },
+    { kind: 'pour', k: 'a', at: '2026-12-13', ts: 5 },
+    { kind: 'pour', k: 'a', at: '2026-12-13', ts: 5 }];
+  eq('an identity the account holds three times collapses to one',
+    L.mergeRecords('history', [], twice, false, {}, null).length, 1);
+  eq('and so it does on the branch that reads a record of the last push',
+    L.mergeRecords('history', [], twice, false, {},
+      { known: true, changed: {}, gone: {} }).length, 1);
+  const loose = [
+    { kind: 'pour', k: 'a', at: '2026-09-03' },
+    { kind: 'pour', k: 'a', at: '2026-09-03' }];
+  eq('two pre-moment pours on one night are two pours and both are kept',
+    [L.mergeRecords('history', [], loose, false, {}, null).length,
+      L.mergeRecords('history', [], loose, false, {},
+        { known: true, changed: {}, gone: {} }).length], [2, 2]);
+}
 eq('newest first', L.historyRows(log, hCat, hFl).map(x => x.at),
   ['2026-08-15', '2026-08-01', '2026-06-01']);
 // An entry whose bottle or flight has been deleted is dropped, not shown as

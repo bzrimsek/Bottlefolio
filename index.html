@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.76  Build 2026-12-14 11:08 PM ET
+     Version : v2.10.77  Build 2026-12-15 11:52 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.77  2026-12-15  Two pours of one bottle read as eight.
 // v2.10.76  2026-12-14  Pours follow a library merge, and the daily question lifts a cleaner sentence.
 // v2.10.75  2026-12-14  Whose shelf is in this browser, settled before anything can push.
 // v2.10.74  2026-12-14  The two account check runs on every build, and says what it caught.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.70  2026-12-14  Two faults found by driving the live app signed out at phone size and at night, and the fixture gap that hid each.
 // v2.10.69  2026-12-14  The copy of your shelf your buddies read is bounded at last.
 // v2.10.68  2026-12-14  Four checks were sharpened and each one found something nobody could see before.
-// v2.10.67  2026-12-14  THE STATE EVERY NEW USER MEETS WAS DRAWN BY NOTHING.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.76';
-const BUILD_TIME  = '2026-12-14 11:08 PM ET';
+const APP_VERSION = '2.10.77';
+const BUILD_TIME  = '2026-12-15 11:52 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -17658,6 +17658,25 @@ L.recordId = function (kind, r) {
   return null;
 };
 
+/* WHETHER TWO RECORDS SHARING AN IDENTITY ARE ONE RECORD.
+
+   A bottle's id, a flight's title and a wish's name each name exactly one
+   thing, so a list holding two of them holds one record twice. A POUR IS
+   THE EXCEPTION AND ONLY HALF OF ONE: since the moment joined the identity
+   two pours cannot share it - nobody pours twice in the same millisecond -
+   but a pour logged BEFORE that keeps the identity it has always had, which
+   is kind, key and DAY, and two tastes of one bottle on one night are two
+   real pours wearing one id (L.logEntry says the same thing from the other
+   side). So a repeat is collapsed only where the moment is on the record.
+
+   Measured on the real log: 5 pre-moment pairs from one night in September,
+   which are kept, and 2 identities held three times over, which are one
+   pour each. */
+L.idExact = function (kind, r) {
+  if (kind !== 'history') return true;
+  return !!(r && r.ts);
+};
+
 /* A RECORD, SHORT ENOUGH TO KEEP ONE PER BOTTLE. Not a hash with
    guarantees - a cheap, stable digest of the record's own JSON, which is all
    "did this change since I sent it" needs. Keys are sorted so two equal
@@ -17984,6 +18003,8 @@ L.mergeRecords = function (kind, mine, theirs, mineNewer, removed, dirty) {
       /* SENT, AND NOW GONE FROM HERE: removed on purpose, and opening the
          app does not undo a decision (BZ's call, 2026-10-06). */
       if (id && dirty.gone[id]) return;
+      // The account can hold one record twice; see L.idExact.
+      if (id && seen[id] && L.idExact(kind, r)) return;
       if (id) seen[id] = 1;
       /* CHANGED HERE SINCE THE PUSH: this device's version is the only one
          the account has not seen. */
@@ -18006,6 +18027,10 @@ L.mergeRecords = function (kind, mine, theirs, mineNewer, removed, dirty) {
   first.forEach(r => {
     const id = L.recordId(kind, r);
     if (id && dead[id]) return;          // deleted, and it stays deleted
+    /* ONE SIDE CAN HOLD A RECORD TWICE, and neither loop used to ask. A
+       repeated EXACT identity is one record stacked by an earlier merge,
+       and it never collapsed because only the SECOND side was checked. */
+    if (id && seen[id] && L.idExact(kind, r)) return;
     if (id) seen[id] = 1;
     out.push(r);
   });
@@ -27347,26 +27372,52 @@ L.carryFlightsToGraves = function (flights, graves, catalog) {
    L.latelySessions falls back to the raw key, so the write-up goes on
    counting it. Two pours of one bottle sat in a write-up and nowhere in
    history, and the row had been there the night before the merge. */
-L.carryHistoryToGraves = function (history, graves, catalog) {
+/* AND THE IDENTITY MOVES WITH THE KEY, which the first version of this did
+   not carry. L.recordId reads `k`, so rewriting it mints a NEW record and
+   leaves the old one standing on the account untombstoned - and a record
+   absent from one side and not tombstoned is kept, because only the side
+   that has it can be right. So every load merged the buried copy back
+   beside the carried one, and carrying it again stacked a third. Two pours
+   showed as eight. The remedy is the one L.pourEdit already makes when the
+   night changes, and it is answered here rather than left to the caller:
+   `removed` comes back with the identities buried, so the screen assigns
+   two lists and decides nothing. */
+/* AND THE SAME POUR UNDER BOTH NAMES IS ONE POUR. Where the list already
+   holds the identity a row is moving to, the row IS that row - same kind,
+   same moment, same day - so it is dropped rather than added beside itself. */
+L.carryHistoryToGraves = function (history, graves, catalog, removed) {
   const gr = graves || {};
   if (!Object.keys(gr).length || !Array.isArray(history) || !history.length) {
     return null;
   }
   let moved = 0;
-  const out = history.map(h => {
-    if (!h || h.kind !== 'pour' || !h.k) return h;
+  let dead = removed || {};
+  const held = {};
+  history.forEach(h => {
+    const id = h && L.recordId('history', h);
+    if (id) held[id] = 1;
+  });
+  const out = [];
+  history.forEach(h => {
+    if (!h || h.kind !== 'pour' || !h.k) { out.push(h); return; }
     const to = L.mergedInto(gr, h.k);
-    if (!to || to === h.k) return h;
+    if (!to || to === h.k) { out.push(h); return; }
     /* ONLY WHERE THE DESTINATION IS A REAL ENTRY, which is the rule the
        flights carry already follows: a grave pointing at something this
        device has never heard of would move a pour onto nothing at all, and
        a row naming nothing is the fault this is fixing rather than a cure
        for it. */
-    if (catalog && !catalog[to]) return h;
+    if (catalog && !catalog[to]) { out.push(h); return; }
+    const was = L.recordId('history', h);
+    const now = Object.assign({}, h, { k: to });
+    const is = L.recordId('history', now);
     moved++;
-    return Object.assign({}, h, { k: to });
+    if (was && was !== is) dead = L.tombstone(dead, was);
+    if (is && is !== was && held[is]) return;
+    if (is) held[is] = 1;
+    out.push(now);
   });
-  return moved ? { history: out, moved: moved } : null;
+  return moved ? { history: out, moved: moved, removed: dead } : null;
 };
 
 /* Moves a flight's pours onto the entries they were merged into. */
@@ -69828,10 +69879,13 @@ function joinDroppedOffers() {
        copies, the bottles' identities and the flights were all carried here
        and the one record of what was actually drunk was left pointing at
        buried keys. See L.carryHistoryToGraves. */
+    /* AND THE OLD IDENTITY IS REMEMBERED AS REMOVED, or the next sync
+       merges the buried copy back beside the carried one. */
     const walked = L.carryHistoryToGraves(S.history, LIB.graves || {},
-      S.catalog);
+      S.catalog, S.removed);
     if (walked) {
       S.history = walked.history;
+      S.removed = walked.removed;
       save_();
       appLog('history: ' + walked.moved + ' pour'
         + (walked.moved === 1 ? '' : 's') + ' followed a library rename');
@@ -72338,7 +72392,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.76</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.77</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
