@@ -5212,6 +5212,57 @@ check('no fixed svg id is emitted by a repeated drawing',
         }).filter(Boolean)));
   }
 
+  /* AND THE ORDER THAT DECIDES WHOSE SHELF IS IN THIS BROWSER. The guard is
+     `kb.owner`: fbAuthSignedIn reads the stamp, calls forgetOtherAccount if
+     a different account signed in, and only then claims the browser. All
+     three steps have to happen BEFORE FB.base is pointed at the new
+     account, because from that moment anything that pushes pushes whatever
+     is in S - and until 2026-12-14 the comparison sat in fbFirstLoad,
+     behind an async suspension check, with FB.base already set.
+
+     IT IS AN ORDERING INSIDE ONE FUNCTION, which is the one thing the
+     assertion suite cannot reach (rule 30) and the one thing a text read
+     can: syncemu.js proves the behaviour, in the cloud, against two real
+     accounts; this proves the order on every run. The comparison before the
+     write is the half that matters most - written the other way round,
+     every account looks like the one that was already here and the guard
+     can never fire. */
+  {
+    const bodies = fnBodies(src, /function (fbAuthSignedIn)\s*\(/);
+    const body = bodies['fbAuthSignedIn'] || '';
+    const at = pat => body.search(pat);
+    const reads = at(/getItem\('kb\.owner'\)/);
+    const forgets = at(/forgetOtherAccount\(/);
+    const writes = at(/setItem\('kb\.owner'/);
+    const base = at(/FB\.base\s*=/);
+    const writers = (src.match(/setItem\('kb\.owner'/g) || []).length;
+    check('the browser is claimed for an account in the right order', !body
+      ? ['consistency.js cannot find fbAuthSignedIn \u2014 the sign-in path '
+         + 'was renamed, and nothing now holds the owner guard to its order']
+      : [].concat(
+        reads < 0 ? ['fbAuthSignedIn never reads kb.owner \u2014 nothing '
+          + 'decides whether another account was signed in here'] : [],
+        forgets < 0 ? ['fbAuthSignedIn never calls forgetOtherAccount '
+          + '\u2014 the previous account\u2019s shelf is merged rather than '
+          + 'put away'] : [],
+        writes < 0 ? ['fbAuthSignedIn never claims kb.owner \u2014 the stamp '
+          + 'is written somewhere that may never run'] : [],
+        base < 0 ? ['fbAuthSignedIn never sets FB.base'] : [],
+        (reads >= 0 && writes >= 0 && reads > writes)
+          ? ['fbAuthSignedIn claims kb.owner before it reads it \u2014 every '
+             + 'account then looks like the one already here and the guard '
+             + 'can never fire'] : [],
+        (forgets >= 0 && base >= 0 && forgets > base)
+          ? ['fbAuthSignedIn points FB.base at the new account before the '
+             + 'other-account check \u2014 a push in that window sends the '
+             + 'previous account\u2019s shelf into this one'] : [],
+        (writes >= 0 && base >= 0 && writes > base)
+          ? ['fbAuthSignedIn claims kb.owner after FB.base is set'] : [],
+        writers === 1 ? []
+          : ['kb.owner is written in ' + writers + ' places \u2014 one stamp '
+             + 'with two writers is a stamp that can disagree with itself']));
+  }
+
   /* AND THE SAME FOR A CORRECTION'S FIELD LIST, which is the one of these
      that rides an EXISTING node rather than a new one. contrib/$uid/$slug
      had no $other:false, so an unbounded `fix` would have been accepted by

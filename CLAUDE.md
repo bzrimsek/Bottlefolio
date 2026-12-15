@@ -262,7 +262,7 @@ check locally is worth removing: it teaches you to ignore red.
 python3 audit.py index.html  # the named lock matches index.html
 node killer-bs-test.js    # 9,970 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 165 wiring checks, incl. rules copied twice
+node consistency.js       # 166 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -3603,6 +3603,42 @@ builds, and the one time it ran it came back red.
   log line. **A run with no stamp is reported as proving nothing** rather
   than as a pass: with no stamp the guard cannot fire, and a device that
   happens not to push in the window looks identical to one it protected.
+
+**AND THE GUARD THAT KEEPS ONE ACCOUNT'S SHELF OUT OF ANOTHER RAN TOO LATE
+AND WAS STAMPED TOO LATE** (2026-12-14). `kb.owner` records whose shelf is
+in this browser; `L.otherAccount` compares it to the uid that just signed in
+and `forgetOtherAccount` puts the previous account's shelf away rather than
+merging it. The rule was right and **both halves of its timing were wrong**.
+
+- **THE COMPARISON SAT BEHIND AN ASYNC CHECK WITH `FB.base` ALREADY SET.**
+  `fbAuthSignedIn` pointed `FB.base` at the new account on its first line
+  and `fbFirstLoad` ran after `fbCheckSuspended` resolved — so every push
+  in that window sent whatever was in `S` to the account that had just
+  signed in.
+- **AND THE STAMP WAS WRITTEN BY `fbLoaded`, AFTER A SHELF FINISHED
+  LOADING** — so a device that signed in and never completed a load had no
+  stamp at all, and `L.otherAccount(null, uid)` is **false**. The guard
+  could not fire for the very device most likely to be carrying somebody
+  else's data, which is the shape of every missing-read fault in this file:
+  absent evidence read as evidence of absence.
+- **THE COMPARISON NOW COMES BEFORE THE WRITE AND BOTH BEFORE `FB.base`.**
+  Read the stamp, act on it, claim the browser, then point at the account.
+  Written the other way round **every account looks like the one already
+  here** and the guard can never fire, which is why that order is the half
+  the check leads with.
+- **AND THE STAMP HAS ONE WRITER AGAIN.** It was read in `fbFirstLoad` and
+  written in `fbLoaded` — two functions holding one decision, neither of
+  which could see the other's timing (30d). Both copies are gone.
+- **IT IS AN ORDERING INSIDE ONE FUNCTION, which is exactly what the
+  assertion suite cannot reach and a text read can.** `syncemu.js` proves
+  the behaviour against two real accounts and runs in the cloud only;
+  `consistency.js` proves the order on every run, and its two mutants are
+  the old order and the stamp claimed before it is read.
+- **ONE CASE IS HONESTLY NOT COVERED.** A device that signed in before this
+  build and never completed a load carries no stamp, so its FIRST sign-in
+  on this build still cannot be judged — the stamp is written then, and it
+  is protected from that point on. There is no way to recover a stamp that
+  was never written.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

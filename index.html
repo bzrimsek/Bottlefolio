@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.74  Build 2026-12-14 10:17 PM ET
+     Version : v2.10.75  Build 2026-12-14 10:37 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.75  2026-12-14  Whose shelf is in this browser, settled before anything can push.
 // v2.10.74  2026-12-14  The two account check runs on every build, and says what it caught.
 // v2.10.73  2026-12-14  The report a device publishes about itself, bounded.
 // v2.10.72  2026-12-14  The daily true or false question, rewritten where it was unreadable.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.68  2026-12-14  Four checks were sharpened and each one found something nobody could see before.
 // v2.10.67  2026-12-14  THE STATE EVERY NEW USER MEETS WAS DRAWN BY NOTHING.
 // v2.10.66  2026-12-14  A PUBLISHED POUR ROW WAS BOUNDED BY NOTHING, ON A NODE EVERY BUDDY READS.
-// v2.10.65  2026-12-14  A CARD'S OWN WORDS FOR A TYPE ARE SETTLED, NOT TESTED - AND THE ASSERTION FROZE THE WRONG HALF IN.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.74';
-const BUILD_TIME  = '2026-12-14 10:17 PM ET';
+const APP_VERSION = '2.10.75';
+const BUILD_TIME  = '2026-12-14 10:37 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -71217,6 +71217,24 @@ function fbWatch() {
    the SDK went into two halves, so the wait for the database half wraps the
    whole of it rather than being raced by its first line. */
 function fbAuthSignedIn(user) {
+    /* WHOSE SHELF IS IN THIS BROWSER, SETTLED BEFORE ANYTHING CAN PUSH.
+       This sat in fbFirstLoad, which runs behind an async suspension check
+       while FB.base has already been pointed at the new account - so
+       anything that pushed in that window pushed the PREVIOUS account's
+       shelf into this one. And the stamp was written by fbLoaded, AFTER a
+       shelf finished loading, so a device that signed in and never
+       completed a load had no stamp at all and L.otherAccount answered
+       false for it: the guard could not fire for the very device most
+       likely to be carrying somebody else's data.
+
+       THE COMPARISON COMES BEFORE THE WRITE, which is the whole order that
+       matters here: reading the old stamp, acting on it, then claiming the
+       browser for this account. Written the other way round every account
+       looks like the one that was already here. */
+    let wasOwner = null;
+    try { wasOwner = localStorage.getItem('kb.owner'); } catch (e) { /* none */ }
+    if (L.otherAccount(wasOwner, user.uid)) forgetOtherAccount();
+    try { localStorage.setItem('kb.owner', user.uid); } catch (e) { /* none */ }
     FB.base = firebase.database().ref('bz-apps/whisky/' + user.uid);
     /* And redraw anything that gave up because nobody was signed in yet.
        Settings can render before auth lands, and the buddies card then sat
@@ -71255,9 +71273,10 @@ function fbAuthSignedIn(user) {
    would wipe a shelf, so it is decided once, here, rather than field by
    field. */
 function fbFirstLoad() {
-  let owner = null;
-  try { owner = localStorage.getItem('kb.owner'); } catch (e) { /* none */ }
-  if (L.otherAccount(owner, FB.user.uid)) forgetOtherAccount();
+  /* WHOSE SHELF THIS IS was decided in fbAuthSignedIn, before FB.base was
+     pointed anywhere - see L.otherAccount. Asking again here would be the
+     same decision in two places, and the later one is the one that cannot
+     act in time. */
   /* The tombstone is read FIRST, before anything can decide to push.
      A removed account whose owner still has the shelf in a browser would
      otherwise sign in and seed the account straight back from it. */
@@ -71274,10 +71293,12 @@ function fbFirstLoad() {
     });
 }
 
-/* LOADED, and whose shelf this now is - see L.otherAccount. */
+/* LOADED. The owner stamp is NOT written here any more: writing it only
+   once a shelf had finished loading left a device that signed in and never
+   completed a load with no stamp, which is the one case the guard in
+   fbAuthSignedIn exists for. It is claimed at sign-in now. */
 function fbLoaded() {
   FB.loaded = true;
-  try { localStorage.setItem('kb.owner', FB.user.uid); } catch (e) { /* none */ }
   /* What's popular: this person's list if they count it, and the totals. */
   setTimeout(() => { fbPushPopular(); fbReadPopular(); }, 0);
   setTimeout(() => pushShelfSheet(true), 5000);
@@ -72247,7 +72268,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.74</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.75</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
