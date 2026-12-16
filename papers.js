@@ -181,84 +181,129 @@ const failures = [];
   /* AND THE ROAD THE PAPERS TAKE TO A PRINTER, which nothing drove.
      This file has always rendered tastingPapers DIRECTLY and never once
      opened the screen that delivers it - so the papers were graded and the
-     way somebody gets at them was graded by nothing (rule 30). It used to
-     open a second window and print it 300ms later; the manifest asks for
-     `standalone`, so on an installed app that window has no browser chrome
-     and the sheets arrived with no print option and no way back. */
+     way somebody gets at them was graded by nothing (rule 30). The window
+     it opens has no browser chrome on an installed app, so the document
+     carries its own Print and its own way back; both must stay off paper. */
   {
     const say = [];
-    const out = await page.evaluate(async () => {
-      const r = { opened: 0, printedTop: 0 };
-      /* A POPUP AND A TOP-LEVEL print() ARE BOTH THE OLD FAULT, so both are
-         watched rather than assumed gone. */
-      const wasOpen = window.open;
-      const wasPrint = window.print;
-      window.open = function () { r.opened++; return null; };
-      window.print = function () { r.printedTop++; };
-      try {
-        const f = allFlights()[0];
-        showPapers(f);
-        const btns = Array.from(document.querySelectorAll('#modal button'));
-        r.labels = btns.map(b => (b.textContent || '').trim());
-        const host = btns.filter(b =>
-          (b.textContent || '').trim() === 'Host card')[0];
-        if (!host) { r.why = 'the modal draws no Host card button'; return r; }
-        host.click();
-        await new Promise(res => setTimeout(res, 700));
-        const fr = document.getElementById('printframe');
-        r.frame = !!fr;
-        if (fr) {
-          r.boxes = fr.getClientRects().length;
-          const d = fr.contentDocument;
-          r.title = d && d.title;
-          r.text = d && d.body ? (d.body.textContent || '').length : 0;
-        }
-        /* THE SCREEN MUST STILL BE THERE, which is the half BZ reported:
-           nothing navigated, so Close is where it was. */
-        r.stillOn = !!document.getElementById('modal')
-          && !!document.querySelector('#modal button');
-        r.flight = f.title;
-      } finally {
-        window.open = wasOpen;
-        window.print = wasPrint;
-      }
-      return r;
+    const topPrinted = await page.evaluate(() => {
+      window.__topPrint = 0;
+      const was = window.print;
+      window.print = function () { window.__topPrint++; was; };
+      return 0;
     });
+    let popup = null;
+    try {
+      const pair = await Promise.all([
+        page.waitForEvent('popup', { timeout: 8000 }),
+        page.evaluate(() => {
+          const f = allFlights()[0];
+          window.__flight = f.title;
+          showPapers(f);
+          const b = Array.from(document.querySelectorAll('#modal button'))
+            .filter(x => (x.textContent || '').trim() === 'Host card')[0];
+          if (!b) throw new Error('the modal draws no Host card button');
+          b.click();
+        }),
+      ]);
+      popup = pair[0];
+    } catch (e) {
+      say.push('pressing Host card opened no window: ' + e.message);
+    }
 
-    if (out.opened) {
-      say.push('printing the host card opened ' + out.opened
-        + ' window(s) \u2014 an installed app has no browser chrome, so a '
-        + 'second window is a sheet with no print option and no way back');
-    }
-    if (!out.frame) {
-      say.push('printing the host card built no print frame'
-        + (out.why ? ' (' + out.why + ')' : ''));
-    } else {
-      /* A FRAME WITH NO BOX PRINTS NOTHING IN WEBKIT, which display:none
-         would quietly do - the same shape as every zero-box measurement
-         this project has been caught by. */
-      if (!out.boxes) say.push('the print frame has no box, so WebKit '
-        + 'would print nothing from it');
-      if (!out.text) say.push('the print frame holds an empty document');
-      if (out.title !== out.flight) {
-        say.push('the print frame holds "' + out.title + '" where the '
-          + 'flight is "' + out.flight + '"');
+    if (popup) {
+      await popup.waitForLoadState('domcontentloaded').catch(() => {});
+      const seen = await popup.evaluate(() => ({
+        title: document.title,
+        text: (document.body ? document.body.textContent : '').length,
+        bar: !!document.querySelector('.ppbar'),
+        /* A CONTROL IS A THING SOMEBODY PRESSES, so the labels are read off
+           the buttons rather than the markup being searched for a word. */
+        labels: Array.from(document.querySelectorAll('.ppbar button'))
+          .map(b => (b.textContent || '').trim()),
+        /* AND THE PALETTE HAS TO RESOLVE. The papers declare their own
+           tokens in their own :root, inside a document built by
+           document.write - so a var() that does not resolve leaves the
+           sheet painted in the browser's defaults and no page count or
+           field scan can see it. */
+        ink: getComputedStyle(document.body).color,
+        barGround: document.querySelector('.ppbar')
+          ? getComputedStyle(document.querySelector('.ppbar')).backgroundColor
+          : '',
+        /* AND IT HAS TO BE BIG ENOUGH TO PRESS, the same 44px floor every
+           control in the app is held to - this one is on a phone too. */
+        small: Array.from(document.querySelectorAll('.ppbar button'))
+          .filter(b => b.getBoundingClientRect().height < 44
+            || b.getBoundingClientRect().width < 44)
+          .map(b => (b.textContent || '').trim() + ' at '
+            + Math.round(b.getBoundingClientRect().width) + 'x'
+            + Math.round(b.getBoundingClientRect().height)),
+      }));
+      const want = await page.evaluate(() => window.__flight);
+      if (!seen.bar) say.push('the printed document carries no controls, so '
+        + 'on an installed app there is nothing to press: no print option '
+        + 'and no way back');
+      if (seen.labels.indexOf('Print') < 0) {
+        say.push('the printed document has no Print control (it offers '
+          + (seen.labels.join(', ') || 'nothing') + ')');
       }
+      if (!seen.labels.filter(l => /back/i.test(l)).length) {
+        say.push('the printed document has no way back (it offers '
+          + (seen.labels.join(', ') || 'nothing') + ')');
+      }
+      if (seen.small.length) {
+        say.push('a papers control is under the 44px floor: '
+          + seen.small.join(', '));
+      }
+      if (!seen.text) say.push('the printed document is empty');
+      if (/^rgba?\(0, ?0, ?0/.test(seen.ink)) {
+        say.push('the papers print in the browser\u2019s default black, so '
+          + 'their own palette did not resolve');
+      }
+      if (/^rgba\(0, ?0, ?0, ?0\)/.test(seen.barGround)) {
+        say.push('the papers controls have no ground of their own, so their '
+          + 'palette did not resolve');
+      }
+      if (seen.title !== want) {
+        say.push('the window holds "' + seen.title + '" where the flight is "'
+          + want + '"');
+      }
+      /* NOTHING IN THE BAR REACHES PAPER. A control printed onto a pouring
+         sheet is worse than no control at all. */
+      await popup.emulateMedia({ media: 'print' });
+      const onPaper = await popup.evaluate(() => {
+        const b = document.querySelector('.ppbar');
+        return b ? b.getClientRects().length : 0;
+      });
+      if (onPaper) say.push('the papers controls are still on the page when '
+        + 'it prints, so they come out on the pouring sheet');
+      await popup.emulateMedia({ media: 'screen' });
+      await popup.close();
     }
-    if (out.printedTop) {
-      say.push('the top window was asked to print, which prints the APP '
-        + 'rather than the papers');
+
+    /* A TIMER IN THE APP FIRES AFTER THE PRESS, so the top window is
+       asked a beat later than the popup opens - read it too early and a
+       mutant that prints the APP looks clean. */
+    await page.waitForTimeout(600);
+    const after = await page.evaluate(() => ({
+      top: window.__topPrint || 0,
+      stillOn: !!document.getElementById('modal')
+        && !!document.querySelector('#modal button'),
+    }));
+    if (after.top) {
+      say.push('the app window itself was asked to print, which prints the '
+        + 'APP rather than the papers');
     }
-    if (!out.stillOn) {
-      say.push('the papers screen is gone after printing \u2014 nothing '
-        + 'navigated away, so Close must still be there');
+    if (!after.stillOn) {
+      say.push('the papers screen is gone \u2014 nothing navigated away, so '
+        + 'Close must still be there');
     }
     if (say.length) say.forEach(x => failures.push(x));
     else {
-      console.log('  \u00b7 the papers print from the app itself: a '
-        + out.text + '-character document in a frame with a box, no window '
-        + 'opened, the screen still standing');
+      console.log('  \u00b7 the papers open in their own window carrying '
+        + 'Print and a way back, both off paper, the app untouched');
     }
+    void topPrinted;
   }
 
   await browser.close();

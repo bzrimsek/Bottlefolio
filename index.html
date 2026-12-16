@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.78  Build 2026-12-15 08:24 PM ET
+     Version : v2.10.79  Build 2026-12-15 10:43 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.79  2026-12-15  The pouring papers carry their own Print and their own way back, inside the printed document.
 // v2.10.78  2026-12-15  The pouring papers print from the app itself, with no second window to be stranded in.
 // v2.10.77  2026-12-15  Two pours of one bottle read as eight.
 // v2.10.76  2026-12-14  Pours follow a library merge, and the daily question lifts a cleaner sentence.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.72  2026-12-14  The daily true or false question, rewritten where it was unreadable.
 // v2.10.71  2026-12-14  Column names now sit over their own columns, and the check that was supposed to prove it was vacuous twice over.
 // v2.10.70  2026-12-14  Two faults found by driving the live app signed out at phone size and at night, and the fixture gap that hid each.
-// v2.10.69  2026-12-14  The copy of your shelf your buddies read is bounded at last.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.78';
-const BUILD_TIME  = '2026-12-15 08:24 PM ET';
+const APP_VERSION = '2.10.79';
+const BUILD_TIME  = '2026-12-15 10:43 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -11242,7 +11242,7 @@ L.FEATURES = [
   { term: 'Did that pour happen?', src: 'Buddies, above the tabs',
     def: 'Join me for a pour sends a text and nothing else \u2014 everyone pours whenever they get to it, so there is nothing true to log when it is sent. Proposing a pour from a bottle on the Venn sends the same text and is remembered the same way. This is the other half. It names the bottle and who you asked, with everybody ticked, and Log it writes the pour for whoever you leave ticked: only the people who actually poured get it on their record, because the ones who did not cannot see it to correct it. Not this time takes it off the list. It stops asking after a fortnight on its own, so a card nobody answers leaves rather than standing at the top of the tab being skipped.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
-    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it — INCLUDING YOU. The host card carries every answer, which is the one paper somebody tasting blind must not hold, so the host had nothing to write on as soon as anybody else was picked. Your sheet prints first, under the host card, and the rest are handed round; with nobody else picked it is the single blank sheet it always was. Your name on it is the name other people see, and it is blank if you have never set one. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record — and they keep the name YOU gave them rather than the one their account publishes, everywhere in the app, because being a buddy should not change what you call somebody. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for. Host card, Participant sheet and Both hand the papers straight to your device\u2019s print sheet without leaving the app, so the screen you pressed from is still behind it and Close is where it was. They used to open in a second window, which on a phone with the app installed has no address bar of its own \u2014 a sheet of papers with nothing to print it and no way back.' },
+    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it — INCLUDING YOU. The host card carries every answer, which is the one paper somebody tasting blind must not hold, so the host had nothing to write on as soon as anybody else was picked. Your sheet prints first, under the host card, and the rest are handed round; with nobody else picked it is the single blank sheet it always was. Your name on it is the name other people see, and it is blank if you have never set one. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record — and they keep the name YOU gave them rather than the one their account publishes, everywhere in the app, because being a buddy should not change what you call somebody. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for. Host card, Participant sheet and Both open the papers in their own window, and that window carries its own Print and its own Back to Bottlefolio. With the app installed on a phone there is no address bar anywhere \u2014 not in the app and not in the window it opens \u2014 so a sheet of papers relying on the browser\u2019s own menu had nothing to print it and no way back. Neither control reaches paper. On an iPhone, pick Landscape in the print sheet, under the paper size: Safari ignores the sideways page these are built for.' },
   { term: 'Yourself and your shelf', src: 'Home, below what you poured',
     def: 'The section holding the two cards that tell your taste apart from '
       + 'your collection: the radar, and the questions that shape it. '
@@ -49200,31 +49200,71 @@ function participantSheet(part, esc, name) {
    variables, so every colour here is a hard-coded hex and the ratchet in
    consistency.js counts them - which is why the swatches, whose colours are
    content, live in L.COLOUR_SCALE and are excluded there by name. */
+/* The controls the printed document carries, because the window it opens
+   in may have none of its own.
+
+   PRINT IS A TAP so Safari treats it as a gesture; BACK closes the window
+   it was opened from, and SAYS SO IF IT CANNOT - a button that silently
+   does nothing is the fault this is fixing. Both are hidden by @media
+   print, so neither reaches paper; papers.js holds them to that. */
+function papersBar() {
+  return '<div class="ppbar">'
+    + '<button type="button" class="ppb" onclick="window.print()">Print</button>'
+    + '<button type="button" class="ppb ppghost" '
+    + 'onclick="window.close();setTimeout(function(){'
+    + "document.getElementById('ppstuck').style.display='block'}, 400)\">"
+    + 'Back to Bottlefolio</button>'
+    + '<div id="ppstuck" class="ppstuck">This window would not close itself. '
+    + 'Switch back to Bottlefolio the way you switch apps.</div>'
+    + '</div>';
+}
+
 function papersCss(host, part, esc) {
   return `<style>
+    /* THE PAPERS' OWN PALETTE, declared once. Ink on paper, and
+       deliberately NOT the app's theme: these print, and a dark theme on a
+       sheet of paper is wrong whatever the phone says. It was written out
+       twelve times across six colours, which is the debt the hex ratchet
+       exists to collect - six now, and a colour moves in one place. */
+    :root { --pp-ink: #241f1b; --pp-paper: #f0ebe3; --pp-rule: #b9ada0;
+            --pp-soft: #6b5f54; --pp-gold: #8a6a28; --pp-faint: #7d7268 }
     /* LANDSCAPE, AND ONE PAGE (BZ, 2026-09-20). Both papers are things you
        hold while pouring, and the tables are wide and short - which is the
        shape of a page turned sideways, not a page standing up. */
     @page { size: letter landscape; margin: 12mm }
+    /* THE DOCUMENT'S OWN CONTROLS, which an installed app's window has no
+       chrome to supply. Screen only - nothing here reaches paper. */
+    .ppbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+             padding: 12px; margin: 0 0 10px; background: var(--pp-paper);
+             border-bottom: 1px solid var(--pp-rule); font-family: system-ui,
+             -apple-system, sans-serif }
+    .ppb { min-height: 44px; min-width: 96px; padding: 0 16px;
+           font: 600 15px/1 system-ui, -apple-system, sans-serif;
+           color: var(--pp-paper); background: var(--pp-ink); border: 1px solid var(--pp-ink);
+           border-radius: 4px; cursor: pointer }
+    .ppghost { color: var(--pp-ink); background: transparent }
+    .ppstuck { display: none; flex-basis: 100%; font: 13px/1.4 system-ui,
+               -apple-system, sans-serif; color: var(--pp-soft) }
+    @media print { .ppbar { display: none } }
     /* Sized to fit ONE page. The host card came to 1058px against 950px of
        Letter inside a 14mm margin, so it printed as two and the second held
        the end of the reasoning — the part you read while pouring. The
        overflow was about a tenth of a page, so the type is a half point
        tighter rather than anything being cut. */
-    body { font: 10.5pt/1.35 Georgia, serif; color: #241f1b; margin: 0 }
+    body { font: 10.5pt/1.35 Georgia, serif; color: var(--pp-ink); margin: 0 }
     h1 { font-size: 14pt; letter-spacing: .04em; margin: 0 0 1.2mm }
-    .sub { font-style: italic; color: #6b5f54; margin: 0 0 1.8mm;
+    .sub { font-style: italic; color: var(--pp-soft); margin: 0 0 1.8mm;
            font-size: 9pt; line-height: 1.3 }
     .given { font-size: 8.5pt; letter-spacing: .05em; text-transform: uppercase;
-             color: #8a6a28; margin: 0 0 3mm; line-height: 1.3 }
+             color: var(--pp-gold); margin: 0 0 3mm; line-height: 1.3 }
     /* The table is the biggest block on the card and the one that decides
        whether it fits. At 9pt a six-pour card came to 941px against 950 of
        page — inside, and Chromium still spilled it. */
     table { border-collapse: collapse; width: 100%; font-size: 7.5pt;
             line-height: 1.15 }
-    th, td { border: .4pt solid #b9ada0; padding: .9mm 1mm;
+    th, td { border: .4pt solid var(--pp-rule); padding: .9mm 1mm;
              vertical-align: top; text-align: left }
-    th { background: #f0ebe3; font-size: 8.5pt; letter-spacing: .04em;
+    th { background: var(--pp-paper); font-size: 8.5pt; letter-spacing: .04em;
          text-transform: uppercase }
     /* ONE LINE, at the foot, in the smallest type on the card. Both sheets
        are sized to fit a single page and the host card already spilled
@@ -49238,7 +49278,7 @@ function papersCss(host, part, esc) {
     .care { font-size: 7.5pt; opacity: .72; letter-spacing: .02em;
             border-top: .4pt solid currentColor; padding-top: 1.2mm;
             margin: 2mm 0 0 }
-    .prompt td { color: #7d7268; font-size: 7.8pt; font-style: italic }
+    .prompt td { color: var(--pp-faint); font-size: 7.8pt; font-style: italic }
     .lt { font-weight: bold; width: 8mm; text-align: center }
     /* Two columns. Six reasons at full width is a third of the page for
        text you glance at between pours, and it was the block that pushed
@@ -49320,60 +49360,35 @@ function tastingPapers(f, which) {
   const body = which === 'host' ? hostHtml()
              : which === 'sheet' ? sheets()
              : hostHtml() + sheets();
-  return '<!doctype html><meta charset="utf-8"><title>'
-    + esc(f.title) + '</title>' + css + body;
+  return '<!doctype html><meta charset="utf-8">'
+    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+    + '<title>' + esc(f.title) + '</title>' + css + papersBar() + body;
 }
 
-/* Prints a whole document of our own without leaving the app.
+/* Opens a document of our own in its own window, carrying its own controls.
 
-   A SECOND WINDOW STRANDS SOMEBODY ON AN INSTALLED APP. The papers used to
-   open in window.open('', '_blank') and print themselves 300ms later. On a
-   desktop that is a tab with an address bar and a Print in its menu; the
-   manifest asks for `standalone`, so on a phone the app runs with NO
-   browser chrome at all - and the blank window it opens has none either.
-   On iPhone that was a sheet of papers with no print option and no way
-   back ("Two iPhone issues when creating pouring sheets. No print option
-   and no way back.").
+   A SECOND WINDOW IS RIGHT AND A BLANK ONE IS A DEAD END. The papers have
+   always rendered here - what was missing was anything to press: the
+   manifest asks for `standalone`, so with the app installed on a phone
+   there is no browser chrome, and the window it opens has none either. A
+   sheet of papers with no print option and no way back ("Two iPhone issues
+   when creating pouring sheets. No print option and no way back.").
 
-   AN IFRAME IS THE SAME DOCUMENT WITHOUT THE WINDOW. It carries its own
-   css and its own @page, so tastingPapers is unchanged and papers.js goes
-   on grading the very text that prints; the app's own screen never moves,
-   so Close is still there behind the print sheet. It is ONE road for every
-   device rather than a popup and a fallback, which is a second delivery
-   path nothing would test (30d) - and it retires "Allow popups to print",
-   since nothing is popped.
+   SO THE CONTROLS GO IN THE DOCUMENT, where no chrome is needed to reach
+   them - see papersBar. PRINTING AN IFRAME WAS TRIED INSTEAD AND IS WORSE:
+   WebKit prints the TOP document, so on an installed app it printed
+   nothing at all, which is one symptom where there were two.
 
-   The frame is kept rather than remade: a print sheet left open while a
-   second one is asked for would otherwise be printing a detached document.
-   It must have a BOX - a display:none frame prints nothing in WebKit - so
-   it is 1px and transparent in the corner. */
-let _printFrame = null;
+   AND print() IS CALLED FROM A TAP, NOT A TIMER. The old automatic
+   `setTimeout(() => w.print(), 300)` is the other half of why nothing
+   printed: Safari wants a user gesture, and 300ms after document.write is
+   not one. The button is the gesture, and it is the one road on every
+   device rather than a popup and a fallback (30d). */
 function printDoc(html) {
-  if (!_printFrame || !_printFrame.isConnected) {
-    const fr = document.createElement('iframe');
-    fr.id = 'printframe';
-    fr.setAttribute('aria-hidden', 'true');
-    fr.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;'
-      + 'height:1px;border:0;opacity:0;pointer-events:none';
-    document.body.appendChild(fr);
-    _printFrame = fr;
-  }
-  const d = _printFrame.contentDocument;
-  if (!d) { toast('This browser cannot print from here'); return; }
-  d.open();
-  d.write(html);
-  d.close();
-  /* AFTER THE FRAME HAS LAID ITSELF OUT, or the print sheet catches a
-     document of no height. One frame is not always enough for a table, so
-     it is the load event with a short floor under it. */
-  const go = () => {
-    try {
-      _printFrame.contentWindow.focus();
-      _printFrame.contentWindow.print();
-    } catch (e) { toast('This browser cannot print from here'); }
-  };
-  if (d.readyState === 'complete') setTimeout(go, 120);
-  else _printFrame.onload = () => setTimeout(go, 120);
+  const w = window.open('', '_blank');
+  if (!w) { toast('Allow popups to print'); return; }
+  w.document.write(html);
+  w.document.close();
 }
 
 function showPapers(f) {
@@ -72440,7 +72455,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.78</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.79</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
