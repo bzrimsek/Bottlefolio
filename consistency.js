@@ -5274,6 +5274,61 @@ check('no fixed svg id is emitted by a repeated drawing',
      is where no assertion reaches (rule 30): dropping the tombstone loop
      restores the whole fault with every assertion green. L.pourEdit makes
      the same move for the same reason, and that one is screen code too. */
+  /* EVERY ROAD TO THE PAPERS ASKS THE LEAK GUARD.
+
+     A sheet naming a guest who gives the flight away must not print - a
+     Weller at a Weller flight - and L.sheetLeaks is where that is decided.
+     papersParts is the one door that asks it, and the reason it exists:
+     the printed HTML and the PDF are two renderers now, and a second road
+     that built the cards for itself would be a hole straight through the
+     guard with every check green (measured 2026-12-15: dropping the call
+     from papersDoc passed all 167 of these, lint.js and the whole suite).
+
+     So the two card builders get ONE caller each in the screens, and it is
+     the function that holds the guard. A third renderer is welcome; it has
+     to come through here. */
+  {
+    const screens = src.slice(src.indexOf('STATE + RENDER'));
+    const callers = name => {
+      const out = [];
+      const re = new RegExp('L\\.' + name + '\\s*\\(', 'g');
+      let m;
+      while ((m = re.exec(screens))) {
+        const before = screens.slice(0, m.index);
+        const fn = before.match(/\n(?:async )?function (\w+)\s*\(/g) || [];
+        const last = fn[fn.length - 1] || '';
+        out.push((last.match(/function (\w+)/) || [, '(top level)'])[1]);
+      }
+      return out;
+    };
+    const guard = screens.indexOf('L.sheetLeaks(') >= 0;
+    const bad = [];
+    if (!guard) {
+      bad.push('nothing in the screens asks L.sheetLeaks \u2014 a sheet '
+        + 'naming a guest who gives the flight away would print');
+    }
+    ['hostCard', 'participantCard'].forEach(name => {
+      const who = callers(name);
+      const stray = who.filter(fn => fn !== 'papersParts');
+      if (!who.length) {
+        bad.push('nothing builds the ' + name + ' \u2014 this check has '
+          + 'stopped reading the screens');
+      } else if (stray.length) {
+        bad.push('L.' + name + ' is built in ' + stray.join(', ')
+          + ' as well as papersParts \u2014 that road does not ask the leak '
+          + 'guard, so a sheet naming a guest can print');
+      }
+    });
+    /* AND THE GUARD HAS TO BE IN THE DOOR, not beside it. */
+    const door = screens.slice(screens.indexOf('function papersParts'),
+      screens.indexOf('function papersParts') + 1200);
+    if (guard && door.indexOf('L.sheetLeaks(') < 0) {
+      bad.push('papersParts no longer asks L.sheetLeaks \u2014 every road to '
+        + 'the papers goes through it, so the guard is gone from all of them');
+    }
+    check('every road to the papers asks the leak guard', bad);
+  }
+
   {
     const at = src.indexOf('S.history = walked.history;');
     const near = at < 0 ? '' : src.slice(at, at + 400);

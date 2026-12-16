@@ -554,6 +554,68 @@ const log = [
       [one, { kind: 'pour', at: '2026-12-13', k: 'y', ts: 8 }], gr, cat
     ).history.length, 2);
 }
+/* THE PAPERS AS A PDF. An installed iOS app cannot print at all -
+   window.print() is a silent no-op there - so the papers are built as a PDF
+   and handed to the share sheet. The GEOMETRY is what is new: a browser
+   sizes a table for itself and a PDF has to be told. */
+{
+  const wide = L.PAPER_PT.w - L.PAPER_PT.m * 2;
+  const host = L.pdfCols('host', wide);
+  const sheet = L.pdfCols('sheet', wide);
+  /* THE ONE SUM THAT MATTERS: the columns fill the page exactly, or a ruled
+     grid ends in a visible notch short of the margin or runs past it. */
+  eq('the host card columns fill the content width exactly',
+    [host.length, Math.round(host.reduce((a, b) => a + b, 0) * 1000) / 1000],
+    [8, wide]);
+  eq('and so do the participant sheet columns',
+    [sheet.length, Math.round(sheet.reduce((a, b) => a + b, 0) * 1000) / 1000],
+    [7, wide]);
+  /* THE SHARES ARE THE SHAPE OF THE CONTENT: a letter is one character and
+     the tasting columns are sentences, so the letter is the narrowest. */
+  eq('the letter column is the narrowest on both papers',
+    [host.indexOf(Math.min.apply(null, host)),
+      sheet.indexOf(Math.min.apply(null, sheet))], [0, 0]);
+  eq('they scale with the page rather than being written in points',
+    Math.round(L.pdfCols('host', wide * 2)[1]), Math.round(host[1] * 2));
+  /* AND AN UNKNOWN PAPER IS THE SHEET, not a crash: `both` prints a host
+     card and sheets, and only the host card has eight columns. */
+  eq('anything that is not the host card is laid out as a sheet',
+    L.pdfCols('both', wide).length, 7);
+}
+/* WHAT THE FILE IS CALLED, because a share sheet shows the name and
+   "document.pdf" tells nobody which flight they are holding. */
+eq('the file is named for the flight and the paper',
+  L.pdfName('WHY IS THIS ONE HOT?', 'host'), 'why-is-this-one-hot-host-card.pdf');
+eq('and a title of nothing still names a file',
+  [L.pdfName('', 'sheet'), L.pdfName('\u2014 \u00b7 \u2014', 'both')],
+  ['flight-sheet.pdf', 'flight-papers.pdf']);
+/* THE PAPERS' PALETTE IS READ BY BOTH RENDERERS, so a hex has to become the
+   three numbers a PDF wants - and refuse anything that is not one. */
+eq('every colour the papers use resolves to three numbers',
+  Object.keys(L.PAPER_PALETTE)
+    .filter(k => (L.rgbOf(L.PAPER_PALETTE[k]) || []).length !== 3), []);
+eq('the ink is the darkest of them',
+  L.rgbOf(L.PAPER_PALETTE.ink).reduce((a, b) => a + b, 0)
+    < L.rgbOf(L.PAPER_PALETTE.paper).reduce((a, b) => a + b, 0), true);
+eq('and nothing that is not a six-digit hex resolves at all',
+  [L.rgbOf('#abc'), L.rgbOf('red'), L.rgbOf(''), L.rgbOf(null),
+    L.rgbOf('#zzzzzz')], [null, null, null, null, null]);
+/* WHICH ROAD THE PAPERS TAKE. It is NOT "is this an iPhone": Safari on the
+   same phone prints fine, so the test is the INSTALLED app, and only then
+   on Apple - an installed Android app prints normally and must not be moved
+   off the road that works. */
+eq('an installed Apple app that can share a file gets the PDF',
+  L.papersWay('iPhone', true, true, true), 'share');
+eq('the same phone in Safari keeps the window, which can print',
+  L.papersWay('iPhone', true, false, true), 'window');
+eq('an installed Android app keeps the window, because it can print',
+  L.papersWay('Linux; Android 14; Pixel', true, true, true), 'window');
+eq('and an installed Apple app that cannot share a file keeps the window',
+  L.papersWay('iPad', true, true, false), 'window');
+eq('a desktop keeps the window however the other answers fall',
+  [L.papersWay('Windows NT 10.0', false, false, false),
+    L.papersWay('Windows NT 10.0', false, true, true)], ['window', 'window']);
+
 /* WHETHER TWO RECORDS SHARING AN IDENTITY ARE ONE RECORD. A pour's identity
    is exact only once the moment is on it; before that it is kind, key and
    DAY, and two tastes of one bottle on one night are two real pours. */

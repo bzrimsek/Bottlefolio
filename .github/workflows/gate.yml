@@ -507,8 +507,8 @@ jobs:
       # repository on every push, twice per push, 44 to 92 seconds each.
       # Measured on main the same day: 74 files, 23.5MB, of which ten are
       # superseded lock copies of index.html at ~1.9MB apiece, plus the
-      # 805KB CHANGELOG and the 970KB test suite. The artifact below is 12
-      # files and 2.8MB. Nothing dropped is reachable from the app.
+      # 805KB CHANGELOG and the 970KB test suite. The artifact below is 16
+      # files and 3.3MB. Nothing dropped is reachable from the app.
       #
       # This list is not a guess. It is every same-origin file index.html
       # and sw.js name, read out of both files on 2026-09-15:
@@ -519,6 +519,14 @@ jobs:
       #                index.html's <link rel="icon"> names the first
       #   mark.png     the wordmark, two <img src> in index.html
       #   zxing.min.js the barcode decoder, loaded on demand
+      #   jspdf.min.js the PDF writer, loaded on demand, added
+      #                2026-12-15. An installed iOS app cannot print:
+      #                window.print() is a silent no-op there, so the
+      #                papers are built as a PDF and handed to the
+      #                share sheet. NOT precached by sw.js, which is
+      #                the decoder's reason inverted - scanning
+      #                happens in a shop with no signal, papers are
+      #                printed at a table with one.
       #   data.json, map.json   fetched by the app, precached by sw.js
       #   admin.html   the admin page, added 2026-10-27. Served here
       #                because it reads the engine, the Firebase config,
@@ -557,7 +565,7 @@ jobs:
           mkdir -p site
           cp index.html sw.js manifest.json mark.png \
              icon-192.png icon-512.png icon-mask-192.png icon-mask-512.png \
-             zxing.min.js data.json map.json \
+             zxing.min.js jspdf.min.js data.json map.json \
              cooper.webp cooper-pour.webp admin.html privacy.html site/
           touch site/.nojekyll
           echo "the artifact:"

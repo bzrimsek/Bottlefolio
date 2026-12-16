@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1325 |
-| tables | 279 |
-| carrying a stated purpose | 1583 |
+| functions | 1329 |
+| tables | 282 |
+| carrying a stated purpose | 1589 |
 
 ## Tables
 
@@ -180,6 +180,9 @@ QUESTION, not the name you were going to use.
 - **`L.PALATE_FAMILIES`** — _lab/cwm.js is the record
 - **`L.PALATE_LAYER`** — THE COARSE LAYER, in the words this app already shows a person.
 - **`L.PALATE_MEMO`** — READ ONCE PER SET OF NOTES
+- **`L.PAPER_PALETTE`** — Ink on paper, and deliberately NOT the app's theme
+- **`L.PAPER_PT`** — Landscape Letter in points, with the same 12mm margin the HTML asks for.
+- **`L.PDF_COLS`** — The HTML lets the browser size these and it does it well
 - **`L.PEAT_EXTREME`** — Bottlings past heavy
 - **`L.PEAT_HOUSES`** — BZ's HOUSE ON FIRE is three houses each poured smoked and unsmoked, and
 - **`L.PEAT_LABELS`** — The full span, bourbon to Octomore
@@ -1103,6 +1106,7 @@ QUESTION, not the name you were going to use.
 - **`L.palateOf`** — Which flavor terms a bottling's notes carry, by field and overall.
 - **`L.palateShelf`** — What a whole shelf tastes of, counted from the bottles on it and
 - **`L.palateTerms`** — The terms a piece of note text uses, canonical and sorted
+- **`L.papersWay`** — IT IS NOT "IS THIS AN IPHONE"
 - **`L.parseCandidates`** — Candidate bottles read back from the service, refusing what is already
 - **`L.parseCSV`** — doubled quotes, CRLF, and a trailing newline.
 - **`L.parseDelimited`** — Rows and columns, however they arrive
@@ -1113,6 +1117,8 @@ QUESTION, not the name you were going to use.
 - **`L.parseQuery`** — What somebody typed, read as a search
 - **`L.participantCard`** — The sheet everybody else gets, carrying only what the room is given.
 - **`L.pct`** — A count as a percentage of a total.
+- **`L.pdfCols`** — _no comment above it_
+- **`L.pdfName`** — WHAT THE FILE IS CALLED, because a share sheet shows the file name and
 - **`L.peatFromPpm`** — The peat level a published ppm figure puts a bottling at, or nothing
 - **`L.peatLevel`** — How peated, 0 to 4
 - **`L.peatLevels`** — THE SMOKE LEVELS, the last block written inline in L.shelfAxes
@@ -1322,6 +1328,7 @@ QUESTION, not the name you were going to use.
 - **`L.resolveLibKey`** — Where an entry is actually filed, by key, then by name, then by the
 - **`L.resolveUpc`** — cannot be searched by name, so the barcode store comes first.
 - **`L.restDays`** — How long to leave an entry alone after a run of empty lookups.
+- **`L.rgbOf`** — A hex as the three numbers a PDF wants.
 - **`L.ringLayout`** — WHERE THE RING STARTS, in sixths of a turn
 - **`L.roomBuckets`** — The one answerer for "how many of us have this" (rule 30d)
 - **`L.roomFingerprintRows`** — THE SIDES ARRIVE WITH THEIR PROFILES ALREADY BUILT, by the same L.tasteProfile

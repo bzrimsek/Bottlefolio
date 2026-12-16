@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 9,990 assertions
+node killer-bs-test.js    # 10,005 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 167 wiring checks, incl. rules copied twice
+node consistency.js       # 168 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -726,10 +726,10 @@ phone screenshots already exist in `shots/` at 390x844.
 
 ## How the site gets published
 
-Since 2026-09-15 the gate packages the fifteen files the site serves - the
+Since 2026-09-15 the gate packages the sixteen files the site serves - the
 app, the admin page, the privacy policy, the worker, the manifest, the four
-icons, the barcode decoder, data.json, map.json and Cooper's two pictures,
-plus the .nojekyll marker - and deploys THAT, rather than GitHub rebuilding
+icons, the barcode decoder, the PDF writer, data.json, map.json and Cooper's
+two pictures, plus the .nojekyll marker - and deploys THAT, rather than GitHub rebuilding
 the whole
 repository (805KB changelog, the harnesses, ten superseded lock copies) with
 Jekyll twice per release. The list is in `gate.yml`, under "The site, and
@@ -3736,6 +3736,76 @@ words were one fault.
   that, and claiming it would be the kind of lie a comment cannot be caught
   in.
 
+**AN INSTALLED iOS APP CANNOT PRINT AT ALL, AND THREE BUILDS WENT LOOKING
+FOR A PRINT CALL THAT WOULD WORK** (2026-12-15, *"back button works but the
+print button does not"*). `window.print()` is a SILENT NO-OP in a standalone
+web app — no dialog, no `beforeprint`, no `matchMedia('print')` — while
+the same document prints perfectly from Safari on the same phone. Apple
+exposes no printing there. So no amount of calling it differently helps, and
+the first two fixes were both calls: one from a timer, one from a tap.
+
+- **THE EVIDENCE WAS IN WHICH BUTTON WORKED.** Back closed the window and
+  Print did nothing, in one document, from one tap each — so gestures,
+  scripting and the window were all fine and printing alone was absent. A
+  symptom that separates two controls separates two causes.
+- **THE ROAD IS A REAL PDF HANDED TO THE SHARE SHEET**, where Print, Files
+  and AirDrop live. `L.papersWay` is the decision and **it is not "is this an
+  iPhone"**: Safari on the same phone prints, so the test is the INSTALLED
+  app — `display-mode: standalone` or Apple's own `navigator.standalone` —
+  and only then on Apple, because an installed Android app prints normally
+  and must not be moved off the road that works.
+- **A LIBRARY, NOT A HAND-WRITTEN PDF.** jsPDF 4.2.1 (MIT), vendored from
+  cdnjs with its published SHA-512 verified on arrival, loaded on demand and
+  NOT precached — which is the barcode decoder's reason inverted: scanning
+  happens in a shop with no signal, papers are printed at a table with one.
+  Writing the bytes by hand was considered and the font metrics are why not:
+  wrapping a bottle name into a 150pt column needs real advance widths, and
+  inventing a width table is inventing data (rule 2, and *find the file*).
+- **WHAT IS ON THE PAPER IS NOT DECIDED TWICE.** The PDF draws from the same
+  `L.hostCard` and `L.participantCard` the printed HTML draws from, through
+  one door, `papersParts` — which exists because the LEAK GUARD lives there.
+  A second road to the same papers that forgot to ask whether a guest's name
+  gives the flight away would be a hole straight through it (30d). Only the
+  GEOMETRY is new, because a browser sizes a table for itself and a PDF has
+  to be told.
+- **AND THE PALETTE MOVED INTO THE ENGINE FOR THE SAME REASON.** Six colours
+  were written out twelve times in the stylesheet; the PDF needs the same
+  six, and a second copy is how two renderings of one document come to
+  disagree. `L.PAPER_PALETTE` is the one copy and the hex ratchet came down
+  rather than up.
+- **THE FIRST DELIVERY WAS A SECOND WAY OUT WITH A FILE, AND THE CHECK SAID
+  SO.** `sharePapers` wrote its own share-then-anchor; `saveFile` already
+  asks `L.saveRoute`, shares where the platform can, falls back to an anchor,
+  has a route for an installed app that cannot present a download, and
+  **LOGS WHICH ROUTE A REAL DEVICE TOOK** — which is the one thing knowable
+  about a platform nothing here can drive.
+- **AND THE LEAK GUARD COULD BE WALKED ROUND WITH EVERY CHECK GREEN.**
+  Measured: dropping `papersParts` from `papersDoc` and building the two
+  cards there instead passed all 167 consistency checks, `lint.js` and the
+  whole suite — a second road to the papers that never asks whether a
+  guest's name gives the flight away. So the two card builders now get ONE
+  caller each in the screens and it is the function holding the guard; a
+  third renderer is welcome and has to come through it. 167 checks became
+  168, and both branches are proved — a stray builder, and the guard taken
+  out of the door itself.
+- **AND THE PAGE WAS DECLARED TWICE, which a mutant found rather than a
+  reading.** `L.PAPER_PT` is what the layout measures from and
+  `format: 'letter', orientation: 'landscape'` was a second statement of the
+  same page: shrinking `L.PAPER_PT` left the real page 792x612 and simply
+  put the table off the bottom of it, invisibly, with the size check green.
+  The box and the ruler are one number now — and `landscape` has to stay
+  beside it, because jsPDF SWAPS an array format to satisfy the orientation
+  and portrait is its default, so `[792, 612]` came back as a page standing
+  up. That one is not a second declaration: it says which of the two numbers
+  is the width.
+- **AND THE PDF IS GRADED, not hoped for.** `papers.js` builds it in the
+  browser and reads the bytes in node: one 792x612 landscape page per paper,
+  every pour on it (matched on a WORD, because the writer wraps a long name
+  and a whole-name match would fail on a card that is right), and the file
+  named for the flight. It also leaves `shots/papers-both.pdf` on disk,
+  because the one device this matters on is the one device nothing in this
+  project can drive.
+
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
 9,414 assertions green: a Penelope question answered "nothing" above a card
@@ -3837,6 +3907,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `admin.html` | **the admin page** — a desktop page beside the app that reads the engine out of `index.html` rather than copying it. See The admin half |
 | `privacy.html` | **the privacy policy** — and `consistency.js` now holds it to the code: every host `index.html` contacts must map to a service the policy names, matched by suffix so a project subdomain needs no new entry. It said Anthropic receives "the bottle name or the photograph", which was true when a lookup was all there was; asking the in-app guide a question posts the whole `tool_result` back, which can carry this person's shelf and a buddy's name and counts. Prose cannot be checked — a host in no entry can, and the table forces a DECISION when a new address appears rather than letting it ship undeclared — a static page beside the app, no sign-in, no install, added 2026-11-02 for the stores. Every claim on it was read off the code, and writing it found two defects. Deliberately NOT in `sw.js`. **And NOTHING RENDERED IT until 2026-12-12** - it had this host check and a favicon check and no colour, type or layout pass of any kind, which is how it came to sit in the app's pre-repaint palette with every link on it at 4.27:1. `admin.js` draws it now and `consistency.js` holds its `:root` to the app's. See Store work |
 | `admin.js` | **the two pages beside the app**, in a real browser. The admin page's wiring, including index.html's anchors broken on purpose - **and its CONTRAST in both themes since 2026-12-12**, which nothing measured before: every colour pass here walks `index.html`'s screens, so 4,753 lines with their own eight-token palette had none. The page is clean (147 marks, nothing below AA either way), so it is a guard rather than a repair. It asserts the gate is SHUT before measuring and fails a walk under a floor - the first run passed on 24 marks while sitting on "Not an admin". **And `privacy.html` since the same day**, at phone and desktop width: colour, the page's own type scale, sideways scroll, and the one control on it that is not set in a sentence. That page came back with four faults on its first measurement, every link on it at 4.27:1. The walk is defined ONCE above both sections - a third copy of a contrast walk in this project is the fault 30d exists for. The name understates it and the file keeps it: renaming a harness three tables point at is risk for nothing |
+| `jspdf.min.js` | **the PDF writer**, jsPDF 4.2.1 (MIT), vendored from cdnjs with its published SHA-512 verified on arrival. Loaded on demand and NOT precached, which is the barcode decoder's reason inverted: scanning happens in a shop with no signal, papers are printed at a table with one. It exists because **an installed iOS app cannot print at all** - `window.print()` is a silent no-op in a standalone web app, no dialog and no `beforeprint`, while the same document prints perfectly from Safari - so the papers are built as a real PDF and handed to the share sheet, where Print, Files and AirDrop live. The layout is the engine's (`L.PAPER_PT`, `L.pdfCols`, `L.PAPER_PALETTE`); the CONTENT is `L.hostCard` and `L.participantCard`, the same two objects the printed HTML is drawn from, through the one door `papersParts` |
 | `sw.js` | service worker, cache name bumps with the version |
 | `lookup.gs` `shelf.gs` `label.gs` `recap.gs` | the service |
 | `data.json` | the shipped catalog, ~325 products |

@@ -86,6 +86,12 @@ BURST = re.compile(r'HTTP 401|Bad credentials', re.I)
 APP = ['index.html', 'sw.js', 'manifest.json', 'data.json', 'map.json',
        'mark.png', 'icon-192.png', 'icon-512.png', 'icon-mask-192.png',
        'icon-mask-512.png', 'zxing.min.js',
+       # 2026-12-15: the PDF writer, loaded on demand. An installed iOS
+       # app cannot print at all - window.print() is a silent no-op
+       # there - so the papers are built as a PDF and handed to the
+       # share sheet, where Print and Files live. jsPDF 4.2.1, MIT,
+       # from cdnjs with its published SHA-512 verified on arrival.
+       'jspdf.min.js',
        # 2026-09-28: Cooper, greeting and offering a glass. 17KB each,
        # downscaled from the 1024px originals - the guide draws him at 110px.
        # No hat: "the hat was good for a wizard, no a man" (BZ).

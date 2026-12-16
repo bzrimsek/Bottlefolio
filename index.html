@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.79  Build 2026-12-15 10:43 PM ET
+     Version : v2.10.80  Build 2026-12-15 11:41 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.80  2026-12-15  The pouring papers are built as a real PDF on a device that cannot print.
 // v2.10.79  2026-12-15  The pouring papers carry their own Print and their own way back, inside the printed document.
 // v2.10.78  2026-12-15  The pouring papers print from the app itself, with no second window to be stranded in.
 // v2.10.77  2026-12-15  Two pours of one bottle read as eight.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.73  2026-12-14  The report a device publishes about itself, bounded.
 // v2.10.72  2026-12-14  The daily true or false question, rewritten where it was unreadable.
 // v2.10.71  2026-12-14  Column names now sit over their own columns, and the check that was supposed to prove it was vacuous twice over.
-// v2.10.70  2026-12-14  Two faults found by driving the live app signed out at phone size and at night, and the fixture gap that hid each.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.79';
-const BUILD_TIME  = '2026-12-15 10:43 PM ET';
+const APP_VERSION = '2.10.80';
+const BUILD_TIME  = '2026-12-15 11:41 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -11242,7 +11242,7 @@ L.FEATURES = [
   { term: 'Did that pour happen?', src: 'Buddies, above the tabs',
     def: 'Join me for a pour sends a text and nothing else \u2014 everyone pours whenever they get to it, so there is nothing true to log when it is sent. Proposing a pour from a bottle on the Venn sends the same text and is remembered the same way. This is the other half. It names the bottle and who you asked, with everybody ticked, and Log it writes the pour for whoever you leave ticked: only the people who actually poured get it on their record, because the ones who did not cannot see it to correct it. Not this time takes it off the list. It stops asking after a fortnight on its own, so a card nobody answers leaves rather than standing at the top of the tab being skipped.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
-    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it — INCLUDING YOU. The host card carries every answer, which is the one paper somebody tasting blind must not hold, so the host had nothing to write on as soon as anybody else was picked. Your sheet prints first, under the host card, and the rest are handed round; with nobody else picked it is the single blank sheet it always was. Your name on it is the name other people see, and it is blank if you have never set one. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record — and they keep the name YOU gave them rather than the one their account publishes, everywhere in the app, because being a buddy should not change what you call somebody. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for. Host card, Participant sheet and Both open the papers in their own window, and that window carries its own Print and its own Back to Bottlefolio. With the app installed on a phone there is no address bar anywhere \u2014 not in the app and not in the window it opens \u2014 so a sheet of papers relying on the browser\u2019s own menu had nothing to print it and no way back. Neither control reaches paper. On an iPhone, pick Landscape in the print sheet, under the paper size: Safari ignores the sideways page these are built for.' },
+    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it — INCLUDING YOU. The host card carries every answer, which is the one paper somebody tasting blind must not hold, so the host had nothing to write on as soon as anybody else was picked. Your sheet prints first, under the host card, and the rest are handed round; with nobody else picked it is the single blank sheet it always was. Your name on it is the name other people see, and it is blank if you have never set one. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record — and they keep the name YOU gave them rather than the one their account publishes, everywhere in the app, because being a buddy should not change what you call somebody. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for. Host card, Participant sheet and Both open the papers in their own window, and that window carries its own Print and its own Back to Bottlefolio \u2014 with the app installed there is no address bar anywhere, not in the app and not in the window it opens, so a sheet of papers relying on the browser\u2019s own menu had nothing to print it and no way back. Neither control reaches paper. On an iPhone or iPad with the app installed the papers come as a PDF instead, already set sideways, because an installed app cannot open a print sheet at all: share it to Print, save it to Files, or send it to yourself. Both papers are one page each either way, and what is on them is the same. In Safari rather than the installed app, pick Landscape in the print sheet under the paper size \u2014 Safari ignores the sideways page these are built for.' },
   { term: 'Yourself and your shelf', src: 'Home, below what you poured',
     def: 'The section holding the two cards that tell your taste apart from '
       + 'your collection: the radar, and the questions that shape it. '
@@ -32895,6 +32895,98 @@ L.SHEET_SAFE = ['strength', 'finish', 'finished', 'sherry', 'barrel', 'wheat',
   'release', 'still', 'proof', 'single', 'small', 'batch', 'straight',
   'bourbon', 'whiskey', 'whisky', 'scotch', 'irish', 'cask'];
 
+/* THE PAPERS' OWN PALETTE, read by BOTH renderers.
+
+   Ink on paper, and deliberately NOT the app's theme: these print, and a
+   dark theme on a sheet of paper is wrong whatever the phone says. It is
+   here rather than in the stylesheet because the PDF needs the same six
+   colours and a second copy of a palette is how two renderings of one
+   document come to disagree (30d). */
+L.PAPER_PALETTE = {
+  ink: '#241f1b', paper: '#f0ebe3', rule: '#b9ada0',
+  soft: '#6b5f54', gold: '#8a6a28', faint: '#7d7268',
+};
+
+/* A hex as the three numbers a PDF wants. */
+L.rgbOf = function (hex) {
+  const h = String(hex || '').replace('#', '');
+  if (h.length !== 6) return null;
+  const n = parseInt(h, 16);
+  return isNaN(n) ? null : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+
+/* THE PAPERS AS A PDF: the page, the columns, the file and the road.
+
+   An installed iOS app cannot print AT ALL - window.print() is a silent
+   no-op there, no dialog and no beforeprint event, while the same document
+   prints perfectly from Safari ("back button works but the print button
+   does not"). Apple exposes no print from a standalone web app, so no
+   amount of calling it differently helps. The road that works is a real
+   PDF handed to the share sheet, where Print, Files and AirDrop all live.
+
+   WHAT IS IN THE PDF IS NOT DECIDED AGAIN HERE. It is drawn from the same
+   L.hostCard and L.participantCard the printed HTML is drawn from, so the
+   two can never disagree about what a paper says (30d). Only the GEOMETRY
+   is new, because a browser sizes a table for itself and a PDF has to be
+   told. */
+
+/* Landscape Letter in points, with the same 12mm margin the HTML asks for.
+   Points because a PDF is points: 792 x 612 is Letter turned sideways. */
+L.PAPER_PT = { w: 792, h: 612, m: 34 };
+
+/* HOW WIDE EACH COLUMN IS, as a share of the content width.
+
+   The HTML lets the browser size these and it does it well; a PDF has no
+   such help, so the shares are declared. They are not arbitrary - they are
+   the shape of the content: a letter is one character, a proof is three
+   digits, and the four tasting columns are sentences and take the rest.
+   Stated as shares rather than points so the one sum that matters - the
+   columns fill the page exactly - holds at any page size. */
+L.PDF_COLS = {
+  host: [18, 150, 38, 78, 100, 110, 115, 115],
+  sheet: [18, 120, 140, 140, 140, 83, 83],
+};
+L.pdfCols = function (which, width) {
+  const share = L.PDF_COLS[which === 'host' ? 'host' : 'sheet'];
+  const total = share.reduce((a, b) => a + b, 0);
+  const w = Number(width) || 0;
+  const out = share.map(x => x / total * w);
+  /* THE LAST COLUMN TAKES THE ROUNDING, so the table ends exactly on the
+     margin rather than a fraction of a point inside or outside it - a
+     visible notch at the corner of a ruled grid. */
+  const sum = out.slice(0, -1).reduce((a, b) => a + b, 0);
+  out[out.length - 1] = w - sum;
+  return out;
+};
+
+/* WHAT THE FILE IS CALLED, because a share sheet shows the file name and
+   "document.pdf" tells nobody which flight they are holding. */
+L.pdfName = function (title, which) {
+  const what = which === 'host' ? 'host card'
+    : which === 'sheet' ? 'sheet' : 'papers';
+  const base = String(title || 'flight').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+  return (base || 'flight') + '-' + what.replace(/ /g, '-') + '.pdf';
+};
+
+/* WHICH ROAD THE PAPERS TAKE TO A PRINTER ON THIS DEVICE.
+
+   `share` where the device cannot print at all and can share a file: an
+   installed Apple app. `window` everywhere else, which is the road that
+   has always worked and that the page-count harness grades.
+
+   IT IS NOT "IS THIS AN IPHONE". Safari on the same phone prints fine, so
+   the test is the INSTALLED app - display-mode: standalone, or Apple\u2019s
+   own navigator.standalone - and only then on Apple, because an installed
+   Android app prints normally and must not be moved off the road that
+   works. With no file sharing there is nothing better than the window, so
+   it says window and the window\u2019s own note explains itself. */
+L.papersWay = function (ua, touch, standalone, canShare) {
+  if (!standalone) return 'window';
+  if (!L.appleDevice(ua, touch)) return 'window';
+  return canShare ? 'share' : 'window';
+};
+
 /* WHO GETS A SHEET, which is NOT the question flightGuestNames answers. That
    one says who was THERE and goes on the record; this one says how many
    pieces of paper come out of the printer, and the host is at their own
@@ -49221,13 +49313,11 @@ function papersBar() {
 
 function papersCss(host, part, esc) {
   return `<style>
-    /* THE PAPERS' OWN PALETTE, declared once. Ink on paper, and
-       deliberately NOT the app's theme: these print, and a dark theme on a
-       sheet of paper is wrong whatever the phone says. It was written out
-       twelve times across six colours, which is the debt the hex ratchet
-       exists to collect - six now, and a colour moves in one place. */
-    :root { --pp-ink: #241f1b; --pp-paper: #f0ebe3; --pp-rule: #b9ada0;
-            --pp-soft: #6b5f54; --pp-gold: #8a6a28; --pp-faint: #7d7268 }
+    /* THE PAPERS' OWN PALETTE, from L.PAPER_PALETTE - the one copy the
+       PDF reads too. It was written out twelve times across six colours,
+       which is the debt the hex ratchet exists to collect. */
+    :root { ${Object.keys(L.PAPER_PALETTE).map(k => '--pp-' + k + ': '
+            + L.PAPER_PALETTE[k]).join('; ')} }
     /* LANDSCAPE, AND ONE PAGE (BZ, 2026-09-20). Both papers are things you
        hold while pouring, and the tables are wide and short - which is the
        shape of a page turned sideways, not a page standing up. */
@@ -49300,12 +49390,18 @@ function papersCss(host, part, esc) {
   </style>`;
 }
 
-function tastingPapers(f, which) {
-  const esc = L.escHtml;
+/* WHAT BOTH PAPERS ARE MADE OF, and the one guard in front of them.
+
+   TWO RENDERERS ASK THIS NOW - the printed HTML and the PDF - and the leak
+   guard is the reason it is one door rather than five lines written twice
+   (30d). A sheet naming a guest who gives the flight away must not print,
+   and a second road to the same papers that forgot to ask would be a hole
+   straight through it. Answers null where nothing may be printed, having
+   said why. */
+function papersParts(f, which) {
   const names = flightGuestNames(f);
   const host = L.hostCard(f, S.catalog, names);
   const part = L.participantCard(f, S.catalog);
-
   /* WHO THE PAPER IS FOR, host included - and through the leak guard with
      everybody else, because a host called Weller at a Weller flight gives the
      answer away exactly as a guest of that name would. */
@@ -49315,6 +49411,16 @@ function tastingPapers(f, which) {
     toast('Not printed: the sheet names ' + leaks[0]);
     return null;
   }
+  return { host: host, part: part, sheetFor: sheetFor };
+}
+
+function tastingPapers(f, which) {
+  const esc = L.escHtml;
+  const made = papersParts(f, which);
+  if (!made) return null;
+  const host = made.host;
+  const part = made.part;
+  const sheetFor = made.sheetFor;
 
   const css = papersCss(host, part, esc);
 
@@ -49365,6 +49471,305 @@ function tastingPapers(f, which) {
     + '<title>' + esc(f.title) + '</title>' + css + papersBar() + body;
 }
 
+/* THE PDF WRITER, loaded on demand like the barcode decoder.
+
+   Not precached by sw.js, and for the same reason the decoder IS: scanning
+   happens in a shop with no signal, and papers are printed at a table with
+   one. 410KB nobody who never prints should download. */
+let _jspdf = null;
+function loadJspdf() {
+  if (_jspdf) return Promise.resolve(_jspdf);
+  const here = window.jspdf && window.jspdf.jsPDF;
+  if (here) { _jspdf = here; return Promise.resolve(_jspdf); }
+  return new Promise((resolve, reject) => {
+    const t = document.createElement('script');
+    t.src = './jspdf.min.js';
+    t.onload = () => {
+      _jspdf = window.jspdf && window.jspdf.jsPDF;
+      if (_jspdf) resolve(_jspdf); else reject(new Error('no PDF writer'));
+    };
+    t.onerror = () => reject(new Error('no PDF writer'));
+    document.head.appendChild(t);
+  });
+}
+
+/* ONE RULED TABLE, for both papers.
+
+   A cell is a string, or a list of [text, style] runs where the styles
+   differ inside one cell - a bottle name in bold above its note in italic,
+   which is what the HTML draws with <b> and <i>. The wrapping is the
+   writer's own, so it uses the real font metrics rather than a guess at
+   them: that is the whole reason a library is loaded for this instead of a
+   PDF being written out by hand. */
+function pdfGrid(d, g) {
+  const P = L.PAPER_PALETTE;
+  const rule = L.rgbOf(P.rule);
+  const ink = L.rgbOf(P.ink);
+  const paper = L.rgbOf(P.paper);
+  let y = g.y;
+  const runsOf = cell => (Array.isArray(cell) ? cell
+    : [[cell == null ? '' : cell, 'normal']]);
+  const lay = (cells, size) => cells.map((cell, i) => {
+    const out = [];
+    runsOf(cell).forEach(run => {
+      d.setFont('times', run[1]);
+      d.setFontSize(size);
+      d.splitTextToSize(String(run[0]), g.cols[i] - 4)
+        .forEach(t => out.push([t, run[1]]));
+    });
+    return out;
+  });
+  const put = (laid, size, fill, minH) => {
+    const lead = size * 1.15;
+    const h = Math.max(minH || 0,
+      laid.reduce((m, ls) => Math.max(m, ls.length), 1) * lead + 4);
+    let x = g.x;
+    laid.forEach((ls, i) => {
+      if (fill) {
+        d.setFillColor(paper[0], paper[1], paper[2]);
+        d.rect(x, y, g.cols[i], h, 'F');
+      }
+      d.setLineWidth(0.4);
+      d.setDrawColor(rule[0], rule[1], rule[2]);
+      d.rect(x, y, g.cols[i], h, 'S');
+      d.setTextColor(ink[0], ink[1], ink[2]);
+      ls.forEach((pair, k) => {
+        d.setFont('times', pair[1]);
+        d.setFontSize(size);
+        d.text(pair[0], x + 2, y + lead * (k + 1));
+      });
+      x += g.cols[i];
+    });
+    y += h;
+  };
+  put(lay(g.head, g.headSize), g.headSize, true, 0);
+  g.rows.forEach(r => put(lay(r, g.size), g.size, false, g.minRow));
+  return y;
+}
+
+/* A HEADING BLOCK: the title, the uppercase givens, the italic premise.
+   Answers the y the page has reached, so what follows does not guess. */
+function pdfHead(d, y, bits) {
+  const G = L.PAPER_PT;
+  const P = L.PAPER_PALETTE;
+  const ink = L.rgbOf(P.ink);
+  const gold = L.rgbOf(P.gold);
+  const soft = L.rgbOf(P.soft);
+  const wide = G.w - G.m * 2;
+  d.setFont('times', 'bold');
+  d.setFontSize(14);
+  d.setTextColor(ink[0], ink[1], ink[2]);
+  d.text(String(bits.title || ''), G.m, y);
+  y += 14;
+  d.setFont('times', 'normal');
+  d.setFontSize(8.5);
+  d.setTextColor(gold[0], gold[1], gold[2]);
+  (bits.given || []).filter(Boolean).forEach(t => {
+    d.splitTextToSize(String(t).toUpperCase(), wide)
+      .forEach(line => { d.text(line, G.m, y); y += 10.5; });
+  });
+  if (bits.sub) {
+    d.setFont('times', 'italic');
+    d.setFontSize(9);
+    d.setTextColor(soft[0], soft[1], soft[2]);
+    d.splitTextToSize(String(bits.sub), wide)
+      .forEach(line => { d.text(line, G.m, y); y += 11; });
+  }
+  return y + 4;
+}
+
+/* The line at the foot of both papers: the pour, the care note, the
+   copyright - the same three L.COPYRIGHT and careLine draw in the HTML. */
+function pdfCare(d, care) {
+  const G = L.PAPER_PT;
+  const faint = L.rgbOf(L.PAPER_PALETTE.faint);
+  d.setFont('times', 'normal');
+  d.setFontSize(6.5);
+  d.setTextColor(faint[0], faint[1], faint[2]);
+  d.text(care.pour + ' \u2014 ' + care.line + ' \u00b7 ' + L.COPYRIGHT,
+    G.m, G.h - G.m + 8);
+}
+
+/* THE HOST CARD, as a page. Same eight columns, same order, same content
+   as the printed HTML - it is drawn from the same L.hostCard object. */
+function pdfHostPage(d, host) {
+  const G = L.PAPER_PT;
+  const P = L.PAPER_PALETTE;
+  const soft = L.rgbOf(P.soft);
+  const wide = G.w - G.m * 2;
+  let y = pdfHead(d, G.m + 12, {
+    title: host.title,
+    given: [host.tag, host.who ? 'Pouring for ' + host.who : ''],
+    sub: host.premise,
+  });
+  y = pdfGrid(d, {
+    x: G.m, y: y, cols: L.pdfCols('host', wide), headSize: 8.5, size: 7.5,
+    head: ['', 'Bottle', 'Proof', 'Wood', 'Color', 'Nose', 'Palate',
+      'Finish'],
+    rows: host.pours.map(pr => [pr.letter,
+      [[pr.bottle, 'bold']].concat(pr.note ? [[pr.note, 'italic']] : []),
+      pr.proof, pr.wood, pr.colour, pr.nose, pr.palate, pr.finish]),
+  });
+  d.setFont('times', 'italic');
+  d.setFontSize(8);
+  d.setTextColor(soft[0], soft[1], soft[2]);
+  y += 12;
+  d.text('Color, nose, palate and finish are prompts \u2014 say them after '
+    + 'the room speaks, never before.', G.m, y);
+  if (host.why.length) {
+    y += 13;
+    d.setFont('times', 'bold');
+    d.setFontSize(7.5);
+    d.text('WHY IT IS BUILT THIS WAY', G.m, y);
+    d.setFont('times', 'normal');
+    host.why.forEach(w => {
+      d.splitTextToSize('\u00b7 ' + w, wide - 6).forEach(line => {
+        y += 9;
+        d.text(line, G.m + 4, y);
+      });
+    });
+  }
+  pdfCare(d, host.care);
+  return y;
+}
+
+/* ONE PARTICIPANT SHEET, named. Everybody at the table gets their own, the
+   same as the HTML - which is why this takes one name and the caller walks
+   the list rather than this drawing a stack. */
+function pdfSheetPage(d, part, name) {
+  const G = L.PAPER_PT;
+  const P = L.PAPER_PALETTE;
+  const soft = L.rgbOf(P.soft);
+  const wide = G.w - G.m * 2;
+  const cols = part.columns;
+  let y = pdfHead(d, G.m + 12, {
+    title: part.title,
+    given: [name || '', part.given],
+    sub: part.theme,
+  });
+  y = pdfColourStrip(d, y, wide);
+  /* THE WRITING ROWS TAKE WHAT IS LEFT, divided. A sheet is a thing you
+     write on, so the rows are as tall as the page allows rather than a
+     fixed height that leaves a gap on a short flight and spills on a long
+     one - which is the same sum the HTML does with a computed row height. */
+  const headH = 8.5 * 1.15 + 4;
+  const promptH = 7.5 * 1.15 * 3 + 4;
+  const foot = 34;
+  const room = G.h - G.m - foot - y - headH - promptH;
+  const rows = Math.max(1, part.rows.length);
+  y = pdfGrid(d, {
+    x: G.m, y: y, cols: L.pdfCols('sheet', wide), headSize: 8.5, size: 7.5,
+    minRow: Math.max(18, room / rows),
+    head: ['', 'Color', 'Nose', 'Palate', 'Finish', cols[0][0], cols[1][0]],
+    rows: [[[['', 'normal']], [[part.prompts.colour, 'italic']],
+      [[part.prompts.nose, 'italic']], [[part.prompts.palate, 'italic']],
+      [[part.prompts.finish, 'italic']], [[cols[0][1], 'italic']],
+      [[cols[1][1], 'italic']]]]
+      .concat(part.rows.map(r => [r.letter, '', '', '', '', '', ''])),
+  });
+  d.setFont('times', 'italic');
+  d.setFontSize(8);
+  d.setTextColor(soft[0], soft[1], soft[2]);
+  d.splitTextToSize('Look, then smell, then taste, then wait. Fill the '
+    + 'color box before you nose it. A defensible wrong answer beats a '
+    + 'blank.', wide).forEach(line => { y += 10; d.text(line, G.m, y); });
+  pdfCare(d, part.care);
+  return y;
+}
+
+/* THE COLOUR SCALE, as swatches. One column per step, the way the HTML
+   draws it, so a scale that grows stays the width of the table. */
+function pdfColourStrip(d, y, wide) {
+  const steps = L.COLOUR_SCALE;
+  const w = wide / steps.length;
+  const faint = L.rgbOf(L.PAPER_PALETTE.faint);
+  steps.forEach((c, i) => {
+    const rgb = L.rgbOf(c.hex);
+    if (!rgb) return;
+    d.setFillColor(rgb[0], rgb[1], rgb[2]);
+    d.rect(L.PAPER_PT.m + i * w + 0.8, y, w - 1.6, 13, 'F');
+  });
+  d.setFont('times', 'normal');
+  d.setFontSize(4.6);
+  d.setTextColor(faint[0], faint[1], faint[2]);
+  steps.forEach((c, i) => {
+    d.splitTextToSize(c.name, w - 1).forEach((t, k) => {
+      d.text(t, L.PAPER_PT.m + i * w + w / 2, y + 18 + k * 5,
+        { align: 'center' });
+    });
+  });
+  return y + 30;
+}
+
+/* WHICH ROAD THIS DEVICE TAKES, asked of the live device in ONE place.
+
+   L.papersWay is the rule and the suite tests it; this is the three
+   readings it needs. `navigator.standalone` is Apple's own and predates
+   display-mode by years, so both are asked. */
+function papersWayNow() {
+  const stand = (window.matchMedia
+    && window.matchMedia('(display-mode: standalone)').matches)
+    || navigator.standalone === true;
+  const canShare = typeof navigator.canShare === 'function'
+    && typeof navigator.share === 'function';
+  return L.papersWay(navigator.userAgent, navigator.maxTouchPoints > 0,
+    stand, canShare);
+}
+
+/* THE PAPERS AS A PDF, one page each, from the same two cards the printed
+   HTML is built from (see papersParts). Answers null where the leak guard
+   refused, having already said so. */
+async function papersDoc(f, which) {
+  const made = papersParts(f, which);
+  if (!made) return null;
+  const JsPDF = await loadJspdf();
+  /* THE PAGE IS L.PAPER_PT AND NOTHING ELSE. Asking for `letter` and
+     `landscape` here was a SECOND declaration of the page beside the one the
+     layout measures from: a mutant that shrank L.PAPER_PT left the real page
+     792x612 and simply put the table off the bottom of it, with every check
+     green. The box and the ruler are one number now. */
+  /* `landscape` BESIDE THE SIZE, because jsPDF SWAPS an array format to
+     satisfy the orientation and portrait is its default: [792, 612] came
+     back as a 612x792 page standing up. It is not a second declaration of
+     the size - it says which of the two numbers is the width. */
+  const d = new JsPDF({ unit: 'pt', orientation: 'landscape',
+    format: [L.PAPER_PT.w, L.PAPER_PT.h] });
+  d.setProperties({ title: f.title });
+  let first = true;
+  const page = () => { if (!first) d.addPage(); first = false; };
+  if (which !== 'sheet') { page(); pdfHostPage(d, made.host); }
+  if (which !== 'host') {
+    made.sheetFor.forEach(n => { page(); pdfSheetPage(d, made.part, n); });
+  }
+  return d;
+}
+
+/* HANDS THE PAPERS TO THE DEVICE, where printing them is not ours to do.
+
+   THROUGH saveFile, WHICH ALREADY IS THIS DOOR. A first version wrote its
+   own share-then-anchor here and consistency.js caught it as a second way
+   out with a file - correctly: saveFile asks L.saveRoute, shares where the
+   platform can, falls back to an anchor, has a route for an installed app
+   that cannot present a download at all, and LOGS WHICH ROUTE A REAL DEVICE
+   TOOK, which is the one thing that can be known about a platform nothing
+   here can test. Find the file, not just the function.
+
+   On an installed iOS app the share sheet is the road: Print, Files,
+   AirDrop and Mail all live in it, and printing is the one thing the app
+   itself cannot do. */
+async function sharePapers(f, which) {
+  let d = null;
+  try {
+    d = await papersDoc(f, which);
+  } catch (e) {
+    toast('Could not build the papers: ' + ((e && e.message) || 'no writer'));
+    appLog('papers: building the PDF failed: ' + (e && e.message));
+    return;
+  }
+  if (!d) return;
+  saveFile(L.pdfName(f.title, which), d.output('blob'));
+}
+
 /* Opens a document of our own in its own window, carrying its own controls.
 
    A SECOND WINDOW IS RIGHT AND A BLANK ONE IS A DEAD END. The papers have
@@ -49404,7 +49809,18 @@ function showPapers(f) {
        print sheet - so the sheet says where to find it rather than leaving
        him to wonder why a wide table came out standing up ("the papers need to default to printing landscape if
        possible"). */
-    if (L.appleDevice(navigator.userAgent, navigator.maxTouchPoints > 0)) {
+    const way = papersWayNow();
+    if (way === 'share') {
+      /* THE INSTALLED APP CANNOT PRINT AT ALL, so saying "pick Landscape"
+         would be advice about a sheet that never opens. The papers come as
+         a PDF instead, already sideways, and the share sheet is where Print
+         lives. */
+      m.appendChild(el('div', 'looknote warn2',
+        'An installed app cannot open a print sheet, so these come as a PDF '
+        + 'already set sideways. Share it to Print, save it to Files, or '
+        + 'send it to yourself.'));
+    } else if (L.appleDevice(navigator.userAgent,
+      navigator.maxTouchPoints > 0)) {
       m.appendChild(el('div', 'looknote warn2',
         'These are built to print sideways. Safari ignores that, so pick '
         + 'Landscape in its print sheet — under the paper size.'));
@@ -49422,6 +49838,7 @@ function showPapers(f) {
       const b = el('button', 'btn wide', label);
       b.style.marginTop = '9px';
       b.onclick = () => {
+        if (way === 'share') { sharePapers(f, which); return; }
         const html = tastingPapers(f, which);
         if (!html) return;
         printDoc(html);
@@ -72455,7 +72872,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.79</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.80</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

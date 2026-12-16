@@ -306,6 +306,93 @@ const failures = [];
     void topPrinted;
   }
 
+  /* AND THE PDF, which is the only road an installed iOS app has.
+
+     window.print() is a silent no-op in a standalone web app - no dialog,
+     no beforeprint - while the same document prints perfectly from Safari,
+     so Apple exposes no printing there at all. The papers are built as a
+     real PDF and handed to the share sheet, where Print, Files and AirDrop
+     live. Nothing else in this project reads a PDF the APP produced: the
+     pages above are printed by Chromium from the HTML. */
+  {
+    const say = [];
+    const got = await page.evaluate(async () => {
+      const f = allFlights()[0];
+      const out = { flight: f.title, pours: (f.core || []).map(p => p.k) };
+      const made = papersParts(f, 'both');
+      out.bottles = made ? made.host.pours.map(p => p.bottle) : [];
+      out.sheets = made ? made.sheetFor.length : 0;
+      const one = await papersDoc(f, 'host');
+      const both = await papersDoc(f, 'both');
+      out.hostUri = one.output('datauristring');
+      out.bothUri = both.output('datauristring');
+      out.name = L.pdfName(f.title, 'host');
+      return out;
+    });
+
+    const bytes = uri => Buffer.from(
+      String(uri).replace(/^data:[^,]*,/, ''), 'base64').toString('latin1');
+    const host = bytes(got.hostUri);
+    const both = bytes(got.bothUri);
+    const pagesIn = t => (t.match(/\/Type\s*\/Page[^s]/g) || []).length;
+    /* THE WHOLE POINT OF THESE PAPERS IS ONE PAGE EACH, which is what the
+       HTML half above measures too - a host card that spills puts the end
+       of the reasoning, the part you read while pouring, on sheet two. */
+    if (pagesIn(host) !== 1) {
+      say.push('the host card PDF is ' + pagesIn(host) + ' pages, not 1');
+    }
+    const want = 1 + got.sheets;
+    if (pagesIn(both) !== want) {
+      say.push('both papers came to ' + pagesIn(both) + ' pages, not '
+        + want + ' (a host card and ' + got.sheets + ' sheet(s))');
+    }
+    /* LANDSCAPE LETTER. A wide short table on a page standing up is the
+       fault @page size has always been asking to avoid. */
+    const box = host.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/);
+    if (!box) {
+      say.push('the host card PDF declares no page size');
+    } else if (Math.round(+box[1]) !== 792 || Math.round(+box[2]) !== 612) {
+      say.push('the host card PDF is ' + Math.round(+box[1]) + 'x'
+        + Math.round(+box[2]) + 'pt, not 792x612 landscape Letter');
+    }
+    /* EVERY POUR IS ON IT. Measured on a WORD rather than the whole name,
+       because the writer wraps a long bottle name across lines and a
+       substring match would then fail on a card that is perfectly right. */
+    const text = (host.match(/\(((?:\\.|[^\\()])*)\)/g) || [])
+      .join(' ').replace(/[\\()]/g, '');
+    const missing = got.bottles.map(b => {
+      const word = String(b).split(/[^A-Za-z0-9]+/)
+        .filter(w => w.length >= 4)
+        .sort((x, y) => y.length - x.length)[0];
+      return word && text.indexOf(word) < 0 ? b : null;
+    }).filter(Boolean);
+    if (!got.bottles.length) {
+      say.push('the flight driven has no pours, so the PDF proves nothing');
+    } else if (missing.length) {
+      say.push(missing.length + ' of ' + got.bottles.length + ' pours are '
+        + 'not in the host card PDF: ' + missing.slice(0, 3).join('; '));
+    }
+    if (!/\.pdf$/.test(got.name) || /^-|^\.pdf/.test(got.name)) {
+      say.push('the file is called "' + got.name + '"');
+    }
+    /* AND IT IS LEFT ON DISK TO BE LOOKED AT. Nothing else here produces
+       something a person can open, and the one device this matters on is
+       the one device nothing in this project can drive. */
+    try {
+      fs.mkdirSync(path.join(dir, 'shots'), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'shots', 'papers-both.pdf'),
+        Buffer.from(String(got.bothUri).replace(/^data:[^,]*,/, ''),
+          'base64'));
+    } catch (e) { /* an artifact, never a reason to fail the check */ }
+    if (say.length) say.forEach(x => failures.push(x));
+    else {
+      console.log('  \u00b7 the papers build as a real PDF: '
+        + Math.round(host.length / 1024) + 'KB, one 792x612 page, all '
+        + got.bottles.length + ' pours on it, ' + want
+        + ' pages for both, named ' + got.name);
+    }
+  }
+
   await browser.close();
   console.log('  \u00b7 ' + printed + ' papers printed'
     + (everything ? '' : ' (a sample \u2014 --all for every flight)')
