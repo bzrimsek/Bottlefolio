@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,009 assertions
+node killer-bs-test.js    # 10,016 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 168 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -3730,11 +3730,18 @@ words were one fault.
   less than it; the branch was green on a build that printed the app. Found
   by printing what was measured rather than reasoning about it, which is
   this file's standing advice about a mutant that will not fire.
-- **AND LANDSCAPE IS STILL SAFARI'S TO GIVE.** WebKit has ignored
-  `@page { size: }` since Safari 11, so the sheet says to pick Landscape
-  under the paper size. Nothing about where the printing happens changes
-  that, and claiming it would be the kind of lie a comment cannot be caught
-  in.
+- **AND A CHARACTER THE PDF FONTS CANNOT CARRY LOSES THE WHOLE LINE.** The
+  base-14 fonts are WinAnsiEncoded and jsPDF DROPS a string holding anything
+  else rather than drawing it with a gap — so one `≈` in the host card's own
+  *"≈5 standard drinks each"* took that sentence off **every host card**, and
+  the paper that says how much somebody is drinking said nothing. Found by
+  the walk asking the PDF for its drinking line rather than the HTML's.
+  `L.pdfSafe` is the one door every drawn string folds through, and **only
+  what fails is normalised**: decomposing the whole string first took the
+  accent off *café*, which WinAnsi carries perfectly well. Measured on the
+  real data — 824 catalogue entries and 41 flights hold exactly **three**
+  characters WinAnsi cannot carry — so it folds almost nothing today and
+  guards the next import that does.
 
 **AN INSTALLED iOS APP CANNOT PRINT AT ALL, AND THREE BUILDS WENT LOOKING
 FOR A PRINT CALL THAT WOULD WORK** (2026-12-15, *"back button works but the
@@ -3749,11 +3756,20 @@ the first two fixes were both calls: one from a timer, one from a tap.
   scripting and the window were all fine and printing alone was absent. A
   symptom that separates two controls separates two causes.
 - **THE ROAD IS A REAL PDF HANDED TO THE SHARE SHEET**, where Print, Files
-  and AirDrop live. `L.papersWay` is the decision and **it is not "is this an
-  iPhone"**: Safari on the same phone prints, so the test is the INSTALLED
-  app — `display-mode: standalone` or Apple's own `navigator.standalone` —
-  and only then on Apple, because an installed Android app prints normally
-  and must not be moved off the road that works.
+  and AirDrop live. It shipped as a THIRD road behind a `papersWay` door, which
+  asked whether this was the installed app and only then whether it was
+  Apple — the window still printed everywhere else. **That door is gone and
+  there is ONE road now** (2026-12-16, *"just make the switch"*), and the
+  measurement is why: landscape stops being Safari's to give, since WebKit
+  has ignored `@page { size: }` since Safari 11 and a PDF is 792x612 before
+  it leaves the app; and on synthetic flights the PDF holds one page per
+  paper to **sixteen** pours where the HTML road spilled to two at **eight**.
+  A door with one answer is not a decision, so it was deleted rather than
+  stubbed, and `tastingPapers`, `papersCss`, `papersBar`, `printDoc`,
+  `participantSheet`, `colourStrip` and `careLine` went with it — 13KB of
+  screen code reachable by nothing, plus the four engine doors only they
+  had asked - an HTML escaper, a row height, a reasoning size and the
+  numbers behind the last two.
 - **A LIBRARY, NOT A HAND-WRITTEN PDF.** jsPDF 4.2.1 (MIT), vendored from
   cdnjs with its published SHA-512 verified on arrival, loaded on demand and
   NOT precached — which is the barcode decoder's reason inverted: scanning

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.81  Build 2026-12-16 09:58 AM ET
+     Version : v2.10.82  Build 2026-12-16 11:08 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.82  2026-12-16  The papers take ONE road on every device now and it is the PDF.
 // v2.10.81  2026-12-16  The pouring papers fit the page, which a page count could not see.
 // v2.10.80  2026-12-15  The pouring papers are built as a real PDF on a device that cannot print.
 // v2.10.79  2026-12-15  The pouring papers carry their own Print and their own way back, inside the printed document.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.75  2026-12-14  Whose shelf is in this browser, settled before anything can push.
 // v2.10.74  2026-12-14  The two account check runs on every build, and says what it caught.
 // v2.10.73  2026-12-14  The report a device publishes about itself, bounded.
-// v2.10.72  2026-12-14  The daily true or false question, rewritten where it was unreadable.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.81';
-const BUILD_TIME  = '2026-12-16 09:58 AM ET';
+const APP_VERSION = '2.10.82';
+const BUILD_TIME  = '2026-12-16 11:08 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -7332,7 +7332,7 @@ L.parseLookup = function (raw, opts) {
   out.sub = sub && L.TYPES.indexOf(sub.toLowerCase()) >= 0 ? sub.toLowerCase() : null;
   out.style = str(raw.style, 40);
   out.age = num(raw.age, 1, 80);
-  out.msrp = num(raw.msrp || raw.price, 1, 100000);
+  out.msrp = num(L.priceFrom(raw.msrp || raw.price), 1, 100000);
   /* L.cleanFinish is the one finish rule (a wood or a wine; it also rejects
      a sentence, e.g. a shop's finish NOTE landing in the cask field).
      `fin` only; `finish` is a sensory column, carried below. */
@@ -11234,7 +11234,7 @@ L.FEATURES = [
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Lineup', src: 'Taste, under the title',
-    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card reads it once and every bottling on it is held from the start; Type the list is the same sheet with nothing filled in, for a card a bar reads out or one that arrived as text. Either way what the card holds is an editable list of names, one a line, so a misread name is corrected and a missing one added before anything is written rather than by starting over, so a score given on day 7 lands on the real whisky rather than on a name you had to type. What each one is sits under that list, a line a bottling, and holds the three things a blind glass is guessed on — its type, its proof and its price. A photograph fills them in where the card printed them, and you can change any of them or fill one the card never said, because a guess is graded against these and a figure read wrongly marks you wrong on a glass you called right. A box left empty says nothing rather than storing a blank, and the app fills what it can from its own library for a bottling it recognises. Names are edited in the list above, not here. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Guess before each reveal picks which of Type, Proof and Price each blind glass asks you for before it says what it is \u2014 the three are off unless you turn them on, they are greyed when Blind is off since a guess about a name already on the row is not a guess, and the reveal then tells you how close you were and the card keeps a running tally. Proof is answered in the five bands the app filters by rather than to the point, and Price is judged against the maker\u2019s price within $10 either way; a bottling the app holds no price for leaves that guess unjudged rather than counting it wrong, so the tally counts only what could be judged. What you make of it is asked on that same blind sheet, beside the guesses \u2014 the five rungs are there before the name is, because an opinion formed after you know what you are drinking is an opinion about the label. It is not a guess and is not tallied: there is no right answer. The reveal still draws the rungs, with yours marked, so you can change your mind \u2014 a blind glass is often a bottling nobody owns, and that sheet is then the only door its score has. A glass is always the CARD\u2019S bottle and is never logged against your shelf, because a card row carrying a name you also own is a coincidence rather than the same bottle; where you do own one the reveal says so and offers Pour yours, which pours YOUR bottle as its own separate pour. What you guessed is yours, like your score and your note. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. The reveal also says whether the bottling is one you own and which buddies hold it, which is the question a blind glass leaves hanging - it is read off your shelf and the shelves they have shared, and it says nothing at all when nobody has it. Back to the lineup sits at the foot of that sheet, because it is the longest one here — the verdict, the five rungs, Want and a note box — and its only way out was the × at the very top, so writing a note meant scrolling back up to leave. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses. Edit the card reopens that same sheet on a lineup already running, because a card is read by a machine from a photograph and is sometimes wrong — a name misread, a bottling missed, a pace that turned out not to suit. Everything moves, the card included, and a glass you have already poured moves with it: progress is kept by slot number, so a bottling still on the card keeps its record at its new place and one you take off loses it. Nothing already drunk is re-judged, because a glass is graded against the facts the pour itself carries. The row above the card holds the cards you are drinking, each its own chip, and + for a new one; with none running the page opens on Create a lineup instead. A card leaves the row the moment its last glass is poured and joins History, the list down the page under whatever you are drinking now \u2014 each finished card a row saying how many glasses it held and when it started, which opens under its own row and closes again, so reading an old card never takes the running one off the screen. A lineup with a glass left also draws a card on Home, above the shelf\u2019s story, because an advent calendar is drunk a day at a time and the first screen said nothing about it; the card names no whisky on a blind lineup, so the thing that tells you a glass is waiting cannot spoil it. And a glass in Recent pours opens the glass it was, where its score and note are \u2014 a lineup pour carries no bottle of yours to open, so those rows did nothing at all. Start over puts the whole lineup down for good, on every device and for everybody you shared it with; what you have already poured stays in your history as the pours out that they were. Both are drawn only on a lineup you built — somebody else’s is theirs.' },
+    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card reads it once and every bottling on it is held from the start; Type the list is the same sheet with nothing filled in, for a card a bar reads out or one that arrived as text. Either way what the card holds is an editable list of names, one a line, so a misread name is corrected and a missing one added before anything is written rather than by starting over, so a score given on day 7 lands on the real whisky rather than on a name you had to type. What each one is sits under that list, a line a bottling, and holds the three things a blind glass is guessed on — its type, its proof and its price. A photograph fills them in where the card printed them, and you can change any of them or fill one the card never said, because a guess is graded against these and a figure read wrongly marks you wrong on a glass you called right. A box left empty says nothing rather than storing a blank, and the app fills what it can from its own library for a bottling it recognises. A line under the heading says what the card holds, field by field \u2014 type on 12, proof on 12, price on 0 of 12 \u2014 because a blank Price box reads as the app having failed and is as often the card: a price is read only where one is printed beside that bottling and is never estimated, since you are graded against it. Most calendars print none. Each line carries a \u00d7 that takes that bottling off the card, because deleting a line of text in the box above is not how a row comes off a list. Names themselves are edited in that box. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Guess before each reveal picks which of Type, Proof and Price each blind glass asks you for before it says what it is \u2014 the three are off unless you turn them on, they are greyed when Blind is off since a guess about a name already on the row is not a guess, and the reveal then tells you how close you were and the card keeps a running tally. Proof is answered in the five bands the app filters by rather than to the point, and Price is judged against the maker\u2019s price within $10 either way; a bottling the app holds no price for leaves that guess unjudged rather than counting it wrong, so the tally counts only what could be judged. What you make of it is asked on that same blind sheet, beside the guesses \u2014 the five rungs are there before the name is, because an opinion formed after you know what you are drinking is an opinion about the label. It is not a guess and is not tallied: there is no right answer. The reveal still draws the rungs, with yours marked, so you can change your mind \u2014 a blind glass is often a bottling nobody owns, and that sheet is then the only door its score has. A glass is always the CARD\u2019S bottle and is never logged against your shelf, because a card row carrying a name you also own is a coincidence rather than the same bottle; where you do own one the reveal says so and offers Pour yours, which pours YOUR bottle as its own separate pour. What you guessed is yours, like your score and your note. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. The reveal also says whether the bottling is one you own and which buddies hold it, which is the question a blind glass leaves hanging - it is read off your shelf and the shelves they have shared, and it says nothing at all when nobody has it. Back to the lineup sits at the foot of that sheet, because it is the longest one here — the verdict, the five rungs, Want and a note box — and its only way out was the × at the very top, so writing a note meant scrolling back up to leave. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses. Edit the card reopens that same sheet on a lineup already running, because a card is read by a machine from a photograph and is sometimes wrong — a name misread, a bottling missed, a pace that turned out not to suit. Everything moves, the card included, and a glass you have already poured moves with it: progress is kept by slot number, so a bottling still on the card keeps its record at its new place and one you take off loses it. Nothing already drunk is re-judged, because a glass is graded against the facts the pour itself carries. The row above the card holds the cards you are drinking, each its own chip, and + for a new one; with none running the page opens on Create a lineup instead. A card leaves the row the moment its last glass is poured and joins History, the list down the page under whatever you are drinking now \u2014 each finished card a row saying how many glasses it held and when it started, which opens under its own row and closes again, so reading an old card never takes the running one off the screen. A lineup with a glass left also draws a card on Home, above the shelf\u2019s story, because an advent calendar is drunk a day at a time and the first screen said nothing about it; the card names no whisky on a blind lineup, so the thing that tells you a glass is waiting cannot spoil it. And a glass in Recent pours opens the glass it was, where its score and note are \u2014 a lineup pour carries no bottle of yours to open, so those rows did nothing at all. Start over puts the whole lineup down for good, on every device and for everybody you shared it with; what you have already poured stays in your history as the pours out that they were. Both are drawn only on a lineup you built — somebody else’s is theirs.' },
   { term: 'History', src: 'Taste, under the title',
     def: 'A clock rather than the word, because five worded tabs do not fit a phone once Lineup joined them. It says History when you hold it, and reads as History to a screen reader.' },
   { term: 'Who is with you', src: 'Taste, with a guest, above the box',
@@ -11242,7 +11242,7 @@ L.FEATURES = [
   { term: 'Did that pour happen?', src: 'Buddies, above the tabs',
     def: 'Join me for a pour sends a text and nothing else \u2014 everyone pours whenever they get to it, so there is nothing true to log when it is sent. Proposing a pour from a bottle on the Venn sends the same text and is remembered the same way. This is the other half. It names the bottle and who you asked, with everybody ticked, and Log it writes the pour for whoever you leave ticked: only the people who actually poured get it on their record, because the ones who did not cannot see it to correct it. Not this time takes it off the list. It stops asking after a fortnight on its own, so a card nobody answers leaves rather than standing at the top of the tab being skipped.' },
   { term: 'Guests', src: 'a flight, under Print papers and Log the flight',
-    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it — INCLUDING YOU. The host card carries every answer, which is the one paper somebody tasting blind must not hold, so the host had nothing to write on as soon as anybody else was picked. Your sheet prints first, under the host card, and the rest are handed round; with nobody else picked it is the single blank sheet it always was. Your name on it is the name other people see, and it is blank if you have never set one. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record — and they keep the name YOU gave them rather than the one their account publishes, everywhere in the app, because being a buddy should not change what you call somebody. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for. Host card, Participant sheet and Both open the papers in their own window, and that window carries its own Print and its own Back to Bottlefolio \u2014 with the app installed there is no address bar anywhere, not in the app and not in the window it opens, so a sheet of papers relying on the browser\u2019s own menu had nothing to print it and no way back. Neither control reaches paper. On an iPhone or iPad with the app installed the papers come as a PDF instead, already set sideways, because an installed app cannot open a print sheet at all: share it to Print, save it to Files, or send it to yourself. Both papers are one page each either way, and what is on them is the same. In Safari rather than the installed app, pick Landscape in the print sheet under the paper size \u2014 Safari ignores the sideways page these are built for.' },
+    def: 'Who is coming, picked once and read by both: set it while printing and it is still set when you log the evening. Who was there sits above it and works the same way \u2014 buddies are picked here too, rather than only when the evening is logged, because the papers are printed first and a buddy at the table has nothing to write on either. The host card says who it is being poured for and each person gets their own sheet with their own name on it — INCLUDING YOU. The host card carries every answer, which is the one paper somebody tasting blind must not hold, so the host had nothing to write on as soon as anybody else was picked. Your sheet prints first, under the host card, and the rest are handed round; with nobody else picked it is the single blank sheet it always was. Your name on it is the name other people see, and it is blank if you have never set one. A guest whose name would give the flight away \u2014 a Weller at a Weller flight \u2014 stops the sheets printing and says so, the same guard that stops a theme leaking. Guests sit beside Who was there and are not the same thing: a buddy has an account and the evening travels to it, a guest is a name in your own notes and travels nowhere. Everybody ticked in either half gets a sheet. Once a guest of yours holds an account you can see, they move to Who was there and leave this list, so nobody is named twice on the sheets or twice on the record — and they keep the name YOU gave them rather than the one their account publishes, everywhere in the app, because being a buddy should not change what you call somebody. Invite one to join sends the buddy link from here too, which carries no access and ends in an account they hold themselves; made from this sheet it carries no id, since nobody is picked to make one for. Host card, Participant sheet and Both hand the papers over as a PDF, one page each and already set sideways \u2014 print it, save it, or send it to whoever is pouring. They used to open in their own window for the browser to print, and that road is gone: an installed app cannot open a print sheet at all, and Safari has never honoured the sideways page these are built for, so the sheet had to end by telling you to find Landscape yourself. A PDF is sideways before it leaves the app. What is on the papers is unchanged, and a card with more pours than a page holds is set smaller until it fits rather than losing its last lines.' },
   { term: 'Yourself and your shelf', src: 'Home, below what you poured',
     def: 'The section holding the two cards that tell your taste apart from '
       + 'your collection: the radar, and the questions that shape it. '
@@ -14236,6 +14236,36 @@ L.lineupPaceSay = function (n, days) {
    out of L.parseLookup when a second reader needed it: a printed tasting
    card states strength as a PERCENTAGE - "HP: 50.5%" - so a card read that
    only took `proof` came back with nothing on every row. */
+/* A PRINTED PRICE READ INTO THE APP'S NUMBER, the exact analogue of
+   L.proofFrom - and the reason it exists is that both readers dropped one.
+   A tasting card and a lookup both answer with the symbol printed on them,
+   and L.toNum sees "$109.99" as nothing at all, so a price the model read
+   correctly was thrown away by the app and the one question that cannot
+   fall back to the catalogue went unanswerable ("the price still did not
+   read from the image"). Measured: of six shapes a card prints, toNum read
+   two.
+
+   A COMMA IS STRIPPED ONLY IN STRICT THOUSANDS GROUPING. "1,109" read as 1
+   before, which is worse than nothing - a wrong number is graded against
+   somebody. "109,99" is a European decimal and does NOT match the grouping,
+   so it comes back unreadable rather than as 10999: unreadable is a verdict
+   L.guessVerdict already leaves unjudged, and wrong is not. */
+L.priceFrom = function (v) {
+  if (typeof v === 'number') return L.toNum(v);
+  if (typeof v !== 'string') return null;
+  let t = v.trim()
+    /* The symbols and codes a card prints the figure with. */
+    .replace(/[$\u00a3\u20ac\u00a5\u20b9]/g, '')
+    .replace(/\b(usd|eur|gbp|aud|cad|jpy)\b/gi, '')
+    .trim();
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, '');
+  /* A COMMA STILL THERE IS ONE THIS CANNOT READ, and toNum would take the
+     digits in front of it - "109,99" as 109, a figure somebody is graded
+     against. Unreadable is a verdict; wrong is not. */
+  if (t.indexOf(',') >= 0) return null;
+  return L.toNum(t);
+};
+
 L.proofFrom = function (proof, abv) {
   const band = (v, lo, hi) => {
     const n = L.toNum(v);
@@ -14285,7 +14315,7 @@ L.lineupFromRead = function (seen) {
        never gradeable anyway - L.guessVerdict leaves it unjudged - so
        keeping it serves nobody. The live card answered numbers; this is the
        shape the reader ACCEPTS, not one measured coming back. */
-    const ask = L.toNum(it.msrp);
+    const ask = L.priceFrom(it.msrp);
     if (ask !== null) row.msrp = ask;
     return row;
   }).filter(Boolean).slice(0, L.LINEUP_POURS_MAX);
@@ -14684,6 +14714,50 @@ L.lineupResolve = function (pours, catalog) {
 /* THE FACTS A CARD CAN CARRY: the three a glass may be guessed on, which is
    the only reason the record holds any of them. */
 L.LINEUP_FACTS = ['sub', 'proof', 'msrp'];
+
+/* WHAT THE CARD HOLDS, field by field.
+
+   A blank Price box on the sheet reads as the app having failed, and it is
+   as often the CARD: the service is told to give a price only where one is
+   printed beside that bottling and never to estimate one, because the app
+   grades somebody against it. So the two cases look identical on screen and
+   only the count tells them apart - "price on 0 of 12" says the card showed
+   none, where "price on 11 of 12" says one line was missed. Said once, in
+   the sheet, rather than left to a log nobody opens.
+
+   "ON THE CARD" RATHER THAN "READ FROM THE CARD", because the same sheet
+   takes a card TYPED OUT - a bar reading a flight aloud - where nothing was
+   photographed at all, and a line claiming a read there would be a screen
+   saying something false. The sheet IS the card either way. */
+L.lineupReadSay = function (pours) {
+  const rows = (pours || []).filter(p => p && p.name);
+  if (!rows.length) return '';
+  const got = L.GUESS_ASK.map(q => {
+    const n = rows.filter(p => {
+      const v = p[q.of];
+      return v !== null && v !== undefined && v !== '';
+    }).length;
+    return q.say.toLowerCase() + ' on ' + n;
+  });
+  return 'on the card: ' + got.join(', ') + ' of ' + rows.length;
+};
+
+/* TAKING A LINE OFF THE CARD, by WHERE IT IS and never by its name: a card
+   may list one bottling twice and those are two glasses, so dropping "the
+   one called X" would take the wrong glass or both. */
+/* THE CARD AS TEXT, the inverse of L.lineupFromLines - the box is filled from
+   it when the sheet opens and rewritten from it when a row is taken off, and
+   those two spellings of one expression are what this door replaces. */
+L.lineupCardText = function (pours) {
+  return (pours || []).map(p => (p && p.name) || '').join('\n');
+};
+
+L.lineupDropLine = function (pours, i) {
+  const rows = (pours || []).slice();
+  if (!(i >= 0) || i >= rows.length) return rows;
+  rows.splice(i, 1);
+  return rows;
+};
 
 /* A TYPED CARD, one bottling a line. The way in used to be a photograph and
    nothing else, so a card you already had as text had no door - and a
@@ -25530,16 +25604,6 @@ L.labelWorth = function (entry) {
 
 /* "a, b and c" — because "a, b, c" reads as a list of things rather than as
    a sentence, and this appears mid-sentence. */
-/* TEXT INTO HTML, safe between tags AND inside a quoted attribute. It
-   escaped only &, < and > until 2026-09-27, which was correct everywhere it
-   was used - every interpolation it guards sits between tags - and would have
-   been wrong the first time somebody put it in an attribute, which the printed
-   paper's colour swatch already does with a value from a fixed table. */
-L.escHtml = function (v) {
-  return String(v == null ? '' : v)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-};
 
 /* A list of things said as a sentence. */
 L.andList = function (parts) {
@@ -32665,29 +32729,7 @@ L.GLASS_RIM = 6;
 L.GLASS_FLOOR = 35;
 L.GLASS_FULL = 22;
 
-/* HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
-   A Letter page turned sideways inside a 12mm margin is 192mm tall, and the
-   title, the strip, the header, the vocabulary row and the two footer lines
-   take about 100 of them - measured, not guessed: papers.js renders all
-   seventy-two and reports the tallest. What is left divides between the
-   pours, capped at 17mm so a four-pour sheet does not draw acres of box. */
-L.SHEET_ROW_MM = { budget: 85, most: 17, least: 9 };
-L.sheetRowHeight = function (rows) {
-  const b = L.SHEET_ROW_MM;
-  if (!(rows > 0)) return b.most;
-  return Math.max(b.least, Math.min(b.most, Math.floor(b.budget / rows * 10) / 10));
-};
 
-/* HOW BIG THE REASONING CAN BE, so the host card stays on one page. It is
-   set by the total length of the reasons rather than their number: six long
-   ones fill more page than nine short ones, and it was six at 1,639
-   characters that ran over. */
-L.WHY_PT = [[1200, 7.5], [1600, 7], [2000, 6.5]];
-L.whyPt = function (why) {
-  const total = (why || []).join('').length;
-  const band = L.WHY_PT.find(b => total <= b[0]);
-  return band ? band[1] : 6;
-};
 
 /* THE NOTICE, in one place. It appears in Settings, at the foot of both
    printed papers and in LICENSE, and consistency.js fails a fourth copy
@@ -32954,6 +32996,57 @@ L.PAPER_FOOT = 26;
    Measured on a synthetic flight: 7.5pt holds 9 pours, and the ladder
    carries it to 16. */
 L.PDF_SIZES = [7.5, 7, 6.5, 6, 5.5];
+
+/* A CHARACTER THE PDF FONTS CANNOT CARRY LOSES THE WHOLE LINE.
+
+   The base-14 fonts are WinAnsiEncoded, which is Latin-1 plus a couple of
+   dozen typographic marks - and a string holding anything else is DROPPED
+   ENTIRELY rather than drawn with a gap. One '\u2248' in the host card's own
+   drinking line ("\u22485 standard drinks each") took that whole sentence off
+   every host card, measured.
+
+   SO EVERYTHING FOLDS THROUGH HERE. Accents come off by normalising, the
+   handful of symbols that have a plain equivalent take it, and anything
+   left is dropped - a missing glyph in a bottle name is bad and a missing
+   SENTENCE is a paper that lies about how much somebody is drinking.
+   Measured on the real data: 824 catalogue entries and 41 flights hold
+   exactly three characters WinAnsi cannot carry, so this folds almost
+   nothing and guards against the next import that does. */
+L.PDF_FOLD = { '\u2248': '~', '\u2192': '->', '\u2190': '<-', '\u2265': '>=',
+  '\u2264': '<=', '\u00d7': 'x', '\u0259': 'e', '\u221e': 'inf',
+  '\u2044': '/', '\u2032': "'", '\u2033': '"',
+  /* THE HYPHENS, which decompose to nothing and would vanish: Ard\u2010beg
+     came out Ardbeg. WinAnsi has an en dash and an em dash and neither of
+     these. */
+  '\u2010': '-', '\u2011': '-', '\u2212': '-', '\u2015': '\u2014' };
+L.pdfSafe = function (text) {
+  const raw = String(text === null || text === undefined ? '' : text);
+  /* The marks WinAnsi carries above Latin-1, so they are not folded away. */
+  const keep = '\u20ac\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160'
+    + '\u2039\u0152\u017d\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc'
+    + '\u2122\u0161\u203a\u0153\u017e\u0178';
+  /* ONLY WHAT FAILS IS NORMALISED. Decomposing the whole string first took
+     the accent off caf\u00e9 - and WinAnsi carries \u00e9 perfectly well, so
+     folding it was losing a letter the font had. A character is kept where
+     the font has it, decomposed only where it does not, and folded or
+     dropped only after that. */
+  const ok = c => c.charCodeAt(0) < 0x100 || keep.indexOf(c) >= 0;
+  let out = '';
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw.charAt(i);
+    if (ok(c)) { out += c; continue; }
+    const bits = c.normalize ? c.normalize('NFD') : c;
+    let took = '';
+    for (let j = 0; j < bits.length; j++) {
+      const b = bits.charAt(j);
+      const n = bits.charCodeAt(j);
+      if (n >= 0x0300 && n <= 0x036f) continue;
+      if (ok(b)) took += b;
+    }
+    out += took || L.PDF_FOLD[c] || '';
+  }
+  return out;
+};
 L.paperFloor = function () {
   return L.PAPER_PT.h - L.PAPER_PT.m;
 };
@@ -32993,23 +33086,6 @@ L.pdfName = function (title, which) {
   return (base || 'flight') + '-' + what.replace(/ /g, '-') + '.pdf';
 };
 
-/* WHICH ROAD THE PAPERS TAKE TO A PRINTER ON THIS DEVICE.
-
-   `share` where the device cannot print at all and can share a file: an
-   installed Apple app. `window` everywhere else, which is the road that
-   has always worked and that the page-count harness grades.
-
-   IT IS NOT "IS THIS AN IPHONE". Safari on the same phone prints fine, so
-   the test is the INSTALLED app - display-mode: standalone, or Apple\u2019s
-   own navigator.standalone - and only then on Apple, because an installed
-   Android app prints normally and must not be moved off the road that
-   works. With no file sharing there is nothing better than the window, so
-   it says window and the window\u2019s own note explains itself. */
-L.papersWay = function (ua, touch, standalone, canShare) {
-  if (!standalone) return 'window';
-  if (!L.appleDevice(ua, touch)) return 'window';
-  return canShare ? 'share' : 'window';
-};
 
 /* WHO GETS A SHEET, which is NOT the question flightGuestNames answers. That
    one says who was THERE and goes on the record; this one says how many
@@ -49236,183 +49312,10 @@ function drawHomeMap() {
 
 /* --- import ----------------------------------------------------------- */
 
-// The papers, as something you can print. Opened in a new window with its
-// own print styling rather than fighting the app's, and the participant
-// sheet is checked for a leaked bottle name before it is shown at all.
-/* THE COLOUR SCALE AS A PRINTED STRIP: the rules and the markup together,
-   because a swatch without print-color-adjust is an empty box - every
-   browser drops background colour from a printed page. It sits out here
-   rather than inside tastingPapers, which is at its size ceiling. */
-function colourStrip(esc) {
-  return {
-    css: `
-    /* FIXED, so every step is the same width. Left to itself the table
-       sizes each column to its label and "burnished copper" gets a swatch
-       half as wide again as "gold", which reads as a scale that is not
-       evenly spaced - and an uneven scale is a lie about the colours. */
-    .scale { width: 100%; border-collapse: collapse; margin: 0 0 2.5mm;
-             table-layout: fixed;
-             -webkit-print-color-adjust: exact; print-color-adjust: exact }
-    /* A gap between the swatches rather than a border round each: the
-       document separates them the same way, and a drawn border would be a
-       new hard-coded colour on a card whose rule is that it gets none. */
-    .scale td { border: 0; padding: 0 .3mm; text-align: center;
-                vertical-align: top }
-    .scale .sw { height: 4.5mm }
-    /* 5pt is the size that fits "burnished copper" in a 7mm column. */
-    .scale .nm { font-size: 5pt; line-height: 1.1; padding: .7mm .2mm 0;
-                 opacity: .66; letter-spacing: 0 }`,
-    // One column per step, so the strip stays the width of the table
-    // whatever the scale grows to.
-    html: `<table class="scale"><tr>${L.COLOUR_SCALE
-      .map(c => `<td><div class="sw" style="background:${c.hex}"></div></td>`)
-      .join('')}</tr><tr>${L.COLOUR_SCALE
-      .map(c => `<td class="nm">${esc(c.name)}</td>`).join('')}</tr></table>`
-  };
-}
-
-/* THE ROOM'S COPY. Given the card and an escaper and nothing else - no S.,
-   no closure - so it is the one sheet that can be rendered from a card
-   alone. Out here because tastingPapers is at its size ceiling. */
-/* THE FOOT OF BOTH PAPERS: the pour size, the line about not finishing,
-   and the notice. One function, because two copies of a footer is how two
-   footers come to disagree. */
-function careLine(care, esc) {
-  return `<p class="care">${esc(care.pour)} \u2014 ${esc(care.line)}
-    · ${esc(L.COPYRIGHT)}</p>`;
-}
-
-/* `name` IS ONE GUEST, not the list: everybody at the table gets their own
-   sheet with their own name on it, which is how a stack of sheets stops
-   being a stack of identical sheets. Blank when nobody is picked. */
-function participantSheet(part, esc, name) {
-  const cols = part.columns;
-  const head = `<tr><th></th><th>Color</th><th>Nose</th><th>Palate</th>
-    <th>Finish</th><th>${esc(cols[0][0])}</th><th>${esc(cols[1][0])}</th></tr>`;
-  const prompt = `<tr class="prompt"><td></td>
-    <td>${esc(part.prompts.colour)}</td><td>${esc(part.prompts.nose)}</td>
-    <td>${esc(part.prompts.palate)}</td><td>${esc(part.prompts.finish)}</td>
-    <td>${esc(cols[0][1])}</td><td>${esc(cols[1][1])}</td></tr>`;
-  const rows = part.rows.map(r =>
-    `<tr class="blank"><td class="lt">${esc(r.letter)}</td>
-     <td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('');
-  return `<div class="pg"><h1>${esc(part.title)}</h1>
-    ${name ? '<p class="given"><b>' + esc(name) + '</b></p>' : ''}
-    <p class="given">${esc(part.given)}</p>
-    <p class="sub">${esc(part.theme)}</p>
-    ${colourStrip(esc).html}
-    <table>${head}${prompt}${rows}</table>
-    <p class="sub" style="margin-top:4mm">Look, then smell, then taste, then
-      wait. Fill the color box before you nose it. A defensible wrong answer
-      beats a blank.</p>
-    ${careLine(part.care, esc)}
-    </div>`;
-}
-
-/* THE PRINT STYLING for both papers. Out of tastingPapers, which is at its
-   size ceiling, and it earns its own function now that two of its numbers
-   are computed rather than written: how tall a writing row may be, and how
-   big the reasoning may be set. A print window cannot read the app's CSS
-   variables, so every colour here is a hard-coded hex and the ratchet in
-   consistency.js counts them - which is why the swatches, whose colours are
-   content, live in L.COLOUR_SCALE and are excluded there by name. */
-/* The controls the printed document carries, because the window it opens
-   in may have none of its own.
-
-   PRINT IS A TAP so Safari treats it as a gesture; BACK closes the window
-   it was opened from, and SAYS SO IF IT CANNOT - a button that silently
-   does nothing is the fault this is fixing. Both are hidden by @media
-   print, so neither reaches paper; papers.js holds them to that. */
-function papersBar() {
-  return '<div class="ppbar">'
-    + '<button type="button" class="ppb" onclick="window.print()">Print</button>'
-    + '<button type="button" class="ppb ppghost" '
-    + 'onclick="window.close();setTimeout(function(){'
-    + "document.getElementById('ppstuck').style.display='block'}, 400)\">"
-    + 'Back to Bottlefolio</button>'
-    + '<div id="ppstuck" class="ppstuck">This window would not close itself. '
-    + 'Switch back to Bottlefolio the way you switch apps.</div>'
-    + '</div>';
-}
-
-function papersCss(host, part, esc) {
-  return `<style>
-    /* THE PAPERS' OWN PALETTE, from L.PAPER_PALETTE - the one copy the
-       PDF reads too. It was written out twelve times across six colours,
-       which is the debt the hex ratchet exists to collect. */
-    :root { ${Object.keys(L.PAPER_PALETTE).map(k => '--pp-' + k + ': '
-            + L.PAPER_PALETTE[k]).join('; ')} }
-    /* LANDSCAPE, AND ONE PAGE (BZ, 2026-09-20). Both papers are things you
-       hold while pouring, and the tables are wide and short - which is the
-       shape of a page turned sideways, not a page standing up. */
-    @page { size: letter landscape; margin: 12mm }
-    /* THE DOCUMENT'S OWN CONTROLS, which an installed app's window has no
-       chrome to supply. Screen only - nothing here reaches paper. */
-    .ppbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-             padding: 12px; margin: 0 0 10px; background: var(--pp-paper);
-             border-bottom: 1px solid var(--pp-rule); font-family: system-ui,
-             -apple-system, sans-serif }
-    .ppb { min-height: 44px; min-width: 96px; padding: 0 16px;
-           font: 600 15px/1 system-ui, -apple-system, sans-serif;
-           color: var(--pp-paper); background: var(--pp-ink); border: 1px solid var(--pp-ink);
-           border-radius: 4px; cursor: pointer }
-    .ppghost { color: var(--pp-ink); background: transparent }
-    .ppstuck { display: none; flex-basis: 100%; font: 13px/1.4 system-ui,
-               -apple-system, sans-serif; color: var(--pp-soft) }
-    @media print { .ppbar { display: none } }
-    /* Sized to fit ONE page. The host card came to 1058px against 950px of
-       Letter inside a 14mm margin, so it printed as two and the second held
-       the end of the reasoning — the part you read while pouring. The
-       overflow was about a tenth of a page, so the type is a half point
-       tighter rather than anything being cut. */
-    body { font: 10.5pt/1.35 Georgia, serif; color: var(--pp-ink); margin: 0 }
-    h1 { font-size: 14pt; letter-spacing: .04em; margin: 0 0 1.2mm }
-    .sub { font-style: italic; color: var(--pp-soft); margin: 0 0 1.8mm;
-           font-size: 9pt; line-height: 1.3 }
-    .given { font-size: 8.5pt; letter-spacing: .05em; text-transform: uppercase;
-             color: var(--pp-gold); margin: 0 0 3mm; line-height: 1.3 }
-    /* The table is the biggest block on the card and the one that decides
-       whether it fits. At 9pt a six-pour card came to 941px against 950 of
-       page — inside, and Chromium still spilled it. */
-    table { border-collapse: collapse; width: 100%; font-size: 7.5pt;
-            line-height: 1.15 }
-    th, td { border: .4pt solid var(--pp-rule); padding: .9mm 1mm;
-             vertical-align: top; text-align: left }
-    th { background: var(--pp-paper); font-size: 8.5pt; letter-spacing: .04em;
-         text-transform: uppercase }
-    /* ONE LINE, at the foot, in the smallest type on the card. Both sheets
-       are sized to fit a single page and the host card already spilled
-       once by a tenth of a page, so this is a line rather than a block. */
-    /* NO COLOUR OF ITS OWN. A print sheet cannot read the app's CSS variables,
-       so any colour here is a hard-coded hex and the checker counts
-       occurrences rather than distinct values — two more of a hex already on
-       the card still failed it. Opacity gets the same muted footnote and the
-       rule against new hex stands untouched, which is the right way round: a
-       check that stands between me and shipping gets satisfied, not widened. */
-    .care { font-size: 7.5pt; opacity: .72; letter-spacing: .02em;
-            border-top: .4pt solid currentColor; padding-top: 1.2mm;
-            margin: 2mm 0 0 }
-    .prompt td { color: var(--pp-faint); font-size: 7.8pt; font-style: italic }
-    .lt { font-weight: bold; width: 8mm; text-align: center }
-    /* Two columns. Six reasons at full width is a third of the page for
-       text you glance at between pours, and it was the block that pushed
-       the card onto a second sheet. */
-    /* THREE columns, not two: a sideways page is 255mm wide and six reasons
-       in two columns was the second tallest block on the card. */
-    .why { margin-top: 2mm; font-size: ${L.whyPt(host.why)}pt }
-    .why ul { margin: 1.5mm 0 0; padding-left: 5mm;
-              column-count: 3; column-gap: 6mm }
-    .why li { margin-bottom: 1.2mm; break-inside: avoid }
-    /* A break BETWEEN the sheets, not after each one. page-break-after on
-       every .pg broke after the last one too, so a host card that fits on
-       a page printed as two — the second one blank. */
-    .pg + .pg { page-break-before: always }
-    /* And the reasoning does not get split across the fold. */
-    .why, table { break-inside: avoid }
-    .blank td { height: ${L.sheetRowHeight(part.rows.length)}mm }
-    ${colourStrip(esc).css}
-  </style>`;
-}
+// The papers, as something you can print - built as a PDF, because an
+// installed app cannot open a print sheet and WebKit has never honoured the
+// sideways page these are set for. The participant sheet is checked for a
+// leaked bottle name before it is built at all.
 
 /* WHAT BOTH PAPERS ARE MADE OF, and the one guard in front of them.
 
@@ -49438,62 +49341,6 @@ function papersParts(f, which) {
   return { host: host, part: part, sheetFor: sheetFor };
 }
 
-function tastingPapers(f, which) {
-  const esc = L.escHtml;
-  const made = papersParts(f, which);
-  if (!made) return null;
-  const host = made.host;
-  const part = made.part;
-  const sheetFor = made.sheetFor;
-
-  const css = papersCss(host, part, esc);
-
-  const hostHtml = () => {
-    const rows = host.pours.map(p => `<tr>
-      <td class="lt">${esc(p.letter)}</td>
-      <td><b>${esc(p.bottle)}</b>${p.note ? '<br><i>' + esc(p.note) + '</i>' : ''}</td>
-      <td>${esc(p.proof)}</td><td>${esc(p.wood)}</td>
-      <td>${esc(p.colour)}</td><td>${esc(p.nose)}</td>
-      <td>${esc(p.palate)}</td><td>${esc(p.finish)}</td></tr>`).join('');
-    return `<div class="pg"><h1>${esc(host.title)}</h1>
-      <p class="given">${esc(host.tag)}</p>
-      ${host.who ? '<p class="given">Pouring for ' + esc(host.who)
-        + '</p>' : ''}
-      <p class="sub">${esc(host.premise)}</p>
-      <table><tr><th></th><th>Bottle</th><th>Proof</th><th>Wood</th>
-        <th>Color</th><th>Nose</th><th>Palate</th><th>Finish</th></tr>
-        ${rows}</table>
-      <p class="sub" style="margin-top:2mm">Color, nose, palate and finish are
-        prompts \u2014 say them after the room speaks, never before.</p>
-      ${host.why.length ? '<div class="why"><b>WHY IT IS BUILT THIS WAY</b><ul>'
-        + host.why.map(w => '<li>' + esc(w) + '</li>').join('') + '</ul></div>' : ''}
-      ${host.ext.length ? '<p class="sub"><b>If the night has legs:</b> '
-        // Six, then a count. Ten bottle names is a paragraph, and the card
-        // is a thing you hold while pouring — the rest are on the screen.
-        + esc(host.ext.slice(0, 6).map(x => L.pourLabel(x, S.catalog))
-            .join(' · '))
-        + (host.ext.length > 6
-            ? ' · and ' + (host.ext.length - 6) + ' more on the app' : '')
-        + '</p>' : ''}
-      ${careLine(host.care, esc)}
-    </div>`;
-  };
-
-
-  /* ONE SHEET PER PERSON AT THE TABLE, each with its own name, the host's
-     first. L.sheetNames decides who is on it; with nobody else picked that is
-     one blank-named sheet, which is what every print did before guests
-     existed. */
-  const sheets = () => sheetFor
-    .map(n => participantSheet(part, esc, n)).join('');
-
-  const body = which === 'host' ? hostHtml()
-             : which === 'sheet' ? sheets()
-             : hostHtml() + sheets();
-  return '<!doctype html><meta charset="utf-8">'
-    + '<meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<title>' + esc(f.title) + '</title>' + css + papersBar() + body;
-}
 
 /* THE PDF WRITER, loaded on demand like the barcode decoder.
 
@@ -49538,7 +49385,7 @@ function pdfGrid(d, g) {
     runsOf(cell).forEach(run => {
       d.setFont('times', run[1]);
       d.setFontSize(size);
-      d.splitTextToSize(String(run[0]), g.cols[i] - 4)
+      d.splitTextToSize(L.pdfSafe(run[0]), g.cols[i] - 4)
         .forEach(t => out.push([t, run[1]]));
     });
     return out;
@@ -49588,35 +49435,35 @@ function pdfHead(d, y, bits) {
   d.setFont('times', 'bold');
   d.setFontSize(14);
   d.setTextColor(ink[0], ink[1], ink[2]);
-  d.text(String(bits.title || ''), G.m, y);
+  d.text(L.pdfSafe(bits.title), G.m, y);
   y += 14;
   d.setFont('times', 'normal');
   d.setFontSize(8.5);
   d.setTextColor(gold[0], gold[1], gold[2]);
   (bits.given || []).filter(Boolean).forEach(t => {
-    d.splitTextToSize(String(t).toUpperCase(), wide)
+    d.splitTextToSize(L.pdfSafe(String(t).toUpperCase()), wide)
       .forEach(line => { d.text(line, G.m, y); y += 10.5; });
   });
   if (bits.sub) {
     d.setFont('times', 'italic');
     d.setFontSize(9);
     d.setTextColor(soft[0], soft[1], soft[2]);
-    d.splitTextToSize(String(bits.sub), wide)
+    d.splitTextToSize(L.pdfSafe(bits.sub), wide)
       .forEach(line => { d.text(line, G.m, y); y += 11; });
   }
   return y + 4;
 }
 
-/* The line at the foot of both papers: the pour, the care note, the
-   copyright - the same three L.COPYRIGHT and careLine draw in the HTML. */
+/* The line at the foot of both papers: the pour, the care note and the
+   copyright, which is L.COPYRIGHT so the year moves in one place. */
 function pdfCare(d, care) {
   const G = L.PAPER_PT;
   const faint = L.rgbOf(L.PAPER_PALETTE.faint);
   d.setFont('times', 'normal');
   d.setFontSize(6.5);
   d.setTextColor(faint[0], faint[1], faint[2]);
-  d.text(care.pour + ' \u2014 ' + care.line + ' \u00b7 ' + L.COPYRIGHT,
-    G.m, G.h - G.m + 8);
+  d.text(L.pdfSafe(care.pour + ' \u2014 ' + care.line + ' \u00b7 '
+    + L.COPYRIGHT), G.m, G.h - G.m + 8);
 }
 
 /* THE SIZE THE HOST CARD FITS AT, found by drawing it and looking.
@@ -49666,16 +49513,16 @@ function pdfHostPage(d, host, size) {
   d.setFontSize(Math.max(body, 6.5));
   d.setTextColor(soft[0], soft[1], soft[2]);
   y += body * 1.6;
-  d.text('Color, nose, palate and finish are prompts \u2014 say them after '
-    + 'the room speaks, never before.', G.m, y);
+  d.text(L.pdfSafe('Color, nose, palate and finish are prompts \u2014 say '
+    + 'them after the room speaks, never before.'), G.m, y);
   if (host.why.length) {
     y += body * 1.7;
     d.setFont('times', 'bold');
     d.setFontSize(body);
-    d.text('WHY IT IS BUILT THIS WAY', G.m, y);
+    d.text(L.pdfSafe('WHY IT IS BUILT THIS WAY'), G.m, y);
     d.setFont('times', 'normal');
     host.why.forEach(w => {
-      d.splitTextToSize('\u00b7 ' + w, wide - 6).forEach(line => {
+      d.splitTextToSize(L.pdfSafe('\u00b7 ' + w), wide - 6).forEach(line => {
         y += body * 1.2;
         d.text(line, G.m + 4, y);
       });
@@ -49725,9 +49572,9 @@ function pdfSheetPage(d, part, name) {
      for. */
   d.setFont('times', 'italic');
   d.setFontSize(8);
-  const close = d.splitTextToSize('Look, then smell, then taste, then wait. '
-    + 'Fill the color box before you nose it. A defensible wrong answer '
-    + 'beats a blank.', wide);
+  const close = d.splitTextToSize(L.pdfSafe('Look, then smell, then taste, '
+    + 'then wait. Fill the color box before you nose it. A defensible '
+    + 'wrong answer beats a blank.'), wide);
   const room = L.paperFloor() - L.PAPER_FOOT - close.length * 10 - y;
   y = pdfGrid(d, {
     x: G.m, y: y, cols: grid, size: 7.5, noHead: true,
@@ -49758,27 +49605,12 @@ function pdfColourStrip(d, y, wide) {
   d.setFontSize(4.6);
   d.setTextColor(faint[0], faint[1], faint[2]);
   steps.forEach((c, i) => {
-    d.splitTextToSize(c.name, w - 1).forEach((t, k) => {
+    d.splitTextToSize(L.pdfSafe(c.name), w - 1).forEach((t, k) => {
       d.text(t, L.PAPER_PT.m + i * w + w / 2, y + 18 + k * 5,
         { align: 'center' });
     });
   });
   return y + 30;
-}
-
-/* WHICH ROAD THIS DEVICE TAKES, asked of the live device in ONE place.
-
-   L.papersWay is the rule and the suite tests it; this is the three
-   readings it needs. `navigator.standalone` is Apple's own and predates
-   display-mode by years, so both are asked. */
-function papersWayNow() {
-  const stand = (window.matchMedia
-    && window.matchMedia('(display-mode: standalone)').matches)
-    || navigator.standalone === true;
-  const canShare = typeof navigator.canShare === 'function'
-    && typeof navigator.share === 'function';
-  return L.papersWay(navigator.userAgent, navigator.maxTouchPoints > 0,
-    stand, canShare);
 }
 
 /* THE PAPERS AS A PDF, one page each, from the same two cards the printed
@@ -49838,61 +49670,33 @@ async function sharePapers(f, which) {
   saveFile(L.pdfName(f.title, which), d.output('blob'));
 }
 
-/* Opens a document of our own in its own window, carrying its own controls.
-
-   A SECOND WINDOW IS RIGHT AND A BLANK ONE IS A DEAD END. The papers have
-   always rendered here - what was missing was anything to press: the
-   manifest asks for `standalone`, so with the app installed on a phone
-   there is no browser chrome, and the window it opens has none either. A
-   sheet of papers with no print option and no way back ("Two iPhone issues
-   when creating pouring sheets. No print option and no way back.").
-
-   SO THE CONTROLS GO IN THE DOCUMENT, where no chrome is needed to reach
-   them - see papersBar. PRINTING AN IFRAME WAS TRIED INSTEAD AND IS WORSE:
-   WebKit prints the TOP document, so on an installed app it printed
-   nothing at all, which is one symptom where there were two.
-
-   AND print() IS CALLED FROM A TAP, NOT A TIMER. The old automatic
-   `setTimeout(() => w.print(), 300)` is the other half of why nothing
-   printed: Safari wants a user gesture, and 300ms after document.write is
-   not one. The button is the gesture, and it is the one road on every
-   device rather than a popup and a fallback (30d). */
-function printDoc(html) {
-  const w = window.open('', '_blank');
-  if (!w) { toast('Allow popups to print'); return; }
-  w.document.write(html);
-  w.document.close();
-}
 
 function showPapers(f) {
   openModal('Papers for ' + L.sentenceCase(f.title), m => {
     m.appendChild(el('div', 'sub',
       'The host card carries every answer. The participant sheet carries '
       + 'none.'));
-    /* LANDSCAPE IS ASKED FOR AND APPLE DOES NOT LISTEN. The printed
-       document opens with @page { size: letter landscape }, which every
-       desktop browser honours; WebKit has ignored the size descriptor
-       since Safari 11 and caniuse still lists it unsupported on iOS. There
-       is no CSS that fixes it - the orientation lives in Safari's own
-       print sheet - so the sheet says where to find it rather than leaving
-       him to wonder why a wide table came out standing up ("the papers need to default to printing landscape if
-       possible"). */
-    const way = papersWayNow();
-    if (way === 'share') {
-      /* THE INSTALLED APP CANNOT PRINT AT ALL, so saying "pick Landscape"
-         would be advice about a sheet that never opens. The papers come as
-         a PDF instead, already sideways, and the share sheet is where Print
-         lives. */
-      m.appendChild(el('div', 'looknote warn2',
-        'An installed app cannot open a print sheet, so these come as a PDF '
-        + 'already set sideways. Share it to Print, save it to Files, or '
-        + 'send it to yourself.'));
-    } else if (L.appleDevice(navigator.userAgent,
-      navigator.maxTouchPoints > 0)) {
-      m.appendChild(el('div', 'looknote warn2',
-        'These are built to print sideways. Safari ignores that, so pick '
-        + 'Landscape in its print sheet — under the paper size.'));
-    }
+    /* ONE ROAD, AND IT IS THE PDF ("just make the switch"). The window
+       road is gone, and landscape is the first reason: WebKit has ignored
+       @page { size: } since Safari 11, so on every iPhone and iPad the
+       papers printed STANDING UP unless somebody found Landscape in the
+       print sheet themselves ("the papers need to default to printing
+       landscape if possible"). A PDF is 792x612 before it leaves the app,
+       so that advice is retired rather than reworded.
+
+       THE SECOND REASON IS MEASURED: on synthetic flights the PDF holds one
+       page per paper to sixteen pours where the HTML road spilled to two
+       pages at eight, because it is fitted to the page and set smaller
+       until it fits (L.PDF_SIZES). The third is that an installed app
+       cannot print at all, which is what started this.
+
+       WHAT WENT WITH IT: the second window, its own Print and Back
+       controls, the print-only stylesheet and the popup-blocker branch -
+       every one of them machinery that existed because a window opened by
+       script has no chrome of its own. */
+    m.appendChild(el('div', 'sub',
+      'Both come as a PDF, one page each and already sideways. Print it, '
+      + 'save it, or send it to whoever is pouring.'));
 
     /* WHO IS COMING, SET HERE, because the papers are printed before the
        evening and the run sheet is opened after it. One list either way:
@@ -49905,12 +49709,7 @@ function showPapers(f) {
     const open = (which, label) => {
       const b = el('button', 'btn wide', label);
       b.style.marginTop = '9px';
-      b.onclick = () => {
-        if (way === 'share') { sharePapers(f, which); return; }
-        const html = tastingPapers(f, which);
-        if (!html) return;
-        printDoc(html);
-      };
+      b.onclick = () => { sharePapers(f, which); };
       m.appendChild(b);
     };
     open('host', 'Host card');
@@ -62971,6 +62770,14 @@ function startLineup() {
    on every keystroke would take the focus out of the field being typed in.
    So the count runs on both and the rows are redrawn only when the NAMES
    change. */
+/* THE CARD IS A LIST YOU CAN EDIT, whichever way it arrived. A photograph
+   fills it in and a typed card starts it empty, which makes ONE control
+   answer two things that were both missing: a card you already have as text
+   had no way in at all, and a misread name could only be fixed by starting
+   over. Names only in the box - whatever else the app knows about a bottling
+   it resolves for itself, and nobody types twelve rows of fields - and each
+   row carries its own \u00d7, because deleting a line of text is not how a
+   row comes off a card. */
 function lineupBuildSheet(pours, was, id) {
   /* OPENED ON ONE THAT EXISTS, the card is what somebody came to fix - a
      misread name, a bottling that is not there, a pace that was wrong. The
@@ -62982,13 +62789,6 @@ function lineupBuildSheet(pours, was, id) {
         g: (was.g || []).slice(), ask: (was.ask || []).slice() }
     : { title: '', at: '', days: Math.min(12, pours.length || 12),
       blind: true, who: [], g: [], ask: ['type', 'proof'] };
-  /* THE CARD IS A LIST YOU CAN EDIT, whichever way it arrived. A photograph
-     fills it in and a typed card starts it empty, which makes ONE control
-     answer two things that were both missing: a card you already have as
-     text had no way in at all, and a misread name could only be fixed by
-     starting over. Names only - whatever else the app knows about a
-     bottling it resolves for itself, and nobody types twelve rows of
-     fields. */
   let list = pours.slice();
   const facts = pours.map(p => Object.assign({}, p));
   openModal('Start a lineup', m => {
@@ -62998,7 +62798,7 @@ function lineupBuildSheet(pours, was, id) {
     li.className = 'field';
     li.rows = 6;
     li.placeholder = 'One bottling a line';
-    li.value = list.map(p => p.name).join('\n');
+    li.value = L.lineupCardText(list);
     const count = el('div', 'src', '');
     const pace = el('div', 'src', '');
     const rows = el('div', 'lnrows');
@@ -63013,7 +62813,13 @@ function lineupBuildSheet(pours, was, id) {
     };
     const retell = () => {
       recount();
-      lineupFactRows(rows, list, facts, recount);
+      lineupFactRows(rows, list, facts, recount, i => {
+        /* THE TEXTAREA IS THE CARD, so it has to follow: the list is read
+           back out of it on every keystroke, and a row dropped without
+           rewriting it comes straight back on the next one. */
+        li.value = L.lineupCardText(L.lineupDropLine(list, i));
+        retell();
+      });
     };
     li.oninput = retell;
     f.appendChild(li);
@@ -63157,10 +62963,15 @@ function lineupPeopleRows(f, d) {
    are edited, and two places to change one thing is two places to
    disagree. A blank clears the value rather than storing one, because an
    empty box is nothing said. */
-function lineupFactRows(into, list, facts, after) {
+function lineupFactRows(into, list, facts, after, drop) {
   into.innerHTML = '';
   if (!list.length) return;
   into.appendChild(el('div', 'sub', 'What each one is'));
+  /* WHAT THE PHOTOGRAPH GOT, field by field - a blank Price box reads as
+     the app having failed and is as often the CARD, which prints no price
+     on most calendars. Only the count tells the two apart. */
+  const said = L.lineupReadSay(list);
+  if (said) into.appendChild(el('div', 'src', said));
   const put = (name, field, v) => {
     let hit = facts.filter(x => L.sameName(x.name, name))[0];
     if (!hit) { hit = { name: name }; facts.push(hit); }
@@ -63168,7 +62979,7 @@ function lineupFactRows(into, list, facts, after) {
     else hit[field] = v;
     after();
   };
-  list.forEach(p => {
+  list.forEach((p, i) => {
     const r = el('div', 'instrow');
     /* A SPAN TAKES THE WHOLE LINE in an instrow and the controls share the
        next one - the shape the bottle's own row already uses, so a long
@@ -63198,6 +63009,21 @@ function lineupFactRows(into, list, facts, after) {
     };
     acts.appendChild(num('Proof', 'proof', p.proof));
     acts.appendChild(num('Price', 'msrp', p.msrp));
+    /* TAKING A LINE OFF THE CARD, ON THE LINE ITSELF ("I expected to be
+       able to X a line in the lineup itself - editing the upper list was
+       odd"). The textarea above is how a card is TYPED; it is not how a row
+       is removed, and asking somebody to find and delete a line of text to
+       drop a bottling is a control hiding inside a text box. It drops by
+       WHERE THE ROW IS rather than by its name, because a card may list one
+       bottling twice and those are two glasses. */
+    if (drop) {
+      const x = el('button', 'chip iconchip');
+      x.textContent = '\u2715';
+      x.title = 'Take ' + p.name + ' off the card';
+      x.setAttribute('aria-label', 'Take ' + p.name + ' off the card');
+      x.onclick = () => drop(i);
+      acts.appendChild(x);
+    }
     r.appendChild(acts);
     into.appendChild(r);
   });
@@ -72940,7 +72766,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.81</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.82</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

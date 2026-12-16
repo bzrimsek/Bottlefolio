@@ -54,62 +54,17 @@ const failures = [];
      refuses a catalogue that short. */
   const eng = require('./engine.js');
   await eng.loadShelf(page, eng.shelf(dir));
-  const papers = await page.evaluate(() => {
-    const out = {};
-    allFlights().forEach(f => {
-      out[f.title] = { pours: (f.core || []).length,
-                       host: tastingPapers(f, 'host'),
-                       sheet: tastingPapers(f, 'sheet') };
-    });
-    return out;
-  });
+  /* THE HTML PAPERS ARE GONE and the page count with them. The app builds
+     a PDF now, on every device: an installed app cannot open a print sheet
+     at all, WebKit has never honoured the sideways page these are set for,
+     and on synthetic flights the PDF holds one page per paper to sixteen
+     pours where the HTML spilled to two at eight.
 
-  /* A SAMPLE by default. Printing all 72 took a minute and a half of every
-     gate to re-prove something that only moves when the print CSS does:
-     the shortest cast, the longest, and the two known to run over. Pass
-     --all when the papers are actually being worked on. */
-  const everything = process.argv.indexOf('--all') >= 0;
-  const titles = Object.keys(papers);
-  const bySize = titles.slice().sort((a, b) => papers[a].pours - papers[b].pours);
-  const sample = everything ? titles : [...new Set([
-    bySize[0], bySize[bySize.length - 1],
-    ...titles.filter(t => /IS BLENDED SCOTCH WORSE|ONE STILL, TWO FAMILIES/.test(t))
-  ].filter(Boolean))];
-
-  let printed = 0, long = 0;
-  for (const [title, v] of Object.entries(papers)) {
-    if (sample.indexOf(title) < 0) continue;
-    for (const which of ['host', 'sheet']) {
-      const html = v[which];
-      // A sheet that refuses to print is the fault, not a pass.
-      if (!html) { failures.push(title + ': the ' + which + ' refused to print'); continue; }
-      if (/\[object Object\]/.test(html)) {
-        failures.push(title + ': the ' + which + ' prints [object Object]');
-      }
-      const q = await browser.newPage();
-      await q.setContent(html);
-      /* THE PAGE THE CSS ASKS FOR. `format` overrides @page, so without
-         this a landscape card was measured against a portrait page - the
-         check would have passed the very thing it exists to catch. */
-      const pdf = await q.pdf({ preferCSSPageSize: true,
-                                printBackground: true });
-      const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
-      await q.close();
-      printed++;
-      /* ONE PAGE, every paper (BZ, 2026-09-20). The old ceiling was two,
-         because two cards had notes too long to fit at type you could read
-         at arm's length across a table - which is the one thing this card
-         is for. A sideways page bought back the width: the reasoning runs
-         in three columns and sets its own size, the writing rows divide
-         what is left, and all seventy-two fit. A card you turn over while
-         pouring is a card you put down. */
-      if (pages > 1) long++;
-      if (pages > 1) {
-        failures.push(title + ' (' + v.pours + ' pours): the ' + which
-          + ' printed ' + pages + ' pages');
-      }
-    }
-  }
+     THE PAGE COUNT IS REPLACED BY A FIT CHECK, further down, which is
+     strictly more: a browser paginates and the count goes up, while a PDF
+     writer draws past the bottom edge and STILL reports one page - so only
+     where the ink ends can see a clip. Everything else in this file reads
+     the cards the engine builds and never needed a renderer at all. */
 
   /* AND WHAT THE CARDS SAY. Everything above counts pages; nothing read a word,
      and all three faults this file has seen were words. A malformed field is the
@@ -178,132 +133,86 @@ const failures = [];
     }
   }
 
-  /* AND THE ROAD THE PAPERS TAKE TO A PRINTER, which nothing drove.
-     This file has always rendered tastingPapers DIRECTLY and never once
-     opened the screen that delivers it - so the papers were graded and the
-     way somebody gets at them was graded by nothing (rule 30). The window
-     it opens has no browser chrome on an installed app, so the document
-     carries its own Print and its own way back; both must stay off paper. */
+  /* AND THE ROAD THE PAPERS TAKE OFF THE DEVICE, which nothing drove.
+
+     This file has always built the papers DIRECTLY and never once opened
+     the screen that delivers them - so the papers were graded and the way
+     somebody gets at them was graded by nothing (rule 30). There is ONE
+     road now and it is a file: no second window, nothing asked to print,
+     and the screen pressed from still standing. */
   {
     const say = [];
-    const topPrinted = await page.evaluate(() => {
-      window.__topPrint = 0;
-      const was = window.print;
-      window.print = function () { window.__topPrint++; was; };
-      return 0;
+    const out = await page.evaluate(async () => {
+      const r = { opened: 0, printed: 0, saved: [] };
+      const wasOpen = window.open;
+      const wasPrint = window.print;
+      const wasClick = HTMLAnchorElement.prototype.click;
+      /* A POPUP AND A TOP-LEVEL print() ARE BOTH THE OLD ROAD, so both are
+         watched rather than assumed gone. */
+      window.open = function () { r.opened++; return null; };
+      window.print = function () { r.printed++; };
+      HTMLAnchorElement.prototype.click = function () {
+        r.saved.push({ name: this.download || '',
+          blob: String(this.href || '').slice(0, 5) });
+      };
+      try {
+        const f = allFlights()[0];
+        r.flight = f.title;
+        showPapers(f);
+        const btns = Array.from(document.querySelectorAll('#modal button'));
+        r.labels = btns.map(b => (b.textContent || '').trim());
+        const host = btns.filter(b =>
+          (b.textContent || '').trim() === 'Host card')[0];
+        if (!host) { r.why = 'the modal draws no Host card button'; return r; }
+        host.click();
+        await new Promise(res => setTimeout(res, 1500));
+        /* THE SCREEN MUST STILL BE THERE: nothing navigated, so Close is
+           where it was - which is the half BZ reported on the old road. */
+        r.stillOn = !!document.getElementById('modal')
+          && !!document.querySelector('#modal button');
+      } finally {
+        window.open = wasOpen;
+        window.print = wasPrint;
+        HTMLAnchorElement.prototype.click = wasClick;
+      }
+      return r;
     });
-    let popup = null;
-    try {
-      const pair = await Promise.all([
-        page.waitForEvent('popup', { timeout: 8000 }),
-        page.evaluate(() => {
-          const f = allFlights()[0];
-          window.__flight = f.title;
-          showPapers(f);
-          const b = Array.from(document.querySelectorAll('#modal button'))
-            .filter(x => (x.textContent || '').trim() === 'Host card')[0];
-          if (!b) throw new Error('the modal draws no Host card button');
-          b.click();
-        }),
-      ]);
-      popup = pair[0];
-    } catch (e) {
-      say.push('pressing Host card opened no window: ' + e.message);
-    }
 
-    if (popup) {
-      await popup.waitForLoadState('domcontentloaded').catch(() => {});
-      const seen = await popup.evaluate(() => ({
-        title: document.title,
-        text: (document.body ? document.body.textContent : '').length,
-        bar: !!document.querySelector('.ppbar'),
-        /* A CONTROL IS A THING SOMEBODY PRESSES, so the labels are read off
-           the buttons rather than the markup being searched for a word. */
-        labels: Array.from(document.querySelectorAll('.ppbar button'))
-          .map(b => (b.textContent || '').trim()),
-        /* AND THE PALETTE HAS TO RESOLVE. The papers declare their own
-           tokens in their own :root, inside a document built by
-           document.write - so a var() that does not resolve leaves the
-           sheet painted in the browser's defaults and no page count or
-           field scan can see it. */
-        ink: getComputedStyle(document.body).color,
-        barGround: document.querySelector('.ppbar')
-          ? getComputedStyle(document.querySelector('.ppbar')).backgroundColor
-          : '',
-        /* AND IT HAS TO BE BIG ENOUGH TO PRESS, the same 44px floor every
-           control in the app is held to - this one is on a phone too. */
-        small: Array.from(document.querySelectorAll('.ppbar button'))
-          .filter(b => b.getBoundingClientRect().height < 44
-            || b.getBoundingClientRect().width < 44)
-          .map(b => (b.textContent || '').trim() + ' at '
-            + Math.round(b.getBoundingClientRect().width) + 'x'
-            + Math.round(b.getBoundingClientRect().height)),
-      }));
-      const want = await page.evaluate(() => window.__flight);
-      if (!seen.bar) say.push('the printed document carries no controls, so '
-        + 'on an installed app there is nothing to press: no print option '
-        + 'and no way back');
-      if (seen.labels.indexOf('Print') < 0) {
-        say.push('the printed document has no Print control (it offers '
-          + (seen.labels.join(', ') || 'nothing') + ')');
-      }
-      if (!seen.labels.filter(l => /back/i.test(l)).length) {
-        say.push('the printed document has no way back (it offers '
-          + (seen.labels.join(', ') || 'nothing') + ')');
-      }
-      if (seen.small.length) {
-        say.push('a papers control is under the 44px floor: '
-          + seen.small.join(', '));
-      }
-      if (!seen.text) say.push('the printed document is empty');
-      if (/^rgba?\(0, ?0, ?0/.test(seen.ink)) {
-        say.push('the papers print in the browser\u2019s default black, so '
-          + 'their own palette did not resolve');
-      }
-      if (/^rgba\(0, ?0, ?0, ?0\)/.test(seen.barGround)) {
-        say.push('the papers controls have no ground of their own, so their '
-          + 'palette did not resolve');
-      }
-      if (seen.title !== want) {
-        say.push('the window holds "' + seen.title + '" where the flight is "'
-          + want + '"');
-      }
-      /* NOTHING IN THE BAR REACHES PAPER. A control printed onto a pouring
-         sheet is worse than no control at all. */
-      await popup.emulateMedia({ media: 'print' });
-      const onPaper = await popup.evaluate(() => {
-        const b = document.querySelector('.ppbar');
-        return b ? b.getClientRects().length : 0;
-      });
-      if (onPaper) say.push('the papers controls are still on the page when '
-        + 'it prints, so they come out on the pouring sheet');
-      await popup.emulateMedia({ media: 'screen' });
-      await popup.close();
+    if (out.why) say.push(out.why);
+    if (out.opened) {
+      say.push('printing the host card opened ' + out.opened + ' window(s) '
+        + '\u2014 the second-window road is back, and an installed app has '
+        + 'no chrome to print it or leave it by');
     }
-
-    /* A TIMER IN THE APP FIRES AFTER THE PRESS, so the top window is
-       asked a beat later than the popup opens - read it too early and a
-       mutant that prints the APP looks clean. */
-    await page.waitForTimeout(600);
-    const after = await page.evaluate(() => ({
-      top: window.__topPrint || 0,
-      stillOn: !!document.getElementById('modal')
-        && !!document.querySelector('#modal button'),
-    }));
-    if (after.top) {
+    if (out.printed) {
       say.push('the app window itself was asked to print, which prints the '
-        + 'APP rather than the papers');
+        + 'APP rather than the papers \u2014 and does nothing at all in an '
+        + 'installed app');
     }
-    if (!after.stillOn) {
-      say.push('the papers screen is gone \u2014 nothing navigated away, so '
-        + 'Close must still be there');
+    /* IT HAS TO LEAVE AS A FILE. Measured through the anchor because that
+       is the route L.saveRoute picks on a desktop; the share route is the
+       same door one branch over. */
+    const pdfs = (out.saved || []).filter(x => /\.pdf$/.test(x.name));
+    if (!out.saved || !out.saved.length) {
+      say.push('pressing Host card handed over no file at all');
+    } else if (!pdfs.length) {
+      say.push('pressing Host card handed over '
+        + out.saved.map(x => x.name || '(unnamed)').join(', ')
+        + ' rather than a PDF');
+    } else if (pdfs[0].blob !== 'blob:') {
+      say.push('the papers were handed over as ' + pdfs[0].blob
+        + '\u2026 rather than a blob, so nothing was built in the app');
+    }
+    if (!out.stillOn) {
+      say.push('the papers screen is gone after printing \u2014 nothing '
+        + 'navigates, so Close must still be there');
     }
     if (say.length) say.forEach(x => failures.push(x));
     else {
-      console.log('  \u00b7 the papers open in their own window carrying '
-        + 'Print and a way back, both off paper, the app untouched');
+      console.log('  \u00b7 the papers leave as a file: "' + pdfs[0].name
+        + '", no window opened, nothing asked to print, the screen still '
+        + 'standing');
     }
-    void topPrinted;
   }
 
   /* AND THE PDF, which is the only road an installed iOS app has.
@@ -487,14 +396,10 @@ const failures = [];
   }
 
   await browser.close();
-  console.log('  \u00b7 ' + printed + ' papers printed'
-    + (everything ? '' : ' (a sample \u2014 --all for every flight)')
-    + ', ' + long + ' over one page');
   if (failures.length) {
     failures.forEach(f => console.log('  \u2717 ' + f));
     console.log('\n  \u2716 ' + failures.length + ' paper failure(s)\n');
     process.exit(1);
   }
-  console.log('  \u2713 every flight prints, ' + (printed - long)
-    + ' of ' + printed + ' papers on a single page');
+  console.log('  \u2713 every flight builds its papers, each on one page');
 })();

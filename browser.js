@@ -4532,7 +4532,13 @@ function step(n) {
      computed from the proofs in the flight and would be exactly that. */
   step('the tasting papers fit a page and say how to drink it');
   {
-    const html = await page.evaluate(() => {
+    /* THE PAPERS ARE A PDF NOW, so the three claims are asked of the
+       document that actually ships. The page FIT is graded across every
+       flight in papers.js; what the walk holds is that both papers build at
+       all from a real screen, that the drinking line survives, and that the
+       participant sheet still names nothing that is in the glasses - it is
+       handed out blind. */
+    const got = await page.evaluate(async () => {
       const cat = {};
       const core = [];
       for (let i = 0; i < 8; i++) {
@@ -4542,31 +4548,30 @@ function step(n) {
       Object.assign(S.catalog, cat);
       const f = { title: 'A measured flight', tag: 'test', premise: 'x',
                   core: core, ext: Object.keys(cat), cards: [], why: [] };
-      return { host: tastingPapers(f, 'host'),
-               sheet: tastingPapers(f, 'sheet') };
+      const out = {};
+      for (const w of ['host', 'sheet']) {
+        const d = await papersDoc(f, w);
+        out[w] = d ? d.output('datauristring') : '';
+      }
+      return out;
     });
     for (const w of ['host', 'sheet']) {
-      if (!html[w]) { failures.push('papers: ' + w + ' would not print'); continue; }
-      const q = await browser.newPage();
-      await q.setViewportSize({ width: 794, height: 1123 });
-      await q.setContent(html[w]);
-      const m = await q.evaluate(() => {
-        const pg = document.querySelector('.pg') || document.body;
-        return { h: Math.round(pg.getBoundingClientRect().height),
-                 care: ((document.querySelector('.care') || {}).textContent
-                        || '').trim() };
-      });
-      await q.close();
-      if (m.h > 950) {
-        failures.push('papers: the ' + w + ' sheet is ' + m.h
-          + 'px against 950 of a Letter page \u2014 it prints as two');
-      }
-      if (!/get home/.test(m.care)) {
+      if (!got[w]) { failures.push('papers: ' + w + ' would not build'); continue; }
+      /* THE STREAMS ARE UNCOMPRESSED, so the words are in the bytes - which
+         is how papers.js reads them too. */
+      const raw = Buffer.from(got[w].replace(/^data:[^,]*,/, ''), 'base64')
+        .toString('latin1');
+      const text = (raw.match(/\(((?:\\.|[^\\()])*)\)/g) || [])
+        .join(' ').replace(/[\\()]/g, '');
+      if (!/get home/.test(text)) {
         failures.push('papers: the ' + w + ' sheet lost its drinking line');
       }
-      if (w === 'sheet' && /proof|standard drinks|glasses/i.test(m.care)) {
+      if (w === 'sheet' && /standard drinks|Test Whisky/i.test(text)) {
         failures.push('papers: the participant sheet names what is in the '
-          + 'glasses \u2014 "' + m.care + '" \u2014 and it is handed out blind');
+          + 'glasses, and it is handed out blind');
+      }
+      if (w === 'host' && !/Test Whisky/.test(text)) {
+        failures.push('papers: the host card names none of the pours');
       }
     }
   }
@@ -7928,8 +7933,11 @@ function step(n) {
         if (!ti || !ta) return { why: 'Edit the card opened no sheet' };
         const titleShown = ti.value;
         const cardShown = ta.value;
-        /* THE CARD REORDERED AND SHORTENED, which is what moves a slot. */
-        ta.value = 'Walk C\nWalk A';
+        /* THE CARD REORDERED, which is what moves a slot - and THREE rows
+           go in because the \u00d7 below takes one off and a lineup of one
+           bottling is refused, correctly, so a two-row card here would make
+           the save fail and read as the edit not taking. */
+        ta.value = 'Walk C\nWalk A\nWalk B';
         ta.dispatchEvent(new Event('input', { bubbles: true }));
         /* AND THE VALUES, not only the names. A card read from a
            photograph gets a figure wrong, and a blind guess is graded
@@ -7947,6 +7955,38 @@ function step(n) {
         vsel.dispatchEvent(new Event('change', { bubbles: true }));
         vnum.value = '92';
         vnum.dispatchEvent(new Event('input', { bubbles: true }));
+        /* THE X ON THE LINE ITSELF ("I needed to delete a row and it was
+           not obvious - editing the upper list was odd, I expected to be
+           able to X a line in the lineup itself"). PRESSED, not called: a
+           control nobody can reach is a control that does not exist (rule
+           30), and the textarea above has to follow or the row comes
+           straight back on the next keystroke.
+
+           THE LAST ROW GOES, not the one just typed into, so the same
+           press proves the drop AND that it leaves the other rows' facts
+           alone. */
+        const rowsBefore = m.querySelectorAll('.instrow').length;
+        const xs = Array.prototype.slice.call(
+          m.querySelectorAll('.instrow button[aria-label]'))
+          .filter(b => /^Take .* off the card$/.test(b.getAttribute('aria-label')));
+        if (xs.length !== rowsBefore) {
+          return { why: 'the sheet draws ' + xs.length + ' ways to take a '
+            + 'line off ' + rowsBefore + ' rows' };
+        }
+        xs[xs.length - 1].click();
+        const rowsAfter = m.querySelectorAll('.instrow').length;
+        const cardAfterX = ta.value;
+        const keptRow = m.querySelectorAll('.instrow')[0];
+        const keptProof = keptRow
+          && keptRow.querySelectorAll('input[type=number]')[0].value;
+        /* WHAT THE PHOTOGRAPH GOT, field by field: a blank Price box reads
+           as the app having failed and is as often the card. */
+        /* TOLD FROM THE COUNT LINE ABOVE IT, which also says "read from
+           the card" and matched a looser test first - the harness's own
+           driving, read as the app's fault. */
+        const tally = Array.prototype.slice.call(m.querySelectorAll('.src'))
+          .map(e => e.textContent.trim())
+          .filter(t => /^on the card:/.test(t))[0] || '';
         const save = Array.prototype.slice.call(m.querySelectorAll('button'))
           .filter(b => b.textContent.trim() === 'Save it')[0];
         if (!save) return { why: 'the sheet offers no Save it' };
@@ -7976,6 +8016,8 @@ function step(n) {
                  moved: moved, oldSlot: oldSlot, asked: asked,
                  left: left, stamped: stamped, stillThere: stillThere,
                  typeOpts: typeOpts,
+                 rowsBefore: rowsBefore, rowsAfter: rowsAfter,
+                 cardAfterX: cardAfterX, keptProof: keptProof, tally: tally,
                  setType: first.sub, setProof: first.proof };
       } finally {
         closeModal();
@@ -8015,8 +8057,35 @@ function step(n) {
           + 'reach the lineup (it reads ' + JSON.stringify(out.setProof)
           + ')');
       }
+      /* THE X TOOK WALK B OFF, so the two reordered rows are what saves. */
       if (String(out.names) !== 'Walk C,Walk A') {
         failures.push('lineup edit: the card saved as ' + out.names);
+      }
+      if (out.rowsAfter !== out.rowsBefore - 1) {
+        failures.push('lineup edit: the \u00d7 on a line left '
+          + out.rowsAfter + ' rows of ' + out.rowsBefore
+          + ' \u2014 nothing came off the card');
+      }
+      /* THE TEXTAREA IS THE CARD and is read back on every keystroke, so a
+         row dropped without rewriting it comes straight back. */
+      if (/Walk B/.test(out.cardAfterX)) {
+        failures.push('lineup edit: the \u00d7 left the line in the box '
+          + 'above ('+ JSON.stringify(out.cardAfterX) + '), so it comes '
+          + 'back on the next keystroke');
+      }
+      if (out.keptProof !== '92') {
+        failures.push('lineup edit: taking one line off the card lost '
+          + 'another line\u2019s proof (it reads '
+          + JSON.stringify(out.keptProof) + ')');
+      }
+      /* A BLANK PRICE BOX READS AS THE APP HAVING FAILED and is as often
+         the card, which prints no price on most calendars ("the price
+         still did not read from the image"). Only the count tells the two
+         apart. */
+      if (!/price on 0/.test(out.tally)) {
+        failures.push('lineup edit: the sheet does not say what the card '
+          + 'was read for \u2014 it says ' + JSON.stringify(out.tally)
+          + ', so a blank Price box says nothing about why');
       }
       if (!out.moved) {
         failures.push('lineup edit: the glass already drunk did not move '

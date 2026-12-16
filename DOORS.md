@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1330 |
-| tables | 283 |
-| carrying a stated purpose | 1591 |
+| functions | 1331 |
+| tables | 282 |
+| carrying a stated purpose | 1587 |
 
 ## Tables
 
@@ -183,6 +183,7 @@ QUESTION, not the name you were going to use.
 - **`L.PAPER_PALETTE`** — Ink on paper, and deliberately NOT the app's theme
 - **`L.PAPER_PT`** — Landscape Letter in points, with the same 12mm margin the HTML asks for.
 - **`L.PDF_COLS`** — The HTML lets the browser size these and it does it well
+- **`L.PDF_FOLD`** — SO EVERYTHING FOLDS THROUGH HERE
 - **`L.PDF_SIZES`** — A browser reflows a long table onto a second page
 - **`L.PEAT_EXTREME`** — Bottlings past heavy
 - **`L.PEAT_HOUSES`** — BZ's HOUSE ON FIRE is three houses each poured smoked and unsmoked, and
@@ -245,7 +246,6 @@ QUESTION, not the name you were going to use.
 - **`L.SETTINGS_TABS`** — THE LABELS ARE SHORT BECAUSE THE STRIP IS 358px WIDE.
 - **`L.SHEET_COLUMNS`** — it again, which nobody gets wrong and everybody has an opinion about.
 - **`L.SHEET_PROMPTS`** — The vocabulary printed under each column of a tasting sheet.
-- **`L.SHEET_ROW_MM`** — HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
 - **`L.SHEET_SAFE`** — every sheet's prompts, and a check that cries wolf gets switched off.
 - **`L.SHELF_AXES`** — The order was Categories, Regions, Flavor, Wood, Strength, Age, Smoke,
 - **`L.SHELF_ENDS`** — The ends of a shelf somebody can ask for, and how each is measured.
@@ -297,7 +297,6 @@ QUESTION, not the name you were going to use.
 - **`L.WHEEL_RINGS`** — WHAT IS NOT HERE is which words belong to which group
 - **`L.WHISKEY`** — The whiskey reference
 - **`L.WHISKY_COUNTRIES`** — WHICH COUNTRIES GET A SPOKE AT ALL, which is a judgment and stays one
-- **`L.WHY_PT`** — HOW BIG THE REASONING CAN BE, so the host card stays on one page
 - **`L.WOOD_FAMILIES`** — _no comment above it_
 - **`L.WOOD_ONLY`** — finish classifies the way an imported one does.
 - **`L.WOOD_SAY`** — THE FAMILY KEYS AS A READER SAYS THEM
@@ -526,7 +525,6 @@ QUESTION, not the name you were going to use.
 - **`L.entryPrints`** — THE SAME, FOR A MAP
 - **`L.entryScore`** — How complete a library entry is, out of a hundred.
 - **`L.errorKind`** — WHAT WENT WRONG, AS A KIND
-- **`L.escHtml`** — TEXT INTO HTML, safe between tags AND inside a quoted attribute
 - **`L.exactDupes`** — The library pairs that are the same entry written identically twice,
 - **`L.exactHouse`** — Exact string equality on a distillery, named so it can be told apart from
 - **`L.exitLine`** — WHAT HAPPENED TO THE ONE THAT IS NOT THERE.
@@ -884,8 +882,10 @@ QUESTION, not the name you were going to use.
 - **`L.likelyLine`** — WHAT CARRIED IT, by band and fit together, because a strong showing on flavour
 - **`L.likelyToLike`** — What somebody would probably enjoy that is not already theirs, read
 - **`L.lineupAsks`** — WHAT THIS LINEUP ASKS, and it answers nothing for a lineup that is not
+- **`L.lineupCardText`** — THE CARD AS TEXT, the inverse of L.lineupFromLines - the box is filled from
 - **`L.lineupDayOf`** — WHICH DAY A GLASS BELONGS TO, counted from one
 - **`L.lineupDrop`** — PUTTING A LINEUP DOWN
+- **`L.lineupDropLine`** — _no comment above it_
 - **`L.lineupDue`** — THE GLASS THAT IS DUE, OR NOTHING
 - **`L.lineupFact`** — THE FACT A GUESS IS GRADED AGAINST
 - **`L.lineupFromLines`** — A TYPED CARD, one bottling a line
@@ -905,6 +905,7 @@ QUESTION, not the name you were going to use.
 - **`L.lineupPaceSay`** — THE PACE IN WORDS, which is the half the number alone does not say.
 - **`L.lineupPour`** — A GLASS FROM A LINEUP, LOGGED
 - **`L.lineupProgress`** — _no comment above it_
+- **`L.lineupReadSay`** — "ON THE CARD" RATHER THAN "READ FROM THE CARD", because the same sheet
 - **`L.lineupRemap`** — A CARD THAT CHANGED, AND THE GLASSES ALREADY DRUNK
 - **`L.lineupResolve`** — _no comment above it_
 - **`L.lineupSay`** — THE LINE UNDER THE TITLE
@@ -1107,8 +1108,7 @@ QUESTION, not the name you were going to use.
 - **`L.palateOf`** — Which flavor terms a bottling's notes carry, by field and overall.
 - **`L.palateShelf`** — What a whole shelf tastes of, counted from the bottles on it and
 - **`L.palateTerms`** — The terms a piece of note text uses, canonical and sorted
-- **`L.paperFloor`** — A browser reflows a long table onto a second page
-- **`L.papersWay`** — IT IS NOT "IS THIS AN IPHONE"
+- **`L.paperFloor`** — _no comment above it_
 - **`L.parseCandidates`** — Candidate bottles read back from the service, refusing what is already
 - **`L.parseCSV`** — doubled quotes, CRLF, and a trailing newline.
 - **`L.parseDelimited`** — Rows and columns, however they arrive
@@ -1121,6 +1121,7 @@ QUESTION, not the name you were going to use.
 - **`L.pct`** — A count as a percentage of a total.
 - **`L.pdfCols`** — _no comment above it_
 - **`L.pdfName`** — WHAT THE FILE IS CALLED, because a share sheet shows the file name and
+- **`L.pdfSafe`** — _no comment above it_
 - **`L.peatFromPpm`** — The peat level a published ppm figure puts a bottling at, or nothing
 - **`L.peatLevel`** — How peated, 0 to 4
 - **`L.peatLevels`** — THE SMOKE LEVELS, the last block written inline in L.shelfAxes
@@ -1196,6 +1197,7 @@ QUESTION, not the name you were going to use.
 - **`L.prepareImport`** — An imported file read into rows this app can act on, each one marked
 - **`L.priceBand`** — Occasion, said the way a host says it rather than the way a receipt does.
 - **`L.priceFault`** — Whether an entry's price contradicts what it says it is - four figures on a
+- **`L.priceFrom`** — A COMMA IS STRIPPED ONLY IN STRICT THOUSANDS GROUPING
 - **`L.priceMend`** — The figure a price read in cents should have carried.
 - **`L.priceVerdict`** — Is this a good price, for THIS shelf.
 - **`L.probeCandidates`** — Whose shelves to ask about, the people already seen first and the
@@ -1206,7 +1208,7 @@ QUESTION, not the name you were going to use.
 - **`L.proofCell`** — A proof as a cell prints it, with a dash where there is none.
 - **`L.proofFaultSay`** — Why a proof is wrong, in the words a repair row prints.
 - **`L.proofFit`** — HOW NEAR A STRENGTH IS TO THE ONE SOMEBODY DRINKS AT, nought to one (BZ,
-- **`L.proofFrom`** — A STRENGTH, IN US PROOF, FROM WHATEVER WAS GIVEN
+- **`L.proofFrom`** — _no comment above it_
 - **`L.proofInTen`** — Whether a proof falls in one of the ten-wide filter bands.
 - **`L.proofLooksDoubled`** — IT ANSWERS WITH THE HALF, NOT WITH A VERDICT
 - **`L.proofOutOfName`** — A proof stated inside a name, and the name with it taken out.
@@ -1404,7 +1406,6 @@ QUESTION, not the name you were going to use.
 - **`L.sheetColumns`** — The two columns a tasting sheet asks, by what the flight varies.
 - **`L.sheetLeaks`** — Whether a sheet gives away what the flight is asking, guest names
 - **`L.sheetNames`** — DEDUPLICATED, because a host who is also on their own guest list under the
-- **`L.sheetRowHeight`** — HOW TALL A WRITING ROW CAN BE, so the sheet stays on one landscape page.
 - **`L.shelfAxes`** — Every axis of the shelf at once, over the whisky on it - which is what
 - **`L.shelfBare`** — IS THE SHELF BARE
 - **`L.shelfBooksLine`** — THE LINE UNDER THE BOOKS
@@ -1611,7 +1612,6 @@ QUESTION, not the name you were going to use.
 - **`L.whiskyFirst`** — WHISKEY BEFORE EVERYTHING ELSE, whatever the counts say
 - **`L.wholeFlight`** — A FLIGHT WITH THE LISTS IT IS ENTITLED TO.
 - **`L.wholeValue`** — A LIST TAKEN WHOLE FROM THE OTHER SIDE, or an empty one when the account
-- **`L.whyPt`** — HOW BIG THE REASONING CAN BE, so the host card stays on one page
 - **`L.wikidataDistilleriesQuery`** — Q1251750 is "distillery" (whisky distilleries are a subclass of it).
 - **`L.wishAdd`** — The wishlist with one bottle added or its entry brought up to date -
 - **`L.wishEntry`** — What goes into the wishlist, with a reason you can act on in a shop:

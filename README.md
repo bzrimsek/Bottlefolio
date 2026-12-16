@@ -80,7 +80,7 @@ Individually, in gate order:
 
 ```
 python audit.py index.html   # the named lock file matches index.html
-node killer-bs-test.js       # 10,009 assertions against the engine
+node killer-bs-test.js       # 10,016 assertions against the engine
 node lint.js                 # nothing undefined, twice-defined, unreachable
 node consistency.js      # 168 wiring checks
 node screens.js              # 44 screens draw, every button measured

@@ -599,6 +599,103 @@ eq('it starts at the size the card is designed in and has a floor',
   [L.PDF_SIZES[0], L.PDF_SIZES.length > 1,
     L.PDF_SIZES[L.PDF_SIZES.length - 1] >= 5], [7.5, true, true]);
 
+/* A CHARACTER THE FONTS CANNOT CARRY LOSES THE WHOLE LINE. The base-14 fonts
+   are WinAnsiEncoded and jsPDF DROPS a string holding anything else rather
+   than drawing it with a gap - one '~' in the host card's own drinking line
+   took that sentence off every host card. */
+eq('a symbol WinAnsi lacks is folded rather than dropped',
+  L.pdfSafe('\u22485 standard drinks each'), '~5 standard drinks each');
+eq('and the hyphens fold, which decompose to nothing',
+  [L.pdfSafe('Ard\u2010beg'), L.pdfSafe('a\u2011b'), L.pdfSafe('5\u22123')],
+  ['Ard-beg', 'a-b', '5-3']);
+/* ONLY WHAT FAILS IS NORMALISED. Decomposing the whole string took the accent
+   off cafe - and WinAnsi carries it, so folding it lost a letter the font
+   had. */
+eq('a letter the fonts do carry is left exactly alone',
+  L.pdfSafe('caf\u00e9 \u00f1 \u00fc \u2014 don\u2019t \u00b7 \u00a9'),
+  'caf\u00e9 \u00f1 \u00fc \u2014 don\u2019t \u00b7 \u00a9');
+eq('a letter with an accent the fonts lack keeps the letter',
+  [L.pdfSafe('Tak\u014d'), L.pdfSafe('\u0100\u0101')], ['Tako', 'Aa']);
+eq('and a glyph with nothing to fold to is dropped, not left to kill the line',
+  [L.pdfSafe('a\u97ffb'), L.pdfSafe('\u97ff')], ['ab', '']);
+eq('nothing at all reads as an empty string',
+  [L.pdfSafe(null), L.pdfSafe(undefined), L.pdfSafe(0)], ['', '', '0']);
+eq('every folded value is itself carryable, or the fold moved the fault',
+  Object.keys(L.PDF_FOLD).filter(k => L.pdfSafe(L.PDF_FOLD[k])
+    !== L.PDF_FOLD[k]), []);
+
+/* WHAT THE PHOTOGRAPH ACTUALLY GOT, field by field. A blank Price box reads
+   as the app having failed and is as often the CARD, which prints no price on
+   most calendars - only the count tells the two apart. */
+eq('the read says how many of each fact it got, of how many lines',
+  L.lineupReadSay([{ name: 'A', sub: 'bourbon', proof: 110, msrp: 49.99 },
+    { name: 'B', sub: 'scotch', proof: 92 }, { name: 'C', proof: 86 }]),
+  'on the card: type on 2, proof on 3, price on 1 of 3');
+eq('a card nothing was read from says nothing rather than three noughts',
+  [L.lineupReadSay([]), L.lineupReadSay(null),
+    L.lineupReadSay([{ sub: 'rye' }])], ['', '', '']);
+eq('and a blank counts as nothing read, the way the sheet shows it',
+  L.lineupReadSay([{ name: 'A', msrp: '' }, { name: 'B', msrp: 0 }]),
+  'on the card: type on 0, proof on 0, price on 1 of 2');
+
+/* A PRINTED PRICE READ INTO THE APP'S NUMBER. A card and a lookup both answer
+   with the symbol printed on them and L.toNum saw "$109.99" as nothing, so a
+   price the model read correctly was thrown away - the one question that
+   cannot fall back to the catalogue. */
+eq('a figure with the symbol a card prints it with is read',
+  [L.priceFrom('$109.99'), L.priceFrom('$110'), L.priceFrom(' $ 45 ')],
+  [109.99, 110, 45]);
+eq('and a currency code either side of it',
+  [L.priceFrom('USD 110'), L.priceFrom('110 USD'), L.priceFrom('\u00a3110')],
+  [110, 110, 110]);
+eq('a plain figure is untouched, whichever shape it arrives in',
+  [L.priceFrom(109.99), L.priceFrom('109.99'), L.priceFrom(0)],
+  [109.99, 109.99, 0]);
+/* A COMMA IS STRIPPED ONLY IN STRICT THOUSANDS GROUPING: "1,109" read as 1
+   before, and a wrong number is graded against somebody. */
+eq('thousands grouping is read',
+  [L.priceFrom('1,109'), L.priceFrom('$1,109.50')], [1109, 1109.5]);
+eq('and a comma it cannot read is refused rather than half-read',
+  [L.priceFrom('109,99'), L.priceFrom('1,09'), L.priceFrom('a,b')],
+  [null, null, null]);
+eq('nothing at all is nothing, not nought',
+  [L.priceFrom(null), L.priceFrom(''), L.priceFrom('n/a'),
+    L.priceFrom(undefined), L.priceFrom({})], [null, null, null, null, null]);
+/* BOTH READERS ASK IT, which is the whole point of the door. */
+eq('a card read keeps the price the symbol was on',
+  L.lineupFromRead({ items: [{ name: 'A', msrp: '$109.99' }] })[0].msrp,
+  109.99);
+eq('and so does a lookup',
+  L.parseLookup({ name: 'A', dist: 'B', msrp: '$109.99' },
+    { needIdentity: false }).msrp, 109.99);
+
+/* THE CARD AS TEXT, the inverse of L.lineupFromLines - the box is filled from
+   it and rewritten from it when a row comes off, and those two spellings of
+   one expression are what the door replaces. */
+eq('a card becomes the text the box holds',
+  L.lineupCardText([{ name: 'A' }, { name: 'B' }]), 'A\nB');
+eq('and it is the inverse of the reader',
+  L.lineupFromLines(L.lineupCardText([{ name: 'Walk A' },
+    { name: 'Walk B' }])).map(p => p.name), ['Walk A', 'Walk B']);
+eq('nothing at all is an empty box, not the word null',
+  [L.lineupCardText([]), L.lineupCardText(null),
+    L.lineupCardText([{}])], ['', '', '']);
+
+/* TAKING A LINE OFF THE CARD, by WHERE IT IS and never by its name: a card
+   may list one bottling twice and those are two glasses. */
+eq('a line is dropped by its place',
+  [L.lineupDropLine([{ name: 'A' }, { name: 'B' }, { name: 'A' }], 0)
+    .map(r => r.name).join(''),
+   L.lineupDropLine([{ name: 'A' }, { name: 'B' }, { name: 'A' }], 2)
+    .map(r => r.name).join('')], ['BA', 'AB']);
+eq('a place the card has not got drops nothing',
+  [L.lineupDropLine([{ name: 'A' }], 9).length,
+    L.lineupDropLine([{ name: 'A' }], -1).length,
+    L.lineupDropLine(null, 0).length], [1, 1, 0]);
+eq('and the card handed in is not the card handed back',
+  (() => { const was = [{ name: 'A' }, { name: 'B' }];
+    L.lineupDropLine(was, 0); return was.length; })(), 2);
+
 /* WHAT THE FILE IS CALLED, because a share sheet shows the name and
    "document.pdf" tells nobody which flight they are holding. */
 eq('the file is named for the flight and the paper',
@@ -617,22 +714,6 @@ eq('the ink is the darkest of them',
 eq('and nothing that is not a six-digit hex resolves at all',
   [L.rgbOf('#abc'), L.rgbOf('red'), L.rgbOf(''), L.rgbOf(null),
     L.rgbOf('#zzzzzz')], [null, null, null, null, null]);
-/* WHICH ROAD THE PAPERS TAKE. It is NOT "is this an iPhone": Safari on the
-   same phone prints fine, so the test is the INSTALLED app, and only then
-   on Apple - an installed Android app prints normally and must not be moved
-   off the road that works. */
-eq('an installed Apple app that can share a file gets the PDF',
-  L.papersWay('iPhone', true, true, true), 'share');
-eq('the same phone in Safari keeps the window, which can print',
-  L.papersWay('iPhone', true, false, true), 'window');
-eq('an installed Android app keeps the window, because it can print',
-  L.papersWay('Linux; Android 14; Pixel', true, true, true), 'window');
-eq('and an installed Apple app that cannot share a file keeps the window',
-  L.papersWay('iPad', true, true, false), 'window');
-eq('a desktop keeps the window however the other answers fall',
-  [L.papersWay('Windows NT 10.0', false, false, false),
-    L.papersWay('Windows NT 10.0', false, true, true)], ['window', 'window']);
-
 /* WHETHER TWO RECORDS SHARING AN IDENTITY ARE ONE RECORD. A pour's identity
    is exact only once the moment is on it; before that it is kind, key and
    DAY, and two tastes of one bottle on one night are two real pours. */
@@ -8256,27 +8337,10 @@ eq('the colour prompt keeps no word list of its own',
     .length, 0);
 
 sec('the papers fit one landscape page');
-// A Letter page turned sideways inside a 12mm margin is 192mm tall, and the
-// writing rows are what spend it. papers.js measures the result; these pin
-// the arithmetic it depends on.
-eq('few pours get the tallest box', L.sheetRowHeight(4), 17);
-eq('six still do', L.sheetRowHeight(6), 14.1);
-eq('nine share the same budget', L.sheetRowHeight(9), 9.4);
-eq('and the budget is what they share',
-  [6, 7, 8, 9].filter(n => L.sheetRowHeight(n) * n > L.SHEET_ROW_MM.budget), []);
-eq('a box never goes under the floor',
-  L.sheetRowHeight(40), L.SHEET_ROW_MM.least);
-eq('and a flight with no pours does not divide by zero',
-  L.sheetRowHeight(0), L.SHEET_ROW_MM.most);
-
-// The reasoning sizes itself by how much reasoning there is: six long
-// reasons fill more page than nine short ones, and it was six at 1,639
-// characters that ran the last card over.
-eq('short reasoning stays at full size', L.whyPt(['a', 'b']), 7.5);
-eq('the card that spilled comes down',
-  L.whyPt([...Array(6)].map(() => 'x'.repeat(273))), 6.5);
-eq('and there is a floor', L.whyPt(['x'.repeat(9000)]), 6);
-eq('no reasoning at all is not an error', L.whyPt([]), 7.5);
+// The PDF's own geometry - how a row divides what the page has left, and how
+// big the reasoning may be set - is proved by papers.js, which builds the
+// document and reads where the ink ends. The HTML papers' arithmetic went
+// with the HTML papers.
 
 sec('the columns follow the question');
 eq('a proof flight asks for a proof',
@@ -9133,11 +9197,6 @@ eq('gingerbread is ginger',
 eq('peppermint is mint, not pepper',
   [L.hasFlavour({ tn: { nose: 'peppermint' } }, 'mint'),
    L.hasFlavour({ tn: { nose: 'peppermint' } }, 'pepper')], [true, false]);
-eq('text is safe between tags', L.escHtml('<b>&</b>'),
-  '&lt;b&gt;&amp;&lt;/b&gt;');
-eq('and inside a quoted attribute too', L.escHtml('a" onclick="x'),
-  'a&quot; onclick=&quot;x');
-eq('nothing is an empty string, not the word null', L.escHtml(null), '');
 /* THE TWO MEMOS (v2.5.57). Both were written because the flavour-flights
    screen asked hasFlavour twenty times of every bottle and both halves of it
    ran on all six thousand calls - 83ms, the slowest thing in the app. The
@@ -40262,12 +40321,24 @@ sec('\u00a7383 a lineup');
     L.lineupFromRead({ items: [{ name: 'A', dist: 'd'.repeat(400) }] })[0]
       .dist.length, L.LINEUP_NAME_MAX);
   /* AND A PRICE IS A NUMBER OR IT IS NOTHING, so the rules can say what the
-     field is. A figure nothing can read was never gradeable. */
+     field is. A figure nothing can read was never gradeable.
+
+     THIS ASSERTION FROZE THE BUG IN. It fed '$109.99' - the commonest shape
+     a card prints - and REQUIRED it to be dropped, under the words "one
+     nothing can read", when a currency symbol is the one thing every price
+     on a card carries. A test written from the code rather than from what
+     the screen should say, which is a lesson this project has recorded
+     twice. L.priceFrom reads it; the case below is a figure that genuinely
+     cannot be read. */
   eq('a price arrives as a number',
     L.lineupFromRead({ items: [{ name: 'A', msrp: '109.99' }] })[0].msrp, 109.99);
-  eq('and one nothing can read is not carried',
+  eq('and the symbol a card prints it with does not lose it',
     L.lineupFromRead({ items: [{ name: 'A', msrp: '$109.99' }] })[0].msrp,
-    undefined);
+    109.99);
+  eq('and one nothing can read is not carried',
+    [L.lineupFromRead({ items: [{ name: 'A', msrp: 'ask at the bar' }] })[0].msrp,
+      L.lineupFromRead({ items: [{ name: 'A', msrp: '109,99' }] })[0].msrp],
+    [undefined, undefined]);
 
   eq('no read is no pours', L.lineupFromRead(null), []);
   eq('a read of nothing is no pours', L.lineupFromRead({ items: [] }), []);
