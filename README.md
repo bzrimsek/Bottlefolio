@@ -89,7 +89,7 @@ node shots.js                # every screen at 390px and 1024px, by day and
                              #   and measured
 node persists.js             # press a control, then ask the disk
 node seq.js                  # screens in pairs, for what one leaves behind
-node papers.js               # both papers, one landscape page each
+node papers.js               # both papers, and how they reach a printer
 node render.js               # the screens agree with the engine
 node twotab.js               # two devices, merge holds
 node gscheck.js              # Apps Script wiring

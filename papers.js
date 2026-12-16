@@ -178,6 +178,89 @@ const failures = [];
     }
   }
 
+  /* AND THE ROAD THE PAPERS TAKE TO A PRINTER, which nothing drove.
+     This file has always rendered tastingPapers DIRECTLY and never once
+     opened the screen that delivers it - so the papers were graded and the
+     way somebody gets at them was graded by nothing (rule 30). It used to
+     open a second window and print it 300ms later; the manifest asks for
+     `standalone`, so on an installed app that window has no browser chrome
+     and the sheets arrived with no print option and no way back. */
+  {
+    const say = [];
+    const out = await page.evaluate(async () => {
+      const r = { opened: 0, printedTop: 0 };
+      /* A POPUP AND A TOP-LEVEL print() ARE BOTH THE OLD FAULT, so both are
+         watched rather than assumed gone. */
+      const wasOpen = window.open;
+      const wasPrint = window.print;
+      window.open = function () { r.opened++; return null; };
+      window.print = function () { r.printedTop++; };
+      try {
+        const f = allFlights()[0];
+        showPapers(f);
+        const btns = Array.from(document.querySelectorAll('#modal button'));
+        r.labels = btns.map(b => (b.textContent || '').trim());
+        const host = btns.filter(b =>
+          (b.textContent || '').trim() === 'Host card')[0];
+        if (!host) { r.why = 'the modal draws no Host card button'; return r; }
+        host.click();
+        await new Promise(res => setTimeout(res, 700));
+        const fr = document.getElementById('printframe');
+        r.frame = !!fr;
+        if (fr) {
+          r.boxes = fr.getClientRects().length;
+          const d = fr.contentDocument;
+          r.title = d && d.title;
+          r.text = d && d.body ? (d.body.textContent || '').length : 0;
+        }
+        /* THE SCREEN MUST STILL BE THERE, which is the half BZ reported:
+           nothing navigated, so Close is where it was. */
+        r.stillOn = !!document.getElementById('modal')
+          && !!document.querySelector('#modal button');
+        r.flight = f.title;
+      } finally {
+        window.open = wasOpen;
+        window.print = wasPrint;
+      }
+      return r;
+    });
+
+    if (out.opened) {
+      say.push('printing the host card opened ' + out.opened
+        + ' window(s) \u2014 an installed app has no browser chrome, so a '
+        + 'second window is a sheet with no print option and no way back');
+    }
+    if (!out.frame) {
+      say.push('printing the host card built no print frame'
+        + (out.why ? ' (' + out.why + ')' : ''));
+    } else {
+      /* A FRAME WITH NO BOX PRINTS NOTHING IN WEBKIT, which display:none
+         would quietly do - the same shape as every zero-box measurement
+         this project has been caught by. */
+      if (!out.boxes) say.push('the print frame has no box, so WebKit '
+        + 'would print nothing from it');
+      if (!out.text) say.push('the print frame holds an empty document');
+      if (out.title !== out.flight) {
+        say.push('the print frame holds "' + out.title + '" where the '
+          + 'flight is "' + out.flight + '"');
+      }
+    }
+    if (out.printedTop) {
+      say.push('the top window was asked to print, which prints the APP '
+        + 'rather than the papers');
+    }
+    if (!out.stillOn) {
+      say.push('the papers screen is gone after printing \u2014 nothing '
+        + 'navigated away, so Close must still be there');
+    }
+    if (say.length) say.forEach(x => failures.push(x));
+    else {
+      console.log('  \u00b7 the papers print from the app itself: a '
+        + out.text + '-character document in a frame with a box, no window '
+        + 'opened, the screen still standing');
+    }
+  }
+
   await browser.close();
   console.log('  \u00b7 ' + printed + ' papers printed'
     + (everything ? '' : ' (a sample \u2014 --all for every flight)')

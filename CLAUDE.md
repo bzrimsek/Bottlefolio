@@ -271,7 +271,7 @@ node persists.js          # press a control, then ask the DISK
 node agree.js             # where two identity doors contradict each other
 node instances.js         # every row a card can be drawn for, not one
 node seq.js               # screens in PAIRS: what the last one left behind
-node papers.js            # both papers, one landscape page each
+node papers.js            # both papers, and the road they take to a printer
 node render.js            # screens agree with the engine
 node twotab.js            # two devices, merge holds
 node gscheck.js           # Apps Script wiring
@@ -3683,6 +3683,43 @@ again stacked a third.
   against a snapshot and the stacking only happens across LOADS of a live
   account. It was found by reading the account: 118 rows, 109 distinct
   identities, 7 held more than once.
+
+**AN INSTALLED APP HAS NO BROWSER CHROME, SO A SECOND WINDOW IS A DEAD
+END** (2026-12-15, *"Two iPhone issues when creating pouring sheets. No
+print option and no way back."*). `showPapers` opened
+`window.open('', '_blank')`, wrote the papers into it and called `print()`
+300ms later. On a desktop that is a tab with an address bar and a Print in
+its menu. **`manifest.json` asks for `standalone`**, so on a phone the app
+runs with no browser chrome at all — and the blank window it opens has
+none either: a sheet of papers with nothing to print it and nothing to
+leave by. Both of his words were one fault.
+
+- **AN IFRAME IS THE SAME DOCUMENT WITHOUT THE WINDOW.** It carries its own
+  css and its own `@page`, so `tastingPapers` is untouched and `papers.js`
+  goes on grading the very text that prints; nothing navigates, so the
+  screen he pressed from is still behind the print sheet and Close is where
+  it was. **ONE ROAD FOR EVERY DEVICE** rather than a popup and a fallback,
+  which would be a second delivery path nothing tests (30d) — and it
+  retires *"Allow popups to print"*, since nothing is popped.
+- **AND A FRAME WITH NO BOX PRINTS NOTHING**, which `display:none` would
+  quietly do: the same zero-box shape this file has been caught by on a
+  hidden panel, an unopened tab and a screen that is not `on`. It is 1px
+  and transparent in the corner, and the check measures `getClientRects`.
+- **THE PAPERS WERE GRADED AND THE WAY SOMEBODY GETS AT THEM WAS GRADED BY
+  NOTHING.** `papers.js` has always called `tastingPapers` DIRECTLY through
+  `page.evaluate` and never once opened the screen that delivers it, so
+  every question in the file was about the document and none about the
+  road — rule 30 at the file that exists to print. It presses the real
+  **Host card** button now and asks four things: that no window was opened,
+  that the frame holds the flight's own document, that the frame has a box,
+  and that the top window was never asked to print (which would print the
+  APP). Three mutants, one per branch, and the first reports BZ's sentence
+  back.
+- **AND LANDSCAPE IS STILL SAFARI'S TO GIVE.** The modal's existing note
+  stands: WebKit has ignored `@page { size: }` since Safari 11, so the
+  sheet says to pick Landscape under the paper size. Moving the printing
+  into the app does not change that, and claiming it would be the kind of
+  lie a comment cannot be caught in.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all
