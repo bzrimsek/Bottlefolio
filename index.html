@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.80  Build 2026-12-15 11:41 PM ET
+     Version : v2.10.81  Build 2026-12-16 09:58 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.81  2026-12-16  The pouring papers fit the page, which a page count could not see.
 // v2.10.80  2026-12-15  The pouring papers are built as a real PDF on a device that cannot print.
 // v2.10.79  2026-12-15  The pouring papers carry their own Print and their own way back, inside the printed document.
 // v2.10.78  2026-12-15  The pouring papers print from the app itself, with no second window to be stranded in.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.74  2026-12-14  The two account check runs on every build, and says what it caught.
 // v2.10.73  2026-12-14  The report a device publishes about itself, bounded.
 // v2.10.72  2026-12-14  The daily true or false question, rewritten where it was unreadable.
-// v2.10.71  2026-12-14  Column names now sit over their own columns, and the check that was supposed to prove it was vacuous twice over.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.80';
-const BUILD_TIME  = '2026-12-15 11:41 PM ET';
+const APP_VERSION = '2.10.81';
+const BUILD_TIME  = '2026-12-16 09:58 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -32934,6 +32934,30 @@ L.rgbOf = function (hex) {
    Points because a PDF is points: 792 x 612 is Letter turned sideways. */
 L.PAPER_PT = { w: 792, h: 612, m: 34 };
 
+/* HOW MUCH OF THE PAGE THE FOOTER OWNS, and where the content must stop.
+
+   The care line is drawn in the bottom margin on purpose - it is a footer -
+   so "inside the page" is not the test: a closing sentence ending at the
+   margin lands ON it. PAPER_FOOT is what the footer and the closing
+   sentence need between them, and paperFloor is the last y anything else
+   may use. Measured: without this the sheet's closing line ended at 587
+   with the care line at 586, on every sheet, at six pours. */
+L.PAPER_FOOT = 26;
+
+/* THE TYPE SIZES THE HOST CARD MAY COME DOWN TO, in order.
+
+   A browser reflows a long table onto a second page; a PDF writer draws
+   straight off the bottom edge and reports one page, which is a clip
+   nothing can see. So the card is set smaller until it fits. The floor is
+   where it stops being readable at arm's length while pouring - past that
+   an overflow is a real overflow and is reported rather than hidden.
+   Measured on a synthetic flight: 7.5pt holds 9 pours, and the ladder
+   carries it to 16. */
+L.PDF_SIZES = [7.5, 7, 6.5, 6, 5.5];
+L.paperFloor = function () {
+  return L.PAPER_PT.h - L.PAPER_PT.m;
+};
+
 /* HOW WIDE EACH COLUMN IS, as a share of the content width.
 
    The HTML lets the browser size these and it does it well; a PDF has no
@@ -49542,7 +49566,12 @@ function pdfGrid(d, g) {
     });
     y += h;
   };
-  put(lay(g.head, g.headSize), g.headSize, true, 0);
+  /* THE HEAD IS OPTIONAL so a table can be drawn in two passes: the head
+     and the prompt row first, to learn where they ACTUALLY ended, then the
+     writing rows into exactly the space that is left. An estimate of the
+     head's height was what put the participant sheet's closing sentence on
+     top of its own footer. */
+  if (!g.noHead) put(lay(g.head, g.headSize), g.headSize, true, 0);
   g.rows.forEach(r => put(lay(r, g.size), g.size, false, g.minRow));
   return y;
 }
@@ -49590,20 +49619,43 @@ function pdfCare(d, care) {
     G.m, G.h - G.m + 8);
 }
 
+/* THE SIZE THE HOST CARD FITS AT, found by drawing it and looking.
+
+   A PDF writer has no reflow: a table longer than the page is drawn off the
+   bottom edge and the document still reports one page, so a clip is
+   invisible to a page count. Each size on the ladder is drawn into a
+   throwaway document and the first one that ends above the footer is the
+   one used. The last size is returned even when it does not fit, so the
+   card is as small as it can be and the harness can SAY it overflowed -
+   silently clipping the end of the reasoning, which is the part read while
+   pouring, is the one outcome worth refusing. */
+function pdfHostSize(JsPDF, host) {
+  const sizes = L.PDF_SIZES;
+  for (let i = 0; i < sizes.length; i++) {
+    const scratch = new JsPDF({ unit: 'pt', orientation: 'landscape',
+      format: [L.PAPER_PT.w, L.PAPER_PT.h] });
+    const end = pdfHostPage(scratch, host, sizes[i]);
+    if (end <= L.paperFloor() - L.PAPER_FOOT) return sizes[i];
+  }
+  return sizes[sizes.length - 1];
+}
+
 /* THE HOST CARD, as a page. Same eight columns, same order, same content
    as the printed HTML - it is drawn from the same L.hostCard object. */
-function pdfHostPage(d, host) {
+function pdfHostPage(d, host, size) {
   const G = L.PAPER_PT;
   const P = L.PAPER_PALETTE;
   const soft = L.rgbOf(P.soft);
   const wide = G.w - G.m * 2;
+  const body = size || L.PDF_SIZES[0];
   let y = pdfHead(d, G.m + 12, {
     title: host.title,
     given: [host.tag, host.who ? 'Pouring for ' + host.who : ''],
     sub: host.premise,
   });
   y = pdfGrid(d, {
-    x: G.m, y: y, cols: L.pdfCols('host', wide), headSize: 8.5, size: 7.5,
+    x: G.m, y: y, cols: L.pdfCols('host', wide),
+    headSize: Math.max(body, 7.5), size: body,
     head: ['', 'Bottle', 'Proof', 'Wood', 'Color', 'Nose', 'Palate',
       'Finish'],
     rows: host.pours.map(pr => [pr.letter,
@@ -49611,20 +49663,20 @@ function pdfHostPage(d, host) {
       pr.proof, pr.wood, pr.colour, pr.nose, pr.palate, pr.finish]),
   });
   d.setFont('times', 'italic');
-  d.setFontSize(8);
+  d.setFontSize(Math.max(body, 6.5));
   d.setTextColor(soft[0], soft[1], soft[2]);
-  y += 12;
+  y += body * 1.6;
   d.text('Color, nose, palate and finish are prompts \u2014 say them after '
     + 'the room speaks, never before.', G.m, y);
   if (host.why.length) {
-    y += 13;
+    y += body * 1.7;
     d.setFont('times', 'bold');
-    d.setFontSize(7.5);
+    d.setFontSize(body);
     d.text('WHY IT IS BUILT THIS WAY', G.m, y);
     d.setFont('times', 'normal');
     host.why.forEach(w => {
       d.splitTextToSize('\u00b7 ' + w, wide - 6).forEach(line => {
-        y += 9;
+        y += body * 1.2;
         d.text(line, G.m + 4, y);
       });
     });
@@ -49648,31 +49700,44 @@ function pdfSheetPage(d, part, name) {
     sub: part.theme,
   });
   y = pdfColourStrip(d, y, wide);
-  /* THE WRITING ROWS TAKE WHAT IS LEFT, divided. A sheet is a thing you
-     write on, so the rows are as tall as the page allows rather than a
-     fixed height that leaves a gap on a short flight and spills on a long
-     one - which is the same sum the HTML does with a computed row height. */
-  const headH = 8.5 * 1.15 + 4;
-  const promptH = 7.5 * 1.15 * 3 + 4;
-  const foot = 34;
-  const room = G.h - G.m - foot - y - headH - promptH;
-  const rows = Math.max(1, part.rows.length);
+  const grid = L.pdfCols('sheet', wide);
+  /* PASS ONE: the head and the prompt row, drawn for real, so what comes
+     next divides the space that is ACTUALLY left rather than an estimate of
+     it. Estimating the head's height is what put the closing sentence on
+     top of the footer at six pours - on every sheet shipped. */
   y = pdfGrid(d, {
-    x: G.m, y: y, cols: L.pdfCols('sheet', wide), headSize: 8.5, size: 7.5,
-    minRow: Math.max(18, room / rows),
+    x: G.m, y: y, cols: grid, headSize: 8.5, size: 7.5,
     head: ['', 'Color', 'Nose', 'Palate', 'Finish', cols[0][0], cols[1][0]],
     rows: [[[['', 'normal']], [[part.prompts.colour, 'italic']],
       [[part.prompts.nose, 'italic']], [[part.prompts.palate, 'italic']],
       [[part.prompts.finish, 'italic']], [[cols[0][1], 'italic']],
-      [[cols[1][1], 'italic']]]]
-      .concat(part.rows.map(r => [r.letter, '', '', '', '', '', ''])),
+      [[cols[1][1], 'italic']]]],
+  });
+  /* PASS TWO: the writing rows take everything down to the footer, divided.
+     A sheet is a thing you write on, so the rows are as tall as the page
+     allows rather than a fixed height that leaves a gap on a short flight
+     and spills on a long one. */
+  const rows = Math.max(1, part.rows.length);
+  /* THE CLOSING SENTENCE IS MEASURED BEFORE THE ROWS ARE SIZED, because it
+     is drawn under them: fitting the table to the footer and THEN writing
+     two more lines put the sentence 10pt past the reserve on every sheet.
+     What comes after the table is part of what the table must leave room
+     for. */
+  d.setFont('times', 'italic');
+  d.setFontSize(8);
+  const close = d.splitTextToSize('Look, then smell, then taste, then wait. '
+    + 'Fill the color box before you nose it. A defensible wrong answer '
+    + 'beats a blank.', wide);
+  const room = L.paperFloor() - L.PAPER_FOOT - close.length * 10 - y;
+  y = pdfGrid(d, {
+    x: G.m, y: y, cols: grid, size: 7.5, noHead: true,
+    minRow: Math.max(16, room / rows),
+    rows: part.rows.map(r => [r.letter, '', '', '', '', '', '']),
   });
   d.setFont('times', 'italic');
   d.setFontSize(8);
   d.setTextColor(soft[0], soft[1], soft[2]);
-  d.splitTextToSize('Look, then smell, then taste, then wait. Fill the '
-    + 'color box before you nose it. A defensible wrong answer beats a '
-    + 'blank.', wide).forEach(line => { y += 10; d.text(line, G.m, y); });
+  close.forEach(line => { y += 10; d.text(line, G.m, y); });
   pdfCare(d, part.care);
   return y;
 }
@@ -49737,7 +49802,10 @@ async function papersDoc(f, which) {
   d.setProperties({ title: f.title });
   let first = true;
   const page = () => { if (!first) d.addPage(); first = false; };
-  if (which !== 'sheet') { page(); pdfHostPage(d, made.host); }
+  if (which !== 'sheet') {
+    page();
+    pdfHostPage(d, made.host, pdfHostSize(JsPDF, made.host));
+  }
   if (which !== 'host') {
     made.sheetFor.forEach(n => { page(); pdfSheetPage(d, made.part, n); });
   }
@@ -72872,7 +72940,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.80</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.81</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1329 |
-| tables | 282 |
-| carrying a stated purpose | 1589 |
+| functions | 1330 |
+| tables | 283 |
+| carrying a stated purpose | 1591 |
 
 ## Tables
 
@@ -183,6 +183,7 @@ QUESTION, not the name you were going to use.
 - **`L.PAPER_PALETTE`** — Ink on paper, and deliberately NOT the app's theme
 - **`L.PAPER_PT`** — Landscape Letter in points, with the same 12mm margin the HTML asks for.
 - **`L.PDF_COLS`** — The HTML lets the browser size these and it does it well
+- **`L.PDF_SIZES`** — A browser reflows a long table onto a second page
 - **`L.PEAT_EXTREME`** — Bottlings past heavy
 - **`L.PEAT_HOUSES`** — BZ's HOUSE ON FIRE is three houses each poured smoked and unsmoked, and
 - **`L.PEAT_LABELS`** — The full span, bourbon to Octomore
@@ -1106,6 +1107,7 @@ QUESTION, not the name you were going to use.
 - **`L.palateOf`** — Which flavor terms a bottling's notes carry, by field and overall.
 - **`L.palateShelf`** — What a whole shelf tastes of, counted from the bottles on it and
 - **`L.palateTerms`** — The terms a piece of note text uses, canonical and sorted
+- **`L.paperFloor`** — A browser reflows a long table onto a second page
 - **`L.papersWay`** — IT IS NOT "IS THIS AN IPHONE"
 - **`L.parseCandidates`** — Candidate bottles read back from the service, refusing what is already
 - **`L.parseCSV`** — doubled quotes, CRLF, and a trailing newline.

@@ -316,6 +316,7 @@ const failures = [];
      pages above are printed by Chromium from the HTML. */
   {
     const say = [];
+    const L_FIRST_SIZE = await page.evaluate(() => L.PDF_SIZES[0]);
     const got = await page.evaluate(async () => {
       const f = allFlights()[0];
       const out = { flight: f.title, pours: (f.core || []).map(p => p.k) };
@@ -384,12 +385,104 @@ const failures = [];
         Buffer.from(String(got.bothUri).replace(/^data:[^,]*,/, ''),
           'base64'));
     } catch (e) { /* an artifact, never a reason to fail the check */ }
+    /* AND NOTHING IS DRAWN OFF THE BOTTOM OF THE PAGE, on ANY flight.
+
+       A PDF writer has no reflow: a table longer than the page is drawn
+       past the bottom edge and the document still reports one page. So the
+       page count above cannot see a clip, and the only honest test is where
+       the ink actually ends. Every flight, because this is what caught the
+       participant sheet ending at 587 with its own footer at 586 - on every
+       sheet, at the six pours every one of these flights has. */
+    const fit = await page.evaluate(async () => {
+      const JsPDF = await loadJspdf();
+      const limit = L.paperFloor() - L.PAPER_FOOT;
+      const over = [];
+      let n = 0;
+      for (const f of allFlights()) {
+        const made = papersParts(f, 'host');
+        if (!made) continue;
+        n++;
+        const one = new JsPDF({ unit: 'pt', orientation: 'landscape',
+          format: [L.PAPER_PT.w, L.PAPER_PT.h] });
+        const hEnd = pdfHostPage(one, made.host, pdfHostSize(JsPDF, made.host));
+        const two = new JsPDF({ unit: 'pt', orientation: 'landscape',
+          format: [L.PAPER_PT.w, L.PAPER_PT.h] });
+        const sEnd = pdfSheetPage(two, made.part, 'Someone');
+        if (hEnd > limit) {
+          over.push(f.title + ' \u2014 host card ends at y=' + Math.round(hEnd));
+        }
+        if (sEnd > limit) {
+          over.push(f.title + ' \u2014 sheet ends at y=' + Math.round(sEnd));
+        }
+      }
+      return { n: n, over: over, limit: Math.round(limit) };
+    });
+    /* AND A FLIGHT LONGER THAN ANY HE HAS, because every one of his 41 is
+       six or seven pours - so the shrink ladder, which only starts working
+       past nine, is exercised by NO real flight. A fixture that is the
+       shape the fault cannot appear in is a check that cannot fail: the
+       same reason shots.js adds a sealed bottling rather than resealing a
+       real one. Fourteen is where the ladder has to work; twenty is past
+       the floor and must be REPORTED rather than clipped. */
+    const long = await page.evaluate(async () => {
+      const JsPDF = await loadJspdf();
+      const base = allFlights()[0];
+      const pool = Object.keys(S.catalog);
+      const limit = L.paperFloor() - L.PAPER_FOOT;
+      const res = [];
+      for (const n of [14, 20]) {
+        const core = [];
+        for (let i = 0; i < n; i++) {
+          core.push(Object.assign({}, base.core[i % base.core.length],
+            { k: pool[(i * 37) % pool.length] }));
+        }
+        const f = Object.assign({}, base, { core: core, title: 'LONG ' + n });
+        const made = papersParts(f, 'host');
+        const size = pdfHostSize(JsPDF, made.host);
+        const d = new JsPDF({ unit: 'pt', orientation: 'landscape',
+          format: [L.PAPER_PT.w, L.PAPER_PT.h] });
+        const end = pdfHostPage(d, made.host, size);
+        const two = new JsPDF({ unit: 'pt', orientation: 'landscape',
+          format: [L.PAPER_PT.w, L.PAPER_PT.h] });
+        res.push({ n: n, size: size, pours: made.host.pours.length,
+          end: Math.round(end), limit: Math.round(limit),
+          sheet: Math.round(pdfSheetPage(two, made.part, 'Someone')) });
+      }
+      return res;
+    });
+    const l14 = long.filter(r => r.n === 14)[0];
+    if (!l14 || l14.pours < 14) {
+      say.push('the long fixture built ' + (l14 ? l14.pours : 0)
+        + ' pours, so the shrink ladder is not exercised');
+    } else {
+      if (l14.end > l14.limit) {
+        say.push('a 14-pour host card is drawn off the page at '
+          + l14.size + 'pt, ending at y=' + l14.end);
+      }
+      if (l14.size >= L_FIRST_SIZE) {
+        say.push('a 14-pour host card was not set smaller than a 6-pour one, '
+          + 'so nothing shrinks it and a longer flight clips');
+      }
+      if (l14.sheet > l14.limit) {
+        say.push('a 14-pour sheet is drawn off the page, ending at y='
+          + l14.sheet);
+      }
+    }
+
+    if (!fit.n) {
+      say.push('no flight could be laid out, so the fit proves nothing');
+    } else if (fit.over.length) {
+      say.push(fit.over.length + ' paper(s) are drawn off the bottom of the '
+        + 'page, which a page count cannot see: '
+        + fit.over.slice(0, 3).join('; '));
+    }
     if (say.length) say.forEach(x => failures.push(x));
     else {
       console.log('  \u00b7 the papers build as a real PDF: '
         + Math.round(host.length / 1024) + 'KB, one 792x612 page, all '
         + got.bottles.length + ' pours on it, ' + want
-        + ' pages for both, named ' + got.name);
+        + ' pages for both, named ' + got.name + '; ' + fit.n
+        + ' flights laid out with nothing past y=' + fit.limit);
     }
   }
 

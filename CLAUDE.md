@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,005 assertions
+node killer-bs-test.js    # 10,009 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 168 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -3805,6 +3805,45 @@ the first two fixes were both calls: one from a timer, one from a tap.
   named for the flight. It also leaves `shots/papers-both.pdf` on disk,
   because the one device this matters on is the one device nothing in this
   project can drive.
+
+**A PDF WRITER HAS NO REFLOW, SO "ONE PAGE" IS NOT A FIT** (2026-12-16,
+asked whether the PDF road should be the only one). A browser paginates a
+table longer than the page and the count goes up, which is what `papers.js`
+has measured for years. jsPDF draws straight PAST the bottom edge and the
+document still reports ONE page — so the page count cannot see a clip, and
+the question *"is it one page"* and the question *"does it fit"* came apart
+the moment the second renderer existed.
+
+- **AND IT WAS ALREADY CLIPPING, at the six pours every one of his flights
+  has.** The participant sheet's closing sentence ended at y=587 with its
+  own care line at 586: the table was fitted to the footer and then two more
+  lines were drawn under it. **What comes after a table is part of what the
+  table must leave room for** — the closing sentence is measured BEFORE the
+  rows are sized now. Found by asking where the ink ends rather than how
+  many pages there are.
+- **THE FOOTER IS INSIDE THE MARGIN ON PURPOSE**, so "inside the page" is
+  the wrong test: the care line is drawn below `h - m` because it is a
+  footer, and anything else ending at the margin lands on top of it.
+  `L.paperFloor` and `L.PAPER_FOOT` are the two numbers, and the floor
+  follows the page rather than being a number of its own.
+- **AND THE HOST CARD COMES DOWN A LADDER rather than clipping.**
+  `L.PDF_SIZES` is 7.5 to 5.5 and `pdfHostSize` draws the card into a
+  THROWAWAY document at each size and looks at where it ended. Measured:
+  7.5pt holds 9 pours, the ladder carries it to 16, and 20 overflows even at
+  the floor — which is now REPORTED rather than hidden, because silently
+  losing the end of the reasoning, the part read while pouring, is the one
+  outcome worth refusing.
+- **EVERY ONE OF HIS 41 FLIGHTS IS SIX OR SEVEN POURS, so the ladder is
+  exercised by NO real flight.** A mutant that never shrinks the card passed
+  on all 41. The check builds a 14-pour flight his shelf cannot produce —
+  the same reason `shots.js` ADDS a sealed bottling rather than resealing a
+  real one — and both mutants then report. State the population: the fit is
+  proved on 41 real flights and two synthetic ones.
+- **AND THE HTML ROAD SPILLS EARLIER, which is the measurement that answers
+  the question.** Same synthetic flights through both: the PDF holds one
+  page per paper to 16 pours, the HTML road goes to two pages at 8. So the
+  PDF is not the weaker layout — it was the less honest one, and that is
+  what the fit check fixes.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

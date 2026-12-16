@@ -582,6 +582,23 @@ const log = [
   eq('anything that is not the host card is laid out as a sheet',
     L.pdfCols('both', wide).length, 7);
 }
+/* WHERE THE INK HAS TO STOP. The care line is drawn IN the bottom margin on
+   purpose - it is a footer - so "inside the page" is not the test: a closing
+   sentence ending at the margin lands on top of it. */
+eq('the content floor is inside the page and above the footer',
+  [L.paperFloor() < L.PAPER_PT.h, L.PAPER_FOOT > 0,
+    L.paperFloor() - L.PAPER_FOOT < L.paperFloor()], [true, true, true]);
+eq('and the floor follows the page rather than being a number of its own',
+  L.paperFloor(), L.PAPER_PT.h - L.PAPER_PT.m);
+/* THE LADDER THE HOST CARD COMES DOWN. A PDF writer has no reflow: a table
+   longer than the page is drawn off the bottom edge and the document still
+   reports one page, so the card is set smaller until it fits. */
+eq('the sizes only ever get smaller',
+  L.PDF_SIZES.filter((x, i) => i && x >= L.PDF_SIZES[i - 1]), []);
+eq('it starts at the size the card is designed in and has a floor',
+  [L.PDF_SIZES[0], L.PDF_SIZES.length > 1,
+    L.PDF_SIZES[L.PDF_SIZES.length - 1] >= 5], [7.5, true, true]);
+
 /* WHAT THE FILE IS CALLED, because a share sheet shows the name and
    "document.pdf" tells nobody which flight they are holding. */
 eq('the file is named for the flight and the paper',
