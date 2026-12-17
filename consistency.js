@@ -3002,7 +3002,7 @@ check('no fixed svg id is emitted by a repeated drawing',
     'fonts.gstatic.com': 'Fonts',
     'www.gstatic.com': 'CDN',
     'www.google.com': 'CDN',
-    'bzrimsek.github.io': ''
+    'bottlefolio.app': ''
   };
   {
     const policy = fs.existsSync(__dirname + '/privacy.html')

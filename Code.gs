@@ -37,7 +37,7 @@
 
 /* The build this file is. Compared against L.GS_BUILD in index.html by
    the app, so a stale deployment is reported rather than guessed. */
-var GS_BUILD = '2.6.17';
+var GS_BUILD = '2.6.18';
 
 /* EVERY MODEL THIS SERVICE USES, IN ONE PLACE, NAMED BY THE JOB (BZ,
    2026-09-29: "how do we keep up with changing models over time?"). Three
@@ -1001,7 +1001,7 @@ function fillMissingNotes() {
    lookup and flight features above.
 */
 
-var SHELF_URL = 'https://bzrimsek.github.io/Bottlefolio/data.json';
+var SHELF_URL = 'https://bottlefolio.app/data.json';
 /* WHISKY:EDITION IS GONE (BZ, 2026-09-26). Its endpoint answers 404 and the
    site says it is closing. It never published terms or a licence - the note
    above these lines used to call it CC-BY, and no such statement exists on

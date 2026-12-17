@@ -568,6 +568,24 @@ jobs:
              zxing.min.js jspdf.min.js data.json map.json \
              cooper.webp cooper-pour.webp admin.html privacy.html site/
           touch site/.nojekyll
+          # THE OLD PATH, ON THE NEW DOMAIN. The site lived at
+          # bzrimsek.github.io/Bottlefolio/ for its whole life, so a saved
+          # bookmark or a typed address carries that folder name. GitHub
+          # redirects the OLD ORIGIN correctly on its own; what it cannot
+          # know is bottlefolio.app/Bottlefolio/, which is a 404 on a
+          # domain whose app sits at the root. This is a shim, not one of
+          # the sixteen files the site serves: nothing here is tested or
+          # delivered, and it holds no app code.
+          mkdir -p site/Bottlefolio
+          cat > site/Bottlefolio/index.html <<'MOVED'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>Bottlefolio</title>
+          <link rel="canonical" href="https://bottlefolio.app/">
+          <meta http-equiv="refresh" content="0; url=/">
+          <script>location.replace('/' + location.search + location.hash);</script>
+          <p>Bottlefolio is at <a href="https://bottlefolio.app/">bottlefolio.app</a>.</p>
+          MOVED
           echo "the artifact:"
           ls -la site
           du -sh site
@@ -663,13 +681,13 @@ jobs:
       - name: Wait until the live site serves this version
         run: |
           want="${{ needs.gate.outputs.version }}"
-          url="https://bzrimsek.github.io/Bottlefolio/index.html"
+          url="https://bottlefolio.app/index.html"
           for i in $(seq 1 120); do
             got=$(curl -fsSL "$url?nocache=$(date +%s%N)" \
               | grep -m1 -oP "const APP_VERSION\s*=\s*'\K[\d.]+" || true)
             echo "live site says v${got:-?}, this build is v$want"
             if [ "$got" = "$want" ]; then
-              echo "LIVE: v$want at https://bzrimsek.github.io/Bottlefolio/"
+              echo "LIVE: v$want at https://bottlefolio.app/"
               exit 0
             fi
             sleep 5
@@ -703,13 +721,13 @@ jobs:
       - name: Wait until the live site serves this version
         run: |
           want="${{ needs.gate.outputs.version }}"
-          url="https://bzrimsek.github.io/Bottlefolio/index.html"
+          url="https://bottlefolio.app/index.html"
           for i in $(seq 1 120); do
             got=$(curl -fsSL "$url?nocache=$(date +%s%N)" \
               | grep -m1 -oP "const APP_VERSION\s*=\s*'\K[\d.]+" || true)
             echo "live site says v${got:-?}, this build is v$want"
             if [ "$got" = "$want" ]; then
-              echo "LIVE: v$want at https://bzrimsek.github.io/Bottlefolio/"
+              echo "LIVE: v$want at https://bottlefolio.app/"
               exit 0
             fi
             sleep 5

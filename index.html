@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.82  Build 2026-12-16 11:08 AM ET
+     Version : v2.10.83  Build 2026-12-17 03:13 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.83  2026-12-17  Bottlefolio now lives at bottlefolio.app, and every live address moves with it: the two social images, the iPhone sign-in sentence, SHELF_URL in…
 // v2.10.82  2026-12-16  The papers take ONE road on every device now and it is the PDF.
 // v2.10.81  2026-12-16  The pouring papers fit the page, which a page count could not see.
 // v2.10.80  2026-12-15  The pouring papers are built as a real PDF on a device that cannot print.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.76  2026-12-14  Pours follow a library merge, and the daily question lifts a cleaner sentence.
 // v2.10.75  2026-12-14  Whose shelf is in this browser, settled before anything can push.
 // v2.10.74  2026-12-14  The two account check runs on every build, and says what it caught.
-// v2.10.73  2026-12-14  The report a device publishes about itself, bounded.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -66,13 +66,13 @@ CHANGELOG
 <meta property="og:site_name" content="Bottlefolio">
 <meta property="og:title" content="Bottlefolio">
 <meta property="og:description" content="Less about your shelf and more about yourself.">
-<meta property="og:image" content="https://bzrimsek.github.io/Bottlefolio/icon-512.png">
+<meta property="og:image" content="https://bottlefolio.app/icon-512.png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Bottlefolio">
 <meta name="twitter:description" content="Less about your shelf and more about yourself.">
-<meta name="twitter:image" content="https://bzrimsek.github.io/Bottlefolio/icon-512.png">
+<meta name="twitter:image" content="https://bottlefolio.app/icon-512.png">
 <link rel="manifest" href="./manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.82';
-const BUILD_TIME  = '2026-12-16 11:08 AM ET';
+const APP_VERSION = '2.10.83';
+const BUILD_TIME  = '2026-12-17 03:13 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -43415,7 +43415,7 @@ L.flightPoured = function (entry) {
    Code.gs states its own build and the two are compared rather than
    assumed. Bump BOTH whenever Code.gs changes; consistency.js fails the
    build if they disagree. */
-L.GS_BUILD = '2.6.17';
+L.GS_BUILD = '2.6.18';
 
 /* THE VERDICT WENT WITH CHECK THE SERVICE. It turned the
    comparison into words for somebody to act on, and the only presser was a
@@ -57814,7 +57814,7 @@ function accountCard() {
   if (!FB.user && iosStandalone) {
     acct.appendChild(el('div', 'src',
       'You are running this from the home screen. If sign-in does not open '
-      + 'a window, open bzrimsek.github.io/Bottlefolio in Safari, sign in '
+      + 'a window, open bottlefolio.app in Safari, sign in '
       + 'there once, and come back \u2014 it stays signed in.'));
   }
 
@@ -66057,6 +66057,16 @@ function feedbackCard() {
     + 'and prices stay where they are. Sign in first, or it goes no further '
     + 'than this device.');
   card.appendChild(sendGrid);
+  /* THE ROAD OUT FOR SOMEBODY NOT SIGNED IN, whose message otherwise stops
+     on this device - which is every store reviewer and anybody meeting a
+     fault before they have an account. */
+  const alt = el('div', 'sub');
+  alt.style.marginTop = '8px';
+  alt.append('Not signed in, or would rather write directly? Email ');
+  const mail = el('a', null, 'support@bottlefolio.app');
+  mail.href = 'mailto:support@bottlefolio.app';
+  alt.append(mail, '.');
+  card.appendChild(alt);
   return card;
 }
 
@@ -72766,7 +72776,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.82</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.83</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

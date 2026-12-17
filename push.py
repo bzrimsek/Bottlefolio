@@ -54,7 +54,7 @@ import tempfile
 import time
 
 REPO = 'bzrimsek/Bottlefolio'
-LIVE = 'https://bzrimsek.github.io/Bottlefolio/'
+LIVE = 'https://bottlefolio.app/'
 BRANCH = 'build'
 HERE = os.path.dirname(os.path.abspath(__file__))
 KEYFILE = os.path.join(os.path.expanduser('~'), '.bottlefolio', 'shelf.key')
@@ -312,7 +312,12 @@ NEVER = [r'^bz-(bottles|flights|custom|library)\.json$', r'\.csv$', r'\.xlsx$',
          # 2026-10-06: remote.js snapshots the account before it writes. They
          # live in ~/.bottlefolio/remote-snapshots, outside this folder; these
          # catch one copied or written here.
-         r'^_?remote-\d{4}-.*\.json$', r'^remote-snapshots/']
+         r'^_?remote-\d{4}-.*\.json$', r'^remote-snapshots/',
+         # 2026-12-17: the monetization plan. The allow-list already keeps it
+         # out, and this is the second gate for exactly the reason the note
+         # above gives - pricing, the free-tier allowances and the competitor
+         # read are BZ's and the repo is public.
+         r'^MONETIZATION\.md$']
 
 
 def gh_path():

@@ -33255,7 +33255,7 @@ sec('§441 a lookup asks who is asking');
      LINEUP, and what kind of card it is - a calendar wanders by design and
      says nothing about a palate, a sitting was chosen to hang together. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.17');
+    L.GS_BUILD, '2.6.18');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so

@@ -4,7 +4,7 @@ A whiskey collection app. It knows what you own, what you have poured, what
 you have tasted and what you are missing, and it runs on a phone from the
 home screen with no network.
 
-Live at **https://bzrimsek.github.io/Bottlefolio/**.
+Live at **https://bottlefolio.app/**.
 
 ---
 
