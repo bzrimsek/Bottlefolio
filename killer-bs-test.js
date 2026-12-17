@@ -33805,6 +33805,39 @@ const near = L.intakeVerdict({
     true);
   eq('which the web is asked first', argue.pending.length, 1);
   eq('so none of it is his yet', argue.yours.length, 0);
+  /* ONE BOTTLING IS ONE QUESTION. The merge above folds the piles that go
+     in on their own; the ask pile is the only one that costs a PERSON and
+     was folded by nothing, so three spellings of Old Charter Oak sat in the
+     real queue as three decisions over one question. */
+  const spell = (name, dist, proof) => ({ verdict: 'ask', row: { id: name },
+    product: { name: name, dist: dist, proof: proof } });
+  const folded = L.intakeFoldAsks([
+    spell('Old Charter Oak Finest Oak', 'Old Charter Oak', 95),
+    spell('Old Charter Oak Finest Oak Kentucky Straight Bourbon Whiskey',
+      'Buffalo Trace Distillery', 95),
+    spell('Elijah Craig Small Batch', 'Heaven Hill', 94)
+  ]);
+  eq('a short name and the full one are one question', folded.length, 2);
+  /* THE RICHEST ROW SURVIVES, because a clash stops the union and whichever
+     is kept carries its own answer. */
+  eq('and the fuller offer is the one that survives',
+    (folded[0].product || {}).dist, 'Buffalo Trace Distillery');
+  eq('which says how many it stands for', folded[0].folded, 2);
+  eq('and carries the others out of the queue with it',
+    (folded[0].absorbed || []).length, 1);
+  /* AN EXTRA WORD IS A DIFFERENCE THIS MUST NOT GUESS PAST. A truncated
+     word is still a word the app cannot know is a typo. */
+  eq('a name with an extra word is still its own question',
+    L.intakeFoldAsks([
+      spell('Old Charter Oak Finest Oak', 'Old Charter Oak', 95),
+      spell('Old Charter Oak Finest Oak Kentuc Straight Bourbon Whiskey',
+        'Old Charter Oak', 0)
+    ]).length, 2);
+  eq('nothing folds to nothing', L.intakeFoldAsks([]).length, 0);
+  eq('and the ask pile is folded by the plan itself',
+    /piles\.ask = L\.intakeFoldAsks\(piles\.ask\)/.test(
+      String(L.intakePlan)), true);
+
   /* A KEY IS NOT A FACT SOMEBODY STATED. Comparing it reported "k:
      Penelope Wheated against Penelope Wheated Straight Bourbon Whiskey" as
      a disagreement to settle, which is the app arguing with itself. */

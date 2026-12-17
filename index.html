@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.83  Build 2026-12-17 03:13 PM ET
+     Version : v2.10.84  Build 2026-12-17 03:36 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.84  2026-12-17  One bottling is one question in the offers queue.
 // v2.10.83  2026-12-17  Bottlefolio now lives at bottlefolio.app, and every live address moves with it: the two social images, the iPhone sign-in sentence, SHELF_URL in…
 // v2.10.82  2026-12-16  The papers take ONE road on every device now and it is the PDF.
 // v2.10.81  2026-12-16  The pouring papers fit the page, which a page count could not see.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.77  2026-12-15  Two pours of one bottle read as eight.
 // v2.10.76  2026-12-14  Pours follow a library merge, and the daily question lifts a cleaner sentence.
 // v2.10.75  2026-12-14  Whose shelf is in this browser, settled before anything can push.
-// v2.10.74  2026-12-14  The two account check runs on every build, and says what it caught.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.83';
-const BUILD_TIME  = '2026-12-17 03:13 PM ET';
+const APP_VERSION = '2.10.84';
+const BUILD_TIME  = '2026-12-17 03:36 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -29979,6 +29979,59 @@ L.intakeSettle = function (v, found, opts) {
 };
 
 /* THE WHOLE QUEUE, IN FOUR PILES. */
+/* ONE BOTTLING IS ONE QUESTION, however many ways it is spelled.
+
+   The merge inside intakePlan runs over the piles that go in on their own,
+   where a duplicate costs nobody anything. The ask pile is the only one
+   that costs a PERSON and was never folded at all, so three spellings of
+   one bottling arrived as three decisions - measured on the real queue,
+   where Old Charter Oak was asked about three times over one question.
+
+   Keyed on the NAME DOOR rather than on the string: a short name and the
+   full one off the label are the same whisky and never the same string, so
+   shopNorm equality - which is what the pile above uses - cannot see it.
+   Only where the longer name adds NOTHING distinguishing (`extra` empty)
+   are they folded; an extra word is a difference this must not guess past,
+   which is the ruling the name doors already carry.
+
+   Folds the ask pile so one bottling is one question. The survivor takes
+   the union of what the offers state, so answering once
+   settles all of them, and carries the rest in `absorbed` the way the merge
+   above does - or they would come back alone on the next run. */
+L.intakeFoldAsks = function (list) {
+  const groups = [];
+  (list || []).forEach(x => {
+    const name = ((x || {}).product || {}).name || '';
+    const g = groups.find(h => {
+      const n = ((h[0] || {}).product || {}).name || '';
+      const c = L.nameContains(n, name) || L.nameContains(name, n);
+      return !!c && !c.extra.length;
+    });
+    if (g) { g.push(x); } else { groups.push([x]); }
+  });
+  return groups.map(g => {
+    if (g.length < 2) return g[0];
+    /* THE RICHEST ROW SURVIVES, not the first one through the door. A clash
+       stops the union, so whichever was kept would carry its own answer -
+       and the fuller row is the one whose `why` already names the
+       disagreement. Stated fields first, then the longer name, which is the
+       better entry when both say as much. */
+    const worth = x => Object.keys((x || {}).product || {})
+      .filter(k => ((x.product || {})[k] || '') !== '').length;
+    const sorted = g.slice().sort((a, b) => worth(b) - worth(a)
+      || String((b.product || {}).name || '').length
+         - String((a.product || {}).name || '').length);
+    const keep = sorted[0];
+    sorted.slice(1).forEach(x => {
+      const both = L.intakeMergeOffers(keep.product, x.product);
+      if (!both.clash.length) { keep.product = both.merged; }
+      keep.absorbed = (keep.absorbed || []).concat([x.row]);
+    });
+    keep.folded = g.length;
+    return keep;
+  });
+};
+
 L.intakePlan = function (entries, opts) {
   const o = L.intakeReady(opts);
   const piles = { in: [], fill: [], ask: [], out: [] };
@@ -30022,6 +30075,7 @@ L.intakePlan = function (entries, opts) {
   /* WHAT THE WEB IS STILL TO ANSWER. Everything here is a question the app
      has not finished trying to answer yet, so none of it is BZ's until the
      lookup has been and failed. */
+  piles.ask = L.intakeFoldAsks(piles.ask);
   const pending = piles.ask.filter(x => L.intakeAsks(x));
   return { in: piles.in, fill: piles.fill, ask: piles.ask, out: piles.out,
     pending: pending,
@@ -70580,9 +70634,6 @@ function fbCheckInherited() {
         fbPush(); fbPushShared(); fbPushStats();
         /* Offer what this device has learned, once per load. */
         setTimeout(() => { try { fbContribute(); } catch (e) {} }, 4000);
-        /* Published quietly, so a fault can be looked at without anybody
-           being talked through three screens first. */
-        setTimeout(() => fbPushDiag('boot'), 2500);
         /* And if there is nothing at view/<me> at all, publish it - being
            findable, or having granted anybody, is an offer. */
         fbEnsureShared();
@@ -71767,6 +71818,10 @@ function fbAuthSignedIn(user) {
       if (off) return;
       fbCheckInherited();
       fbFirstLoad();
+      /* What this device is running, published quietly on every load. It sat
+         inside fbCheckInherited, which returns early unless the account is
+         flagged, so in ordinary use nothing was published at all. */
+      setTimeout(() => fbPushDiag('boot'), 2500);
       renderSettings();
       fbReadTastings();
       fbReadLineups();
@@ -72776,7 +72831,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.83</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.84</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

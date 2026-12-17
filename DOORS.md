@@ -13,7 +13,7 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1331 |
+| functions | 1332 |
 | tables | 282 |
 | carrying a stated purpose | 1587 |
 
@@ -787,12 +787,13 @@ QUESTION, not the name you were going to use.
 - **`L.intakeExpired`** — A DROPPED OFFER IS HELD, NOT ERASED
 - **`L.intakeFilled`** — ============ AN OFFER, AFTER THE LOOKUP ============================
 - **`L.intakeFixes`** — THE PREVIOUS VALUES TRAVEL BACK with each patch, because an accepted
+- **`L.intakeFoldAsks`** — Folds the ask pile so one bottling is one question
 - **`L.intakeHouse`** — Is this house one the list already knows, and under which spelling?
 - **`L.intakeIndex`** — EVERY NAME, BY THE WORDS IN IT, so an offer is compared only against
 - **`L.intakeMergeOffers`** — Two offers of one bottling merged, the fuller name winning and clashes
 - **`L.intakeNear`** — NEARLY THE SAME BOTTLE, which is the one thing a machine must not
 - **`L.intakeNeedsVetting`** — IS THERE STILL A LOOKUP IN THIS ONE? A thin row that goes in wants its
-- **`L.intakePlan`** — THE WHOLE QUEUE, IN FOUR PILES.
+- **`L.intakePlan`** — _no comment above it_
 - **`L.intakeProduct`** — An offered entry as the row the library would store, keeping what was
 - **`L.intakeReady`** — WHAT A VERDICT NEEDS, PREPARED ONCE
 - **`L.intakeReadyToAdd`** — READY TO GO IN WITHOUT ANYBODY

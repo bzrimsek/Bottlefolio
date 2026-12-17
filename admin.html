@@ -1895,9 +1895,14 @@ function contribRow(r, verdict, onPick) {
      are redrawn once when it lands - never again, because DIR is then set
      and offererName answers from it. */
   if (!DIR) directoryOnce(() => renderLibraryScreen());
+  /* A FOLDED ROW SETTLES MORE THAN ITSELF and has to say so: answering it
+     takes the others out of the queue with it, and a count that appears
+     nowhere is a decision made on somebody's behalf without telling them. */
+  const stands = verdict && verdict.folded > 1
+    ? ' \u00b7 answers ' + verdict.folded + ' offers of this bottling' : '';
   left.appendChild(el('div', 'src',
     'from ' + (mine ? 'you' : offererName(r))
-    + (verdict && verdict.why ? ' · ' + verdict.why : '')));
+    + (verdict && verdict.why ? ' · ' + verdict.why : '') + stands));
   item.appendChild(left);
 
   return item;
