@@ -685,10 +685,41 @@ been somebody else's since 2013.
 starts serving the new name the moment that file lands, and until DNS points
 at it the live site is down.
 
-Nine places name the address and must move with it: `og:image` and
+Twelve places name the address and must move with it: `og:image` and
 `twitter:image` in `index.html`, the iPhone sign-in sentence at ~47521,
-`SHELF_URL` in `Code.gs` and `lookup.gs`, `LIVE` in `push.py`, and the
-dead-address guard in `consistency.js`.
+`SHELF_URL` in `Code.gs` and `lookup.gs`, `LIVE` in `push.py`, the
+dead-address guard in `consistency.js`, four in `gate.yml`, and the local
+`.claude/settings.local.json`. **A SHARED LINK IS NOT ONE OF THEM** - the
+gift link, the buddy link and the share url are all built from
+`location.origin` / `location.href`, so they follow whichever origin made
+them with nothing to change.
+
+**TWO ORIGINS, ONE DATABASE** (2026-12-17, asked directly and answered
+*"share the one database"*). When `bottlefolio.app` is bought it becomes
+PRODUCTION and the present `bzrimsek.github.io/Bottlefolio/` stays as the
+TEST site, so a build can be clicked through with a real sign-in before
+strangers meet it - the one thing the 24-check gate cannot do for itself.
+GitHub Pages serves one site per repo, so test is a SECOND REPO: the gate
+publishes its 16-file package there first and promotes the same artifact to
+production. The named locks and `audit.py`'s proof that the delivered file
+is the tested file travel with the production path.
+
+- **THE DATA IS SHARED ON PURPOSE AND THE RISK IS ACCEPTED.** A test build
+  writes to the real account - the same thing that happens today whenever
+  the live site is opened - so a bad build can reach the real shelf and the
+  real library. The alternative was measured and declined: a separate data
+  root (`bz-apps/whisky-test`) is blocked on the shared node-path table,
+  since `index.html` names those paths at 40 sites across 25 distinct paths,
+  and it would need a second copy of the whisky branch in
+  `firebase-rules.json` - the duplicate-rules fault 30d exists for. A second
+  Firebase project was declined as more machinery still, with no realistic
+  data in it.
+- **THE TEST ORIGIN MUST BE ADDED TO FIREBASE AUTH'S AUTHORIZED DOMAINS**,
+  or signing in there fails while every read keeps working.
+- **ONLY PRODUCTION GETS `assetlinks.json` AND
+  `prefer_related_applications`.** A TWA proves it owns its site at the
+  ORIGIN ROOT, which is the whole reason the domain is needed; pointing the
+  Play app at the test origin would verify the wrong site.
 
 `lookup.js` named the pre-rename address rather than this one, and it is
 gone: retired to `_superseded/2026-11-02/` on 2026-11-02. It was an Apps

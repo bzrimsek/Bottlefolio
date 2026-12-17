@@ -107,7 +107,16 @@ function parseCards(lines) {
                      proof: lines[j + 2], wood: lines[j + 3] });
       j += 8;
     }
+    /* A CARD SAYS TWO THINGS OUTSIDE ITS HEADINGS, and the app's own
+       records hold both: the COLOUR LEGEND, which sits between the last
+       pour and "WHY IT IS BUILT THIS WAY", and the CLOSING LINE after the
+       bench table. Neither is under a heading, so this loop walked past
+       them - 75 lines across 41 flights, which read as the document being
+       thinner than the app when it says exactly the same thing. Collected
+       where they are met, so they land in the order a reader meets them:
+       legend first, reasons, closing last. */
     for (; j < lines.length && !TAG.test(lines[j]); j++) {
+      const was = j;
       if (/^WHY IT IS BUILT THIS WAY$/.test(lines[j])) {
         for (j++; j < lines.length && !/^EXTENDING THE NIGHT$/.test(lines[j])
              && !TAG.test(lines[j]); j++) {
@@ -120,17 +129,47 @@ function parseCards(lines) {
            still a row - a proof, or two of them where the cell names two
            bottles. Without that test the closing instruction paragraph
            reads as a bottle name. */
-        const PROOF = /^[\d.]+(?:\s*\/\s*[\d.]+)*$/;
+        /* WHAT A PROOF CELL MAY SAY, which is wider than a number. The
+           test took slash-separated proofs only, and the cell is the one
+           thing saying a row is still a row - so a cell it could not read
+           ABANDONED THE WHOLE TABLE, and where that cell was on the FIRST
+           row the flight read as having no bench at all. Measured against
+           the app: Can You Trace It? 0 against 7, Is It Worth $100 More? 0
+           against 9, How Friendly Is This Island? 1 against 8. Four
+           spellings, each from a real card: a RANGE ("93-107"), a proof
+           with WORDS after it ("96 each", "100 across all five"), a list
+           ("93.7 / 92 / 101"), and a lone DASH, which is a row that
+           carries no proof because it names no bottle. */
+        const DASH = '[-\u2010-\u2015]';
+        const NUMS = '[\\d.]+(?:\\s*(?:\\/|' + DASH + ')\\s*[\\d.]+)*';
+        const PROOF = new RegExp('^(?:' + NUMS + '(?:\\s+[a-z][a-z ]*)?|'
+          + DASH + ')$', 'i');
+        const NOPROOF = new RegExp('^' + DASH + '$');
         for (j += 4; j + 1 < lines.length && PROOF.test(lines[j + 1]); j += 3) {
-          /* A cell can name two bottles - by a middot, or as a pair with
-             "vs" between them - and can carry a count. */
-          lines[j].split(/\s*·\s*|\s+vs\.?\s+/i).forEach(n => {
+          /* A row with no proof names no bottle - it is a note set in the
+             table, like "WHY THERE IS NO FOURTH DEAR POUR". It is stepped
+             over rather than read, and crucially WITHOUT stopping: real
+             rows follow it. */
+          if (NOPROOF.test(lines[j + 1])) continue;
+          /* A cell can name several bottles - by a middot, by a plus, or
+             as a pair with "vs" between them - and can carry a count or an
+             ALL-CAPS heading before a colon ("FIVE AT EXACTLY 100 PROOF:
+             pour B - Barrell Foundation - ..."). */
+          lines[j].replace(/^[^a-z:]{6,}:\s*/, '')
+            .split(/\s*·\s*|\s+vs\.?\s+|\s+\+\s+/i).forEach(n => {
             const nm = n.replace(/\s*[x×]\s*\d+\s*$/i, '').trim();
-            if (nm) f.ext.push(nm);
+            /* "pour B" points at a core pour of this very flight, which is
+               already counted - it is a comparison, not a bench bottle. */
+            if (nm && !/^pours?\s+[A-Z]$/.test(nm)) f.ext.push(nm);
           });
         }
+        /* STEP BACK ONE so the row that ended the table is met by this
+           loop rather than skipped by its own increment - that row IS the
+           closing line on most cards. */
+        j--;
       }
       if (TAG.test(lines[j])) break;
+      if (j === was && lines[j].length > 30) f.why.push(lines[j]);
     }
     flights.push(f);
     i = j - 1;
@@ -276,6 +315,11 @@ if (require.main === module) {
   /* Claiming customFlights is a bigger thing than adding a flight - it
      replaces the list on every device - so it is never implied. */
   const RESET = process.argv.indexOf('--reset') >= 0;
+  /* THE DOCUMENT AS MASTER: the list becomes what the document says, not
+     the document's additions on top of what is there. --reset alone ADDS a
+     renamed flight beside the old one, which is a duplicate; this replaces
+     the list whole. */
+  const MASTER = process.argv.indexOf('--master') >= 0;
   /* THE THREE FAULTS THAT REFUSED A FLIGHT WHOSE EVERY POUR WAS ON THE
      SHELF, each held here so none of them can come back quietly. This file
      had no test of any kind, and all three were silent: the report simply
@@ -288,7 +332,46 @@ if (require.main === module) {
     const cat = { 'Barrell Whiskey Sweet Peat': { name: 'Barrell Whiskey Sweet Peat', proof: 142.34 },
       barrell_whiskey_sweet_peat: { name: 'Barrell Whiskey Sweet Peat', proof: 142.34 },
       'Eagle Rare 10 Year': { name: 'Eagle Rare 10 Year', proof: 90 } };
+    /* A WHOLE CARD, BUILT FROM LINES, because the faults that cost real
+       data were in the WALK over a card and not in any one function: a
+       proof cell it could not read abandoned the bench table, and the
+       legend and the closing line were walked past. A card is its title,
+       a meta line, a premise, then eight lines a pour, then the sections. */
+    const card = (benchProof) => {
+      const L8 = (a, b, c) => [a, b, c, '', '', '', '', ''];
+      return ['SO IS IT A CARD?',
+        '6 core + 1 extensions   \u00b7   ALL BLIND',
+        'A premise long enough to be taken for the premise of this card.',
+        '#', 'Bottle', 'Proof', 'Wood / Finishing', '', '', '', '',
+        ...L8('A', 'Eagle Rare 10 Year', '90'),
+        'Gold = the finale.  Rust = pour blind.  Grey = reference or bench.',
+        'WHY IT IS BUILT THIS WAY',
+        'ONE REASON, written long enough that the reader counts it as one.',
+        'EXTENDING THE NIGHT',
+        'Extension bottle', 'Proof', 'What it adds that the core cannot',
+        'Barrell Whiskey Sweet Peat', benchProof, 'What this one adds to it.',
+        'The closing line, which is what to do when the pouring is done.'];
+    };
+    const one = benchProof => parseCards(card(benchProof))[0];
     const cases = [
+      ['a bench table survives a proof written as a range',
+        one('93-107').ext.length, 1],
+      ['and a proof with words after it',
+        one('96 each').ext.length, 1],
+      ['and a list of proofs', one('93.7 / 92 / 101').ext.length, 1],
+      ['a cell naming several bottles is several bottles',
+        parseCards(card('90').map(l => l === 'Barrell Whiskey Sweet Peat'
+          ? 'Eagle Rare 10 Year  +  Barrell Whiskey Sweet Peat' : l))[0]
+          .ext.length, 2],
+      ['the colour legend is a reason the card gives',
+        one('90').why.filter(w => /^Gold = /.test(w)).length, 1],
+      ['and so is the closing line',
+        one('90').why.filter(w => /^The closing line/.test(w)).length, 1],
+      ['the reason under the heading is still read',
+        one('90').why.filter(w => /^ONE REASON/.test(w)).length, 1],
+      ['a stage direction is not part of a bottle name',
+        cardBottle('Buffalo Trace  (SPOTTED '
+          + String.fromCharCode(8212) + ' the zero)'), 'Buffalo Trace'],
       ['a proof cell naming two proofs reads the first',
         numProof('140 ' + String.fromCharCode(8594) + ' 100'), 140],
       ['and keeps its decimals',
@@ -340,9 +423,9 @@ if (require.main === module) {
     const get = async p => (await fetch(DB + '/bz-apps/whisky/' + p + '.json',
       { headers: { Authorization: 'Bearer ' + tok } })).json();
     const uid = Object.keys(await get('admins') || {})[0];
-    const [live, custom, lib] = await Promise.all([
+    const [live, custom, lib, mine] = await Promise.all([
       get(uid + '/customFlights'), get(uid + '/custom'),
-      get('shared/catalog/products')]);
+      get('shared/catalog/products'), get(uid + '/bottles')]);
     const flights = Array.isArray(live) ? live : Object.values(live || {});
     const shipped = JSON.parse(fs.readFileSync(path.join(dir, 'data.json'), 'utf8'));
     const cat = {};
@@ -380,6 +463,21 @@ if (require.main === module) {
        his forty flights are keyed that way - so that is the one returned
        when both spellings fit. */
     const onlyOne = list => oneProduct(list, cat, norm);
+    /* WHAT IS ACTUALLY ON THE SHELF, which this tool had never fetched.
+       A card names a bottle he poured, so where two REAL products tie on
+       the name and exactly one of them is on his shelf, that is the one -
+       "Barrell Infinite Barrel" sat between "Barrell Craft Spirits
+       Infinite Barrel", which he owns, and "...Infinite Barrel Project",
+       which he does not, and the bench row was dropped from a card whose
+       bottle was on the shelf all along ("the Infinite barrell is on my
+       shelf"). It is a NARROWING and not a guess: two owned candidates
+       still answer nothing, and so do none. */
+    const ownedKeys = {};
+    (Array.isArray(mine) ? mine : Object.values(mine || {}))
+      .forEach(b => { if (b && b.k) ownedKeys[b.k] = true; });
+    const owns = n => !!(ownedKeys[n]
+      || (cat[n] && cat[n].name && ownedKeys[cat[n].name]));
+    const oneOwned = list => onlyOne(list.filter(owns));
     const keyOf = (nm, proof) => {
       const w = norm(nm);
       if (!w) return null;
@@ -402,6 +500,26 @@ if (require.main === module) {
       const fits = names.filter(n => nameFits(nm, n));
       const oneFit = onlyOne(fits);
       if (oneFit) return oneFit;
+      /* THE SHELF BREAKS A TIE THE NAMES CANNOT, asked of every name rung's
+         candidates together: a card row that fits two real products is
+         answered by the one he has. */
+      const oneHeld = oneOwned(exact.concat(part, fits));
+      if (oneHeld) return oneHeld;
+      /* AND A CELL MAY CARRY A STAGE DIRECTION, which is not part of the
+         name: "Buffalo Trace  (SPOTTED - the zero)", "Glen Scotia 12
+         (control - pour FIRST)". cardBottle is the door that already
+         strips one - the half of this tool that CHECKS a flight has always
+         asked it and the half that BUILDS one never did, which is the same
+         one-door fault twice over. Asked only after the raw name has had
+         every rung, because a real name may itself end in brackets
+         ("Blanton's Original 93 (#2)"). The raw cell is still what the
+         record keeps in `card`: the direction is the host's note to
+         himself and belongs on the card he reads. */
+      const bare = cardBottle(nm);
+      if (bare && bare !== String(nm).trim()) {
+        const again = keyOf(bare, proof);
+        if (again) return again;
+      }
       /* THE SAME HOUSE AT THE SAME STRENGTH, last, and only once every
          name test has failed to produce one winner. The card prints the
          proof of every pour and the library prints it too, so a house
@@ -426,28 +544,169 @@ if (require.main === module) {
       return null;
     };
 
-    const add = [];
-    doc.forEach(f => {
-      if (have[norm(f.title)]) return;
+    /* THE APP'S FLIGHTS BY TITLE, read before the builder runs because
+       the builder asks it. */
+    const byTitle = {};
+    flights.forEach(fl => { byTitle[norm(fl.title)] = fl; });
+
+    /* PAIRING A CARD'S ROWS TO A FLIGHT'S OWN POURS. Hoisted so the
+       half that BUILDS a flight and the half that CHECKS one pair the
+       same way - keyOf chooses among 1,629 products and rightly
+       refuses when two fit, while inside one flight there are six
+       candidates and the card prints every proof. Spelled twice, the
+       report could pass a row the writer then could not build. */
+    const pairRows = (d, app) => {
+    /* BOTH SIDES DOWN TO LIBRARY KEYS, which is the only comparison
+       that holds: the card writes display shorthand where the app holds
+       the full product name, and several flights pour the same set in a
+       different order. A key set answers both. parseCards fills `cards`,
+       not `core` - `core` is what THIS tool builds for a flight the app
+       lacks, and reading it off a document flight compared every card
+       against nothing and said "the card pours 0" for all forty
+       (2026-10-10). */
+    /* AGAINST THIS FLIGHT'S OWN POURS, not against the whole catalogue.
+       keyOf chooses among 746 products and rightly refuses when two fit -
+       "Laphroaig 10 Year" fits both the 10 Year Old and the Cairdeas 10
+       Year - so asking it flight by flight reported ONE bottle as two
+       faults ("nothing matches Laphroaig 10 Year" above "the app pours
+       Laphroaig 10 Year Old..., the card does not"), forty times over,
+       and a report that cries wolf on every line is no report at all
+       (2026-10-10). Inside one flight there are six candidates, and the
+       card prints the PROOF of every pour, which settles the pair that
+       names alone cannot.
+
+       NAME AND PROOF FIRST, across every pour, before name alone takes
+       anything: pairing greedily in one pass lets a loose name claim the
+       bottle that the proof would have matched exactly. */
+    /* A POUR IS NOT ALWAYS A SHELF BOTTLE. L.pourKind knows three: a
+       shelf pour keyed by product, a WISH typed by name for something he
+       does not own, and a BLEND of other pours. Reading `k` off all
+       three counted only the shelf ones, so Who's Your Daddy - which
+       holds both Van Winkles as wishes and Poor Man's Pappy as a blend,
+       exactly as it should - read as three pours against the card's six
+       and was reported as a flight missing half its pours (2026-10-10).
+       L.pourLabel and L.blendProof are the doors that already know. */
+    const mine = (app.core || []).filter(Boolean).map(c => {
+      const kind = L.pourKind(c);
+      const k = L.pourLabel(c, cat) || c.k || c.name || '';
+      const proof = kind === 'blend' ? L.blendProof(c, cat)
+        : numProof((cat[k] || {}).proof);
+      return { k: k, kind: kind, proof: numProof(proof), taken: false,
+               src: c };
+    }).filter(p => p.k);
+    const theirs = (d.cards || []).map(c => ({
+      name: cardBottle(c.bottle), raw: c.bottle, proof: numProof(c.proof),
+      letter: c.letter, pair: null }))
+      /* POUR ZERO IS NOT A WHISKY. Take Your PX opens with the wine
+         itself - its own meta line calls it that - so no shelf bottle
+         will ever match it and it is not a difference. */
+      .filter(c => c.name && String(c.letter) !== '0');
+
+    const claim = (c, test) => {
+      if (c.pair) return;
+      const fits = mine.filter(p => !p.taken && test(c, p));
+      if (fits.length !== 1) return;
+      fits[0].taken = true;
+      c.pair = fits[0];
+    };
+    const byName = (c, p) => nameFits(c.name, p.k);
+    const sameProof = (a, b) => a != null && b != null
+      /* THE CARD ROUNDS. Barrell Vantage is 114.44 in the library and
+         114.4 on the card, which is the same whiskey. */
+      && Math.abs(a - b) < 0.1;
+    const brand = t => (String(t).toLowerCase().match(/[a-z0-9]+/g)
+      || [''])[0];
+    theirs.forEach(c => claim(c, (x, p) => byName(x, p)
+      && sameProof(x.proof, p.proof)));
+    theirs.forEach(c => claim(c, byName));
+    /* THE SAME HOUSE AT THE SAME STRENGTH, once the names have had their
+       turn. A card writes a bottle the way you say it out loud and the
+       library writes it the way the label does: "Cask Favorites" for
+       "Cask Favourites", "PX 2021" for "Pedro Ximinez Cask 2021", "ASM"
+       for "American Single Malt", "Curiositas 10 Year" for "10 Year
+       Curiositas". Word order and spelling defeat every name test, and
+       all eight of them agreed on brand and proof to the decimal. It
+       runs LAST and still demands a single candidate, so the pour a
+       name matched outright is already claimed and out of the way. */
+    theirs.forEach(c => claim(c, (x, p) => sameProof(x.proof, p.proof)
+      && brand(x.name) && brand(x.name) === brand(p.k)));
+      return { theirs: theirs, mine: mine };
+    };
+
+    /* ONE BUILDER, because the master write needs the SAME cast the
+       report showed. Built twice it could show one thing and write
+       another. */
+    const build = f => {
       const missing = [];
-      const core = f.cards.map((c, i) => {
-        const k = keyOf(c.bottle, c.proof);
+      const app = byTitle[norm(f.title)];
+      /* WHAT THIS FLIGHT'S OWN POURS SAY, where the app already holds it.
+         keyOf asks 1,629 products and refuses a tie - "Barrell Vantage"
+         sits against Armida at the same proof, "Benriach Curiositas 10
+         Year" against The Smoky Ten - and six candidates inside one
+         flight settle every one of them. */
+      const pair = {};
+      if (app) pairRows(f, app).theirs.forEach(c => {
+        if (c.pair) pair[String(c.letter)] = c.pair;
+      });
+      /* POUR ZERO IS NOT A WHISKY - Take Your PX opens with the wine
+         itself - and the checking half has skipped it all along. */
+      const core = f.cards.filter(c => String(c.letter) !== '0')
+        .map((c, i) => {
+        const seat = { letter: c.letter, ord: i + 1, role: 'core' };
+        /* THE CARD'S OWN NOTE, which is its third column. */
+        if (c.wood) seat.note = c.wood;
+        const p = pair[String(c.letter)];
+        /* A POUR IS NOT ALWAYS A SHELF BOTTLE. Where the flight already
+           holds this row as a WISH or a BLEND, that record is the answer -
+           it carries the parts and the ratio a card cell only describes in
+           words, and no name test can rebuild them. */
+        if (p && p.src && (p.kind === 'wish' || p.kind === 'blend')) {
+          return Object.assign({}, p.src, seat);
+        }
+        /* THE PAIR WINS, and keyOf is the fallback - not the other way
+           round. keyOf chooses among 1,629 products and lands on the same
+           whisky under a DIFFERENT catalogue row: "W.L. Weller 12 Year
+           Old..." became "Weller 12 Year Old...", "Laphroaig 10 Year Old
+           Single Malt Islay Scotch Whiskey" became "Laphroaig 10 Year
+           Old". Same bottle, and the row it moved to is one he DOES NOT
+           OWN - 14 core pours went off the shelf, so the flights could no
+           longer be poured. The pairing is settled inside the flight by
+           name AND printed proof against six candidates, and it answers
+           the row he holds. A row the document genuinely CHANGED pairs
+           with nothing, which is exactly when keyOf should speak. */
+        const k = (p && p.k) || keyOf(c.bottle, c.proof) || null;
         if (!k) missing.push(c.bottle);
-        return { card: c.bottle, k: k, letter: c.letter, ord: i + 1,
-                 role: 'core' };
+        return Object.assign({ card: c.bottle, k: k }, seat);
       });
       /* THE BENCH DOES NOT BLOCK A FLIGHT. It is what you pour if the
          night has legs; the core is the flight itself. */
       const dropped = [];
+      /* AND THE BENCH GETS THE SAME SMALL CANDIDATE SET. A bench row
+         carries no proof, so keyOf has only names to go on among 1,629
+         products and refuses every tie - which silently dropped 55 real
+         bottles across 25 flights the first time this wrote, Laphroaig's
+         four wood experiments among them. This flight's OWN bench is a
+         handful of bottles, and a name settles there. */
+      const appExt = ((app && app.ext) || []).filter(Boolean)
+        .map(p => p.k).filter(Boolean);
+      const onBench = n => {
+        const want = cardBottle(n);
+        const fits = appExt.filter(k => nameFits(want, k) || nameFits(k, want));
+        return fits.length === 1 ? fits[0] : null;
+      };
       const ext = f.ext.map(n => {
-        const k = keyOf(n);   // a bench row carries no proof of its own
+        const k = keyOf(n) || onBench(n);
 
         if (!k) { dropped.push(n); return null; }
         return { card: n, k: k, ord: 0, role: 'extension' };
       }).filter(Boolean);
-      add.push({ f: f, core: core, ext: ext, missing: missing,
-                 dropped: dropped });
-    });
+      return { f: f, core: core, ext: ext, missing: missing,
+               dropped: dropped };
+    };
+    /* EVERY flight the document holds, for --master, and only the ones the
+       app lacks for the ordinary add. */
+    const every = doc.map(build);
+    const add = every.filter(a => !have[norm(a.f.title)]);
 
     if (!add.length) console.log('nothing in the document the app lacks.');
     add.forEach(a => {
@@ -488,85 +747,12 @@ if (require.main === module) {
        the two things that are real whatever the wording: a flight that
        pours a different NUMBER of core whiskies, and a card bottle the
        shelf cannot match at all. */
-    const byTitle = {};
-    flights.forEach(fl => { byTitle[norm(fl.title)] = fl; });
     const notes = [];
     doc.forEach(d => {
       const app = byTitle[norm(d.title)];
       if (!app) return;
-      /* BOTH SIDES DOWN TO LIBRARY KEYS, which is the only comparison
-         that holds: the card writes display shorthand where the app holds
-         the full product name, and several flights pour the same set in a
-         different order. A key set answers both. parseCards fills `cards`,
-         not `core` - `core` is what THIS tool builds for a flight the app
-         lacks, and reading it off a document flight compared every card
-         against nothing and said "the card pours 0" for all forty
-         (2026-10-10). */
-      /* AGAINST THIS FLIGHT'S OWN POURS, not against the whole catalogue.
-         keyOf chooses among 746 products and rightly refuses when two fit -
-         "Laphroaig 10 Year" fits both the 10 Year Old and the Cairdeas 10
-         Year - so asking it flight by flight reported ONE bottle as two
-         faults ("nothing matches Laphroaig 10 Year" above "the app pours
-         Laphroaig 10 Year Old..., the card does not"), forty times over,
-         and a report that cries wolf on every line is no report at all
-         (2026-10-10). Inside one flight there are six candidates, and the
-         card prints the PROOF of every pour, which settles the pair that
-         names alone cannot.
-
-         NAME AND PROOF FIRST, across every pour, before name alone takes
-         anything: pairing greedily in one pass lets a loose name claim the
-         bottle that the proof would have matched exactly. */
-      /* A POUR IS NOT ALWAYS A SHELF BOTTLE. L.pourKind knows three: a
-         shelf pour keyed by product, a WISH typed by name for something he
-         does not own, and a BLEND of other pours. Reading `k` off all
-         three counted only the shelf ones, so Who's Your Daddy - which
-         holds both Van Winkles as wishes and Poor Man's Pappy as a blend,
-         exactly as it should - read as three pours against the card's six
-         and was reported as a flight missing half its pours (2026-10-10).
-         L.pourLabel and L.blendProof are the doors that already know. */
-      const mine = (app.core || []).filter(Boolean).map(c => {
-        const kind = L.pourKind(c);
-        const k = L.pourLabel(c, cat) || c.k || c.name || '';
-        const proof = kind === 'blend' ? L.blendProof(c, cat)
-          : numProof((cat[k] || {}).proof);
-        return { k: k, kind: kind, proof: numProof(proof), taken: false };
-      }).filter(p => p.k);
-      const theirs = (d.cards || []).map(c => ({
-        name: cardBottle(c.bottle), raw: c.bottle, proof: numProof(c.proof),
-        letter: c.letter, pair: null }))
-        /* POUR ZERO IS NOT A WHISKY. Take Your PX opens with the wine
-           itself - its own meta line calls it that - so no shelf bottle
-           will ever match it and it is not a difference. */
-        .filter(c => c.name && String(c.letter) !== '0');
-
-      const claim = (c, test) => {
-        if (c.pair) return;
-        const fits = mine.filter(p => !p.taken && test(c, p));
-        if (fits.length !== 1) return;
-        fits[0].taken = true;
-        c.pair = fits[0];
-      };
-      const byName = (c, p) => nameFits(c.name, p.k);
-      const sameProof = (a, b) => a != null && b != null
-        /* THE CARD ROUNDS. Barrell Vantage is 114.44 in the library and
-           114.4 on the card, which is the same whiskey. */
-        && Math.abs(a - b) < 0.1;
-      const brand = t => (String(t).toLowerCase().match(/[a-z0-9]+/g)
-        || [''])[0];
-      theirs.forEach(c => claim(c, (x, p) => byName(x, p)
-        && sameProof(x.proof, p.proof)));
-      theirs.forEach(c => claim(c, byName));
-      /* THE SAME HOUSE AT THE SAME STRENGTH, once the names have had their
-         turn. A card writes a bottle the way you say it out loud and the
-         library writes it the way the label does: "Cask Favorites" for
-         "Cask Favourites", "PX 2021" for "Pedro Ximinez Cask 2021", "ASM"
-         for "American Single Malt", "Curiositas 10 Year" for "10 Year
-         Curiositas". Word order and spelling defeat every name test, and
-         all eight of them agreed on brand and proof to the decimal. It
-         runs LAST and still demands a single candidate, so the pour a
-         name matched outright is already claimed and out of the way. */
-      theirs.forEach(c => claim(c, (x, p) => sameProof(x.proof, p.proof)
-        && brand(x.name) && brand(x.name) === brand(p.k)));
+      const paired = pairRows(d, app);
+      const theirs = paired.theirs, mine = paired.mine;
 
       theirs.filter(c => !c.pair).forEach(c =>
         notes.push(d.title + ': the card pours "' + c.raw + '"'
@@ -606,7 +792,83 @@ if (require.main === module) {
         + 'whole everywhere.');
     }
 
+    /* WHAT --master WOULD DO, said on a dry run, because replacing the
+       list is the one write here that can take something away. */
+    if (MASTER) {
+      const short = every.filter(a => a.missing.length);
+      const live = {}; flights.forEach(f => { live[norm(f.title)] = f; });
+      let lost = 0, gained = 0, benchLost = 0;
+      every.forEach(a => {
+        const m = live[norm(a.f.title)]; if (!m) { gained++; return; }
+        lost += Math.max(0, (m.why || []).length - a.f.why.length);
+        /* THE BENCH IS COUNTED TOO. The first master write reported only
+           reason lines and took 55 bench bottles with it unremarked. */
+        benchLost += Math.max(0, (m.ext || []).length - a.ext.length);
+      });
+      const goes = flights.filter(f => !every.some(a =>
+        norm(a.f.title) === norm(f.title))).map(f => f.title);
+      console.log('\n--master: the list becomes the document\'s '
+        + every.length + ' flight(s), replacing ' + flights.length + '.');
+      if (gained) console.log('  ' + gained + ' not in the app today');
+      if (goes.length) console.log('  LEAVES THE APP: ' + goes.join(', '));
+      if (lost) console.log('  ' + lost + ' reason line(s) the app carries '
+        + 'and the document does not');
+      if (benchLost) console.log('  ' + benchLost + ' bench bottle(s) the app '
+        + 'carries and the document\'s build does not');
+      /* AND WHICH ROWS THEY ARE, because a count cannot be acted on. */
+      every.filter(a => a.dropped.length).forEach(a =>
+        console.log('    ' + a.f.title + ' -> ' + a.dropped.join(' | ')));
+      if (short.length) {
+        console.log('  REFUSED: ' + short.length + ' flight(s) name a core '
+          + 'bottle nothing matches:');
+        short.forEach(a => console.log('    ' + a.f.title + ' -> '
+          + a.missing.join(' | ')));
+        if (WRITE) { process.exitCode = 1; return; }
+      }
+    }
     if (!WRITE) { console.log('\nDry run. Pass --write.'); return; }
+    /* THE WHOLE LIST, IN THE DOCUMENT'S ORDER. One PUT, so no moment
+       exists where the account holds half of each. */
+    if (MASTER) {
+      /* THE CORE IS REPLACED AND THE BENCH IS MERGED, which is the one
+         place the document does not simply win. A card writes its bench in
+         shorthand - "Lore", "Green | Original | Gold", "Angel's Envy CS" -
+         and half of what will not resolve is not a bottle at all ("The
+         same six, poured NEAT", "Try 60/40 and 40/60"). This tool cannot
+         tell a row it failed to read from a row he took off the card, and
+         the bench is a list of what you MAY pour if the night has legs, so
+         keeping a resolved bottle costs nothing and dropping one loses
+         real data: the first master write took 55 of them. The core is
+         exact - 247 rows, every one paired - so the flight itself is the
+         document's. */
+      const body = every.map(a => {
+        const app = byTitle[norm(a.f.title)];
+        const seen = {}; const ext = [];
+        a.ext.forEach(p => { if (p && p.k && !seen[p.k]) { seen[p.k] = 1; ext.push(p); } });
+        ((app && app.ext) || []).forEach(p => {
+          if (p && p.k && !seen[p.k]) { seen[p.k] = 1; ext.push(p); }
+        });
+        return { title: a.f.title, tag: a.f.tag, premise: a.f.premise,
+          why: a.f.why, cards: a.f.cards, core: a.core, ext: ext };
+      });
+      const r = await fetch(DB + '/bz-apps/whisky/' + uid
+        + '/customFlights.json', { method: 'PUT',
+        headers: { Authorization: 'Bearer ' + tok,
+                   'Content-Type': 'application/json' },
+        body: JSON.stringify(body) });
+      if (!r.ok) throw new Error('master: ' + r.status + ' ' + await r.text());
+      const now = Date.now();
+      const was = await get(uid + '/resets') || {};
+      const rr = await fetch(DB + '/bz-apps/whisky/' + uid + '/resets.json',
+        { method: 'PUT', headers: { Authorization: 'Bearer ' + tok,
+          'Content-Type': 'application/json' },
+        body: JSON.stringify(L.markReset(was, ['customFlights'], now)) });
+      if (!rr.ok) throw new Error('resets: ' + rr.status);
+      console.log('\nthe document is the list: ' + body.length
+        + ' flight(s) written, claimed at ' + now
+        + ' - every device takes the account copy whole on its next load.');
+      return;
+    }
     if (renames.length && !RESET) {
       console.log('\nREFUSED: a rename needs --reset. Nothing written.');
       process.exitCode = 1;
