@@ -1741,6 +1741,52 @@ different question from the picture above it, which is the half that mattered.
   had been given to. Diagnosed in three `probe.js` boots rather than three
   more four-minute walks, which is what that file is for.
 
+**THE CHOOSING AND THE ANSWER WERE STACKED, SO ONE SCROLLED AWAY FROM THE
+OTHER** (2026-12-18, *"could we put the venn next to the right, tightening up
+the page?"*). The group card drew its switches, then `vennSvg` appended a
+SECOND card under it - so on a desktop a reader pressed a switch and had to
+scroll past the list to see what it did.
+
+- **ONE CARD WITH TWO COLUMNS, which is also what keeps the screen's single
+  gutter.** Two cards side by side is two left edges, and the check that
+  fails a screen drawing more than one gutter is right to refuse it. So
+  `vennSvg` takes the wrapper's CLASS - one door with one option rather than
+  a second builder (30d) - and the group card puts the switches in
+  `.commonpick` and the diagram in `.commonvenn` inside itself. A `.sheet`
+  within a `.sheet` is a card inside a card, which is the mutant.
+- **THE DIAGRAM KEEPS ITS OWN 340px RATHER THAN A SHARE OF THE ROW.** That
+  is what sent the FIRST attempt at this back: squeezed into a column it
+  shrank to press targets of **41.7px** against the 44 floor. Measured
+  after: the lens is **73x136** at 1100 and **69x129** on a phone. A column
+  given `flex:1 1 0` was tried as the mutant and barely moved it - with both
+  columns growing the diagram still landed at 335px - so the mutant that
+  proves the floor narrows the column outright.
+- **AND ON A CIRCLE THERE IS NOTHING TO SIT BESIDE.** Being in a circle is
+  the switch, so no switches are drawn - and an empty left column still
+  takes its 280px and pushes the diagram to the right of a blank half card.
+  The row drops the column when it is empty and the diagram's auto margins
+  centre it, which resolves to nothing when the column is there to grow into
+  the free space, so one rule serves both tabs.
+- **AND NEITHER FIXTURE DREW THAT CARD WITH BOTH ITS HALVES.** `circles`
+  leaves `BUD.group` empty, so `groupOn` answers nobody and the card draws
+  its "switch somebody on" line instead of a diagram; `circleopen` draws the
+  diagram and, being a circle, no switches. So the two-column shape - the
+  one this build is about - was measured by nothing, and its targets are
+  exactly what had gone wrong before. `common` is its own `SCREENS` row with
+  shelves that OVERLAP, because a region holding nothing gets no hit shape,
+  and 529 layout checks became **546**. The fixture asserts the two columns
+  per width, since a rule that never applies looks identical to one that
+  does on the pass that cannot see it.
+
+**AND THE POPULAR DATA IS DELETED** (2026-12-18, *"If popular is orphaned,
+delete it"*). The feature went in v2.10.99 and its branch went out of
+`firebase-rules.json` with it, so the stored nodes were unreachable rather
+than gone. Verified orphaned before deleting - nothing in the project names
+`popular` but the changelog and one comment about its removal, and with no
+rules branch every read and write of it is refused - then read, copied off
+the account, and removed: `popular/in` held 3 accounts and `popular/totals`
+3 keys, 55KB in all. The node now reads `null`.
+
 **AND A CONTROL'S OWN WORDS ARE MEASURED BY NEITHER WALK** (2026-12-10).
   A field's VALUE is not a text node, so the `SHOW_TEXT` walk never reaches
   it, and a control is not a declared `data-ink` mark. `font:inherit`

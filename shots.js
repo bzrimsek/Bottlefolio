@@ -107,6 +107,16 @@ const SCREENS = [
      the Venn, the room and the pour button for its own members, so the All
      tab measures none of it. */
   ['circleopen', 'renderBuddiesTab', 'scr-buddies', null, null, 'circleopen'],
+  /* AND THE ALL TAB WITH A GROUP SWITCHED ON, which is the one shape of
+     that card nothing here drew. `circles` leaves BUD.group empty, so
+     groupOn answers nobody and the card draws its "switch somebody on"
+     line instead of a diagram; `circleopen` draws the diagram and, being a
+     circle, no switches beside it. So the two-column card - the switches
+     and the answer side by side - was measured by neither, and its press
+     targets are what sent the first attempt at that layout back at
+     41.7px. The shelves OVERLAP, because a region holding nothing gets no
+     hit shape and a diagram of nothing passes every question asked of it. */
+  ['common', 'renderBuddiesTab', 'scr-buddies', null, null, 'common'],
   ['flights', 'renderFlights', 'scr-flights'],
   /* COOPER OPENS EVERY THREAD HIMSELF, so a fresh guide screen holds only
      HIS bubbles - and .said.mine is the one mark in this app drawn on a
@@ -512,6 +522,31 @@ async function drawScreen(p, entry) {
         S.circles = two.circles;
         BUD.panel = 'all';
         BUD.person = null;
+      } else if (set === 'common') {
+        FB.user = { uid: 'c-me', displayName: 'You' };
+        /* OFF THE REAL SHELF, so the overlap is real bottlings this app can
+           name rather than invented keys - shelfSetOf keys a full entry and
+           a thin one differently, and a made-up key meets none of the 391. */
+        const ks = S.bottles.slice(0, 3).map(b => b.k);
+        const cat = {};
+        ks.forEach(k => { cat[k] = S.catalog[k]; });
+        const sh = (n, take) => ({ name: n, catalog: cat,
+          bottles: ks.slice(0, take).map((k, i) => ({ id: n + i, k: k,
+            status: 'open' })) });
+        /* TWO AND THREE, so neither circle contains the other and all three
+           regions of the diagram carry a count - the overlap included, which
+           is the smallest target on it. */
+        SHARED.shelves = { 'c-b1': sh('Nik', 2), 'c-b2': sh('Tyson', 3) };
+        SHARED.names = { 'c-b1': 'Nik', 'c-b2': 'Tyson' };
+        SHARED.granted = { 'c-b1': true, 'c-b2': true };
+        SHARED.outList = ['c-b1', 'c-b2'];
+        S.circles = {};
+        /* ONE SWITCHED ON. Two people would draw three circles, whose hit
+           shapes are the numbers; one draws the two circles and the lens,
+           which is the pair of shapes this card's own layout can squeeze. */
+        BUD.group = { 'c-b1': true };
+        BUD.panel = 'all';
+        BUD.person = null;
       } else if (set === 'circleopen') {
         /* SHELVES THAT OVERLAP AND BOTH SWITCHED ON, because the Venn is
            drawn for who is switched on and the circles fixture's buddies
@@ -626,6 +661,36 @@ async function drawScreen(p, entry) {
          circle tab is the whole tab about those people, so a screen that
          narrowed nothing - or drew a diagram of nobody - would answer every
          question on this page while measuring the All tab again. */
+      /* THE TWO COLUMNS, OR THE FIXTURE PROVED NOTHING. A card drawing the
+         switches and no diagram, or a diagram and no switches, passes every
+         question the walk below asks of it - and either is a collapse back
+         to the single column this row exists to measure. */
+      if (set === 'common') {
+        const row = document.querySelector('#buddiesBody .commonrow');
+        if (!row) return 'SETUP drew no .commonrow';
+        if (!row.querySelector('.commonpick .swrow')) {
+          return 'SETUP drew no switches in the left column';
+        }
+        const vn = row.querySelector('.commonvenn svg.venn');
+        if (!vn) return 'SETUP drew no diagram in the right column';
+        if (!row.querySelectorAll('.vhit').length) {
+          return 'SETUP drew a diagram with no pressable region';
+        }
+        const a = row.querySelector('.commonpick').getBoundingClientRect();
+        const b = row.querySelector('.commonvenn').getBoundingClientRect();
+        /* SIDE BY SIDE AT THE WIDE WIDTH AND STACKED ON A PHONE, which is
+           the whole point of the row - asserted per width rather than
+           hoped for, since a rule that never applies looks identical to
+           one that does on the pass that cannot see it. */
+        const beside = Math.abs(a.top - b.top) < 8;
+        if (window.innerWidth >= 700 && !beside) {
+          return 'SETUP stacked the card at ' + window.innerWidth + 'px';
+        }
+        if (window.innerWidth < 700 && beside) {
+          return 'SETUP put the card side by side at '
+            + window.innerWidth + 'px';
+        }
+      }
       if (set === 'circleopen') {
         const cb = document.getElementById('buddiesBody');
         if (!cb || !cb.querySelector('svg.venn')) {

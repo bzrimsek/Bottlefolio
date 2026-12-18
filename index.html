@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.99  Build 2026-12-18 12:26 PM ET
+     Version : v2.11.0  Build 2026-12-18 01:57 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.0  2026-12-18  The Venn sits beside the switches rather than under them.
 // v2.10.99  2026-12-18  What is popular is removed, and a map pin carries the type its house makes.
 // v2.10.98  2026-12-18  The shared library node is bounded, the map's names are readable at night, and seven rows that were wearing the browser's own chrome are controls…
 // v2.10.97  2026-12-18  An empty stretch is described once, a stalled sign-in no longer says where your shelf lives, and the guest picker counts what it counts.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.93  2026-12-18  The library cards count what the offer door will actually send, and the blanks travel on their own.
 // v2.10.92  2026-12-18  The content column is 1100px and a check measures it.
 // v2.10.91  2026-12-18  Two controls stop stretching on a desktop.
-// v2.10.90  2026-12-18  Three screens use the width they are given.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -549,6 +549,17 @@ body.typing nav{display:none}
   background:linear-gradient(90deg,var(--t-bourbon),var(--gold),
     var(--t-scotch));z-index:0}
 .brand > *{position:relative;z-index:1}
+/* THE GROUP CARD'S TWO COLUMNS. The diagram's own max-width is the right
+   column's basis, so it renders at full size there and its press targets
+   keep the 44px floor - squeezed into a share of the row it fell to 41.7px,
+   which is what sent the first attempt at this back. Both wrap to one
+   column below about 700px of card, a phone included. */
+.commonrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start}
+.commonpick{flex:1 1 280px;min-width:0}
+/* margin-inline:auto centres the diagram when it is the row's only child
+   and resolves to nothing when the picks column is there to grow into the
+   free space, so one rule serves both tabs. */
+.commonvenn{flex:0 0 340px;max-width:100%;margin-inline:auto}
 .venn{width:100%;height:auto;max-width:340px;display:block;margin:0 auto}
 .venn .vcount{font-family:'Archivo',system-ui,sans-serif;font-size:16px;font-weight:600;
   fill:var(--ink-deep)}
@@ -4308,8 +4319,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.99';
-const BUILD_TIME  = '2026-12-18 12:26 PM ET';
+const APP_VERSION = '2.11.0';
+const BUILD_TIME  = '2026-12-18 01:57 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -55062,13 +55073,24 @@ function buddyGroup(box, rows, names, mySet) {
      in it is the switch. The switches are how you choose on All; they are
      not a different idea. */
   card.appendChild(el('h3', null, 'What you have in common'));
+  /* THE CHOOSING AND THE ANSWER SIDE BY SIDE where there is room. Stacked,
+     the switches pushed the diagram off the bottom of the page and a reader
+     had to scroll away from the control to see what it did. One card, so it
+     keeps the screen's single gutter; the row wraps back to a column on a
+     phone, where the diagram's own 340px cannot sit beside anything. With
+     nothing to the right of it the left column takes the whole row, which
+     is what the group of four and the empty state draw. */
+  const row = el('div', 'commonrow');
+  const picks = el('div', 'commonpick');
+  row.appendChild(picks);
+  card.appendChild(row);
   if (!inCircle) {
     /* THE SAME SWITCH AS EVERYTHING ELSE, through the same switchRow that
        Settings uses: the whole row is the control, name on the left and the
        slider on the right. It matches the switches on the tiles directly
        above, which is the point - one shape for on and off across the tab. */
     able.forEach(r => {
-      card.appendChild(switchRow(!!BUD.group[r.uid], r.name, null, () => {
+      picks.appendChild(switchRow(!!BUD.group[r.uid], r.name, null, () => {
         if (BUD.group[r.uid]) delete BUD.group[r.uid];
         else BUD.group[r.uid] = true;
         renderBuddiesTab();
@@ -55080,7 +55102,7 @@ function buddyGroup(box, rows, names, mySet) {
   const picked = able.filter(r => on.indexOf(r.uid) >= 0);
   if (!picked.length) {
     /* THE HEADING ALREADY SAYS WHAT IT DRAWS, so this says what to do. */
-    card.appendChild(el('div', 'sub',
+    picks.appendChild(el('div', 'sub',
       'Switch on the people you want to compare.'));
     box.appendChild(card);
     return;
@@ -55113,19 +55135,26 @@ function buddyGroup(box, rows, names, mySet) {
           { bottles: x[3], pour: true, who: who });
         grid.appendChild(cellx);
       });
-    card.appendChild(grid);
+    picks.appendChild(grid);
     box.appendChild(card);
     return;
   }
 
-  box.appendChild(card);
-  /* THE SAME DIAGRAM A BUDDY'S OWN TAB DRAWS, called as it stands. */
-  box.appendChild(vennSvg(sets, L.vennRegions(sets), names, r =>
+  /* NOTHING TO CHOOSE, NOTHING TO SIT BESIDE. On a circle the switches are
+     not drawn - being in it is the switch - so an empty left column would
+     still take its 280px and push the diagram to the right of a blank half
+     of the card. Then the row holds the diagram alone and its auto margins
+     centre it, which is what it did as its own card. */
+  if (!picks.childNodes.length) row.removeChild(picks);
+  /* THE SAME DIAGRAM A BUDDY'S OWN TAB DRAWS, in this card's right column
+     rather than in one of its own. */
+  row.appendChild(vennSvg(sets, L.vennRegions(sets), names, r =>
     showTheirShelf(L.vennLabel(r, names, 'me'), r.bottles, {
       bottles: r.ids.length === 1 && r.ids[0] === 'me' ? S.bottles : null,
       pour: true,
       who: picked.map(x => x.uid)
-    })));
+    }), 'commonvenn'));
+  box.appendChild(card);
 }
 
 /* THE SHARING MASTHEAD: how many shelves you can see, how many see
@@ -65700,8 +65729,13 @@ function showProposal(p) {
 
    The viewBox is taller with three circles, because the third hangs below
    the other two and its name has to clear it. */
-function vennSvg(sets, regions, names, onPick) {
-  const wrap = el('div', 'sheet');
+/* THE WRAPPER'S CLASS IS THE CALLER'S, because the group card draws the
+   diagram INSIDE itself, beside the switches, and a `.sheet` within a
+   `.sheet` is a card inside a card. One door with one option rather than a
+   second builder (30d): the default is still the standalone card a buddy's
+   own panel draws. */
+function vennSvg(sets, regions, names, onPick, wrapClass) {
+  const wrap = el('div', wrapClass || 'sheet');
   const n = sets.length;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 300 ' + (n === 2 ? 260 : 268));
@@ -73275,7 +73309,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.99</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.0</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
