@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.89  Build 2026-12-18 08:15 AM ET
+     Version : v2.10.90  Build 2026-12-18 08:36 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.90  2026-12-18  Three screens use the width they are given.
 // v2.10.89  2026-12-18  The bottle page states its short facts as one grid of framed cells rather than two that sized themselves apart.
 // v2.10.88  2026-12-18  Seven fixes in one build, five of them things that were visible on a screen and measured by nothing.
 // v2.10.87  2026-12-17  A device now publishes which site it is running from, and the admin People row says so when it is not this one.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.83  2026-12-17  Bottlefolio now lives at bottlefolio.app, and every live address moves with it: the two social images, the iPhone sign-in sentence, SHELF_URL in…
 // v2.10.82  2026-12-16  The papers take ONE road on every device now and it is the PDF.
 // v2.10.81  2026-12-16  The pouring papers fit the page, which a page count could not see.
-// v2.10.80  2026-12-15  The pouring papers are built as a real PDF on a device that cannot print.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1367,6 +1367,19 @@ nav button[aria-current="page"]{
   gap:8px;align-items:baseline;padding:4px 0;
   border-top:1px solid var(--line)}
 .diagrow:first-of-type{border-top:0}
+/* THE PAIRS STAND IN TWO COLUMNS ON A WIDE SCREEN. A label and a short
+   value want about a quarter of the 928px this card gets, and stacking
+   them one per line ran the Data card to 18 rows with two thirds of its
+   width empty. The heading spans both tracks; the rows keep their own
+   label/value grid inside each. Placement is row-wise, so the first grid
+   row is the two children after the heading and those are the two that
+   carry no rule above them. */
+@media (min-width:900px){
+  .diagcard{display:grid;grid-template-columns:1fr 1fr;
+    column-gap:28px;align-content:start}
+  .diagcard>h3{grid-column:1 / -1}
+  .diagcard>.diagrow:nth-child(-n+3){border-top:0}
+}
 .diagrow .dk{font-size:12px;color:var(--mute)}
 .diagrow .dv{font-size:12px;word-break:break-word;
   font-family:ui-monospace,monospace}
@@ -2546,8 +2559,21 @@ button.respline:hover{opacity:1;text-decoration:underline}
    own for no reason but that it was built second. It sets no size of its
    own: the swatch is 22px by decision - it is the thing somebody is meant
    to look at - and a 22px circle beside 12px words is clumsy, so the line
-   inherits the cell's 14px and the page gains no type setting. */
-.huerow{display:block;margin-top:4px}
+   inherits the cell's 14px and the page gains no type setting.
+   AND IT SITS BESIDE THE TYPE WHERE THERE IS ROOM. On a phone the cell
+   takes the whole row, so putting the colour UNDER a word as short as
+   Bourbon left most of that row empty. Wrapping is the test rather than a
+   breakpoint: the dd is a wrapping flex row, so a cell too narrow for both
+   still gives the colour its own line, and the swatch and its words are
+   one item so they never break apart. */
+.huebox dd{display:flex;flex-wrap:wrap;align-items:center;
+  column-gap:10px;row-gap:2px}
+/* CENTRED, NOT BASELINED. A flex container takes its baseline from its
+   first item, and this one's first item is the swatch - a span with no
+   text, whose baseline is its bottom edge - so baseline alignment lifted
+   the colour's words 22px clear of the type word beside them. Centring
+   both items puts the two runs of 14px text on the same line. */
+.huerow{display:inline-flex;align-items:center}
 .tag{display:inline-block;padding:4px 8px;border-radius:var(--radius);font-size:12px;
   background:var(--tint-gold);color:var(--gold);margin:0 4px 4px 0}
 .tag.wine{background:var(--tint-wine);color:var(--rust)}
@@ -3129,8 +3155,23 @@ button.mapwrap:hover{border-color:var(--gold)}
    column of links: 60 terms as one link per line is a second scroll
    problem wearing a different hat. */
 .reftoc h3{font-size:16px;color:var(--ink-deep)}
-.toclist{display:flex;flex-direction:column;gap:4px;margin-top:6px}
-.toclist.inner{flex-direction:row;flex-wrap:wrap;gap:4px;margin:6px 0 10px}
+/* THREE COLUMNS, NOT ONE. A section name is two or three words and its
+   count is pinned to the far side of the row by space-between, so at the
+   928px this card gets on a desktop every count sat about 1,700px from
+   the name it belongs to, and four lines ran the card to 232px. Three
+   tracks put each count beside its name and the card at 132px, measured.
+   Two tracks save the same height and fix nothing about the distance,
+   which was the actual fault. One on a phone, where a 358px row split in
+   two leaves no name room at all. */
+.toclist{display:grid;grid-template-columns:1fr;gap:0 20px;margin-top:6px}
+@media (min-width:560px){ .toclist{grid-template-columns:1fr 1fr} }
+@media (min-width:900px){ .toclist{grid-template-columns:1fr 1fr 1fr} }
+/* THE TERM INDEX IS CHIPS AND STAYS A WRAPPING ROW. `display` has to be
+   restored here: this rule only ever overrode the DIRECTION, and the base
+   rule it leans on is no longer a flex box - the cancelled-declaration
+   fault one floor down, met from the other side. */
+.toclist.inner{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px;
+  margin:6px 0 10px}
 a.reflink{color:var(--ink-deep);text-decoration:none;font-size:14px}
 a.reflink:hover{text-decoration:underline}
 a.tocrow{display:flex;justify-content:space-between;align-items:center;
@@ -4209,8 +4250,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.89';
-const BUILD_TIME  = '2026-12-18 08:15 AM ET';
+const APP_VERSION = '2.10.90';
+const BUILD_TIME  = '2026-12-18 08:36 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -59546,6 +59587,11 @@ function copyTheLog() {
   } else { toast('Copying is not available here'); }
 }
 
+/* A CARD OF NOTHING BUT PAIRS CAN STAND IN TWO COLUMNS, which is what
+   `diagcard` earns. One holding a log line cannot - those are wrapped
+   monospace sentences - so the class is decided by the rows rather than
+   assumed. The note is HERE because a block comment's continuation lines
+   are measured as code inside a function, and this one is at its ceiling. */
 function renderDiag() {
   const box = $('#diagBody');
   box.innerHTML = '';
@@ -59594,7 +59640,7 @@ function renderDiag() {
     .sort((a4, b4) => rank(a4[0]) - rank(b4[0]));
   rest.concat(log).forEach(([title, rows]) => {
     const folds = /what the app did/i.test(title);
-    const card = el('div', 'sheet');
+    const card = el('div', 'sheet' + (!folds && rows.every(r => r[0]) ? ' diagcard' : ''));
     if (folds) {
       const d = el('details', 'advanced');
       const sum = el('summary');
@@ -73205,7 +73251,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.89</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.90</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
