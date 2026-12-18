@@ -13,7 +13,7 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1332 |
+| functions | 1333 |
 | tables | 282 |
 | carrying a stated purpose | 1587 |
 
@@ -1352,6 +1352,7 @@ QUESTION, not the name you were going to use.
 - **`L.rungOf`** — Which rung a bottle sits on relative to the seed.
 - **`L.runningLow`** — WHAT IS RUNNING LOW, and therefore worth replacing before it is gone.
 - **`L.saidNames`** — AND THE TAIL OF THE SENTENCE, which is the same shape wherever it is
+- **`L.saidNothing`** — NOTHING SAID, in the one place that decides it
 - **`L.sameBottle`** — Whether two records are the same bottling, by the facts that identify
 - **`L.sameBottling`** — Whether two names are one bottling, every stated difference having had
 - **`L.sameFactsPairs`** — ALL THREE FACTS, AND ALL THREE STATED
@@ -1507,7 +1508,7 @@ QUESTION, not the name you were going to use.
 - **`L.suggestionTag`** — WHICH SUGGESTION A BOTTLE CAME FROM
 - **`L.suggestName`** — only: the surname is not needed to tell three friends apart.
 - **`L.suggestPurchase`** — further than anything open can — the gap the collection cannot fill.
-- **`L.syncDecision`** — Which copy wins at sign-in
+- **`L.syncDecision`** — _no comment above it_
 - **`L.syncList`** — WHAT A LIST BECOMES ON A LOAD, and the one line worth logging about it.
 - **`L.syncMap`** — A MAP, MERGED ONTO THE ACCOUNT
 - **`L.syncSig`** — One signature for "is this the same data", used by every side of the

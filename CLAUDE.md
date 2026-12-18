@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,025 assertions
+node killer-bs-test.js    # 10,028 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 169 wiring checks, incl. rules copied twice
+node consistency.js       # 170 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -3891,6 +3891,79 @@ the moment the second renderer existed.
   page per paper to 16 pours, the HTML road goes to two pages at 8. So the
   PDF is not the weaker layout — it was the less honest one, and that is
   what the fit check fixes.
+
+**A SETTING YOU LEAVE SET, A JOB YOU RUN, OR A FILE** (2026-12-17, *"Show
+how much should be a toggle. Look at all setting and make any binary options
+like this"*, then *"We also can better organize shelf setting"*). `How much is
+left: showing` was a BUTTON that printed its own state, so somebody had to
+read the label to find out which way it was set - and every other binary
+setting in this app is a switch. Audited by rendering all five Settings tabs
+with each switch both ways: **16 controls on Shelf, 5 already switches, and
+that was the only one left**; Account, Buddies, Guide and Help hold nothing
+binary at all.
+
+- **A CATCH-ALL IS NOT A GROUPING, and the card's own subtitle admitted it.**
+  "Everything that acts on the bottles you already have" held a preference,
+  two scans and two bulk edits in one run. Six cards became three plus the
+  gift links, and what a control IS settles which: Settings, Jobs, Files and
+  starting over. The two scans are siblings and now stand together, which
+  they always were - one reads what contradicts itself, the other where the
+  shelf and the library disagree.
+- **AND THE SWITCH AND THE PHOTOGRAPH CAME APART.** `fillGaugeRow` drew both,
+  under a comment saying the photograph sits "right under the switch that
+  makes them mean anything" - but one is a setting and the other is a job, so
+  `fillShotRow` is its own row in Jobs and still only drawn when the gauge is
+  on.
+- **GIFT LINKS LEFT THE ACCOUNT TAB** (*"gift links may be better as a shelf
+  setting than Account"*): a link publishes your WISH LIST. Its own card,
+  because it is a LIST rather than a control, and folding a list into one of
+  the three is how the old first card became a catch-all.
+- **AND `Fill in 1 bottles` NEVER ASKED `L.plural`**, three days after the
+  masthead's `1 whiskies . 1 types` was fixed through that same door.
+
+**A SHELF FILLS ITSELF IN, AND THE COST OF THAT IS NOT THE LOOKUPS**
+(2026-12-17, *"And can we automate fill in?"*). Measured on the real shelf
+first: **0 of 391 owned bottles have no tasting notes**, because `libfill.js`
+tops the library up nightly and the shelf reads the library through
+`takeLibraryCanon`. So automating it changes nothing for a settled shelf -
+the population it is for is a shelf just imported from a photograph, where the
+button asked for a press and a ten-minute wait before a single bottle had a
+note. State the population before building the thing (13d).
+
+- **`fillOneBottle` IS THE ONE DOOR** and the extraction is the whole build.
+  The button's loop was 100 lines welded to a progress bar, a list and seven
+  counters; it returns what HAPPENED - filled, partial, nothingNew, noAnswer,
+  failed or stale - and the caller draws it. `showEnhance` came down from 139
+  code lines to 80, so the ratchet fell (30f).
+- **`shelfSelfService` IS THE MOMENT**, not a second pair of calls.
+  `offerWhatTheLibraryLacks` had five callers and only two of them are "a
+  shelf has just come up"; the other three are about offering specifically.
+  **THE CALL SITE IS WHERE NO ASSERTION REACHES**, the fourth build running,
+  so `consistency.js` holds all three claims - the door runs both halves,
+  both load moments go through it, and nothing else starts the fill - and
+  three mutants report in the words of the fault.
+- **AND A CLEAR, A RESTORE OR A RESET CAN LAND WHILE A LOOKUP IS IN FLIGHT.**
+  A lookup takes seconds and `replaceEverywhere` takes none, so an answer
+  about the shelf that WAS there was being written onto the shelf that
+  replaced it - cleared bottles growing corrections back. `SHELF_EPOCH` is
+  the one number, moved by `replaceEverywhere` and read by whatever is in
+  flight; `fillOneBottle` answers `stale` rather than writing, and both
+  callers stop.
+- **EVERY HARNESS THAT FAKES FIREBASE WAS ABOUT TO CALL THE LIVE SERVICE FOR
+  REAL.** Nothing asked the lookup on boot until this build, so only
+  `browser.js` blocked `script.google.com`; the first run of `sync.js` against
+  the new code spent real lookups and lost the push it was measuring. The
+  block is in `fake-sdk.js` now, which is already the one door eleven
+  harnesses install the SDK through, and in `sync.js`, which routes gstatic
+  its own way with a user.
+- **AND THE RED THAT FOLLOWED WAS A BOUNDARY, NOT A REGRESSION.** The cloud
+  gate failed the cleared-shelf scenario where the local run passed: that
+  test SLEPT 1600ms and then looked, which was enough until the fill put work
+  in the same window. It waits for the clear now, up to 12 seconds, and a
+  mutant that drops the reset stamp still reds it - a poll fails just as hard
+  as a sleep when the thing never happens. Reproduced locally with
+  `SYNC_FROM=13 SYNC_TO=0`, which is exactly the slice `gate.py` runs, rather
+  than by pushing again to find out.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

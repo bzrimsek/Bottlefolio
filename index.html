@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.85  Build 2026-12-17 07:22 PM ET
+     Version : v2.10.86  Build 2026-12-17 08:54 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.86  2026-12-17  A fresh install could push its blank display name over the account's real one, which is why a migrating user was asked for his screen name again.
 // v2.10.85  2026-12-17  The Shelf tab is three cards instead of six, and How much is left is a switch rather than a button that said its own state.
 // v2.10.84  2026-12-17  One bottling is one question in the offers queue.
 // v2.10.83  2026-12-17  Bottlefolio now lives at bottlefolio.app, and every live address moves with it: the two social images, the iPhone sign-in sentence, SHELF_URL in…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.79  2026-12-15  The pouring papers carry their own Print and their own way back, inside the printed document.
 // v2.10.78  2026-12-15  The pouring papers print from the app itself, with no second window to be stranded in.
 // v2.10.77  2026-12-15  Two pours of one bottle read as eight.
-// v2.10.76  2026-12-14  Pours follow a library merge, and the daily question lifts a cleaner sentence.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.85';
-const BUILD_TIME  = '2026-12-17 07:22 PM ET';
+const APP_VERSION = '2.10.86';
+const BUILD_TIME  = '2026-12-17 08:54 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -18175,6 +18175,19 @@ L.resetSide = function (key, localResets, remoteResets, seen) {
 };
 
 /* Which copy wins at sign-in: this device's or the account's. */
+/* NOTHING SAID, in the one place that decides it. An empty string is not a
+   value somebody chose - it is the initial value of every text field in the
+   app - and two tests here disagreed about that: the one that asks whether
+   the account holds anything already read '' as nothing, and the one that
+   asks whether THIS DEVICE has set a key read it as something. So a fresh
+   install that won the comparison kept its empty displayName and pushed it
+   over the account's real one, and the person was asked for their name
+   again. Measured on the live accounts: 2 of 7 carried an empty
+   displayName while view/<uid>/name still held the real one. */
+L.saidNothing = function (v) {
+  return v === null || v === undefined || v === '';
+};
+
 L.syncDecision = function (localUpdated, remoteUpdated, pushedAt) {
   const l = typeof localUpdated === 'number' ? localUpdated : 0;
   const r = typeof remoteUpdated === 'number' ? remoteUpdated : 0;
@@ -72005,6 +72018,11 @@ function mapOnAccount(k, remote) {
   if (got.said) appLog('sync: ' + got.said);
 }
 
+/* BOTH HALVES OF THE MERGE ASK L.saidNothing, which is the whole point of
+   that door: one test asks whether the ACCOUNT holds anything and the other
+   whether THIS DEVICE has set a key, and they disagreed about an empty
+   string, so a fresh install kept its blank name and pushed it over the
+   account's. */
 function fbLoadAfterWipeCheck() {
   FB.base.once('value').then(snap => {
     const remote = L.fbDecode(snap.val());
@@ -72013,7 +72031,7 @@ function fbLoadAfterWipeCheck() {
        was skipped. */
     const hasRemote = remote && SYNC_KEYS.some(k => {
       const v = remote[k];
-      if (v === null || v === undefined || v === '') return false;
+      if (L.saidNothing(v)) return false;
       if (Array.isArray(v)) return v.length > 0;
       if (typeof v === 'object') return Object.keys(v).length > 0;
       return true;                       // a number, a string, a boolean
@@ -72067,8 +72085,8 @@ function fbLoadAfterWipeCheck() {
            key it holds; otherwise an always-dirty device blocks every other
            device's removals. And a device with no value cannot outvote one
            that has one. */
-        if (winner === 'local' && (S[k] === null || S[k] === undefined)
-            && remote[k] !== null && remote[k] !== undefined) {
+        if (winner === 'local' && L.saidNothing(S[k])
+            && !L.saidNothing(remote[k])) {
           S[k] = remote[k];
           appLog('sync: took ' + k + ' from the account \u2014 this '
             + 'device had never set it');
@@ -72939,7 +72957,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.85</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.86</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

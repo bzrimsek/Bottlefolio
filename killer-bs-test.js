@@ -15057,6 +15057,22 @@ sec('§199 a typed name is cased like the shelf');
 sec('§200 a first load may not replace newer local work');
 {
   // Plain ordering. 2000 is later than 1000.
+  /* WHAT COUNTS AS NOTHING SAID. An empty string is the initial value of
+     every text field in this app, not a choice anybody made - and the sync
+     used to read it as a choice, so a fresh install kept its blank name and
+     pushed it over the account's. A 0 and a false ARE choices and must
+     survive, which is why this is not a truthiness test. */
+  eq('an empty value is nothing said',
+    [L.saidNothing(''), L.saidNothing(null), L.saidNothing(undefined)],
+    [true, true, true]);
+  eq('a zero, a false and a space are all something said',
+    [L.saidNothing(0), L.saidNothing(false), L.saidNothing(' '),
+     L.saidNothing('Nik')],
+    [false, false, false, false]);
+  eq('and an empty list or map is something said, since the caller measures '
+    + 'those itself',
+    [L.saidNothing([]), L.saidNothing({})], [false, false]);
+
   eq('a newer account copy lands', L.syncDecision(1000, 2000), 'remote');
   eq('a newer local copy holds', L.syncDecision(2000, 1000), 'local');
   eq('a tie goes to the account, as it always did',

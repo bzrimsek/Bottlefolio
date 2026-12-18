@@ -6262,6 +6262,32 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('a shelf that has just come up offers AND fills in', bad);
 }
 
+/* AND NOTHING SAID IS DECIDED IN ONE PLACE. The merge asks twice - does the
+   ACCOUNT hold anything, and has THIS DEVICE set this key - and the two
+   disagreed about an empty string for as long as both existed: the first read
+   '' as nothing and the second read it as something, so a fresh install kept
+   its blank name and pushed it over the account's. Both go through
+   L.saidNothing now, and a third `=== ''` inside that function is the copy
+   this check exists to stop (30d). */
+{
+  const i = src.indexOf('function fbLoadAfterWipeCheck(');
+  const body = i < 0 ? null : src.slice(i, src.indexOf('\n}', i));
+  const bad = [];
+  if (body === null) bad.push('fbLoadAfterWipeCheck is not in the app');
+  else {
+    const asked = (body.match(/L\.saidNothing\(/g) || []).length;
+    if (asked < 3) {
+      bad.push('the merge asks L.saidNothing ' + asked + ' time(s); the '
+        + 'account test and the this-device test need three between them');
+    }
+    if (/=== ''/.test(body)) {
+      bad.push('the merge spells out an empty-string test of its own; '
+        + 'L.saidNothing is the door');
+    }
+  }
+  check('the merge decides what counts as nothing said in one place', bad);
+}
+
 /* A MERGE BURIES THE NAME AS WELL AS THE KEY. A shelf bottle's own k is a
    DISPLAY NAME and the catalogue is keyed by display name, so a forwarding
    address written on library slugs alone leaves that bottle showing nowhere
