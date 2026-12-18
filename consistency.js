@@ -5942,7 +5942,6 @@ check('no fixed svg id is emitted by a repeated drawing',
     renderShelfCharts: 163,
     renderUsers: 152,
     showCandidates: 145,
-    showEnhance: 139,
     awayLookingCard: 128,
     libraryAudit: 128,
     renderOffer: 128,
@@ -6224,6 +6223,43 @@ check('no fixed svg id is emitted by a repeated drawing',
       + 'libraryCacheRead may');
   }
   check('the library read that fills S.base also fills LIB.products', bad);
+}
+
+/* THE SHELF FILLS ITSELF IN, AND THE CALL SITE IS WHERE NO ASSERTION REACHES.
+   The engine holds the cap and the suite tests it; whether anything ever ASKS
+   is screen code, and this app has put the same bug back three builds running
+   with every assertion green. Three claims: the door runs both halves, both
+   shelf-up moments go through the door, and the door is the ONLY place the
+   automatic fill is started - a second caller would be a second decision about
+   when a shelf may spend money. */
+{
+  const bodyOf = n => {
+    const i = src.indexOf('function ' + n + '(');
+    return i < 0 ? null : src.slice(i, src.indexOf('\n}', i));
+  };
+  const bad = [];
+  const door = bodyOf('shelfSelfService');
+  if (door === null) bad.push('shelfSelfService is not in the app');
+  else {
+    ['offerWhatTheLibraryLacks(', 'autoFillShelf(']
+      .filter(w => door.indexOf(w) < 0)
+      .forEach(w => bad.push('shelfSelfService never calls ' + w + ')'));
+  }
+  /* THE DECLARATION IS NOT A CALL. Counting it made the first run of this
+     check report two faults that were not there. */
+  const noDecl = src.replace(/function (shelfSelfService|autoFillShelf)\(\)/g,
+    '');
+  const calls = (noDecl.match(/shelfSelfService\(\)/g) || []).length;
+  if (calls !== 2) {
+    bad.push(calls + ' call(s) to shelfSelfService; the two moments a shelf '
+      + 'first comes up are the only ones');
+  }
+  const started = (noDecl.match(/autoFillShelf\(\)/g) || []).length;
+  if (started !== 1) {
+    bad.push(started + ' place(s) start the automatic fill; only '
+      + 'shelfSelfService may');
+  }
+  check('a shelf that has just come up offers AND fills in', bad);
 }
 
 /* A MERGE BURIES THE NAME AS WELL AS THE KEY. A shelf bottle's own k is a

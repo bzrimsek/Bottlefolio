@@ -39,6 +39,13 @@ function fakeSource() {
 async function offline(target, opts) {
   const seed = (opts && opts.seed) || {};
   const user = (opts && opts.user) || null;
+  /* AND THE LIVE LOOKUP SERVICE IS REFUSED, for the same reason the SDK is.
+     A fake device must not reach a real one. It cost nothing while nothing
+     on boot asked the service; since 2026-12-17 a shelf fills itself in when
+     it comes up, so any harness that signs a fake user in would spend real
+     lookups on every run. Signed out nothing asks - this is the guard for
+     the day one of them signs in. */
+  await target.route('**script.google.com**', r => r.abort());
   await target.route('https://www.gstatic.com/**', route => {
     const url = route.request().url();
     let body = '';

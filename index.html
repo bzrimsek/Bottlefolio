@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.84  Build 2026-12-17 03:36 PM ET
+     Version : v2.10.85  Build 2026-12-17 07:22 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.85  2026-12-17  The Shelf tab is three cards instead of six, and How much is left is a switch rather than a button that said its own state.
 // v2.10.84  2026-12-17  One bottling is one question in the offers queue.
 // v2.10.83  2026-12-17  Bottlefolio now lives at bottlefolio.app, and every live address moves with it: the two social images, the iPhone sign-in sentence, SHELF_URL in…
 // v2.10.82  2026-12-16  The papers take ONE road on every device now and it is the PDF.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.78  2026-12-15  The pouring papers print from the app itself, with no second window to be stranded in.
 // v2.10.77  2026-12-15  Two pours of one bottle read as eight.
 // v2.10.76  2026-12-14  Pours follow a library merge, and the daily question lifts a cleaner sentence.
-// v2.10.75  2026-12-14  Whose shelf is in this browser, settled before anything can push.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.84';
-const BUILD_TIME  = '2026-12-17 03:36 PM ET';
+const APP_VERSION = '2.10.85';
+const BUILD_TIME  = '2026-12-17 07:22 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -11154,9 +11154,9 @@ L.FEATURES = [
     def: 'The first tab. Its icon is a barrel, because that is where whiskey starts: Home is the origin, and every other tab is something you do with what came out of it.' },
   { term: 'Part of a tasting note', src: 'when a lookup answers',
     def: 'A reply with a nose or a palate is kept, because either one is what someone would write in a notebook. A color alone is not: that is a fact about the liquid, not a description of it.' },
-  { term: 'Photograph fill levels', src: 'Shelf tools › Manage',
+  { term: 'Photograph fill levels', src: 'Settings › Shelf › Jobs, once levels are on',
     def: 'One photo of the shelf, and it reads the level of every bottle it can see through, then offers them for you to accept. It adds no bottles. Dark glass comes back blank rather than guessed, so an empty answer is normal for a shelf of Islay bottles.' },
-  { term: 'How much is left', src: 'Shelf tools, then each open bottle',
+  { term: 'How much is left', src: 'Settings › Shelf › Settings, then each open bottle',
     def: 'Off until you turn it on. A slider beside every open bottle, matched by eye against the real one \u2014 nine notches from Empty to Full. Pours never move it. Anything at a quarter or less turns up on Shop as worth replacing before the last pour.' },
   { term: 'A release its name disagrees with', src: 'the admin page, Clean up',
     def: 'Points at entries where the name and distillery say one release and the entry says another \u2014 a Private Barrel Select filed as Standard. It only points: a store pick of a small batch is arguably either, and what you chose stands until you change it.' },
@@ -11471,7 +11471,7 @@ L.FEATURES = [
     def: 'Five tabs, named short because the strip is one phone wide. Account holds sign-in, your display name and whether others can find you, an export of your shelf, and a reset that clears your own changes without touching the shipped catalog. Shelf holds importing, the prices, Tidy your shelf, what contradicts itself, and whether a Google Sheet of your shelf is kept — in the Drive of the account the lookup service runs as, which one account owns, so if it is already somebody else’s the switch turns itself back off. Buddies, Guide and Help follow, and Help is where the app\u2019s own log is, under Something not working. There was a sixth tab, Advanced, until 2026-11-02, and an Admin mode switch in front of it until the day before; both are gone, and nothing on that tab was worth a tab.' },
   { term: 'Our shelves', src: 'the circle, once someone shares with you',
     def: 'Three circles with the counts written into the overlaps. Tap any region for its bottles. Two regions matter most: what only you have, and what your buddies both have and you do not. Toggle between open bottles and every whiskey.' },
-  { term: 'Gift links', src: 'Shelf, under the wish list, and Settings',
+  { term: 'Gift links', src: 'Shelf, under the wish list, and Settings › Shelf',
     def: 'A link for whoever is buying you a bottle. Make a link asks for a name — Christmas, Dad — so you can tell your links apart; it is for your own list only and whoever opens the link never sees it, and you can leave it blank or change it later by tapping it. Share puts a message on the clipboard, or opens your phone’s share sheet, with the link on its own line. Unnamed, a link reads as the day you made it. They open it with no account and no app: they photograph a label or type a name, and it answers whether you already own it, whether it is on your wish list, and whether you would likely like it — with a few hints drawn from your shelf and your taste so they are not going in cold. THEY NEVER SEE YOUR SHELF: what is published is hashes, so a name they already had in mind can be confirmed, and nothing can be read back out. The switch turns a link off without deleting it; the ✕ removes it for good. A link off is a link that answers nothing.' },
   { term: 'Shopping for someone', src: 'a gift link somebody sent you',
     def: 'You need nothing — no account, no install. Photograph the label or type the name. It says owned, wished for, or neither, and how well it fits their taste. A bottle it cannot place is not a bottle they lack: it is a bottle nobody could match, which is why it says so rather than guessing. The hints at the top are the safe general direction when you have nothing particular in mind.' },
@@ -11515,7 +11515,9 @@ L.FEATURES = [
   { term: 'Read a price in pounds', src: 'Settings \u203a Shelf',
     def: 'A listing in pounds is shown in pounds and is not compared with your shelf until you say what a pound is worth. Set it once and it is used wherever a foreign price appears; it says the day you set it and tells you when that is more than three months old, because a stale rate quietly misprices everything. It is your own figure and is never shared or looked up.' },
   { term: 'Fill in one bottle', src: '',
-    def: 'Open it from the shelf. If anything is missing, Look up sits under the bottle\u2019s own details and names what it would fetch \u2014 tasting notes, proof, age, price, cask, distillery. It never overwrites a note you wrote, and it needs the lookup service, which this build ships. Shelf tools does the whole shelf at once.' },
+    def: 'Open it from the shelf. If anything is missing, Look up sits under the bottle\u2019s own details and names what it would fetch \u2014 tasting notes, proof, age, price, cask, distillery. It never overwrites a note you wrote, and it needs the lookup service, which this build ships. Settings › Shelf › Jobs does the whole shelf at once, and a few fill themselves in whenever the app opens.' },
+  { term: 'Filling your shelf in on its own', src: 'nothing to press',
+    def: 'When your shelf first comes up, the app asks the lookup about a few of the bottles that have no tasting notes and writes what comes back into the blanks — never over anything you wrote, and never over a fact the bottle already states. It is capped per opening, so a shelf of hundreds imported from a photograph fills in over several openings rather than spending a month of lookups in one morning. It does nothing while you are signed out, it stops if the lookup service stops answering, and the daily lookup budget is still the ceiling. Fill in the rest in one go with Fill in N bottles, under Jobs.' },
   { term: 'Add a bottle without shopping for it', src: '',
     def: 'Shelf, the add icon in the header. It opens the same form Shop fills in, and nothing is looked up unless you ask \u2014 this is for a bottle in your hand whose details you know.' },
   { term: 'Pour', src: '',
@@ -24047,6 +24049,11 @@ L.pendingSplit = function (pend) {
    anything an admin has buried, so what is left is paced rather than
    filtered - the rest go on the next boot. */
 L.AUTO_OFFER_MAX = 25;
+/* AND HOW MANY BOTTLES ONE BOOT MAY ASK THE LOOKUP ABOUT. Lower than the
+   offer cap because an offer is free and a lookup is a paid call with a
+   retry behind it, and because the shelf fill is the one automatic thing in
+   this app that spends money. The rest go on the next boot. */
+L.AUTO_FILL_MAX = 10;
 /* THE SAME QUESTION FOR THE OTHER KIND. It is its own function rather than
    a flag on the one above because the two answer about different halves of
    the split and a caller that passed the wrong flag would silently send
@@ -51096,38 +51103,35 @@ function flightJoinFinding() {
 }
 
 function fillGaugeRow(grid) {
-  const fillBtn = el('button', 'btn btn-sm');
-  fillBtn.id = 'fillToggle';
-  const sayFill = () => {
-    fillBtn.textContent = S.showFill
-      ? 'How much is left: showing' : 'How much is left: off';
-    fillBtn.dataset.on = String(!!S.showFill);
-  };
-  fillBtn.onclick = () => {
-    /* !! so an untouched null becomes a real true or false the moment somebody
-       presses it - after which it is an opinion and syncs like any other. */
-    S.showFill = !S.showFill;
-    save_();
-    sayFill();
-    appLog('fill gauge ' + (S.showFill ? 'on' : 'off'));
-    renderShelf(); renderHome();
-  };
-  sayFill();
-  settingRow(grid, fillBtn, 'Puts a slider beside each open bottle. Hold the '
-    + 'phone against the bottle and match it \u2014 nine notches. Anything at a '
-    + 'quarter or less shows on Shop as worth replacing.');
+  settingSwitch(grid, !!S.showFill, 'How much is left',
+    S.showFill
+      ? 'On \u2014 a slider sits beside every open bottle. Hold the phone '
+        + 'against the bottle and match it \u2014 nine notches. Anything at a '
+        + 'quarter or less shows on Shop as worth replacing.'
+      : 'Off \u2014 no levels are shown, and none are asked for.',
+    () => {
+      /* !! so an untouched null becomes a real true or false the moment somebody
+         presses it - after which it is an opinion and syncs like any other. */
+      S.showFill = !S.showFill;
+      save_();
+      appLog('fill gauge ' + (S.showFill ? 'on' : 'off'));
+      renderShelf(); renderHome(); renderSettings();
+    });
+}
 
-  /* And the way to fill them in from a photograph, right under the switch that
-     makes them mean anything. Only drawn when the gauge is on: a level is
-     meaningless to somebody who has not asked for levels. */
-  if (S.showFill) {
-    const lvBtn = el('button', 'btn btn-sm');
-    lvBtn.id = 'levelShot';
-    lvBtn.textContent = 'Photograph fill levels';
-    lvBtn.onclick = () => { closeModal(); photographLevels(); };
-    settingRow(grid, lvBtn, 'One photograph of the shelf reads the level of '
-      + 'every bottle it can see through. Dark glass comes back blank.');
-  }
+/* AND THE WAY TO FILL THE LEVELS IN FROM A PHOTOGRAPH. Only drawn when the
+   gauge is on: a level is meaningless to somebody who has not asked for
+   levels. It sits with the other jobs rather than under the switch, because
+   it is something you RUN - the switch is the only part of this that is a
+   setting. */
+function fillShotRow(grid) {
+  if (!S.showFill) return;
+  const lvBtn = el('button', 'btn btn-sm');
+  lvBtn.id = 'levelShot';
+  lvBtn.textContent = 'Photograph fill levels';
+  lvBtn.onclick = () => photographLevels();
+  settingRow(grid, lvBtn, 'One photograph of the shelf reads the level of '
+    + 'every bottle it can see through. Dark glass comes back blank.');
 }
 
 /* THE SHELF'S TOOLS ARE A TAB OF SETTINGS (BZ, 2026-10-01: one place for
@@ -51290,46 +51294,58 @@ function shelfSettingsPanel(box) {
 
 /* WHAT BOTH DRAW. One builder, so the sections cannot drift apart. */
 function shelfToolsInto(m) {
-  /* THE ORDER BZ ASKED FOR: what you have, what its prices are
-     read in, how to get more in, the files, and the one that cannot be taken
-     back. A named sequence rather than one that changes with whether the
-     shelf is empty - somebody who has used this page once knows where things
-     are. */
+  /* THREE CARDS, NOT SIX ("We also can better organize shelf setting").
+     The first card held seven unrelated controls - a preference, two scans
+     and two bulk edits - under a subtitle that admitted it: "everything
+     that acts on the bottles you already have" is a catch-all, and a
+     catch-all is not a grouping. What a control IS settles where it goes:
+     a setting you leave set, a job you run, or a file. */
   const q = shelfFillQueue();
-  shelfToolsItself(m, q);
-  /* PRICES KEEP SECOND PLACE. BZ put the currency card there on 2026-10-27
-     ("move it to Settings > Shelf") and his named sequence is what you have,
-     what its prices are read in, how to get more in, the files, and the one
-     that cannot be taken back. Tidy your shelf goes THIRD rather than
-     displacing a position he had just chosen. */
-  m.appendChild(currencyCard());
-  /* TIDY YOUR SHELF, third: it is about the bottles the first card counted
-     and the prices the second one reads, and ahead of everything that moves
-     files about. */
-  {
-    const grid = settingCard(m, 'Tidy your shelf',
-      'Where your shelf and the library disagree, and what to do about it.');
-    const go = el('button', 'btn btn-sm', 'Have a look');
-    go.onclick = openShelfTidy;
-    settingRow(grid, go, 'Bottles the library has never held, facts of yours '
-      + 'that belong in it, and flights asking for a bottle you own.');
-  }
-  shelfToolsImport(m);
-  shelfToolsFiles(m);
-  shelfToolsOver(m);
+
+  const set = settingCard(m, 'Settings',
+    'What the shelf offers, what it shows you, and what its prices are read '
+    + 'in.');
+  /* FIRST, BECAUSE IT GOVERNS WHAT EVERY OTHER SCREEN OFFERS. */
+  offerAllSwitch(set);
+  fillGaugeRow(set);
+  currencyRow(set);
+
+  const jobs = settingCard(m, 'Jobs',
+    'Run over the whole shelf at once. Nothing here changes a bottle without '
+    + 'showing you first.');
+  shelfToolsItself(jobs, q);
+  shelfTidyRow(jobs);
+  shelfToolsImport(jobs);
+
+  const files = settingCard(m, 'Files and starting over',
+    'What the shelf can be written out as, what can be read back into it, '
+    + 'and the one that cannot be taken back.');
+  shelfToolsFiles(files);
+  shelfToolsOver(files);
+
+  /* A GIFT LINK PUBLISHES YOUR WISH LIST, which is a shelf thing rather
+     than an account thing ("gift links may be better as a shelf setting
+     than Account"). Its own card, because it is a LIST rather than a
+     control and folding a list into one of the three above is what made
+     the first card a catch-all. */
+  giftLinksCard(m);
+}
+
+/* WHERE YOUR SHELF AND THE LIBRARY DISAGREE. A row rather than a card of its
+   own: it is a scan, and it now stands beside the other scan. */
+function shelfTidyRow(grid) {
+  const go = el('button', 'btn btn-sm', 'Have a look');
+  go.onclick = openShelfTidy;
+  settingRow(grid, go, 'Bottles the library has never held, facts of yours '
+    + 'that belong in it, and flights asking for a bottle you own.');
 }
 
 /* WHAT YOU ALREADY HAVE: the levels, what the library can settle, and the jobs
    that walk every bottle at once. */
-function shelfToolsItself(m, q) {
+function shelfToolsItself(grid, q) {
   /* NO COUNTS HERE. The Shelf prints both of them and two places counting one
      shelf disagree in the end - these did, by twenty-two ("let
      shelf do the work"). What is left is the gap that disagreement found. */
-  const grid = settingCard(m, 'The shelf itself',
-    'Everything that acts on the bottles you already have.');
-  /* FIRST, BECAUSE IT GOVERNS WHAT EVERY OTHER SCREEN OFFERS. The rows
-     below repair a shelf; this one says what the shelf is FOR. */
-  offerAllSwitch(grid);
   /* ONE SENTENCE AND ONE BUTTON, on the shelf, where the bottles are ("library is not my shelf, no line by line action"). The first
      version of this listed them on the library screen with a row each and that
      screen's own verdict chips, which judge library entries and mean nothing
@@ -51363,7 +51379,7 @@ function shelfToolsItself(m, q) {
     });
     settingRow(grid, show, twiceSay);
   }
-  shelfToolsFilling(m, grid, q);
+  shelfToolsFilling(grid, q);
 
   /* WHAT CONTRADICTS ITSELF, which nothing in the app could show until now: the
      faults L.rowFaults has been able to name for weeks were only ever asked about
@@ -51419,9 +51435,7 @@ function shelfToolsItself(m, q) {
 /* GETTING BOTTLES IN, by either road, and the check that reads what the road
    left behind. Two cards stood here for one job ("Photo and
    Data import as buttons ... Check the import should be part of the other 2"). */
-function shelfToolsImport(m) {
-  const grid = settingCard(m, 'Import a shelf',
-    'Two ways in, and what to run once you have used one.');
+function shelfToolsImport(grid) {
 
   if (canScan()) {
     const shot = el('button', 'btn btn-sm btn-gold', 'Photo import');
@@ -51444,9 +51458,7 @@ function shelfToolsImport(m) {
 }
 
 /* THE FILES THAT GO OUT AND COME BACK. */
-function shelfToolsFiles(m) {
-  const grid = settingCard(m, 'Files',
-    'What the shelf can be written out as, and what can be read back into it.');
+function shelfToolsFiles(grid) {
 
   const csv = el('button', 'btn btn-sm', 'Export to a spreadsheet');
   csv.onclick = () => {
@@ -51477,8 +51489,7 @@ function shelfToolsFiles(m) {
 }
 
 /* AND THE ONE THAT CANNOT BE TAKEN BACK, last. */
-function shelfToolsOver(m) {
-  const grid = settingCard(m, 'Starting over', 'There is no undo for this one.');
+function shelfToolsOver(grid) {
   const wipe = el('button', 'btn btn-sm ghost danger', 'Clear my shelf');
   wipe.onclick = () => confirmDelete('every bottle on your shelf'
       + everywhereSay(), () => {
@@ -51496,7 +51507,7 @@ function shelfToolsOver(m) {
    the facts the library can settle, and the flights still missing a note. The
    queue is passed in because it is a read of the shelf against the library and
    is asked for once. */
-function shelfToolsFilling(m, grid, q) {
+function shelfToolsFilling(grid, q) {
 
   /* WHAT THE SEARCH COULD NOT ANSWER: words that set no pills and found
      no bottle, a gap in what the app understands. */
@@ -51543,10 +51554,12 @@ function shelfToolsFilling(m, grid, q) {
     }
   }
 
-  fillGaugeRow(grid);
+  fillShotRow(grid);
 
   const enh = el('button', 'btn btn-sm btn-gold',
-    q.length ? 'Fill in ' + q.length + ' bottles' : 'Nothing to fill in');
+    q.length ? 'Fill in ' + q.length + ' '
+        + L.plural('bottle', q.length)
+      : 'Nothing to fill in');
   enh.disabled = !q.length;
   enh.onclick = () => { closeModal(); showEnhance(q); };
   /* Say that it rests: this uses the same waitlist as the library, or a
@@ -51584,6 +51597,155 @@ function shelfToolsFilling(m, grid, q) {
      columns and file, one export with two ways in. */
 }
 
+
+/* ONE BOTTLE, ASKED AND APPLIED, saying nothing on a screen. The one door
+   both roads to a shelf fill go through - the button, which lists every
+   outcome, and the automatic run, which lists none - because the asking, the
+   retry, the ledger and the offer to the library are the whole of what a fill
+   IS, and a second copy of them is the fault rule 30d exists for.
+
+   It returns what HAPPENED rather than drawing it. `kind` is filled, partial,
+   nothingNew, noAnswer or failed; `say` is the words a list would show;
+   `errored` is whether the service itself refused, which is how a caller
+   counts a run of refusals and stops; `kept` is whether a partial answer left
+   something behind, since that is a miss that still wrote.
+
+   IT ANSWERS RATHER THAN THROWS, because the automatic run has nowhere to put
+   an exception and a queue that stops halfway is the thing this was written to
+   avoid. The daily budget and the signed-out refusal are askLookup's, so both
+   roads inherit them and neither can spend past the ceiling. */
+async function fillOneBottle(p) {
+  const out = { kind: 'failed', say: '', fields: [], retried: false,
+    errored: false, kept: false };
+  /* THE SHELF THIS ANSWER IS ABOUT. A lookup takes seconds and a clear takes
+     none, so by the time the service answers the bottle may be gone - and
+     writing then is how a cleared shelf grows corrections back. */
+  const era = SHELF_EPOCH;
+  const stale = () => SHELF_EPOCH !== era;
+  try {
+    const ask = async () => askLookup(p.name);
+    let rawRes = await ask();
+    // Not identifying anything: we know which bottle this is.
+    let res = L.parseLookup(rawRes, { needIdentity: false });
+    let take = res ? L.enhanceDiff(p, res, LIB.ref || null) : null;
+
+    /* One retry, and only when the first answer was no use. */
+    if (!take && (!res || L.notePartial(res))) {
+      await new Promise(r2 => setTimeout(r2, 500));
+      const raw2 = await ask();
+      const res2 = L.parseLookup(raw2, { needIdentity: false });
+      const take2 = res2 ? L.enhanceDiff(p, res2, LIB.ref || null) : null;
+      if (take2) { rawRes = raw2; res = res2; take = take2; out.retried = true; }
+    }
+
+    if (stale()) { out.kind = 'stale'; out.say = 'the shelf was replaced'; return out; }
+    if (take) {
+      // Into YOUR edits. The shared catalog stays read-only.
+      S.edits[p.k] = Object.assign({}, S.edits[p.k], take);
+      stampEdit(p.k, S.catalog[p.k] || p, take);
+      // Straight to the library. Everything here came from a lookup that was
+      // checked before it was applied.
+      offerToLibrary(Object.assign({}, p, take, { fromLookup: true }));
+      rebuildCatalog();
+      save_();
+      out.kind = 'filled';
+      out.fields = Object.keys(take);
+      out.say = L.fieldList(out.fields);
+      spendVagueTry(p);
+      return out;
+    }
+
+    /* Two failures: the world having nothing to say, and us refusing what came
+       back. They must not both read "nothing found". */
+    /* Remembered and saved, so the same bottles stop coming back every run.
+       The ledger is a fact about THIS shelf too, so a replacement stops it. */
+    S.noteLedger = L.noteMiss(S.noteLedger, p.k, L.todayISO());
+    save_();
+    if (res && L.notePartial(res)) {
+      out.kind = 'partial';
+      /* KEEP WHAT CAME BACK: a partial answer thrown away is asked for, and
+         thrown away, again on every run. */
+      const keep = L.enhanceDiff(p, res, LIB.ref || null);
+      if (keep && Object.keys(keep).length) {
+        Object.assign(p, keep);
+        S.custom[p.k] = p;
+        save_();
+        out.kept = true;
+        out.fields = Object.keys(keep);
+        appLog('fill kept part of ' + p.name + ': ' + out.fields.join(', '));
+      }
+      out.say = 'answered with part of a note, kept';
+      // The whole reply: truncating it cut off exactly the missing field.
+      appLog('fill partial ' + p.name + ' <- '
+        + JSON.stringify(rawRes).slice(0, 1200));
+    } else if (res && Object.keys(res).length) {
+      out.kind = 'nothingNew';
+      /* NOT AGAIN. The miss is recorded once, above, for every branch; a second
+         record here would rest a bottle six months on its first refusal. The
+         log line says what the ledger holds. */
+      appLog('fill nothing-new ' + p.name + ' -> rests at no:'
+        + ((S.noteLedger[p.k] || {}).no || 0));
+      out.say = 'nothing it does not already have';
+    } else {
+      out.kind = 'noAnswer';
+      /* What actually came back: "found nothing" covers an error, a null
+         answer and our own rejection of a good one. */
+      out.errored = !!(rawRes && rawRes.error);
+      out.say = out.errored ? 'the lookup did not go through'
+        : 'the lookup answered nothing';
+      appLog('fill miss ' + p.name + ' <- '
+        + JSON.stringify(rawRes).slice(0, 1200));
+    }
+    spendVagueTry(p);
+    return out;
+  } catch (e) {
+    appLog('fill failed for ' + p.name + ': ' + (e.message || e));
+    out.kind = 'failed';
+    out.say = sayError(e).slice(0, 60);
+    return out;
+  }
+}
+
+/* THE SAME FILL, RUN ON ITS OWN when a shelf first comes up, within a cap.
+   The button asked for a press and then a ten-minute wait before a freshly
+   imported shelf had a single tasting note, which is the one shelf that needs
+   it most.
+
+   MEASURED BEFORE IT WAS BUILT: on a settled shelf it does nothing - 0 of 391
+   owned bottles have no notes, because libfill.js tops the library up nightly
+   and the shelf reads the library. The population this is for is an import.
+
+   IT WRITES ONLY INTO BLANKS, which fillOneBottle already guarantees, since
+   L.enhanceDiff never returns a field the bottle already states. So there is
+   nothing to undo and nothing to announce; the log says what it spent.
+
+   ONE AT A TIME, and it stops on a refusal: the shared door counts a run of
+   failures for the button, and a silent run has nobody watching it to press
+   Stop. */
+let AUTO_FILLING = false;
+async function autoFillShelf() {
+  if (AUTO_FILLING || !FB.user || !S.lookupUrl) return;
+  let q = [];
+  try { q = shelfFillQueue(); } catch (e) { return; }
+  const batch = q.slice(0, L.autoCap(L.AUTO_FILL_MAX));
+  if (!batch.length) return;
+  AUTO_FILLING = true;
+  /* Said with its population, so the log can be read against one number. */
+  appLog('auto-fill: asking about ' + batch.length + ' of ' + q.length
+    + ' bottle(s) with no notes');
+  let wrote = 0;
+  try {
+    for (const b of batch) {
+      const r = await fillOneBottle(b);
+      if (r.kind === 'filled' || r.kept) wrote++;
+      /* A service that has stopped must not be asked the rest of the batch,
+         and neither must a shelf that is no longer the shelf. */
+      if (r.errored || r.kind === 'stale') break;
+    }
+  } finally { AUTO_FILLING = false; }
+  appLog('auto-fill: filled ' + wrote + ' of ' + batch.length);
+  if (wrote) redrawShelfScreens();
+}
 
 /* Fill in a shelf, one bottle at a time, in front of you. Every result is
    applied to YOUR edits, never to the shared catalog — one person's bad
@@ -51655,94 +51817,21 @@ function showEnhance(queue) {
         // The bottle it is on, not just a number: a moving name proves progress.
         bar.textContent = L.fillProgress(done, queue.length, p.name,
           Date.now() - began);
-        try {
-          const ask = async () => {
-            return askLookup(p.name);
-          };
-          let rawRes = await ask();
-          // Not identifying anything: we know which bottle this is.
-          let res = L.parseLookup(rawRes, { needIdentity: false });
-          let take = res ? L.enhanceDiff(p, res, LIB.ref || null) : null;
-
-          /* One retry, and only when the first answer was no use. */
-          if (!take && (!res || L.notePartial(res))) {
-            await new Promise(r2 => setTimeout(r2, 500));
-            const raw2 = await ask();
-            const res2 = L.parseLookup(raw2, { needIdentity: false });
-            const take2 = res2 ? L.enhanceDiff(p, res2, LIB.ref || null) : null;
-            if (take2) { rawRes = raw2; res = res2; take = take2; retried++; }
-          }
-
-          if (take) {
-            errRun = 0;
-            // Into YOUR edits. The shared catalog stays read-only.
-            S.edits[p.k] = Object.assign({}, S.edits[p.k], take);
-            stampEdit(p.k, S.catalog[p.k] || p, take);
-            // Straight to the library. Everything here came from a lookup
-            // that was checked before it was applied.
-            offerToLibrary(Object.assign({}, p, take,
-              { fromLookup: true }));
-            filled++;
-            rebuildCatalog();
-            save_();
-            note(p.name, L.fieldList(Object.keys(take)), true);
-          } else {
-            // Two failures: the world having nothing to say, and us refusing what
-            // came back. They must not both read "nothing found".
-            missed++;
-            /* Remembered and saved, so the same bottles stop coming back every run. */
-            S.noteLedger = L.noteMiss(S.noteLedger, p.k, L.todayISO());
-            save_();
-            if (res && L.notePartial(res)) {
-              errRun = 0;
-              partial++;
-              /* KEEP WHAT CAME BACK: a partial answer thrown away is asked for, and
-                 thrown away, again on every run. */
-              const keep = L.enhanceDiff(p, res, LIB.ref || null);
-              if (keep && Object.keys(keep).length) {
-                Object.assign(p, keep);
-                S.custom[p.k] = p;
-                save_();
-                filled++;
-                appLog('fill kept part of ' + p.name + ': '
-                  + Object.keys(keep).join(', '));
-              }
-              note(p.name, 'answered with part of a note, kept', false);
-              // The whole reply: truncating it cut off exactly the missing field.
-              appLog('fill partial ' + p.name + ' <- '
-                + JSON.stringify(rawRes).slice(0, 1200));
-            } else if (res && Object.keys(res).length) {
-              errRun = 0;
-              nothingNew++;
-              /* NOT AGAIN. The miss is recorded once, above, for every branch; a second
-                 record here would rest a bottle six months on its first
-                 refusal. The log line says what the ledger holds. */
-              appLog('fill nothing-new ' + p.name + ' -> rests at no:'
-                + ((S.noteLedger[p.k] || {}).no || 0));
-              note(p.name, 'nothing it does not already have', false);
-            } else {
-              noAnswer++;
-              // What actually came back, on the admin tab: "found nothing" covers an
-              // error, null answers and our own rejection of a good one.
-              const errored = !!(rawRes && rawRes.error);
-              note(p.name, errored ? 'the lookup did not go through'
-                : 'the lookup answered nothing', false);
-              appLog('fill miss ' + p.name + ' <- '
-                + JSON.stringify(rawRes).slice(0, 1200));
-              /* Stop when the endpoint has stopped. */
-              errRun = errored ? errRun + 1 : 0;
-              if (errRun >= 5) {
-                stop = true;
-                halted = true;
-              }
-            }
-          }
-          spendVagueTry(p);
-        } catch (e) {
+        const r = await fillOneBottle(p);
+        if (r.kind === 'stale') { stop = true; break; }
+        if (r.kind === 'filled') { filled++; }
+        else {
           missed++;
-          appLog('fill failed for ' + p.name + ': ' + (e.message || e));
-          note(p.name, sayError(e).slice(0, 60), false);
+          if (r.kind === 'partial') { partial++; if (r.kept) filled++; }
+          else if (r.kind === 'nothingNew') { nothingNew++; }
+          else if (r.kind === 'noAnswer') { noAnswer++; }
         }
+        if (r.retried) retried++;
+        note(p.name, r.say, r.kind === 'filled');
+        /* STOP WHEN THE ENDPOINT HAS STOPPED. Five refusals in a row is the
+           service being down rather than five bottles nobody has heard of. */
+        if (r.kind !== 'failed') errRun = r.errored ? errRun + 1 : 0;
+        if (errRun >= 5) { stop = true; halted = true; }
         done++;
       }
       bar.textContent = L.fillSay({ done: done, total: queue.length,
@@ -58298,7 +58387,9 @@ async function giftSetOff(token, off) {
 
 function accountPanel(box) {
   box.appendChild(accountCard());
-  giftLinksCard(box);
+  /* GIFT LINKS MOVED TO THE SHELF TAB ("gift links may be better as a shelf
+     setting than Account"). A link publishes your wish list, which is about
+     the bottles rather than about the account that holds them. */
   yourDataCard(box);
   /* AND ADMIN MODE LAST. It belongs on this tab - it is the one
      place a switch that REVEALS the advanced half can live, since you would
@@ -59992,17 +60083,15 @@ function pointPourButton(it, again) {
   return b;
 }
 
-function currencyCard() {
-  const fx = el('div', 'sheet');
-  fx.appendChild(el('h3', null, 'Prices in another currency'));
+function currencyRow(grid) {
   const fxNow = S.fxRate && S.fxRate.n;
-  fx.appendChild(el('div', 'sub', fxNow
+  const say = (fxNow
     ? 'One pound is ' + S.fxRate.n + ' dollars'
       + (S.fxRate.at ? ', as you set it on ' + S.fxRate.at : '') + '.'
       + (L.lookupDaysSince(S.fxRate.at, L.todayISO()) > 90
           ? ' That is more than three months old \u2014 worth checking.' : '')
     : 'Not set. A listing in pounds is shown in pounds and not compared '
-      + 'with your shelf.'));
+      + 'with your shelf.');
   const fxRow = el('div', 'lookrow');
   fxRow.style.marginTop = '9px';
   const fxIn = el('input', 'field');
@@ -60021,8 +60110,7 @@ function currencyCard() {
     toast('Rate set');
   };
   fxRow.appendChild(fxSave);
-  fx.appendChild(fxRow);
-  return fx;
+  settingRow(grid, fxRow, say);
 }
 
 
@@ -60918,6 +61006,18 @@ function takeLibraryFacts() {
   saveAndRedrawShelf('shelf: ' + take.length
     + ' fact(s) taken from the library');
   return take.length;
+}
+
+/* WHAT A SHELF DOES FOR ITSELF the moment it is up: offer the library what it
+   lacks, and ask about the bottles with no notes. One door, because both are
+   answers to one question - what can be settled now the shelf and the library
+   can finally be compared - and the two call sites that ask it would otherwise
+   be two copies of the same pair (rule 30d). The three other callers of the
+   offering are about OFFERING specifically, not about a shelf coming up, so
+   they still call it directly. */
+function shelfSelfService() {
+  offerWhatTheLibraryLacks();
+  autoFillShelf();
 }
 
 function offerWhatTheLibraryLacks() {
@@ -71693,7 +71793,7 @@ function fbSyncCatalog() {
     rebuildCatalog();
     redrawShelfScreens();
     // The first moment the shelf and the library can be compared at all.
-    try { offerWhatTheLibraryLacks(); } catch (e) { /* shelf not up yet */ }
+    try { shelfSelfService(); } catch (e) { /* shelf not up yet */ }
     appLog('library: took ' + items.length
       + (since ? ' changed' : ' on first run'));
     if (since) toast(items.length + ' added to the library');
@@ -72031,7 +72131,7 @@ function fbLoadAfterWipeCheck() {
     // delay the thing you opened the app for.
     fbSyncCatalog();
     /* MOVED: the offered-queue count. admin.html counts its own. */
-    offerWhatTheLibraryLacks();
+    shelfSelfService();
     // Arrived by an invite link: ask on their behalf, then clear the id from
     // the address bar so a reload does not ask twice. FB.user, not `user`:
     // there is no `user` in this scope, and a throw here stops the shelf
@@ -72406,8 +72506,16 @@ function looksInherited(hadRemote) {
    2026-09-15). Signed out, the stamp goes with the next sign-in. The reset
    bookkeeping is never taken from a backup: old stamps would claim
    replacements this device never applied. */
+/* WHICH SHELF THE ONE IN MEMORY IS. Clear my shelf, Reset my changes and
+   Restore do not edit a shelf, they REPLACE it - so anything that was part
+   way through asking about the old one is holding an answer about a shelf
+   that no longer exists, and writing it puts cleared bottles back. One
+   number, read by whatever is in flight. */
+let SHELF_EPOCH = 0;
+
 function replaceEverywhere(vals, why) {
   const now = Date.now();
+  SHELF_EPOCH++;
   const keys = Object.keys(vals || {})
     .filter(k => k !== 'resets' && k !== 'resetSeen');
   keys.forEach(k => { S[k] = vals[k]; });
@@ -72831,7 +72939,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.84</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.85</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

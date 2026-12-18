@@ -1094,7 +1094,7 @@ function step(n) {
         const lbl = body ? [...body.querySelectorAll('.portlabel, h3')]
           .map(e => e.textContent.trim()) : [];
         return { on: (scr && scr.id) || '?', tab: S.settingsTab,
-                 manage: lbl.indexOf('The shelf itself') };
+                 manage: lbl.indexOf('Jobs') };
       });
       if (where.on !== 'scr-settings') {
         failures.push('shelf: settings landed on ' + where.on
@@ -1105,7 +1105,7 @@ function step(n) {
           + ' tab, not Shelf');
       }
       if (where.manage < 0) {
-        failures.push('shelf: the Shelf tab drew no The shelf itself card, so the '
+        failures.push('shelf: the Shelf tab drew no Jobs card, so the '
           + 'gear reached the page and not the tools');
       }
       const threw = await page.evaluate(() =>
@@ -3645,14 +3645,13 @@ function step(n) {
      WHAT IS STILL WORTH HOLDING is that the tab draws its cards at all, in
      order, with a shelf and without one.
 
-     FIVE SINCE 2026-10-27: Prices in another currency moved here off the
-     Diagnostics screen, where it had sat under a heading calling it Shared
-     data. It is second on purpose - the sequence reads what you have, what its
-     prices are read in, how to get more in, the files, and the one that cannot
-     be taken back, which stays last. This check is what makes that order a
-     rule rather than an intention, and it caught the new card on the build
-     that added it. */
-  step('the shelf tab draws its five cards in order, with a shelf and without');
+     FOUR SINCE 2026-12-17 ("We also can better organize shelf setting"). Six
+     cards became three plus the gift links, because the first of the six was
+     a catch-all holding a preference, two scans and two bulk edits. What a
+     control IS settles where it goes: a setting you leave set, a job you run,
+     or a file. This check is what makes that a rule rather than an intention,
+     and it caught the regrouping on the build that did it. */
+  step('the shelf tab draws its four cards in order, with a shelf and without');
   {
     const r = await page.evaluate(() => {
       const read = () => {
@@ -3673,14 +3672,12 @@ function step(n) {
       rebuildCatalog();
       return { withShelf: withShelf, empty: empty };
     });
-    /* SIX CARDS SINCE 2026-10-27: Tidy your shelf joined when the
-       shelf-crossing half of the admin's old Clean up page became
-       everybody's. It is THIRD - prices keep the second place BZ gave them
-       the same day, and his named sequence is what you have, what its
-       prices are read in, how to get more in, the files, and the one that
-       cannot be taken back. */
-    const want = 'The shelf itself | Prices in another currency '
-      + '| Tidy your shelf | Import a shelf | Files | Starting over';
+    /* GIFT LINKS LAST, and on this tab at all, since 2026-12-17 ("gift
+       links may be better as a shelf setting than Account"): a link
+       publishes your wish list, which is about the bottles. Its own card
+       because it is a LIST rather than a control, and folding a list into
+       one of the three above is what made the old first card a catch-all. */
+    const want = 'Settings | Jobs | Files and starting over | Gift links';
     [['with a shelf', r.withShelf], ['with no shelf', r.empty]].forEach(
       ([when, got]) => {
         if (got !== want) {

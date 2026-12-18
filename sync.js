@@ -110,6 +110,11 @@ function check(name, got, want) {
 
     // The SDK the app asks for, answered with the fake plus a boot shim
     // that installs it as window.firebase.
+    /* THE LIVE SERVICE IS NOT PART OF THIS TEST, and since the shelf fills
+       itself in on every load it would now be asked on every run - real
+       calls, really charged, from a harness. The walk has blocked it since
+       it was written; this file had no reason to until 2026-12-17. */
+    await page.route('**script.google.com**', r => r.abort());
     await page.route('https://www.gstatic.com/**', route => {
       const url = route.request().url();
       let body = '';
@@ -857,8 +862,20 @@ function check(name, got, want) {
         replaceEverywhere({ bottles: [], custom: {}, edits: {}, deleted: {} },
           'sync.js clear');
         save_();
-        await new Promise(r2 => setTimeout(r2, 1600));
-        const acct = firebase.__store.data['bz-apps'].whisky.testuid;
+        /* WAITED FOR, NOT SLEPT THROUGH. A flat 1600ms was enough until the
+           shelf started filling itself in on load, which put work in the same
+           window: it held here and went red in the cloud, where the runner is
+           slower - a boundary with no headroom rather than a regression, since
+           the push does land. Polling fails just as hard when it never does. */
+        const store = () => firebase.__store.data['bz-apps'].whisky.testuid;
+        for (let w = 0; w < 60; w++) {
+          const a2 = store();
+          if ((a2.bottles || []).length === 0
+              && !Object.keys(a2.edits || {}).length
+              && a2.resets && a2.resets.bottles) break;
+          await new Promise(r2 => setTimeout(r2, 200));
+        }
+        const acct = store();
         return { had: had, here: (S.bottles || []).length,
                  account: (acct.bottles || []).length,
                  edits: Object.keys(acct.edits || {}).length,

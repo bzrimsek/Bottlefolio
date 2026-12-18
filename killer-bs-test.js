@@ -14393,6 +14393,17 @@ sec('§191 an addition is not an overwrite');
   eq('nothing sends nothing, rather than falling back',
     [L.autoCap(0), L.autoCap(-5)], [0, 0]);
 
+  /* AND THE FILL HAS A CAP OF ITS OWN, through the same door. It is the one
+     automatic thing in this app that SPENDS MONEY - an offer is a write and a
+     fill is a paid lookup with a retry behind it - so a shelf of hundreds
+     imported from a photograph must fill in over several openings rather than
+     in one morning. Stated as a relation rather than as a number, because the
+     reason it is lower is the whole point and a bare 10 says nothing. */
+  eq('a shelf fills in fewer bottles per opening than it offers entries',
+    L.AUTO_FILL_MAX > 0 && L.AUTO_FILL_MAX < L.AUTO_OFFER_MAX, true);
+  eq('and it is resolved through the one cap door',
+    L.autoCap(L.AUTO_FILL_MAX), L.AUTO_FILL_MAX);
+
   eq('a correction may never rename a bottle',
     L.fixFields({ name: { was: 'a', now: 'b' }, proof: { was: 80, now: 90 } }),
     ['proof']);
