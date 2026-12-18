@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.94  Build 2026-12-18 10:05 AM ET
+     Version : v2.10.95  Build 2026-12-18 10:35 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.95  2026-12-18  Four screens said something that was not so, and three of them were a number counted through the wrong door.
 // v2.10.94  2026-12-18  A verdict counts wherever it was made, which is what the shelf check never asked.
 // v2.10.93  2026-12-18  The library cards count what the offer door will actually send, and the blanks travel on their own.
 // v2.10.92  2026-12-18  The content column is 1100px and a check measures it.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.88  2026-12-18  Seven fixes in one build, five of them things that were visible on a screen and measured by nothing.
 // v2.10.87  2026-12-17  A device now publishes which site it is running from, and the admin People row says so when it is not this one.
 // v2.10.86  2026-12-17  A fresh install could push its blank display name over the account's real one, which is why a migrating user was asked for his screen name again.
-// v2.10.85  2026-12-17  The Shelf tab is three cards instead of six, and How much is left is a switch rather than a button that said its own state.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4280,8 +4280,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.94';
-const BUILD_TIME  = '2026-12-18 10:05 AM ET';
+const APP_VERSION = '2.10.95';
+const BUILD_TIME  = '2026-12-18 10:35 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -5271,18 +5271,24 @@ L.listLine = function (rows, bottles, regions) {
   return bits.join(' · ');
 };
 
-/* THE MAP: how far the shelf reaches, and where it does not. */
-L.mapLine = function (catalog, bottles, regions) {
+/* THE MAP: how far the shelf reaches, and where it does not.
+ *
+ * IT COUNTS THROUGH THE DOOR THE PINS COUNT THROUGH, which it did not, and
+ * the two sat on one screen. This read the raw `country` FIELD while the
+ * map beneath it resolves a place with L.countryOf - a field that calls
+ * Scotland "United Kingdom", holds "Multiple Countries", and is absent on
+ * 39 of BZ's 357 owned bottlings. So the headline said "7 countries" over
+ * a map listing eight, and named two places that are not on it. */
+L.mapLine = function (catalog, bottles, regions, subCountry, worldDist) {
   const mine = L.ownedProducts(catalog, bottles);
   if (!mine.length) return '';
-  const countries = {};
-  mine.forEach(p => { if (p.country) countries[p.country] = 1; });
+  const countries = L.countryCounts(catalog, subCountry, worldDist, bottles);
   const scotch = mine.filter(p => p.sub === 'scotch');
   const have = {};
   scotch.forEach(p => { const r = L.regionOf(p, regions || {}); if (r) have[r] = (have[r] || 0) + 1; });
   const missing = L.SCOTCH_REGIONS.filter(r => !have[r]);
   const bits = [];
-  const cn = Object.keys(countries).length;
+  const cn = countries.length;
   if (cn) bits.push(cn + (cn === 1 ? ' country' : ' countries'));
   const rn = Object.keys(have).length;
   if (rn) {
@@ -45224,7 +45230,17 @@ function bookTile({ sub, n, height, width, label, size }) {
    the axis counts a canon of 18 ways of making whiskey. The screen said 17
    in its masthead and 18 in the note and named Single Grain and Blend Of
    Straights, neither of which is a bar. The axis has carried the words all
-   along and the line dropped them. */
+   along and the line dropped them.
+
+   AND SAYING IT IS WHAT FOUND THE SECOND ONE. Scotch by region carried
+   axisNote('origin'), which counts whiskey COUNTRIES - so a chart of Islay,
+   Speyside and Highland read "7 of 15 whiskey countries have three or
+   more". The axis is labelled Regions and counted in countries, which is
+   what hid it for as long as the note said only "7 of 15". It is also the
+   same sentence twice, because Where it comes from already states the
+   countries fact correctly. That card has no note now: there is no
+   Scotch-region axis, and inventing one to fill the gap is not a reason to
+   have one. */
 function renderShelfCharts(box) {
   /* WHAT YOU OWN, never the shipped catalog: these charts are the loudest
      claim on the screen about what a shelf IS. */
@@ -45280,8 +45296,7 @@ function renderShelfCharts(box) {
   if (scotch.length) {
     charts.appendChild(barBlock('Scotch by region',
       L.barRows(L.countBy(scotch, p => p.region)),
-      { note: axisNote('origin'),
-        apply: v => { S.filters.regions = [v]; },
+      { apply: v => { S.filters.regions = [v]; },
         match: v => where(p => p.region === v) }));
   }
 
@@ -48313,7 +48328,12 @@ function renderPayline() {
       msg.appendChild(b2);
     }
   } else if (total > L.GLASSES) {
-    msg.textContent = total + ' bottles line up \u2014 showing the top three.';
+    /* NOT "bottles". L.reelMatches answers BOTTLINGS, and this app is
+       careful about the difference everywhere else - the shelf masthead
+       says "375 bottles / 336 whiskies" and the sealed note says "15
+       sealed bottles across 11 whiskies". It cannot say whiskies either:
+       the bar-shelf setting lets tequila and rum onto the reels. */
+    msg.textContent = total + ' to choose from \u2014 showing the top three.';
   } else {
     // A non-breaking space, not '' or a guessed min-height: exactly one
     // rendered line whatever the font metrics.
@@ -48435,7 +48455,8 @@ function renderPlaceChips() {
 }
 
 function renderMap() {
-  pageLine('mapLine', L.mapLine(S.catalog, S.bottles, shelfRegions()));
+  pageLine('mapLine', L.mapLine(S.catalog, S.bottles, shelfRegions(),
+    MAPDATA.subCountry, MAPDATA.worldDist));
   const svg = $('#map');
   M.full = L.mapExtent(MAPDATA.world, 3);
   if (!M.view) M.view = Object.assign({}, M.full);
@@ -53557,8 +53578,12 @@ function showQuadrant(title, sub, rows, say, settle) {
       go.onclick = () => { closeModal(); showBottle(r.k); };
       row.appendChild(left);
       if (settle) {
+        /* A TICK, NOT A CROSS. The control agrees with the row - "this
+           bottle is right, stop asking" - and an ✕ is the glyph every
+           other screen in this app uses to dismiss or close, so the one
+           control that means yes was drawn as the mark for no. */
         const ok = el('button', 'chip quiet iconchip');
-        ok.textContent = '✕';
+        ok.textContent = '✓';
         ok.title = 'Mark it correct, and stop asking';
         ok.setAttribute('aria-label', 'Mark it correct, and stop asking');
         ok.onclick = () => settle(r);
@@ -73383,7 +73408,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.94</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.95</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -6326,6 +6326,25 @@ check('no fixed svg id is emitted by a repeated drawing',
     bad);
 }
 
+/* THE MAP'S HEADLINE COUNTS WHAT THE MAP DRAWS. L.mapLine counts through
+   L.countryCounts now, and that needs the geography tables - handed none
+   it claims no countries at all, which is honest and silent. So the call
+   site is the thing to hold: a caller that forgets MAPDATA drops the
+   count off the screen with every check green. */
+{
+  const bad = [];
+  const i = src.indexOf('L.mapLine(');
+  if (i < 0) bad.push('nothing calls L.mapLine');
+  else {
+    const call = src.slice(i, src.indexOf(';', i));
+    if (call.indexOf('MAPDATA') < 0) {
+      bad.push('L.mapLine is called without MAPDATA, so the headline '
+        + 'cannot count the countries the map draws');
+    }
+  }
+  check('the map headline is given the tables it counts with', bad);
+}
+
 /* THE SHELF FILLS ITSELF IN, AND THE CALL SITE IS WHERE NO ASSERTION REACHES.
    The engine holds the cap and the suite tests it; whether anything ever ASKS
    is screen code, and this app has put the same bug back three builds running

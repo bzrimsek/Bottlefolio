@@ -5548,8 +5548,17 @@ sec('a line about what a screen is showing');
     '3 whiskies \u00b7 2 Scotch \u00b7 2 from Islay \u00b7 1 at 100 proof or more \u00b7 2 open');
   eq('and nothing shown is nothing said', L.listLine([], bs, {}), '');
   eq('the map says how far the shelf reaches and what it misses',
-    L.mapLine(cat, bs, {}),
+    L.mapLine(cat, bs, {}, { scotch: 'Scotland', bourbon: 'United States' }),
     '2 countries \u00b7 1 of the six Scotch regions');
+  /* AND IT COUNTS THROUGH THE DOOR THE PINS COUNT THROUGH. The fixture
+     carries country: 'United Kingdom', which is what the raw field says
+     and is not a place the map draws; L.countryOf resolves Scotland. A
+     headline counted off the field said 7 over a map listing 8. */
+  eq('the headline counts the places the map can draw, not the raw field',
+    L.mapLine(cat, bs, {}, { scotch: 'Scotland' }).indexOf('1 country') === 0,
+    true);
+  eq('and with no geography table it claims no countries at all',
+    L.mapLine(cat, bs, {}).indexOf('countries') < 0, true);
 /* "6 OF THE SIX" measured a numeral against a word, which is how the map read
    on a shelf reaching every region. A full set says all six. */
 eq('a shelf reaching every Scotch region says all six, not 6 of the six', (() => {
@@ -5560,7 +5569,7 @@ eq('a shelf reaching every Scotch region says all six, not 6 of the six', (() =>
       region: r, country: 'Scotland', dist: 'House ' + i };
     owned.push({ k: 'sr' + i, status: 'open' });
   });
-  const said = L.mapLine(every, owned, {});
+  const said = L.mapLine(every, owned, {}, { scotch: 'Scotland', bourbon: 'United States' });
   return said.indexOf('all six Scotch regions') >= 0
     && said.indexOf('of the six') < 0;
 })(), true);
@@ -5572,7 +5581,8 @@ eq('and a shelf short of one still counts what it reaches', (() => {
       region: r, country: 'Scotland', dist: 'House ' + i };
     owned.push({ k: 'sr' + i, status: 'open' });
   });
-  return L.mapLine(some, owned, {}).indexOf('2 of the six Scotch regions') >= 0;
+  return L.mapLine(some, owned, {}, { scotch: 'Scotland', bourbon: 'United States' })
+    .indexOf('2 of the six Scotch regions') >= 0;
 })(), true);
   eq('the flights line counts what is pourable and what waits on one bottle',
     L.flightsLine([{ title: 'A', core: [{ k: 'a' }, { k: 'c' }] },
