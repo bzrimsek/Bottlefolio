@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.95  Build 2026-12-18 10:35 AM ET
+     Version : v2.10.96  Build 2026-12-18 10:53 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.96  2026-12-18  The cask is matched by family, and two screens stopped saying what is not so.
 // v2.10.95  2026-12-18  Four screens said something that was not so, and three of them were a number counted through the wrong door.
 // v2.10.94  2026-12-18  A verdict counts wherever it was made, which is what the shelf check never asked.
 // v2.10.93  2026-12-18  The library cards count what the offer door will actually send, and the blanks travel on their own.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.89  2026-12-18  The bottle page states its short facts as one grid of framed cells rather than two that sized themselves apart.
 // v2.10.88  2026-12-18  Seven fixes in one build, five of them things that were visible on a screen and measured by nothing.
 // v2.10.87  2026-12-17  A device now publishes which site it is running from, and the admin People row says so when it is not this one.
-// v2.10.86  2026-12-17  A fresh install could push its blank display name over the account's real one, which is why a migrating user was asked for his screen name again.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4280,8 +4280,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.95';
-const BUILD_TIME  = '2026-12-18 10:35 AM ET';
+const APP_VERSION = '2.10.96';
+const BUILD_TIME  = '2026-12-18 10:53 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -13555,7 +13555,16 @@ L.shelfPlace = function (p0, catalog, bottles) {
      sibling. Must work on data already stored, not just new writes. */
   const house = owned.filter(x => x.dist && p.dist
     && L.houseSame(x.dist, p.dist));
-  const finish = p.fin ? same('fin') : [];
+  /* THE CASK IS MATCHED BY FAMILY, NOT BY STRING - the same lesson the
+     house learned two lines down, one field over. "Port Wine Barrels" and
+     "Port" and "Port+Rum" are one cask to a reader and three literals to
+     ===, so a bottle with twelve port-finished shelf-mates was told it was
+     the only thing here finished in port. Measured on the real shelf: 63
+     bottlings claimed to be the only one of their finish and 36 of those
+     were false. L.caskFamily is the door that already existed. */
+  const family = p.fin ? L.caskFamily(p) : null;
+  const finish = family
+    ? owned.filter(x => x.fin && L.caskFamily(x) === family) : [];
   const style = same('sub');
 
   /* Proof rank WITHIN ITS OWN HOUSE, the comparison that means something:
@@ -13577,7 +13586,7 @@ L.shelfPlace = function (p0, catalog, bottles) {
 
   return {
     house: p.dist || null, fromHouse: house.length,
-    finish: p.fin || null, sameFinish: finish.length,
+    finish: p.fin || null, family: family, sameFinish: finish.length,
     style: p.sub || null, sameStyle: style.length,
     onlyOfItsFinish: !!(p.fin && finish.length === 0),
     onlyOfItsHouse: !!(p.dist && house.length === 0),
@@ -13609,8 +13618,13 @@ L.prospectLine = function (c) {
   }
   if (c.onlyOfItsFinish) {
     out.push('The first thing on your shelf finished in ' + c.finish + '.');
-  } else if (c.finish && c.sameFinish >= 3) {
-    out.push('One of ' + (c.sameFinish + 1) + ' in ' + c.finish + '.');
+  } else if (c.family && c.sameFinish >= 3) {
+    /* NAMED BY FAMILY, because the number counts the family: "one of 14 in
+       Port Wine Barrels" would be a count of ports under the name of one
+       of them. The "only" line above keeps the bottle's own words, which
+       are true there and more specific. */
+    out.push('One of ' + (c.sameFinish + 1) + ' in '
+      + L.titleCase(c.family) + '.');
   }
   return out.join(' ');
 };
@@ -13632,8 +13646,8 @@ L.contextLine = function (c) {
   }
   if (c.onlyOfItsFinish) {
     bits.push('and the only thing here finished in ' + c.finish);
-  } else if (c.finish && c.sameFinish >= 3) {
-    bits.push('one of ' + (c.sameFinish + 1) + ' in ' + c.finish);
+  } else if (c.family && c.sameFinish >= 3) {
+    bits.push('one of ' + (c.sameFinish + 1) + ' in ' + L.titleCase(c.family));
   }
   if (c.ageRank && c.ageRank.oldest && c.fromHouse) {
     bits.push('and the oldest');
@@ -58357,7 +58371,15 @@ function accountCard() {
           + '. Every change is saved to your account.',
     error: 'Sync problem: ' + (FB.detail || 'unknown')
   };
-  acct.appendChild(el('div', 'sub', MSG[FB.status] || MSG.off));
+  /* THE USER, NOT THE STATUS - the same line the Sign out button below
+     already draws ("a stalled read is still signed in"). MSG.off says
+     the shelf lives in this browser only and invites you to sign in, so
+     a signed-in device whose status had not resolved read that directly
+     above Sign out and "your shelf is stored under your own account" -
+     one card saying both. A read that has not landed is not a fact
+     about where the shelf lives. */
+  acct.appendChild(el('div', 'sub',
+    MSG[FB.status] || (FB.user ? MSG.signedin : MSG.off)));
 
   /* AND WHAT HAS NOT LANDED. The status above answers "is the shelf being
      saved"; this answers "is anything NOT", which is a different question
@@ -64753,8 +64775,12 @@ function guestOwnPick(card) {
     card.appendChild(el('div', 'empty', 'Nothing on your shelf yet.'));
     return;
   }
-  const lead = el('div', 'sub', mine.length + ' bottle'
-    + (mine.length === 1 ? '' : 's') + ' you own \u00b7 tap one to pour it');
+  /* NOT "bottles". guestShelf answers BOTTLINGS - 357 of them on BZ's
+     shelf against 391 bottle records - and this app is careful about the
+     difference everywhere else. The heading above it is Pick a bottle, so
+     the noun is already supplied. */
+  const lead = el('div', 'sub',
+    mine.length + ' on your shelf \u00b7 tap one to pour it');
   lead.style.marginTop = '11px';
   card.appendChild(lead);
   const row = el('div', 'searchrow');
@@ -73408,7 +73434,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.95</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.96</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

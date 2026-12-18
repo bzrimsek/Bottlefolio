@@ -23113,6 +23113,42 @@ sec('§281 a bottle in context');
   eq('and knows it is the strongest of them',
     ctx.proofRank.strongest, true);
   eq('and the only one in that wood', ctx.onlyOfItsFinish, true);
+
+  /* THE CASK IS MATCHED BY FAMILY, NOT BY STRING. "Port Wine Barrels" and
+     "Port" are one cask to a reader and two literals to ===, so a bottle
+     with twelve port-finished shelf-mates was told it was the only thing
+     here finished in port. 63 bottlings on the real shelf claimed it and
+     36 of those were false. */
+  {
+    const pf = {
+      p1: { k: 'p1', name: 'One', dist: 'A', sub: 'bourbon',
+            fin: 'Port Wine Barrels' },
+      p2: { k: 'p2', name: 'Two', dist: 'B', sub: 'bourbon', fin: 'Port' },
+      p3: { k: 'p3', name: 'Three', dist: 'C', sub: 'bourbon',
+            fin: 'Port+Rum' },
+      p4: { k: 'p4', name: 'Four', dist: 'D', sub: 'bourbon',
+            fin: 'Oloroso' }
+    };
+    const pb = ['p1', 'p2', 'p3', 'p4'].map(k => ({ k: k, status: 'open' }));
+    const one = L.shelfPlace(pf.p1, pf, pb);
+    eq('two spellings of one cask are not two casks',
+      [one.onlyOfItsFinish, one.sameFinish], [false, 2]);
+    eq('and the family is carried so a count can name it',
+      one.family, L.caskFamily(pf.p2));
+    eq('a cask nothing else on the shelf shares is still the only one',
+      L.shelfPlace(pf.p4, pf, pb).onlyOfItsFinish, true);
+    /* THE COUNT NAMES THE FAMILY, because it counts the family: "one of 4
+       in Port Wine Barrels" would be a count of ports under the name of
+       one of them. */
+    const four = Object.assign({ p5: { k: 'p5', name: 'Five', dist: 'E',
+      sub: 'bourbon', fin: 'Tawny Port Casks' } }, pf);
+    const fb = pb.concat([{ k: 'p5', status: 'open' }]);
+    const line = L.contextLine(L.shelfPlace(four.p1, four, fb));
+    eq('a shelf deep in one cask counts the family and names it',
+      /one of 4 in Port/.test(line), true);
+    eq('and never claims to be the only one of a cask it shares',
+      line.indexOf('the only thing here') < 0, true);
+  }
   eq('the gentlest is the gentlest',
     L.bottleContext(cat.a, cat, bs).proofRank.weakest, true);
   eq('a lone bottle from its house says so',
