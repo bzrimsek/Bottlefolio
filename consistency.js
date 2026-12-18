@@ -5933,7 +5933,7 @@ check('no fixed svg id is emitted by a repeated drawing',
      same way a version is never edited by hand. */
   const BIG_TODAY = {
     likelyToLike: 455,
-    showBottle: 332,
+    showBottle: 304,
     productForm: 299,
     renderShelf: 266,
     renderAway: 256,
@@ -6261,6 +6261,83 @@ check('no fixed svg id is emitted by a repeated drawing',
       + 'shelfSelfService may');
   }
   check('a shelf that has just come up offers AND fills in', bad);
+}
+
+/* AND A REFUSAL ABOUT THE RUN STOPS EVERY QUEUE THAT ASKS. Offline, signed
+   out and the day's lookup ceiling are each true of the NEXT bottle too, so a
+   caller working through a queue must stop rather than ask again - and both
+   callers got this wrong in the same way, because the catch reports `failed`
+   and `failed` is the one kind the button's error counter deliberately skips.
+   With the budget spent, "Fill in 62" asked 62 times and was refused 62
+   times.
+
+   THE FLAG IS ON THE ERROR, not matched from its words: a guard that reads
+   prose dies the day the prose is reworded. So three claims - the refusals go
+   through the one door, fillOneBottle carries the flag out, and both queues
+   read it. */
+{
+  const bodyOf = n => {
+    const i = src.indexOf('function ' + n + '(');
+    return i < 0 ? null : src.slice(i, src.indexOf('\n}', i));
+  };
+  const bad = [];
+  const ask = bodyOf('askLookup');
+  if (ask === null) bad.push('askLookup is not in the app');
+  else {
+    const bare = (ask.match(/Promise\.reject\(new Error\(/g) || []).length;
+    if (bare) {
+      bad.push(bare + ' refusal(s) in askLookup reject an error of their own; '
+        + 'stopAsking is the door that marks one as being about the run');
+    }
+    if ((ask.match(/stopAsking\(/g) || []).length !== 3) {
+      bad.push('askLookup does not refuse all three run-level cases through '
+        + 'stopAsking — offline, signed out and the day\'s ceiling');
+    }
+  }
+  const fill = bodyOf('fillOneBottle');
+  if (fill === null) bad.push('fillOneBottle is not in the app');
+  else if (fill.indexOf('out.halt = !!e.stop') < 0) {
+    bad.push('fillOneBottle does not carry the run-level refusal out as halt, '
+      + 'so no caller can tell it from one bottle failing');
+  }
+  [['autoFillShelf', 'the silent run'],
+   ['showEnhance', 'the button']].forEach(pair => {
+    const b = bodyOf(pair[0]);
+    if (b === null) bad.push(pair[0] + ' is not in the app');
+    else if (b.indexOf('r.halt') < 0) {
+      bad.push(pair[1] + ' (' + pair[0] + ') does not stop on a refusal about '
+        + 'the run, so it asks the rest of the queue and is refused each time');
+    }
+  });
+  check('a refusal about the run stops the queue, in both places', bad);
+}
+
+/* AND NOTHING IS ASSERTED ABOUT A BUDDY UNTIL THE READ HAS LANDED. The rows
+   come from the OUTBOUND read - who can see yours - so a first run lists
+   everybody while the inbound read is still in the air; with `unknown`
+   starting false, every one of them was drawn red, claiming they do not
+   share, which is what sent somebody round re-asking five people who had
+   already said yes.
+
+   THE DEFAULT IS THE WHOLE FIX and it is one word in a literal, so no
+   assertion can reach it (rule 30) - the engine door is tested and would
+   stay green with the default put back. Two claims: nothing is known at the
+   start, and all three screens ask the door rather than the raw field. */
+{
+  const decl = src.match(/const SHARED = \{[\s\S]*?\};/);
+  const bad = [];
+  if (!decl) bad.push('consistency.js cannot find the SHARED literal');
+  else if (!/unknown:\s*true/.test(decl[0])) {
+    bad.push('SHARED does not start with who-shares-with-you unknown — a '
+      + 'first run draws every buddy as not sharing while the read is still '
+      + 'in the air');
+  }
+  const asks = (src.match(/L\.shareWhy\(/g) || []).length;
+  if (asks < 3) {
+    bad.push('only ' + asks + ' of the three places that draw the sharing '
+      + 'state ask L.shareWhy — the masthead, the tile and the light');
+  }
+  check('nothing is said about a buddy until the read lands', bad);
 }
 
 /* AND NOTHING SAID IS DECIDED IN ONE PLACE. The merge asks twice - does the

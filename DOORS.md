@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1335 |
-| tables | 282 |
-| carrying a stated purpose | 1588 |
+| functions | 1337 |
+| tables | 284 |
+| carrying a stated purpose | 1591 |
 
 ## Tables
 
@@ -94,6 +94,7 @@ QUESTION, not the name you were going to use.
 - **`L.FP_ORD`** — THE ORDINAL TERMS, which are a position rather than a match and so have no
 - **`L.FREE_MODES`** — The questions the service answers without a signed-in account.
 - **`L.FROM_KINDS`** — HOW a bottle was acquired (BZ's list)
+- **`L.FX_DEFAULT`** — IT KEEPS A DATE so the existing three-month warning works on it unchanged:
 - **`L.GAP_KINDS`** — The kinds of gap a shelf can have.
 - **`L.GAP_SAY`** — WHERE A ROW ON THE STILL MISSING LIST STANDS, and what it is short of.
 - **`L.GAP_WORTH`** — How complete an entry is, as a score rather than a yes or no.
@@ -285,6 +286,7 @@ QUESTION, not the name you were going to use.
 - **`L.TN_SOURCES`** — cards as prompts for a taster
 - **`L.TYPE_COLOUR`** — AND IT IS A WEAKER CLAIM THAN A CASK, not an equal one
 - **`L.TYPE_LABELS`** — One label for a type, everywhere.
+- **`L.TYPE_NO_COUNTRY`** — ONE TABLE, TWO QUESTIONS, so the strict half is named rather than copied
 - **`L.TYPES`** — `malt` is a straight malt whiskey - Woodford's is 51% malt - and is NOT
 - **`L.UNKNOWN_CASK`** — Cask values that name no particular wood.
 - **`L.US_PLACES`** — Where a US label says it was made
@@ -618,6 +620,7 @@ QUESTION, not the name you were going to use.
 - **`L.forgetBuddy`** — TAKING SOMEBODY OUT OF WHO SHARED LAST TIME
 - **`L.fromLine`** — Where a bottle came from, in one line.
 - **`L.fromLookup`** — BOTH SHAPES ARE READ, because stored accounts and library rows written
+- **`L.fxOf`** — THE RATE IN FORCE, through one door, because the default cannot be applied
 - **`L.gapIsNamed`** — Whether a gap names a particular bottle rather than describing
 - **`L.gapKey`** — A gap's identity for the ask stats
 - **`L.gapOwned`** — IT MUST BE THE SHELF, NOT THE CATALOG
@@ -1405,7 +1408,8 @@ QUESTION, not the name you were going to use.
 - **`L.sharedPourable`** — WHAT OF YOURS THEY HAVE TOO, out of the same maps the Venn is drawn from.
 - **`L.shareHealth`** — WHAT A SHARE LOOKS LIKE FROM ALL FOUR SIDES
 - **`L.shareRepairOps`** — WHAT TO DO ABOUT A HALF-LANDED SHARE
-- **`L.shareUnknown`** — Answers whether an empty who-shares-with-me list may be drawn as nobody
+- **`L.shareUnknown`** — _no comment above it_
+- **`L.shareWhy`** — THIS IS THE STATE A FIRST RUN IS IN
 - **`L.sheetCare`** — WHAT GOES ON A SHEET ABOUT DRINKING IT.
 - **`L.sheetColumns`** — The two columns a tasting sheet asks, by what the flight varies.
 - **`L.sheetLeaks`** — Whether a sheet gives away what the flight is asking, guest names

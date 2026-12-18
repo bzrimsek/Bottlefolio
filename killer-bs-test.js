@@ -14395,14 +14395,47 @@ sec('§191 an addition is not an overwrite');
 
   /* AND THE FILL HAS A CAP OF ITS OWN, through the same door. It is the one
      automatic thing in this app that SPENDS MONEY - an offer is a write and a
-     fill is a paid lookup with a retry behind it - so a shelf of hundreds
-     imported from a photograph must fill in over several openings rather than
-     in one morning. Stated as a relation rather than as a number, because the
-     reason it is lower is the whole point and a bare 10 says nothing. */
-  eq('a shelf fills in fewer bottles per opening than it offers entries',
-    L.AUTO_FILL_MAX > 0 && L.AUTO_FILL_MAX < L.AUTO_OFFER_MAX, true);
-  eq('and it is resolved through the one cap door',
-    L.autoCap(L.AUTO_FILL_MAX), L.AUTO_FILL_MAX);
+     fill is a paid lookup with a retry behind it.
+
+     THE FILL HAS NO CAP OF ITS OWN ANY MORE. It had one of 10 a boot, which
+     left 62 bottles needing seven launches to clear while the thing that
+     actually protects the money - the day's lookup ceiling, which
+     spendLookups already refuses past - sat underneath it doing the same job.
+     Two limiters for one cost is the copy rule 30d exists for, so the
+     ceiling is the only one and the fill works its queue. */
+  eq('the day ceiling is what bounds a run, and it is a real number',
+    L.LOOKUP_CAP > 0, true);
+
+  /* WHY WHO-SHARES-WITH-YOU IS NOT KNOWN. A read in flight and a read that
+     failed are both "not known" and are not the same thing to a reader: one
+     says wait, the other says try again. A FIRST RUN is the state this is
+     for - the buddy rows come from the outbound read, so a fresh install
+     lists everybody while the inbound read is still in the air. */
+  eq('a read still in the air says so',
+    L.shareWhy(true, true), 'loading');
+  eq('and one that came back empty with buddies remembered says it failed',
+    L.shareWhy(true, false), 'failed');
+  eq('once it is known there is nothing to say',
+    [L.shareWhy(false, true), L.shareWhy(false, false)], [null, null]);
+
+  /* WHAT A POUND IS WORTH. A blank meant a listing in pounds was never
+     compared with the shelf - a silent nothing on the one screen that exists
+     to compare prices - so the app carries a figure and says it is the app's.
+     THE DOOR IS WHERE THE DEFAULT LIVES, because every account already holds
+     fxRate null and a changed default never reaches a stored value. */
+  eq('an account that has never set a rate gets the app\'s',
+    [L.fxOf(null).n, L.fxOf(undefined).n, L.fxOf({}).n],
+    [L.FX_DEFAULT.n, L.FX_DEFAULT.n, L.FX_DEFAULT.n]);
+  eq('and the app\'s figure says so, so a screen can tell them apart',
+    [L.fxOf(null).app, L.fxOf({ n: 1.21, at: '2026-12-01' }).app],
+    [true, undefined]);
+  eq('a rate somebody typed is the one in force',
+    L.fxOf({ n: 1.21, at: '2026-12-01' }).n, 1.21);
+  /* IT KEEPS A DATE so the three-month warning works on it unchanged: a
+     shipped rate goes stale like any other, more so, being frozen at the
+     build. */
+  eq('the default carries the date it was written',
+    /^\d{4}-\d\d-\d\d$/.test(L.FX_DEFAULT.at), true);
 
   eq('a correction may never rename a bottle',
     L.fixFields({ name: { was: 'a', now: 'b' }, proof: { was: 80, now: 90 } }),

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.87  Build 2026-12-17 09:17 PM ET
+     Version : v2.10.88  Build 2026-12-18 12:59 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.88  2026-12-18  Seven fixes in one build, five of them things that were visible on a screen and measured by nothing.
 // v2.10.87  2026-12-17  A device now publishes which site it is running from, and the admin People row says so when it is not this one.
 // v2.10.86  2026-12-17  A fresh install could push its blank display name over the account's real one, which is why a migrating user was asked for his screen name again.
 // v2.10.85  2026-12-17  The Shelf tab is three cards instead of six, and How much is left is a switch rather than a button that said its own state.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.81  2026-12-16  The pouring papers fit the page, which a page count could not see.
 // v2.10.80  2026-12-15  The pouring papers are built as a real PDF on a device that cannot print.
 // v2.10.79  2026-12-15  The pouring papers carry their own Print and their own way back, inside the printed document.
-// v2.10.78  2026-12-15  The pouring papers print from the app itself, with no second window to be stranded in.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2468,13 +2468,19 @@ button.respline:hover{opacity:1;text-decoration:underline}
    measured partly by how much paint is left in the screens - 465 inline
    `.style.` assignments - and a ramp applied 356 times a render is exactly
    how that number grows. */
-/* The cask block, and the colour that cask gave. The swatch is a circle of
-   the whisky's own colour, bounded by --edge so its shape reads in both
-   themes; the name sits beside it. */
+/* The cask block: the casks this whisky was finished in. */
 .caskblock{margin-top:10px}
 .caskhue{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.caskhue .huechip{width:22px;height:22px;border-radius:50%;flex:none;
-  border:1px solid var(--edge);margin-left:2px}
+/* THE COLOUR THE CASK OR THE TYPE GAVE. A circle of the whisky's own colour,
+   bounded by --edge so its SHAPE reads in both themes - the fill is the datum
+   and can never clear a ratio against paper without ceasing to be the colour
+   it reports, so the border is the part a reader must make out. The rule is
+   on the mark, not on the row it used to sit in: it moved into the fact boxes
+   and took its border with it only once this stopped being `.caskhue .huechip`. */
+.huechip{display:inline-block;width:22px;height:22px;border-radius:50%;
+  flex:none;border:1px solid var(--edge);margin-right:6px;
+  vertical-align:-5px}
+.caskhue .huechip{margin-left:2px}
 .item .ty{font-weight:600}
 .t-bourbon .ty{color:var(--t-bourbon)} .t-scotch .ty{color:var(--t-scotch)}
 .t-irish .ty{color:var(--t-irish)}     .t-rye .ty{color:var(--t-rye)}
@@ -2494,6 +2500,18 @@ button.respline:hover{opacity:1;text-decoration:underline}
 .kv dt{color:var(--mute)}
 .kv dd{margin:0}
 .kv.tn{grid-template-columns:64px 1fr;margin-top:8px;font-size:14px;line-height:1.4}
+/* SHORT FACTS AS BOXES. Six facts of one or two words each ran down the page
+   in a 104px-label list, which leaves most of the width empty and makes the
+   page longer than the facts on it. auto-fit so the same markup is four
+   across on a desktop and two on a phone without a second rule. */
+.factgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
+  gap:10px;margin:0}
+.factbox{min-width:0}
+.factbox dt{color:var(--mute);font-size:12px;margin:0 0 2px}
+.factbox dd{margin:0;font-size:14px;overflow-wrap:anywhere}
+/* The colour carries a name AND how it was arrived at, so it takes two
+   tracks rather than wrapping its qualifier down a 104px column. */
+.factbox.two{grid-column:span 2}
 .tag{display:inline-block;padding:4px 8px;border-radius:var(--radius);font-size:12px;
   background:var(--tint-gold);color:var(--gold);margin:0 4px 4px 0}
 .tag.wine{background:var(--tint-wine);color:var(--rust)}
@@ -4155,8 +4173,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.87';
-const BUILD_TIME  = '2026-12-17 09:17 PM ET';
+const APP_VERSION = '2.10.88';
+const BUILD_TIME  = '2026-12-18 12:59 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -6854,6 +6872,8 @@ L.houseCountries = function (mapdata) {
 L.homeFault = function (p, houses) {
   const e = p || {};
   const says = L.SUB_COUNTRY[e.sub];
+  /* A TYPE THAT PINS NO COUNTRY can never contradict one. */
+  if (L.TYPE_NO_COUNTRY[e.sub]) return null;
   if (!says || !houses) return null;
   const at = L.geoFor(e, houses);
   if (!at || at === says) return null;
@@ -11154,7 +11174,7 @@ L.FEATURES = [
     def: 'The first tab. Its icon is a barrel, because that is where whiskey starts: Home is the origin, and every other tab is something you do with what came out of it.' },
   { term: 'Part of a tasting note', src: 'when a lookup answers',
     def: 'A reply with a nose or a palate is kept, because either one is what someone would write in a notebook. A color alone is not: that is a fact about the liquid, not a description of it.' },
-  { term: 'Photograph fill levels', src: 'Settings › Shelf › Jobs, once levels are on',
+  { term: 'Photograph fill levels', src: 'Settings › Shelf › Your bottles, once levels are on',
     def: 'One photo of the shelf, and it reads the level of every bottle it can see through, then offers them for you to accept. It adds no bottles. Dark glass comes back blank rather than guessed, so an empty answer is normal for a shelf of Islay bottles.' },
   { term: 'How much is left', src: 'Settings › Shelf › Settings, then each open bottle',
     def: 'Off until you turn it on. A slider beside every open bottle, matched by eye against the real one \u2014 nine notches from Empty to Full. Pours never move it. Anything at a quarter or less turns up on Shop as worth replacing before the last pour.' },
@@ -11515,9 +11535,9 @@ L.FEATURES = [
   { term: 'Read a price in pounds', src: 'Settings \u203a Shelf',
     def: 'A listing in pounds is shown in pounds and is not compared with your shelf until you say what a pound is worth. Set it once and it is used wherever a foreign price appears; it says the day you set it and tells you when that is more than three months old, because a stale rate quietly misprices everything. It is your own figure and is never shared or looked up.' },
   { term: 'Fill in one bottle', src: '',
-    def: 'Open it from the shelf. If anything is missing, Look up sits under the bottle\u2019s own details and names what it would fetch \u2014 tasting notes, proof, age, price, cask, distillery. It never overwrites a note you wrote, and it needs the lookup service, which this build ships. Settings › Shelf › Jobs does the whole shelf at once, and a few fill themselves in whenever the app opens.' },
+    def: 'Open it from the shelf. If anything is missing, Look up sits under the bottle\u2019s own details and names what it would fetch \u2014 tasting notes, proof, age, price, cask, distillery. It never overwrites a note you wrote, and it needs the lookup service, which this build ships. Settings › Shelf › Your data and the library does the whole shelf at once, and a few fill themselves in whenever the app opens.' },
   { term: 'Filling your shelf in on its own', src: 'nothing to press',
-    def: 'When your shelf first comes up, the app asks the lookup about a few of the bottles that have no tasting notes and writes what comes back into the blanks — never over anything you wrote, and never over a fact the bottle already states. It is capped per opening, so a shelf of hundreds imported from a photograph fills in over several openings rather than spending a month of lookups in one morning. It does nothing while you are signed out, it stops if the lookup service stops answering, and the daily lookup budget is still the ceiling. Fill in the rest in one go with Fill in N bottles, under Jobs.' },
+    def: 'When your shelf first comes up, the app asks the lookup about a few of the bottles that have no tasting notes and writes what comes back into the blanks — never over anything you wrote, and never over a fact the bottle already states. It works through the whole queue rather than a few at a time, and the day’s lookup ceiling is what bounds it — a second cap of its own was two limiters for one cost. It does nothing while you are signed out, it stops if the lookup service stops answering, and the daily lookup budget is still the ceiling. Fill in the rest in one go with Fill in N bottles, under Your data and the library.' },
   { term: 'Add a bottle without shopping for it', src: '',
     def: 'Shelf, the add icon in the header. It opens the same form Shop fills in, and nothing is looked up unless you ask \u2014 this is for a bottle in your hand whose details you know.' },
   { term: 'Pour', src: '',
@@ -24082,11 +24102,6 @@ L.pendingSplit = function (pend) {
    anything an admin has buried, so what is left is paced rather than
    filtered - the rest go on the next boot. */
 L.AUTO_OFFER_MAX = 25;
-/* AND HOW MANY BOTTLES ONE BOOT MAY ASK THE LOOKUP ABOUT. Lower than the
-   offer cap because an offer is free and a lookup is a paid call with a
-   retry behind it, and because the shelf fill is the one automatic thing in
-   this app that spends money. The rest go on the next boot. */
-L.AUTO_FILL_MAX = 10;
 /* THE SAME QUESTION FOR THE OTHER KIND. It is its own function rather than
    a flag on the one above because the two answer about different halves of
    the split and a caller that passed the wrong flag would silently send
@@ -25734,8 +25749,12 @@ L.emptyFindSay = function (rejected, cached) {
       + 'dropped. Nothing genuine.';
   }
   if (cached) return 'Nothing new. Showing the earlier find.';
+  /* IT ENDED "Look further tries again", which invites a press on the very
+     control that had just come back empty - and pressing it again came back
+     empty again. A sentence may promise a retry only where one is worth
+     making. */
   return 'Nothing came back this time \u2014 that is the search, not '
-    + 'the world. Look further tries again.';
+    + 'the world. Nothing further to ask from here.';
 };
 
 /* ============ WHAT THE APP MAY NEVER SAY =============================
@@ -30538,6 +30557,20 @@ L.poolPlan = function (pours, pool, meLabel) {
 
    Answers whether an empty who-shares-with-me list may be drawn as nobody
    sharing, or only as a read that has not landed. */
+/* AND WHY IT IS NOT KNOWN, in one place, because three screens draw it and
+   each had invented its own sentence. A read still in flight and a read that
+   failed are both "not known" and are NOT the same thing to a reader: one
+   asks them to wait, the other to try again. Answers null once it is known.
+
+   THIS IS THE STATE A FIRST RUN IS IN. The buddy rows come from the OUTBOUND
+   read - who can see yours - so a fresh install draws a full list of people
+   while the inbound read is still in the air, and before this every one of
+   them was drawn red, claiming they do not share. */
+L.shareWhy = function (unknown, loading) {
+  if (!unknown) return null;
+  return loading ? 'loading' : 'failed';
+};
+
 L.shareUnknown = function (owners, seen) {
   if ((owners || []).length) return false;
   return Object.keys(seen || {}).length > 0;
@@ -38145,6 +38178,23 @@ L.makeFine = function (p) {
   return L.MAKE_FINER[bySub] === say ? bySub : say;
 };
 
+/* WHAT A POUND IS WORTH, when nobody has said. A blank meant a listing in
+   pounds was shown in pounds and never compared with the shelf, which is a
+   silent nothing on the one screen that exists to compare prices - so the app
+   carries a figure and says plainly that it is the app's and not yours.
+
+   IT KEEPS A DATE so the existing three-month warning works on it unchanged:
+   a shipped rate goes stale like any other, more so, because it is frozen at
+   the build. MOVE THE DATE WHEN THE NUMBER MOVES. */
+L.FX_DEFAULT = { n: 1.35, at: '2026-12-18', app: true };
+
+/* THE RATE IN FORCE, through one door, because the default cannot be applied
+   where the field is DECLARED: every account already holds fxRate null, and a
+   changed default never reaches a stored value. */
+L.fxOf = function (rate) {
+  return (rate && rate.n) ? rate : L.FX_DEFAULT;
+};
+
 L.SUB_COUNTRY = {
   bourbon: 'United States', rye: 'United States',
   tennessee: 'United States', wheat: 'United States',
@@ -38152,6 +38202,21 @@ L.SUB_COUNTRY = {
   scotch: 'Scotland', irish: 'Ireland', canadian: 'Canada',
   japanese: 'Japan'
 };
+
+/* AND THREE OF THOSE TYPES PIN NO COUNTRY. A bourbon is American and a
+   Scotch is Scottish by LAW; a rye is a MASH BILL and is made in Canada as
+   much as in Kentucky - Alberta Distillers is the most famous rye house
+   there is - and so are wheat and flavored. The table above is the app's
+   best GUESS at where an unplaced bottling comes from, which is the right
+   answer for a map pin; a CONTRADICTION has to be stricter than a guess, or
+   it reports a Canadian rye as misfiled, which is this list's whole reason.
+
+   ONE TABLE, TWO QUESTIONS, so the strict half is named rather than copied
+   into a second country map that could drift from it (30d). And it is named
+   for the COUNTRY rather than called a style, because `style` is a real and
+   different field on every row - L.STYLES - and one word meaning two things
+   is the trap `with` already carries. */
+L.TYPE_NO_COUNTRY = { rye: true, wheat: true, flavored: true };
 
 /* WHICH PROOF BAND A BOTTLE IS IN, and the ONE place that decides.
 
@@ -46665,23 +46730,113 @@ function instanceRow(b, i, total, k) {
 
    THE BLOCK IS A FUNCTION so showBottle stays under its allowance, which
    does not go up (30f) - this took it from 349 to 339. */
-function caskBlock(h, p) {
+/* EVERYTHING THE BOTTLING IS, in the order a reader wants it: the house
+   on its own line, then the three facts that place it with the color beside
+   them, the cask and the grain bill, and then how it was released. Its own
+   function because showBottle is at its ceiling and the ceiling does not go
+   up (30f). */
+function bottleFacts(h, p) {
+  const dl = el('dl', 'kv');
+  const add = (k2, v, cls) => {
+    if (v === null || v === undefined || v === '') return;
+    dl.appendChild(el('dt', null, k2));
+    const dd = el('dd', cls); dd.textContent = v; dl.appendChild(dd);
+  };
+  /* THE ONE LONG FACT KEEPS ITS LINE. A house and its country is half a
+     sentence and would be the one box that wrapped in every grid. */
+  add('Distillery', [p.dist, p.country].filter(Boolean).join(' · '));
+  /* A style that only repeats the category is not said twice. */
+  /* THE APP'S WORD FOR THIS FIELD IS TYPE. It read "Style" here while the
+     reel, the editor and the import columns all said Type - and `style` is a
+     real and different field whose value is appended to this same row, so the
+     heading named the wrong one of the two facts under it. */
+  h.appendChild(dl);
+  factGrid(h, [
+    ['Type', [p.sub ? L.typeLabel(p.sub) : null,
+      p.style && String(p.style).toLowerCase()
+        !== String(p.sub || '').toLowerCase()
+        ? L.titleCase(p.style) : null].filter(Boolean).join(' \u00b7 ')],
+    ['Proof', p.proof],
+    ['Age', p.age ? p.age + ' years' : 'No age stated']
+  ], colourBox(p));
+
+  caskBlock(h, p);
+  /* THE GRAIN BILL, drawn like the finish: tags for what it is made of and
+     the sentence underneath. Which fact it is, and what that sentence says,
+     is L.mashSay's - the printed sentence stays visible even when it parsed
+     cleanly, because the tags are our reading and the label is the fact. */
+  grainBill(h, p);
+
+  const prem = L.premium(p.msrp, p.sec);
+  factGrid(h, [
+    ['Region', L.titleCase(p.region)],
+    ['Recognition', L.titleCase(p.obsc)],
+    ['Release', L.titleCase(p.scar)],
+    ['Ohio retail', L.titleCase(p.alloc)],
+    [prem && prem < 1 ? 'Secondary' : 'Premium', L.premiumText(prem)],
+    ['MSRP', p.msrp ? '$' + p.msrp : null]
+  ], null, '10px');
+}
+
+/* A ROW OF SHORT FACTS, drawn as boxes. Each pair is [label, value] and an
+   empty value draws nothing, so a sparse bottling simply shows fewer boxes
+   rather than a row of blanks. `extra` is an already-built box - the colour -
+   because it holds a mark rather than a string. Nothing is appended when
+   nothing survived, or a bottling with none of these facts would leave an
+   empty grid taking a gap. */
+function factGrid(h, pairs, extra, top) {
+  const dl = el('dl', 'factgrid');
+  (pairs || []).forEach(pr => {
+    const v = pr[1];
+    if (v === null || v === undefined || v === '') return;
+    const box = el('div', 'factbox');
+    box.appendChild(el('dt', null, pr[0]));
+    box.appendChild(el('dd', null, v));
+    dl.appendChild(box);
+  });
+  if (extra) dl.appendChild(extra);
+  if (!dl.children.length) return 0;
+  if (top) dl.style.marginTop = top;
+  h.appendChild(dl);
+  return dl.children.length;
+}
+
+/* THE LIQUID'S COLOUR as one of those boxes. It keeps L.liquidSay beside the
+   name, because a colour taken from the TYPE is the weaker claim and has to
+   say so - printing "Amber" alone would state a label the bottle never
+   carried. The swatch declares no data-ink: the colour IS the content, a real
+   liquid rather than a UI colour, and the pale stops of a 25-step scale can
+   never clear 3:1 against paper without ceasing to be the colour they report.
+   What a reader must make out is its SHAPE, which --edge carries. */
+function colourBox(p) {
   const liq = L.liquidColour(p);
-  if (!p.fin && !liq) return;
+  if (!liq) return null;
+  const box = el('div', 'factbox two huebox');
+  box.appendChild(el('dt', null, 'Color'));
+  const dd = el('dd');
+  const sw = el('span', 'huechip');
+  sw.style.background = liq.hex;
+  dd.appendChild(sw);
+  const say = L.liquidSay(p);
+  dd.appendChild(el('span', null, L.titleCase(liq.name)
+    + (say ? ' \u00b7 ' + say : '')));
+  box.appendChild(dd);
+  return box;
+}
+
+function caskBlock(h, p) {
+  /* THE COLOUR LEFT FOR THE FACT BOXES, where it sits beside the type and
+     the proof. It was drawn here because it is DERIVED from the cask - but a
+     bottling with no cask takes its colour from the type, so the swatch
+     appeared on rows with no cask at all and this block existed only to hold
+     it. The cask is what is left. */
+  if (!p.fin) return;
   const f = el('div', 'caskblock');
   const row = el('div', 'caskhue');
-  if (p.fin) p.fin.split('+').forEach(part => {
+  p.fin.split('+').forEach(part => {
     row.appendChild(el('span', 'tag ' + (p.wine ? 'wine' : 'wood'),
       L.titleCase(part)));
   });
-  if (liq) {
-    const sw = el('span', 'huechip');
-    sw.style.background = liq.hex;
-    row.appendChild(sw);
-    const say = L.liquidSay(p);
-    row.appendChild(el('span', 'src', L.titleCase(liq.name)
-      + (say ? ' \u00b7 ' + say : '')));
-  }
   f.appendChild(row);
   /* NO PROVENANCE LINE WITHOUT A CASK. These words say where the cask was
      read, so printing them over a colour the type supplied would claim a
@@ -46899,40 +47054,9 @@ function showBottle(k) {
   bottleTitle(h, p, k, _act.fav);
   popularNote(h, p.name);
 
-  const dl = el('dl', 'kv');
-  const add = (k2, v, cls) => {
-    if (v === null || v === undefined || v === '') return;
-    dl.appendChild(el('dt', null, k2));
-    const dd = el('dd', cls); dd.textContent = v; dl.appendChild(dd);
-  };
-  add('Distillery', [p.dist, p.country].filter(Boolean).join(' · '));
-  /* A style that only repeats the category is not said twice. */
-  add('Style', [p.sub ? L.typeLabel(p.sub) : null,
-    p.style && String(p.style).toLowerCase() !== String(p.sub || '').toLowerCase()
-      ? L.titleCase(p.style) : null].filter(Boolean).join(' · '));
-  add('Proof', p.proof);
-  add('Age', p.age ? p.age + ' years' : 'No age stated');
-  h.appendChild(dl);
+  bottleFacts(h, p);
 
-  caskBlock(h, p);
 
-  /* THE GRAIN BILL, drawn like the finish: tags for what it is made of and
-     the sentence underneath. Which fact it is, and what that sentence says,
-     is L.mashSay's - the printed sentence stays visible even when it parsed
-     cleanly, because the tags are our reading and the label is the fact. */
-  grainBill(h, p);
-
-  const dl2 = el('dl', 'kv'); dl2.style.marginTop = '10px';
-  const add2 = (a, b2) => { if (b2 === null || b2 === undefined || b2 === '') return;
-    dl2.appendChild(el('dt', null, a)); dl2.appendChild(el('dd', null, b2)); };
-  add2('Region', L.titleCase(p.region));
-  add2('Recognition', L.titleCase(p.obsc));
-  add2('Release', L.titleCase(p.scar));
-  add2('Ohio retail', L.titleCase(p.alloc));
-  const prem = L.premium(p.msrp, p.sec);
-  add2(prem && prem < 1 ? 'Secondary' : 'Premium', L.premiumText(prem));
-  add2('MSRP', p.msrp ? '$' + p.msrp : null);
-  h.appendChild(dl2);
   // What this whisky IS: look up what is missing, correct it, remove it.
   const hActs = el('div', 'sectionacts');
   if (_act.fillBtn) hActs.appendChild(_act.fillBtn);
@@ -51335,13 +51459,21 @@ function shelfSettingsPanel(box) {
 
 /* WHAT BOTH DRAW. One builder, so the sections cannot drift apart. */
 function shelfToolsInto(m) {
-  /* THREE CARDS, NOT SIX ("We also can better organize shelf setting").
-     The first card held seven unrelated controls - a preference, two scans
-     and two bulk edits - under a subtitle that admitted it: "everything
-     that acts on the bottles you already have" is a catch-all, and a
-     catch-all is not a grouping. What a control IS settles where it goes:
-     a setting you leave set, a job you run, or a file. */
+  /* FIVE CARDS, AND WHAT A CONTROL IS ABOUT SETTLES WHICH. The first split
+     put everything you RUN in one card, which left a photograph of the shelf
+     beside a library scan beside a CSV importer - a catch-all wearing a
+     better name. The line that works is who or what the job acts on:
+     yourself and the bottles, the data the app holds about them, or a file.
+     ("Fill levels, Counting, open or sealed are more user based actions,
+     Filling in, contradictions are library/data related ... Data import/check
+     import seems to belong in the Files section and gift links needs to be at
+     the top.") */
   const q = shelfFillQueue();
+
+  /* A GIFT LINK PUBLISHES YOUR WISH LIST, and it is the first thing here
+     rather than the last. Its own card, because it is a LIST rather than a
+     control. */
+  giftLinksCard(m);
 
   const set = settingCard(m, 'Settings',
     'What the shelf offers, what it shows you, and what its prices are read '
@@ -51351,25 +51483,24 @@ function shelfToolsInto(m) {
   fillGaugeRow(set);
   currencyRow(set);
 
-  const jobs = settingCard(m, 'Jobs',
-    'Run over the whole shelf at once. Nothing here changes a bottle without '
-    + 'showing you first.');
-  shelfToolsItself(jobs, q);
-  shelfTidyRow(jobs);
-  shelfToolsImport(jobs);
+  const mine = settingCard(m, 'Your bottles',
+    'Things you do standing in front of the shelf: read the levels, walk it, '
+    + 'open and seal.');
+  fillShotRow(mine);
+  shelfToolsWalk(mine);
+
+  const data = settingCard(m, 'Your data and the library',
+    'What the app knows about your bottles, what it can fill in, and where '
+    + 'the two disagree. Nothing changes without showing you first.');
+  shelfToolsItself(data, q);
+  shelfTidyRow(data);
 
   const files = settingCard(m, 'Files and starting over',
-    'What the shelf can be written out as, what can be read back into it, '
-    + 'and the one that cannot be taken back.');
+    'What comes in from a file or a photograph, what the shelf can be written '
+    + 'out as, and the one that cannot be taken back.');
+  shelfToolsImport(files);
   shelfToolsFiles(files);
   shelfToolsOver(files);
-
-  /* A GIFT LINK PUBLISHES YOUR WISH LIST, which is a shelf thing rather
-     than an account thing ("gift links may be better as a shelf setting
-     than Account"). Its own card, because it is a LIST rather than a
-     control and folding a list into one of the three above is what made
-     the first card a catch-all. */
-  giftLinksCard(m);
 }
 
 /* WHERE YOUR SHELF AND THE LIBRARY DISAGREE. A row rather than a card of its
@@ -51379,6 +51510,25 @@ function shelfTidyRow(grid) {
   go.onclick = openShelfTidy;
   settingRow(grid, go, 'Bottles the library has never held, facts of yours '
     + 'that belong in it, and flights asking for a bottle you own.');
+}
+
+/* WHAT YOU DO WITH THE BOTTLES THEMSELVES, as against what the app knows
+   about them ("Fill levels, Counting, open or sealed are more user based
+   actions"). Walking the shelf and opening a bottle are things a person does
+   standing in front of it; filling in a tasting note and reading what
+   contradicts itself are things done to the DATA. */
+function shelfToolsWalk(grid) {
+  const inv = el('button', 'btn btn-sm', 'Count the shelf');
+  inv.onclick = () => { closeModal(); inventoryScreen(); };
+  settingRow(grid, inv, 'A list in shelf order \u2014 by type, then by '
+    + 'distillery \u2014 so you walk the bottles rather than hunt. Select what '
+    + 'you find. Stop any time. It remembers where you were, and nothing is '
+    + 'retired until you finish the walk.');
+
+  const mk = el('button', 'btn btn-sm', 'Mark bottles open or sealed');
+  mk.onclick = () => { closeModal(); showBulkStatus(); };
+  settingRow(grid, mk, 'Select as many as you like, or the whole shelf at '
+    + 'once.');
 }
 
 /* WHAT YOU ALREADY HAVE: the levels, what the library can settle, and the jobs
@@ -51460,17 +51610,6 @@ function shelfToolsItself(grid, q) {
       + 'filed against what its name says, no strength no whiskey is bottled at. '
       + 'That is worth knowing rather than assuming.');
 
-  const inv = el('button', 'btn btn-sm', 'Count the shelf');
-  inv.onclick = () => { closeModal(); inventoryScreen(); };
-  settingRow(grid, inv, 'A list in shelf order \u2014 by type, then by '
-    + 'distillery \u2014 so you walk the bottles rather than hunt. Select what '
-    + 'you find. Stop any time. It remembers where you were, and nothing is '
-    + 'retired until you finish the walk.');
-
-  const mk = el('button', 'btn btn-sm', 'Mark bottles open or sealed');
-  mk.onclick = () => { closeModal(); showBulkStatus(); };
-  settingRow(grid, mk, 'Select as many as you like, or the whole shelf at '
-    + 'once.');
 }
 
 /* GETTING BOTTLES IN, by either road, and the check that reads what the road
@@ -51594,8 +51733,6 @@ function shelfToolsFilling(grid, q) {
       settingRow(grid, mb, 'Searches that set no filter and matched no bottle. Each one is something you expected to work.');
     }
   }
-
-  fillShotRow(grid);
 
   const enh = el('button', 'btn btn-sm btn-gold',
     q.length ? 'Fill in ' + q.length + ' '
@@ -51742,6 +51879,7 @@ async function fillOneBottle(p) {
   } catch (e) {
     appLog('fill failed for ' + p.name + ': ' + (e.message || e));
     out.kind = 'failed';
+    out.halt = !!e.stop;
     out.say = sayError(e).slice(0, 60);
     return out;
   }
@@ -51768,23 +51906,25 @@ async function autoFillShelf() {
   if (AUTO_FILLING || !FB.user || !S.lookupUrl) return;
   let q = [];
   try { q = shelfFillQueue(); } catch (e) { return; }
-  const batch = q.slice(0, L.autoCap(L.AUTO_FILL_MAX));
-  if (!batch.length) return;
+  if (!q.length) return;
   AUTO_FILLING = true;
   /* Said with its population, so the log can be read against one number. */
-  appLog('auto-fill: asking about ' + batch.length + ' of ' + q.length
-    + ' bottle(s) with no notes');
-  let wrote = 0;
+  appLog('auto-fill: asking about ' + q.length + ' bottle(s) with no notes');
+  let wrote = 0, asked = 0, why = 'the queue was emptied';
   try {
-    for (const b of batch) {
+    for (const b of q) {
+      asked++;
       const r = await fillOneBottle(b);
       if (r.kind === 'filled' || r.kept) wrote++;
-      /* A service that has stopped must not be asked the rest of the batch,
-         and neither must a shelf that is no longer the shelf. */
-      if (r.errored || r.kind === 'stale') break;
+      /* THREE THINGS END A RUN: a refusal that is about the run rather than
+         the bottle, a service that has stopped, and a shelf that is no longer
+         the shelf. */
+      if (r.halt) { why = r.say; break; }
+      if (r.errored) { why = 'the lookup stopped going through'; break; }
+      if (r.kind === 'stale') { why = 'the shelf was replaced'; break; }
     }
   } finally { AUTO_FILLING = false; }
-  appLog('auto-fill: filled ' + wrote + ' of ' + batch.length);
+  appLog('auto-fill: filled ' + wrote + ' of ' + asked + ' asked \u2014 ' + why);
   if (wrote) redrawShelfScreens();
 }
 
@@ -51873,6 +52013,12 @@ function showEnhance(queue) {
            service being down rather than five bottles nobody has heard of. */
         if (r.kind !== 'failed') errRun = r.errored ? errRun + 1 : 0;
         if (errRun >= 5) { stop = true; halted = true; }
+        /* AND WHEN THE REFUSAL IS ABOUT THE RUN there is nothing to count:
+           the day's ceiling, signed out and offline are each true of every
+           bottle left, and `failed` is the one kind errRun deliberately
+           skips - so without this the queue was asked in full and refused in
+           full, 62 times, with nothing spent and nothing said. */
+        if (r.halt) { stop = true; halted = true; note(p.name, r.say, false); }
         done++;
       }
       bar.textContent = L.fillSay({ done: done, total: queue.length,
@@ -52478,6 +52624,12 @@ async function askForCandidates(g, forceFresh, ctrl) {
            capped: false };
 }
 
+/* AN EMPTY ANSWER DOES NOT OFFER THE PRESS THAT JUST FAILED. The `finally`
+   below put Look further back whatever had happened, and L.emptyFindSay ended
+   "Look further tries again" - so a search that came back with nothing drew
+   the control that had found nothing beneath a sentence telling you to press
+   it, and pressing it found nothing again. `foundNothing` is read by that
+   finally; closing and reopening still asks. */
 function showCandidates(g) {
   // Sentence-cased: the ask is phrased for a search engine.
   openModal(L.sentenceCase(g.name), m => {
@@ -52620,6 +52772,7 @@ function showCandidates(g) {
           return;
         }
         res = vres;
+        find.hidden = false;
         CAND_CACHE[candKey(g)] = res;
         saveCands();
         S.askStats = L.recordAsk(S.askStats, g, res.bottles.length);
@@ -52643,7 +52796,6 @@ function showCandidates(g) {
         // Shown again once there is an answer, because a second look is a
         // different request from the first: you can see what came back.
         find.disabled = false;
-        find.hidden = false;
       }
     };
 
@@ -54801,8 +54953,11 @@ function sharingMast(box) {
   const seesMine = (SHARED && SHARED.out) || 0;
   /* A read that did not land must not be read out as a count of nought,
      which says "ask them to share back" to people who already have. */
-  mline.textContent = SHARED.unknown
-    ? 'Who shares with you did not load. Reopen the tab to try again.'
+  const why = L.shareWhy(SHARED.unknown, SHARED.loading);
+  mline.textContent = why
+    ? (why === 'loading'
+        ? 'Reading who shares with you\u2026'
+        : 'Who shares with you did not load. Reopen the tab to try again.')
     : canSee && seesMine
     ? 'You can see ' + canSee + (canSee === 1 ? ' shelf' : ' shelves')
       + ', and ' + seesMine + (seesMine === 1 ? ' person sees' : ' people see')
@@ -54875,10 +55030,12 @@ function buddyTiles(box, rows, names, mySet, circle) {
       open.appendChild(el('div', 'rc-n', '\u2014'));
       /* NOT LOADED IS NOT NOTHING BACK. Saying "nothing back yet" about a
          read that failed tells somebody their buddy stopped sharing. */
+      const w = L.shareWhy(SHARED.unknown, SHARED.loading);
       open.appendChild(el('div', 'rc-s', r.theyShare
         ? 'shelf on its way'
-        : (SHARED.unknown ? 'not loaded \u2014 reopen the tab'
-                          : 'nothing back yet')));
+        : w === 'loading' ? 'loading\u2026'
+        : w ? 'not loaded \u2014 reopen the tab'
+        : 'nothing back yet'));
     }
     open.setAttribute('aria-label', n
       ? r.name + ': ' + n.shelf + ' on their shelf, ' + n.both
@@ -54896,9 +55053,10 @@ function buddyTiles(box, rows, names, mySet, circle) {
        they have not shared, and muted where the read did not land - a red
        light is a claim about them and this app may only make it when it
        has heard from the database. */
-    const unk = !r.theyShare && SHARED.unknown;
-    const back = el('i', unk ? 'unk' : (r.theyShare ? 'on' : 'off'));
-    back.title = unk ? 'Not loaded \u2014 reopen the tab'
+    const lw = !r.theyShare && L.shareWhy(SHARED.unknown, SHARED.loading);
+    const back = el('i', lw ? 'unk' : (r.theyShare ? 'on' : 'off'));
+    back.title = lw === 'loading' ? 'Still reading who shares with you'
+      : lw ? 'Not loaded \u2014 reopen the tab'
       : (r.theyShare ? 'You see theirs' : 'You cannot see theirs');
     ctl.appendChild(back);
     if (!r.theyShare) {
@@ -56021,7 +56179,7 @@ function renderOffer(box) {
         .filter(x => L.sameName(x.name, r.name))[0];
       r.price = L.priceVerdict(money, {
         home: 'USD',
-        rate: S.fxRate,
+        rate: L.fxOf(S.fxRate),
         /* A price the listing itself stated, for a bottle the shelf has never
            met: the weakest of the three references, labeled as a guess. */
         typical: (!known && facts && facts.msrp) ? facts.msrp : null,
@@ -60124,33 +60282,40 @@ function pointPourButton(it, again) {
   return b;
 }
 
+/* A RATE IS ONE NUMBER AND A NUMBER NEEDS NO BUTTON. It had a Set beside it,
+   which is a second press for a field whose own sentence already reports what
+   it holds - so it commits on `change`, which fires on blur and on Enter and
+   never mid-keystroke, where "1." and "1.3" are not rates anybody meant. */
 function currencyRow(grid) {
-  const fxNow = S.fxRate && S.fxRate.n;
-  const say = (fxNow
-    ? 'One pound is ' + S.fxRate.n + ' dollars'
-      + (S.fxRate.at ? ', as you set it on ' + S.fxRate.at : '') + '.'
-      + (L.lookupDaysSince(S.fxRate.at, L.todayISO()) > 90
-          ? ' That is more than three months old \u2014 worth checking.' : '')
-    : 'Not set. A listing in pounds is shown in pounds and not compared '
-      + 'with your shelf.');
+  const fx = L.fxOf(S.fxRate);
+  const say = (fx.app
+      ? 'One pound is ' + fx.n + ' dollars \u2014 the app\'s figure, not '
+        + 'yours. Type a rate to replace it.'
+      : 'One pound is ' + fx.n + ' dollars'
+        + (fx.at ? ', as you set it on ' + fx.at : '') + '.')
+    + (L.lookupDaysSince(fx.at, L.todayISO()) > 90
+        ? ' That is more than three months old \u2014 worth checking.' : '');
   const fxRow = el('div', 'lookrow');
   fxRow.style.marginTop = '9px';
   const fxIn = el('input', 'field');
   fxIn.type = 'text';
   fxIn.inputMode = 'decimal';
   fxIn.placeholder = 'e.g. 1.27';
-  fxIn.value = fxNow ? String(S.fxRate.n) : '';
-  fxRow.appendChild(fxIn);
-  const fxSave = el('button', 'btn btn-sm', 'Set');
-  fxSave.onclick = () => {
+  fxIn.value = String(fx.n);
+  fxIn.setAttribute('aria-label', 'Dollars to one pound');
+  fxIn.onchange = () => {
     const v = parseFloat(fxIn.value);
-    if (!v || v <= 0 || v > 100) { toast('That is not a rate'); return; }
+    if (!v || v <= 0 || v > 100) {
+      toast('That is not a rate');
+      fxIn.value = String(L.fxOf(S.fxRate).n);
+      return;
+    }
     S.fxRate = { n: Math.round(v * 1000) / 1000, at: L.todayISO() };
     save_();
     renderSettings();
     toast('Rate set');
   };
-  fxRow.appendChild(fxSave);
+  fxRow.appendChild(fxIn);
   settingRow(grid, fxRow, say);
 }
 
@@ -65215,11 +65380,15 @@ function renderHistory(host, compact, withX) {
    tab can draw that direction too (cached when the buddies card loads it,
    so Home needs no fetch). `out` is its length rather than a second field,
    so the two can never disagree (rule 30d). */
-/* `unknown` is whether the who-shares-with-me read has actually landed.
-   It starts TRUE of nothing: before any read there is nothing to doubt,
-   and L.shareUnknown only raises it where we remember somebody. */
+/* `unknown` is whether the who-shares-with-me read has actually landed, and
+   it STARTS TRUE, because before a read has landed nothing is known. It used
+   to start false under a comment claiming "before any read there is nothing
+   to doubt" - which is false, and the comment was the only thing saying
+   otherwise: the rows are drawn from the OUTBOUND read, so a first run lists
+   every buddy while the inbound read is still in the air and drew all of them
+   as not sharing. L.shareUnknown then decides it for every later read. */
 const SHARED = { shelves: {}, granted: {}, names: {}, nudges: {},
-  loading: false, unknown: false,
+  loading: false, unknown: true,
                  loadAt: 0, outList: [], out: 0, outSig: null };
 
 // Shelves shared WITH you. Nobody's shelf is fetched until you ask, and the
@@ -69310,22 +69479,29 @@ function spendLookups(n) {
   return true;
 }
 
+/* A REFUSAL THAT IS ABOUT THE RUN, NOT THE BOTTLE. Offline, signed out and
+   the day's ceiling are all true of the next bottle too, so a caller working
+   through a queue must stop rather than ask again - and the flag is on the
+   ERROR rather than matched from its words, because a guard that reads prose
+   dies the day the prose is reworded. */
+function stopAsking(why) {
+  const e = new Error(why);
+  e.stop = true;
+  return Promise.reject(e);
+}
+
 function askLookup(name, ms, need) {
   // `need` lists the open gaps, so the service's web searches go on those;
   // optional. Offline is not a failed lookup, and it is the commonest reason
   // one fails (shops, basements), so it is said as itself, at once.
-  if (navigator.onLine === false) {
-    return Promise.reject(new Error('you are offline'));
-  }
+  if (navigator.onLine === false) return stopAsking('you are offline');
   /* Signed out is not a failed lookup either: refused before the day's
      tally is counted, so it costs nothing. */
-  if (!FB.user) return Promise.reject(new Error('signin'));
+  if (!FB.user) return stopAsking('signin');
   /* The day's ceiling: every lookup spends a real API key, and an import
      left running could spend a month's budget. Said as a limit, not a
      failure. */
-  if (!spendLookups(1)) {
-    return Promise.reject(new Error(L.LOOKUP_LIMIT_SAY));
-  }
+  if (!spendLookups(1)) return stopAsking(L.LOOKUP_LIMIT_SAY);
   /* Through the one door, like every other question this app asks. */
   /* The app's own answer to how long a lookup waits. It used to default
      to 30s while L.LOOKUP_MS said 45, so the label fill and the intake
@@ -72987,7 +73163,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.87</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.88</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

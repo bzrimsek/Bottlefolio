@@ -1094,7 +1094,7 @@ function step(n) {
         const lbl = body ? [...body.querySelectorAll('.portlabel, h3')]
           .map(e => e.textContent.trim()) : [];
         return { on: (scr && scr.id) || '?', tab: S.settingsTab,
-                 manage: lbl.indexOf('Jobs') };
+                 manage: lbl.indexOf('Your data and the library') };
       });
       if (where.on !== 'scr-settings') {
         failures.push('shelf: settings landed on ' + where.on
@@ -1105,7 +1105,7 @@ function step(n) {
           + ' tab, not Shelf');
       }
       if (where.manage < 0) {
-        failures.push('shelf: the Shelf tab drew no Jobs card, so the '
+        failures.push('shelf: the Shelf tab drew no data card, so the '
           + 'gear reached the page and not the tools');
       }
       const threw = await page.evaluate(() =>
@@ -1142,8 +1142,12 @@ function step(n) {
       const byType = at(p => !p.fin && (L.liquidColour(p) || {}).from === 'type');
       const neither = at(p => !L.liquidColour(p));
       if (!withCask || !byType || !neither) return null;
+      /* THE COLOUR MOVED OUT OF THE CASK ROW and into the fact boxes, where
+         it sits beside the type and the proof - it is drawn for a bottling
+         with no cask at all, so the cask row was never its home. .huebox is
+         named for the thing rather than for the grid track it takes. */
       const read = () => {
-        const row = document.querySelector('#detailBody .caskhue');
+        const row = document.querySelector('#detailBody .huebox');
         const chip = row ? row.querySelector('.huechip') : null;
         return { words: row ? row.textContent.toLowerCase() : '', chip: chip,
           drawn: !!chip };
@@ -1173,7 +1177,10 @@ function step(n) {
       out.typeSaid = r.words.indexOf('typical of') >= 0;
       /* AND IT MUST NOT CLAIM A LABEL IT NEVER READ. Those words belong to a
          stated cask and the block prints them for one. */
-      out.typeQuiet = (document.querySelector('#detailBody .caskblock')
+      /* ANYWHERE ON THE PAGE, not just in the cask block: a bottling with no
+         cask draws no cask block at all, so reading one would be a check that
+         cannot fail. */
+      out.typeQuiet = (document.querySelector('#detailBody')
         || { textContent: '' }).textContent.indexOf('read from the label') < 0;
       showBottle(neither);
       out.neitherQuiet = !document.querySelector('#detailBody .huechip');
@@ -3677,7 +3684,7 @@ function step(n) {
        publishes your wish list, which is about the bottles. Its own card
        because it is a LIST rather than a control, and folding a list into
        one of the three above is what made the old first card a catch-all. */
-    const want = 'Settings | Jobs | Files and starting over | Gift links';
+    const want = 'Gift links | Settings | Your bottles | Your data and the library | Files and starting over';
     [['with a shelf', r.withShelf], ['with no shelf', r.empty]].forEach(
       ([when, got]) => {
         if (got !== want) {
