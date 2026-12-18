@@ -262,7 +262,7 @@ check locally is worth removing: it teaches you to ignore red.
 python3 audit.py index.html  # the named lock matches index.html
 node killer-bs-test.js    # 10,058 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 175 wiring checks, incl. rules copied twice
+node consistency.js       # 176 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -1904,7 +1904,16 @@ margin and 1100 is the app-UI end of the usual 1100-1280.
 
 - **EVERY PASS HERE RUNS AT 1024 OR 390, AND THE CAP IS WIDER THAN BOTH**,
   so the one width at which it does anything was measured by nothing: raise
-  it, lower it or lose it and all 513 checks stayed green. The new check
+  it, lower it or lose it and all 529 checks — **and the map's own labels joined on 2026-12-18**, which
+  no pass here had ever measured: the only map row draws the WORLD, where
+  no distillery name is painted at all, so a zoomed map is its own screen.
+  It found every name at **1.03:1 at night** — `--ink` over a land drawn
+  the same cream in both themes — and the walk itself was wrong twice
+  over: it read `color` on SVG text, where the paint is `fill`, and
+  `groundFor` climbed past the land, a painted SIBLING, to the card behind
+  the whole screen. A count is grounded on its own pin and a name on the
+  land; the mutant that puts `--ink` back now reds the zoomed map and used
+  to pass stayed green. The new check
   draws one screen at the cap plus 400 and asks four things - the screen is
   the cap, the nav is the cap, both are centred, and the page does not
   scroll sideways.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.97  Build 2026-12-18 11:12 AM ET
+     Version : v2.10.98  Build 2026-12-18 11:40 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.98  2026-12-18  The shared library node is bounded, the map's names are readable at night, and seven rows that were wearing the browser's own chrome are controls…
 // v2.10.97  2026-12-18  An empty stretch is described once, a stalled sign-in no longer says where your shelf lives, and the guest picker counts what it counts.
 // v2.10.96  2026-12-18  The cask is matched by family, and two screens stopped saying what is not so.
 // v2.10.95  2026-12-18  Four screens said something that was not so, and three of them were a number counted through the wrong door.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.91  2026-12-18  Two controls stop stretching on a desktop.
 // v2.10.90  2026-12-18  Three screens use the width they are given.
 // v2.10.89  2026-12-18  The bottle page states its short facts as one grid of framed cells rather than two that sized themselves apart.
-// v2.10.88  2026-12-18  Seven fixes in one build, five of them things that were visible on a screen and measured by nothing.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3163,8 +3163,18 @@ button.mapwrap:hover{border-color:var(--gold)}
 .pin{cursor:pointer}
 .pin circle{stroke:#FFFCF6;stroke-width:.9;vector-effect:non-scaling-stroke}
 .pin .hit{fill:none;stroke:none;pointer-events:all}
-.pin text{font-family:'Archivo',sans-serif;fill:var(--ink);
-  paint-order:stroke;stroke:#F2EDE3;stroke-width:2.4px;stroke-linejoin:round;
+/* A DISTILLERY'S NAME IS CHROME, NOT INK. The land is drawn the same cream
+   in both themes - the map is a light illustration by decision - and --ink
+   FLIPS, so every name on it was near-white on cream at night: 1.03:1,
+   measured, which is a label nobody can read on any zoomed map after dark.
+   The same fault the zoom buttons' glyph had, and the reason that glyph is
+   --ink-ground: ink flips at night and chrome does not. 14.67 by day and
+   11.95 at night.
+   AND THE HALO IS THE LAND'S OWN CREAM. It was #F2EDE3, the paper of the
+   palette the app had BEFORE the repaint, carried here and nowhere else -
+   a colour with nothing left to follow from. */
+.pin text{font-family:'Archivo',sans-serif;fill:var(--ink-ground);
+  paint-order:stroke;stroke:#FFFCF6;stroke-width:2.4px;stroke-linejoin:round;
   vector-effect:non-scaling-stroke}
 .pin.dim circle{opacity:.22} .pin.dim text{opacity:.28}
 .mapctl{position:absolute;right:9px;top:9px;display:flex;flex-direction:column;gap:4px}
@@ -3430,10 +3440,18 @@ a.tocchip{border:1px solid var(--edge);border-radius:var(--radius);
 }
 .portrait .portsteps{margin-top:12px;padding-top:11px;
   border-top:1px solid var(--line)}
-.portrait .portstep{font-size:14px;line-height:1.45;color:var(--ink);
+/* A STEP IS A BUTTON WHEREVER IT IS DRAWN, and this was written only as
+   .portrait .portstep - so Seven to pour, which has no portrait above it,
+   got NONE of it: a bare <button> wearing the browser's own chrome, a
+   #F0F0F0 card with black text in both themes, shrink-to-fit so seven rows
+   staggered to seven different widths. What a bare element already paints
+   is not nothing, it is the UA stylesheet's value - the same fault .find
+   had as a <button> and .field had under font:inherit. The base carries
+   the control; .portrait keeps only what is about a portrait. */
+.portstep{font-size:14px;line-height:1.45;color:var(--ink);
   margin-top:6px;display:block;width:100%;text-align:left;
   background:none;border:0;padding:4px 0;cursor:pointer}
-.portrait .portstep:active{color:var(--gold)}
+.portstep:active{color:var(--gold)}
 .portrait .portline{font-size:14px;line-height:1.45;color:var(--ink);
   padding-left:11px;border-left:2px solid var(--line)}
 @media (min-width:700px){ .portrait .porttitle{font-size:34px} }
@@ -3481,10 +3499,20 @@ a.tocchip{border:1px solid var(--edge);border-radius:var(--radius);
    pin's radius is, so it is measured against its own rule in shots.js
    rather than a flat 44 - the spine stands 170px tall, so the target is a
    thumb's width by four times it. */
-/* The shelf break: a full-width item of no height, so the bar stands on its
-   own board. flex-basis rather than width, which a flex item ignores here. */
-.tiles.books > .brk{flex:0 0 100%;height:0}
-.tiles.books > .tile{background:none;border:0;padding:0;box-shadow:none;
+/* THE BAR IS ONE ITEM, so it breaks where whisky stops and only when a
+   break is needed. A zero-height full-width item broke the row ALWAYS, so
+   the bar stood on a board of its own even on a wide page with room beside
+   the whisky - measured at 1100px: the whisky used 583 of 1066 and the
+   seven bar books want 350. As a single flex item the bar sits beside the
+   whisky when it fits and moves whole when it does not, which puts the
+   break in the same place without forcing one. It wraps inside itself only
+   if it is wider than the shelf. */
+.tiles.books > .bookgroup{display:flex;flex-wrap:wrap;align-items:flex-end}
+/* A DESCENDANT, NOT A CHILD. The bar is drawn into a group of its own so
+   it can wrap whole, and a > selector stops reaching the tiles inside it -
+   which left them with none of this and the group measuring 529px where
+   its books want 350. */
+.tiles.books .tile{background:none;border:0;padding:0;box-shadow:none;
   height:calc(var(--row) * 1px * var(--scale));
   display:flex;align-items:flex-end;justify-content:center}
 .tiles.books .bk{display:flex;flex-direction:column;justify-content:space-between;
@@ -4280,8 +4308,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.97';
-const BUILD_TIME  = '2026-12-18 11:12 AM ET';
+const APP_VERSION = '2.10.98';
+const BUILD_TIME  = '2026-12-18 11:40 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -45162,14 +45190,16 @@ function isFav(k) {
 
 
 
-/* THE WHOLE SHELF OF BOOKS, broken where the engine says. A zero-height
-   full-width item is how a flex row is broken; which tile begins the bar is
-   L.shelfTypeTiles's answer, not this screen's. */
+/* THE WHOLE SHELF OF BOOKS, broken where the engine says. The bar is drawn
+   into a group of its own so it wraps whole rather than being forced onto a
+   board of its own; which tile begins the bar is L.shelfTypeTiles's answer,
+   not this screen's. */
 function bookShelf(tiles) {
   const row = el('div', 'tiles books');
+  let into = row;
   tiles.forEach(spec => {
-    if (spec.brk) row.appendChild(el('div', 'brk'));
-    row.appendChild(bookTile(spec));
+    if (spec.brk) { into = el('div', 'bookgroup'); row.appendChild(into); }
+    into.appendChild(bookTile(spec));
   });
   return row;
 }
@@ -73441,7 +73471,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.97</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.98</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -115,6 +115,12 @@ const SCREENS = [
   ['guide', 'renderGuide', 'scr-guide', null, null, 'said'],
   ['log', 'drawHistTab', 'scr-pour', 'history'],
   ['map', 'renderMap', 'scr-map'],
+  /* AND THE ZOOMED MAP IS A SECOND SCREEN. The world view draws COUNTRY
+     pins and no distillery NAMES at all - measured, 0 of them - so the one
+     text this app paints on its own artwork was measured by nothing, and
+     every name on a zoomed map was 1.03:1 at night. A screen is measured
+     at the zoom it is read at. */
+  ['mapzoom', 'renderMap', 'scr-map', null, null, 'zoomed'],
   ['info', 'renderReference', 'scr-ref'],
   ['settings', 'renderSettings', 'scr-settings'],
   ['library', 'renderLibraryScreen', 'scr-library'],
@@ -597,6 +603,18 @@ async function drawScreen(p, entry) {
           });
           LINEUP.past = 'me:1000';
         }
+      } else if (set === 'zoomed') {
+        /* THE MAP, OPENED ON A COUNTRY, the way pressing its chip opens it:
+           L.viewFor for the box and a cleared detail set so the geometry
+           catches up. Written any other way the pins stay the world's and
+           no name is drawn - which is how this screen came to be measured
+           at a zoom that has no labels on it. */
+        const places = L.mapPlaces(S.catalog, MAPDATA, S.bottles, null);
+        const open = places.filter(x => x.opens)[0];
+        if (!open) return 'SETUP found no country that opens';
+        M.at = open.opens;
+        M.view = L.viewFor(open, M.full);
+        M.detail = null;
       } else if (set && set !== 'payout') {
         return 'SETUP unknown: ' + set;
       }
@@ -667,6 +685,18 @@ async function drawScreen(p, entry) {
         if (t.length !== 4) {
           return 'SETUP drew ' + t.length + ' tab(s), wanted All, two '
             + 'circles and the plus';
+        }
+      }
+      /* AND THE ZOOM MUST HAVE DRAWN NAMES. A map that stayed on the world
+         answers every question below while measuring the screen above it,
+         which is the fixture-proves-nothing fault this row exists to fix. */
+      if (set === 'zoomed') {
+        const named = [...document.querySelectorAll('#scr-map svg .pin text')]
+          .filter(t => t.getClientRects().length
+            && !/^[0-9]+$/.test((t.textContent || '').trim()));
+        if (named.length < 3) {
+          return 'SETUP drew ' + named.length + ' distillery name(s), '
+            + 'wanted at least 3';
         }
       }
       if (set === 'payout') {
@@ -991,10 +1021,23 @@ if (require.main === module) (async () => {
           && getComputedStyle(n).writingMode.indexOf('vertical') === 0) {
         sliders.push(n); return;
       }
-      if (n.parentElement && n.parentElement.classList
-          && n.parentElement.classList.contains('books')) {
-        spines.push(n); return;
-      }
+      /* A SPINE IS ANY TILE INSIDE THE SHELF OF BOOKS, not a direct child
+         of it. The bar is drawn into a group of its own so it wraps whole,
+         and reading the parent alone stopped seeing those seven as spines -
+         which put them under the flat 44px floor a spine is exempt from. */
+      if (n.closest && n.closest('.tiles.books')) { spines.push(n); return; }
+      /* AND A MAP PIN IS MEASURED AGAINST L.tapRadius, which runs below and
+         knows what room a pin has. The flat floor had never met a crowded
+         one: the world draws eight pins with space around them, so this
+         only shows at the zoom where a house sits beside its neighbour. */
+      if (n.closest && n.closest('#map .pin')) return;
+      /* AND A COUNTRY'S SHAPE IS ITS GEOGRAPHY. A state is drawn from the
+         map's own polygon, so it cannot be grown to meet a floor the way a
+         button can - and a tap on the land is answered by L.nearestPin
+         within L.LAND_TAP rather than by the polygon itself, so the target
+         somebody aims at is that radius and is measured as a pin. Rhode
+         Island is 4.8x16px and always will be. */
+      if (n.closest && n.closest('#map') && n.tagName === 'path') return;
       /* A HAIR'S TOLERANCE, NOT A ROUNDING. A browser lays out in
          fractions and a box of 43.99px is a 44px control. Rounding to the
          nearest integer excuses anything from 43.5 up, which is not a
@@ -1230,7 +1273,18 @@ if (require.main === module) (async () => {
          box is not one of its items. */
       const shows = k => (k.textContent || '').trim()
         || k.querySelector('img, svg, canvas');
-      const kids = [...row.children].filter(k => seen(k) && shows(k));
+      /* A GROUP IS OPENED, NOT COUNTED AS ONE CHILD. The shelf of books
+         draws the bar into a group so it wraps whole, and reading the
+         row's children alone made that group ONE item 193px wide beside
+         28px books - which this check then reported as a book landing
+         alone, about the one break the shelf makes on purpose. The
+         question is whether the BOOKS wrap evenly, so the group's own
+         children are the children. */
+      const kids = [...row.children]
+        .reduce((out, k) => out.concat(
+          k.classList && k.classList.contains('bookgroup')
+            ? [...k.children] : [k]), [])
+        .filter(k => seen(k) && shows(k));
       if (kids.length < 4) return;
       /* AND ONLY A ROW OF PEERS. Both faults this was written for are rows
          of ONE kind of thing - ten type chips, sixteen books - where one
@@ -1374,6 +1428,31 @@ if (require.main === module) (async () => {
       return out;
     };
     const groundFor = el => {
+      /* WHAT A LABEL ON THE MAP STANDS ON IS THE LAND, and the land is a
+         painted SIBLING rather than an ancestor - so climbing from a
+         distillery's name walked straight past the cream it is drawn on
+         and reported the CARD behind the whole screen. Every name on the
+         map was therefore measured against a ground it never touches, in
+         both themes, which is why --ink flipping to near-white on cream
+         (1.03:1, photographed) passed every check here. The land's own
+         computed fill is read rather than typed, so a repaint of the map
+         moves this with it. */
+      if (el && el.closest && el.closest('#map')) {
+        /* A COUNT STANDS ON ITS OWN PIN and a name stands on the land -
+           two different grounds inside one drawing, so the pin is asked
+           first. Reading the land for both reported the white count as
+           1.03:1 on cream, which is a mark nobody can see reported about
+           a mark anybody can. */
+        const pin = el.closest('.pin');
+        const dot = pin && pin.querySelector('circle');
+        const pf = dot && solid(getComputedStyle(dot).fill);
+        if (pf && el.getAttribute && el.getAttribute('class') === 'cnt') {
+          return [pf];
+        }
+        const land = document.querySelector('#map .land');
+        const lf = land && solid(getComputedStyle(land).fill);
+        if (lf) return [lf];
+      }
       let n = el;
       while (n && n !== document.documentElement) {
         const cs = getComputedStyle(n);
@@ -1420,7 +1499,13 @@ if (require.main === module) (async () => {
       const el = tn.parentElement;
       if (!el || !seen(el)) continue;
       const cs = getComputedStyle(el);
-      const fg = solid(cs.color);
+      /* SVG TEXT IS PAINTED BY `fill`, NOT `color`. A <text> inherits the
+         page's `color` and ignores it, so every label on the map was
+         measured as the INK OF THE PAGE - which flips - while the paint
+         the reader sees comes from the stylesheet's fill. The mirror of
+         the rule this file already keeps for HTML, where a `fill` of
+         rgb(0,0,0) is the property's initial value and means nothing. */
+      const fg = solid(el.ownerSVGElement ? cs.fill : cs.color);
       if (!fg) continue;
       const grounds = groundFor(el);
       if (!grounds) { unread++; continue; }
@@ -2066,7 +2151,7 @@ if (require.main === module) (async () => {
     if (m.pins && m.pins.length) {
       bad(name + ' gives every pin the biggest target it can',
         m.pins.join(String.fromCharCode(10)));
-    } else if (name === 'map') {
+    } else if (name === 'map' || name === 'mapzoom') {
       ok(name + ' gives every pin the biggest target it can');
     }
 

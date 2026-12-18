@@ -6345,6 +6345,71 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('the map headline is given the tables it counts with', bad);
 }
 
+/* EVERY CHILD OF shared IS BOUNDED, AND EVERY BOUND IS STILL USED.
+ *
+ * shared carries the library, and every signed-in account READS it. It had
+ * a .read and a .write and nothing else: an admin could put any child, of
+ * any shape and any size, under it, and every device fetched it. It is
+ * the last of the three nodes this paper has called out since the forty
+ * read and write rules were counted; view/$uid and diagnostics/$uid were
+ * closed first.
+ *
+ * The SET of children is bounded and the shape inside each is left free,
+ * which is the same bargain those two struck - a shape rule on a node that
+ * changes with every feature would break weekly. The names were read off
+ * the code AND off the live node before the bound shipped, because a bound
+ * written from a partial reading is the slug cap that refused 45 writes in
+ * a day: seven children in the code, the same seven live.
+ *
+ * There is no single writer to read the list off, the way view/$uid reads
+ * fbBuildShared - the writers are the admin page, the intake, the fill and
+ * the monthly reference job - so this check is what stops the two drifting:
+ * a path the code names and the rules do not bound fails, and so does a
+ * bound nobody uses. */
+{
+  const bad = [];
+  const rules = JSON.parse(fs.readFileSync(
+    __dirname + '/firebase-rules.json', 'utf8'));
+  const sh = ((((rules.rules || {})['bz-apps'] || {}).whisky || {}).shared) || {};
+  const bound = Object.keys(sh)
+    .filter(k => k[0] !== '.' && k !== '$other');
+  if (!bound.length) bad.push('the shared node bounds no child at all');
+  if (!sh.$other || sh.$other['.validate'] !== 'false') {
+    bad.push('shared takes a child nobody named: $other is not refused');
+  }
+  const cat = sh.catalog || {};
+  if (!cat.$other || cat.$other['.validate'] !== 'false') {
+    bad.push('shared/catalog takes a child nobody named');
+  }
+  if (!(sh.stamp || {})['.validate']) {
+    bad.push('shared/stamp takes any shape at all');
+  }
+  /* The project's own files, which is where a new child is named first. */
+  const FILES = ['index.html', 'admin.html', 'intake.js', 'libfill.js',
+    'refdata.js', 'livescan.js', 'snapshot.js'];
+  const text = FILES.filter(f => fs.existsSync(__dirname + '/' + f))
+    .map(f => fs.readFileSync(__dirname + '/' + f, 'utf8')).join('\n');
+  const named = {};
+  let m;
+  const direct = /shared\/([a-zA-Z]+)/g;
+  while ((m = direct.exec(text))) named[m[1]] = 1;
+  const viaConst = /SHARED \+ '\/([a-zA-Z]+)/g;
+  while ((m = viaConst.exec(text))) named[m[1]] = 1;
+  Object.keys(named).forEach(k => {
+    if (bound.indexOf(k) < 0) {
+      bad.push('the code writes shared/' + k + ' and the rules bound no '
+        + 'such child, so the database refuses it');
+    }
+  });
+  /* AND A BOUND THAT STOPPED BEING NEEDED IS A FAULT OF ITS OWN. `stamp`
+     is written as a field of the update rather than by path, so it is
+     named here rather than found by the scan. */
+  bound.filter(k => k !== 'stamp' && !named[k]).forEach(k => {
+    bad.push('the rules bound shared/' + k + ' and nothing names it');
+  });
+  check('every child of the shared library node is bounded, and used', bad);
+}
+
 /* THE SHELF FILLS ITSELF IN, AND THE CALL SITE IS WHERE NO ASSERTION REACHES.
    The engine holds the cap and the suite tests it; whether anything ever ASKS
    is screen code, and this app has put the same bug back three builds running

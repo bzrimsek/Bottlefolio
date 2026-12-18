@@ -116,7 +116,8 @@
         "shared": {
           ".read": "auth != null",
           "stamp": {
-            ".write": "auth != null && root.child('bz-apps/whisky/admins').child(auth.uid).exists()"
+            ".write": "auth != null && root.child('bz-apps/whisky/admins').child(auth.uid).exists()",
+            ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 60000"
           },
           "catalog": {
             "products": {
@@ -131,9 +132,21 @@
               },
               ".indexOn": "at"
             },
-            ".write": "auth != null && root.child('bz-apps/whisky/admins').child(auth.uid).exists()"
+            ".write": "auth != null && root.child('bz-apps/whisky/admins').child(auth.uid).exists()",
+            "fillLedger": {},
+            "$other": {
+              ".validate": "false"
+            }
           },
-          ".write": "auth != null && root.child('bz-apps/whisky/admins').child(auth.uid).exists()"
+          ".write": "auth != null && root.child('bz-apps/whisky/admins').child(auth.uid).exists()",
+          "removed": {},
+          "renamed": {},
+          "reviewed": {},
+          "intake": {},
+          "ref": {},
+          "$other": {
+            ".validate": "false"
+          }
         },
         "view": {
           "$uid": {
