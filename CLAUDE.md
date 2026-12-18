@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,028 assertions
+node killer-bs-test.js    # 10,033 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 170 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -3964,6 +3964,36 @@ note. State the population before building the thing (13d).
   as a sleep when the thing never happens. Reproduced locally with
   `SYNC_FROM=13 SYNC_TO=0`, which is exactly the slice `gate.py` runs, rather
   than by pushing again to find out.
+
+**AN EMPTY STRING IS NOT A CHOICE, AND THE MERGE ASKED THAT TWICE**
+(2026-12-17, a migrating user reporting that his screen name had to be
+entered again). `fbLoadAfterWipeCheck` asks two questions - does the ACCOUNT
+hold anything, and has THIS DEVICE set this key - and the two disagreed about
+`''` for as long as both existed. The first read it as nothing
+(`v === null || v === undefined || v === ''`); the second read it as something
+somebody chose (`S[k] === null || S[k] === undefined`). So a fresh install
+that won the comparison kept its empty `displayName` and pushed it over the
+account's real one, and the person was asked for their name again.
+
+- **ONE RULE WRITTEN TWICE, TEN LINES APART, which is the fault 30d exists
+  for** - and the honest version was already there, in the function that
+  needed it less. `L.saidNothing` is the door and `consistency.js` fails a
+  third empty-string test written inside that merge; two mutants, one per
+  way back.
+- **IT IS NOT A TRUTHINESS TEST.** A rate of 0 and a switch turned off are
+  both choices and must survive a merge; only null, undefined and the empty
+  string are what a field nobody has filled in holds.
+- **AND NOTHING ON ANY SCREEN COULD SHOW IT.** `buddyName` reads
+  `view/<uid>/name`, which was still right, so the account carried a blank
+  name while every chip, sheet and history row said the real one - visible
+  only on a device that had to read the account to find out. Measured on the
+  live accounts: **2 of 7**. Found by reading the database, not the code.
+- **AND A MIGRATION IS WHAT MAKES AN UNPUSHED CHANGE PERMANENT.** The same
+  user's second report, a bottle added the night before, was not this bug:
+  his account's log held lines on 12/13 and 12/17 and none in between, and
+  the shelf held 70 bottles with none unreachable. Whatever was only in the
+  old origin's storage went when the app was deleted. Anyone moving origins
+  opens the OLD icon first and lets it sync.
 
 **A passing build can still lie.** Every check in this project proved
 that the code RUNS. On 2026-09-15 two screens said false things with all

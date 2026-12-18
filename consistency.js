@@ -5199,7 +5199,8 @@ check('no fixed svg id is emitted by a repeated drawing',
             + 'diagnostic, which fbPushDiag never sends')));
     check('and its caps sit above what the app sends',
       [].concat(
-        [['why', 'DIAG_WHY_MAX'], ['text', 'DIAG_TEXT_MAX']].map(pair => {
+        [['why', 'DIAG_WHY_MAX'], ['text', 'DIAG_TEXT_MAX'],
+         ['origin', 'DIAG_ORIGIN_MAX']].map(pair => {
           const cap = capOf(pair[0]);
           return cap === null
             ? 'firebase-rules.json has no `' + pair[0] + '` cap this check '
@@ -5940,8 +5941,8 @@ check('no fixed svg id is emitted by a repeated drawing',
     shopAnswer: 243,
     renderGaps: 170,
     renderShelfCharts: 163,
-    renderUsers: 152,
     showCandidates: 145,
+    renderUsers: 138,
     awayLookingCard: 128,
     libraryAudit: 128,
     renderOffer: 128,

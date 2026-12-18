@@ -459,7 +459,14 @@ async function suite(env) {
      field nobody named and a report of any size. */
   await check('a diagnostic may carry everything the app sends', 'ok',
     () => set(r('alice', 'diagnostics/alice'),
-      { at: at(), version: '2.10.73', why: 'threw', text: 'a short report' }));
+      { at: at(), version: '2.10.73', why: 'threw', text: 'a short report',
+        origin: 'https://bottlefolio.app' }));
+  /* THE ORIGIN IS BOUND LIKE THE REST. It joined on 2026-12-18, so that a
+     device still installed at the old address can be seen - the one question
+     only the device can answer, since a copy there cannot update itself. */
+  await check('an origin longer than the cap is refused', 'refused',
+    () => set(r('alice', 'diagnostics/alice'),
+      { at: at(), origin: 'x'.repeat(221) }));
   await check('a diagnostic refuses a field nobody named', 'refused',
     () => set(r('alice', 'diagnostics/alice'),
       { at: at(), text: 'a short report', shelf: 'anything at all' }));

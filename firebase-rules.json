@@ -304,6 +304,9 @@
             "text": {
               ".validate": "newData.isString() && newData.val().length <= 70000"
             },
+            "origin": {
+              ".validate": "newData.isString() && newData.val().length <= 220"
+            },
             "$other": {
               ".validate": false
             }

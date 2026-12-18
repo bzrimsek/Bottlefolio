@@ -964,6 +964,33 @@ function renderPeople() {
   renderUsers(box);
 }
 
+/* A PERSON'S NAME AND THE MARKS ON IT. A tag is seen without reading, on
+   the row an admin scans for whoever reported a problem: which build they
+   are on when it is not this one, whether a report is waiting, whether their
+   device has ever published at all, and WHICH SITE they are running from -
+   the app moved to its own domain and a copy installed at the old address
+   can never update itself, so that last one is the only way to see who has
+   still to move. Its own function because renderUsers is at its ceiling and
+   the ceiling does not go up (30f). */
+function personName(pn) {
+  const nm = el('div', 'nm', pn.name || '(no name)');
+  const mine = pn.uid === A.user.uid;
+  if (mine) nm.appendChild(el('span', 'pourtag blend', 'you'));
+  if (pn.version && pn.version !== A.version) {
+    nm.appendChild(el('span', 'pourtag wish', 'v' + pn.version));
+  }
+  if (pn.hasDiag) nm.appendChild(el('span', 'pourtag', 'diag'));
+  const elsewhere = A.L.originSay((PEOPLE_DIAGS[pn.uid] || {}).origin,
+    location.origin);
+  if (elsewhere) nm.appendChild(el('span', 'pourtag bad', elsewhere));
+  /* And a person whose device has never published says so, rather than
+     leaving a gap. */
+  if (!pn.hasDiag && !mine) {
+    nm.appendChild(el('span', 'pourtag quiet', 'no report'));
+  }
+  return nm;
+}
+
 function renderUsers(box) {
   /* ONE CARD, REDRAWN IN PLACE: always directly after the People heading,
      which cannot be wrong however late anything arrives. */
@@ -1062,23 +1089,7 @@ function renderUsers(box) {
     people.forEach(pn => {
       const item = el('div', 'item');
       const left = el('div');
-      const nm = el('div', 'nm', pn.name || '(no name)');
-      if (pn.uid === A.user.uid) {
-        nm.appendChild(el('span', 'pourtag blend', 'you'));
-      }
-      if (pn.version && pn.version !== A.version) {
-        nm.appendChild(el('span', 'pourtag wish', 'v' + pn.version));
-      }
-      /* A MARK ON THE NAME (BZ): a tag is seen without reading, on the row an
-         admin scans for whoever reported a problem. */
-      if (pn.hasDiag) {
-        nm.appendChild(el('span', 'pourtag', 'diag'));
-      }
-      /* And a person whose device has never published says so, rather than
-         leaving a gap. */
-      if (!pn.hasDiag && pn.uid !== A.user.uid) {
-        nm.appendChild(el('span', 'pourtag quiet', 'no report'));
-      }
+      const nm = personName(pn);
       left.appendChild(nm);
       /* Shelf size, last visit, sharing direction, diagnostic: one line. */
       left.appendChild(el('div', 'sub', A.L.peopleLine(pn)));

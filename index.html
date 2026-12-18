@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.86  Build 2026-12-17 08:54 PM ET
+     Version : v2.10.87  Build 2026-12-17 09:17 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.87  2026-12-17  A device now publishes which site it is running from, and the admin People row says so when it is not this one.
 // v2.10.86  2026-12-17  A fresh install could push its blank display name over the account's real one, which is why a migrating user was asked for his screen name again.
 // v2.10.85  2026-12-17  The Shelf tab is three cards instead of six, and How much is left is a switch rather than a button that said its own state.
 // v2.10.84  2026-12-17  One bottling is one question in the offers queue.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.80  2026-12-15  The pouring papers are built as a real PDF on a device that cannot print.
 // v2.10.79  2026-12-15  The pouring papers carry their own Print and their own way back, inside the printed document.
 // v2.10.78  2026-12-15  The pouring papers print from the app itself, with no second window to be stranded in.
-// v2.10.77  2026-12-15  Two pours of one bottle read as eight.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4155,8 +4155,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.86';
-const BUILD_TIME  = '2026-12-17 08:54 PM ET';
+const APP_VERSION = '2.10.87';
+const BUILD_TIME  = '2026-12-17 09:17 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -17498,6 +17498,24 @@ L.peopleRows = function (opts) {
 /* What one row says. Shelf size and last-seen wording come from
    L.adminPersonLine, so two screens never describe one person differently;
    this adds only which way sharing runs and whether a diagnostic waits. */
+/* The host out of an address, for comparing one site with another. */
+L.originHost = function (u) {
+  const m = String(u || '').match(/^[a-z][a-z0-9+.-]*:\/\/([^\/?#]+)/i);
+  return m ? m[1].toLowerCase() : '';
+};
+
+/* WHERE A DEVICE IS RUNNING, said only when it is somewhere else. The page
+   asking is the one that moved, so it compares against ITSELF rather than
+   against an address written here - this app already names its address in
+   twelve places and a thirteenth is one more to move. Nothing known and
+   nothing different both answer null, because a tag that appears on every
+   row says nothing. */
+L.originSay = function (origin, here) {
+  const them = L.originHost(origin);
+  if (!them) return null;
+  return them === L.originHost(here) ? null : 'on ' + them;
+};
+
 L.peopleLine = function (r) {
   if (!r) return '';
   const bits = [];
@@ -17509,6 +17527,8 @@ L.peopleLine = function (r) {
   else if (r.theySeeYours === false && r.youSeeTheirs === false) {
     bits.push('no sharing');
   }
+  const where = L.originSay(r.origin, r.hereOrigin);
+  if (where) bits.push(where);
   if (r.hasDiag) bits.push('diagnostic waiting');
   return bits.join(' · ');
 };
@@ -42710,6 +42730,14 @@ L.NAME_MAX = 24;
 // read. The rules' own caps sit ABOVE these rather than exactly on them, the
 // discipline L.INV_CAP has: a cap below what the app sends refuses the write
 // and tells nobody why.
+/* WHICH SITE THE DEVICE IS RUNNING FROM. Published with the diagnostic
+   because the app moved to its own domain on 2026-12-17 and an installed
+   copy at the old address cannot update itself - the old origin redirects,
+   and a browser refuses a service worker script that comes back as a
+   redirect. So who has moved is a question only the device can answer, and
+   it was being read out of the log by matching prose, which is a guard that
+   dies the day the prose is reworded. */
+L.DIAG_ORIGIN_MAX = 200;
 L.DIAG_WHY_MAX = 40;
 L.DIAG_TEXT_MAX = 60000;
 
@@ -70785,6 +70813,8 @@ function fbPushDiag(why) {
         at: Date.now(),
         version: APP_VERSION,
         why: String(why || 'boot').slice(0, L.DIAG_WHY_MAX),
+        origin: String((location && location.origin) || '')
+          .slice(0, L.DIAG_ORIGIN_MAX),
         /* Capped hard. The tail is the useful end of a log. */
         text: text.length > L.DIAG_TEXT_MAX
           ? text.slice(-L.DIAG_TEXT_MAX) : text
@@ -72957,7 +72987,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.86</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.87</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -15062,6 +15062,31 @@ sec('§200 a first load may not replace newer local work');
      used to read it as a choice, so a fresh install kept its blank name and
      pushed it over the account's. A 0 and a false ARE choices and must
      survive, which is why this is not a truthiness test. */
+  /* WHERE A DEVICE IS RUNNING. The app moved to its own domain and a copy
+     installed at the old address can never update itself, so this is the
+     one question only the device can answer. It is said only when it is
+     somewhere ELSE: a tag drawn on every row says nothing. */
+  eq('a device on another site is named by its host',
+    L.originSay('https://bzrimsek.github.io/Bottlefolio/',
+      'https://bottlefolio.app/'), 'on bzrimsek.github.io');
+  eq('a device on this one says nothing',
+    L.originSay('https://bottlefolio.app', 'https://bottlefolio.app/x'), null);
+  eq('and an origin nobody published says nothing either',
+    [L.originSay('', 'https://bottlefolio.app'),
+     L.originSay(undefined, 'https://bottlefolio.app'),
+     L.originSay('not an address', 'https://bottlefolio.app')],
+    [null, null, null]);
+  /* A PORT IS PART OF THE HOST and a path is not, or a dev build on
+     localhost:8080 would read as the live site. */
+  eq('the host carries its port and drops the path',
+    [L.originHost('http://localhost:8080/x'), L.originHost('HTTPS://A.B/c'),
+     L.originHost('')],
+    ['localhost:8080', 'a.b', '']);
+  eq('a reported origin reaches the line an admin reads',
+    L.peopleLine({ origin: 'https://bzrimsek.github.io',
+                   hereOrigin: 'https://bottlefolio.app' })
+      .indexOf('on bzrimsek.github.io') >= 0, true);
+
   eq('an empty value is nothing said',
     [L.saidNothing(''), L.saidNothing(null), L.saidNothing(undefined)],
     [true, true, true]);

@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1333 |
+| functions | 1335 |
 | tables | 282 |
-| carrying a stated purpose | 1587 |
+| carrying a stated purpose | 1588 |
 
 ## Tables
 
@@ -1083,6 +1083,8 @@ QUESTION, not the name you were going to use.
 - **`L.openKeys`** — Which whiskies can be poured tonight, in one pass
 - **`L.openProducts`** — THE WHISKIES THAT ARE ACTUALLY OPEN
 - **`L.originBase`** — WHAT A CATEGORY TASTES LIKE BEFORE ANYTHING IS DONE TO IT.
+- **`L.originHost`** — The host out of an address, for comparing one site with another.
+- **`L.originSay`** — WHERE A DEVICE IS RUNNING, said only when it is somewhere else
 - **`L.originSays`** — WHAT THIS BOTTLE TASTES OF, IN LAYERS (BZ's model, 2026-09-27).
 - **`L.originSources`** — Where a bottling's character comes from
 - **`L.orphanBottles`** — with no product is on no screen at all and the counts do not mention it.
@@ -1128,7 +1130,7 @@ QUESTION, not the name you were going to use.
 - **`L.peatLevels`** — THE SMOKE LEVELS, the last block written inline in L.shelfAxes
 - **`L.pendingForLibrary`** — What this shelf holds that the library does not, resolved to where each
 - **`L.pendingSplit`** — Filling a blank is not correcting anybody
-- **`L.peopleLine`** — What one row says
+- **`L.peopleLine`** — _no comment above it_
 - **`L.peopleRows`** — ONE ROW PER PERSON, WITH EVERYTHING KNOWN ABOUT THEM
 - **`L.permitKey`** — TTB permit numbers name the same plant two ways
 - **`L.permitNames`** — The spirits producers list
