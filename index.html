@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.96  Build 2026-12-18 10:53 AM ET
+     Version : v2.10.97  Build 2026-12-18 11:12 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.97  2026-12-18  An empty stretch is described once, a stalled sign-in no longer says where your shelf lives, and the guest picker counts what it counts.
 // v2.10.96  2026-12-18  The cask is matched by family, and two screens stopped saying what is not so.
 // v2.10.95  2026-12-18  Four screens said something that was not so, and three of them were a number counted through the wrong door.
 // v2.10.94  2026-12-18  A verdict counts wherever it was made, which is what the shelf check never asked.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.90  2026-12-18  Three screens use the width they are given.
 // v2.10.89  2026-12-18  The bottle page states its short facts as one grid of framed cells rather than two that sized themselves apart.
 // v2.10.88  2026-12-18  Seven fixes in one build, five of them things that were visible on a screen and measured by nothing.
-// v2.10.87  2026-12-17  A device now publishes which site it is running from, and the admin People row says so when it is not this one.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4280,8 +4280,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.96';
-const BUILD_TIME  = '2026-12-18 10:53 AM ET';
+const APP_VERSION = '2.10.97';
+const BUILD_TIME  = '2026-12-18 11:12 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -13312,9 +13312,16 @@ L.recapText = function (raw, noTimes) {
   return String(t).trim().replace(/\s+/g, ' ').slice(0, 900);
 };
 
-/* A stretch of the log in one line of counts. */
+/* A stretch of the log in one line of counts.
+ *
+ * NOTHING SAID ABOUT AN EMPTY STRETCH. It used to answer "Nothing logged
+ * in that stretch." and the screen drew that directly beneath the writing
+ * block's own "Nothing logged in this span yet - pour something and it
+ * will have something to say": one question answered twice, in two
+ * different wordings, stacked. The writing says it better and says it
+ * first, so this says nothing and the screen draws no empty line. */
 L.recapLine = function (r) {
-  if (!r || !r.pours) return 'Nothing logged in that stretch.';
+  if (!r || !r.pours) return '';
   const bits = [r.pours + (r.pours === 1 ? ' pour' : ' pours')];
   if (r.different > 1) bits.push(r.different + ' different whiskies');
   if (r.flights) bits.push(r.flights + (r.flights === 1 ? ' flight' : ' flights'));
@@ -61393,9 +61400,9 @@ function renderRecap(box) {
     }
   }
 
-  const line = el('div', 'sub', L.recapLine(r));
-  line.style.marginTop = '14px';
-  card.appendChild(line);
+  const counts = L.recapLine(r);
+  const line = counts && el('div', 'sub', counts);
+  if (line) { line.style.marginTop = '14px'; card.appendChild(line); }
 
   if (r.pours) {
     const most = r.whiskies.slice(0, 3)
@@ -73434,7 +73441,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.96</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.97</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

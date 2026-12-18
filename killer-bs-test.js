@@ -22710,7 +22710,10 @@ sec('§277 reading the log back');
   /* A stretch with nothing in it says so rather than showing zeroes. */
   const empty = L.recap([], cat, 'month', today);
   eq('nothing logged is nothing to recap', empty.pours, 0);
-  eq('and it says so', L.recapLine(empty), 'Nothing logged in that stretch.');
+  /* AND IT SAYS NOTHING, because the writing block above it already
+     says the span is empty, in better words. Two sentences for one
+     condition were drawn one under the other. */
+  eq('an empty stretch is not described twice', L.recapLine(empty), '');
   eq('one pour reads as one', L.recapLine(
     L.recap([{ kind: 'pour', k: 'a', at: today }], cat, 'month', today)),
     '1 pour');
