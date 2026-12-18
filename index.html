@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.0  Build 2026-12-18 01:57 PM ET
+     Version : v2.11.1  Build 2026-12-18 03:40 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.1  2026-12-18  The buddy lights no longer go red after a build.
 // v2.11.0  2026-12-18  The Venn sits beside the switches rather than under them.
 // v2.10.99  2026-12-18  What is popular is removed, and a map pin carries the type its house makes.
 // v2.10.98  2026-12-18  The shared library node is bounded, the map's names are readable at night, and seven rows that were wearing the browser's own chrome are controls…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.94  2026-12-18  A verdict counts wherever it was made, which is what the shelf check never asked.
 // v2.10.93  2026-12-18  The library cards count what the offer door will actually send, and the blanks travel on their own.
 // v2.10.92  2026-12-18  The content column is 1100px and a check measures it.
-// v2.10.91  2026-12-18  Two controls stop stretching on a desktop.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4319,8 +4319,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.0';
-const BUILD_TIME  = '2026-12-18 01:57 PM ET';
+const APP_VERSION = '2.11.1';
+const BUILD_TIME  = '2026-12-18 03:40 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -6280,9 +6280,12 @@ L.reelFaces = function (reelId, offerAll) {
 
 /* AND A FACE ALREADY CHOSEN CANNOT STRAND ANYBODY. Switching the setting
    off with Tequila showing would leave the machine on a face it no longer
-   offers, spinning nothing for ever with no way back to it - and the value
-   is synced, so it can arrive from another device too. Any is the release
-   this reel already has. */
+   offers, spinning nothing for ever with no way back to it. Any is the
+   release this reel already has.
+   WITHIN A SESSION ONLY: S.reels is in no key list, so the faces reset to
+   Any on every load and cannot arrive from another device. That is
+   deliberate - the machine starts fresh - and this comment said the
+   opposite for as long as it existed. */
 L.reelsFixed = function (reels, offerAll) {
   const out = Object.assign({}, reels || {});
   L.REELS.forEach(r => {
@@ -44277,6 +44280,9 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
                it only ever grows, which is the one shape a union handles correctly. */
             removed: {},
             asked: {},
+            /* Who shared with you last time, uid to name. The evidence that
+               an empty who-shares-with-me answer is a failed read. */
+            buddySeen: {},
             noteLedger: {},
             /* Verdicts on shelf-check findings: kept for now, or correct
                as it stands. Declared in all three places (rule 22a) so it
@@ -44475,6 +44481,20 @@ const KEYS = ['tasteAB',
               'pushedAt', 'removed',
               'asked', 'noteLedger', 'reviewed',
               'toolsSeen', 'portAt',
+              /* WHO SHARED WITH YOU LAST TIME, and the ONLY evidence that an
+                 empty who-shares-with-me answer is a failed read rather than
+                 the truth - L.shareUnknown reads nothing else. It was in no
+                 key list at all, so rememberBuddies computed it, called
+                 save_, and the save wrote every key but this one: the
+                 memory its own comment promises the next cold start lived
+                 for the life of the page. A warm app never noticed; a new
+                 build is the one thing that reloads an installed app, and
+                 then the first empty answer had nothing to contradict it
+                 and every buddy was drawn red. Device-local and NOT synced:
+                 L.forgetBuddy deletes a key, and a merge can only add, so
+                 a removed buddy would come straight back from the other
+                 device. */
+              'buddySeen',
               /* Device-local, and neither syncs: a count of the shelf has to survive
                  putting the phone down, and the words one person could not
                  find are theirs. */
@@ -47993,9 +48013,12 @@ function openMatchPicker() {
 
 function renderReels() {
   /* A FACE THE MACHINE NO LONGER OFFERS IS PUT BACK TO ANY, here and
-     nowhere else, because this runs for the setting being switched off AND
-     for the value arriving from another device. It saves only when it
-     actually moved something. */
+     nowhere else: it runs for the setting being switched off while a face
+     the setting governs is showing. It used to say "AND for the value
+     arriving from another device", which cannot happen - S.reels is in no
+     key list, so the faces are this session's and nothing arrives. The
+     save_ therefore keeps nothing of S.reels; it is here because the
+     branch changed state and that is what this app does when it does. */
   const fixed = L.reelsFixed(S.reels, S.offerAll);
   if (L.REELS.some(r => fixed[r.id] !== S.reels[r.id])) {
     S.reels = fixed;
@@ -73309,7 +73332,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.0</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.1</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

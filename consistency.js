@@ -5149,6 +5149,51 @@ check('no fixed svg id is emitted by a repeated drawing',
            + ' — the database refuses the name the app publishes']);
   }
 
+  /* WHAT A "REMEMBER" WRITER REMEMBERS HAS TO SURVIVE THE PAGE. Each of
+     these computes something about the account, writes it onto S and calls
+     save_ - and save_ walks KEYS and nothing else, so a key missing from
+     that list is computed, saved, and gone on the next load. buddySeen was
+     missing for the whole life of the three-light fix that rests on it: its
+     own comment promises that the next cold start begins knowing where to
+     look, and there was no cold start that knew anything. A warm app never
+     showed it; a new build is the one thing that reloads an installed app,
+     and then the first empty who-shares-with-me answer had nothing to
+     contradict it and every buddy was drawn red - a claim about a person,
+     made with no evidence.
+
+     The rule is read off the code rather than from a list of keys: a
+     function whose name begins `remember` and which calls save_ is making
+     exactly that promise about every key it assigns. The same shape as
+     Cooper's conversation, capped at forty turns under a comment saying it
+     survived a reload while `guide` sat in no key list either. */
+  {
+    const bodies = fnBodies(src, /function (remember\w*)\s*\(/);
+    const names = Object.keys(bodies);
+    const km = /const KEYS = \[([\s\S]*?)\];/.exec(src);
+    const kept = km ? [...km[1].matchAll(/'([A-Za-z_]\w*)'/g)].map(m => m[1])
+      : [];
+    const promised = [];
+    names.forEach(n => {
+      if (!/\bsave_\s*\(/.test(bodies[n])) return;
+      [...bodies[n].matchAll(/\bS\.([A-Za-z_]\w*)\s*=[^=]/g)]
+        .forEach(m => promised.push([n, m[1]]));
+    });
+    check('what a remember writer saves is a key the device keeps',
+      !names.length
+        ? ['consistency.js found no remember* writer \u2014 they were '
+           + 'renamed, and nothing now holds their keys to KEYS']
+        : !km
+        ? ['consistency.js cannot read KEYS, so this check is blind']
+        : !promised.length
+        ? ['consistency.js read no saved key out of ' + names.length
+           + ' remember* writer(s) \u2014 the shape changed and this check '
+           + 'is vacuous']
+        : promised.filter(x => kept.indexOf(x[1]) < 0)
+          .map(x => x[0] + ' saves S.' + x[1] + ', which is not in KEYS '
+            + '\u2014 save_ walks KEYS, so it is computed and then lost on '
+            + 'the next load'));
+  }
+
   /* AND WHAT A DEVICE PUBLISHES ABOUT ITSELF. diagnostics/$uid carried a
      read rule and a write rule and NOTHING ELSE - the same class as
      view/$uid and the lineup's published rows, and the last node in it that

@@ -262,7 +262,7 @@ check locally is worth removing: it teaches you to ignore red.
 python3 audit.py index.html  # the named lock matches index.html
 node killer-bs-test.js    # 10,045 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 176 wiring checks, incl. rules copied twice
+node consistency.js       # 177 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -2334,11 +2334,18 @@ wrong a comment cannot be caught in.
   shelf still needs the face, so only the OFFER narrows. Only the type reel
   narrows at all - proof, recognition and occasion say nothing about
   category, and the suite says so.
-- **AND A FACE ALREADY CHOSEN CANNOT STRAND ANYBODY.** `S.reels` is synced,
-  so Tequila can arrive from a device where the setting is on. `L.reelsFixed`
-  puts a face the machine no longer offers back to Any, in `renderReels` and
-  nowhere else - one place that runs for the switch AND for the value
-  landing from elsewhere - and it saves only when it moved something.
+- **AND A FACE ALREADY CHOSEN CANNOT STRAND ANYBODY.** `L.reelsFixed` puts
+  a face the machine no longer offers back to Any, in `renderReels` and
+  nowhere else, so switching the bar shelf off while Tequila is showing
+  cannot leave the machine spinning nothing for ever. **`S.reels` IS NOT
+  SYNCED AND NOT KEPT** - this entry and two comments said it was, for as
+  long as they existed. It is in no key list, so the four faces are this
+  session's and reset to Any on every load, which is BZ's call (2026-12-18,
+  asked directly: *"Don't remember - fix the paper"*). So the half of
+  `reelsFixed` that was described as "the value landing from elsewhere"
+  cannot happen, and its `save_` keeps nothing of `S.reels`. Found while
+  reading why the buddy lights went red after a build: both are keys a
+  function writes and saves that `KEYS` does not hold.
 
 **AND A PSEUDO-ELEMENT CANNOT CARRY `data-ink`** (2026-12-11, *"measure the
 row marks"*). The shelf row's type edge is `.item::before`, 3px of the type's
@@ -2630,6 +2637,54 @@ and "nobody shares with you" arrived at the drawing as the same thing.
   against a snapshot and the fault is in what the NETWORK did; `livescan.js`
   reads the live database and found the graph consistent, correctly. It was
   found by reading the catch.
+
+**AND THE MEMORY THAT FIX RESTS ON WAS KEPT BY NOTHING** (2026-12-18,
+*"Just after a new build, those buddies are red on first open then green
+after looking at a different page and going back."*). `L.shareUnknown` reads
+`S.buddySeen` and nothing else, and **`buddySeen` was in no key list at
+all** - so `rememberBuddies` computed it, called `save_`, and `save_` wrote
+every key but that one. The comment beside it promises *"the next cold start
+begins knowing where to look"*; there was no cold start that knew anything.
+
+- **A NEW BUILD IS THE ONE THING THAT RELOADS AN INSTALLED APP**, which is
+  why that is exactly when he met it and why it had never been seen
+  otherwise. A warm app keeps `S.buddySeen` in memory all session, so the
+  defence works perfectly right up until the page is replaced.
+- **THEN THE FIRST EMPTY ANSWER HAD NOTHING TO CONTRADICT IT.**
+  `SHARED.unknown` starts TRUE and the tile reads it, so a read still in
+  the air draws MUTED, correctly - the red needs a read that LANDED empty,
+  which `L.shareUnknown([], {})` reports as known. Going to another screen
+  and back redraws after the real answer has arrived, which is the going-
+  green half of what he saw.
+- **PROVED ON THE DISK, NOT BY READING.** Set two names, call `save_`, read
+  `localStorage`: `kb.buddySeen` is **null**, index in `KEYS` is **-1**, and
+  a neighbouring key written by the same call is there - so the probe itself
+  is sound. The same shape as Cooper's conversation, capped at forty turns
+  under a comment claiming it survived a reload while `guide` sat in no key
+  list either.
+- **IT IS DEVICE-LOCAL AND MUST NOT SYNC.** `L.forgetBuddy` DELETES a key,
+  and a merge can only add, so a buddy this device removed would come
+  straight back from the other one. The same reason `pourAsks` stamps
+  rather than deletes, met from the other side.
+- **AND THE GUARD IS THE RULE, NOT THE KEY.** A function whose name begins
+  `remember` and which calls `save_` is promising exactly that every key it
+  assigns survives the page, so `consistency.js` reads those bodies and
+  holds their keys to `KEYS` - 176 checks became **177**. Two members today
+  and one of them was broken; `rememberMiss` writes module-level maps and
+  says in its own log that it lasts until a reload, so it is not one. A
+  general "every key assigned on `S.` is in `KEYS`" check was measured
+  first and is **23 keys**, nearly all of them transient view state - an
+  allowance list that size is the curation a check is meant to replace.
+- **AND THE BEHAVIOUR IS THE WALK'S, because `load()` is screen code** (rule
+  30) - the one place in this project that can ask the DISK rather than the
+  engine. Three claims, three messages: that `save_` wrote anything, that it
+  came back, and that an empty answer with somebody remembered still reads
+  as a read that has not landed. The mutant is the key taken back out and
+  it reds all three.
+- **ONE CASE IS HONESTLY NOT COVERED.** The update to the build that FIXES
+  this still has nothing on disk when it first opens, so the red can appear
+  once more on that one load and never again. There is no way to recover a
+  memory that was never written.
 
 **AND A BUDDY COULD NOT BE REMOVED** (2026-12-13, *"We need a way to delete
 a buddy, I don't see one."*). The tile's switch has only ever revoked what

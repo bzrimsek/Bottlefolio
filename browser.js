@@ -8318,6 +8318,55 @@ function step(n) {
     }
   }
 
+  step('who shared with you survives a reload');
+  /* THE ONLY EVIDENCE THAT AN EMPTY WHO-SHARES-WITH-ME ANSWER IS A FAILED
+     READ. L.shareUnknown reads S.buddySeen and nothing else, so if that
+     memory does not survive the page the first empty answer after a reload
+     is taken as fact and every buddy is drawn RED - a claim about a person
+     made with no evidence. It was in no key list at all, so rememberBuddies
+     computed it, called save_, and save_ wrote every key but that one. A
+     warm app never showed it; a new build is the one thing that reloads an
+     installed app, which is exactly when it was reported.
+
+     save_ and load_ are screen code the suite cannot see (rule 30), so this
+     is the only check that can ask the DISK rather than the engine. */
+  {
+    const out = await page.evaluate(() => {
+      const before = localStorage.getItem('kb.buddySeen');
+      const was = S.buddySeen;
+      S.buddySeen = { u1: 'Nik', u2: 'Tyson' };
+      save_();
+      const onDisk = localStorage.getItem('kb.buddySeen');
+      /* A FRESH PAGE HAS NOTHING IN MEMORY, so emptying it is what makes
+         this a test of the disk and not of the object still sitting here. */
+      S.buddySeen = {};
+      load();
+      const back = Object.keys(S.buddySeen || {});
+      /* AND THE RULE THE MEMORY EXISTS FOR, asked with it restored: an empty
+         answer where somebody is remembered must read as a read that did
+         not land. */
+      const unknown = L.shareUnknown([], S.buddySeen);
+      S.buddySeen = was;
+      if (before === null) localStorage.removeItem('kb.buddySeen');
+      else localStorage.setItem('kb.buddySeen', before);
+      load();
+      return { onDisk: onDisk, back: back, unknown: unknown };
+    });
+    if (out.onDisk === null) {
+      failures.push('save_ wrote nothing to kb.buddySeen - who shared with '
+        + 'you is computed and then lost, so the first empty read after a '
+        + 'reload is drawn as nobody sharing');
+    }
+    if (out.back.length !== 2) {
+      failures.push('who shared with you came back as '
+        + out.back.length + ' of 2 after a reload');
+    }
+    if (out.unknown !== true) {
+      failures.push('an empty answer with two buddies remembered did not '
+        + 'read as a read that has not landed');
+    }
+  }
+
   step('a turn of conversation leaves the box alone');
   {
     /* FULL HEIGHT, which is the condition the fault needs. The app holds its
