@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.90  Build 2026-12-18 08:36 AM ET
+     Version : v2.10.91  Build 2026-12-18 08:51 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.91  2026-12-18  Two controls stop stretching on a desktop.
 // v2.10.90  2026-12-18  Three screens use the width they are given.
 // v2.10.89  2026-12-18  The bottle page states its short facts as one grid of framed cells rather than two that sized themselves apart.
 // v2.10.88  2026-12-18  Seven fixes in one build, five of them things that were visible on a screen and measured by nothing.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.84  2026-12-17  One bottling is one question in the offers queue.
 // v2.10.83  2026-12-17  Bottlefolio now lives at bottlefolio.app, and every live address moves with it: the two social images, the iPhone sign-in sentence, SHELF_URL in…
 // v2.10.82  2026-12-16  The papers take ONE road on every device now and it is the PDF.
-// v2.10.81  2026-12-16  The pouring papers fit the page, which a page count could not see.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -2239,6 +2239,13 @@ button.respline:hover{opacity:1;text-decoration:underline}
    flex row it took the whole line and folded "Who is here" onto two. */
 .actionrow > .sub{flex:none;white-space:nowrap;align-self:center}
 .actionrow > .field{flex:1;min-width:0;width:auto}
+/* A NAME IS NOT A BANNER. The rule above sets flex:1 AND width:auto, both
+   at 0,2,0, so the 260px this control declares for itself lower down has
+   never applied inside an action row - measured at 1024 it is 798px wide
+   to hold one person's name. A max-width is the one thing that rule does
+   not set, so it binds; below 700 the control still fills the row, which
+   is right on a phone. */
+@media (min-width:700px){ .actionrow > .guestsel{max-width:300px} }
 /* A chip in a list row: without flex:none the row squeezes it until the
    label spills past its own border. */
 .item > .chip{flex:none;white-space:nowrap;align-self:center}
@@ -2545,6 +2552,17 @@ button.respline:hover{opacity:1;text-decoration:underline}
    in a 112px box - and a grid row is as tall as its tallest cell, so the
    two beside it were stretched to match a height neither needed. */
 @media (max-width:559px){ .factgrid>.huebox{grid-column:span 2} }
+/* AND ON A DESKTOP THE LABEL SITS BESIDE ITS VALUE. Stacked, a cell is
+   59px of which the words are two short lines, so three cells across a
+   900px card were mostly air - measured, the block is 125px. Beside, a
+   cell is one line and 40px and the block is 86px. Not below 900: at the
+   560 breakpoint a cell is about 170px and "Recognition Known" only just
+   fits on one line, which is a wrap waiting for a longer value. */
+@media (min-width:900px){
+  .factbox{display:flex;align-items:baseline;gap:10px}
+  .factbox dt{flex:none;margin:0}
+  .factbox dd{flex:1;min-width:0}
+}
 /* A FRAME ROUND EACH, so a cell is a thing rather than a gap between two
    words. --edge is the app's boundary token: --line is the hairline and is
    1.59:1 by day and 1.27 at night, which is what 27 other borders moved
@@ -4250,8 +4268,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.90';
-const BUILD_TIME  = '2026-12-18 08:36 AM ET';
+const APP_VERSION = '2.10.91';
+const BUILD_TIME  = '2026-12-18 08:51 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -73251,7 +73269,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.90</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.91</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
