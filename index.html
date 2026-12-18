@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.93  Build 2026-12-18 09:53 AM ET
+     Version : v2.10.94  Build 2026-12-18 10:05 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.94  2026-12-18  A verdict counts wherever it was made, which is what the shelf check never asked.
 // v2.10.93  2026-12-18  The library cards count what the offer door will actually send, and the blanks travel on their own.
 // v2.10.92  2026-12-18  The content column is 1100px and a check measures it.
 // v2.10.91  2026-12-18  Two controls stop stretching on a desktop.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.87  2026-12-17  A device now publishes which site it is running from, and the admin People row says so when it is not this one.
 // v2.10.86  2026-12-17  A fresh install could push its blank display name over the account's real one, which is why a migrating user was asked for his screen name again.
 // v2.10.85  2026-12-17  The Shelf tab is three cards instead of six, and How much is left is a switch rather than a button that said its own state.
-// v2.10.84  2026-12-17  One bottling is one question in the offers queue.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4280,8 +4280,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.93';
-const BUILD_TIME  = '2026-12-18 09:53 AM ET';
+const APP_VERSION = '2.10.94';
+const BUILD_TIME  = '2026-12-18 10:05 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -51770,7 +51770,15 @@ function shelfToolsItself(grid, q) {
      and reported it missing. The library scan already says the other
      half out loud: "Nothing contradicts itself. That is worth knowing rather than
      assuming." */
-  const faults = L.shelfFaults(S.catalog, S.bottles, S.reviewed, null, HOMES());
+  /* BOTH LEDGERS, which is the whole point of L.allVerdicts and this was
+     the reader that never asked it. A verdict on a shared row is written
+     to shared/reviewed and one on your own bottle to the account, and
+     the two raise the SAME findings with the SAME ids over the same
+     rows - so settling a bottle in the library scan left this card
+     asking about it for ever ("still"). The WRITES stay
+     where they are; the reading is one question. */
+  const faults = L.shelfFaults(S.catalog, S.bottles,
+    L.allVerdicts(LIB.reviewed, S.reviewed), null, HOMES());
   const see = el('button', 'btn btn-sm', faults.length
     ? 'Show me what contradicts itself' : 'Nothing contradicts itself');
   see.disabled = !faults.length;
@@ -73375,7 +73383,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.93</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.94</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

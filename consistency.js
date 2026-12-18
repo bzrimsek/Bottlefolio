@@ -6283,6 +6283,49 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('what the library card counts is what the offer door sends', bad);
 }
 
+/* ONE JUDGEMENT, HOWEVER IT WAS MADE.
+ *
+ * Two audits raise the SAME findings with the SAME ids over the same rows,
+ * and their verdicts are written to two ledgers - shared/reviewed for a
+ * shared row, the account for your own bottle. L.allVerdicts exists so the
+ * READING is one question. The library scan asked it; the shelf check read
+ * S.reviewed raw, so a bottle settled on one screen was asked about by the
+ * other for ever ("still"). A reader is a call site,
+ * so no assertion can reach it. */
+{
+  const bad = [];
+  /* THE WHOLE CALL, by walking its brackets. A regex that stops at the
+     first `)` stops inside `ownedCatalog()` and reports a reader that does
+     ask allVerdicts as one that does not - which is this check crying wolf
+     rather than a fault. */
+  const callsTo = name => {
+    const out = [];
+    let i = src.indexOf('L.' + name + '(');
+    while (i >= 0) {
+      let d = 0, j = src.indexOf('(', i);
+      for (let n2 = j; n2 < src.length; n2++) {
+        if (src[n2] === '(') d++;
+        else if (src[n2] === ')') { d--; if (!d) { j = n2; break; } }
+      }
+      out.push(src.slice(i, j + 1));
+      i = src.indexOf('L.' + name + '(', i + 1);
+    }
+    return out;
+  };
+  const readers = callsTo('shelfFaults').concat(callsTo('libraryAudit'));
+  if (readers.length < 2) {
+    bad.push('only ' + readers.length + ' verdict reader(s) found - this '
+      + 'check has stopped reading the thing it names');
+  }
+  readers.forEach(r => {
+    if (r.indexOf('L.allVerdicts(') < 0) {
+      bad.push(r.slice(0, 40).trim() + '… reads one ledger, not both');
+    }
+  });
+  check('an audit verdict is read from both ledgers, wherever it was made',
+    bad);
+}
+
 /* THE SHELF FILLS ITSELF IN, AND THE CALL SITE IS WHERE NO ASSERTION REACHES.
    The engine holds the cap and the suite tests it; whether anything ever ASKS
    is screen code, and this app has put the same bug back three builds running
