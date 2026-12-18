@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.88  Build 2026-12-18 12:59 AM ET
+     Version : v2.10.89  Build 2026-12-18 08:15 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.89  2026-12-18  The bottle page states its short facts as one grid of framed cells rather than two that sized themselves apart.
 // v2.10.88  2026-12-18  Seven fixes in one build, five of them things that were visible on a screen and measured by nothing.
 // v2.10.87  2026-12-17  A device now publishes which site it is running from, and the admin People row says so when it is not this one.
 // v2.10.86  2026-12-17  A fresh install could push its blank display name over the account's real one, which is why a migrating user was asked for his screen name again.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.82  2026-12-16  The papers take ONE road on every device now and it is the PDF.
 // v2.10.81  2026-12-16  The pouring papers fit the page, which a page count could not see.
 // v2.10.80  2026-12-15  The pouring papers are built as a real PDF on a device that cannot print.
-// v2.10.79  2026-12-15  The pouring papers carry their own Print and their own way back, inside the printed document.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1434,13 +1434,31 @@ nav button[aria-current="page"]{
    at 44 the slider was left 17px - thinner than its own 20px thumb - and at
    the desktop width's 40 it was 13px and clipped, wanting 4px the rail did
    not have. 48 leaves 21px, which clears the thumb and overflows nothing. */
-.fillrail{position:sticky;top:0;flex:none;width:48px;
-  height:calc(100vh - 210px);min-height:260px;
+/* WHAT SITS ABOVE THE RAIL, measured rather than guessed: the screen's
+   16px of padding, a 44px header that is itself sticky, and 20px between
+   that header and the row. The same at 390x844 and at 1024. --rail-top
+   clears the header once the page scrolls; --rail-gap is where the rail
+   STARTS before it does, so the box is flush with the nav at rest and at
+   most 12px above it once pinned - and is never cut off at either end,
+   which is the half that matters, since the ends of the scale are 100 and
+   empty. */
+:root{--rail-top:64px;--rail-gap:80px}
+/* IT RUNS DOWN TO THE NAV. It was `100vh - 210px`, which left it 80px
+   short of the bar at 390x844 - measured - and short by a different
+   amount at every other height, because 210 is a guess at the chrome
+   rather than the chrome. The screen's scrollport IS the app height less
+   the nav, so that is the figure; --app-h is the MEASURED height the body
+   already uses, where 100vh counts a phone toolbar that may not be there.
+   Sticky at top:0 means the box starts below the masthead unscrolled and
+   pins to 0 once that scrolls away, and it is flush with the nav in both,
+   because the scroller clips whatever hangs past its own bottom. */
+.fillrail{position:sticky;top:var(--rail-top);flex:none;width:48px;
+  height:calc(var(--app-h, 100dvh) - var(--nav-h)
+    - env(safe-area-inset-bottom) - var(--rail-gap));min-height:260px;
   /* 120: above the page, below everything that covers the page. The
      stack is content < modal-overlay 200 < nav 250 < confirmModal 300 <
      toast 400 < authScreen 500, so a sheet opened over the bottle hides
-     the rail as it should, and the rail never reaches the nav - which it
-     also stops short of, 74px up. */
+     the rail as it should, and the nav draws over it where they meet. */
   z-index:120;
   display:flex;flex-direction:column;align-items:center;
   justify-content:space-between;padding:8px 0 12px;
@@ -2480,7 +2498,6 @@ button.respline:hover{opacity:1;text-decoration:underline}
 .huechip{display:inline-block;width:22px;height:22px;border-radius:50%;
   flex:none;border:1px solid var(--edge);margin-right:6px;
   vertical-align:-5px}
-.caskhue .huechip{margin-left:2px}
 .item .ty{font-weight:600}
 .t-bourbon .ty{color:var(--t-bourbon)} .t-scotch .ty{color:var(--t-scotch)}
 .t-irish .ty{color:var(--t-irish)}     .t-rye .ty{color:var(--t-rye)}
@@ -2500,18 +2517,37 @@ button.respline:hover{opacity:1;text-decoration:underline}
 .kv dt{color:var(--mute)}
 .kv dd{margin:0}
 .kv.tn{grid-template-columns:64px 1fr;margin-top:8px;font-size:14px;line-height:1.4}
-/* SHORT FACTS AS BOXES. Six facts of one or two words each ran down the page
-   in a 104px-label list, which leaves most of the width empty and makes the
-   page longer than the facts on it. auto-fit so the same markup is four
-   across on a desktop and two on a phone without a second rule. */
-.factgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
-  gap:10px;margin:0}
-.factbox{min-width:0}
+/* SHORT FACTS AS FRAMED BOXES, IN A FIXED NUMBER OF COLUMNS. Six facts of
+   one or two words each ran down the page in a 104px-label list, which
+   leaves most of the width empty. auto-fit fixed that and brought its own
+   fault: the two grids on this page sized themselves SEPARATELY, so the
+   facts above the cask came out four across and the ones below it three,
+   and no cell lined up with the cell under it. A fixed count is what makes
+   them read as one table. Three on a desktop and two on a phone, where
+   three would leave 83px a cell. */
+.factgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+@media (min-width:560px){ .factgrid{grid-template-columns:1fr 1fr 1fr} }
+/* AND ON A PHONE THE TYPE CELL TAKES THE WHOLE ROW. It is the one cell
+   carrying a mark and a sentence as well as its value, which is four lines
+   in a 112px box - and a grid row is as tall as its tallest cell, so the
+   two beside it were stretched to match a height neither needed. */
+@media (max-width:559px){ .factgrid>.huebox{grid-column:span 2} }
+/* A FRAME ROUND EACH, so a cell is a thing rather than a gap between two
+   words. --edge is the app's boundary token: --line is the hairline and is
+   1.59:1 by day and 1.27 at night, which is what 27 other borders moved
+   off. No background - these sit on a card already, and a second fill
+   would be a card inside a card. */
+.factbox{min-width:0;border:1px solid var(--edge);
+  border-radius:var(--radius);padding:8px 10px}
 .factbox dt{color:var(--mute);font-size:12px;margin:0 0 2px}
 .factbox dd{margin:0;font-size:14px;overflow-wrap:anywhere}
-/* The colour carries a name AND how it was arrived at, so it takes two
-   tracks rather than wrapping its qualifier down a 104px column. */
-.factbox.two{grid-column:span 2}
+/* THE COLOUR RIDES IN THE TYPE CELL, because where no cask is stated the
+   TYPE is what decides it - they are one fact, and it kept a cell of its
+   own for no reason but that it was built second. It sets no size of its
+   own: the swatch is 22px by decision - it is the thing somebody is meant
+   to look at - and a 22px circle beside 12px words is clumsy, so the line
+   inherits the cell's 14px and the page gains no type setting. */
+.huerow{display:block;margin-top:4px}
 .tag{display:inline-block;padding:4px 8px;border-radius:var(--radius);font-size:12px;
   background:var(--tint-gold);color:var(--gold);margin:0 4px 4px 0}
 .tag.wine{background:var(--tint-wine);color:var(--rust)}
@@ -4173,8 +4209,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.88';
-const BUILD_TIME  = '2026-12-18 12:59 AM ET';
+const APP_VERSION = '2.10.89';
+const BUILD_TIME  = '2026-12-18 08:15 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -46751,14 +46787,29 @@ function bottleFacts(h, p) {
      real and different field whose value is appended to this same row, so the
      heading named the wrong one of the two facts under it. */
   h.appendChild(dl);
+  const typeTxt = [p.sub ? L.typeLabel(p.sub) : null,
+    p.style && String(p.style).toLowerCase()
+      !== String(p.sub || '').toLowerCase()
+      ? L.titleCase(p.style) : null].filter(Boolean).join(' \u00b7 ');
+  /* ONE GRID, NOT TWO WITH THE CASK BETWEEN THEM. Split, the halves sized
+     themselves apart - four cells across above and three below - and no
+     cell lined up with the cell under it, which is what a reader sees as
+     untidy whatever either half is right about on its own. Flowing as one
+     puts the six facts a typical bottling states into two rows of three,
+     and the cask and the grain read better after the short facts anyway:
+     both are tags plus a printed sentence rather than a word in a box. */
+  const prem = L.premium(p.msrp, p.sec);
   factGrid(h, [
-    ['Type', [p.sub ? L.typeLabel(p.sub) : null,
-      p.style && String(p.style).toLowerCase()
-        !== String(p.sub || '').toLowerCase()
-        ? L.titleCase(p.style) : null].filter(Boolean).join(' \u00b7 ')],
+    [typeTxt ? 'Type' : 'Color', typeTxt, colourMark(p)],
     ['Proof', p.proof],
-    ['Age', p.age ? p.age + ' years' : 'No age stated']
-  ], colourBox(p));
+    ['Age', p.age ? p.age + ' years' : 'No age stated'],
+    ['Region', L.titleCase(p.region)],
+    ['Recognition', L.titleCase(p.obsc)],
+    ['Release', L.titleCase(p.scar)],
+    ['Ohio retail', L.titleCase(p.alloc)],
+    [prem && prem < 1 ? 'Secondary' : 'Premium', L.premiumText(prem)],
+    ['MSRP', p.msrp ? '$' + p.msrp : null]
+  ]);
 
   caskBlock(h, p);
   /* THE GRAIN BILL, drawn like the finish: tags for what it is made of and
@@ -46766,16 +46817,6 @@ function bottleFacts(h, p) {
      is L.mashSay's - the printed sentence stays visible even when it parsed
      cleanly, because the tags are our reading and the label is the fact. */
   grainBill(h, p);
-
-  const prem = L.premium(p.msrp, p.sec);
-  factGrid(h, [
-    ['Region', L.titleCase(p.region)],
-    ['Recognition', L.titleCase(p.obsc)],
-    ['Release', L.titleCase(p.scar)],
-    ['Ohio retail', L.titleCase(p.alloc)],
-    [prem && prem < 1 ? 'Secondary' : 'Premium', L.premiumText(prem)],
-    ['MSRP', p.msrp ? '$' + p.msrp : null]
-  ], null, '10px');
 }
 
 /* A ROW OF SHORT FACTS, drawn as boxes. Each pair is [label, value] and an
@@ -46784,19 +46825,23 @@ function bottleFacts(h, p) {
    because it holds a mark rather than a string. Nothing is appended when
    nothing survived, or a bottling with none of these facts would leave an
    empty grid taking a gap. */
-function factGrid(h, pairs, extra, top) {
+/* A MARK IS CONTENT TOO, so a cell carrying one draws even where its own
+   value is empty. 0 of 825 catalogue entries today have a colour and no
+   type, and a photographed card is exactly where the first one comes from -
+   the alternative is a swatch that silently disappears. */
+function factGrid(h, pairs) {
   const dl = el('dl', 'factgrid');
   (pairs || []).forEach(pr => {
-    const v = pr[1];
-    if (v === null || v === undefined || v === '') return;
-    const box = el('div', 'factbox');
+    const v = pr[1], mark = pr[2];
+    if (!mark && (v === null || v === undefined || v === '')) return;
+    const box = el('div', 'factbox' + (mark ? ' huebox' : ''));
     box.appendChild(el('dt', null, pr[0]));
-    box.appendChild(el('dd', null, v));
+    const dd = el('dd', null, v || '');
+    if (mark) dd.appendChild(mark);
+    box.appendChild(dd);
     dl.appendChild(box);
   });
-  if (extra) dl.appendChild(extra);
   if (!dl.children.length) return 0;
-  if (top) dl.style.marginTop = top;
   h.appendChild(dl);
   return dl.children.length;
 }
@@ -46808,20 +46853,17 @@ function factGrid(h, pairs, extra, top) {
    liquid rather than a UI colour, and the pale stops of a 25-step scale can
    never clear 3:1 against paper without ceasing to be the colour they report.
    What a reader must make out is its SHAPE, which --edge carries. */
-function colourBox(p) {
+function colourMark(p) {
   const liq = L.liquidColour(p);
   if (!liq) return null;
-  const box = el('div', 'factbox two huebox');
-  box.appendChild(el('dt', null, 'Color'));
-  const dd = el('dd');
+  const row = el('span', 'huerow');
   const sw = el('span', 'huechip');
   sw.style.background = liq.hex;
-  dd.appendChild(sw);
+  row.appendChild(sw);
   const say = L.liquidSay(p);
-  dd.appendChild(el('span', null, L.titleCase(liq.name)
+  row.appendChild(el('span', null, L.titleCase(liq.name)
     + (say ? ' \u00b7 ' + say : '')));
-  box.appendChild(dd);
-  return box;
+  return row;
 }
 
 function caskBlock(h, p) {
@@ -73163,7 +73205,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.88</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.89</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
