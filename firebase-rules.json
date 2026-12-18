@@ -325,35 +325,6 @@
             }
           }
         },
-        "popular": {
-          "in": {
-            "$uid": {
-              ".read": "auth != null && $uid === auth.uid",
-              ".write": "auth != null && $uid === auth.uid",
-              ".validate": "newData.hasChildren(['at'])",
-              "at": {
-                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 60000"
-              },
-              "shelf": {
-                "$key": {
-                  ".validate": "$key.matches(/^[a-z0-9_]{1,120}$/) && newData.isString() && newData.val().length <= 200"
-                }
-              },
-              "poured": {
-                "$key": {
-                  ".validate": "$key.matches(/^[a-z0-9_]{1,120}$/) && newData.isString() && newData.val().length <= 200"
-                }
-              },
-              "$other": {
-                ".validate": false
-              }
-            }
-          },
-          "totals": {
-            ".read": "auth != null",
-            ".write": false
-          }
-        },
         "gift": {
           "$token": {
             ".read": "data.child('off').val() != true && (!root.child('bz-apps/whisky/wiped').child(data.child('owner').val()).exists() || root.child('bz-apps/whisky/wiped').child(data.child('owner').val()).val() < data.child('at').val())",

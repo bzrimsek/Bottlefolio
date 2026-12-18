@@ -295,12 +295,11 @@ const blankComments = text => text
 const ENGINE = require('./engine.js')().L;
 
 const tests = fs.readFileSync(__dirname + '/killer-bs-test.js', 'utf8');
-/* THE NIGHTLY JOBS CALL THE ENGINE TOO. popular.js adds everybody's lists up
-   with L.popularTotals, which the app never does - on purpose, because no
-   device may read anybody else's list. A use there is a use. */
+/* THE NIGHTLY JOBS CALL THE ENGINE TOO, so a door only a job asks is a
+   door in use rather than a dead one. */
 /* livescan.js joined on 2026-12-06: it is the only thing in the project
    that reads the LIVE database, and L.liveFaults is the judging it runs. */
-const JOBS = ['popular.js', 'refdata.js', 'livescan.js',
+const JOBS = ['refdata.js', 'livescan.js',
                'logwatch.js'].map(f => fs.existsSync(__dirname + '/' + f)
   ? fs.readFileSync(__dirname + '/' + f, 'utf8') : '').join('\n');
 /* AND THE ADMIN PAGE CALLS IT TOO (2026-10-27). admin.html holds the admin
@@ -2742,8 +2741,6 @@ check('no fixed svg id is emitted by a repeated drawing',
     /* How many lookups the offered-library queue may spend vetting on its
        own. One number somebody chose, not a collection to merge. */
     'intakeBudget',
-    /* Whether this person's shelf counts toward what's popular. */
-    'popularOn',
     /* Whether a sealed bottle may be poured for a guest: one answer, so
        the newer one wins like every other switch. */
     'guestSealed',
@@ -5012,9 +5009,12 @@ check('no fixed svg id is emitted by a repeated drawing',
   /* AND THERE IS AT LEAST ONE TO CHECK. A regex that matches nothing passes
      every time: this check was written against three patterns, and a
      rewording of the rules that spelled the character class differently
-     would leave it green over a file it no longer reads. */
+     would leave it green over a file it no longer reads. TWO since
+     2026-12-18, when what's popular was removed and took its node's
+     pattern with it - the floor follows the real count, because a floor
+     above it is a standing red and a floor of nothing is no guard. */
   check('and that check reads patterns rather than nothing',
-    caps.length >= 3 ? []
+    caps.length >= 2 ? []
       : ['only ' + caps.length + ' key patterns found in firebase-rules.json '
          + '\u2014 the rules were reworded and this check has stopped reading them']);
 
@@ -5486,7 +5486,7 @@ check('no fixed svg id is emitted by a repeated drawing',
  * a toast. A catch whose only act is appLog fails here.
  *
  * `sayError` deliberately does NOT count. It formats a message, and both
- * popularity writes used it to format a LOG line - which reads like
+ * the usage writes used it to format a LOG line - which reads like
  * reporting and is not.
  *
  * THE ALLOWANCES ARE BY FUNCTION AND CARRY THEIR REASON, the way an
@@ -5501,11 +5501,9 @@ check('no fixed svg id is emitted by a repeated drawing',
   const MINE = {
     fbCheckInherited: 'clears a one-off marker the app set itself',
     fbTouchStats: 'records that a device was here',
-    fbPushStats: 'counts reads for the popularity figures',
+    fbPushStats: 'counts reads for the usage figures',
     fbPushDiag: 'publishes the log, so it cannot report its own failure',
     fbPushLog: 'publishes the log, for the same reason',
-    fbPushPopular: 'the opt-in popularity count, off by default',
-    fbStopPopular: 'removes that same count'
   };
   const lines = src.split('\n');
   const indent = s2 => s2.length - s2.replace(/^ */, '').length;

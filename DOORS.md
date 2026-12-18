@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1338 |
+| functions | 1333 |
 | tables | 284 |
-| carrying a stated purpose | 1592 |
+| carrying a stated purpose | 1586 |
 
 ## Tables
 
@@ -963,6 +963,7 @@ QUESTION, not the name you were going to use.
 - **`L.lostAnswer`** — AN EXPIRED ONE-TIME ANSWER URL
 - **`L.lostPost`** — Whether a service reply means the request arrived without its name,
 - **`L.lostPostSay`** — WHAT TO SAY WHEN THE ANSWER DID NOT COME BACK
+- **`L.mainSub`** — WHAT A HOUSE MOSTLY MAKES, out of what this shelf holds of it - so a
 - **`L.makeBackup`** — Everything on this device as one backup file.
 - **`L.makeBuckets`** — How the shelf covers the ways whiskey is made
 - **`L.makeFine`** — WHICH PAIRS COUNT IS WRITTEN DOWN, not worked out from the strings
@@ -972,7 +973,7 @@ QUESTION, not the name you were going to use.
 - **`L.mapExtent`** — Fit a set of projected points into a viewBox with a margin.
 - **`L.mapFont`** — Type sizes are map units too, for the same reason.
 - **`L.mapLine`** — THE MAP: how far the shelf reaches, and where it does not.
-- **`L.mapPins`** — limits the categories placed, so one function serves every layer.
+- **`L.mapPins`** — _no comment above it_
 - **`L.mapPlaces`** — AND IT NESTS
 - **`L.markReset`** — Stamps when each key was reset, so another device knows to drop its
 - **`L.mashbill`** — What a bourbon is made of - read off the stated grain bill where there
@@ -1160,12 +1161,6 @@ QUESTION, not the name you were going to use.
 - **`L.poolGain`** — So each row carries the best cast that actually borrows, and a lesson
 - **`L.poolPlan`** — Who brings what to an evening, and how much of it is yours.
 - **`L.poolShelves`** — Several open shelves as one pool, with who can pour each bottle.
-- **`L.popularContribution`** — What this account contributes to the popular count
-- **`L.popularLine`** — What the popular count says about a bottling, in one line.
-- **`L.popularList`** — The most popular bottlings, each marked with whether you have it.
-- **`L.popularMissing`** — Answers the most-kept bottlings somebody does not own, and how many
-- **`L.popularOf`** — What the popular count says about one bottling.
-- **`L.popularTotals`** — Every contribution added up, with anything under the floor dropped.
 - **`L.portraitCtx`** — WHISKEY ONLY, the same rule as L.tasteProfile and for the same reason:
 - **`L.portraitEarned`** — A HIT MAY NAME ITSELF
 - **`L.portraitLift`** — How far past its share a portrait chip stands, capped - past about four

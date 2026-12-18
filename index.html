@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.98  Build 2026-12-18 11:40 AM ET
+     Version : v2.10.99  Build 2026-12-18 12:26 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.99  2026-12-18  What is popular is removed, and a map pin carries the type its house makes.
 // v2.10.98  2026-12-18  The shared library node is bounded, the map's names are readable at night, and seven rows that were wearing the browser's own chrome are controls…
 // v2.10.97  2026-12-18  An empty stretch is described once, a stalled sign-in no longer says where your shelf lives, and the guest picker counts what it counts.
 // v2.10.96  2026-12-18  The cask is matched by family, and two screens stopped saying what is not so.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.92  2026-12-18  The content column is 1100px and a check measures it.
 // v2.10.91  2026-12-18  Two controls stop stretching on a desktop.
 // v2.10.90  2026-12-18  Three screens use the width they are given.
-// v2.10.89  2026-12-18  The bottle page states its short facts as one grid of framed cells rather than two that sized themselves apart.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4308,8 +4308,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.98';
-const BUILD_TIME  = '2026-12-18 11:40 AM ET';
+const APP_VERSION = '2.10.99';
+const BUILD_TIME  = '2026-12-18 12:26 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -6629,6 +6629,17 @@ L.bestSpelling = function (counts) {
 
 // One pin per distillery: how many bottles, which region, where. `subs`
 // limits the categories placed, so one function serves every layer.
+/* WHAT A HOUSE MOSTLY MAKES, out of what this shelf holds of it - so a
+   pin can be drawn in its type's own colour rather than every American
+   distillery in one brown. The commonest wins and a tie is settled by the
+   name, because a pin that changes colour between two draws of the same
+   shelf is worse than one that picks the wrong half of a tie. */
+L.mainSub = function (subs) {
+  const keys = Object.keys(subs || {});
+  if (!keys.length) return null;
+  return keys.sort((a, b) => (subs[b] - subs[a]) || (a < b ? -1 : 1))[0];
+};
+
 L.mapPins = function (catalog, coords, bottles, subs) {
   /* Owned only: a pin is a claim about this shelf. */
   const own = L.ownedCounts(bottles);
@@ -6646,13 +6657,15 @@ L.mapPins = function (catalog, coords, bottles, subs) {
     const id = L.houseKey(p.dist);
     if (!id) return;
     const e = by[id] || (by[id] = { dist: p.dist, region: p.region || null,
-      lon: null, lat: null, total: 0, open: 0, keys: [], spellings: {} });
+      lon: null, lat: null, total: 0, open: 0, keys: [], spellings: {},
+      subs: {} });
     if (e.lon === null) {
       const at = L.geoFor(p, geo);
       if (at) { e.lon = at[0]; e.lat = at[1]; }
     }
     if (!e.region && p.region) e.region = p.region;
     e.spellings[p.dist] = (e.spellings[p.dist] || 0) + 1;
+    if (p.sub) e.subs[p.sub] = (e.subs[p.sub] || 0) + 1;
     e.total++;
     e.keys.push(p.k);
     if (L.pourable(p.k, bottles)) e.open++;
@@ -6660,8 +6673,10 @@ L.mapPins = function (catalog, coords, bottles, subs) {
   const pins = Object.values(by)
     .filter(e => e.lon !== null)        // a house nothing places is no pin
     .map(e => {
-      const out = Object.assign({}, e, { dist: L.bestSpelling(e.spellings) });
+      const out = Object.assign({}, e, { dist: L.bestSpelling(e.spellings),
+        sub: L.mainSub(e.subs) });
       delete out.spellings;
+      delete out.subs;
       return out;
     })
     .sort((a, b) => b.total - a.total || a.dist.localeCompare(b.dist));
@@ -14001,99 +14016,7 @@ L.suggestionSay = function (res) {
     + parts.join(', ') + '.';
 };
 
-/* WHAT'S POPULAR. Whiskies on people's shelves and poured
-   lately; each person's list private to them and switched on by them; a
-   nightly job adds the lists up and writes totals only; nothing shown below
-   three people. The floor is what keeps one person's obscure bottle from
-   naming them. */
-L.POPULAR_FLOOR = 3;
 
-/* What this account contributes to the popular count: what is on the
-   shelf and what has been poured lately, by key and nothing else. */
-L.popularContribution = function (catalog, bottles, history, today) {
-  const cat = catalog || {};
-  const add = (into, p) => {
-    if (!p || !p.name || !L.isWhisky(p)) return;
-    const key = L.libKey(p.name);
-    if (key) into[key] = String(p.name).slice(0, 200);
-  };
-  const shelf = {};
-  const held = L.ownedCounts(bottles || []);
-  Object.keys(held).forEach(k => add(shelf, cat[k]));
-  return { shelf: shelf };
-};
-
-/* Every contribution added up, with anything under the floor dropped. */
-L.popularTotals = function (contributions, floor) {
-  const min = floor || L.POPULAR_FLOOR;
-  const tally = {};
-  const count = list => Object.keys(list || {}).forEach(key => {
-    if (!/^[a-z0-9_]{1,120}$/.test(key)) return;
-    const t = tally[key] || (tally[key] = { names: {}, shelves: 0 });
-    t.shelves++;
-    const nm = String(list[key] || '');
-    if (nm) t.names[nm] = (t.names[nm] || 0) + 1;
-  });
-  let people = 0;
-  (contributions || []).forEach(c => {
-    if (!c) return;
-    people++;
-    count(c.shelf);
-  });
-  const items = {};
-  Object.keys(tally).forEach(key => {
-    const t = tally[key];
-    if (t.shelves < min) return;
-    const item = { shelves: t.shelves };
-    item.name = Object.keys(t.names).sort((a, b) =>
-      t.names[b] - t.names[a] || a.localeCompare(b))[0] || key;
-    items[key] = item;
-  });
-  return { people: people, items: items };
-};
-
-/* What the popular count says about one bottling. */
-L.popularOf = function (totals, name) {
-  const key = L.libKey(name);
-  return (key && totals && totals.items && totals.items[key]) || null;
-};
-
-/* What the popular count says about a bottling, in one line. */
-L.popularLine = function (item) {
-  if (!item || !item.shelves) return '';
-  return 'On ' + item.shelves + ' shelves';
-};
-
-/* The most popular bottlings, each marked with whether you have it. */
-L.popularList = function (totals, catalog, bottles, limit) {
-  const items = (totals && totals.items) || {};
-  return Object.keys(items).map(key => Object.assign({ key: key }, items[key],
-    { have: !!L.ownsIt(items[key].name, catalog, bottles) }))
-    .sort((a, b) => (b.shelves || 0) - (a.shelves || 0)
-      || a.name.localeCompare(b.name))
-    .slice(0, limit === 0 ? undefined : (limit || 8));
-};
-
-/* WHAT OTHERS KEEP THAT YOU DO NOT ("The idea is to point out what others
-   keep that you don't. Period."). This sits on SHOP and every row of it
-   read "On your shelf" - a shopping list of what you already own, which is
-   the one thing it cannot help anybody do. The filtering has to happen
-   BEFORE the limit, or a shelf holding the top eight shows nothing while
-   the ninth is exactly what to buy.
-
-   AND HAVING THEM ALL IS AN ANSWER, not an empty screen ("just note that
-   I'm well covered already"). The count of what qualified travels with the
-   rows so the card can say so, with the floor named: at three people
-   counting and a floor of three, "three or more keep it" and "all of us
-   keep it" are the same sentence, and a reader deserves to see why.
-
-   Answers the most-kept bottlings somebody does not own, and how many
-   cleared the floor at all. */
-L.popularMissing = function (totals, catalog, bottles, limit) {
-  const all = L.popularList(totals, catalog, bottles, 0);
-  return { rows: all.filter(r => !r.have).slice(0, limit || 8),
-    of: all.length };
-};
 
 /* The whole story of one bottle, in the order it happened: how you came
    across it, and how it got here. Either half can be missing. */
@@ -18449,9 +18372,6 @@ L.SYNC_KEYS = ['askStats', 'bottles', 'history', 'edits', 'custom', 'deleted',
   /* How much of a day's lookups the offered-library queue may spend vetting
      on its own. A choice made once, on whichever device. */
   'intakeBudget',
-  /* Whether this person's shelf counts toward what's popular. Theirs to
-     switch, on whichever device (BZ, 2026-09-16: opt-in). */
-  'popularOn',
   /* WHO HAS BEEN POURED FOR. People, not a device setting: a guest added on
      the phone has to be there when the laptop logs the flight they sat
      through, or the pour is filed against nobody. */
@@ -44292,7 +44212,6 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
                and follows the account. */
             intakeTally: {}, intakeBudget: L.INTAKE_BUDGET,
             // Off until the person switches it on.
-            popularOn: false,
             /* Whether a sealed bottle counts as pourable for a guest. Off:
                BZ, 2026-09-20 - "i doubt I'd crack a bottle for a friend
                with 325 others to pick from". It was a switch on the guest
@@ -44563,7 +44482,7 @@ const KEYS = ['tasteAB',
               // Per device, drawn from the per-device lookup allowance.
               'intakeTally',
               // A preference, and synced beside the others.
-              'intakeBudget', 'popularOn', 'guestSealed', 'offerAll',
+              'intakeBudget', 'guestSealed', 'offerAll',
               'guests',
               'sheetOn', 'sheetUrl',
               'guideOn', 'guideCalled', 'guideSaid',
@@ -44691,7 +44610,6 @@ function save_(localOnly) {
   }
   if (FB.loaded && !localOnly) setTimeout(fbPushShared, 0);
   if (FB.loaded && !localOnly) setTimeout(fbPushStats, 0);
-  if (FB.loaded && !localOnly) setTimeout(fbPushPopular, 0);
   if (FB.loaded && !localOnly) setTimeout(pushShelfSheet, 0);
   if (FB.loaded && !localOnly) setTimeout(fbContribute, 0);
   if (!CAN_STORE) {
@@ -47290,7 +47208,6 @@ function showBottle(k) {
   /* The name and the star on one line: a favorite is a mark ON the bottle,
      as on every shelf row, not a button among the actions. */
   bottleTitle(h, p, k, _act.fav);
-  popularNote(h, p.name);
 
   bottleFacts(h, p);
 
@@ -48562,8 +48479,17 @@ function renderMap() {
       S.bottles, L.US_SUBS, M.view);
     us.forEach(pin => {
       M.pins.push(pin);
+      /* A PIN IS ITS HOUSE'S OWN TYPE. Every American distillery was one
+         rust, so a map of 193 of them said nothing but "a distillery is
+         here" - while Scotland's pins have carried their region's colour
+         all along. The palette is the book spines', because the shelf
+         already says bourbon in that brown and a second American palette
+         would be two answers to one question. Measured against the land:
+         4.62 to 4.68, over the 3:1 a mark owes, with the white count on
+         every one of them at 5.4 or better. */
       addPin(svg, L.project(pin.lon, pin.lat), pin.total, shortName(pin.dist),
-        '#7A3B1E', maxN, () => showPinBottles(pin));
+        TYPE_HEX[typeClass({ sub: pin.sub })], maxN,
+        () => showPinBottles(pin));
     });
   }
 
@@ -54532,12 +54458,6 @@ function cooperDone() {
   cooperSay('Ask me anything else, or say "taste one with me" again.');
 }
 
-/* THE INFREQUENT HALF of buddies: a tab of Settings now, not a
-   sheet behind the gear. Three places ask for it by this name. */
-function showBuddySetup() {
-  goToSettingsTab('buddies');
-}
-
 function buddySettingsPanel(box) {
   /* NOT BARE. The flag drops the .sheet - the white ground and the heading -
      and exists because this card used to be drawn inside the gear sheet, which
@@ -56750,7 +56670,6 @@ function renderShopIdeas(box) {
   renderChartGaps(box);
   renderLikely(box);
   renderGaps(box);
-  renderPopular(box);
 }
 
 /* THE CHART'S GAPS, SHOPPABLE. Every row carries the axis it moves and the
@@ -56817,60 +56736,6 @@ function renderSuggestionResults(box) {
     m.appendChild(list);
   });
   box.appendChild(b);
-}
-
-/* The rows of what others keep, each opening the shop. */
-function popularRows(rows) {
-  const list = el('div', 'recent');
-  list.style.marginTop = '9px';
-  rows.forEach(r => {
-    const row = el('button', 'item');
-    const left = el('div');
-    left.appendChild(el('div', 'nm', r.name));
-    left.appendChild(el('div', 'sub', L.popularLine(r)));
-    row.appendChild(left);
-    row.onclick = () => suggestShop('Popular', r.name, null);
-    list.appendChild(row);
-  });
-  return list;
-}
-
-/* WHAT'S POPULAR, from the nightly totals. Shown to everybody signed in;
-   counted only for those who switched it on. */
-function renderPopular(box) {
-  const got = L.popularMissing(POP.totals, S.catalog, S.bottles, 8);
-  const rows = got.rows;
-  /* NOTHING TO POINT AT, NOTHING DRAWN. Every row of this once read "On
-     your shelf"; what it is for is the opposite. Measured the day it
-     changed: three people count theirs and the floor is three, so every
-     bottling that clears it is on all three shelves and all three of them
-     would be shown nothing - arithmetic, not a fault, and it comes back on
-     its own once more people count than the floor asks for. */
-  if (!got.of) return;
-  const card = el('div', 'sheet');
-  card.style.marginTop = '9px';
-  card.appendChild(el('h3', null, 'What others keep that you do not'));
-  card.appendChild(el('div', 'sub', 'On the most shelves among the people '
-    + 'who count theirs. Nothing shows until three people have it.'));
-  /* HAVING THEM ALL IS AN ANSWER. Drawing nothing reads as a broken card
-     rather than as a shelf that is already covered, and the floor is why:
-     with three counting and a floor of three, everything that qualifies is
-     on all three shelves. */
-  if (!rows.length) {
-    card.appendChild(el('div', 'sub', 'You already have all ' + got.of
-      + ' that three or more people keep.'));
-  } else {
-    card.appendChild(popularRows(rows));
-  }
-  if (!S.popularOn) {
-    /* The switch lives with "Let anyone find me by name", in How others see
-       you: both decide what other people get from your shelf. */
-    const count = el('button', 'chip', 'Count mine too');
-    count.style.marginTop = '9px';
-    count.onclick = showBuddySetup;
-    card.appendChild(count);
-  }
-  box.appendChild(card);
 }
 
 function renderLikely(box) {
@@ -57292,7 +57157,6 @@ function shopBottleView(box, cand, mid) {
   /* ONE LINE, BUILT ONCE. Price shows here because in a shop it is the point. */
   const facts = L.factsLine(cand, S.catalog, { price: true });
   card.appendChild(el('div', 'sub', facts || 'Nothing known yet.'));
-  popularNote(card, q);
   if (cand.source === 'lookup') {
     card.appendChild(el('div', 'src', 'Looked up. Check it before you trust it.'));
   } else if (cand.k) {
@@ -57946,7 +57810,6 @@ function renderShop() {
         'Photograph a shelf or a bottle from the Shop screen and it will '
         + 'read them in for you.'));
       top.appendChild(c);
-      renderPopular(top);
       return;
     }
     renderShopIdeas(top);
@@ -59042,21 +58905,6 @@ function nameCard(opts) {
 
   guestPourSwitch(row);
 
-  /* COUNTED TOWARD WHAT'S POPULAR - off until switched on. */
-  settingSwitch(row, !!S.popularOn,
-    'Count my shelf toward what is popular',
-    S.popularOn
-      ? 'On — a private list of the whiskies on your shelf and poured '
-        + 'lately. Nobody can open it. A nightly count adds everyone’s up '
-        + 'and shows only whiskies three or more people have.'
-      : 'Off — nothing of yours is counted. You still see what is '
-        + 'popular.',
-    () => {
-      S.popularOn = !S.popularOn;
-      save_();
-      if (S.popularOn) fbPushPopular(); else fbStopPopular();
-      redrawNameHost();
-    });
   /* ONE CARD, ONE GRID. Four switches each built a grid of their own and the
      card stacked them, so the columns did not line up from one to the next. */
   c.appendChild(row);
@@ -71308,31 +71156,6 @@ function fbPushDiag(why) {
   } catch (e) { /* a diagnostic must never be the thing that breaks */ }
 }
 
-/* WHAT'S POPULAR: this person's private list, and everybody's totals.
-   popular/in/<uid> is readable only by its owner - not by an admin - and the
-   totals are written by the nightly job (popular.js), never by the app. */
-const POP = { totals: null, sent: null };
-
-function popularRef() {
-  return firebase.database().ref('bz-apps/whisky/popular');
-}
-
-/* "On 6 shelves · poured by 4 lately", under a bottle's name. */
-function popularNote(box, name) {
-  const say = L.popularLine(L.popularOf(POP.totals, name));
-  if (say) box.appendChild(el('div', 'src', say));
-}
-
-function fbPushPopular() {
-  if (!FB.user || !FB.loaded || !S.popularOn) return;
-  const c = L.popularContribution(S.catalog, S.bottles, S.history, L.todayISO());
-  const sig = JSON.stringify(c);
-  if (sig === POP.sent) return;
-  popularRef().child('in').child(FB.user.uid)
-    .set({ at: Date.now(), shelf: c.shelf })
-    .then(() => { POP.sent = sig; })
-    .catch(e => appLog('popular: your list did not save: ' + sayError(e)));
-}
 
 /* THE SHELF AS A GOOGLE SHEET: the export, written by the
    service to a Sheet in the Google Drive it runs in, ten seconds after the
@@ -71411,23 +71234,6 @@ function pushShelfSheet(now) {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && SHEET.due) pushShelfSheet();
 });
-
-function fbStopPopular() {
-  POP.sent = null;
-  if (!FB.user) return Promise.resolve();
-  return popularRef().child('in').child(FB.user.uid).remove()
-    .then(() => appLog('popular: your list was removed'))
-    .catch(e => appLog('popular: your list was not removed: ' + sayError(e)));
-}
-
-function fbReadPopular() {
-  if (!FB.user) return;
-  popularRef().child('totals').once('value').then(sn => {
-    POP.totals = sn.val() || null;
-    const shop = document.getElementById('scr-shop');
-    if (shop && shop.classList.contains('on')) renderShop();
-  }).catch(e => appLog('popular: the totals would not read: ' + sayError(e)));
-}
 
 function fbPushStats() {
   if (!FB.user || !FB.loaded) return;
@@ -72489,8 +72295,6 @@ function fbFirstLoad() {
    fbAuthSignedIn exists for. It is claimed at sign-in now. */
 function fbLoaded() {
   FB.loaded = true;
-  /* What's popular: this person's list if they count it, and the totals. */
-  setTimeout(() => { fbPushPopular(); fbReadPopular(); }, 0);
   setTimeout(() => pushShelfSheet(true), 5000);
 }
 
@@ -73471,7 +73275,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.98</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.99</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

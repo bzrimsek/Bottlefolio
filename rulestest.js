@@ -173,19 +173,6 @@ async function suite(env) {
   await check('you cannot read somebody else’s stats', 'refused', () => get(r('bob', 'stats/alice')));
   await check('an admin can read them', 'ok', () => get(r('admin', 'stats')));
 
-  /* WHAT'S POPULAR. */
-  const list = { at: at(), shelf: { ardbeg_ten: 'Ardbeg Ten' }, poured: {} };
-  await check('you can save your popular list', 'ok', () => set(r('alice', 'popular/in/alice'), list));
-  await check('a key that is not a library key is refused', 'refused', () => set(r('alice', 'popular/in/alice'), { at: at(), shelf: { 'Bad Key': 'x' } }));
-  await check('a list carries nothing but its parts', 'refused', () => set(r('alice', 'popular/in/alice'), Object.assign({ extra: 1 }, list)));
-  await check('nobody else can read your list', 'refused', () => get(r('bob', 'popular/in/alice')));
-  await check('an admin cannot read your list either', 'refused', () => get(r('admin', 'popular/in/alice')));
-  await check('nobody can write somebody else’s list', 'refused', () => set(r('bob', 'popular/in/alice'), list));
-  await check('anybody signed in can read the totals', 'ok', () => get(r('bob', 'popular/totals')));
-  await check('a stranger cannot', 'refused', () => get(r(null, 'popular/totals')));
-  await check('no person can write the totals', 'refused', () => set(r('alice', 'popular/totals'), { people: 99 }));
-  await check('not even an admin', 'refused', () => set(r('admin', 'popular/totals'), { people: 99 }));
-
   /* SHARING, AS A SEQUENCE. */
   await check('you can publish your shelf view', 'ok', () => set(r('alice', 'view/alice'), { name: 'Alice', bottles: [] }));
   await check('a buddy cannot read it before a share', 'refused', () => get(r('bob', 'view/alice')));
@@ -577,9 +564,6 @@ function mutants() {
   let d = base();
   w(d).shared.catalog.products.$key['.write'] = 'auth != null';
   out.push(['anybody may create a library entry', d, 'a signed-in person cannot create a library entry']);
-  d = base();
-  w(d).popular.in.$uid['.read'] = "auth != null && ($uid === auth.uid || root.child('bz-apps/whisky/admins').child(auth.uid).exists())";
-  out.push(['an admin may read a popular list', d, 'an admin cannot read your list either']);
   d = base();
   delete w(d).stats.$uid.suspended;
   out.push(['a person may lift their own suspension', d, 'you cannot lift your own suspension']);

@@ -157,8 +157,7 @@ TOOLING = ['killer-bs-test.js', 'consistency.js', 'browser.js', 'screens.js',
            'thin.py',
            'bump.py', 'ship.py', 'gate.py', 'gatetime.py', 'push.py',
            'rules.js',
-           # 2026-09-16: one engine loader for every tool, and the nightly
-           # popular count that uses it.
+           # 2026-09-16: one engine loader for every tool.
            # 2026-09-20: BZ's flight-cards document, read back into the
            # app. He hands over the same file again and is told what is new.
            'cards.js',
@@ -196,7 +195,7 @@ TOOLING = ['killer-bs-test.js', 'consistency.js', 'browser.js', 'screens.js',
            # none of either publisher's prose - only the vocabulary and the
            # attribution. The rest of _lab/ stays on this PC.
            '_lab/cwm.js',
-           'engine.js', 'popular.js', '.github/workflows/popular.yml',
+           'engine.js',
            # 2026-09-16: loads public reference data into shared/ref (run by hand).
            'refdata.js', '.github/workflows/refdata.yml',
            # 2026-12-06: the nightly read of the live DATABASE. Every other
@@ -292,6 +291,16 @@ RETIRED = [
     # functions are in Code.gs. Kept on BZ's PC in _superseded/2026-11-02/
     # and in this repo's history; what goes is the copy main serves.
     'lookup.js',
+    # 2026-12-18: what's popular, removed whole. It cost a nightly job, two
+    # database nodes, an opt-in setting and six engine doors, and with three
+    # accounts counting and a floor of three it could only ever pay out one
+    # sentence: every bottling that cleared the floor was on all three
+    # shelves, so nobody was ever shown anything to buy. Measured against
+    # the live totals the day it went. The rules branch went with it, so
+    # what is stored under bz-apps/whisky/popular is unreachable rather
+    # than deleted.
+    'popular.js',
+    '.github/workflows/popular.yml',
 ]
 
 # NEVER, whatever the lists above say. The repo is public and main is a

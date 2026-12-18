@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,058 assertions
+node killer-bs-test.js    # 10,045 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 176 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1489,6 +1489,39 @@ re-checked against the file that day rather than copied forward.
   refusing a fourth field.
 
 ---
+
+**WHAT'S POPULAR WAS REMOVED, AND THE ARITHMETIC IS WHY** (2026-12-18,
+*"remove popular"*). It counted what other people keep that you do not: an
+opt-in setting, a nightly job, `popular/in` and `popular/totals`, six engine
+doors, a card at the foot of Shop's Plan mode and a note on a bottle page.
+
+- **ITS FLOOR AND ITS POPULATION COULD NOT BOTH BE SATISFIED.** Nothing
+  shows until three people keep a bottling, and three accounts counted -
+  so every bottling that cleared the floor was on all three shelves, and
+  the card could only ever say *"You already have all 8"*. Measured against
+  the live totals the day it went: 3 people, 8 bottlings, every one of them
+  at `shelves: 3`. The code's own comment had said this would happen; the
+  database confirmed it.
+- **IT WENT WITH ITS RULES, so what is stored is unreachable rather than
+  deleted.** The `popular` branch is out of `firebase-rules.json`, which
+  means nothing can read or write those nodes; the data itself is still
+  there and is BZ's to delete when he says so.
+- **AND RETIRING THE JOB TOOK BOTH MOVES** - `_superseded/2026-12-18/` here
+  AND `RETIRED` in `push.py`, which is what removes the two paths from the
+  repo in the same commit as the build. A file moved and not listed is a
+  file the repo keeps serving.
+- **THE REMOVAL FOUND THREE THINGS NOTHING ELSE WOULD HAVE.**
+  `showBuddySetup` had exactly one caller left and became dead the moment
+  the card went; the key-cap check's floor of three patterns was written
+  when there were three, and one of them was this node's, so the floor
+  follows the real count or it is a standing red; and a `rulestest.js`
+  mutant pointed at a case that no longer exists - which is the shape that
+  failed a gate on v2.10.66, caught here by reading every mutant's pointer
+  locally rather than 280 seconds into a push.
+- **AND THE FIRST POINTER CHECK WAS VACUOUS.** It looked for `catches:` and
+  the mutants are positional arrays, so it reported **0 pointers** and
+  "every pointer resolves" over a file holding a broken one. A check that
+  finds nothing to check is not a check.
 
 ## What this app has learned the hard way
 
@@ -4163,7 +4196,6 @@ reporting it. One edit per script is the cheap way to avoid this.
 | `answers.js` | what the answers say, graded against the real shelf |
 | `engine.js` | loads the `L.` engine out of index.html for every tool — and the one door to BZ's real shelf: `shelf(dir)`, `catalogFor(shelf)` and `loadShelf(page, shelf)`, which refuses a page holding less than the catalogue his app runs |
 | `snapshot.js` | **refetches the four sealed shelf files from the live database**, dry-run by default. Nothing had this before 2026-11-02 and the snapshot was 42 days old |
-| `popular.js` | the nightly what's-popular count (`.github/workflows/popular.yml`) |
 | `thin.py` | **the delivered app** — index.html with its comments removed, 43% smaller, every code token proved identical. Run by `audit.py` and by `gate.yml`; `--selftest` holds the five scanner cases the whole file cannot prove |
 | `sameness.js` | **where one screen disagrees with another** — the fault every other check here is blind to, because each of them asks whether a screen is right about ITSELF. Four dimensions: a head sits on its rows' columns and is set the way they are; a list of columns has a head or none does; one label is one control wherever it appears; one act carries one name. Plus `sameness.json`, a RATCHET over what each list's rows let you do, because a buddy's bottle is not yours to pour and "fewer acts" is not wrong on its own — what fails is a CHANGE nobody looked at. **It walks `shots.js`'s own `SCREENS`**, which is why that file now exports its tables and its boot: a list of screens here would drift, and the screen that fell out of it is exactly the one nobody would be comparing (30d). Found three on its first honest run — a head set against its own column twice, a group label wearing `listhead`, and **Pour drawn 12px/400 on 356 shelf rows and 14px/600 on a lineup row**. Each of its five checks is proved by a mutant, and two of them could not fail when first written: one read the engine anchor out of comment-stripped text, the other counted an EMPTY `pourslot` cell as "you can pour here" |
 | `shots.js` | **every tab the nav reaches, at phone size AND at 1024** - and since 2026-12-13 it holds a DRAWN mark to the same 20px floor as a one-glyph label, because swapping the new-circle `+` for an SVG took that rule off it silently and nothing else measures a mark's size, into `shots/` — and the things a photograph cannot be asked: a page that scrolls sideways, a card inside a card, a tab off the screen, **a control under 44px**, and **how many ways the screen sets type**. It drove nine screens until 2026-11-02 while the nav holds eight tabs: shop, buddies and guide were measured by nothing, and Buddies is where three faults were found by hand that same day. It reads `TAB_RENDER` out of the running app now and fails on a tab it does not photograph — 35 phone checks became 47, 67 once a panel behind a tab had its own row, and 82 once the pour tab's four states were all driven rather than two. **A panel it does not name is measured by nothing, and anything inside a hidden one measures as a box of zeros** — see what this app has learned the hard way. Three controls are measured against their own rule rather than a flat 44, because their geometry carries the datum: a map pin against `L.tapRadius` (a pin's radius IS its bottle count), a book spine against the book it stands round (its width IS its count, and a slot wider than its book is the gap that broke the shelf), a bar against 24px with its rows touching, and a vertical slider

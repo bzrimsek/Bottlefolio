@@ -20,7 +20,7 @@ name: Live scan
 
 on:
   schedule:
-    - cron: '41 7 * * *'     # 07:41 UTC, just after the popularity count
+    - cron: '41 7 * * *'     # 07:41 UTC, before the working day
   workflow_dispatch:
 
 permissions:

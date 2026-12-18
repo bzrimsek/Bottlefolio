@@ -2,7 +2,7 @@
  *
  * Everything on `L.` from `const L = {};` down to the STATE + RENDER banner
  * is pure, and three tools need it: the assertions, the wiring checks and
- * the nightly popular count. Each carried its own copy of these lines until
+ * the nightly jobs. Each carried its own copy of these lines until
  * 2026-09-16; a third copy was about to be written, which is the moment to
  * have one.
  *

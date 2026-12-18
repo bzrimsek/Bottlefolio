@@ -21,7 +21,7 @@ on:
   schedule:
     # MIDNIGHT IN OHIO (BZ, 2026-09-29: "Rerun at midnight"), and a slot chosen
     # for how late GitHub runs a schedule rather than for the hour itself. The
-    # 08:41 UTC slot was meant to sit after Popular and before the day; on
+    # 08:41 UTC slot was meant to sit before the working day; on
     # 2026-09-29 that run actually started at 15:05 UTC - six hours and
     # twenty-four minutes late - which is 11:05 in the morning here, with BZ in
     # the app. A hundred lookups go through the same Apps Script deployment
