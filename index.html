@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.91  Build 2026-12-18 08:51 AM ET
+     Version : v2.10.92  Build 2026-12-18 09:10 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.92  2026-12-18  The content column is 1100px and a check measures it.
 // v2.10.91  2026-12-18  Two controls stop stretching on a desktop.
 // v2.10.90  2026-12-18  Three screens use the width they are given.
 // v2.10.89  2026-12-18  The bottle page states its short facts as one grid of framed cells rather than two that sized themselves apart.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.85  2026-12-17  The Shelf tab is three cards instead of six, and How much is left is a switch rather than a button that said its own state.
 // v2.10.84  2026-12-17  One bottling is one question in the offers queue.
 // v2.10.83  2026-12-17  Bottlefolio now lives at bottlefolio.app, and every live address moves with it: the two social images, the iPhone sign-in sentence, SHELF_URL in…
-// v2.10.82  2026-12-16  The papers take ONE road on every device now and it is the PDF.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -359,7 +359,6 @@ nav :focus-visible,.felted :focus-visible,.verdict :focus-visible,
   padding:16px 16px 72px;width:100%;
   -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);
   mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
-
 /* A hairline and a lift, so the bar reads as sitting above the page rather
    than being part of it. */
 nav{box-shadow:0 -1px 0 rgba(26,22,19,.10), 0 -8px 18px rgba(26,22,19,.06)}
@@ -2690,9 +2689,17 @@ footer{text-align:center;color:var(--mute);font-size:12px;padding:12px 0 4px}
   .glass svg,.glass.mark .bx{max-width:68px}
   .reel .rv{font-size:16px}
 }
+/* THE CONTENT COLUMN. 960 held since the desktop layout was written and
+   left a wide monitor mostly margin; 1100 is the app-UI end of the usual
+   1100-1280 and gives back 140px of content without sending a line of
+   prose past what an eye tracks comfortably. The nav is capped WITH it
+   rather than spanning the window, which is the deliberate look here -
+   the bar's rounded top corner only reads as one if it ends where the
+   page does. Below 1100 the cap cannot bind, so the 1024 pass still
+   measures a 992px column. */
 @media (min-width:1000px){
-  .screen{max-width:960px}
-  nav{max-width:960px;margin:0 auto;width:100%;border-radius:var(--radius) 12px 0 0}
+  .screen{max-width:1100px}
+  nav{max-width:1100px;margin:0 auto;width:100%;border-radius:var(--radius) 12px 0 0}
 }
 
 /* ---------- the machine ---------- */
@@ -4268,8 +4275,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.91';
-const BUILD_TIME  = '2026-12-18 08:51 AM ET';
+const APP_VERSION = '2.10.92';
+const BUILD_TIME  = '2026-12-18 09:10 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -73269,7 +73276,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.91</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.92</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

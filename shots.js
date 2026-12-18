@@ -2416,6 +2416,60 @@ if (require.main === module) (async () => {
     }
   }
   const deskDead = await deadAt();
+
+  /* THE COLUMN STOPS, AND NOTHING ELSE HERE LOOKS. Every pass above runs
+     at 1024 or 390 and the content cap is wider than both, so the one
+     width at which the cap does anything was measured by nothing - raise
+     it, lower it or lose it and every check stayed green. One screen is
+     enough, because the cap is on .screen and the nav rather than on
+     anything a screen draws. The number is READ OUT OF THE STYLESHEET
+     rather than typed here: two places holding one number is how they come
+     to disagree (30d). */
+  const capSrc = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  const capM = capSrc.match(/\.screen\{max-width:(\d+)px\}/);
+  if (!capM) {
+    bad('the content cap could be read from the stylesheet',
+      'no `.screen{max-width:NNNpx}` rule - this check has stopped '
+      + 'measuring the thing it names');
+  } else {
+    const CAP = +capM[1];
+    const WIDE = { width: CAP + 400, height: 900 };
+    await p.setViewportSize(WIDE);
+    await drawScreen(p, SCREENS.find(r => r[0] === 'shelf'));
+    const c = await p.evaluate(() => {
+      const s2 = document.querySelector('.screen.on').getBoundingClientRect();
+      const n2 = document.querySelector('nav').getBoundingClientRect();
+      return { w: Math.round(s2.width), navW: Math.round(n2.width),
+        left: Math.round(s2.left),
+        right: Math.round(window.innerWidth - s2.right),
+        navLeft: Math.round(n2.left),
+        navRight: Math.round(window.innerWidth - n2.right),
+        page: document.documentElement.scrollWidth,
+        win: window.innerWidth };
+    });
+    const capBad = [];
+    if (c.w !== CAP) capBad.push('the screen is ' + c.w + 'px, not ' + CAP);
+    if (c.navW !== CAP) capBad.push('the nav is ' + c.navW + 'px, not ' + CAP);
+    if (Math.abs(c.left - c.right) > 1) {
+      capBad.push('the column is not centred: ' + c.left + 'px left against '
+        + c.right + 'px right');
+    }
+    if (Math.abs(c.navLeft - c.navRight) > 1) {
+      capBad.push('the nav is not centred: ' + c.navLeft + 'px left against '
+        + c.navRight + 'px right');
+    }
+    if (c.page > c.win) {
+      capBad.push('the page scrolls sideways at ' + c.win + 'px');
+    }
+    if (capBad.length) {
+      bad('the content column stops at ' + CAP + 'px and centres',
+        capBad.join('\n'));
+    } else {
+      ok('the content column stops at ' + CAP + 'px and centres, measured at '
+        + WIDE.width + 'px');
+    }
+  }
+
   await p.setViewportSize(PHONE);
   const phoneDead = await deadAt();
   /* AND IT FOUND RULES AND SHAPES TO READ. A rewrite that stopped matching

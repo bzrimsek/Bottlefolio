@@ -1884,6 +1884,35 @@ the page and saying nothing about how they relate.
   from 392 code lines to 349. A row drawn for one bottle out of several is a
   thing in itself, and the ratchet does not go up (30f).
 
+**THE CONTENT COLUMN IS 1100px, AND IT WAS MEASURED BY NOTHING AT 960**
+(2026-12-18). The cap has existed since the desktop layout was written -
+`.screen` and `nav` both at 960 above 1000px - and a scope written for this
+build said there was none, which reading the file would have settled in a
+minute. The number went to 1100 because 960 left a wide monitor mostly
+margin and 1100 is the app-UI end of the usual 1100-1280.
+
+- **EVERY PASS HERE RUNS AT 1024 OR 390, AND THE CAP IS WIDER THAN BOTH**,
+  so the one width at which it does anything was measured by nothing: raise
+  it, lower it or lose it and all 513 checks stayed green. The new check
+  draws one screen at the cap plus 400 and asks four things - the screen is
+  the cap, the nav is the cap, both are centred, and the page does not
+  scroll sideways.
+- **THE NUMBER IS READ OUT OF THE STYLESHEET, not typed into the harness**,
+  because two places holding one number is how they come to disagree (30d).
+  That has a cost worth stating: the check proves the CSS and the rendering
+  agree, and cannot say the cap is a silly value.
+- **AND THE FIRST MUTANT FIRED THROUGH THE WRONG BRANCH.** Cancelling the
+  rule inline also stopped the regex matching, so it reported "the content
+  cap could be read from the stylesheet" - a real guard, and not the one
+  being proved. A later rule setting `max-width:none` leaves the stylesheet
+  reading 1100 and the render at 1500, which is the branch that matters.
+- **AND A PERCENTAGE PADDING RESOLVES AGAINST THE CONTAINING BLOCK, NOT THE
+  CAPPED BOX.** The first attempt centred the column by widening
+  `.screen.on`'s side padding with `calc((100% - 1100px) / 2)`. With a cap
+  already in force that 100% is the WINDOW, so at 1600px it put 250px of
+  padding inside a 960px box and squeezed the content to **460px**. Found
+  by measuring rather than by reading the rule.
+
 **AND THE BROWSER'S OWN CONTROL CHROME IS INVISIBLE TO EVERY CHECK HERE**
 (2026-12-10). The first slider shipped in the browser's **default blue**,
 straight across this app's paper, and **all 299 layout checks passed**: a
@@ -4290,7 +4319,8 @@ the rate the feature succeeds. A tab is a SCOPE, and a person is not one.
   screens still passed. It measures a button whose only content is one
   drawing by that drawing's smaller side now, and **found three more marks
   nobody had ever measured** - the History tab chip at 18px on two screens
-  and the find-me pin at 19. 484 checks became 493, and **513 once a SEALED
+  and the find-me pin at 19. 484 checks became 493, **514 once the content
+  column had a check of its own** (below), and **513 once a SEALED
   bottle got its own row** - every sealed bottle on the real shelf is a
   second bottle of something already open, so the bottle row had only ever
   drawn the five-button action block.
