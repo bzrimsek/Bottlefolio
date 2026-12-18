@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1337 |
+| functions | 1338 |
 | tables | 284 |
-| carrying a stated purpose | 1591 |
+| carrying a stated purpose | 1592 |
 
 ## Tables
 
@@ -550,6 +550,7 @@ QUESTION, not the name you were going to use.
 - **`L.fieldWords`** — The words a field is called in a sentence somebody reads.
 - **`L.fillBlanks`** — `only` LIMITS IT TO NAMED FIELDS, because an empty string is not always
 - **`L.fillOf`** — AN UNSET LEVEL MEANS FULL.
+- **`L.fillOffers`** — THE FILLS, AS OFFERS THE LIBRARY DOOR ALREADY TAKES.
 - **`L.fillPlan`** — WHAT THE ADD FORM SHOULD DO WITH THE NAME IT HAS, here so the harness can
 - **`L.fillProgress`** — SIX SECONDS IS THE GUESS BEFORE THERE IS ANYTHING TO AVERAGE, because the
 - **`L.fillSay`** — HOW A FILL IS GOING, SAID ONE WAY

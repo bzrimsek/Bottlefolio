@@ -15965,6 +15965,65 @@ sec('§211 deciding, apart from drawing');
   });
   eq('publishing what is pending leaves nothing pending',
     L.pendingForLibrary(catalog, Object.assign({}, lib, published)), []);
+
+  /* THE COUNT ASKS WHAT THE SENDER ASKS, which it did not in three places -
+     so the card counted work offerToLibrary refuses every boot and the
+     number never moved ("still"). */
+  const already = {};
+  already[L.libKey('Ardbeg 10')] = L.offerSig(L.offerRow(catalog['Ardbeg 10']));
+  eq('an addition already sent is not counted again',
+    L.pendingForLibrary(catalog, lib, null, null, already), []);
+  eq('and a bottle the library already names is not worth counting',
+    L.pendingForLibrary(catalog, lib, null, null, null, null,
+      { ardbeg_10: { name: 'Ardbeg 10' } }).map(x => x.p.name), []);
+
+  /* A CORRECTION SIGNS DIFFERENTLY FROM AN ADDITION, so asking with the
+     addition's row answered "not sent" for a correction that had gone and
+     counted it for ever. */
+  const cCat = { 'Weller 12': { k: 'Weller 12', name: 'Weller 12',
+                                proof: 90, dist: 'Buffalo Trace' } };
+  const cLib = { weller_12: { name: 'Weller 12', proof: 90 } };
+  const cPend = L.pendingForLibrary(cCat, cLib);
+  eq('a shelf fact the library lacks is a correction',
+    cPend.length && !!cPend[0].diff, true);
+  const sent = {};
+  sent[L.libKey('Weller 12')] =
+    L.offerSig(L.fixRow(cCat['Weller 12'], null, cPend[0].diff));
+  eq('and once sent it is not counted again',
+    L.pendingForLibrary(cCat, cLib, null, null, sent), []);
+  const asAdd = {};
+  asAdd[L.libKey('Weller 12')] = L.offerSig(L.offerRow(cCat['Weller 12']));
+  eq('while an ADDITION of the same bottle does not settle it',
+    L.pendingForLibrary(cCat, cLib, null, null, asAdd).length, 1);
+
+  /* --- the blanks on this device have a road out --- */
+  /* One offer per ENTRY, because a correction patches an entry: ten blanks
+     across three bottles are three offers, not ten. */
+  const offers = L.fillOffers([
+    { key: 'a', field: 'proof', value: 100, name: 'A' },
+    { key: 'a', field: 'sub', value: 'bourbon', name: 'A' },
+    { key: 'b', field: 'age', value: 12, name: 'B' }]);
+  eq('blanks are grouped into one offer per entry', offers.length, 2);
+  eq('and the patch carries every field claimed for that entry',
+    offers[0].diff, { proof: 100, sub: 'bourbon' });
+  eq('and the entry is named the way the library names it',
+    offers[0].entry.name, 'A');
+  eq('nothing to fill is no offers', L.fillOffers([]), []);
+  eq('and a row with no field is not an offer',
+    L.fillOffers([{ key: 'a', name: 'A' }]), []);
+
+  /* AND ONE ALREADY IN THE QUEUE IS NOT WORK ANYBODY CAN DO. The card
+     counted a fact until the LIBRARY held it, which needs an admin - so the
+     press sent the offers and the number never moved. */
+  const fillRows = [{ key: 'a', field: 'proof', value: 100, name: 'A' },
+                    { key: 'b', field: 'age', value: 12, name: 'B' }];
+  const outA = L.fillOffers([fillRows[0]])[0];
+  const fsent = {};
+  fsent[L.libKey('A')] = L.offerSig(L.fixRow(outA.entry, null, outA.diff));
+  eq('a blank already offered is not offered again',
+    L.fillOffers(fillRows, fsent).map(r => r.key), ['b']);
+  eq('and with no record of sending, both still stand',
+    L.fillOffers(fillRows).map(r => r.key), ['a', 'b']);
 }
 
 /* §212  a map sends the entry that moved, not the map -----------------

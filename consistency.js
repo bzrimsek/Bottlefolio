@@ -6226,6 +6226,63 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('the library read that fills S.base also fills LIB.products', bad);
 }
 
+/* THE COUNT AND THE SEND ASK ONE QUESTION.
+ *
+ * pendingForLibrary counts and offerToLibrary sends, and where they
+ * disagree the card counts work nobody can do: the offer is refused on
+ * every boot and the number never moves ("still"). Three
+ * ways, all of them the card asking the easier question - worth
+ * contributing against nothing, already-offered signed as an addition, and
+ * the entry resolved here but looked up RAW there. Each is a call site, so
+ * the suite cannot reach any of them. */
+{
+  const bodyOf = n => {
+    const i = src.indexOf('function ' + n + '(');
+    return i < 0 ? null : src.slice(i, src.indexOf('\n}', i));
+  };
+  const bad = [];
+  const wrap = bodyOf('pendingForLibrary');
+  const offer = bodyOf('offerToLibrary');
+  if (wrap === null) bad.push('pendingForLibrary is not in the app');
+  else if (wrap.indexOf('L.knownHere(') < 0) {
+    bad.push('pendingForLibrary counts without L.knownHere, so it counts '
+      + 'bottles offerToLibrary refuses as already named');
+  }
+  if (offer === null) bad.push('offerToLibrary is not in the app');
+  else {
+    if (offer.indexOf('L.resolveLibKey(') < 0) {
+      bad.push('offerToLibrary decides inLib without L.resolveLibKey, so a '
+        + 'correction to an entry filed under a longer name is refused as '
+        + '"no such entry"');
+    }
+    if (/LIB\.products\s*&&\s*LIB\.products\[key\]/.test(offer)) {
+      bad.push('offerToLibrary still reads LIB.products[key] raw');
+    }
+  }
+  /* AND THE FILLS TAKE THE ROAD THAT EXISTS. The button counted them and
+     sent only the fresh rows for two builds after a correction got a door,
+     and said "the library has them" either way. */
+  const move = bodyOf('moveShelfFacts');
+  if (move === null) bad.push('moveShelfFacts is not in the app');
+  else if (move.indexOf('L.fillOffers(') < 0) {
+    bad.push('moveShelfFacts counts the fills and never offers them');
+  }
+  /* AND THE FACTS CARD STOPS COUNTING WHAT IT HAS SENT, which is the half
+     that made BZ press the same button on the same ten facts. */
+  const plan = bodyOf('shelfFactsPlan');
+  if (plan === null) bad.push('shelfFactsPlan is not in the app');
+  else if (plan.indexOf('L.alreadyOffered(') < 0) {
+    bad.push('shelfFactsPlan counts facts already in the queue, so the '
+      + 'number cannot move until an admin accepts them');
+  }
+  const auto = bodyOf('offerWhatTheLibraryLacks');
+  if (auto === null) bad.push('offerWhatTheLibraryLacks is not in the app');
+  else if (auto.indexOf('L.fillOffers(') < 0) {
+    bad.push('offerWhatTheLibraryLacks leaves the blanks to a press');
+  }
+  check('what the library card counts is what the offer door sends', bad);
+}
+
 /* THE SHELF FILLS ITSELF IN, AND THE CALL SITE IS WHERE NO ASSERTION REACHES.
    The engine holds the cap and the suite tests it; whether anything ever ASKS
    is screen code, and this app has put the same bug back three builds running

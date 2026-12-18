@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,039 assertions
+node killer-bs-test.js    # 10,051 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 172 wiring checks, incl. rules copied twice
+node consistency.js       # 173 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -694,15 +694,26 @@ gift link, the buddy link and the share url are all built from
 `location.origin` / `location.href`, so they follow whichever origin made
 them with nothing to change.
 
-**TWO ORIGINS, ONE DATABASE** (2026-12-17, asked directly and answered
-*"share the one database"*). When `bottlefolio.app` is bought it becomes
-PRODUCTION and the present `bzrimsek.github.io/Bottlefolio/` stays as the
-TEST site, so a build can be clicked through with a real sign-in before
-strangers meet it - the one thing the 24-check gate cannot do for itself.
-GitHub Pages serves one site per repo, so test is a SECOND REPO: the gate
-publishes its 16-file package there first and promotes the same artifact to
-production. The named locks and `audit.py`'s proof that the delivered file
-is the tested file travel with the production path.
+**THE DOMAIN IS BOUGHT AND THE TEST PIPELINE IS PARKED** (2026-12-18,
+*"we can park the test site pipeline until I'm app store live"*).
+`bottlefolio.app` serves the app; `push.py`'s `LIVE` and `gate.yml` both
+name it. There is ONE repo and ONE Pages site, so **the gate deploys
+straight to production and every push goes live with no test hop** -
+`bzrimsek.github.io/Bottlefolio/` is a REDIRECT SHIM `gate.yml` writes, a
+meta refresh to the new origin, explicitly not one of the sixteen files the
+site serves. Anything above or below that describes a test origin is the
+PLAN, not the build.
+
+**TWO ORIGINS, ONE DATABASE** was the shape agreed on 2026-12-17 (asked
+directly and answered *"share the one database"*) and is what to build when
+he is live in the store. `bottlefolio.app` stays PRODUCTION and
+`bzrimsek.github.io/Bottlefolio/` becomes the TEST site, so a build can be
+clicked through with a real sign-in before strangers meet it - the one
+thing the 24-check gate cannot do for itself. GitHub Pages serves one site
+per repo, so test is a SECOND REPO: the gate publishes its 16-file package
+there first and promotes the same artifact to production. The named locks
+and `audit.py`'s proof that the delivered file is the tested file travel
+with the production path.
 
 - **THE DATA IS SHARED ON PURPOSE AND THE RISK IS ACCEPTED.** A test build
   writes to the real account - the same thing that happens today whenever

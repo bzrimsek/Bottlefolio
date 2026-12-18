@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.10.92  Build 2026-12-18 09:10 AM ET
+     Version : v2.10.93  Build 2026-12-18 09:53 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.10.93  2026-12-18  The library cards count what the offer door will actually send, and the blanks travel on their own.
 // v2.10.92  2026-12-18  The content column is 1100px and a check measures it.
 // v2.10.91  2026-12-18  Two controls stop stretching on a desktop.
 // v2.10.90  2026-12-18  Three screens use the width they are given.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.86  2026-12-17  A fresh install could push its blank display name over the account's real one, which is why a migrating user was asked for his screen name again.
 // v2.10.85  2026-12-17  The Shelf tab is three cards instead of six, and How much is left is a switch rather than a button that said its own state.
 // v2.10.84  2026-12-17  One bottling is one question in the offers queue.
-// v2.10.83  2026-12-17  Bottlefolio now lives at bottlefolio.app, and every live address moves with it: the two social images, the iPhone sign-in sentence, SHELF_URL in…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -331,9 +331,12 @@ nav :focus-visible,.felted :focus-visible,.verdict :focus-visible,
    box clips whatever row happens to meet its bottom edge, and a row sliced
    in half against the bar reads as content hidden behind it. Fading the
    last few pixels makes the cut deliberate, and the extra bottom padding
-   means the final row can always be scrolled clear of the fade. 72px
-   rather than 40: the fade itself eats 22, so 40 left a button at the foot
-   of a page sitting half inside it and looking cut off by the bar. */
+   means the final row can always be scrolled clear of the fade. 56px: the
+   fade itself eats 22, so 40 left a button at the foot of a page sitting
+   half inside it and looking cut off by the bar, where 56 clears it by 34.
+   It was 72, and at the end of a scroll that is 72px of nothing between
+   the last card and the bar, which is what a reader meets. The note below
+   is the reason it is not lower still. */
 /* AND A LITTLE ROOM UNDER THE LAST THING ON THE SCREEN. This is a
    mitigation rather than a diagnosis, and it is worth saying which: the
    screen scrolls inside a box that ENDS at the nav, so nothing should ever
@@ -346,7 +349,7 @@ nav :focus-visible,.felted :focus-visible,.verdict :focus-visible,
 /* The bottom inset is the NAV's business and the nav handles it: this rule
    used to set padding-bottom with it, two lines above a `padding` shorthand in
    the same rule that overrode the longhand entirely. WebKit computed a flat
-   72px, which is what the note below argues for anyway. */
+   72px; it is 56 now, which is what the note above argues for. */
 .screen.on{display:block;flex:1;min-height:0;overflow-y:auto;
   /* THE TOP OF EVERY SCREEN, standardised. BZ reported the back button
      sitting hard against the corner on the shelf, then on flights — and it
@@ -356,7 +359,7 @@ nav :focus-visible,.felted :focus-visible,.verdict :focus-visible,
   /* -webkit-overflow-scrolling:touch stood here. WebKit removed it in iOS 13
      and it computes to nothing; it read like momentum scrolling was being
      configured here, and nothing was. */
-  padding:16px 16px 72px;width:100%;
+  padding:16px 16px 56px;width:100%;
   -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);
   mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
 /* A hairline and a lift, so the bar reads as sitting above the page rather
@@ -1473,7 +1476,9 @@ nav button[aria-current="page"]{
      the rail as it should, and the nav draws over it where they meet. */
   z-index:120;
   display:flex;flex-direction:column;align-items:center;
-  justify-content:space-between;padding:8px 0 12px;
+  /* The same inset top and bottom, so the scale's end sits level with
+     the foot of the card beside it rather than 4px above it. */
+  justify-content:space-between;padding:8px 0;
   border-right:1px solid var(--line);background:var(--card)}
 .fillrail .cap{font-size:16px;opacity:.55;line-height:1}
 /* THE HANDLE SITS ON THE TRACK. Dot seems off center. It was - the
@@ -4275,8 +4280,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.10.92';
-const BUILD_TIME  = '2026-12-18 09:10 AM ET';
+const APP_VERSION = '2.10.93';
+const BUILD_TIME  = '2026-12-18 09:53 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -23877,9 +23882,29 @@ L.alreadyOffered = function (entry, offered, ref, row) {
 };
 
 /* What this shelf holds that the library does not, resolved to where each
-   entry is actually filed. */
+   entry is actually filed.
+ *
+ * IT ASKS WHAT THE SENDER ASKS, AND FOR A WHILE IT ASKED THREE OTHER
+ * THINGS. The card counts and offerToLibrary sends, and where the two
+ * disagree the count is of work nobody can do: the offer is refused every
+ * boot and the number never moves ("still"). All three
+ * were the same shape - the card asking the easier question:
+ *
+ *   - WORTH CONTRIBUTING, against nothing. The sender asks it against the
+ *     library AND this device's base (L.knownHere), so a bottle the library
+ *     already names under a variant spelling passed here and was refused
+ *     there, silently. `known` is that same set.
+ *   - ALREADY OFFERED, signed as an ADDITION. A correction signs
+ *     differently, so a correction this device really did send was counted
+ *     again for ever. It is asked per kind now, with the row that would be
+ *     sent - which is what L.alreadyOffered's own fourth argument is for.
+ *   - And the sender resolved the entry RAW while this resolved it, so a
+ *     correction to a row filed under a longer name was refused as "no such
+ *     entry" - the long-name trap, met a fourth time. That half is fixed in
+ *     offerToLibrary.
+ */
 L.pendingForLibrary = function (catalog, lib, graves, removed, offered,
-    ref) {
+    ref, known) {
   const library = lib || {};
   const out = [];
   Object.values(catalog || {}).forEach(p => {
@@ -23896,21 +23921,22 @@ L.pendingForLibrary = function (catalog, lib, graves, removed, offered,
        merged INTO and offer the loser back as a correction to the winner -
        which is the round trip this guard exists to stop (section 402). */
     if (!L.libraryAccepts(key, false, removed, graves).ok) return;
-    /* ALREADY IN THE QUEUE, so there is nothing left for THIS person to do
-       about it. Counting it anyway is what kept the badge at 1 after an
-       offer: the badge asks what the library has not got, and a bottle in
-       the queue is exactly that until an admin or the nightly intake
-       accepts it. One door answers (L.alreadyOffered), so the count and
-       the press behind it cannot disagree. */
-    if (L.alreadyOffered(p, offered, ref)) return;
     const at = L.resolveLibKey(library, key, p.name);
     const there = at ? library[at] : null;
     if (!there) {
-      if (L.worthContributing(p, {})) out.push({ p: p, why: 'not in the library' });
+      /* ALREADY IN THE QUEUE, so there is nothing left for THIS person to
+         do about it. Counting it anyway is what kept the badge at 1 after
+         an offer: the badge asks what the library has not got, and a bottle
+         in the queue is exactly that until an admin or the nightly intake
+         accepts it. */
+      if (L.alreadyOffered(p, offered, ref)) return;
+      if (L.worthContributing(p, known || {})) {
+        out.push({ p: p, why: 'not in the library' });
+      }
       return;
     }
     const diff = L.correctionFor(p, there);
-    if (diff) {
+    if (diff && !L.alreadyOffered(p, offered, ref, L.fixRow(p, ref, diff))) {
       // The diff itself travels, not a list of field names. The review
       // screen exists to be refused, and it cannot be refused on
       // "proof, fin differs".
@@ -27157,6 +27183,37 @@ L.shelfFactsPlan = function (edits, custom, library, graves, removed) {
   /* THROUGH THE ONE DOOR that turns a keyed library into rows, so this cannot
      come to disagree with every other reader about what a row is. */
   return { fresh: L.libraryRows(fresh), fills: fills, clashes: clashes };
+};
+
+/* THE FILLS, AS OFFERS THE LIBRARY DOOR ALREADY TAKES.
+ *
+ * A fill is one BLANK field on an entry the library already holds, and for
+ * a long time that could not be offered at all: moveShelfFacts said so in
+ * its own comment - "offering a FACT about an entry that already exists
+ * would need an offer kind this app has not got" - and sent only the fresh
+ * bottles while the button counted the fills and the toast said the library
+ * had them. It did not. The kind arrived on 2026-12-10, when a correction
+ * got a road out of the app through offerToLibrary's third argument, and
+ * this was the caller nobody came back to.
+ *
+ * ONE ROW PER ENTRY, not one per field, because a correction patches an
+ * entry: ten blanks across three bottles are three offers. Grouped on the
+ * key the LIBRARY files it under, which is what the patch has to name.
+ *
+ * AND THEY ARE BLANKS, so they are exactly what may travel without a
+ * person - the line L.fixFills already draws. A clash is a disagreement
+ * between two people and still waits for an admin. */
+L.fillOffers = function (fills, offered, ref) {
+  const by = {};
+  (fills || []).forEach(f => {
+    if (!f || !f.key || !f.field) return;
+    const row = by[f.key] || (by[f.key] = { name: f.name, patch: {} });
+    row.patch[f.field] = f.value;
+  });
+  return Object.keys(by).map(k => ({ key: k,
+    entry: { name: by[k].name }, diff: by[k].patch }))
+    .filter(r => !L.alreadyOffered(r.entry, offered, ref,
+      L.fixRow(r.entry, ref, r.diff)));
 };
 
 /* WHAT THE LIBRARY DECIDES, AND WHAT A BOTTLE IN YOUR HAND MIGHT.
@@ -45161,6 +45218,13 @@ function bookTile({ sub, n, height, width, label, size }) {
 }
 
 /* The counting charts, on the shelf where the counting lives. */
+/* THE CHART NOTES SAY WHAT THEIR TOTAL IS OF. Without those words a note
+   reads as being about the bars above it, and it is not: the bars count
+   what is PRESENT on this shelf - 17 types, rum and gin among them - while
+   the axis counts a canon of 18 ways of making whiskey. The screen said 17
+   in its masthead and 18 in the note and named Single Grain and Blend Of
+   Straights, neither of which is a bar. The axis has carried the words all
+   along and the line dropped them. */
 function renderShelfCharts(box) {
   /* WHAT YOU OWN, never the shipped catalog: these charts are the loudest
      claim on the screen about what a shelf IS. */
@@ -45196,8 +45260,8 @@ function renderShelfCharts(box) {
     // Named the way the bars beside it are named, not by the raw sub.
     const name = label || (x => x);
     const started = a.gaps.filter(g => g.n > 0);
-    return a.have + ' of ' + a.total + ' have three or more, which is what '
-      + 'it takes to taste one against another'
+    return a.have + ' of ' + a.total + ' ' + a.of + ' have three or more, '
+      + 'which is what it takes to taste one against another'
       + (started.length
           ? '. ' + started.map(g => name(g.name) + ' has ' + g.n).join(', ')
             + '.'
@@ -51239,8 +51303,20 @@ function withLibrary(then) {
    registry anyway. */
 function shelfFactsPlan() {
   const now = libNow();
-  return L.shelfFactsPlan(S.edits, S.custom, now.products, now.graves,
+  const plan = L.shelfFactsPlan(S.edits, S.custom, now.products, now.graves,
     LIB.removed || {});
+  /* AND WHAT IS ALREADY IN THE QUEUE IS NOT WORK ANYBODY CAN DO. The card
+     counted every fact until the LIBRARY held it, which needs an admin or
+     the nightly intake - so a press sent the offers and the number stayed
+     exactly where it was, for ever ("still"). The
+     additions card learned this one door along; this is the same question
+     asked of the same map. */
+  const ref = refBrands();
+  plan.fresh = plan.fresh.filter(p => !L.alreadyOffered(p, FB.offered, ref));
+  const live = {};
+  L.fillOffers(plan.fills, FB.offered, ref).forEach(r => { live[r.key] = 1; });
+  plan.fills = plan.fills.filter(f => live[f.key]);
+  return plan;
 }
 
 /* AND THE CONTROL THAT MOVES THEM. It counts on the first press and writes on
@@ -51291,18 +51367,21 @@ function moveShelfFacts(btn, plan, after) {
   buttonWorking(btn, 'Moving\u2026');
   /* AN ADMIN WRITES, EVERYBODY ELSE OFFERS - offerToLibrary's own rule, which is
      why none of this needs an admin reading anybody's shelf. */
-  const jobs = plan.fresh.map(p => offerToLibrary(p, 'a bottle fact off a shelf'));
-  /* THE FILLS NO LONGER TRAVEL. A "fill" is one field on an
+  const jobs = plan.fresh.map(p => offerToLibrary(p, 'a bottle fact off a shelf'))
+    /* AND THE FILLS TRAVEL AGAIN, through the correction road that arrived
+       on 2026-12-10. One offer per entry, which is what L.fillOffers groups
+       them into. */
+    .concat(L.fillOffers(plan.fills).map(f =>
+      offerToLibrary(f.entry, 'a blank filled from a shelf', f.diff)));
+  /* THE FILLS USED NOT TO TRAVEL, and the note is kept because the button
+     went on counting them the whole time. A "fill" is one field on an
      entry the library already holds, and writing it needed an admin - so
      this branch only ever ran for one account, and for everybody else those
      facts sat on the shelf saying nothing. Measured on BZ's own shelf the
      day the admin moved out: 33 fresh, 3 fills, 5 disagreements. The 33 are
-     offered above, as they always were for everybody.
-     THE THREE ARE NOT LOST, they are just not automatic: the card names them
-     with their fields, and an admin types them into the entry on admin.html,
-     which is the page that may write. Offering a FACT about an entry that
-     already exists would need an offer kind this app has not got, and
-     inventing one inside a move is how a move becomes a rewrite. */
+     offered above, as they always were for everybody. What is still not
+     automatic is a CLASH - two people disagreeing about one field - which
+     the card names with its fields for an admin to settle on admin.html. */
   Promise.all(jobs).then(() => {
     /* ONLY NOW. The other order loses them if the write is refused. */
     S.edits = L.shelfFactsKeep(S.edits);
@@ -59066,7 +59145,8 @@ function pendingForLibrary() {
      door compares against, and refBrands() the same registry it signs with,
      because a different registry would sign the same bottle differently. */
   return L.pendingForLibrary(ownedCatalog(), LIB.products, LIB.graves,
-    LIB.removed, FB.offered, refBrands());
+    LIB.removed, FB.offered, refBrands(),
+    L.knownHere(LIB.products, S.base));
 }
 
 // Reviewed before it is sent. A batch you cannot see is a batch you cannot
@@ -61355,14 +61435,29 @@ function offerWhatTheLibraryLacks() {
      account may put into a shared queue in one boot and the queue does not
      care which kind a row is. */
   const fixes = L.autoFixPick(pend, L.AUTO_OFFER_MAX - batch.length);
-  if (!batch.length && !fixes.length) return;
+  /* AND THE BLANKS OFF THIS DEVICE'S OWN FACTS, which had no automatic road
+     at all: the card counted them and waited for a press that could not
+     send them. They are blanks, so they are what may travel without a
+     person (L.fixFills draws that line); a clash still waits for an admin.
+     It does NOT take the facts off this device - that is the second half of
+     the manual move and deleting somebody's data without a press is not
+     the same act. */
+  let fills = [];
+  try {
+    fills = L.fillOffers(shelfFactsPlan().fills)
+      .slice(0, Math.max(0, L.AUTO_OFFER_MAX - batch.length - fixes.length));
+  } catch (e) { fills = []; }
+  if (!batch.length && !fixes.length && !fills.length) return;
   /* Said with its population, so the log can be read against one number. */
-  appLog('auto-offer: sending ' + batch.length + ' addition(s) and '
-    + fixes.length + ' correction(s) of ' + pend.length + ' waiting, out of '
+  appLog('auto-offer: sending ' + batch.length + ' addition(s), '
+    + fixes.length + ' correction(s) and ' + fills.length + ' fill(s) of '
+    + pend.length + ' waiting, out of '
     + Object.keys(LIB.products || {}).length + ' entries read');
   batch.forEach(x => offerToLibrary(x, 'offered automatically from a shelf'));
   fixes.forEach(x => offerToLibrary(x.p || x,
     'a correction offered automatically from a shelf', x.diff));
+  fills.forEach(f => offerToLibrary(f.entry,
+    'a blank filled automatically from a shelf', f.diff));
 }
 function pickFields(m, b) {
   const wrap = el('div');
@@ -70615,7 +70710,11 @@ function offerToLibrary(entry, how, diff) {
   /* AND THE SAME JUDGMENT for an offer. An entry an admin removed must not
      come back round through the queue - it would be reviewed again and cost
      somebody the same decision twice. */
-  const inLib = !!(LIB.products && LIB.products[key]);
+  /* WHERE IT IS ACTUALLY FILED. A raw lookup refused every correction to
+     an entry held under a longer name as "the library has no such
+     entry", and let an ADDITION of that same bottle through to make a
+     second row. The card has resolved all along. */
+  const inLib = !!L.resolveLibKey(LIB.products || {}, key, entry.name);
   const verdict = diff
     ? L.fixAccepts(key, inLib, LIB.removed, LIB.graves)
     : L.libraryAccepts(key, inLib, LIB.removed, LIB.graves);
@@ -73276,7 +73375,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.92</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.10.93</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
