@@ -43,7 +43,7 @@ names.
 
 Two shared rules, as they apply here:
 
-- **22b, the linter:** `lint.js` is one of the twenty-four checks below, and
+- **22b, the linter:** `lint.js` is one of the twenty-five checks below, and
   its `ALLOWED` list is empty.
 - **30f, the size ratchet:** it measures `index.html` AND `admin.html` by
   one definition since 2026-10-27 — a function that moves between them is
@@ -250,7 +250,7 @@ his app runs 769, with 53 of his owned bottlings invisible. `engine.js`
 warns past 21 days. Read what it says before trusting an answers.js or
 says.js verdict.
 
-The gate, all twenty-four, in this order — `gate.py` runs them in the cloud
+The gate, all twenty-five, in this order — `gate.py` runs them in the cloud
 with the clock pinned to UTC. Nothing depends on that any more: §351 used to
 fail on BZ's PC and pass in the cloud, because it stamped a date at midnight
 UTC and `L.todayISO` answers the LOCAL calendar day on purpose — so the one
@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,066 assertions
+node killer-bs-test.js    # 10,075 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 178 wiring checks, incl. rules copied twice
+node consistency.js       # 179 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -284,6 +284,7 @@ node admin.js             # the admin page AND the policy page, their
                           #   colour in both themes, and index.html's
                           #   anchors broken
 node cost.js              # what the engine COSTS, against a ratcheting budget
+node pours.js             # every pour control, pressed, on every screen
 node rulestest.js         # the Firebase rules, run in the emulator
 ```
 
@@ -291,7 +292,7 @@ node rulestest.js         # the Firebase rules, run in the emulator
 2026-09-16); on BZ's PC it prints SKIPPED, which is not a pass. It also runs
 the suite against rules broken on purpose and fails if it misses one.
 
-All twenty-four must pass. Report each one as it lands rather than running the
+All twenty-five must pass. Report each one as it lands rather than running the
 loop silently (rule 25c) — and read the whole output of each, not the last
 line; a check once sat broken for several builds because the failure was
 thirty lines above a blank final line.
@@ -1777,6 +1778,85 @@ scroll past the list to see what it did.
   and 529 layout checks became **546**. The fixture asserts the two columns
   per width, since a rule that never applies looks identical to one that
   does on the pass that cannot see it.
+
+**POURING ONE OF YOUR OWN AND POURING OUT ARE TWO THINGS, AND THREE
+RECORDERS WROTE THEM** (2026-12-18, *"we need to test every POUR button and
+make sure they work the same way, I don't think they do"*, then *"ALL pour
+buttons"*, *"Check every page"*). He was right. Driven on every screen with
+two people in the room: every control saying **Pour** or **Pour it** - a
+shelf row, a bottle page, a history row, Home's history, three lineup rows -
+opened the who-was-this-for sheet and wrote nothing until it was answered.
+The Out screen's **Log it** wrote at once, named nobody, reached no account
+and offered no way back.
+
+- **IT BUILT ITS OWN POUR.** `renderAway` called `L.awayPour` and pushed
+  straight into `S.history`, so `pourAway` - the door written to carry the
+  room, share the evening and give it an Undo - was reachable only as a
+  FALLBACK from `pourNow` when a key had gone. The paper entry saying *"an
+  away pour reaches them too"* was true of a door the actual Out screen
+  never called.
+- **ONE GATE, TWO RECORDERS.** `pourAsking` takes `away`, so the sheet is
+  the same sheet and only the door at the end of it differs (30d). The rule
+  it was breaking is this app's own: a pour elsewhere ASKS, because pouring
+  one for yourself while two people sit in the next room is ordinary, and a
+  pour written onto somebody else's record cannot be seen by them to be
+  corrected.
+- **AND `const go` SHADOWED `const go`.** The gate's own button is called
+  `go`, so the recorder named `go` out in the function body was shadowed
+  inside the openModal callback and the handler called a DOM node as a
+  function - **every pour in the app died on "Something went wrong"**. It
+  survived `lint.js` and all 179 wiring checks, and was found only because
+  the new pass ANSWERS the sheet rather than stopping at "it asked". A check
+  that stops at the question cannot see the answer.
+- **AN EVENING OUT IS ONE RECORD, NOT ONE PER GLASS.** `L.tastingRecord`
+  already takes a list, so three drams at one bar reach a buddy as one
+  evening - the shape a flight run has always shared - and `undoPour` takes
+  one entry or several, because the toast offers Undo once.
+- **ALWAYS THE RATING AND THE NOTE, FOR AN INDIVIDUAL POUR** (*"Always ask
+  for rating and note when an individual pour. Let a flight work
+  naturally."*). The sheet asked once per bottle and offered a note
+  INSTEAD of a rating, so the commonest answer - a rung and a line - could
+  not be given at all, and a second evening with the same bottle was never
+  asked about. One sheet now asks both, every time, and `L.pourNoteJoin`
+  adds to what is there rather than replacing it, the rule `L.noteMerge`
+  already holds for a tasting note.
+- **AND A FLIGHT IS NOT AN INDIVIDUAL POUR.** A run writes a glass per
+  bottling, so a verdict sheet over each would stop the evening being one -
+  and every glass goes through the same recorder, so nothing but a rule
+  keeps the sheet off them. `consistency.js` holds it, 178 checks to 179.
+  The lineup keeps its own guess and its own per-slot note for the same
+  reason.
+- **A NOTE GOES WHERE THE THING IT IS ABOUT LIVES**: on the bottle for one
+  of yours, where `L.notesFor` reads it back as yours, and on the glass for
+  a pour out, which is the only thing that exists.
+- **AND HOME'S HISTORY WAS DRAWN BY NOTHING.** The sealed shelf files carry
+  391 bottles and NO history, so Home's recent block - and the Pour on its
+  rows, which is one of the two he named - had never been drawn by any pass
+  in this project. Its own `SCREENS` row with a `poured` setup, and it came
+  back with two faults nobody had seen: a THIRD FACE on the screen (the
+  taste-shape fold reuses the diagnostics row, whose value is monospace),
+  taking Home to eight type settings against a cap of seven; and the
+  write-it-up-again mark at 14px against the 20px floor, a text glyph where
+  the padlock, the circled + and the History chip had each already been
+  redrawn. 546 layout checks became 563.
+- **AND THE LOG SCREEN WAS EMPTY TOO.** Seeding Home's history gave the log
+  list rows for the first time - `sameness.json` recorded a list it had
+  never seen, `hcols on log`, offering drop+pour+rate. Two screens measured
+  against an empty fixture, found by one setup.
+- **AND `pours.js` IS THE CHECK**, run on every build. Four wrong versions
+  before it was real, each one green for a different wrong reason: the modal
+  host is one persistent node, so "is a sheet open" answered yes to whatever
+  the last step left standing and all nineteen controls looked like they
+  asked; an empty form made every Log it write nothing and look like it
+  behaved; the pour tab's panels stay in the DOM when hidden, so one Out-tab
+  button appeared as six different controls on six screens; and a guessed
+  class name for the rung row reported every pour as asking for no rating.
+  A control whose sheet it cannot answer is reported NOT GRADED rather than
+  counted among the ones that behaved, and a run driving fewer than four
+  controls all the way to a pour says it proved nothing.
+- **COOPER IS LEFT AS HE IS** (*"Leave him for now"*). His pour passes no
+  room, so a glass poured in his thread names nobody even with people in
+  the room. Known and deliberate.
 
 **A FAILED ASK WAS DRAWN AS AN EMPTY WORLD, ON THE APP'S MAIN ROAD TO THE
 SERVICE** (2026-12-18, four reports in one sitting: a mizunara finish,
@@ -4421,6 +4501,7 @@ reporting it. One edit per script is the cheap way to avoid this.
 against its length and its own 20px thumb (the fill rail runs the height of
 the page and is dragged up and down; 44px wide would either cover the
 scale's numbers or push the rail into the words beside it). **THE DESKTOP PASS joined 2026-12-09** and 146 became 162: nothing in this project had ever measured a wide layout, so a shelf column sized when it held ONE star and left holding five painted 19px under Pour it on 356 rows with every check green. It drives the SAME `SCREENS` through the same `drawScreen`, so a screen is measured at both widths or at neither, and it asks the one thing a wide layout gets wrong - content given a box it does not fit. SVG is excluded out loud, because it lays itself out and answers `scrollWidth` by its own rules; and the shelf is forced into its LIST, because the tiles an untouched shelf shows are not the seven-column table the fault was in. **AND THE NIGHT PASS joined 2026-12-10**, 162 to 178: the dark theme is made entirely of token values, which is the one change every other check here is blind to, so `emulateMedia` re-evaluates the media query on the page already standing and only the COLOUR checks re-run - geometry, type and tap targets do not move with a palette. A night ink the colour of the night paper fails 15 of the 16. It also measures a mark that is not type, declared `data-ink`, against the 3:1 WCAG 1.4.11 asks of a graphical object - the text walk is `SHOW_TEXT` and measures every word and no drawing. **AND IT FINDS A RULE CANCELLED BY A LATER ONE OF THE SAME WEIGHT** (2026-12-10, 224 checks): it gathers every class combination the screens actually build and fails a declaration that a later single-class rule overrules on ALL of them, walking the media blocks `matchMedia` agrees with. Alive means alive SOMEWHERE - a base losing a property to a modifier is the cascade working, and a declaration dead at one width only is a responsive override rather than dead code, so it is asked at BOTH and believed where they agree. It reads class lists out of the SOURCE as well as the DOM, at the three places one is a class list by contract - el()'s second argument, `.className =` and a class attribute - because the screens this file draws are not all the screens, and both `recent gaplist` and `item scanrow` carried a dead rule on screens no row here reaches. **AND THE BOTTLE PAGE JOINED 2026-12-10**, 224 checks to 237: every row before it is reached from the nav and that one is reached by opening a bottle, so no pass in this file had ever drawn it - and it came back with FIVE faults on its first measurement, one of them a whole card of words at 1.02:1 in the dark. A detail page is drawn FOR something, so `drawScreen` passes the setup's choice as an argument; the bottle is picked off the real shelf by a sorted key, and it is the worst row there is - two bottles, one open and one sealed, so three controls stand beside a label. **AND THE LAST FIVE SCREENS JOINED THE SAME DAY**, 237 to 299: the app holds SEVENTEEN screens and this file drove twelve, so a flight being designed, the diagnostics page, a person, a buddy's shelf and Tidy your shelf were measured by nothing at all. Two take a named setup, because `renderPerson` and `renderTheirShelf` return without drawing when `PERSON` or `THEIRS` is unset - the screen IS the fixture. It found the column headers on a buddy's shelf at **17.4px**, which are sort controls: `.listhead.bcols` weighs 0,2,0 and the 560px rule that hides `.listhead` weighs 0,1,0, so the phone never hid them there - the same cascade family as the five dead rules, defeated by SPECIFICITY rather than order, which the dead-rule scan cannot see because it compares equal weights. The shelf tab sorts by its chips when its head is hidden; a buddy's shelf has no other sort control, so the head had to work, and the `bcols` template's 34px Age column became 44 - a header cell must carry the same columns as a row, so a column under the tap floor makes a control under the tap floor. **AND IT FAILS A CONTROL THE BROWSER WOULD PAINT FOR ITSELF** (2026-12-10, 300 checks): a range track, a checkbox tick, a progress bar and a meter are not text and are not declared marks, so a slider shipped in the browser's DEFAULT BLUE across this app's paper with all 299 of these green. `accent-color` is the question, because its initial value is `auto` - "whatever this browser thinks" - which is exactly the state nobody chose, and every one of those controls falls back to it for the parts a stylesheet does not paint. **AND IT READS THE STYLESHEET FOR A GROUND THE THEME CANNOT MOVE** (2026-12-12, 348 checks): a STATE is drawn by no screen here - a field the lookup filled, a field a refusal is waiting on, an error box, a held reel - so eight hard-coded light grounds sat under an ink that FLIPS, unmeasured, and `.field.needed` was **1.01:1 at night**. Measuring a ratio was the first attempt and cried wolf on every mark in the app, because a probe has to put words inside an element to measure ink and a syncdot holds none; a literal ground is wrong even where it is legible, which is the stronger claim and needs no words. Three allowances, each with its reason, and a stale one fails **AND THE SHEETS JOINED 2026-12-12**, 348 checks to 403: every row in `SCREENS` is a SCREEN, and a modal is not inside `.screen` at all - so every question this file asks was asked of the page BEHIND a sheet and of nothing in it. Three faults shipped through that hole in two days: an edit sheet holding 596px of controls in a 366px frame while the page behind it fitted a phone perfectly, a field at the FOOT of a sheet taking focus and scrolling past the question above it, and a row of chips marking the pick with a class no rule paints. `MODALS` is the table and the root MOVED rather than the walk - `measure` takes one, defaulting to `.screen.on`, so a third copy of the contrast walk was not written (30d). A sheet is OPENED rather than rendered, so the fixture is a press, and four guards stand in front of the measurement because a sheet that did not build passes every question asked of it: the overlay must be on, the sheet must hold more than its header, and the walk must judge at least four runs of text. **THE FIRST DRAFT OF THAT LAST GUARD READ `!m.dim`** - an empty array, which is truthy, so it could never fire; a check that cannot fail is not a check, which is the very fault this pass exists to close one floor down. **AND IT ASKS WHAT IS CUT OFF**, which is the same question one axis over: a box capped in HEIGHT with no overflow set clips, and Join me for a pour showed six of thirty-three open bottles with no way to reach the rest - a max-height set on `.recent`, whose own `overflow:hidden` is what rounds its rows. Three times in this app now, every one an INLINE STYLE no other check here can read. **IT REPORTS A CONTROL, NOT A WORD**: the first draft failed any box taller than its frame and found 242 on the shelf alone, every one a deliberate two-line name clamp. A clipped sentence is a design decision and a clipped BUTTON is a destination nobody can reach, which is the line the tap scan already draws. The mutant reports `recent shows 386 of 1948px, putting 26 control(s) out of reach`. |
+| `pours.js` | **every pour control in the app, pressed, on every screen** - the commonest thing anybody does with this app, and THREE recorders wrote it. A glass poured out named nobody, reached no account and had no way back, while the same bottle off the shelf did all three: `renderAway` built its entry inline rather than calling `pourAway`, so the door built to carry the room, share the evening and give it an Undo was reachable only as a fallback. It walks `shots.js`'s own SCREENS so a screen added there is measured here too (30d), presses each pour-labelled control with two people in the room, ANSWERS the who-was-this-for sheet, and reads what landed in the log - then checks the verdict sheet asks for a rating AND a note. It took four wrong versions to become real: a persistent modal host made all nineteen controls look like they asked, an empty form made them all look like they wrote nothing, the pour tab's hidden panels made ONE Out-tab button appear as six different controls, and a guessed class name for the rung row reported every pour as asking for no rating. Stopping at "it asked" is a check that cannot fail, so it presses through to the write; a control whose sheet it cannot answer is reported NOT GRADED rather than counted as passing, and a run that drives fewer than four controls to a pour says it proved nothing |
 | `persists.js` | **did the control write it down** — presses each control that changes state and asks the DISK, not the screen. It must be the CONTROL that saved: the first draft asked only whether the disk moved and passed on the mutant that put the real bug back, because `showBottle` queues a lookup and `spendLookups` flushes the shelf behind it — the very accident that hid `openBottle` never calling `save_` for as long as it existed. Three outcomes, not two: a case that moves NEITHER memory nor disk proved nothing and is reported as vacuous. `--selftest` holds the seven cases a healthy app cannot prove, **and they run on every run** — nothing in `checks.json` or `gate.py` asks for `--selftest`, so the first of them sat RED through every build from the day `savedByControl` was added to the judge: the fixture said only `{memMoved, diskMoved}` and fell into the branch below it. A selftest nobody runs is a check nobody asks, which is the fault the `checks.json` guard exists to catch one floor up. The judge is proved BEFORE the app is driven, because a broken verdict makes every line under it worthless and the proof costs no browser. The two controls on a bottle became one when the state picker replaced Open it and Seal it, and the case drives the REAL chip out of the DOM rather than calling a function — the fault it replaced was a picker that was never drawn at all, and a call cannot tell you whether anybody can reach it. Its `showBottle` goes in `setup`, before the snapshot, because that draw queues a lookup that flushes the shelf behind it |
 | `check.js` `checks.json` | **the one way to run the checks** — four at a time, longest first, only the ones a change can break; the table both it and `gate.py` read |
 | `cost.js` | **what the engine costs** — a synthetic load and a budget that ratchets down. Every other check proves the code RUNS; this one proves it runs fast enough |

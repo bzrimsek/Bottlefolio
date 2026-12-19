@@ -47,6 +47,12 @@ FAST = [
     # asks whether the change reached the disk - and whether the CONTROL
     # saved it, not whether something else flushed the shelf while it ran.
     ('persists',    ['node', 'persists.js']),
+    # EVERY POUR CONTROL, PRESSED, ON EVERY SCREEN. The commonest thing
+    # anybody does with this app, and three recorders wrote it - so a glass
+    # poured out named nobody, reached no account and had no way back, while
+    # the same bottle off the shelf did all three. It presses each one with
+    # two people in the room and reads what landed in the log.
+    ('pours',       ['node', 'pours.js']),
     # 2026-12-09: the two classes BZ kept finding by eye and no check asked
     # about. agree.js reads where two identity doors contradict each other on
     # his real shelf - the spin said no bottle was shared and the Venn drew 33,

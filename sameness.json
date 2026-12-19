@@ -1,5 +1,6 @@
 {
   "cols7 on shelflist": "pour+rate",
+  "hcols on log": "drop+pour+rate",
   "hcols on histlist": "drop+pour+rate",
   "lncols on lineup": "none",
   "lncols on lineupgrp": "none",

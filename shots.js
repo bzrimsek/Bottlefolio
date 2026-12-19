@@ -82,6 +82,10 @@ function bad(w, d) {
    the way these three did. */
 const SCREENS = [
   ['home', 'renderHome', 'scr-home'],
+  /* AND HOME ONCE SOMETHING HAS BEEN POURED. The recent block is drawn only
+     where the log holds something, and the shelf files carry none - so the
+     block, its rows and the Pour on them had never been drawn here. */
+  ['homepoured', 'renderHome', 'scr-home', null, null, 'poured'],
   ['shelf', 'renderShelfTab', 'scr-shelf', null, 'shelf'],
   /* AND THE SHELF AS A LIST, which is where every row-level mark lives.
      The tab opens on its tiles, so the rows were measured by nothing. */
@@ -423,6 +427,19 @@ async function drawScreen(p, entry) {
          itself; the colour, type and tap passes had not. */
       if (set === 'list') {
         S.shelfSub = 'all';
+      } else if (set === 'poured') {
+        /* HOME WITH SOMETHING IN THE LOG, which no pass here had ever
+           drawn. The sealed shelf files carry bottles and no history, so
+           Home's recent block was absent on every run and the Pour control
+           on it - the one somebody uses to pour the same thing again - was
+           measured by nothing. The same hole as the shelf opening on its
+           tiles. Through L.logEntry, the one door that makes a pour row, so
+           the fixture cannot hold a shape the app does not write. */
+        const b = (S.bottles || []).filter(x => L.pourable(x.k, S.bottles))[0]
+          || (S.bottles || [])[0];
+        if (!b) return 'SETUP found no bottle to pour';
+        S.history = (S.history || []).concat(
+          [L.logEntry('pour', { k: b.k }, L.todayISO())]);
       } else if (set === 'room') {
         const a = L.guestAdd(S.guests, 'Ren Takeda', Date.now());
         const b = L.guestAdd(a.guests, 'Mo Tanaka', Date.now());

@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1338 |
+| functions | 1340 |
 | tables | 284 |
-| carrying a stated purpose | 1589 |
+| carrying a stated purpose | 1591 |
 
 ## Tables
 
@@ -1191,6 +1191,8 @@ QUESTION, not the name you were going to use.
 - **`L.pourKinship`** — How far a candidate is from the seed, the cask and the smoke counting
 - **`L.pourLabel`** — What to call it on a card or a ladder.
 - **`L.pourMine`** — L.seedOwned is the door because it is already the one that answers this
+- **`L.pourNoteJoin`** — AND A PERSON'S OWN NOTE IS ADDED TO, NEVER REPLACED - the rule L.noteMerge
+- **`L.pourNoteText`** — WHAT TO KEEP OF A NOTE SOMEBODY TYPED AFTER A POUR, or nothing where they
 - **`L.pourOptions`** — Which bottles could join a flight being built.
 - **`L.pourOrder`** — THE ORDER A FLIGHT IS POURED IN
 - **`L.pourProof`** — The proof a pour goes out at, blended or stated or read from the

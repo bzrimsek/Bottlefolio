@@ -58,7 +58,7 @@ served from a cache older than the policy.
 
 ## Running the checks
 
-Twenty-three of them, and all twenty-four must pass. `check.js` runs them four at a
+Twenty-four of them, and all twenty-five must pass. `check.js` runs them four at a
 time, which is the one way to run them:
 
 ```
@@ -80,9 +80,9 @@ Individually, in gate order:
 
 ```
 python audit.py index.html   # the named lock file matches index.html
-node killer-bs-test.js       # 10,066 assertions against the engine
+node killer-bs-test.js       # 10,075 assertions against the engine
 node lint.js                 # nothing undefined, twice-defined, unreachable
-node consistency.js      # 178 wiring checks
+node consistency.js      # 179 wiring checks
 node screens.js              # 44 screens draw, every button measured
 node answers.js              # what the answers SAY, on a real shelf
 node shots.js                # every screen at 390px and 1024px, by day and
@@ -101,6 +101,7 @@ node says.js                 # what every screen SAYS, on a real shelf
 node cost.js                 # what the engine costs, against a budget
 node update.js               # an old worker, and a new build landing
 node admin.js                # the admin page, and the anchors it reads
+node pours.js                # every pour control, pressed, on every screen
 node rulestest.js            # the Firebase rules, in the emulator (cloud)
 ```
 

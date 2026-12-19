@@ -178,6 +178,9 @@
         "screens"
       ]
     },
+    { "name": "pours", "harness": "pours.js", "secs": 20,
+      "reaches": ["engine", "screens"],
+      "note": "every pour control on every screen, pressed with two people in the room: it must carry the room, share it, offer a way back, and then ask for a rating AND a note - a flight is deliberately not an individual pour" },
     {
       "name": "sync",
       "harness": "sync.js",

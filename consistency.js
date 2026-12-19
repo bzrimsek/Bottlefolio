@@ -1477,8 +1477,11 @@ const SCREEN_COPIES_OK = [
   'labelCapture + pickShelfPhotos',
   // The service answers, and L.parseLookup reads it.
   'productForm + shopAnswer',
-  // What the shelf and the wishlist say about a bottle, asked of the engine.
-  'readShelf + renderAway', 'renderAway + renderShopQuestion',
+  /* What the shelf and the wishlist say about a bottle, asked of the engine.
+     The away half moved out of renderAway into askAfterAway when the Out
+     screen stopped writing its own pour and started going through the gate
+     every other pour control uses. */
+  'askAfterPour + readShelf', 'askAfterPour + renderShopQuestion',
   // A name looked up in this device's catalog first.
   'renderAway + shopAnswer',
   // The shelf counts, asked once each.
@@ -5233,6 +5236,26 @@ check('no fixed svg id is emitted by a repeated drawing',
         : []);
   }
 
+  /* AN INDIVIDUAL POUR ASKS WHAT YOU MADE OF IT; AN EVENING DOES NOT.
+     "Always ask for rating and note when an individual pour. Let a flight
+     work naturally." A run writes one glass per bottling, so a verdict
+     sheet over each of them would stop the evening being one - and every
+     glass goes through the same recorder every other pour uses, so nothing
+     but this keeps the sheet off them. */
+  {
+    const bodies = fnBodies(src, /function (runFlightNow)\s*\(/);
+    const body = bodies['runFlightNow'] || '';
+    check('a flight pours without stopping to ask about each glass',
+      !body
+        ? ['consistency.js cannot find runFlightNow \u2014 it was renamed, '
+           + 'and nothing now keeps the verdict sheet off a flight']
+        : /askAfterPour/.test(body)
+        ? ['runFlightNow reaches askAfterPour \u2014 an evening of six '
+           + 'bottlings would stop six times to ask what you made of each, '
+           + 'which is exactly what a flight is not']
+        : []);
+  }
+
   /* AND WHAT A DEVICE PUBLISHES ABOUT ITSELF. diagnostics/$uid carried a
      read rule and a write rule and NOTHING ELSE - the same class as
      view/$uid and the lineup's published rows, and the last node in it that
@@ -6015,23 +6038,23 @@ check('no fixed svg id is emitted by a repeated drawing',
      same way a version is never edited by hand. */
   const BIG_TODAY = {
     likelyToLike: 455,
-    showBottle: 304,
+    showBottle: 303,
     productForm: 299,
     renderShelf: 266,
-    renderAway: 256,
     openLibraryCleanUp: 250,
     shopAnswer: 243,
+    renderAway: 220,
     renderGaps: 170,
-    renderShelfCharts: 163,
-    showCandidates: 145,
+    renderShelfCharts: 162,
+    showCandidates: 143,
     renderUsers: 138,
     awayLookingCard: 128,
     libraryAudit: 128,
     renderOffer: 128,
     shelfFit: 128,
     flightEditor: 124,
-    renderShop: 124,
     renderLibrary: 123,
+    renderShop: 123,
     renderBuddies: 122,
     fbLoadAfterWipeCheck: 120,
     postWithRetry: 120,

@@ -11278,6 +11278,26 @@ const bare = { k: 'c', name: 'C' };
   eq('every axis has a way to be searched for',
     L.SHELF_AXES.filter(d => !L.AXIS_ASK[d.id]).map(d => d.id), []);
 
+  /* A LINE ABOUT TONIGHT'S GLASS. Asked after every individual pour, which
+     is why an empty box has to read as nothing said rather than as an
+     answer - the line S.edits already draws. */
+  eq('a note typed after a pour is kept', L.pourNoteText('  Soft   and   oily '),
+    'Soft and oily');
+  eq('and an empty box said nothing', L.pourNoteText('   '), '');
+  eq('and so did no box at all', L.pourNoteText(null), '');
+  eq('a long note is capped', L.pourNoteText('x'.repeat(400)).length,
+    L.POUR_NOTE_MAX);
+  /* AND A PERSON'S OWN NOTE IS ADDED TO, NEVER REPLACED: two evenings with
+     one bottle are two things worth keeping. */
+  eq('a second evening is added to the first',
+    L.pourNoteJoin('Soft', 'Sharper tonight'), 'Soft \u00b7 Sharper tonight');
+  eq('and nothing new leaves it alone', L.pourNoteJoin('Soft', ''), 'Soft');
+  eq('and the first note stands on its own', L.pourNoteJoin('', 'Soft'), 'Soft');
+  eq('and the same words are not said twice',
+    L.pourNoteJoin('Soft and oily', 'Soft'), 'Soft and oily');
+  eq('and the join is capped too',
+    L.pourNoteJoin('x'.repeat(200), 'y'.repeat(200)).length, L.POUR_NOTE_MAX);
+
   /* A FAVOURITE TITLE IS A NAME, NOT A POSITION, because the round is
      rebuilt from what the shelf earns and an index drifts onto a different
      name the moment a bottle lands. */
