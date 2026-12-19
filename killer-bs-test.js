@@ -4392,7 +4392,7 @@ sec('Shop asks the chart');
       { name: 'England', short: 1 }, { name: 'Israel', short: 1 }] },
     { id: 'species', label: 'Species', pct: 50, gaps: [
       { name: 'mizunara', short: 1 }, { name: 'not oak', short: 2 }] },
-    { id: 'wood', label: 'Wood', pct: 75, gaps: [{ name: 'beer/ale', short: 2 }] },
+    { id: 'wood', label: 'Cask', pct: 75, gaps: [{ name: 'beer/ale', short: 2 }] },
     { id: 'smoke', label: 'Smoke', pct: 100, gaps: [] }
   ];
 
@@ -4403,11 +4403,11 @@ sec('Shop asks the chart');
 
   /* THE PILLS ARE THE CHART'S AXES, ordered by what it costs to move them -
      not by percentage. BZ: "species at 50% is random to me... some are more,
-     some are less", and his own shelf proves it: Wood sits at 75% and wants
+     some are less", and his own shelf proves it: Cask sits at 75% and wants
      TWO bottles where Categories sits at 44% and wants one. */
   const pills = L.shopAxisPills(axes);
   eq('the cheapest axis leads', pills[0].label, 'Regions');
-  eq('a dearer one follows even at a higher percentage', pills[2].label, 'Wood');
+  eq('a dearer one follows even at a higher percentage', pills[2].label, 'Cask');
   eq('and a covered axis keeps its place at the end',
     pills[pills.length - 1].label, 'Smoke');
   eq('every axis is a pill, none invented and none dropped',
@@ -10551,7 +10551,7 @@ const bare = { k: 'c', name: 'C' };
     ['wine', 'spirits', 'beer/ale', 'new oak'], [200, 50, 0, 0]);
   eq('being first adds to both sides', first.canReach, 3);
   eq('and never reads over a hundred', first.pct <= 100, true);
-  eq('and the spoke carries its label from L.SHELF_AXES', sa.label, 'Wood');
+  eq('and the spoke carries its label from L.SHELF_AXES', sa.label, 'Cask');
   /* AN ABSENCE OF DATA IS NOT A LOPSIDED COLLECTION: `oak, unsaid` holds
      every bottle a regulation makes oak and no label names, and counting it
      in the spread took Species from 30% to 11% for knowing MORE (BZ,
@@ -11277,6 +11277,66 @@ const bare = { k: 'c', name: 'C' };
   /* EVERY AXIS CAN BE SHOPPED, including the new one. */
   eq('every axis has a way to be searched for',
     L.SHELF_AXES.filter(d => !L.AXIS_ASK[d.id]).map(d => d.id), []);
+
+  /* A FAVOURITE TITLE IS A NAME, NOT A POSITION, because the round is
+     rebuilt from what the shelf earns and an index drifts onto a different
+     name the moment a bottle lands. */
+  {
+    const round = ['PX Lover', 'The Sherry Cellar', 'Deep on One House'];
+    eq('a favourite is found by its name',
+      L.portraitFavAt(round, 'The Sherry Cellar'), 1);
+    eq('and a title the shelf no longer earns is not in the round',
+      L.portraitFavAt(round, 'The Peat Freak'), -1);
+    eq('and no favourite is no position', L.portraitFavAt(round, ''), -1);
+    eq('and a round that moved finds it where it now sits',
+      L.portraitFavAt(['Deep on One House', 'PX Lover'], 'PX Lover'), 1);
+    eq('and a title the round no longer holds never matches a position',
+      L.portraitFavAt(round, 'The Peat Freak') === 0, false);
+  }
+
+  /* AN AGE BAND IS ASKED FOR WHOLE, INCLUSIVE. row.name carries the band's
+     LOWER BOUND, so the ask was one exact year - the chart offered 25-29 and
+     the shop was asked for a 25 year old, which excludes the 26, 27 and 28
+     that fill the gap just as well. */
+  eq('an age band knows where it ends', L.ageBandRange(25), { lo: 25, hi: 29 });
+  eq('and the top band has no end', L.ageBandRange(30), { lo: 30, hi: null });
+  eq('and a value off the rungs is not a band', L.ageBandRange(26), null);
+  eq('a band is asked for whole', L.axisAsk('age', '25'),
+    '25 to 29 year old whisky');
+  eq('the top band asks for that age or older', L.axisAsk('age', '30'),
+    '30 year old or older whisky');
+  /* THE BOTTOM BAND IS NOT AN AGE. "0 year old whisky" was the ask. */
+  eq('the bottom band does not ask for a nought year old',
+    /\b0 year old\b/.test(L.axisAsk('age', '0')), false);
+  /* AND NO BAND ASKS FOR ONE YEAR, which is the fault stated as a rule
+     rather than band by band. */
+  eq('no age band asks for a single year',
+    L.AGE_BANDS.filter(b => /^\s*\d+ year old whisky$/
+      .test(L.axisAsk('age', String(b)))), []);
+
+  /* WHAT AN AXIS IS A SET OF travels with the ask, so the service is told
+     whether this is a question about WOOD or about PLACE - only a place
+     question is bound by where the owned bottles came from. */
+  eq('a wood axis says it is about the oak', L.axisSaid('species'),
+    'oak species');
+  eq('a place axis says it is about countries', L.axisSaid('origin'),
+    'whiskey countries');
+  eq('and the three cask axes are three different questions',
+    [L.axisSaid('species'), L.axisSaid('wood'), L.axisSaid('finish')]
+      .filter((v, i, a) => a.indexOf(v) === i).length, 3);
+  eq('an axis nobody declared says nothing', L.axisSaid('mystery'), '');
+  eq('and one door finds an axis by its id',
+    (L.axisById('species') || {}).label, 'Oak');
+  eq('and answers nothing for one nobody declared', L.axisById('mystery'), null);
+  /* THE PHRASE A SHOP IS ASKED, said once so both the band arithmetic and
+     the wording are testable apart from L.axisAsk's table. */
+  eq('a band is phrased for a shop', L.ageAskSay(15), '15 to 19 year old whisky');
+  eq('and a value off the rungs is phrased as it stands',
+    L.ageAskSay(7), '7 year old whisky');
+  /* EVERY AXIS CAN SAY WHAT IT IS ABOUT, or the ask falls back to guessing
+     from the gap's name and the bottles already owned. */
+  eq('every axis says what it is a set of',
+    L.SHELF_AXES.filter(a => !L.axisSaid(a.id)).map(a => a.id), []);
 
   /* THE SPOKES ARE DRAWN IN L.SHELF_AXES' ORDER, grain to glass, and not in
      whichever order the arithmetic happened to be written (BZ: "is there a
@@ -33379,8 +33439,12 @@ sec('§441 a lookup asks who is asking');
   /* 2.6.17: the write-up is told when a session's glasses came off a
      LINEUP, and what kind of card it is - a calendar wanders by design and
      says nothing about a palate, a sitting was chosen to hang together. */
+  /* 2.6.19: the suggester is told WHICH gap it is filling in words, that
+     the owned list is only there to avoid offering a duplicate, and that a
+     region constraint means any distillery there - an empty answer for
+     Australia, mizunara or single grain was the model narrowing itself. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.18');
+    L.GS_BUILD, '2.6.19');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so

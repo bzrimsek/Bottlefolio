@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,045 assertions
+node killer-bs-test.js    # 10,066 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 177 wiring checks, incl. rules copied twice
+node consistency.js       # 178 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -1777,6 +1777,124 @@ scroll past the list to see what it did.
   and 529 layout checks became **546**. The fixture asserts the two columns
   per width, since a rule that never applies looks identical to one that
   does on the pass that cannot see it.
+
+**A FAILED ASK WAS DRAWN AS AN EMPTY WORLD, ON THE APP'S MAIN ROAD TO THE
+SERVICE** (2026-12-18, four reports in one sitting: a mizunara finish,
+Australia, single grain and a 25 year old, each *"Nothing came back this
+time"* under a chart that had just said BUY THIS - *"when the app says BUY
+THIS, there need to be viable options"*). Empty twice on a phone and
+answered on a desktop is a TOKEN, not a world: `beforeCall` throws
+`'signin'` when `serviceToken()` has not resolved inside eight seconds.
+
+- **`ASK_FAIL` EXISTED FOR EXACTLY THIS AND ONE PLACE READ IT.** Its own
+  comment draws the line between "it did not answer" and "there is
+  nothing", and only the Shop ask did - five thousand lines from
+  `showCandidates`, which is the modal every gap on the chart opens. So a
+  timeout, a slow phone and a token that was not ready all printed the
+  empty sentence, and `L.recordAsk` then wrote the gap down as
+  answered-with-nothing. **The third time this app has drawn a failed read
+  as a fact** - see the buddy lights and `fbChildrenOf`.
+- **AND THE CALL SITE IS WHERE NO ASSERTION REACHES**, the fifth build
+  running. Both doors are screen code (rule 30) and the rule is the ORDER
+  they are asked in, so `consistency.js` holds it: `showCandidates` must
+  read `ASK_FAIL`, and must read it BEFORE `recordAsk`. The mutant that
+  drops the branch reports *"an ask that failed and an ask that found
+  nothing reach the screen as one sentence, under a chart that has just
+  said BUY THIS"*.
+- **THREE SPOKES WERE NAMED FOR THE WRONG DISTINCTION** (*"species is
+  interesting as opposed to wood and wood is interesting as compared to
+  finish"*, then *"wood seem to be more like Finish and Finish is a number
+  of finishes - better words"*). Species / Wood / Finish are **Oak / Cask /
+  Finishes**: what the barrel is MADE of, what it HELD before, and HOW MANY
+  it has had. Measured on the real shelf, which is what shows they are
+  three questions and not one - Oak places 50% of owned products, Cask 75%,
+  Finishes 100%.
+- **AND FOUR OF THE NINE SPOKES SENT NO DIMENSION AT ALL.** `L.AXIS_DIM`
+  has no entry for `species`, `smoke`, `finish` or `flavour`, so `S.shopDim`
+  was null and the ask reached the service naming no axis; the origin axis
+  sent no `region` either. `L.axisSaid` is the one door that says what a
+  spoke is ABOUT, in words the service can read, and it resolves through
+  `L.axisById` - which `scoreAxis` was already spelling out for itself
+  (30d).
+- **AND AN AGE BAND ASKED FOR A SINGLE YEAR** (*"and I hope it searches the
+  range"*, *"and 29"*, *"needs to be inclusive"*). `row.name` is the band's
+  LOWER BOUND, so the 25-29 row asked for *"25 year old whisky"* and the
+  no-age row asked for *"0 year old whisky"*. `L.ageBandRange` is the
+  arithmetic in one place and `L.ageAskSay` the wording: *25 to 29 year old
+  whisky*, *whisky with no age statement, under 5 years old*, *30 year old
+  or older*. `L.HOUSE_GAP_DIMS` reads the same door rather than repeating
+  the subtraction.
+- **THE SERVICE WAS NARROWING ITSELF, which no change here could fix.**
+  `suggestBottles` is told the gap in words, that the owned list is only
+  there to avoid offering a duplicate, and that a region constraint means
+  ANY distillery there - *"an empty list here means you did not look."*
+  `GS_BUILD` 2.6.19, in all three places.
+- **AND A LONG COMMENT INSIDE THE FUNCTION PUT IT OVER THE CEILING.**
+  `showCandidates` went to 167 against an allowance of 145, nine of them
+  prose. The story belongs in this file; `candAskFailed` is the branch as
+  its own function, and the bare block scoping nothing went with it. 146 to
+  145, and the ratchet does not go up (30f).
+
+**THE TITLE YOU LIKED IS THE ONE THAT COMES BACK** (2026-12-18, *"I'd like
+to have a Favorite Star on the home page profile so a user can scroll and
+note their favorite and then we ensure that one always comes up by
+default"*). Fifteen titles behind two arrows, and the one worth keeping had
+to be found again every time.
+
+- **A FAVOURITE IS A TITLE, NOT A POSITION.** `S.portAt` is already kept
+  between loads, so the card did come back where it was left - and the
+  round is REBUILT from what the shelf currently earns, so one bottle
+  landing renumbers it and that index is a different name. `L.portraitFavAt`
+  finds the starred title in tonight's round, or answers -1 where the shelf
+  no longer earns it, which is the one case a stored position cannot
+  survive.
+- **IT IS APPLIED ONCE PER PAGE LOAD, not per render.** Every press of an
+  arrow redraws Home, so homing on every render would undo the stepping
+  itself - the control and the default would fight. `PORT_HOMED` is that
+  one moment.
+- **ONE DOOR, NOT TWO.** "Where is the favourite" and "is this it" were
+  written as two engine functions and the copy check refused the second
+  correctly: the comparison is the caller's.
+- **AND THE STAR IS DRAWN, NOT TYPED.** A star emoji is a colour glyph the
+  device picks - gold and three-dimensional on an iPhone, flat elsewhere -
+  so it is off this app's palette on one platform and a different mark on
+  every other, and it is text on a card already at its type ceiling. The
+  same ruling the do-not-open padlock got, and the colour is set in CSS and
+  declared on the SHAPE, because a presentation attribute does not resolve
+  `var()` and a value captured at draw time would be a DAY value the night
+  pass would read as the truth. It is `--gold-lit` filled, not `--gold`,
+  which is a dark TEXT colour by day.
+- **AND A GLYPH SITS ON A TEXT BASELINE WHERE A DRAWING DOES NOT**, which
+  drew it 3px above its neighbours until the button became a flex box - the
+  same misalignment the circled `+` on the buddies strip had.
+- **IT IS SYNCED AND `portAt` IS NOT.** Which title you chose is a judgment
+  about your own shelf and reads the same on the phone and the laptop;
+  where the card happens to be standing is about this device. Cleared to an
+  EMPTY STRING rather than deleted, so a scalar needs no stamp.
+- **THE WHOLE OF IT IS SCREEN CODE (rule 30)**, so the walk presses the real
+  control: it steps OFF the title the card opened on first, or starring the
+  one it would have shown anyway passes with the entire feature removed.
+
+**AND THE CHOOSING SITS BESIDE THE ANSWER, WITH A PREVIEW WHERE THE ANSWER
+GOES** (2026-12-18, *"on desktop seems we can again, better use space"*,
+*"maybe it should be titled See what you have in common"*, *"can we show a
+blank venn to indicate what gets completed?"*). The switch column took every
+spare pixel of a 1100px card - five short rows with the toggle stranded
+600px from its label - and the right half stood empty until somebody pressed
+something.
+
+- **MEASURED, NOT EYEBALLED**: the switch column is capped at 360 and the
+  diagram grew 340 to 560. Press targets 269x269 and 119x223, where the
+  floor is 44.
+- **AND THE PREVIEW IS THE SAME DOOR.** `commonGhost` hands `vennSvg` two
+  placeholder sets, no regions and no `onPick`, so the geometry is not
+  written a second time (30d) - and it carries NO caption and NO number,
+  because a nought in a cell would read as a count rather than as a picture
+  of where one will go. `aria-hidden` on the drawing only: the sentence
+  beside the switches is the instruction, and a reader should meet it once.
+- **AND IT PUT `buddyGroup` OVER THE CEILING**, 105 against 100, which is
+  what made the ghost its own function rather than eight lines inside a
+  branch.
 
 **AND THE POPULAR DATA IS DELETED** (2026-12-18, *"If popular is orphaned,
 delete it"*). The feature went in v2.10.99 and its branch went out of

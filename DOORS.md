@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1333 |
+| functions | 1338 |
 | tables | 284 |
-| carrying a stated purpose | 1586 |
+| carrying a stated purpose | 1589 |
 
 ## Tables
 
@@ -317,6 +317,8 @@ QUESTION, not the name you were going to use.
 - **`L.adminPersonLine`** — An account in one line
 - **`L.adoptCandidates`** — WEAK WHEN THE EXTRA WORDS TELL BOTTLINGS APART
 - **`L.adoptOrphans`** — IT DOES NOT GUESS
+- **`L.ageAskSay`** — AND HOW TO ASK A SHOP FOR ONE
+- **`L.ageBandRange`** — The arithmetic is the thing that must not be written twice
 - **`L.ageCell`** — A PROOF IN THE SIDE COLUMN, drawn one way
 - **`L.ageFloor`** — The youngest a bottling can legally be, given what it calls itself.
 - **`L.ageFloorOf`** — AND NOTHING FOR A BARE BOURBON, because there is no minimum for one
@@ -358,7 +360,8 @@ QUESTION, not the name you were going to use.
 - **`L.awayPour`** — A pour somewhere else, filed as your own where you own the bottle and
 - **`L.awayWishable`** — Whether an away pour is worth offering to the wishlist.
 - **`L.axesInOrder`** — THE SPOKES IN THE ORDER THEY ARE DRAWN, which is L.SHELF_AXES' order and
-- **`L.axisAsk`** — The question to put to somebody about one gap on one axis.
+- **`L.axisAsk`** — _no comment above it_
+- **`L.axisById`** — THE AXIS WITH THIS ID, which both of its readers were spelling out for
 - **`L.axisEffect`** — What one bottle would do to the shape
 - **`L.axisEffectLine`** — The same effect, in words, so every surface says it identically.
 - **`L.axisEvenness`** — PIELOU'S EVENNESS, J = H' / ln(S), which is the Shannon entropy of the
@@ -373,6 +376,7 @@ QUESTION, not the name you were going to use.
 - **`L.axisOf`** — What a bottling reads on a flight's axis.
 - **`L.axisPourable`** — CAN THIS BOTTLE STAND ON THIS AXIS? Open, not drained, placed on the
 - **`L.axisRows`** — One axis as rows to draw
+- **`L.axisSaid`** — WHAT A SPOKE IS ABOUT, in words a search can be given
 - **`L.axisShort`** — THE CHEAPEST GAP ON AN AXIS, in bottles
 - **`L.barRows`** — pies: readers compare lengths better than angles.
 - **`L.baselineOf`** — The plainest bottle in a list, which is the one to measure the others
@@ -1163,10 +1167,11 @@ QUESTION, not the name you were going to use.
 - **`L.poolShelves`** — Several open shelves as one pool, with who can pour each bottle.
 - **`L.portraitCtx`** — WHISKEY ONLY, the same rule as L.tasteProfile and for the same reason:
 - **`L.portraitEarned`** — A HIT MAY NAME ITSELF
+- **`L.portraitFavAt`** — WHERE A FAVOURITE TITLE SITS IN TONIGHT'S ROUND, or -1 when the shelf no
 - **`L.portraitLift`** — How far past its share a portrait chip stands, capped - past about four
 - **`L.portraitNested`** — WHETHER TWO SETS MAKE ONE CLAIM
 - **`L.portraitOverlap`** — How many bottlings you own carry EVERY trait in a set.
-- **`L.portraitPick`** — WHICH TITLE A ROTATION IS SHOWING
+- **`L.portraitPick`** — _no comment above it_
 - **`L.portraitSets`** — THE SETS A SHELF HAS EARNED AND CAN EVIDENCE
 - **`L.pourable`** — Whether any bottle of this bottling is open, which is the test every
 - **`L.pourAtRung`** — Everything on the shelf that sits at a given distance, nearest first

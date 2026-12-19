@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.1  Build 2026-12-18 03:40 PM ET
+     Version : v2.11.2  Build 2026-12-18 08:50 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.2  2026-12-18  A failed ask is no longer drawn as an empty world.
 // v2.11.1  2026-12-18  The buddy lights no longer go red after a build.
 // v2.11.0  2026-12-18  The Venn sits beside the switches rather than under them.
 // v2.10.99  2026-12-18  What is popular is removed, and a map pin carries the type its house makes.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.95  2026-12-18  Four screens said something that was not so, and three of them were a number counted through the wrong door.
 // v2.10.94  2026-12-18  A verdict counts wherever it was made, which is what the shelf check never asked.
 // v2.10.93  2026-12-18  The library cards count what the offer door will actually send, and the blanks travel on their own.
-// v2.10.92  2026-12-18  The content column is 1100px and a check measures it.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -555,11 +555,23 @@ body.typing nav{display:none}
    which is what sent the first attempt at this back. Both wrap to one
    column below about 700px of card, a phone included. */
 .commonrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start}
-.commonpick{flex:1 1 280px;min-width:0}
+/* THE SWITCH COLUMN IS CAPPED, so a toggle sits near the name it belongs
+   to. Uncapped it took every spare pixel of a 1100px card - five short rows
+   with the control stranded 600px from its label - and left the diagram at
+   its own 340. The slack goes to the diagram instead, which is the thing
+   worth looking at. */
+.commonpick{flex:0 1 360px;min-width:0}
 /* margin-inline:auto centres the diagram when it is the row's only child
    and resolves to nothing when the picks column is there to grow into the
    free space, so one rule serves both tabs. */
-.commonvenn{flex:0 0 340px;max-width:100%;margin-inline:auto}
+.commonvenn{flex:1 1 340px;max-width:560px;margin-inline:auto}
+/* AND THE DIAGRAM GROWS INTO IT. Its own 340px cap is a phone measurement;
+   inside this column the column is the measure. */
+.commonvenn .venn{max-width:none}
+/* A PREVIEW IS NOT AN ANSWER. Drawn where the counts will go, plainly
+   lighter than a real one so nobody reads it as a shelf with nothing on
+   it. */
+.ghostvenn svg{opacity:.4}
 .venn{width:100%;height:auto;max-width:340px;display:block;margin:0 auto}
 .venn .vcount{font-family:'Archivo',system-ui,sans-serif;font-size:16px;font-weight:600;
   fill:var(--ink-deep)}
@@ -3351,6 +3363,24 @@ a.tocchip{border:1px solid var(--edge);border-radius:var(--radius);
 .portrait .porttop .porttitle{flex:1 1 auto;min-width:0}
 .portrait .porttop .portturn{flex:none;font-size:20px;margin:0;
   border-color:transparent}
+/* THE STAR IS A DRAWING, so it is laid out as one: a glyph sits on a text
+   baseline and an svg does not, which drew it 3px above its neighbours the
+   first time - the same misalignment the circled + on the buddies strip
+   had. Quiet until it is yours: hollow in the app's muted ink, filled in
+   the gold that is light in BOTH themes, which is --gold-lit and not
+   --gold (that one is a dark text colour by day). */
+/* --felt-ink, BECAUSE THE PORTRAIT SITS ON THE FELT - the app's one dark
+   surface, in BOTH themes. A drawn mark is held to the 3:1 WCAG 1.4.11
+   asks of a graphical object and the two obvious tokens both fail on that
+   ground: --mute is 2.41 by day and --edge 2.75 at night. --felt-ink is
+   what the nav bar and the section band already use for a mark on felt.
+   AND THE STATE IS NOT CARRIED BY LOUDNESS: hollow against filled is the
+   datum, and the fill takes --gold-lit, so an unstarred title is legible
+   rather than faint. An opacity would have dropped it back under 3. */
+.portrait .porttop .portfav{display:flex;align-items:center;
+  justify-content:center;color:var(--felt-ink)}
+.portrait .porttop .portfav[data-on="true"]{color:var(--gold-lit)}
+.portrait .porttop .portfav svg{fill:currentColor}
 /* THE ONE LINE THE DISPLAY FACE EXISTS FOR: the title that names the shelf.
    It carries no weight of its own because Instrument Serif ships one, and
    the size is what gives it presence instead. */
@@ -4319,8 +4349,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.1';
-const BUILD_TIME  = '2026-12-18 03:40 PM ET';
+const APP_VERSION = '2.11.2';
+const BUILD_TIME  = '2026-12-18 08:50 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -11213,7 +11243,7 @@ L.FEATURES = [
   { term: 'Can you find the caramel?', src: 'Flights, under what you could pour tonight',
     def: 'A flight where the variable is a flavor rather than a cask or a proof. Every pour is described as carrying the note and shares nothing else, weakest first, so you learn what the word means. The harder version slips in one bottle that does not carry it and will not say which. The premise is a claim, not a lesson: most tasting notes were not written by the owner, so your notes from that night are the first real evidence.' },
   { term: 'The shape of your shelf', src: 'Home, and the Shop question screen',
-    def: 'Nine axes and no total, read clockwise from the top in the order a whisky is made: Categories, Regions, Smoke, Species, Wood, Finish, Flavor, Age and Strength. Species, Wood, Finish and Flavor sit together because the first three are what the cask gave it and the fourth is what that tastes like. Every denominator says where it came from when you tap the axis — a regulation, something read from your own library, or a judgment this app made, which are not the same thing and used to look it. Categories counts the kinds of whiskey the law defines, Regions counts each country against the number of kinds IT defines, Wood counts the four things a cask may have held before under the Scotch Whisky Association’s rules, and Species counts the wood itself — American, European, mizunara, other oak, not oak at all, and the ones a regulation makes oak without saying which. Styles is how whiskey is made and World is where it comes from: a Scotch, an Irish and a Japanese single malt are one style and three countries. Every axis measures coverage, not size, so forty bottles that meet every wood and strength outscore three hundred of one thing. Covered means three of something, except flavor, which asks for a twentieth of your described bottles because it has forty families where the others have five to nine. Flavor is the only one read from the tasting notes rather than the label: the other eight ask how a whiskey was made, that one asks what it tastes of. Tap any point to find bottles for what that axis is thin on.' },
+    def: 'Nine axes and no total, read clockwise from the top in the order a whisky is made: Categories, Regions, Smoke, Oak, Cask, Finishes, Flavor, Age and Strength. Oak, Cask, Finishes and Flavor sit together because the first three are what the cask gave it and the fourth is what that tastes like. Every denominator says where it came from when you tap the axis — a regulation, something read from your own library, or a judgment this app made, which are not the same thing and used to look it. Categories counts the kinds of whiskey the law defines, Regions counts each country against the number of kinds IT defines, Cask counts the four things a cask may have held before under the Scotch Whisky Association’s rules, and Oak counts the wood itself — American, European, mizunara, other oak, not oak at all, and the ones a regulation makes oak without saying which. Styles is how whiskey is made and World is where it comes from: a Scotch, an Irish and a Japanese single malt are one style and three countries. Every axis measures coverage, not size, so forty bottles that meet every wood and strength outscore three hundred of one thing. Covered means three of something, except flavor, which asks for a twentieth of your described bottles because it has forty families where the others have five to nine. Flavor is the only one read from the tasting notes rather than the label: the other eight ask how a whiskey was made, that one asks what it tastes of. Tap any point to find bottles for what that axis is thin on.' },
   { term: 'What you buy, what you drink', src: 'the foot of the Shelf',
     def: 'The shelf records purchases and the log records choices. Four quadrants: staples are bought again and poured often, stockpile is bought again and poured rarely, discoveries are bought once and poured often, and the long tail is the rest. Often means the shelf’s own upper quartile, and at least two pours. Every cell opens what is in it, and bought more than once and never poured gets a line of its own.' },
   { term: 'You are likely to like', src: 'Shop, deciding what to buy next',
@@ -11768,6 +11798,8 @@ L.FEATURES = [
     def: 'Steps back one place through the titles your shelf has earned. It wraps, so stepping back from the first reaches the last. Nothing is hidden and nothing needs undoing. Where you are follows your account to every device. It is offered only where the shelf has earned more than one title.' },
   { term: 'The next title', src: 'Home, beside the title',
     def: 'Steps forward one place through the titles your shelf has earned, ranked strongest first, and keeps stepping until it comes back round to the one you started on. With the arrow beside it every title is reachable in either direction, which is why the runner-up names are no longer listed under the card. It is offered only where the shelf has earned more than one title.' },
+  { term: 'Your favorite title', src: 'Home, beside the title',
+    def: 'Marks the title showing as the one you want back, and the card opens on it from then on \u2014 step through the round, star the one you like, and it is there next time rather than wherever you last stopped. It is stored as the TITLE and not as a position, because the round is rebuilt from what the shelf currently earns and a position drifts onto a different name the moment a bottle lands; if the shelf stops earning it, the card opens where it would have anyway rather than on something you did not choose. Pressing it again lets it go. It follows your account to every device, while where you are standing right now does not, and it is offered only where the shelf has earned more than one title.' },
   { term: 'Removing a library entry', src: 'the admin page',
     def: 'Removes it for everyone, including devices that already had it, and it stays removed: nothing adds it back on its own. Your own bottle is not touched \u2014 it is left and counted. Renaming an entry moves the bottles with it. Undo restores the entry in full.' },
   { term: 'Count the shelf', src: 'Shelf tools › Manage',
@@ -18356,6 +18388,12 @@ L.syncDecision = function (localUpdated, remoteUpdated, pushedAt) {
 L.SYNC_KEYS = ['askStats', 'bottles', 'history', 'edits', 'custom', 'deleted',
   'scores',
   'customFlights', 'wish', 'displayName', 'findable',
+  /* THE TITLE YOU STARRED follows the account: it is a judgment about your
+     own shelf and reads the same on the phone and the laptop. A plain
+     string, cleared to '' rather than deleted, so it needs no stamp - the
+     shape displayName already has. portAt is NOT synced: where a card is
+     standing is about this device. */
+  'portFav',
   'deadGaps', 'proposals', 'favs', 'upcs',
   'libLedger', 'tastingsSeen',
   /* A lineup you built and how far you have got through any of them. NOT
@@ -36399,6 +36437,37 @@ L.ageRungs = function (owned, library) {
    ten would drop a third of the shelf off the bottom. */
 L.AGE_BANDS = [0, 5, 10, 15, 20, 25, 30];
 
+/* WHERE AN AGE BAND STARTS AND ENDS, INCLUSIVE, out of L.AGE_BANDS and
+   nowhere else. The chart draws the band as 25-29 and `row.name` carries its
+   LOWER BOUND, so the shop ask asked for "25 year old whisky" - and a 26, 27
+   or 28 year old fills that gap exactly as well while being excluded from
+   the question. Every band had it: "0 year old whisky" for the band that
+   means no age statement, "5 year old whisky" for 5 to 9. The top band has
+   no end.
+
+   The arithmetic is the thing that must not be written twice: a band runs
+   from t to the next band's floor minus one. Both the shop phrase and the
+   house-gap prose read it here. */
+L.ageBandRange = function (lo) {
+  const i = L.AGE_BANDS.indexOf(Number(lo));
+  if (i < 0) return null;
+  const nx = L.AGE_BANDS[i + 1];
+  return { lo: L.AGE_BANDS[i], hi: nx === undefined ? null : nx - 1 };
+};
+
+/* AND HOW TO ASK A SHOP FOR ONE. The bottom band is not an age at all - it
+   is everything under the first rung, which on a shelf is mostly a bottle
+   with no age on the label. */
+L.ageAskSay = function (lo) {
+  const r = L.ageBandRange(lo);
+  if (!r) return String(lo === 0 || lo ? lo : '') + ' year old whisky';
+  if (!r.lo) return 'whisky with no age statement, under ' + (r.hi + 1)
+    + ' years old';
+  return r.hi === null
+    ? r.lo + ' year old or older whisky'
+    : r.lo + ' to ' + r.hi + ' year old whisky';
+};
+
 /* WHAT THE LIBRARY HOLDS FROM A HOUSE THAT HIS SHELF HAS NO ANSWER TO.
    The distillery suggestion used to end "nothing above 115 proof" - a raw
    Math.max over his own bottles, which is true, unactionable, and in a
@@ -36425,10 +36494,13 @@ L.HOUSE_GAP_DIMS = [
     },
     num: true,
     phrase: v => {
-      const i = Number(v), t = L.AGE_BANDS[i], nx = L.AGE_BANDS[i + 1];
-      if (!i) return 'something under ' + L.AGE_BANDS[1] + ' years old';
-      return nx ? 'something ' + t + ' to ' + (nx - 1) + ' years old'
-        : 'something ' + t + ' or older';
+      /* THROUGH THE ONE DOOR: where a band ends is L.ageBandRange's answer,
+         and this spelled the same subtraction out for itself. */
+      const r = L.ageBandRange(L.AGE_BANDS[Number(v)]);
+      if (!r || !r.lo) return 'something under ' + L.AGE_BANDS[1]
+        + ' years old';
+      return r.hi === null ? 'something ' + r.lo + ' or older'
+        : 'something ' + r.lo + ' to ' + r.hi + ' years old';
     } },
   /* BUILT FROM THE NUMBERS, NOT THE LABEL. The band labels are chart
      headings - "the 90s", "above 120" - and dropped into a sentence the
@@ -37333,13 +37405,13 @@ L.SHELF_AXES = [
   { id: 'breadth', label: 'Categories', of: 'ways of making whiskey' },
   { id: 'origin',  label: 'Regions',   of: 'whiskey countries' },
   { id: 'smoke',   label: 'Smoke',   of: 'peat levels' },
-  { id: 'species', label: 'Species',  of: 'cask woods' },
-  { id: 'wood',    label: 'Wood',    of: 'things a cask held before' },
+  { id: 'species', label: 'Oak',      of: 'oak species' },
+  { id: 'wood',    label: 'Cask',    of: 'what a cask held before' },
 
   /* Peat runs none to EXTREME: heavy is where a peat drinker already lives.
      Peat is a SCALE, not a set, and a mostly-unpeated shelf is normal, so it
      is drawn as its own scale under the chart rather than as a spoke. */
-  { id: 'finish',  label: 'Finish',  of: 'finishing depths' },
+  { id: 'finish',  label: 'Finishes', of: 'how many finishes' },
   /* THE ONE AXIS READ FROM THE NOTES rather than the label. The other seven
      ask how a whisky was MADE; this asks what it tastes of, which is the
      question a person actually asks in a shop, and its gaps are the flavours
@@ -37348,7 +37420,7 @@ L.SHELF_AXES = [
   /* AND THE TIME AND THE STRENGTH AFTER IT, because the quartet above is one
      story and splitting it to keep strict production order was the worse
      trade ("wood, finish, flavor seem like a triad", then
-     "b makes more sense"). Species, Wood and Finish are what the cask gave
+     "b makes more sense"). Oak, Cask and Finishes are what the cask gave
      it; Flavor is what that tastes like. Cause, cause, cause, effect. */
   { id: 'age',     label: 'Age',     of: 'age tiers' },
   { id: 'strength',label: 'Strength',of: 'proof bands' }
@@ -38612,7 +38684,7 @@ L.reachable = function (all, pop, mine) {
 /* One axis scored: what the shelf has, out of what there is, with its
    gaps ordered by the shortest walk and the hard ones last. */
 L.scoreAxis = function (id, have, total, gaps, counts, all, pop) {
-    const d = L.SHELF_AXES.filter(a => a.id === id)[0];
+    const d = L.axisById(id);
     /* Hard gaps last, then nearest first (fewest bottles short): what
        somebody wants first is the shortest walk. L.isHardGap decides. */
     (gaps || []).forEach(g => { g.hard = L.isHardGap(id, g.name); });
@@ -39035,7 +39107,8 @@ L.AXIS_ASK = {
     'heavy': 'heavily peated Islay single malt',
     'extreme': 'Octomore super heavily peated whisky'
   }[g] || 'peated single malt'),
-  age: g => g + ' year old whisky',
+  /* THE WHOLE BAND, INCLUSIVE - see L.ageBandRange. */
+  age: g => L.ageAskSay(g),
   flavour: g => g + ' forward whisky',
   finish: g => g === 'unfinished' ? 'unfinished single cask whisky'
     : g === 'three or more' ? 'triple wood finished whisky'
@@ -39044,6 +39117,34 @@ L.AXIS_ASK = {
 };
 
 /* The question to put to somebody about one gap on one axis. */
+/* WHAT AN AXIS IS A SET OF, in the words L.SHELF_AXES already uses, so the
+   ask can say what KIND of question it is. It carried S.shopDim and nothing
+   else, and L.AXIS_DIM has no entry for species, smoke, finish or flavour -
+   so pressing the Species spoke sent a NULL dimension, and the service got a
+   gap name and the list of bottles already owned and had to guess. It
+   guessed "more like these", which on a shelf whose two mizunara bottles are
+   Japanese means Japan, while Barrell, Starlight, Bardstown and Glendalough
+   all finish in mizunara.
+
+   One is about WOOD and one is about PLACE, and only a place question is
+   bound by where the examples came from. The three wood axes are three
+   different questions and the table already says so: species is the TREE,
+   wood is what the cask HELD BEFORE, finish is how DEEP the finishing
+   goes. */
+/* THE AXIS WITH THIS ID, which both of its readers were spelling out for
+   themselves (30d). */
+L.axisById = function (axisId) {
+  return L.SHELF_AXES.filter(a => a.id === axisId)[0] || null;
+};
+
+/* WHAT A SPOKE IS ABOUT, in words a search can be given. The chart's own
+   label is a column heading - "Oak", "Cask" - and means nothing handed to
+   a service; this is the sentence form, and four of the nine spokes had
+   none at all, so their asks named no dimension. */
+L.axisSaid = function (axisId) {
+  return (L.axisById(axisId) || {}).of || '';
+};
+
 L.axisAsk = function (axisId, gapName) {
   const fn = L.AXIS_ASK[axisId];
   const g = String(gapName || '').trim();
@@ -39549,6 +39650,19 @@ L.portraitLift = function (hit) {
    may claim: L.portraitSets answers it where the catalogue is in hand, and
    the default is every earned combination, which is what a caller with no
    shelf to test against can honestly say. */
+/* WHERE A FAVOURITE TITLE SITS IN TONIGHT'S ROUND, or -1 when the shelf no
+   longer earns it. A FAVOURITE IS A TITLE, NOT A POSITION: the round is
+   rebuilt from what the shelf currently earns, so an index drifts onto a
+   different name the moment a bottle is added - which is the same reason
+   L.portraitPick wraps a stored index rather than trusting it. Marking one
+   and having it come back is the whole of what was asked for, and only the
+   name survives the shelf changing underneath it. */
+L.portraitFavAt = function (titles, fav) {
+  const want = String(fav || '').trim();
+  if (!want) return -1;
+  return (titles || []).indexOf(want);
+};
+
 L.portraitPick = function (earned, at, sets0) {
   const have = {};
   (earned || []).forEach(e => { have[e.id] = e; });
@@ -43730,7 +43844,7 @@ L.flightPoured = function (entry) {
    Code.gs states its own build and the two are compared rather than
    assumed. Bump BOTH whenever Code.gs changes; consistency.js fails the
    build if they disagree. */
-L.GS_BUILD = '2.6.18';
+L.GS_BUILD = '2.6.19';
 
 /* THE VERDICT WENT WITH CHECK THE SERVICE. It turned the
    comparison into words for somebody to act on, and the only presser was a
@@ -44283,6 +44397,9 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
             /* Who shared with you last time, uid to name. The evidence that
                an empty who-shares-with-me answer is a failed read. */
             buddySeen: {},
+            /* The title the card opens on. A NAME, not a position - the
+               round is rebuilt from what the shelf earns. */
+            portFav: '',
             noteLedger: {},
             /* Verdicts on shelf-check findings: kept for now, or correct
                as it stands. Declared in all three places (rule 22a) so it
@@ -44481,6 +44598,10 @@ const KEYS = ['tasteAB',
               'pushedAt', 'removed',
               'asked', 'noteLedger', 'reviewed',
               'toolsSeen', 'portAt',
+              /* THE TITLE YOU STARRED. Kept beside portAt, which is where
+                 the card happens to be standing; this is the one you asked
+                 to come back to. */
+              'portFav',
               /* WHO SHARED WITH YOU LAST TIME, and the ONLY evidence that an
                  empty who-shares-with-me answer is a failed read rather than
                  the truth - L.shareUnknown reads nothing else. It was in no
@@ -49419,12 +49540,67 @@ function askForNote(p) {
    became pressable after the step already existed, which is exactly how a
    second copy of this comes to be written (rule 30d). It wraps, so a step
    past the end comes round and a name is reachable by its own position. */
+/* Whether this page load has already opened the card on the favourite. */
+let PORT_HOMED = false;
+
 function portraitGoTo(i, n, how) {
   if (!n) return;
   S.portAt = ((Math.floor(i) % n) + n) % n;
   save_();
   appLog('portrait: ' + how + ' ' + (S.portAt + 1) + ' of ' + n);
   renderHome();
+}
+
+/* MARK THE ONE YOU WANT BACK. Stepping through fifteen titles to find the
+   one you liked is the whole reason this exists; the star pins it and
+   renderHome opens on it. It sits WITH the arrows, because it is about the
+   title those arrows change and a control for the card's one repeated
+   action belongs beside that action.
+
+   IT IS DRAWN, NOT TYPED. A star emoji is a COLOUR glyph the device picks -
+   gold and three-dimensional on an iPhone, flat elsewhere - so it is off
+   this app's palette on one platform and a different mark on every other,
+   and it is text, on a card already at its type ceiling. The same ruling
+   the do-not-open padlock got. Its colour is set in CSS and declared on the
+   SHAPE: a presentation attribute does not resolve var(), and a colour
+   captured at draw time would be a DAY value that the night pass - which
+   re-evaluates the media query on the page already standing - would read as
+   the truth.
+
+   HOLLOW UNTIL IT IS YOURS, because a filled star on every title says
+   nothing. The outline carries the same 3:1 a graphical object is held to;
+   filled, it takes the gold that is light in both themes. */
+function portFavStar(port) {
+  /* ONE DOOR. Asking "where is it" and "is it here" as two engine functions
+     is two ways to ask one question (30d); the comparison is the caller's. */
+  const on = L.portraitFavAt(port.portTitles, S.portFav)
+    === (port.portAt || 0);
+  const b = el('button', 'portveto portturn portfav');
+  b.type = 'button';
+  b.dataset.on = on;
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" '
+    + 'aria-hidden="true">'
+    + '<path data-ink="the favorite title" d="M12 2.6l2.9 5.88 6.49.95'
+    + '-4.7 4.58 1.11 6.46L12 17.42l-5.8 3.05 1.11-6.46-4.7-4.58 6.49-.95z"'
+    + (on ? '' : ' fill="none" stroke="currentColor" stroke-width="1.8"'
+       + ' stroke-linejoin="round"')
+    + '/></svg>';
+  b.title = on ? 'Your favorite title — the card opens on it'
+    : 'Make this your favorite, so the card opens on it';
+  b.setAttribute('aria-label', b.title);
+  b.setAttribute('aria-pressed', String(on));
+  b.onclick = () => {
+    /* A SECOND PRESS LETS IT GO, so the one control both sets and clears -
+       a separate "unfavourite" would be a second door to one decision
+       (30d). Cleared to an EMPTY STRING rather than deleted: portFav is
+       synced, and L.saidNothing already reads '' as nothing chosen. */
+    S.portFav = on ? '' : (port.portTitles || [])[port.portAt || 0] || '';
+    save_();
+    appLog('portrait: favorite ' + (S.portFav ? 'set' : 'cleared'));
+    toast(S.portFav ? 'This one comes up first now' : 'No favorite title');
+    renderHome();
+  };
+  return b;
 }
 
 /* THE HEADER OF THE PROFILE CARD: who the shelf belongs to, what it is
@@ -49468,6 +49644,7 @@ function portraitHead(port) {
       return b;
     };
     step = el('div', 'portnav');
+    step.appendChild(portFavStar(port));
     step.appendChild(arrow('\u2039', -1, 'prev'));
     step.appendChild(arrow('\u203a', 1, 'next'));
   }
@@ -49541,8 +49718,26 @@ function homePortrait(box) {
     box.appendChild(w);
     return;
   }
-  const port = L.shelfPortrait(S.catalog, S.bottles, S.favs, S.portAt,
+  let port = L.shelfPortrait(S.catalog, S.bottles, S.favs, S.portAt,
     S.scores);
+  /* THE FAVOURITE COMES UP BY DEFAULT, ONCE PER PAGE LOAD. S.portAt is kept
+     between loads, so without this the card opens wherever you last stepped
+     to - and the round is rebuilt from what the shelf earns, so after a
+     bottle lands that index is a different name. Once per load and not per
+     render, or stepping away from the favourite would be undone by the
+     redraw the step itself causes. */
+  if (port && !PORT_HOMED) {
+    PORT_HOMED = true;
+    const i = L.portraitFavAt(port.portTitles, S.portFav);
+    if (i >= 0 && i !== port.portAt) {
+      S.portAt = i;
+      save_();
+      port = L.shelfPortrait(S.catalog, S.bottles, S.favs, S.portAt,
+        S.scores);
+      appLog('portrait: opened on your favorite, ' + (i + 1) + ' of '
+        + port.portN);
+    }
+  }
   if (port) box.appendChild(portraitCard(port));
 }
 
@@ -52821,6 +53016,9 @@ async function askForCandidates(g, forceFresh, ctrl) {
       // The axis travels with the ask, so a lookup made while exploring
       // casks comes back about casks.
       axis: S.shopDim || null,
+      /* AND WHAT THAT AXIS IS A SET OF, which is the half that says whether
+         the PLACE may vary. S.shopDim is null for four of the nine axes. */
+      axisOf: L.axisSaid(g.axis) || null,
       // No budget. It made the answer worse: the service censored itself
       // to it and came back empty saying nothing exists.
       owned: L.gapOwned(g, S.catalog, S.bottles) }), 75000)
@@ -52857,6 +53055,26 @@ async function askForCandidates(g, forceFresh, ctrl) {
    the control that had found nothing beneath a sentence telling you to press
    it, and pressing it found nothing again. `foundNothing` is read by that
    finally; closing and reopening still asks. */
+/* WHAT THE GAP MODAL SAYS WHEN THE ASK ITSELF DID NOT ANSWER, which is a
+   different thing from an ask that ran and found nothing. ASK_FAIL draws
+   that line, and until this existed only the Shop ask five thousand lines
+   away read it - so a token that was not ready, a timeout and a slow phone
+   all printed "Nothing came back this time" under a chart that had just
+   said the gap was worth filling. Look further stays on screen because
+   nothing was learnt about the gap, so a retry is worth making, and
+   whatever was found earlier is kept rather than blanked.
+
+   Its own function because showCandidates sits at its allowance and the
+   ratchet does not go up (30f). */
+function candAskFailed(msg, find, out, cached, g) {
+  msg.className = 'looknote warn2';
+  msg.textContent = L.lookupFailSay(new Error(ASK_FAIL))
+    + (L.needsSignIn(ASK_FAIL) ? '' : ' Try Look further again.');
+  find.disabled = false;
+  find.hidden = false;
+  if (cached) renderCandidateList(out, cached, g);
+}
+
 function showCandidates(g) {
   // Sentence-cased: the ask is phrased for a search engine.
   openModal(L.sentenceCase(g.name), m => {
@@ -52943,9 +53161,10 @@ function showCandidates(g) {
         clearTimeout(timer);
         let res = L.poolCandidates(all);
 
-        // One unbudgeted ask, so an empty answer means empty.
-
         if (!res || !res.bottles.length) {
+          /* A FAILED ASK IS NOT AN EMPTY WORLD. ASK_FAIL tells "it did not
+             answer" from "there is nothing". */
+          if (ASK_FAIL) { doneWaiting(); candAskFailed(msg, find, out, cached, g); return; }
           // A live search sometimes returns nothing. Say so (L.emptyFindSay), and
           // keep whatever was found before rather than blanking the panel.
           const nRej = (res && res.rejected) ? res.rejected.length : 0;
@@ -52953,16 +53172,14 @@ function showCandidates(g) {
           msg.textContent = L.emptyFindSay(nRej, !!cached);
           if (cached) { renderCandidateList(out, cached, g); return; }
           // Redraw the screen behind the modal, or its counts stay stale.
-          {
-            doneWaiting();
-            S.askStats = L.recordAsk(S.askStats, g, 0);
-            /* ONLY THE STRONGER SIGNAL RULES IT OUT. Substitutes from other houses
-               mean this house does not make it; an empty answer says nothing,
-               and burying the ask on that ruled out a real style. */
-            if (nRej) deadGaps()[L.gapKey(g)] = g.name || 1;
-            save_();
-            renderShop();
-          }
+          // ONLY THE STRONGER SIGNAL RULES IT OUT: substitutes from other
+          // houses mean this house does not make it, while an empty answer
+          // says nothing, and burying the ask on that ruled out a real style.
+          doneWaiting();
+          S.askStats = L.recordAsk(S.askStats, g, 0);
+          if (nRej) deadGaps()[L.gapKey(g)] = g.name || 1;
+          save_();
+          renderShop();
 
           // The house does not make it. The observation underneath is still
           // true, so offer the question that CAN be answered rather than
@@ -53368,7 +53585,16 @@ function axisAskFor(ax, row) {
     why: ax.label + ' is at ' + ax.pct + '%. ' + (row.short
       ? L.axisGapLine(row)
       : row.n + ' of your bottles sit in ' + row.name + '.'),
-    sub: ax.id === 'breadth' ? row.name : null
+    sub: ax.id === 'breadth' ? row.name : null,
+    /* WHICH SPOKE THIS CAME OFF, so the ask can say what kind of question
+       it is rather than leaving the service to infer it from the gap's name
+       and the bottles already owned. */
+    axis: ax.id,
+    /* AND A PLACE GAP IS BOUND BY ITS PLACE. The origin axis sent no region
+       at all, so "Australia whisky" reached the service as a phrase with
+       nothing behind it, while a Categories gap has had its hard constraint
+       through `sub` all along. */
+    region: ax.id === 'origin' ? row.name : null
   };
 }
 
@@ -55095,7 +55321,7 @@ function buddyGroup(box, rows, names, mySet) {
      than the answer, and on a circle there is no control to name - being
      in it is the switch. The switches are how you choose on All; they are
      not a different idea. */
-  card.appendChild(el('h3', null, 'What you have in common'));
+  card.appendChild(el('h3', null, 'See what you have in common'));
   /* THE CHOOSING AND THE ANSWER SIDE BY SIDE where there is room. Stacked,
      the switches pushed the diagram off the bottom of the page and a reader
      had to scroll away from the control to see what it did. One card, so it
@@ -55127,6 +55353,7 @@ function buddyGroup(box, rows, names, mySet) {
     /* THE HEADING ALREADY SAYS WHAT IT DRAWS, so this says what to do. */
     picks.appendChild(el('div', 'sub',
       'Switch on the people you want to compare.'));
+    row.appendChild(commonGhost(names));
     box.appendChild(card);
     return;
   }
@@ -65757,6 +65984,26 @@ function showProposal(p) {
    `.sheet` is a card inside a card. One door with one option rather than a
    second builder (30d): the default is still the standalone card a buddy's
    own panel draws. */
+/* WHAT GETS COMPLETED, drawn where the answer will go rather than leaving
+   the right column empty. The SAME door draws it - handed two placeholder
+   sets, no regions and no onPick, vennSvg draws the circles and their names
+   and nothing else, so the geometry is not written a second time (30d).
+   It carries NO caption and NO number: a mark that means nothing is not
+   drawn, and a nought in a cell would read as a count rather than as a
+   picture of where one will go. aria-hidden on the DRAWING only, because
+   the sentence beside the switches is the real instruction and a reader
+   should meet it once. */
+function commonGhost(names) {
+  const g = vennSvg([{ id: 'me', name: 'You' },
+                     { id: 'them', name: 'A buddy' }],
+                    [], names, null, 'commonvenn ghostvenn');
+  const cap = g.querySelector('.src');
+  if (cap) cap.remove();
+  const svg = g.querySelector('svg');
+  if (svg) svg.setAttribute('aria-hidden', 'true');
+  return g;
+}
+
 function vennSvg(sets, regions, names, onPick, wrapClass) {
   const wrap = el('div', wrapClass || 'sheet');
   const n = sets.length;
@@ -73332,7 +73579,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.1</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.2</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

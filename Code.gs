@@ -37,7 +37,7 @@
 
 /* The build this file is. Compared against L.GS_BUILD in index.html by
    the app, so a stale deployment is reported rather than guessed. */
-var GS_BUILD = '2.6.18';
+var GS_BUILD = '2.6.19';
 
 /* EVERY MODEL THIS SERVICE USES, IN ONE PLACE, NAMED BY THE JOB (BZ,
    2026-09-29: "how do we keep up with changing models over time?"). Three
@@ -406,7 +406,15 @@ function suggestBottles(req) {
       + 'profile. If ' + req.dist + ' does not make one, say so in note and '
       + 'return an empty bottles array rather than substituting.');
   }
-  if (req.region) must.push('It MUST be from ' + req.region + '.');
+  /* A PLACE BINDS THE PLACE AND NOTHING ELSE. Said separately from the
+     distillery rule, which tells the model to return nothing rather than
+     substitute: a country is a wide constraint and an empty answer for one
+     that has distilleries in it is the wrong answer. */
+  if (req.region) {
+    must.push('It MUST be from ' + req.region + '. Any distillery there '
+      + 'counts, and a country with working distilleries in it has an '
+      + 'answer - an empty list here means you did not look.');
+  }
   if (req.sub) must.push('It MUST be ' + req.sub + '.');
 
   var user = [
@@ -415,12 +423,21 @@ function suggestBottles(req) {
     must.length ? '\nHARD CONSTRAINTS:\n' + must.join('\n') : '',
     req.axis ? '\nDIMENSION: the person is exploring ' + req.axis
              + '. Every suggestion must move them along THAT axis.' : '',
+    req.axisOf ? '\nTHE GAP IS ONE OF: ' + req.axisOf
+             + '. That is what the person is short of, and it is the only '
+             + 'thing the gap is about.' : '',
     '\nPRICE: no budget. Return a spread from cheap to dear and give a '
     + 'price for every one, because the app sorts them cheapest first and '
     + 'a bottle with no price sinks to the bottom.',
     '',
     'ALREADY OWNED in this corner of the shelf, do not suggest these:',
-    owned || '(nothing)'
+    owned || '(nothing)',
+    '\n(That list is here so you do not suggest one of them back. It is NOT '
+    + 'a description of what to look for. Unless a HARD CONSTRAINT above '
+    + 'names a country or a distillery, the country and the producer are '
+    + 'free, and where the gap is a cask or a wood you should deliberately '
+    + 'spread across producers and countries - a wood is not the property '
+    + 'of the place the owned bottles happen to come from.)'
   ].filter(String).join('\n');
 
   var res = UrlFetchApp.fetch(API, {

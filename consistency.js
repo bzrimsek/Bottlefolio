@@ -2724,6 +2724,11 @@ check('no fixed svg id is emitted by a repeated drawing',
      `shelfCaps` and `storage` stood here too and went with the shelf
      arrangement feature at v2.0.14 - BZ: too many variables. */
   const SCALARS = ['displayName', 'findable', 'wishShared', 'fxRate',
+    /* The title you starred: ONE NAME, not a collection, so the newer side
+       wins exactly as it does for displayName. Clearing it writes an empty
+       string rather than deleting the key, so there is nothing for a merge
+       to bring back. */
+    'portFav',
     /* showFill is a switch, not a collection: whether the fill gauge is
        drawn. The newer side wins, which is right - somebody turning it on
        at the shelf on their phone means it on, everywhere. */
@@ -5192,6 +5197,40 @@ check('no fixed svg id is emitted by a repeated drawing',
           .map(x => x[0] + ' saves S.' + x[1] + ', which is not in KEYS '
             + '\u2014 save_ walks KEYS, so it is computed and then lost on '
             + 'the next load'));
+  }
+
+  /* AN ASK THAT DID NOT ANSWER IS NOT AN EMPTY WORLD, AT THE PLACE THAT
+     DRAWS IT. ASK_FAIL exists to tell "it did not answer" from "there is
+     nothing", and only the Shop ask read it - five thousand lines from the
+     gap modal that is this app's main road to the service. So a token that
+     was not ready, a timeout and a slow phone all printed "Nothing came
+     back this time" under a chart that had just marked that gap BUY THIS,
+     and the gap was then recorded as answered-with-nothing. Reported on
+     four ordinary asks in one sitting - a mizunara finish, Australia,
+     single grain, a 25 year old - empty twice on a phone and answered on a
+     desktop, which is a token and never a world.
+
+     The suite cannot see this: both doors are screen code (rule 30) and the
+     rule is about the ORDER they are asked in, which is the call-site hole
+     this file has had to close four builds running. */
+  {
+    const bodies = fnBodies(src, /function (showCandidates)\s*\(/);
+    const body = bodies['showCandidates'] || '';
+    const iFail = body.indexOf('ASK_FAIL');
+    const iRec = body.indexOf('recordAsk');
+    check('a gap that did not answer is told from a gap with no answer',
+      !body
+        ? ['consistency.js cannot find showCandidates \u2014 it was renamed, '
+           + 'and nothing now holds the gap modal to reading ASK_FAIL']
+        : iFail < 0
+        ? ['showCandidates never reads ASK_FAIL \u2014 an ask that failed and '
+           + 'an ask that found nothing reach the screen as one sentence, '
+           + 'under a chart that has just said BUY THIS']
+        : iRec >= 0 && iFail > iRec
+        ? ['showCandidates reads ASK_FAIL only after recordAsk \u2014 a '
+           + 'failed ask is written down as a gap with nothing in it before '
+           + 'anything asks whether the search ran']
+        : []);
   }
 
   /* AND WHAT A DEVICE PUBLISHES ABOUT ITSELF. diagnostics/$uid carried a

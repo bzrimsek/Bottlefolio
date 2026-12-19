@@ -260,6 +260,67 @@ function step(n) {
   await page.locator('nav button[data-scr="home"]').click();
   await page.waitForTimeout(80);
 
+  step('the title you starred is the one that comes up');
+  /* THE WHOLE OF THIS IS SCREEN CODE (rule 30): the star, the write, and
+     the once-per-load jump to it. A missing control is not a bad mark, so
+     the layout passes would be green with no star drawn at all - this
+     presses the real button out of the DOM and reads what the card says
+     afterwards. */
+  {
+    const out = await page.evaluate(async () => {
+      const say = [];
+      show('home');
+      renderHome();
+      /* THE CONTROL IS ONLY DRAWN WHERE THERE IS SOMEWHERE TO STEP, so the
+         round is asked FIRST - reporting a missing star on a shelf that
+         earns one title would be this step blaming the app for its own
+         fixture. */
+      const round = (L.shelfPortrait(S.catalog, S.bottles, S.favs, S.portAt,
+        S.scores) || {}).portTitles || [];
+      if (round.length < 2) return { skip: 'this shelf earns one title' };
+      if (!document.querySelector('.portfav')) {
+        return { say: ['no star is drawn beside the title'] };
+      }
+      /* STEP OFF THE ONE IT OPENED ON, so the title starred is not the one
+         it would have shown anyway - which would pass with the whole
+         feature removed. */
+      const first = S.portAt;
+      document.querySelector('.portnext').click();
+      const want = (L.shelfPortrait(S.catalog, S.bottles, S.favs, S.portAt,
+        S.scores) || {}).title;
+      if (S.portAt === first) say.push('stepping did not move the card');
+      document.querySelector('.portfav').click();
+      if (S.portFav !== want) {
+        say.push('pressing the star did not record ' + want);
+      }
+      if (document.querySelector('.portfav').dataset.on !== 'true') {
+        say.push('the star does not show that this title is the favorite');
+      }
+      if (localStorage.getItem('kb.portFav') === null) {
+        say.push('the favorite was not written to the disk');
+      }
+      /* THE DEFAULT. A page load starts somewhere else and must arrive on
+         the favorite without anybody pressing anything. */
+      S.portAt = first;
+      PORT_HOMED = false;
+      renderHome();
+      const now = (L.shelfPortrait(S.catalog, S.bottles, S.favs, S.portAt,
+        S.scores) || {}).title;
+      if (now !== want) {
+        say.push('a fresh load opened on ' + now + ', not on ' + want);
+      }
+      /* AND IT CAN BE PUT DOWN, by the same control. */
+      document.querySelector('.portfav').click();
+      if (S.portFav) say.push('a second press did not let the favorite go');
+      if (document.querySelector('.portfav').dataset.on === 'true') {
+        say.push('the star still reads as set after it was cleared');
+      }
+      return { say: say };
+    });
+    if (out.skip) { console.log('    (vacuous: ' + out.skip + ')'); }
+    else { (out.say || []).forEach(t => failures.push(t)); }
+  }
+
   step('shelf lists bottles, header lines up');
   // 3. The shelf actually lists bottles, and its header lines up with them.
   await page.locator('nav button[data-scr="shelf"]').click();
@@ -9210,8 +9271,11 @@ function step(n) {
       }
       /* A VENN IS NEVER DRAWN FOR A ROOM THE APP ASSEMBLED. It is drawn for
          a buddy's own panel, and for a group he switched on himself - and
-         with nobody switched on there is nothing to draw. */
-      if (body.querySelector('svg.venn')) {
+         with nobody switched on there is no ANSWER to draw. The ghost does
+         not count: it carries no regions and no counts and is aria-hidden,
+         which is the whole difference between a preview and a result. */
+      if ([...body.querySelectorAll('svg.venn')]
+          .some(v => !v.closest('.ghostvenn'))) {
         out.push('buddies: a Venn is drawn for a room of four');
       }
       /* AND THE GROUP HE PICKS DRAWS ONE (BZ, 2026-09-25). Switch two on:
@@ -9357,9 +9421,16 @@ function step(n) {
           [...b4.querySelectorAll('.sheet .swrow')]
             .filter(c => c.getAttribute('aria-checked') === 'true')
             .forEach(c => c.click());
-          if (document.getElementById('buddiesBody')
-              .querySelector('svg.venn')) {
+          const bb = document.getElementById('buddiesBody');
+          if ([...bb.querySelectorAll('svg.venn')]
+              .some(v => !v.closest('.ghostvenn'))) {
             out.push('buddies: the group Venn stays after everyone is off');
+          }
+          /* AND THE PREVIEW TAKES ITS PLACE, so the right column says what
+             gets completed rather than standing empty. */
+          if (!bb.querySelector('.ghostvenn svg.venn')) {
+            out.push('buddies: nothing shows what switching somebody on '
+              + 'would draw');
           }
         }
       }
