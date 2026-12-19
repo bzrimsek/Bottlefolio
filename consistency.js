@@ -5269,7 +5269,8 @@ check('no fixed svg id is emitted by a repeated drawing',
      falls back to the bar, which is right for a caller that says nothing
      and wrong for the one that forgot. */
   {
-    const bodies = fnBodies(src, /function (renderShop|awayLookingCard)\s*\(/);
+    const bodies = fnBodies(src,
+      /function (renderShop|awayLookingCard|awayResultBox)\s*\(/);
     const want = { renderShop: 'shop', awayLookingCard: 'bar' };
     const said = [];
     Object.keys(want).forEach(fn => {
@@ -5295,6 +5296,19 @@ check('no fixed svg id is emitted by a repeated drawing',
             : 'a back bar would be answered with which one to BUY'));
       }
     });
+    /* AND THE CARD SAYS WHO ELSE HAS IT. A bottle on a buddy's shelf is a
+       fact about the bottle in front of you, and the shelves can only be
+       read by a screen - so dropping the line puts the fact back out of
+       reach with every assertion green. */
+    const card = bodies.awayResultBox
+      || fnBodies(src, /function (awayResultBox)\s*\(/).awayResultBox || '';
+    if (!card) {
+      said.push('consistency.js cannot find awayResultBox');
+    } else if (!/L\.buddiesWith\(/.test(card)) {
+      said.push('the read\'s card no longer says who else has the bottle '
+        + '\u2014 a buddy owning it is a reason to try theirs before buying '
+        + 'one, and nothing else on that screen can see their shelves');
+    }
     check('a photographed shelf is answered for the place you are in', said);
   }
 

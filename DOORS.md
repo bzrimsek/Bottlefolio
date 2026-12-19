@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1347 |
+| functions | 1349 |
 | tables | 286 |
-| carrying a stated purpose | 1595 |
+| carrying a stated purpose | 1597 |
 
 ## Tables
 
@@ -409,6 +409,8 @@ QUESTION, not the name you were going to use.
 - **`L.bucketStock`** — `pop` is a denominator and counts his shelf in
 - **`L.bucketStockOf`** — THE COUNT, AND ONE NAME THAT PROVES IT
 - **`L.buddiesChanged`** — Whether remembering it is worth a write
+- **`L.buddiesHaveSay`** — THE SENTENCE, so a card and a row cannot disagree about it
+- **`L.buddiesWith`** — MATCHED BY NAME, NOT BY KEY
 - **`L.buddyBottle`** — What THEY had, matched against what you typed
 - **`L.buddyFromUrl`** — Which account a buddy link points at, or nothing where it carries no
 - **`L.buddyLink`** — AND AN INVITE ID WHEN THE LINK IS FOR SOMEBODY ALREADY ON THE GUEST LIST,

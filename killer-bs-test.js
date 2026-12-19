@@ -11298,6 +11298,41 @@ const bare = { k: 'c', name: 'C' };
   eq('and the join is capped too',
     L.pourNoteJoin('x'.repeat(200), 'y'.repeat(200)).length, L.POUR_NOTE_MAX);
 
+  /* WHO ELSE HAS IT. A bottle on a buddy's shelf is a real fact about a
+     bottle in front of you, matched by NAME because a bottle read off a
+     shop shelf has no product behind it and L.shelfSet keys a full entry
+     differently from a thin one. */
+  {
+    const nikSet = { 'id:x': { name: 'Ardbeg Ten' },
+      'id:y': { name: 'Lagavulin 16' } };
+    const moSet = { 'id:z': { name: 'ardbeg  ten' } };
+    const sets = { nik: nikSet, mo: moSet };
+    eq('a bottle two buddies hold names both',
+      L.buddiesWith('Ardbeg Ten', sets), ['nik', 'mo']);
+    eq('and the match survives a different spelling',
+      L.buddiesWith('ARDBEG TEN', sets), ['nik', 'mo']);
+    eq('a bottle one holds names one',
+      L.buddiesWith('Lagavulin 16', sets), ['nik']);
+    eq('and a bottle nobody holds names nobody',
+      L.buddiesWith('Springbank 15', sets), []);
+    eq('nothing to match against answers nobody',
+      L.buddiesWith('Ardbeg Ten', {}), []);
+    eq('and a bottle with no name answers nobody',
+      L.buddiesWith('', sets), []);
+    /* IT POINTS OPPOSITE WAYS, AND IN A SHOP IT ARGUES FOR WAITING. */
+    eq('in a shop it is a reason to try theirs first',
+      /before buying/.test(L.buddiesHaveSay(['Nik'], true)), true);
+    eq('and at a bar it is just where it is',
+      /at home/.test(L.buddiesHaveSay(['Nik'], false)), true);
+    eq('one buddy takes the singular',
+      /^Nik has this/.test(L.buddiesHaveSay(['Nik'], true)), true);
+    eq('and two take the plural',
+      /^Nik and Mo have this/.test(L.buddiesHaveSay(['Nik', 'Mo'], true)),
+      true);
+    eq('and nobody says nothing at all',
+      L.buddiesHaveSay([], true), '');
+  }
+
   /* WHAT SOMEBODY AGREED TO, AND WHEN. Everything is local until a sign-in,
      so that press is the one moment where asking means anything - and an
      acceptance with no version is a record that somebody once agreed to

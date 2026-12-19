@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,105 assertions
+node killer-bs-test.js    # 10,116 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 180 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1857,6 +1857,34 @@ and offered no way back.
 - **COOPER IS LEFT AS HE IS** (*"Leave him for now"*). His pour passes no
   room, so a glass poured in his thread names nobody even with people in
   the room. Known and deliberate.
+
+**A BOTTLE ON A BUDDY'S SHELF IS A FACT NOTHING BUT THE VENN COULD SEE**
+(2026-12-19, *"And would being on a buddy's shelf be another fact for
+tasting or shopping decisions?"*). The shelves people share sat in
+`SHARED.shelves` and no decision read them.
+
+- **IT IS NOT `popular`, WHICH DIED ON ARITHMETIC.** That counted every
+  account, needed an opt-in, a nightly job and two database nodes, and with
+  three accounts everything clearing its floor of three was on all three
+  shelves. This reads shelves you can ALREADY read: no node, no job, no
+  opt-in, no floor. One buddy owning a bottle is a fact, not a statistic.
+- **IT POINTS OPPOSITE WAYS AND ONLY ONE OF THEM IS WORTH ACTING ON.** In a
+  shop it argues for WAITING - you can try theirs before spending on your
+  own, which is this app's *"worth a pour, not a bottle"* said about
+  somebody else's bottle. At a bar it is far weaker: a bottle a buddy owns
+  is one you could be poured some evening, which is too thin to move a
+  ranking with. So it is a FACT on the card in both places and a term in
+  neither arithmetic - `L.buyReasons` does not count it, and the bar's
+  novelty is untouched.
+- **MATCHED BY NAME, NOT BY KEY.** `L.shelfSet` keys a full catalogue entry
+  one way and a thin one another - the fault that made a buddy's bottle
+  meet nought of 335 - and a bottle read off a shop shelf is a NAME with no
+  product behind it at all. `L.shopNorm` is the door the catalogue join
+  already uses for exactly this.
+- **AND THE CALL SITE IS WHERE NO ASSERTION REACHES**, the sixth build
+  running: only a screen holds the shelves, so dropping one line puts the
+  fact back out of reach with every assertion green. `consistency.js` holds
+  it and the mutant reports it in the fault's own words.
 
 **THE POLICY SAID FOUR THINGS LEAVE ON PURPOSE AND A FIFTH LEFT ON ITS OWN**
 (2026-12-19, *"Do we need a data use policy for users to accept? We can use

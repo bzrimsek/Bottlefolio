@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.6  Build 2026-12-19 11:29 AM ET
+     Version : v2.11.7  Build 2026-12-19 11:58 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.7  2026-12-19  A bottle on a buddy's shelf is a fact nothing but the Venn could see.
 // v2.11.6  2026-12-19  The policy said four things leave on purpose and a fifth left on its own.
 // v2.11.5  2026-12-19  The Shop screen gave back-bar advice, in a store.
 // v2.11.4  2026-12-18  Press Pour, close the window, and the pour stood anyway.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.0  2026-12-18  The Venn sits beside the switches rather than under them.
 // v2.10.99  2026-12-18  What is popular is removed, and a map pin carries the type its house makes.
 // v2.10.98  2026-12-18  The shared library node is bounded, the map's names are readable at night, and seven rows that were wearing the browser's own chrome are controls…
-// v2.10.97  2026-12-18  An empty stretch is described once, a stalled sign-in no longer says where your shelf lives, and the guest picker counts what it counts.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4371,8 +4371,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.6';
-const BUILD_TIME  = '2026-12-19 11:29 AM ET';
+const APP_VERSION = '2.11.7';
+const BUILD_TIME  = '2026-12-19 11:58 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -26319,6 +26319,53 @@ L.houseInterest = function (name, catalog, bottles) {
    name the reader saw. The bar pick is the bottle the catalogue is least
    likely to know - it is chosen for being unlike the shelf - so without
    this the palate can only ever guess at it. */
+/* WHO ELSE HAS IT. A bottle on a buddy's shelf is a real fact about a
+   bottle in front of you, and until now nothing but the Venn could see it:
+   the shelves people share sat in SHARED.shelves and no decision read them.
+
+   IT POINTS OPPOSITE WAYS AND ONLY ONE OF THEM IS ACTED ON. In a shop it is
+   a reason to WAIT rather than a reason to buy - you can try theirs before
+   spending on your own - which is this app's own "worth a pour, not a
+   bottle" said about somebody else's bottle. At a bar it is weaker: a
+   bottle a buddy owns is one you could be poured some evening, so it is
+   marginally less of a find, and that is far too thin to move a ranking
+   with. So it is a FACT on the card in both places and a reason in neither
+   direction's arithmetic: it says what is true and leaves the judgment to
+   the person reading it.
+
+   MATCHED BY NAME, NOT BY KEY. L.shelfSet keys a full catalogue entry one
+   way and a thin one another, which is why a buddy holding the same bottle
+   can meet nought of yours - and a bottle read off a shop shelf is a NAME
+   with no product behind it at all. L.shopNorm is the door the catalogue
+   join already uses for exactly this. */
+L.buddiesWith = function (name, sets) {
+  const want = L.shopNorm(name);
+  if (!want) return [];
+  const out = [];
+  Object.keys(sets || {}).forEach(uid => {
+    const set = (sets || {})[uid] || {};
+    const has = Object.keys(set).some(k => {
+      const p = set[k];
+      return !!p && L.shopNorm(p.name) === want;
+    });
+    if (has) out.push(uid);
+  });
+  return out;
+};
+
+/* THE SENTENCE, so a card and a row cannot disagree about it. Names are
+   resolved by the caller, which is the only half that knows what to call
+   somebody - buddyName is screen code and this is not. */
+L.buddiesHaveSay = function (names, buying) {
+  const list = (names || []).filter(Boolean);
+  if (!list.length) return '';
+  const who = L.andList(list);
+  return buying
+    ? who + (list.length === 1 ? ' has' : ' have') + ' this — '
+      + 'you could try it before buying one.'
+    : who + (list.length === 1 ? ' has' : ' have') + ' this at home.';
+};
+
 /* WHAT SOMEBODY AGREED TO, AND WHEN. Everything in this app is local until
    an account exists - no shelf, no offer and no share leaves the device
    before a sign-in - so that press is the one moment where asking means
@@ -62859,6 +62906,17 @@ function shopConsider(name) {
   toast(name + ' \u2014 look it up, wishlist it or record it below');
 }
 
+/* EVERY BUDDY SHELF THAT HAS LANDED, keyed for comparison. Read here rather
+   than in the engine because only a screen holds them, and built once per
+   card rather than once per question. */
+function buddySetsNow() {
+  const out = {};
+  Object.keys(SHARED.shelves || {}).forEach(u => {
+    out[u] = shelfSetOf(SHARED.shelves[u], false);
+  });
+  return out;
+}
+
 /* `where` is the screen saying what you can do with a bottle standing
    there - 'bar' for Out and Taste, 'shop' for Shopping in a store. The
    words and the reasoning both follow it, through L.readWhere, so neither
@@ -62889,6 +62947,10 @@ function awayResultBox(r, where) {
       ? 'Why: ' + L.andList(pick.buySays) + '.' : pick.why;
     if (why) pc.appendChild(el('div', 'portwhy', why));
     if (pick.taste) pc.appendChild(el('div', 'src', pick.taste));
+    const theirs = L.buddiesHaveSay(
+      L.buddiesWith(pick.name, buddySetsNow()).map(buddyName),
+      L.readWhere(where).shop);
+    if (theirs) pc.appendChild(el('div', 'src', theirs));
     if (pick.also) {
       pc.appendChild(el('div', 'src',
         'Close behind: ' + pick.also + '.'));
@@ -74031,7 +74093,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.6</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.7</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
