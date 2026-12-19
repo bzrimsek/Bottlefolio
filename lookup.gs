@@ -37,7 +37,7 @@
 
 /* The build this file is. Compared against L.GS_BUILD in index.html by
    the app, so a stale deployment is reported rather than guessed. */
-var GS_BUILD = '2.6.19';
+var GS_BUILD = '2.6.20';
 
 /* EVERY MODEL THIS SERVICE USES, IN ONE PLACE, NAMED BY THE JOB (BZ,
    2026-09-29: "how do we keep up with changing models over time?"). Three
@@ -351,16 +351,25 @@ function suggestBottles(req) {
     'No prose, no markdown fences.',
     '',
     'RULES:',
+    '0. SEARCH THE WEB FIRST, every time, before you answer. You have the',
+    '   web_search tool and the whole point of this call is that you use',
+    '   it. Answering from memory alone is how a real category comes back',
+    '   empty. Search the gap in the plainest words a shopper would use,',
+    '   and search again in other words if the first search is thin.',
     '1. Three to five bottles, real ones that a US retailer stocks.',
     '2. NEVER suggest anything in the ALREADY OWNED list.',
-    '2b. Return an empty bottles array ONLY when the constraint itself',
-    '    cannot be met — that house makes no such thing at all. If you',
+    '2b. An empty bottles array is almost always WRONG. Return one ONLY',
+    '    when a HARD CONSTRAINT below cannot be met \u2014 that named house',
+    '    makes no such thing at all. With no hard constraint there is no',
+    '    such case: whisky is a world-wide category and every cask, wood,',
+    '    strength and age band below has real bottles in it somewhere. If',
+    '    you',
     '    are merely unsure, name the real bottles you do know of and set',
     '    confident false. The person reads an empty answer as "this does',
     '    not exist", so returning one when it does is the worst answer',
     '    available. A substitute from another distillery is also wrong:',
     '    it is rejected before it is shown.',
-    '2b. For EVERY suggestion give a "find" value, which is how hard it is',
+    '2c. For EVERY suggestion give a "find" value, which is how hard it is',
     '   to actually buy in the United States right now:',
     '     shelf     — a liquor store of any size has it most weeks',
     '     hunt      — real but you would ring round or wait for a drop',
@@ -381,9 +390,12 @@ function suggestBottles(req) {
     '   specifically, not a general description of the whisky.',
     '5. price_usd is typical US retail. Use null if you do not know it',
     '   rather than guessing.',
-    '5b. EVERY bottle needs a source: the retailer, review or distillery',
-    '   page where you found it, as a domain. A bottle you cannot source',
-    '   is a bottle you are inventing, and it will be dropped.',
+    '5b. Give a source where you have one: the retailer, review or',
+    '   distillery page you found it on, as a domain. A bottle with no',
+    '   source is NOT dropped \u2014 the app shows it and marks it',
+    '   unconfirmed, and the person decides. So never withhold a real',
+    '   bottle because you could not source it. Withholding it is the one',
+    '   answer that helps nobody.',
     '5c. Do not assemble a name from real parts. Old Forester 1920 is real;',
     '   Old Forester 1920 Smoked Cinnamon Malt is not, and returning it is',
     '   worse than returning nothing, because somebody will go looking.',
@@ -415,7 +427,18 @@ function suggestBottles(req) {
       + 'counts, and a country with working distilleries in it has an '
       + 'answer - an empty list here means you did not look.');
   }
-  if (req.sub) must.push('It MUST be ' + req.sub + '.');
+  /* A CATEGORY BINDS THE CATEGORY AND LICENSES NOTHING. This was a bare
+     MUST beside the distillery rule, which tells the model to return
+     nothing rather than substitute - so a category gap inherited that
+     permission and "single grain whiskey", a category with Haig Club,
+     Teeling, Nikka Coffey Grain and Loch Lomond in it, came back empty
+     under a chart reading BUY THIS. Worded like the region rule, which
+     had the same fault and was fixed first. */
+  if (req.sub) {
+    must.push('It MUST be ' + req.sub + '. Any producer anywhere counts, '
+      + 'and a category that exists at all has bottles in it - an empty '
+      + 'list here means you did not look.');
+  }
 
   var user = [
     'THE GAP: ' + (req.gap || ''),
@@ -444,7 +467,10 @@ function suggestBottles(req) {
     method: 'post', contentType: 'application/json',
     headers: apiHeaders_(), muteHttpExceptions: true,
     payload: JSON.stringify({
-      model: MODEL, max_tokens: 2000, system: system,
+      /* THE BUDGET COVERS THE SEARCHES AND THE ANSWER. Output accumulates
+         across every turn of one request, so five searches plus five
+         bottles with a reason apiece did not fit 2000. */
+      model: MODEL, max_tokens: 4000, system: system,
       messages: [{ role: 'user', content: user }],
       tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 5 }]
     })

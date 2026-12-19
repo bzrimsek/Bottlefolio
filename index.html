@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.7  Build 2026-12-19 11:58 AM ET
+     Version : v2.11.8  Build 2026-12-19 04:34 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.8  2026-12-19  The chart said BUY THIS and the library held the answer all along.
 // v2.11.7  2026-12-19  A bottle on a buddy's shelf is a fact nothing but the Venn could see.
 // v2.11.6  2026-12-19  The policy said four things leave on purpose and a fifth left on its own.
 // v2.11.5  2026-12-19  The Shop screen gave back-bar advice, in a store.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.1  2026-12-18  The buddy lights no longer go red after a build.
 // v2.11.0  2026-12-18  The Venn sits beside the switches rather than under them.
 // v2.10.99  2026-12-18  What is popular is removed, and a map pin carries the type its house makes.
-// v2.10.98  2026-12-18  The shared library node is bounded, the map's names are readable at night, and seven rows that were wearing the browser's own chrome are controls…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4371,8 +4371,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.7';
-const BUILD_TIME  = '2026-12-19 11:58 AM ET';
+const APP_VERSION = '2.11.8';
+const BUILD_TIME  = '2026-12-19 04:34 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -25969,9 +25969,11 @@ L.emptyFindSay = function (rejected, cached) {
   /* IT ENDED "Look further tries again", which invites a press on the very
      control that had just come back empty - and pressing it again came back
      empty again. A sentence may promise a retry only where one is worth
-     making. */
+     making. IT THEN ENDED "Nothing further to ask from here", which is a
+     dead end on a screen about a world-wide category: the search beside it
+     is a DIFFERENT control, so offering it breaks neither rule. */
   return 'Nothing came back this time \u2014 that is the search, not '
-    + 'the world. Nothing further to ask from here.';
+    + 'the world. Look for yourself:';
 };
 
 /* ============ WHAT THE APP MAY NEVER SAY =============================
@@ -39285,17 +39287,51 @@ L.radarPath = function (points) {
    reordering the axis - because a ladder read out of sequence is not a
    ladder, and the gaps still have to be findable. */
 L.nearestGap = function (ax) {
-  const gaps = ((ax || {}).gaps || []).filter(g => g && g.short);
-  if (!gaps.length) return null;
-  return gaps.slice().sort((a, b) =>
-    (a.short || 0) - (b.short || 0)
-    || (a.hard ? 1 : 0) - (b.hard ? 1 : 0)
-    || String(a.name).localeCompare(String(b.name)))[0];
+  return L.gapLadder(ax)[0] || null;
+};
+
+/* THE RUNGS OF ONE SPOKE IN THE ORDER WORTH BUYING, shortest walk first.
+   Lifted out of L.nearestGap because a mark that has to be FULFILLABLE
+   cannot stop at the nearest rung - it has to be able to try the next one
+   ("we need to make sure that a Buy This verdict is fulfillable"). */
+L.gapLadder = function (ax) {
+  return ((ax || {}).gaps || []).filter(g => g && g.short).slice()
+    .sort((a, b) =>
+      (a.short || 0) - (b.short || 0)
+      || (a.hard ? 1 : 0) - (b.hard ? 1 : 0)
+      || String(a.name).localeCompare(String(b.name)));
+};
+
+/* HOW FAR DOWN THE LADDER THE APP WILL LOOK for a rung it can actually
+   fill. Each step past the first costs a lookup where the library cannot
+   answer, so it is three rather than the whole spoke. */
+L.GAP_WALK = 3;
+
+/* THE RUNG THAT GETS THE MARK: the nearest one something can fill. The
+   chart used to mark the nearest rung full stop, then hand the question to
+   a service that could shrug - so it said BUY THIS over "Nothing came back
+   this time". `known` answers whether a rung can be filled and may say
+   null for "not asked yet", which is NOT the same as no: an unverified
+   rung still carries the mark, because withholding every recommendation
+   until a lookup lands would leave a cold start with none.
+
+   WITH NOTHING TO ANSWER IT, this is the nearest rung, which is exactly
+   what it has always been. */
+L.gapToMark = function (ax, known) {
+  const ladder = L.gapLadder(ax);
+  if (!known) return ladder[0] || null;
+  let first = null;
+  for (let i = 0; i < ladder.length && i < L.GAP_WALK; i++) {
+    const says = known(ladder[i]);
+    if (says === true) return ladder[i];
+    if (says !== false && !first) first = ladder[i];
+  }
+  return first;
 };
 
 /* One axis as rows to draw: each name with what the shelf holds of it
    and how far short it falls. */
-L.axisRows = function (ax) {
+L.axisRows = function (ax, known) {
   const a = ax || {};
   const all = a.order || [];
   const tally = a.tally || [];
@@ -39324,7 +39360,7 @@ L.axisRows = function (ax) {
      the one that we would recommend to buy?"). It is the shortest walk -
      fewest bottles short - because that is the bottle that moves the number
      for the least money. */
-  const near = L.nearestGap(a);
+  const near = L.gapToMark(a, known);
   if (!near) return rows;
   rows.forEach(r => { if (r.name === near.name) r.pick = true; });
   /* AND IT GOES FIRST. Scrolling the list to it was the tidier answer and
@@ -39456,64 +39492,191 @@ L.axisAsk = function (axisId, gapName) {
   return fn(g);
 };
 
+/* WHETHER ONE BOTTLE COUNTS TOWARD ONE GAP. Lifted out of L.axisEffect so
+   the question has one door: that function asked it about a bottle somebody
+   is looking at, and the shop now asks it the other way round - which of the
+   library's entries would fill THIS gap - and two spellings of one rule is
+   the copy 30d exists for.
+
+   IT READS THE RAW NAME AS WELL AS THE NORMALISED ONE. L.shopNorm drops
+   "single", "scotch" and "whisky" as noise, so "Haig Club Single Grain
+   Scotch Whisky" normalises to "haig club grain" and a two-word gap called
+   "single grain" could never match a name. Measured on the real library: the
+   five gaps his chart marks BUY THIS filled 0, 1, 0, 0 and 10 entries, while
+   the bottles are plainly there - 7 single grains, 5 Australians, 7
+   mizunaras. The normalised haystack stays beside it, because it is what
+   survives punctuation. */
+L.gapFills = function (p, axis, gap) {
+  const prod = p || {};
+  const a = axis || {};
+  const g = String((gap || {}).name || '').toLowerCase();
+  if (!g) return false;
+  if (a.id === 'wood') return L.woodsOf(prod).families.indexOf(gap.name) >= 0;
+  /* THE OAK SPOKE HAD NO BRANCH AT ALL, so every bottle in the world
+     answered false to "would this fill your mizunara gap" and the axis
+     could never be filled by anything. Through L.speciesOf, which is the
+     door the chart counts that spoke with, so the two agree. */
+  if (a.id === 'species') return L.speciesOf(prod).indexOf(gap.name) >= 0;
+  if (a.id === 'strength') {
+    const band = L.PROOF_BANDS.filter(b => b.label === gap.name)[0];
+    return !!(band && prod.proof >= band.lo && prod.proof < band.hi);
+  }
+  if (a.id === 'smoke') return L.PEAT_LABELS[L.peatLevel(prod)] === gap.name;
+  if (a.id === 'age') {
+    const t = parseInt(gap.name, 10);
+    return !!(prod.age && prod.age >= t && prod.age < t + 3);
+  }
+  if (a.id !== 'origin' && a.id !== 'breadth') return false;
+  const field = a.id === 'origin' ? prod.region : prod.sub;
+  if (String(field || '').toLowerCase() === g) return true;
+  const raw = ((prod.name || '') + ' ' + (prod.dist || '') + ' '
+    + (prod.sub || '') + ' ' + (prod.fin || '')).toLowerCase();
+  return raw.indexOf(g) >= 0
+    || (L.shopNorm((prod.name || '') + ' ' + (prod.dist || ''))
+        + ' ' + String(prod.region || '').toLowerCase()).indexOf(g) >= 0;
+};
+
+/* WHICH BOTTLES YOU ALREADY HAVE A RECORD OF WOULD FILL THIS GAP, asked of
+   the library before anything is asked of the web ("we should always
+   leverage the library before we go to the web"). It costs no lookup, it is
+   instant, and it draws on canon rather than on what a model remembers.
+
+   MEASURED ON THE REAL LIBRARY, which is the only reason to believe it: of
+   the five gaps his chart marked BUY THIS, four are answerable from his own
+   catalogue - 7 single grains, 2 Australians, 5 mizunaras and 10 at the
+   25-year rung - while every one of them printed "Nothing came back this
+   time". Haig Club Single Grain Scotch Whisky was in the library the whole
+   time.
+
+   RANKED BY WHAT IT CLOSES, THEN BY WHY YOU WOULD BUY IT, THEN BY PRICE.
+   A bottle that closes two spokes outranks one that closes one; L.buyReasons
+   breaks the tie, cheapest last. It refuses what may never be offered, so
+   the whisky machine's rule holds here too.
+
+   IT SAYS WHAT A BOTTLING IS, NOT THAT ANYBODY SELLS IT. The library is a
+   catalogue, so a hit means "this exists and you do not own it" - which is
+   why the web answer still rides beside it rather than being replaced. */
+L.gapFillers = function (gap, axis, ctx) {
+  const c = ctx || {};
+  const cat = c.catalog || {};
+  const axes = c.axes && c.axes.length ? c.axes : [axis];
+  const owned = {};
+  (c.bottles || []).forEach(b => { if (b && b.k) owned[b.k] = 1; });
+  const out = [];
+  Object.keys(cat).forEach(k => {
+    const prod = cat[k];
+    if (!prod || owned[k]) return;
+    if (!L.gapFills(prod, axis, gap)) return;
+    if (L.neverOffer(prod, false, c.offerAll)) return;
+    const why = L.buyReasons(prod, cat, c.bottles || [], c.flights || [],
+      axes, c.prof, c.wish, null) || {};
+    out.push({ k: k, name: prod.name, prod: prod,
+      covers: L.axisEffects(prod, axes).length,
+      lift: why.lift || 0, says: why.says || [],
+      price: L.toNum(prod.msrp) });
+  });
+  return out.sort(L.gapRank);
+};
+
+/* HOW TWO BOTTLES FOR ONE GAP ARE ORDERED, in one place because both the
+   library pass and the merged list sort the same way and two spellings of
+   one rule is the copy 30d exists for. What it closes first - a bottle that
+   shuts two spokes beats one that shuts one - then why you would buy it,
+   then cheapest. A missing price sinks rather than leading.
+
+   THE TWO PRICES ARE NOT QUITE THE SAME THING: a library row carries the
+   maker's price and a web row what a shop asks. Close enough to order by
+   and not close enough to print as one figure, which is why the row says
+   where it came from. */
+L.gapRank = function (a, b) {
+  return (b.covers || 0) - (a.covers || 0)
+    || (b.lift || 0) - (a.lift || 0)
+    || (a.price == null ? 1 : b.price == null ? -1 : a.price - b.price);
+};
+
+/* THE FIVE SHOWN FOR ONE GAP: the library's answers and the web's, merged,
+   ranked together and capped. The library goes in first and the web cannot
+   repeat it - matched on L.shopNorm, the door the catalogue join already
+   uses - so one bottle is one row whichever found it. */
+L.GAP_PICK_CAP = 5;
+
+/* A BOTTLE THAT SHUTS MORE THAN ONE SPOKE, said once so the list and any
+   later surface cannot word it differently. Silent at one, because closing
+   the gap you are looking at is what every row on the list does. */
+L.gapCoversSay = function (n) {
+  return n > 1 ? 'It closes ' + n + ' gaps on your chart' : '';
+};
+
+/* WHETHER THE WEB IS ASKED AT ALL. The library is tried first and the
+   service only where it falls short ("always leverage the library before we
+   go to the web"), so a lookup is spent where it is needed rather than on
+   every gap. Measured on his chart: the library fills five of five slots on
+   three of the five marked gaps, so three lookups a visit were being paid
+   for an answer that could never reach the screen. */
+L.gapPlan = function (gap, axis, ctx) {
+  const c = ctx || {};
+  const rows = L.gapPicks(gap, axis, null, c);
+  return { rows: rows, have: rows.length,
+    needWeb: rows.length < (c.cap || L.GAP_PICK_CAP) };
+};
+
+L.gapPicks = function (gap, axis, web, ctx) {
+  const c = ctx || {};
+  const axes = c.axes && c.axes.length ? c.axes : [axis];
+  const seen = {};
+  const rows = L.gapFillers(gap, axis, c).map(r => {
+    seen[L.shopNorm(r.name)] = 1;
+    const prod = r.prod || {};
+    return { name: r.name, k: r.k, from: 'library', covers: r.covers,
+      lift: r.lift, says: r.says, price: r.price, proof: prod.proof || null,
+      dist: prod.dist || prod.brand || null, confident: true,
+      why: (r.says || [])[0] || '' };
+  });
+  (web || []).forEach(b => {
+    const key = b && b.name ? L.shopNorm(b.name) : '';
+    if (!key || seen[key]) return;
+    seen[key] = 1;
+    const why = L.buyReasons(b, c.catalog || {}, c.bottles || [],
+      c.flights || [], axes, c.prof, c.wish, null) || {};
+    rows.push(Object.assign({}, b, { from: 'web',
+      covers: L.axisEffects(b, axes).length,
+      lift: why.lift || 0, says: why.says || [] }));
+  });
+  return rows.sort(L.gapRank).slice(0, c.cap || L.GAP_PICK_CAP);
+};
+
+/* EVERY GAP ONE BOTTLE WOULD COUNT TOWARD, which is what makes "it closes
+   two of these" sayable. L.axisEffect answered the single best one and the
+   rest were computed and thrown away. */
+L.axisEffects = function (p, axes) {
+  const out = [];
+  (axes || []).forEach(a => {
+    (a.gaps || []).forEach(g => {
+      if (!L.gapFills(p, a, g)) return;
+      const clears = g.short <= 1;
+      out.push({ axis: a.id, label: a.label, gap: g.name,
+        have: g.n, needs: Math.max(0, g.short - 1), clears: clears,
+        before: a.pct,
+        after: clears ? Math.round(((a.have + 1) / a.total) * 100) : a.pct });
+    });
+  });
+  return out;
+};
+
 /* What one bottle would do to the shape: the best gap it counts toward,
    with `clears` when it completes that gap and moves the axis, or null when
    it changes nothing on the chart (silence, not an argument against it).
    Works off the bottle's fields, or its name when those are empty - a
    release email is a line of text. */
 L.axisEffect = function (p, axes) {
-  const prod = p || {};
-  const hay = L.shopNorm((prod.name || '') + ' ' + (prod.dist || ''))
-    + ' ' + String(prod.region || '').toLowerCase()
-    + ' ' + String(prod.sub || '').toLowerCase()
-    + ' ' + String(prod.fin || '').toLowerCase();
-
-  // Which gap on which axis this bottle would count toward.
-  const matches = (axis, gap) => {
-    const g = String(gap.name || '').toLowerCase();
-    if (!g) return false;
-    if (axis.id === 'origin') {
-      return String(prod.region || '').toLowerCase() === g
-        || hay.indexOf(g) >= 0;
-    }
-    if (axis.id === 'breadth') {
-      return String(prod.sub || '').toLowerCase() === g
-        || hay.indexOf(g) >= 0;
-    }
-    if (axis.id === 'wood') {
-      return L.woodsOf(prod).families.indexOf(gap.name) >= 0;
-    }
-    if (axis.id === 'strength') {
-      const band = L.PROOF_BANDS.filter(b => b.label === gap.name)[0];
-      return !!(band && prod.proof >= band.lo && prod.proof < band.hi);
-    }
-    if (axis.id === 'smoke') {
-      return L.PEAT_LABELS[L.peatLevel(prod)] === gap.name;
-    }
-    if (axis.id === 'age') {
-      const t = parseInt(gap.name, 10);
-      return !!(prod.age && prod.age >= t && prod.age < t + 3);
-    }
-    return false;
-  };
-
   let best = null;
-  (axes || []).forEach(a => {
-    (a.gaps || []).forEach(g => {
-      if (!matches(a, g)) return;
-      const clears = g.short <= 1;
-      const after = clears
-        ? Math.round(((a.have + 1) / a.total) * 100) : a.pct;
-      const cand = { axis: a.id, label: a.label, gap: g.name,
-        have: g.n, needs: Math.max(0, g.short - 1),
-        clears: clears, before: a.pct, after: after };
-      // The one that moves the chart beats the one that only counts, and
-      // between two of a kind the thinner axis wins.
-      if (!best || (cand.clears && !best.clears)
-          || (cand.clears === best.clears && cand.before < best.before)) {
-        best = cand;
-      }
-    });
+  L.axisEffects(p, axes).forEach(cand => {
+    // The one that moves the chart beats the one that only counts, and
+    // between two of a kind the thinner axis wins.
+    if (!best || (cand.clears && !best.clears)
+        || (cand.clears === best.clears && cand.before < best.before)) {
+      best = cand;
+    }
   });
   return best;
 };
@@ -44148,7 +44311,7 @@ L.flightPoured = function (entry) {
    Code.gs states its own build and the two are compared rather than
    assumed. Bump BOTH whenever Code.gs changes; consistency.js fails the
    build if they disagree. */
-L.GS_BUILD = '2.6.19';
+L.GS_BUILD = '2.6.20';
 
 /* THE VERDICT WENT WITH CHECK THE SERVICE. It turned the
    comparison into words for somebody to act on, and the only presser was a
@@ -53506,6 +53669,88 @@ function candAskFailed(msg, find, out, cached, g) {
   if (cached) renderCandidateList(out, cached, g);
 }
 
+/* WHETHER A RUNG CAN ACTUALLY BE FILLED, as L.gapToMark wants it: true,
+   false, or null for "nobody has asked yet". The library answers for free;
+   past that it reads what has already been fetched rather than spending a
+   lookup to draw a chart. A rung asked today that came back with nothing
+   caches no list but does stamp the day, which is the one way the app can
+   tell "empty" from "unasked". */
+function gapFillableNow(ax) {
+  return gap => {
+    if (L.gapFillers(gap, ax, gapCtx()).length) return true;
+    const key = candKey(axisAskFor(ax, gap));
+    if (CAND_CACHE[key]) return true;
+    return CAND_CACHE['warm:' + key] === L.todayISO() ? false : null;
+  };
+}
+
+/* EVERYTHING ONE GAP IS JUDGED AGAINST, gathered once. The memoised shelf
+   doors are asked here rather than inside the engine, which holds no state. */
+function gapCtx() {
+  return { catalog: S.catalog, bottles: S.bottles, axes: shelfAxesNow() || [],
+    flights: allFlights(), prof: shelfProfileNow(), wish: S.wish,
+    offerAll: !!S.offerAll };
+}
+
+/* THE LIBRARY'S OWN ANSWER TO ONE CHART GAP, or null where the ask did not
+   come off a spoke - a house gap and a release-email ask have no rung to
+   look up. */
+function gapLibraryPlan(g) {
+  if (!g || !g.axis || !g.gap) return null;
+  const ax = (shelfAxesNow() || []).filter(a => a.id === g.axis)[0];
+  const gap = ax && (ax.gaps || []).filter(x => x.name === g.gap)[0];
+  return gap ? L.gapPlan(gap, ax, gapCtx()) : null;
+}
+
+/* WHAT CAN BE PUT ON THE SCREEN WITHOUT SPENDING A LOOKUP: an answer found
+   earlier, or the library's own. The library is tried before the web
+   ("always leverage the library before we go to the web") and only where it
+   fills the list - L.gapPlan decides that, so the rule lives in one place -
+   and the punch-out beneath offers the web to anybody who wants more. */
+function candAlready(out, msg, find, g, cached) {
+  if (cached) {
+    msg.className = 'looknote';
+    msg.textContent = 'Found earlier \u2014 no waiting.';
+    renderCandidateList(out, cached, g);
+    find.hidden = false;
+    return true;
+  }
+  const plan = gapLibraryPlan(g);
+  if (!plan || plan.needWeb) return false;
+  msg.className = 'looknote';
+  msg.textContent = 'From your own library \u2014 no waiting.';
+  renderCandidateList(out, { bottles: plan.rows, ranked: true }, g);
+  find.hidden = false;
+  candSearchRow(out, g, true);
+  return true;
+}
+
+/* AN EMPTY ANSWER, RECORDED AND THEN ACTED ON. Only the stronger signal
+   rules a gap out: substitutes from other houses mean that house does not
+   make it, while an empty answer says nothing about the world, and burying
+   the ask on that ruled out a real style. The redraw keeps the counts on
+   the screen behind the modal from going stale. */
+function candCameBackEmpty(out, g, nRej) {
+  S.askStats = L.recordAsk(S.askStats, g, 0);
+  if (nRej) deadGaps()[L.gapKey(g)] = g.name || 1;
+  save_();
+  renderShop();
+  candSearchRow(out, g);
+}
+
+/* THE WAY OUT OF A GAP THE APP CANNOT FILL, and the way to more when it
+   can. Through L.findUrl, the door the bottle page's Find already uses
+   (30d) - a gap is a phrase rather than a bottling, and " buy" suits both.
+   A finding with no way to act is not a finding. */
+function candSearchRow(out, g, more) {
+  const seek = L.findUrl(g.name);
+  if (!seek) return;
+  const sb = el('button', 'btn wide',
+    more ? 'Search the web for more' : 'Search the web for this');
+  sb.onclick = () => window.open(seek, '_blank', 'noopener');
+  out.appendChild(sb);
+}
+
 function showCandidates(g) {
   // Sentence-cased: the ask is phrased for a search engine.
   openModal(L.sentenceCase(g.name), m => {
@@ -53526,12 +53771,7 @@ function showCandidates(g) {
     // Found earlier: show it and offer another look. Otherwise look now:
     // tapping the finding IS the ask.
     const cached = CAND_CACHE[candKey(g)];
-    if (cached) {
-      msg.className = 'looknote';
-      msg.textContent = 'Found earlier \u2014 no waiting.';
-      renderCandidateList(out, cached, g);
-      find.hidden = false;
-    } else {
+    if (!candAlready(out, msg, find, g, cached)) {
       /* The automatic first search, run WITHOUT touching the button, so
          forceFresh stays false and cached asks are reused. */
       setTimeout(() => { forceFresh = false; find.click(); }, 0);
@@ -53602,15 +53842,8 @@ function showCandidates(g) {
           msg.className = 'looknote warn2';
           msg.textContent = L.emptyFindSay(nRej, !!cached);
           if (cached) { renderCandidateList(out, cached, g); return; }
-          // Redraw the screen behind the modal, or its counts stay stale.
-          // ONLY THE STRONGER SIGNAL RULES IT OUT: substitutes from other
-          // houses mean this house does not make it, while an empty answer
-          // says nothing, and burying the ask on that ruled out a real style.
           doneWaiting();
-          S.askStats = L.recordAsk(S.askStats, g, 0);
-          if (nRej) deadGaps()[L.gapKey(g)] = g.name || 1;
-          save_();
-          renderShop();
+          candCameBackEmpty(out, g, nRej);
 
           // The house does not make it. The observation underneath is still
           // true, so offer the question that CAN be answered rather than
@@ -53757,12 +53990,15 @@ function renderCandidateList(out, res, g) {
      An availability the model did not give is shown as "not confirmed"
      rather than left blank: not knowing is itself a signal, because a
      bottle genuinely on shelves is the easy thing to say. */
-  if (res && Array.isArray(res.bottles)) {
+  /* A LIST THAT ARRIVES RANKED KEEPS ITS ORDER. L.gapRank has already put
+     what closes two spokes above what closes one; re-sorting by price here
+     would quietly throw that away. */
+  if (res && Array.isArray(res.bottles) && !res.ranked) {
     res = Object.assign({}, res,
       { bottles: res.bottles.slice().sort(L.byAvailability) });
   }
   // Cheapest first, always: with no budget to set, the order is the budget.
-  if (res && res.bottles) {
+  if (res && res.bottles && !res.ranked) {
     res.bottles = res.bottles.slice()
       .sort((a, b) => (a.price == null ? 1e9 : a.price)
                     - (b.price == null ? 1e9 : b.price));
@@ -53795,6 +54031,16 @@ function renderCandidateList(out, res, g) {
        email. Silent when the bottle moves nothing, which most do. */
     const eff = L.axisEffectLine(L.axisEffect(b, shapeAxes));
     if (eff) left.appendChild(el('div', 'src', eff));
+    /* AND WHETHER IT SHUTS MORE THAN ONE SPOKE, which is the stronger
+       argument and was computed and thrown away until L.axisEffects. */
+    const many = L.gapCoversSay(b.covers
+      || L.axisEffects(b, shapeAxes).length);
+    if (many) left.appendChild(el('div', 'src', many));
+    /* AND WHETHER A BUDDY ALREADY HAS IT. A fact, ranked neither way: you
+       decide whether to borrow a pour or buy your own. */
+    const held = L.buddiesHaveSay(
+      L.buddiesWith(b.name, buddySetsNow()).map(buddyName), true);
+    if (held) left.appendChild(el('div', 'src', held));
     /* AND HOW LIKE THE SHELF IT IS. Through candFill, because a
        candidate arrives with a name and a price and little else - scored on the
        three fields a search returned it would be measuring the search. */
@@ -54017,6 +54263,10 @@ function axisAskFor(ax, row) {
       ? L.axisGapLine(row)
       : row.n + ' of your bottles sit in ' + row.name + '.'),
     sub: ax.id === 'breadth' ? row.name : null,
+    /* THE RAW RUNG, beside the phrase. `name` is worded for a search engine
+       ("single grain whiskey"); the library is asked with the rung the chart
+       actually holds, and without this it could not be asked at all. */
+    gap: row.name,
     /* WHICH SPOKE THIS CAME OFF, so the ask can say what kind of question
        it is rather than leaving the service to infer it from the gap's name
        and the bottles already owned. */
@@ -54048,10 +54298,13 @@ async function warmPicks(axes) {
   if (!S.lookupUrl || navigator.onLine === false) return;
   let warmed = 0;
   for (const ax of (axes || [])) {
-    const row = L.axisRows(ax).filter(r => r.pick)[0];
+    const row = L.axisRows(ax, gapFillableNow(ax)).filter(r => r.pick)[0];
     if (!row) continue;
     const g = axisAskFor(ax, row);
     if (CAND_CACHE[candKey(g)]) continue;
+    // The library already fills this rung, so there is nothing to warm.
+    const plan = gapLibraryPlan(g);
+    if (plan && !plan.needWeb) continue;
     if (CAND_CACHE['warm:' + candKey(g)] === L.todayISO()) continue;
     try {
       /* THE BUDGET IS ASKED ONCE, by the function that spends it: checking
@@ -54087,7 +54340,7 @@ function showAxisCandidates(ax) {
      Age's seven bands, so the ladder he is standing on was invisible and
      the one rung he was missing was all he could see ("interestingly for Age you only included the none category and left the
      rest off"). Every bucket is listed; what differs is what each says. */
-  const pool = L.axisRows(ax);
+  const pool = L.axisRows(ax, gapFillableNow(ax));
   if (!pool.length) {
     // Only an empty shelf reaches this; the first-run card covers that.
     toast('Nothing on the shelf to go on yet');
@@ -58033,10 +58286,10 @@ function shopAnswer(top, bottom, q, hits) {
   lookRow.style.padding = '9px 11px';
   const look = el('button', 'btn btn-sm', 'Look it up');
   look.id = 'shopLookBtn';
-  const buy = el('button', 'btn btn-sm btn-gold', 'I bought it');
+  const buy = el('button', 'btn btn-sm', 'I bought it');
   const wanted = L.onWishlist(S.wish, q);
   /* "Add to wishlist", the one name for it. */
-  const want = el('button', 'btn btn-sm', wanted ? 'On your wishlist' : 'Add to wishlist');
+  const want = el('button', 'btn btn-sm' + (wanted ? '' : ' btn-gold'), wanted ? 'On your wishlist' : 'Add to wishlist');
   want.dataset.on = wanted;
   want.onclick = () => {
     if (L.onWishlist(S.wish, q)) {
@@ -74093,7 +74346,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.7</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.8</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

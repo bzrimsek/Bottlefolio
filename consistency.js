@@ -4790,6 +4790,45 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('every service answer is parsed before it is read', bad);
 }
 
+/* THE LIBRARY IS ASKED BEFORE THE WEB, AND A BUY THIS MARK IS FULFILLABLE.
+ *
+ * Both are orderings inside screen code, which 10,150 assertions cannot
+ * reach (rule 30): the engine doors are tested and dropping either call
+ * site restores the whole fault with every one of them green. The chart
+ * then marks the nearest rung whatever can fill it and the modal spends a
+ * lookup on a gap its own library already answers - which is the fault BZ
+ * photographed, "Nothing came back this time" over a category holding
+ * seven bottles he does not own.
+ */
+{
+  const said = [];
+  const bodies = fnBodies(src,
+    /function (candAlready|gapFillableNow|warmPicks)\s*\(/);
+  if (!/L\.gapPlan\(|gapLibraryPlan\(/.test(bodies.candAlready || '')) {
+    said.push('the gap modal no longer asks the library before the web '
+      + '\u2014 every gap would spend a lookup, including the ones its own '
+      + 'catalogue can already answer');
+  }
+  if (!/gapLibraryPlan\(/.test(bodies.warmPicks || '')) {
+    said.push('warmPicks no longer skips a rung the library fills, so the '
+      + 'chart pays for answers it will not show');
+  }
+  if (!/L\.gapFillers\(/.test(bodies.gapFillableNow || '')) {
+    said.push('nothing asks the library whether a rung can be filled, so '
+      + 'the buy-this mark is back to being a promise about the shelf '
+      + 'rather than one the app can keep');
+  }
+  const marks = (src.match(/L\.axisRows\(/g) || []).length;
+  const asked = (src.match(/L\.axisRows\(ax, gapFillableNow\(ax\)\)/g)
+    || []).length;
+  if (marks !== asked) {
+    said.push('L.axisRows is called ' + marks + ' time(s) and only ' + asked
+      + ' ask whether the rung can be filled \u2014 a caller that does not '
+      + 'marks BUY THIS over an answer nobody has');
+  }
+  check('a buy-this mark is one the app can fill', said);
+}
+
 /* THE CHECKS READ lookup.gs AND THE GATE DEPLOYS Code.gs, SO THEY MUST BE
  * THE SAME FILE.
  *
@@ -6103,7 +6142,7 @@ check('no fixed svg id is emitted by a repeated drawing',
     renderAway: 220,
     renderGaps: 170,
     renderShelfCharts: 162,
-    showCandidates: 143,
+    showCandidates: 135,
     renderUsers: 138,
     awayLookingCard: 128,
     libraryAudit: 128,

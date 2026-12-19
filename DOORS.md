@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1349 |
+| functions | 1358 |
 | tables | 286 |
-| carrying a stated purpose | 1597 |
+| carrying a stated purpose | 1605 |
 
 ## Tables
 
@@ -366,6 +366,7 @@ QUESTION, not the name you were going to use.
 - **`L.axisById`** — THE AXIS WITH THIS ID, which both of its readers were spelling out for
 - **`L.axisEffect`** — What one bottle would do to the shape
 - **`L.axisEffectLine`** — The same effect, in words, so every surface says it identically.
+- **`L.axisEffects`** — EVERY GAP ONE BOTTLE WOULD COUNT TOWARD, which is what makes "it closes
 - **`L.axisEvenness`** — PIELOU'S EVENNESS, J = H' / ln(S), which is the Shannon entropy of the
 - **`L.axisExamples`** — AND WHAT COUNTS AS ONE, where the name does not say it
 - **`L.axisFit`** — HOW WELL A SET OF VALUES FITS A SET OF WEIGHTS, nought to one - the arithmetic
@@ -631,9 +632,16 @@ QUESTION, not the name you were going to use.
 - **`L.fromLine`** — Where a bottle came from, in one line.
 - **`L.fromLookup`** — BOTH SHAPES ARE READ, because stored accounts and library rows written
 - **`L.fxOf`** — THE RATE IN FORCE, through one door, because the default cannot be applied
+- **`L.gapCoversSay`** — A BOTTLE THAT SHUTS MORE THAN ONE SPOKE, said once so the list and any
+- **`L.gapFillers`** — IT SAYS WHAT A BOTTLING IS, NOT THAT ANYBODY SELLS IT
+- **`L.gapFills`** — IT READS THE RAW NAME AS WELL AS THE NORMALISED ONE
 - **`L.gapIsNamed`** — Whether a gap names a particular bottle rather than describing
 - **`L.gapKey`** — A gap's identity for the ask stats
+- **`L.gapLadder`** — THE RUNGS OF ONE SPOKE IN THE ORDER WORTH BUYING, shortest walk first.
 - **`L.gapOwned`** — IT MUST BE THE SHELF, NOT THE CATALOG
+- **`L.gapPicks`** — _no comment above it_
+- **`L.gapPlan`** — WHETHER THE WEB IS ASKED AT ALL
+- **`L.gapRank`** — THE TWO PRICES ARE NOT QUITE THE SAME THING
 - **`L.gapsClosed`** — Which of the gaps asked about an answer actually closes, judged by the
 - **`L.gapsFromContrast`** — shortage of wine casks.
 - **`L.gapsFromFlights`** — gap, because the thing it unlocks is concrete and already designed.
@@ -643,6 +651,7 @@ QUESTION, not the name you were going to use.
 - **`L.gapsFromThinness`** — THE SHELF, NOT THE CATALOG
 - **`L.gapsFromWish`** — a reason; the reason was recorded.
 - **`L.gapsOneAwayLine`** — THE HEADER SAYS WHAT NOTHING ELSE ON THE SCREEN SAYS
+- **`L.gapToMark`** — WITH NOTHING TO ANSWER IT, this is the nearest rung, which is exactly
 - **`L.geoFor`** — Where a bottling's house is, the distillery first and the brand after.
 - **`L.geoIndex`** — TWO KEYS REACH ONE PLACE
 - **`L.giftAnswer`** — WHAT THE SHOPPER IS TOLD

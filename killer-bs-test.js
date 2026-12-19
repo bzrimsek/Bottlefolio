@@ -33596,8 +33596,15 @@ sec('§441 a lookup asks who is asking');
      the owned list is only there to avoid offering a duplicate, and that a
      region constraint means any distillery there - an empty answer for
      Australia, mizunara or single grain was the model narrowing itself. */
+  /* 2.6.20: the suggester is told to SEARCH before it answers - nothing
+     ever told it to use the tool it was given - the category constraint
+     is worded like the region one so a category that exists cannot come
+     back empty, and the source rule no longer claims an unsourced bottle
+     is dropped, which was false: the app shows it and marks it
+     unconfirmed. Five searches and five bottles did not fit 2000 tokens
+     either. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.19');
+    L.GS_BUILD, '2.6.20');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so
@@ -33768,6 +33775,12 @@ eq('the write-up knows which opening its window takes',
     /may not exist|does not exist/i.test(L.emptyFindSay(0, false)), false);
   eq('it names what happened instead',
     /search, not the world/.test(L.emptyFindSay(0, false)), true);
+  /* A DEAD END IS NOT A FINDING. It ended "Nothing further to ask from
+     here" over a world-wide category; the card now offers a web search. */
+  eq('an empty answer offers a next step',
+    /Look for yourself/.test(L.emptyFindSay(0, false)), true);
+  eq('and the gap phrase makes a real search',
+    typeof L.findUrl('beer cask finished whisky'), 'string');
 }
 
 sec('\u00a7446 are these one bottle? one door, reading everything');
@@ -41599,6 +41612,138 @@ sec('\u00a7383 a lineup');
   eq('and it is capped like a read one',
     L.lineupFromLines(new Array(200).join('Aberlour 12\n')).length,
     L.LINEUP_POURS_MAX);
+}
+
+sec('\u00a7386 the library is asked before the web');
+
+/* The five gaps his chart marked BUY THIS each printed "Nothing came back
+   this time" while his own library held the answers. Three faults stacked:
+   nothing asked the library, the matcher could not see the bottles when it
+   was asked, and the Oak spoke had no matcher branch at all. */
+{
+  const haig = { k: 'haig', name: 'Haig Club Single Grain Scotch Whisky',
+    dist: 'Cameronbridge', sub: 'scotch', proof: 80, msrp: 45 };
+  const breadth = { id: 'breadth', label: 'Categories', pct: 44, have: 4,
+    total: 10, gaps: [{ name: 'single grain', n: 2, short: 1 }] };
+
+  /* L.shopNorm drops "single", "scotch" and "whisky" as noise, so the
+     normalised name reads "haig club grain" and a two-word rung could
+     never match it. The raw name is read beside it. */
+  eq('a rung named in the title is found',
+    L.gapFills(haig, breadth, breadth.gaps[0]), true);
+  eq('and the recorded type still answers',
+    L.gapFills({ name: 'Nameless', sub: 'single grain' }, breadth,
+      breadth.gaps[0]), true);
+  eq('something else does not',
+    L.gapFills({ name: 'Ardbeg 10', sub: 'scotch' }, breadth,
+      breadth.gaps[0]), false);
+  eq('and a rung with no name matches nothing',
+    L.gapFills(haig, breadth, { name: '' }), false);
+
+  /* THE OAK SPOKE HAD NO BRANCH, so every bottle on earth answered false
+     and the axis could not be filled by anything. */
+  const oak = { id: 'species', label: 'Oak', pct: 50, have: 2, total: 4,
+    gaps: [{ name: 'mizunara', n: 0, short: 1 }] };
+  eq('the Oak spoke can be filled at all',
+    L.gapFills({ name: 'Kaiyo Mizunara', fin: 'Mizunara casks' }, oak,
+      oak.gaps[0]), true);
+
+  /* EVERY gap, not just the best one, which is what makes "it closes two
+     of these" sayable at all. */
+  const both = [breadth, { id: 'origin', label: 'Regions', pct: 71, have: 7,
+    total: 10, gaps: [{ name: 'Scotland', n: 1, short: 1 }] }];
+  const scot = { name: 'Haig Club Single Grain', region: 'Scotland',
+    sub: 'scotch' };
+  eq('every gap a bottle counts toward', L.axisEffects(scot, both).length, 2);
+  eq('and the best of them is still one answer',
+    !!L.axisEffect(scot, both), true);
+  eq('a bottle that fills nothing has no effect',
+    L.axisEffect({ name: 'Nothing At All' }, both), null);
+
+  /* THE ORDER: what it closes, then why you would buy it, then price. */
+  eq('two spokes beat one',
+    L.gapRank({ covers: 1, lift: 9, price: 1 },
+              { covers: 2, lift: 0, price: 99 }) > 0, true);
+  eq('then the reasons to buy',
+    L.gapRank({ covers: 1, lift: 0, price: 1 },
+              { covers: 1, lift: 3, price: 99 }) > 0, true);
+  eq('then the cheaper one',
+    L.gapRank({ covers: 1, lift: 1, price: 30 },
+              { covers: 1, lift: 1, price: 90 }) < 0, true);
+  eq('and a bottle with no price sinks',
+    L.gapRank({ covers: 1, lift: 1, price: null },
+              { covers: 1, lift: 1, price: 90 }) > 0, true);
+
+  const catalog = { haig: haig,
+    mine: { k: 'mine', name: 'Owned Single Grain', sub: 'single grain' },
+    gin: { k: 'gin', name: 'A Single Grain Gin', sub: 'gin' } };
+  const ctx = { catalog: catalog, bottles: [{ k: 'mine' }], axes: [breadth] };
+  const fills = L.gapFillers(breadth.gaps[0], breadth, ctx);
+  eq('what you already own is not offered back',
+    fills.filter(r => r.k === 'mine').length, 0);
+  eq('and what may never be offered is refused',
+    fills.filter(r => r.k === 'gin').length, 0);
+  eq('leaving the one that fills it', fills.map(r => r.k), ['haig']);
+
+  /* ONE BOTTLE IS ONE ROW whichever found it: the web cannot repeat what
+     the library already named. */
+  const web = [{ name: 'Haig Club Single Grain Scotch Whisky', price: 44 },
+    { name: 'Nikka Coffey Grain', price: 70 }];
+  const picked = L.gapPicks(breadth.gaps[0], breadth, web, ctx);
+  eq('the web does not repeat the library',
+    picked.filter(r => /haig/i.test(r.name)).length, 1);
+  eq('and that row is the library\u2019s',
+    picked.filter(r => /haig/i.test(r.name))[0].from, 'library');
+  eq('the web\u2019s own bottle still arrives',
+    picked.filter(r => /nikka/i.test(r.name))[0].from, 'web');
+  eq('and the list is capped',
+    L.gapPicks(breadth.gaps[0], breadth,
+      new Array(20).fill(0).map((x, i) => ({ name: 'Web Grain ' + i })),
+      ctx).length, L.GAP_PICK_CAP);
+
+  /* THE WEB IS ASKED ONLY WHERE THE LIBRARY FALLS SHORT. */
+  const plan = L.gapPlan(breadth.gaps[0], breadth, ctx);
+  eq('one answer is not five', plan.needWeb, true);
+  eq('and a full list asks nobody',
+    L.gapPlan(breadth.gaps[0], breadth,
+      Object.assign({}, ctx, { cap: 1 })).needWeb, false);
+
+  /* A BUY THIS MARK HAS TO BE FULFILLABLE. The chart marked the nearest
+     rung and handed the question to a service that could shrug, so it said
+     BUY THIS over "Nothing came back this time". */
+  const spoke = { id: 'breadth', label: 'Categories', gaps: [
+    { name: 'empty rung', n: 0, short: 1 },
+    { name: 'next rung', n: 1, short: 2 },
+    { name: 'far rung', n: 1, short: 3 }] };
+  eq('the ladder is shortest walk first',
+    L.gapLadder(spoke).map(g => g.name),
+    ['empty rung', 'next rung', 'far rung']);
+  eq('with nothing to ask, the nearest rung is marked',
+    L.gapToMark(spoke).name, 'empty rung');
+  eq('and that is what nearestGap still answers',
+    L.nearestGap(spoke).name, 'empty rung');
+  eq('a rung nothing can fill hands the mark on',
+    L.gapToMark(spoke, g => g.name !== 'empty rung').name, 'next rung');
+  eq('an axis that can fill nothing is marked nowhere',
+    L.gapToMark(spoke, () => false), null);
+  /* NOT ASKED YET IS NOT NO. Withholding every recommendation until a
+     lookup lands would leave a cold start with none at all. */
+  eq('an unasked rung still carries the mark',
+    L.gapToMark(spoke, () => null).name, 'empty rung');
+  eq('and a known answer beats an unknown one',
+    L.gapToMark(spoke, g => g.name === 'next rung' ? true : null).name,
+    'next rung');
+  /* It walks three rungs, not the whole spoke. */
+  const deep = { id: 'breadth', gaps: [1, 2, 3, 4, 5].map(i =>
+    ({ name: 'rung ' + i, n: 0, short: i })) };
+  eq('it does not walk the whole spoke',
+    L.gapToMark(deep, g => g.name === 'rung 5'), null);
+  eq('and it is three rungs', L.GAP_WALK, 3);
+
+  eq('closing one gap is what every row does',
+    L.gapCoversSay(1), '');
+  eq('closing two is worth saying',
+    /2 gaps/.test(L.gapCoversSay(2)), true);
 }
 
 queueSection()

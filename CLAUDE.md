@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,116 assertions
+node killer-bs-test.js    # 10,150 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 180 wiring checks, incl. rules copied twice
+node consistency.js       # 181 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -1805,7 +1805,7 @@ and offered no way back.
   `go`, so the recorder named `go` out in the function body was shadowed
   inside the openModal callback and the handler called a DOM node as a
   function - **every pour in the app died on "Something went wrong"**. It
-  survived `lint.js` and all 180 wiring checks, and was found only because
+  survived `lint.js` and all 181 wiring checks, and was found only because
   the new pass ANSWERS the sheet rather than stopping at "it asked". A check
   that stops at the question cannot see the answer.
 - **AN EVENING OUT IS ONE RECORD, NOT ONE PER GLASS.** `L.tastingRecord`
@@ -1857,6 +1857,71 @@ and offered no way back.
 - **COOPER IS LEFT AS HE IS** (*"Leave him for now"*). His pour passes no
   room, so a glass poured in his thread names nobody even with people in
   the room. Known and deliberate.
+
+**THE CHART SAID BUY THIS AND THE LIBRARY HELD THE ANSWER ALL ALONG**
+(2026-12-19, *"there is a world of whiskey and we should not just say none
+available - what bottles are we searching?"*, then *"we should always
+leverage the library before we go to the web"*). Four of his nine spokes
+marked a rung BUY THIS and then printed **"Nothing came back this time"** -
+single grain, Australia, mizunara, beer cask. His own catalogue held 7
+single grains, 5 Australians, 7 mizunaras and 10 bottles at the 25-year
+rung, none of them owned. **Haig Club Single Grain Scotch Whisky was sitting
+in the library while the screen said nothing existed.**
+
+- **NOTHING ASKED THE LIBRARY. The gap went straight to the web**, which is
+  a lookup spent on a question his own data answers for free. `L.gapFillers`
+  asks it first and `L.gapPlan` decides whether the service is asked at all;
+  measured, that is 2 gaps of 5 rather than 5.
+- **AND THE MATCHER COULD NOT SEE THEM WHEN IT WAS ASKED.** `L.shopNorm`
+  drops "single", "scotch" and "whisky" as noise, so *Haig Club Single Grain
+  Scotch Whisky* normalises to **"haig club grain"** and a two-word rung
+  named "single grain" could never match a name. Its `sub` is `scotch`, so
+  the equality test missed too. The raw name is read beside the normalised
+  one and Categories went **0 to 7**.
+- **THE OAK SPOKE HAD NO MATCHER BRANCH AT ALL.** `species` fell through to
+  `return false`, so every bottle on earth answered no to "would this fill
+  your mizunara gap" and that axis could not be filled by anything. Through
+  `L.speciesOf`, the door the chart counts the spoke with, so the two agree:
+  **0 to 5**.
+- **A VERDICT HAS TO BE FULFILLABLE** (*"we need to make sure that a Buy
+  This verdict is fulfillable... then we find the bottles to fill the
+  gap"*). `L.gapToMark` walks `L.GAP_WALK` rungs down `L.gapLadder` and
+  marks the first one something can fill; an axis that can fill nothing is
+  marked nowhere. **NOT ASKED YET IS NOT NO** - `known` answers null and the
+  rung keeps the mark, because withholding every recommendation until a
+  lookup lands leaves a cold start with none.
+- **THE FIVE ARE RANKED TOGETHER AND CAPPED** (*"B with a cap - show 5
+  options and then if they want a web search for more, let them punch out to
+  a browser like Find It"*). `L.gapRank` is the one comparator both the
+  library pass and the merged list sort by: what it closes, then why you
+  would buy it, then price. One bottle is one row whichever found it, matched
+  on `L.shopNorm`.
+- **AND THE TWO MARKS ARE HIS** (*"if a bottle covers more than one gap, I'd
+  think a smart system would highlight that and if it sits on a buddies
+  shelf"*). `L.axisEffects` returns every gap a bottle counts toward - the
+  list was computed and thrown away by `L.axisEffect`, which answered the
+  best one - and the buddy half rides `L.buddiesWith`, shipped the same day.
+  **A buddy owning it is a fact ranked neither way**, which is what the shop
+  card already does with it.
+- **THE SERVICE WAS TALKING ITSELF OUT OF REAL ANSWERS.** Nothing in the
+  prompt told it to USE the web search tool it is given; the category
+  constraint was a bare `It MUST be single grain.` sitting beside the
+  distillery rule that licenses an empty answer, where the region rule had
+  been fixed long ago with *"an empty list here means you did not look"*;
+  and rule 5b told it an unsourced bottle **"will be dropped"**, which is
+  false - `L.parseCandidates` keeps it and marks it unconfirmed. Plus two
+  rules numbered 2b and five web searches sharing a 2,000-token budget with
+  the answer. `GS_BUILD` 2.6.20.
+- **BOTH ORDERINGS ARE SCREEN CODE AND NO ASSERTION REACHES THEM**, the
+  seventh build running: dropping either call site restores the whole fault
+  with 10,150 assertions green. `consistency.js` holds all four claims and
+  the mutants report in the fault's own words.
+- **AND MY OWN PROBE REPORTED THE APP BROKEN TWICE.** `L.axisEffect` returns
+  `gap` as a STRING and the probe read `e.gap.name`, so it answered 0 fills
+  for everything and read as a dead matcher; then the real matcher really
+  did answer 0, for a different reason. A step that reports its own driving
+  as the app's fault is this file's oldest lesson about a harness, met twice
+  in one measurement.
 
 **A BOTTLE ON A BUDDY'S SHELF IS A FACT NOTHING BUT THE VENN COULD SEE**
 (2026-12-19, *"And would being on a buddy's shelf be another fact for
