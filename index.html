@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.8  Build 2026-12-19 04:34 PM ET
+     Version : v2.11.9  Build 2026-12-19 05:12 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.9  2026-12-19  Beer was filed under spirit, so two stout casks counted as neither.
 // v2.11.8  2026-12-19  The chart said BUY THIS and the library held the answer all along.
 // v2.11.7  2026-12-19  A bottle on a buddy's shelf is a fact nothing but the Venn could see.
 // v2.11.6  2026-12-19  The policy said four things leave on purpose and a fifth left on its own.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.2  2026-12-18  A failed ask is no longer drawn as an empty world.
 // v2.11.1  2026-12-18  The buddy lights no longer go red after a build.
 // v2.11.0  2026-12-18  The Venn sits beside the switches rather than under them.
-// v2.10.99  2026-12-18  What is popular is removed, and a map pin carries the type its house makes.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1914,6 +1914,9 @@ nav button[aria-current="page"]{
   text-transform:uppercase;vertical-align:middle;font-weight:600}
 .findtag.f-shelf{background:var(--tint-wood);color:var(--ok)}
 .findtag.f-allocated{background:var(--tint-wine);color:var(--rust)}
+/* A row out of your own catalogue, which is a provenance rather than an
+   availability: the settled tint the app already uses for a thing known. */
+.findtag.f-library{background:var(--tint-gold);color:var(--ink-deep)}
 /* Nobody said. Muted, because it is an absence rather than a finding. */
 /* A tag that is also the way to go and find the bottle. Underlined rather
    than given a border, so a row of them still reads as tags. */
@@ -4371,8 +4374,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.8';
-const BUILD_TIME  = '2026-12-19 04:34 PM ET';
+const APP_VERSION = '2.11.9';
+const BUILD_TIME  = '2026-12-19 05:12 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9588,6 +9591,10 @@ L.FIND_LABEL = {
    service's own vocabulary, guarded by a test). Shown rather than blank,
    which would read as "checked, and fine". */
 L.FIND_UNKNOWN = 'not confirmed';
+/* A ROW OUT OF THE LIBRARY HAS NO AVAILABILITY, because nobody asked a shop.
+   Tagging it "not confirmed" answers a question that was never put, so it
+   says where it came from instead. */
+L.FIND_FROM_LIB = 'from the library';
 
 // Sorting by how easily you could actually buy one: in hand, then chase,
 // then unvouched. The rule is L.findRank; a second copy here once overrode it.
@@ -37065,7 +37072,14 @@ L.WOOD_FAMILIES = {
                  cabernet house the list had never been taught. */
               'valpolicella', 'loupiac', 'silver oak'],
   brandy:    ['cognac', 'armagnac', 'calvados', 'apricot brandy'],
-  spirit:    ['rum', 'tequila', 'mezcal', 'beer/stout', 'beer'],
+  spirit:    ['rum', 'tequila', 'mezcal'],
+  /* BEER WAS FILED UNDER SPIRIT and the family had no words of its own, so
+     a stout cask read as a rum one and "stout", "ale", "IPA" and "porter"
+     belonged nowhere at all. Found by asking why a shelf holding Nelson
+     Brothers Black Brier (Imperial Stout cask) and VDC Goose Island Bourbon
+     County Stout Cask Finish counted NOUGHT on the beer/ale rung. */
+  beer:      ['beer', 'stout', 'beer/stout', 'ale', 'ipa', 'porter',
+              'imperial stout', 'barleywine', 'barrel-aged ale'],
   oak:       ['american oak', 'french oak', 'hungarian oak', 'mizunara',
               'toasted oak', 'virgin oak', 'chinkapin oak', 'str',
               'amburana', 'new oak',
@@ -39506,34 +39520,56 @@ L.axisAsk = function (axisId, gapName) {
    the bottles are plainly there - 7 single grains, 5 Australians, 7
    mizunaras. The normalised haystack stays beside it, because it is what
    survives punctuation. */
-L.gapFills = function (p, axis, gap) {
+L.gapNamed = function (p, name, field) {
   const prod = p || {};
-  const a = axis || {};
-  const g = String((gap || {}).name || '').toLowerCase();
+  const g = String(name || '').toLowerCase();
   if (!g) return false;
-  if (a.id === 'wood') return L.woodsOf(prod).families.indexOf(gap.name) >= 0;
-  /* THE OAK SPOKE HAD NO BRANCH AT ALL, so every bottle in the world
-     answered false to "would this fill your mizunara gap" and the axis
-     could never be filled by anything. Through L.speciesOf, which is the
-     door the chart counts that spoke with, so the two agree. */
-  if (a.id === 'species') return L.speciesOf(prod).indexOf(gap.name) >= 0;
-  if (a.id === 'strength') {
-    const band = L.PROOF_BANDS.filter(b => b.label === gap.name)[0];
-    return !!(band && prod.proof >= band.lo && prod.proof < band.hi);
-  }
-  if (a.id === 'smoke') return L.PEAT_LABELS[L.peatLevel(prod)] === gap.name;
-  if (a.id === 'age') {
-    const t = parseInt(gap.name, 10);
-    return !!(prod.age && prod.age >= t && prod.age < t + 3);
-  }
-  if (a.id !== 'origin' && a.id !== 'breadth') return false;
-  const field = a.id === 'origin' ? prod.region : prod.sub;
   if (String(field || '').toLowerCase() === g) return true;
+  /* THE RAW NAME AS WELL AS THE NORMALISED ONE. L.shopNorm drops "single",
+     "scotch" and "whisky" as noise, so "Haig Club Single Grain Scotch
+     Whisky" normalises to "haig club grain" and a two-word rung called
+     "single grain" could never match it. The normalised haystack stays
+     beside it, because it is what survives punctuation. */
   const raw = ((prod.name || '') + ' ' + (prod.dist || '') + ' '
     + (prod.sub || '') + ' ' + (prod.fin || '')).toLowerCase();
   return raw.indexOf(g) >= 0
     || (L.shopNorm((prod.name || '') + ' ' + (prod.dist || ''))
         + ' ' + String(prod.region || '').toLowerCase()).indexOf(g) >= 0;
+};
+
+/* EVERY SPOKE ANSWERS THE SAME QUESTION THE SAME WAY, and each asks the
+   door the chart COUNTS that spoke with, so a matcher and a percentage can
+   never disagree about one bottle.
+
+   KEYED BY SPOKE, so a spoke nothing can fill is a missing KEY rather than
+   a silent `return false` at the bottom of an if-chain. That silence is how
+   Oak came to be unfillable by any bottle on earth, and how Cask came to
+   ask L.woodsOf - a FINER table whose names are sherry, fortified, table,
+   brandy, spirit and oak - for a rung called beer/ale, which it can never
+   answer. Cask is the SWA's four fills and L.fillsOf is its door.
+   consistency.js holds this table to L.SHELF_AXES in both directions. */
+L.GAP_MATCH = {
+  breadth:  (p, g) => L.gapNamed(p, g, p.sub),
+  origin:   (p, g) => L.gapNamed(p, g, p.region),
+  species:  (p, g) => L.speciesOf(p).indexOf(g) >= 0,
+  wood:     (p, g) => L.fillsOf(p).indexOf(g) >= 0,
+  smoke:    (p, g) => L.PEAT_LABELS[L.peatLevel(p)] === g,
+  finish:   (p, g) => L.FINISH_TIERS[L.finishDepth(p)] === g,
+  flavour:  (p, g) => L.flavorsOf(p).indexOf(g) >= 0,
+  age:      (p, g) => {
+    const t = parseInt(g, 10);
+    return !!(p.age && p.age >= t && p.age < t + 3);
+  },
+  strength: (p, g) => {
+    const band = L.PROOF_BANDS.filter(b => b.label === g)[0];
+    return !!(band && p.proof >= band.lo && p.proof < band.hi);
+  }
+};
+
+L.gapFills = function (p, axis, gap) {
+  const name = String((gap || {}).name || '');
+  const fn = L.GAP_MATCH[(axis || {}).id];
+  return !!(name && fn && fn(p || {}, name));
 };
 
 /* WHICH BOTTLES YOU ALREADY HAVE A RECORD OF WOULD FILL THIS GAP, asked of
@@ -39605,6 +39641,23 @@ L.GAP_PICK_CAP = 5;
    the gap you are looking at is what every row on the list does. */
 L.gapCoversSay = function (n) {
   return n > 1 ? 'It closes ' + n + ' gaps on your chart' : '';
+};
+
+/* IS THERE ONE AT ALL, which is a far cheaper question than which five.
+   The chart asks this for every spoke on every draw, and L.gapFillers
+   ranks what it finds - L.buyReasons per candidate, over the whole
+   catalogue, nine times - so asking the ranking door for a yes/no put
+   seconds into a render. It stops at the first bottle that fits. */
+L.gapHasFiller = function (gap, axis, ctx) {
+  const c = ctx || {};
+  const cat = c.catalog || {};
+  const owned = {};
+  (c.bottles || []).forEach(b => { if (b && b.k) owned[b.k] = 1; });
+  return Object.keys(cat).some(k => {
+    const prod = cat[k];
+    return prod && !owned[k] && L.gapFills(prod, axis, gap)
+      && !L.neverOffer(prod, false, c.offerAll);
+  });
 };
 
 /* WHETHER THE WEB IS ASKED AT ALL. The library is tried first and the
@@ -46415,12 +46468,19 @@ function renderMoreFilters() {
 /* The tag on a hunt or an allocated release links out to go looking for
    it: that is where "where do I get this" arrives. On the shelf it stays a
    label. */
-function findTag(find, name, dist) {
-  const url = (find === 'hunt' || find === 'allocated')
-    ? L.findUrl(name, dist) : null;
-  const label = L.FIND_LABEL[find] || L.FIND_UNKNOWN;
-  if (!url) return el('span', 'findtag f-' + find, label);
-  const b = el('button', 'findtag f-' + find + ' findable', label);
+function findTag(find, name, dist, fromLib) {
+  /* EVERYTHING BUT A SHELF BOTTLE IS WORTH A SEARCH. "not confirmed" was a
+     dead label: it named a gap in what the service said and offered nothing
+     to do about it, where hunt and allocated have always opened a search.
+     A shelf bottle needs no help being found. */
+  const url = find === 'shelf' ? null : L.findUrl(name, dist);
+  const label = fromLib ? L.FIND_FROM_LIB
+    : (L.FIND_LABEL[find] || L.FIND_UNKNOWN);
+  /* THE CLASS IS WRITTEN OUT, not assembled. A class built by concatenation
+     is invisible to the check that fails a rule nothing emits. */
+  const cls = fromLib ? 'findtag f-library' : 'findtag f-' + find;
+  if (!url) return el('span', cls, label);
+  const b = el('button', cls + ' findable', label);
   b.type = 'button';
   b.title = 'Search for somewhere selling ' + name;
   b.onclick = ev => {
@@ -53677,7 +53737,7 @@ function candAskFailed(msg, find, out, cached, g) {
    tell "empty" from "unasked". */
 function gapFillableNow(ax) {
   return gap => {
-    if (L.gapFillers(gap, ax, gapCtx()).length) return true;
+    if (L.gapHasFiller(gap, ax, gapCtx())) return true;
     const key = candKey(axisAskFor(ax, gap));
     if (CAND_CACHE[key]) return true;
     return CAND_CACHE['warm:' + key] === L.todayISO() ? false : null;
@@ -54019,7 +54079,8 @@ function renderCandidateList(out, res, g) {
     {
       // Always a tag. A blank where the availability goes reads as "we
       // checked and it is fine"; it means nobody said.
-      nm.appendChild(findTag(b.find || 'unknown', b.name, b.dist));
+      nm.appendChild(findTag(b.find || 'unknown', b.name, b.dist,
+        b.from === 'library'));
     }
     left.appendChild(nm);
     left.appendChild(el('div', 'sub',
@@ -74346,7 +74407,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.8</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.9</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

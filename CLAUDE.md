@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,150 assertions
+node killer-bs-test.js    # 10,168 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 181 wiring checks, incl. rules copied twice
+node consistency.js       # 182 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -1805,7 +1805,7 @@ and offered no way back.
   `go`, so the recorder named `go` out in the function body was shadowed
   inside the openModal callback and the handler called a DOM node as a
   function - **every pour in the app died on "Something went wrong"**. It
-  survived `lint.js` and all 181 wiring checks, and was found only because
+  survived `lint.js` and all 182 wiring checks, and was found only because
   the new pass ANSWERS the sheet rather than stopping at "it asked". A check
   that stops at the question cannot see the answer.
 - **AN EVENING OUT IS ONE RECORD, NOT ONE PER GLASS.** `L.tastingRecord`
@@ -1857,6 +1857,49 @@ and offered no way back.
 - **COOPER IS LEFT AS HE IS** (*"Leave him for now"*). His pour passes no
   room, so a glass poured in his thread names nobody even with people in
   the room. Known and deliberate.
+
+**AND BEER WAS FILED UNDER SPIRIT, SO TWO STOUT CASKS COUNTED AS NEITHER**
+(2026-12-19, *"dont i have jameson stout cask?"*, then *"fix the beer/ale
+table and make sure every spoke on that chart behaves the same"*). He does
+not own a Jameson Caskmates - it is in no catalogue here - but he owns
+**Nelson Brothers Black Brier** (`Imperial Stout cask`) and **VDC Goose
+Island Bourbon County Stout Cask Finish** (`Beer/Stout`), and the question
+found three faults.
+
+- **TWO TABLES ANSWER "WHAT WAS IN THE CASK" AND ONLY ONE KNOWS ABOUT
+  BEER.** `L.CASK_FILL` is the SWA's four fills - new oak, wine, beer/ale,
+  spirits - and it is what the Cask spoke's rungs ARE. `L.WOOD_FAMILIES` is
+  a finer table whose names are sherry, fortified, table, brandy, spirit and
+  oak: it had **no beer family at all**, and `beer` and `beer/stout` sat in
+  **spirit**. So `L.woodFamily('stout')` was null, `'ale'`, `'ipa'` and
+  `'porter'` were null, and `'beer'` was a spirit.
+- **THE MATCHER ASKED THE WRONG ONE OF THE TWO.** `L.gapFills` compared a
+  `WOOD_FAMILIES` name against a rung called `beer/ale`, which that table can
+  never say - so the Cask spoke could not be filled by any bottle in the
+  world, the same silence the Oak spoke had for want of a branch. It asks
+  `L.fillsOf`, the door the spoke itself counts with.
+- **AND THE IF-CHAIN ENDED IN `return false`, which is where the silence
+  came from.** `L.GAP_MATCH` is keyed by spoke, so a spoke nobody wrote a
+  matcher for is a MISSING KEY rather than a confident no, and
+  `consistency.js` holds the table to `L.SHELF_AXES` in both directions -
+  a matcher for a spoke that is gone is as wrong as a spoke with no
+  matcher. **Finishes and Flavor had no branch either** and now answer
+  through `L.FINISH_TIERS`/`L.finishDepth` and `L.flavorsOf`. All nine
+  spokes measured afterwards: Categories 7, Regions 2, Oak 5, Age 10, Cask
+  0, and the four with no gap at all mark no rung.
+- **CASK IS STILL 0 AND THAT IS NOW AN HONEST ANSWER**: the catalogue holds
+  exactly two beer-cask bottlings and he owns both. The spoke reads 1
+  because the Goose Island is `gone`, which is correct.
+- **AND "NOT CONFIRMED" TOLD HIM NOTHING** (*"what does NOT CONFIRMED
+  actually tell me?"*). It is about AVAILABILITY and nothing else - the
+  service did not say whether a shop stocks it - and unlike `hunt` and
+  `allocated` it opened no search, so it named a gap and offered nothing.
+  Everything but a shelf bottle is worth a search now. **And the library
+  rows shipped the day before made it a lie**: a row out of his own
+  catalogue has no availability because nobody asked a shop, so it says
+  `from the library` instead. **The class is written out rather than
+  assembled**, because a class built by concatenation is invisible to the
+  check that fails a rule nothing emits.
 
 **THE CHART SAID BUY THIS AND THE LIBRARY HELD THE ANSWER ALL ALONG**
 (2026-12-19, *"there is a world of whiskey and we should not just say none
@@ -1914,7 +1957,7 @@ in the library while the screen said nothing existed.**
   the answer. `GS_BUILD` 2.6.20.
 - **BOTH ORDERINGS ARE SCREEN CODE AND NO ASSERTION REACHES THEM**, the
   seventh build running: dropping either call site restores the whole fault
-  with 10,150 assertions green. `consistency.js` holds all four claims and
+  with 10,168 assertions green. `consistency.js` holds all four claims and
   the mutants report in the fault's own words.
 - **AND MY OWN PROBE REPORTED THE APP BROKEN TWICE.** `L.axisEffect` returns
   `gap` as a STRING and the probe read `e.gap.name`, so it answered 0 fills

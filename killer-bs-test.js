@@ -41685,6 +41685,22 @@ sec('\u00a7386 the library is asked before the web');
     fills.filter(r => r.k === 'gin').length, 0);
   eq('leaving the one that fills it', fills.map(r => r.k), ['haig']);
 
+  /* IS THERE ONE AT ALL is asked per spoke on every draw, so it must not
+     rank the whole catalogue to answer it. */
+  eq('a rung with a bottle behind it says so',
+    L.gapHasFiller(breadth.gaps[0], breadth, ctx), true);
+  eq('and one with nothing says so too',
+    L.gapHasFiller({ name: 'nothing like this' }, breadth, ctx), false);
+  eq('what you own does not count as filling it',
+    L.gapHasFiller(breadth.gaps[0], breadth,
+      { catalog: { mine: catalog.mine }, bottles: [{ k: 'mine' }] }), false);
+  eq('and neither does what may never be offered',
+    L.gapHasFiller(breadth.gaps[0], breadth,
+      { catalog: { gin: catalog.gin }, bottles: [] }), false);
+  eq('it agrees with the ranked door',
+    L.gapHasFiller(breadth.gaps[0], breadth, ctx),
+    L.gapFillers(breadth.gaps[0], breadth, ctx).length > 0);
+
   /* ONE BOTTLE IS ONE ROW whichever found it: the web cannot repeat what
      the library already named. */
   const web = [{ name: 'Haig Club Single Grain Scotch Whisky', price: 44 },
@@ -41739,6 +41755,53 @@ sec('\u00a7386 the library is asked before the web');
   eq('it does not walk the whole spoke',
     L.gapToMark(deep, g => g.name === 'rung 5'), null);
   eq('and it is three rungs', L.GAP_WALK, 3);
+
+  /* THE NAME TEST THE TWO WORD-MATCHED SPOKES SHARE. */
+  eq('the recorded field answers first',
+    L.gapNamed({ name: 'Anything' }, 'single grain', 'single grain'), true);
+  eq('and the raw name answers when it does not',
+    L.gapNamed(haig, 'single grain', haig.sub), true);
+  eq('a bottle that says neither does not',
+    L.gapNamed({ name: 'Ardbeg 10' }, 'single grain', 'scotch'), false);
+  eq('and an empty rung matches nothing',
+    L.gapNamed(haig, '', haig.sub), false);
+
+  /* EVERY SPOKE IS FILLABLE THE SAME WAY. An if-chain ending in `return
+     false` answered "no bottle on earth fills this" for any spoke nobody
+     had written a branch for. */
+  eq('every spoke the chart draws has a matcher',
+    L.SHELF_AXES.map(a => a.id).filter(id => !L.GAP_MATCH[id]), []);
+  eq('and no matcher names a spoke that is gone',
+    Object.keys(L.GAP_MATCH).filter(k =>
+      !L.SHELF_AXES.filter(a => a.id === k).length), []);
+
+  /* CASK IS THE SWA'S FOUR FILLS, and only L.fillsOf names them. L.woodsOf
+     is a finer table - sherry, fortified, table, brandy, spirit, oak - and
+     it can never say "beer/ale", so the spoke could not be filled at all. */
+  const cask = { id: 'wood', label: 'Cask',
+    gaps: [{ name: 'beer/ale', n: 1, short: 2 }] };
+  eq('a stout cask fills the beer rung',
+    L.gapFills({ name: 'Nelson Brothers Black Brier',
+      fin: 'Imperial Stout cask', sub: 'bourbon' }, cask, cask.gaps[0]),
+    true);
+  /* BEER WAS FILED UNDER SPIRIT and the family had no words of its own. */
+  eq('beer is not a spirit', L.woodFamily('stout'), 'beer');
+  eq('nor is a stout cask', L.woodFamily('Imperial Stout cask'), 'beer');
+  eq('and rum still is', L.woodFamily('rum'), 'spirit');
+
+  const fin = { id: 'finish', label: 'Finishes',
+    gaps: [{ name: L.FINISH_TIERS[0], n: 0, short: 1 }] };
+  eq('the Finishes spoke answers at all',
+    typeof L.gapFills({ name: 'Plain Thing' }, fin, fin.gaps[0]), 'boolean');
+  const fl = { id: 'flavour', label: 'Flavor',
+    gaps: [{ name: 'caramel', n: 0, short: 1 }] };
+  eq('and so does Flavor',
+    typeof L.gapFills({ name: 'Plain Thing' }, fl, fl.gaps[0]), 'boolean');
+
+  /* A ROW OUT OF THE LIBRARY HAS NO AVAILABILITY, so it must not borrow
+     the word for one. */
+  eq('the library row says where it came from',
+    L.FIND_FROM_LIB !== L.FIND_UNKNOWN, true);
 
   eq('closing one gap is what every row does',
     L.gapCoversSay(1), '');

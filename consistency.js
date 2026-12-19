@@ -4790,6 +4790,51 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('every service answer is parsed before it is read', bad);
 }
 
+/* EVERY SPOKE ON THE CHART IS FILLABLE THE SAME WAY.
+ *
+ * L.gapFills used to be an if-chain ending in `return false`, so a spoke
+ * nobody had written a branch for answered "no bottle on earth fills this"
+ * in silence. Oak was exactly that, and Cask was worse: it asked
+ * L.woodsOf, a FINER table whose names are sherry, fortified, table,
+ * brandy, spirit and oak, for a rung called beer/ale, which that table can
+ * never say. Both read as "the world has nothing" on a chart that had just
+ * said BUY THIS.
+ *
+ * L.GAP_MATCH is keyed by spoke so the hole is a missing key, and this
+ * holds it to L.SHELF_AXES in BOTH directions - a matcher for a spoke that
+ * no longer exists is as wrong as a spoke with no matcher.
+ */
+{
+  const said = [];
+  const spokes = (src.match(/L\.SHELF_AXES\s*=\s*\[[\s\S]*?\n\];/) || [''])[0];
+  const ids = (spokes.match(/\bid:\s*'([a-z]+)'/g) || [])
+    .map(m => m.replace(/.*'([a-z]+)'.*/, '$1'));
+  const table = (src.match(/L\.GAP_MATCH\s*=\s*\{[\s\S]*?\n\};/) || [''])[0];
+  const keys = (table.match(/^\s{2}([a-z]+):/gm) || [])
+    .map(m => m.trim().replace(':', ''));
+  if (ids.length < 5) {
+    said.push('consistency.js cannot read L.SHELF_AXES');
+  } else if (!keys.length) {
+    said.push('consistency.js cannot read L.GAP_MATCH');
+  } else {
+    ids.filter(id => keys.indexOf(id) < 0).forEach(id => {
+      said.push('the ' + id + ' spoke has no matcher, so every bottle in '
+        + 'the world answers no to filling it and the chart can mark it '
+        + 'BUY THIS over an answer that cannot exist');
+    });
+    keys.filter(k => ids.indexOf(k) < 0).forEach(k => {
+      said.push('L.GAP_MATCH has a matcher for "' + k + '" and the chart '
+        + 'has no such spoke');
+    });
+  }
+  /* AND CASK ASKS THE FILL TABLE, not the finer wood one. */
+  if (!/wood:\s*\(p, g\) => L\.fillsOf\(p\)/.test(table)) {
+    said.push('the Cask spoke is not asking L.fillsOf \u2014 its rungs are '
+      + 'the SWA\'s four fills and no other table names them');
+  }
+  check('every spoke on the chart can be filled', said);
+}
+
 /* THE LIBRARY IS ASKED BEFORE THE WEB, AND A BUY THIS MARK IS FULFILLABLE.
  *
  * Both are orderings inside screen code, which 10,150 assertions cannot
@@ -4813,7 +4858,7 @@ check('no fixed svg id is emitted by a repeated drawing',
     said.push('warmPicks no longer skips a rung the library fills, so the '
       + 'chart pays for answers it will not show');
   }
-  if (!/L\.gapFillers\(/.test(bodies.gapFillableNow || '')) {
+  if (!/L\.gapHasFiller\(/.test(bodies.gapFillableNow || '')) {
     said.push('nothing asks the library whether a rung can be filled, so '
       + 'the buy-this mark is back to being a promise about the shelf '
       + 'rather than one the app can keep');

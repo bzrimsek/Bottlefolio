@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1358 |
-| tables | 286 |
-| carrying a stated purpose | 1605 |
+| functions | 1360 |
+| tables | 287 |
+| carrying a stated purpose | 1607 |
 
 ## Tables
 
@@ -97,6 +97,7 @@ QUESTION, not the name you were going to use.
 - **`L.FROM_KINDS`** — HOW a bottle was acquired (BZ's list)
 - **`L.FX_DEFAULT`** — IT KEEPS A DATE so the existing three-month warning works on it unchanged:
 - **`L.GAP_KINDS`** — The kinds of gap a shelf can have.
+- **`L.GAP_MATCH`** — KEYED BY SPOKE, so a spoke nothing can fill is a missing KEY rather than
 - **`L.GAP_SAY`** — WHERE A ROW ON THE STILL MISSING LIST STANDS, and what it is short of.
 - **`L.GAP_WORTH`** — How complete an entry is, as a score rather than a yes or no.
 - **`L.GAPS_ON_THE_LABEL`** — This is the list the shelf's fill queue asks about
@@ -634,10 +635,12 @@ QUESTION, not the name you were going to use.
 - **`L.fxOf`** — THE RATE IN FORCE, through one door, because the default cannot be applied
 - **`L.gapCoversSay`** — A BOTTLE THAT SHUTS MORE THAN ONE SPOKE, said once so the list and any
 - **`L.gapFillers`** — IT SAYS WHAT A BOTTLING IS, NOT THAT ANYBODY SELLS IT
-- **`L.gapFills`** — IT READS THE RAW NAME AS WELL AS THE NORMALISED ONE
+- **`L.gapFills`** — _no comment above it_
+- **`L.gapHasFiller`** — IS THERE ONE AT ALL, which is a far cheaper question than which five.
 - **`L.gapIsNamed`** — Whether a gap names a particular bottle rather than describing
 - **`L.gapKey`** — A gap's identity for the ask stats
 - **`L.gapLadder`** — THE RUNGS OF ONE SPOKE IN THE ORDER WORTH BUYING, shortest walk first.
+- **`L.gapNamed`** — IT READS THE RAW NAME AS WELL AS THE NORMALISED ONE
 - **`L.gapOwned`** — IT MUST BE THE SHELF, NOT THE CATALOG
 - **`L.gapPicks`** — _no comment above it_
 - **`L.gapPlan`** — WHETHER THE WEB IS ASKED AT ALL
