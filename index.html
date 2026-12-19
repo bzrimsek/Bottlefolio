@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.4  Build 2026-12-18 11:02 PM ET
+     Version : v2.11.5  Build 2026-12-19 10:04 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.5  2026-12-19  The Shop screen gave back-bar advice, in a store.
 // v2.11.4  2026-12-18  Press Pour, close the window, and the pour stood anyway.
 // v2.11.3  2026-12-18  Every pour control in the app now works the same way, and three of them did not.
 // v2.11.2  2026-12-18  A failed ask is no longer drawn as an empty world.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.98  2026-12-18  The shared library node is bounded, the map's names are readable at night, and seven rows that were wearing the browser's own chrome are controls…
 // v2.10.97  2026-12-18  An empty stretch is described once, a stalled sign-in no longer says where your shelf lives, and the guest picker counts what it counts.
 // v2.10.96  2026-12-18  The cask is matched by family, and two screens stopped saying what is not so.
-// v2.10.95  2026-12-18  Four screens said something that was not so, and three of them were a number counted through the wrong door.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4364,8 +4364,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.4';
-const BUILD_TIME  = '2026-12-18 11:02 PM ET';
+const APP_VERSION = '2.11.5';
+const BUILD_TIME  = '2026-12-19 10:04 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -11263,7 +11263,7 @@ L.FEATURES = [
     def: 'The shelf records purchases and the log records choices. Four quadrants: staples are bought again and poured often, stockpile is bought again and poured rarely, discoveries are bought once and poured often, and the long tail is the rest. Often means the shelf’s own upper quartile, and at least two pours. Every cell opens what is in it, and bought more than once and never poured gets a line of its own.' },
   { term: 'You are likely to like', src: 'Shop, deciding what to buy next',
     def: 'Recommendations from what your shelf shows you choose, not what it is missing: what you buy again, the houses you have gone deep into, the woods that keep coming back, the distillery near one you love, the category next door, and what the shelf tastes of that the rest of it does not. Every finding carries its reason from your shelf. The list mixes its sources, and Something else walks the whole list.' },
-  { term: 'Your shelf’s fingerprint',
+  { term: 'Your shelf’s Bottleprint',
     src: 'Home, folded under Your taste profile',
     def: 'What the shelf leans to on four axes, with a weight for each: '
       + 'flavor, wood, type and distillery. Flavor weighs most and the '
@@ -11276,7 +11276,7 @@ L.FEATURES = [
       + 'read against each other. Below them, what it would pick.' },
   { term: 'How like your shelf',
     src: 'Shop, a bar read, and a buddy’s side of the venn',
-    def: 'A percentage against your shelf’s fingerprint, with the one or '
+    def: 'A percentage against your shelf’s Bottleprint, with the one or '
       + 'two things that carried it. It is a MEASUREMENT and not advice: at '
       + 'a bar the verdict beside it argues the other way on purpose, since '
       + 'the point there is what you cannot pour at home. It names nothing '
@@ -26302,61 +26302,210 @@ L.houseInterest = function (name, catalog, bottles) {
    name the reader saw. The bar pick is the bottle the catalogue is least
    likely to know - it is chosen for being unlike the shelf - so without
    this the palate can only ever guess at it. */
-L.readPick = function (seen, catalog, bottles, axes, prof, found, offerAll) {
+/* WHAT YOU CAN DO WITH A BOTTLE WHERE YOU ARE STANDING. One photographed
+   shelf, two places: a back bar, where the only thing you can do is pour a
+   glass, and a shop, where the only thing you can do is buy a bottle. The
+   read was written for the bar and the shop screen drew the same card, so a
+   store shelf came back "IF YOU POUR ONE ... the best reason to have it here
+   rather than buy a bottle of it" - advice for a thing you cannot do there
+   ("Wrong Shop advice", "Correct for Out/Taste"). */
+/* WHY YOU WOULD BUY THIS ONE, as a count of reasons rather than a weighting
+   nobody can check. Each reason is an existing door answering the question
+   it already owns - the shelf fit (which covers a house you know, ground you
+   do not cover and a flight it completes), the palate, and the wishlist -
+   so the shop pick and the shop's own bottle verdict cannot come to
+   different conclusions about one bottle (30d).
+
+   ("Not having is one reason to buy", "Likely to like is also a reason",
+   "As is house you know, on your wish list or makes a flight.")
+
+   RARITY AND COST ARE REASONS AND ARE NOT HERE ("Rarity and cost also play
+   in but we don't have the right canon yet"). The library holds a maker's
+   price on four entries in five and a scarcity word on far fewer, and a
+   reason that fires for some bottles and is silent for the rest ranks the
+   shelf by what is recorded rather than by what is true. They join when
+   there is canon to read.
+
+   IT COUNTS RATHER THAN WEIGHS because the weights would be invented: there
+   is nothing here that says a flight is worth two wishlists. A bottle that
+   answers three of these is a better buy than one that answers one, which
+   is as much as the app can honestly claim. */
+L.BUY_REASONS = [
+  ['flight',  'completes a flight you have designed'],
+  ['broader', 'ground your shelf does not cover'],
+  ['deeper',  'further into a house you know'],
+  ['pairs',   'it makes a comparison possible'],
+  ['taste',   'it reads like what you go back to'],
+  ['wish',    'it is on your wishlist']
+];
+
+/* ONE READ BOTTLE AS A CANDIDATE: what the photograph saw wins over what
+   the catalogue holds, because out here the catalogue usually holds
+   nothing. Only in a shop is a reason to BUY asked, so at a bar this is
+   never built. */
+L.readCand = function (name, item, facts) {
+  const f = facts || {};
+  return { name: name, sub: (item && item.sub) || f.sub, dist: f.dist,
+    fin: f.fin, proof: f.proof, age: f.age, tn: f.tn,
+    flavours: f.flavours };
+};
+
+L.buyReasons = function (cand, catalog, bottles, flights, axes, prof, wish,
+                         taste) {
+  const nm = String((cand || {}).name || '').trim();
+  if (!nm) return { lift: 0, says: [], ids: [] };
+  const two = L.fitTwoWays(cand, catalog || {}, bottles || [],
+    flights || [], axes || [], prof) || {};
+  /* Owning it is not a reason to buy it, and the pick has already refused
+     those - this is the door saying so for anybody who calls it directly. */
+  if (two.own) return { lift: 0, says: [], ids: [] };
+  const groups = {};
+  (((two.fit || {}).findings) || []).forEach(f => { groups[f.group] = true; });
+  const ids = [];
+  if (groups.flight) ids.push('flight');
+  if (groups.broader) ids.push('broader');
+  if (groups.deeper) ids.push('deeper');
+  if (groups.pairs) ids.push('pairs');
+  /* THE SCORE THE CARD IS ABOUT TO PRINT, handed in - never a second
+     reading of the palate. fitTwoWays works out a taste of its own from
+     what the catalogue holds, and the card's sentence comes from the score
+     L.judgeListing already worked out; fed different facts the two
+     disagree, and the first run of this printed "Nothing known about how
+     this one tastes" directly above "it reads like what you go back to".
+     A bottle nothing is known of is not a bottle you are likely to like. */
+  if (taste !== null && taste !== undefined
+    && !L.tasteBlocks(taste, prof)) ids.push('taste');
+  if (L.onWishlist(wish || [], nm)) ids.push('wish');
+  const say = {};
+  L.BUY_REASONS.forEach(([id, words]) => { say[id] = words; });
+  return { lift: ids.length, ids: ids, says: ids.map(id => say[id]) };
+};
+
+L.READ_WHERE = {
+  bar: { head: 'IF YOU POUR ONE', shop: false,
+    tapSay: 'Tap one to put it in the pour below.' },
+  shop: { head: 'IF YOU BUY ONE', shop: true,
+    /* AND THE TAP HAD NOWHERE TO GO. Every row writes the name into the Out
+       screen's pour box, which does not exist on Shop - so on a store shelf
+       all twelve rows were dead controls under a sentence telling you to
+       tap them. In a shop the name goes where you were already going to
+       type it, which is the box that looks it up, wishlists it or records
+       that you bought it. */
+    tapSay: 'Tap one to put it in the box above.' }
+};
+
+/* The one place that says what a read's answer is called. */
+L.readWhere = function (where) {
+  return L.READ_WHERE[where] || L.READ_WHERE.bar;
+};
+
+/* A SHOP IS NOT A BAR TURNED ROUND, it is the app's ORDINARY reasoning:
+   L.judgeListing is the door every other shop surface already asks, so the
+   verdict, the words and the order are all that door's answer rather than a
+   second opinion about buying (30d). And the order turns with it - at a bar
+   the lowest familiarity wins, least like what you can already pour, and in
+   a shop that is exactly backwards, since you are buying a bottle to keep.
+   BOTH REASONS COUNT IN BOTH PLACES AND ONLY THE LEAD CHANGES ("Not having
+   is one reason to buy"): at a bar novelty leads and the verdict breaks the
+   tie, and in a shop the COUNTED REASONS lead - L.buyReasons - with the
+   verdict and then the fit breaking it. Novelty must not lead here, or the
+   shop would recommend whatever the shelf has least to do with, which is
+   the bar's question asked in the wrong building.
+
+   AND THE FLOOR ASKS THE QUESTION THE PLACE ASKS. At a bar it is the
+   verdict: nothing above "worth trying" is not a recommendation. In a shop
+   a verdict of "unknown" usually means the CATALOGUE knows nothing about
+   the bottle, not that the shelf has no use for it - measured on a
+   photographed store shelf, 7 of 8 bottles scored 0 with no taste on
+   record - so a bottle that answers one of the reasons to buy is worth
+   naming, and one that answers none and scores nothing is not. The reasons
+   themselves come back on the pick, because a ranking nobody can see is a
+   ranking nobody can disagree with. */
+/* ONE BOTTLE THE READER SAW, judged: null where it is not a thing to put in
+   front of anybody - already on the shelf, read with low confidence, never
+   offered, owned, or blocked on taste - and otherwise everything the order
+   below needs. Its own door because readPick lays the answer out and this
+   decides it (rule 30), and because the same question is asked of a bar and
+   a shop with only the judging door between them. */
+L.readRow = function (it, ctx) {
+  const { catalog, bottles, axes, prof, found, offerAll, buying,
+    flights, wish, ownNames } = ctx;
+  const nm = String((it && it.name) || '').trim();
+  if (!nm) return;
+  /* OR WHOLLY INSIDE ONE. L.nameOverlap is symmetric, so the short read
+     "Blanton's" scored 0.50 against the owned "Blanton's Gold" and came
+     through as a discovery to a man with six of them. */
+  if (ownNames.some(o => L.nameOverlap(nm, o) >= 0.8
+    || L.nameInside(nm, o))) return;
+  /* A bottle already on the shelf (above) is never the pick: the point of
+     a back bar is what you cannot pour at home. A LOW-CONFIDENCE READ is
+     never the pick either: shelf.gs says a low read is worth listing,
+     not stating as fact. */
+  if (it.sure === 'low') return;
+  /* NOT EVERY BOTTLE ON A BAR IS ONE TO RECOMMEND. Asked of what the
+     reader SAW - a gin says so in its sub whatever it is called - and of
+     what the catalog knows, and of the name, which is the only one of the
+     three that reaches a bottle the app has never met. A back bar is full
+     of those, and one of them was Crown Royal Apple.
+     L.neverOffer is the one question; do not write a second. */
+  const got = (found || {})[nm] || null;
+  const facts0 = Object.assign(L.offerFacts(nm, catalog) || {}, got || {});
+  if (L.neverOffer({ sub: (it && it.sub) || facts0.sub, name: nm },
+    false, offerAll)) return;
+  /* L.wouldILike, NOT judgeListing. At a BAR the shop's reasoning is upside
+     down: a house you own three of is a glass spent on something you
+     could have poured at home. */
+  const judged = buying
+    ? L.judgeListing(Object.assign({}, facts0, got || {}), nm,
+      catalog || {}, bottles || [], axes || [], prof)
+    : L.wouldILike(nm, catalog || {}, bottles || [],
+      axes || [], got, prof);
+  if (!judged || judged.verdict === 'you own this') return;
+  if (L.tasteBlocks(judged.taste, prof)) return;
+  const rank = buying
+    ? ({ 'for you': 3, 'worth a look': 2 }[judged.verdict] || 1)
+    : ({ 'order it': 3, 'worth trying': 2 }[judged.verdict] || 1);
+  /* THE TIEBREAK IS FAMILIARITY, INVERTED. The shop's score measures how
+     LIKE the shelf a bottle is, so at a bar the lowest wins: least like
+     what you can already pour. */
+  const shopScore = (L.judgeListing(
+    L.offerFacts(nm, catalog || {}) || {}, nm, catalog || {},
+    bottles || [], axes || []) || {}).score || 0;
+  /* WHAT THE APP CAN KNOW ABOUT A BOTTLE IT HAS NEVER MET: the age in
+     its name. Out here the catalog usually has nothing (BZ: the
+     recommendation should get the better bottle). */
+  const years = Number((facts0 || {}).age) || L.ageFromName(nm);
+  const buy = buying
+    ? L.buyReasons(L.readCand(nm, it, facts0), catalog || {},
+      bottles || [], flights || [], axes || [], prof, wish || [],
+      judged.taste)
+    : { lift: 0, says: [] };
+  return { name: nm, score: rank, familiar: shopScore, years: years,
+                lift: buy.lift, buySays: buy.says,
+                taste: judged.taste,
+                /* WHAT THE READER SAW: the only handle on a bottle
+                   the catalogue has never met, which is most picks. */
+                sub: (it && it.sub) || facts0.sub, fin: facts0.fin,
+                adds: L.houseInterest(nm, catalog || {}, bottles || []),
+                why: judged.why || '', verdict: judged.verdict };
+};
+
+L.readPick = function (seen, catalog, bottles, axes, prof, found, offerAll,
+                       where, flights, wish) {
   const items = ((seen || {}).items) || [];
   if (!items.length) return null;
+  const buying = L.readWhere(where).shop;
   const held = L.ownedCounts(bottles || []);
   const ownNames = Object.keys(catalog || {}).filter(k => held[k])
     .map(k => String((catalog[k] || {}).name || ''));
   const scored = [];
+  const ctx = { catalog: catalog || {}, bottles: bottles || [],
+    axes: axes || [], prof: prof, found: found || {},
+    offerAll: offerAll, buying: buying, flights: flights || [],
+    wish: wish || [], ownNames: ownNames };
   items.forEach(it => {
-    const nm = String((it && it.name) || '').trim();
-    if (!nm) return;
-    /* OR WHOLLY INSIDE ONE. L.nameOverlap is symmetric, so the short read
-       "Blanton's" scored 0.50 against the owned "Blanton's Gold" and came
-       through as a discovery to a man with six of them. */
-    if (ownNames.some(o => L.nameOverlap(nm, o) >= 0.8
-      || L.nameInside(nm, o))) return;
-    /* A bottle already on the shelf (above) is never the pick: the point of
-       a back bar is what you cannot pour at home. A LOW-CONFIDENCE READ is
-       never the pick either: shelf.gs says a low read is worth listing,
-       not stating as fact. */
-    if (it.sure === 'low') return;
-    /* NOT EVERY BOTTLE ON A BAR IS ONE TO RECOMMEND. Asked of what the
-       reader SAW - a gin says so in its sub whatever it is called - and of
-       what the catalog knows, and of the name, which is the only one of the
-       three that reaches a bottle the app has never met. A back bar is full
-       of those, and one of them was Crown Royal Apple.
-       L.neverOffer is the one question; do not write a second. */
-    const got = (found || {})[nm] || null;
-    const facts0 = Object.assign(L.offerFacts(nm, catalog) || {}, got || {});
-    if (L.neverOffer({ sub: (it && it.sub) || facts0.sub, name: nm },
-      false, offerAll)) return;
-    /* L.wouldILike, NOT judgeListing. At a BAR the shop's reasoning is upside
-       down: a house you own three of is a glass spent on something you
-       could have poured at home. */
-    const judged = L.wouldILike(nm, catalog || {}, bottles || [],
-      axes || [], got, prof);
-    if (!judged || judged.verdict === 'you own this') return;
-    if (L.tasteBlocks(judged.taste, prof)) return;
-    const rank = { 'order it': 3, 'worth trying': 2 }[judged.verdict] || 1;
-    /* THE TIEBREAK IS FAMILIARITY, INVERTED. The shop's score measures how
-       LIKE the shelf a bottle is, so at a bar the lowest wins: least like
-       what you can already pour. */
-    const shopScore = (L.judgeListing(
-      L.offerFacts(nm, catalog || {}) || {}, nm, catalog || {},
-      bottles || [], axes || []) || {}).score || 0;
-    /* WHAT THE APP CAN KNOW ABOUT A BOTTLE IT HAS NEVER MET: the age in
-       its name. Out here the catalog usually has nothing (BZ: the
-       recommendation should get the better bottle). */
-    const years = Number((facts0 || {}).age) || L.ageFromName(nm);
-    scored.push({ name: nm, score: rank, familiar: shopScore, years: years,
-                  taste: judged.taste,
-                  /* WHAT THE READER SAW: the only handle on a bottle
-                     the catalogue has never met, which is most picks. */
-                  sub: (it && it.sub) || facts0.sub, fin: facts0.fin,
-                  adds: L.houseInterest(nm, catalog || {}, bottles || []),
-                  why: judged.why || '', verdict: judged.verdict });
+    const row = L.readRow(it, ctx);
+    if (row) scored.push(row);
   });
   if (!scored.length) return null;
   /* WHAT IT ADDS FIRST, then verdict, then the OLDER bottle, then least like
@@ -26371,10 +26520,11 @@ L.readPick = function (seen, catalog, bottles, axes, prof, found, offerAll) {
      does not already give him is not a reason to cross a room. It ranks last
      rather than being struck out - "blanton is not fales, it is just less
      interesting" - so a bar of nothing else still answers. */
-  scored.sort((a, b) => b.adds - a.adds
-    || b.score - a.score
+  scored.sort((a, b) => (buying
+    ? (b.lift - a.lift || b.score - a.score || b.familiar - a.familiar)
+    : (b.adds - a.adds || b.score - a.score))
     || b.years - a.years
-    || a.familiar - b.familiar
+    || (buying ? 0 : a.familiar - b.familiar)
     || a.name.localeCompare(b.name));
   /* THE PROSE NAMES THE PICK WHEN IT NAMES ONE. The take is written by the
      thing that looked at the photograph; the scoring below decides who is
@@ -26390,7 +26540,9 @@ L.readPick = function (seen, catalog, bottles, axes, prof, found, offerAll) {
      has no opinion about says so rather than crowning whichever came
      first. The prose's own choice is exempt - it has looked at the bottles
      and said so in words, which outranks the shelf having no opinion. */
-  if (top.score < 2 && !byProse) return null;
+  if (buying
+    ? (!top.lift && top.score < 2 && !byProse)
+    : (top.score < 2 && !byProse)) return null;
   return {
     name: top.name,
     why: top.why,
@@ -26399,6 +26551,7 @@ L.readPick = function (seen, catalog, bottles, axes, prof, found, offerAll) {
        fit"), so the card carries both halves rather than arguing from
        novelty alone. */
     taste: L.pickTaste(top, prof),
+    buySays: top.buySays || [],
     outOf: scored.length,
     shortlist: L.pickShortlist(top, scored, found),
     /* A runner-up only when it shares the top verdict: a second name is
@@ -56506,11 +56659,14 @@ function renderTasteShape(box) {
      is four steps behind a toggle and not where anybody looks. */
   const fpFold = el('details');
   fpFold.style.marginTop = '9px';
-  /* NAMED THE WAY HE ASKED FOR IT ("Still don't see the
-     fingerprint"). It was labelled "The same thing in numbers", which describes it
-     accurately and is not the word anybody would look for - he asked for a
-     fingerprint three times and then went looking for one. */
-  fpFold.appendChild(el('summary', 'rs', 'Your shelf’s fingerprint'));
+  /* NAMED THE WAY HE ASKED FOR IT ("Still don't see the fingerprint",
+     then "We should use the word Bottleprint in place of fingerprint").
+     It was labelled "The same thing in numbers", which describes it
+     accurately and is not the word anybody would look for - he asked for
+     it three times and then went looking for one. The app's word is
+     Bottleprint now; fingerprint survives only as the name of the engine
+     doors that compute it. */
+  fpFold.appendChild(el('summary', 'rs', 'Your shelf’s Bottleprint'));
   /* WHAT IT IS FOR, which the numbers cannot say. The radar
      above is about the PERSON - what you say you prefer against what you have
      collected, and the gap between them. This is the shelf as a yardstick, and
@@ -58302,7 +58458,7 @@ function renderShop() {
       top.appendChild(pb);
     }
     if (AWAY.result) {
-      const rb = awayResultBox(AWAY.result);
+      const rb = awayResultBox(AWAY.result, 'shop');
       top.appendChild(rb);
       readShown = true;
       /* Only when just arrived: a redraw should not blink at you. */
@@ -62462,7 +62618,8 @@ function awayLookingCard() {
     card.appendChild(pb);
   }
   if (AWAY.result) {
-    const rb2 = awayResultBox(AWAY.result);
+    /* OUT AND TASTE: a back bar, where you pour one rather than buy it. */
+    const rb2 = awayResultBox(AWAY.result, 'bar');
     card.appendChild(rb2);
     if (AWAY.fresh) { AWAY.fresh = false; revealRows(rb2); }
   }
@@ -62622,7 +62779,24 @@ async function detailTheShortlist() {
 }
 
 
-function awayResultBox(r) {
+/* ONE NAME, INTO THE BOX THE SHOP SCREEN ALREADY HAS. It does not spend a
+   lookup: twelve rows would be twelve service calls, and Look it up, Add to
+   wishlist and I bought it are all sitting under that box already. */
+function shopConsider(name) {
+  const box = document.getElementById('shopQ');
+  if (!box) return;
+  S.shopMode = 'store';
+  box.value = name;
+  renderShop();
+  box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  toast(name + ' \u2014 look it up, wishlist it or record it below');
+}
+
+/* `where` is the screen saying what you can do with a bottle standing
+   there - 'bar' for Out and Taste, 'shop' for Shopping in a store. The
+   words and the reasoning both follow it, through L.readWhere, so neither
+   screen spells out an answer of its own (30d). */
+function awayResultBox(r, where) {
   const box = el('div');
   box.style.marginTop = '12px';
 
@@ -62633,13 +62807,20 @@ function awayResultBox(r) {
      his favourites and his A/B answers (shelfProfileNow). */
   const pick = L.readPick(r, S.catalog, S.bottles,
     L.shelfAxes ? shelfAxesNow() : [], shelfProfileNow(), AWAY.found,
-    S.offerAll);
+    S.offerAll, where, allFlights(), S.wish);
   if (pick) {
     const pc = el('div', 'sheet portrait');
     pc.style.margin = '0 0 10px';
-    pc.appendChild(el('div', 'rs', 'IF YOU POUR ONE'));
+    pc.appendChild(el('div', 'rs', L.readWhere(where).head));
     pc.appendChild(el('div', 'porttitle', pick.name));
-    if (pick.why) pc.appendChild(el('div', 'portwhy', pick.why));
+    /* ONE ANSWER TO "WHY THIS ONE". In a shop the counted reasons ARE the
+       answer, and L.judgeListing's own sentence beside them is a second one
+       - which read "No house, wood or style you drink points at it." above
+       "Why: it makes a comparison possible". It still speaks where nothing
+       was counted. */
+    const why = (pick.buySays || []).length
+      ? 'Why: ' + L.andList(pick.buySays) + '.' : pick.why;
+    if (why) pc.appendChild(el('div', 'portwhy', why));
     if (pick.taste) pc.appendChild(el('div', 'src', pick.taste));
     if (pick.also) {
       pc.appendChild(el('div', 'src',
@@ -62666,7 +62847,7 @@ function awayResultBox(r) {
      is a feature nobody finds. */
   const hint = el('div', 'src');
   hint.style.marginTop = '2px';
-  hint.textContent = 'Tap one to put it in the pour below.';
+  hint.textContent = L.readWhere(where).tapSay;
   box.appendChild(hint);
 
   const shown = AWAY.all ? r.items : r.items.slice(0, 12);
@@ -62695,6 +62876,8 @@ function awayResultBox(r) {
        recording reads controls that only exist in renderAway's scope, and a
        copy here would be a second answer to one question. */
     row.onclick = () => {
+      /* THE BOX YOU WERE GOING TO TYPE INTO WHERE YOU ARE STANDING. */
+      if (L.readWhere(where).shop) { shopConsider(it.name); return; }
       const w = document.querySelector('#awayBody .searchrow .field');
       if (!w) return;
       const have = w.value.trim();
@@ -73713,7 +73896,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.4</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.5</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

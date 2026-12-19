@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,075 assertions
+node killer-bs-test.js    # 10,090 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 179 wiring checks, incl. rules copied twice
+node consistency.js       # 180 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -1805,7 +1805,7 @@ and offered no way back.
   `go`, so the recorder named `go` out in the function body was shadowed
   inside the openModal callback and the handler called a DOM node as a
   function - **every pour in the app died on "Something went wrong"**. It
-  survived `lint.js` and all 179 wiring checks, and was found only because
+  survived `lint.js` and all 180 wiring checks, and was found only because
   the new pass ANSWERS the sheet rather than stopping at "it asked". A check
   that stops at the question cannot see the answer.
 - **AN EVENING OUT IS ONE RECORD, NOT ONE PER GLASS.** `L.tastingRecord`
@@ -1857,6 +1857,73 @@ and offered no way back.
 - **COOPER IS LEFT AS HE IS** (*"Leave him for now"*). His pour passes no
   room, so a glass poured in his thread names nobody even with people in
   the room. Known and deliberate.
+
+**THE SHOP SCREEN GAVE BACK-BAR ADVICE, IN A STORE** (2026-12-19, *"Wrong
+Shop advice"*, then *"Correct for Out/Taste"*). One photographed-shelf card
+is drawn on Shop, where the only thing you can do with a bottle is buy it,
+and on Out and Taste, where the only thing you can do is pour one - and it
+was written for the bar. A store shelf came back **IF YOU POUR ONE** over
+*"the best reason to have it here rather than buy a bottle of it"*: advice
+for a thing you cannot do there.
+
+- **THE WORDS WERE THE SMALL HALF.** `L.wouldILike` is bar-shaped on
+  purpose - its own comment says *"NOVELTY IS THE VIRTUE AT A BAR, and the
+  shop's reasoning is upside down here"* - so the ranking put LEAST like
+  your shelf first and the verdicts read *order it* and *worth a pour, not a
+  bottle*. In a shop every one of those is backwards.
+- **AND THE ROWS UNDER IT WERE DEAD CONTROLS.** Each one writes the name
+  into the Out screen's pour box, which `renderShop` has not got, so all
+  twelve returned silently - under a sentence reading *"Tap one to put it in
+  the pour below."* A control that does nothing beneath an instruction to
+  use it. They go to the Shop box now, through `shopConsider`.
+- **`L.READ_WHERE` IS THE PLACE AND `L.readWhere` THE ONE DOOR THAT READS
+  IT** - the heading, whether it is a shop, and where a tapped row goes. A
+  caller that says nothing still gets the bar, which is right for the two
+  screens that said nothing before this and wrong for one that forgets, so
+  `consistency.js` holds both call sites by name: dropping the argument
+  restores the whole fault silently and reds that check in the fault's own
+  words.
+- **A SHOP IS NOT A BAR TURNED ROUND, it is the app's ORDINARY reasoning.**
+  `L.judgeListing` is the door every other shop surface already asks, so the
+  verdict, the words and the order are that door's answer rather than a
+  second opinion about buying (30d).
+- **AND THE REASONS TO BUY ARE SEVERAL, EACH AN EXISTING DOOR** (*"Not
+  having is one reason to buy"*, *"Likely to like is also a reason"*, *"As
+  is house you know, on your wish list or makes a flight."*). `L.buyReasons`
+  reads `L.fitTwoWays` - which already answers a house you know, ground you
+  do not cover, a flight it completes and a comparison it makes possible -
+  plus the palate and `L.onWishlist`. **IT COUNTS RATHER THAN WEIGHS**,
+  because the weights would be invented: nothing here says a flight is worth
+  two wishlists. A bottle answering three is a better buy than one answering
+  one, which is as much as can honestly be claimed.
+- **RARITY AND COST ARE REASONS AND ARE NOT IN IT** (*"Rarity and cost also
+  play in but we don't have the right canon yet"*). A reason that fires for
+  some bottles and is silent for the rest ranks the shelf by what is
+  recorded rather than by what is true. They join when there is canon.
+- **`readPick` NEVER PASSED FLIGHTS**, so *"it completes a flight"* could
+  not have been a reason there however the ranking was written - a fact the
+  app cannot read is not a fact it can act on.
+- **AND THE FLOOR HAD TO ASK THE PLACE'S OWN QUESTION.** At a bar nothing
+  above *worth trying* is a recommendation. In a shop an *unknown* verdict
+  usually means the CATALOGUE knows nothing about the bottle, not that the
+  shelf has no use for it: measured on a photographed store shelf, **7 of 8
+  bottles scored 0 with no taste on record**. Leaving the bar's floor in
+  place made the card vanish entirely - so a bottle answering one reason is
+  worth naming, and one answering none and scoring nothing is not.
+- **TWO TASTE DOORS DISAGREED ON ONE CARD.** The first run printed *"Nothing
+  known about how this one tastes"* directly above *"it reads like what you
+  go back to"*, because `fitTwoWays` works out a taste of its own and the
+  card's sentence comes from `judgeListing`'s. The score the card is about
+  to print is handed in instead (30d). `L.judgeListing`'s own sentence went
+  the same way: beside the counted reasons it was a second answer to one
+  question, and read *"No house, wood or style you drink points at it."*
+  above *"Why: it makes a comparison possible."*
+- **AND THE WORD IS BOTTLEPRINT** (2026-12-19, *"We should use the word
+  Bottleprint in place of fingerprint"*). Measured before touching anything:
+  of 40 uses in the app the reader meets **three** - the App use term, its
+  definition and the fold on Home. The rest are engine door names
+  (`L.shelfFingerprint`, `L.fingerprintPicks`) and comments, and renaming
+  those is risk for nothing.
 
 **PRESS POUR, CLOSE THE WINDOW, AND THE POUR STOOD ANYWAY** (2026-12-18,
 *"If I press pour but then X the window it still logs"*, then *"And skip

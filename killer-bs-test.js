@@ -11298,6 +11298,72 @@ const bare = { k: 'c', name: 'C' };
   eq('and the join is capped too',
     L.pourNoteJoin('x'.repeat(200), 'y'.repeat(200)).length, L.POUR_NOTE_MAX);
 
+  /* A PHOTOGRAPHED SHELF MEANS TWO DIFFERENT THINGS. In a shop the only
+     thing you can do with a bottle is buy it, and on Out or Taste the only
+     thing you can do is pour one - so one card was telling a man standing
+     in a store that a bottle was "the best reason to have it here rather
+     than buy a bottle of it". */
+  eq('a read in a shop is answered as something to buy',
+    L.readWhere('shop').head, 'IF YOU BUY ONE');
+  eq('and at a bar as something to pour',
+    L.readWhere('bar').head, 'IF YOU POUR ONE');
+  eq('a place nobody named reads as the bar, which is where this began',
+    L.readWhere().head === 'IF YOU POUR ONE'
+      && L.readWhere('nowhere').shop === false, true);
+  eq('and only the shop is a place you buy in',
+    L.readWhere('shop').shop, true);
+  eq('each place says where a tapped row goes, and they differ',
+    !!L.readWhere('bar').tapSay && !!L.readWhere('shop').tapSay
+      && L.readWhere('bar').tapSay !== L.readWhere('shop').tapSay, true);
+
+  /* WHAT THE PHOTOGRAPH SAW BEATS WHAT THE CATALOGUE HOLDS, because out
+     here the catalogue usually holds nothing. */
+  eq('a read bottle carries the type the reader saw',
+    L.readCand('Ardbeg Ten', { sub: 'scotch' }, { sub: 'bourbon' }).sub,
+    'scotch');
+  eq('and falls back to what the catalogue knows',
+    L.readCand('Ardbeg Ten', {}, { sub: 'bourbon' }).sub, 'bourbon');
+  eq('and keeps the name it was read under',
+    L.readCand('Ardbeg Ten', {}, {}).name, 'Ardbeg Ten');
+
+  /* WHY YOU WOULD BUY ONE: every reason is an existing door answering the
+     question it already owns, and they are COUNTED rather than weighed -
+     there is nothing here that says a flight is worth two wishlists. */
+  {
+    const bcat = { a: { k: 'a', name: 'Ardbeg Ten', sub: 'scotch',
+      dist: 'Ardbeg', proof: 92 } };
+    /* A REAL PROFILE, because every door this walks through reads one. */
+    const bprof = L.tasteProfile(bcat, [], {});
+    const bnone = L.buyReasons({ name: 'Ardbeg Ten', sub: 'scotch' },
+      bcat, [], [], [], bprof, [], null);
+    eq('every reason a read bottle gives is one it counted',
+      bnone.lift, bnone.ids.length);
+    const bwish = L.buyReasons({ name: 'Ardbeg Ten', sub: 'scotch' },
+      bcat, [], [], [], bprof, [{ name: 'Ardbeg Ten' }], null);
+    eq('a bottle on the wishlist counts that as a reason',
+      bwish.ids.indexOf('wish') >= 0 && bwish.lift > bnone.lift, true);
+    eq('and every reason it gives has words to say',
+      bwish.says.length === bwish.ids.length
+        && bwish.says.every(w => typeof w === 'string' && w.length > 0),
+      true);
+    /* A BOTTLE NOTHING IS KNOWN OF IS NOT ONE YOU ARE LIKELY TO LIKE: the
+       taste score is handed in rather than read a second time, because the
+       first version printed "Nothing known about how this one tastes"
+       directly above "it reads like what you go back to". */
+    eq('an unknown taste is not a reason to buy',
+      L.buyReasons({ name: 'Ardbeg Ten' }, bcat, [], [], [], bprof, [], null)
+        .ids.indexOf('taste') >= 0, false);
+    eq('and a taste it would go back to is',
+      L.buyReasons({ name: 'Ardbeg Ten' }, bcat, [], [], [], bprof, [], 1)
+        .ids.indexOf('taste') >= 0, true);
+    eq('and a bottle already owned is no reason at all',
+      L.buyReasons({ name: 'Ardbeg Ten' }, bcat,
+        [{ k: 'a', status: 'open' }], [], [], bprof, [{ name: 'Ardbeg Ten' }],
+        1).lift, 0);
+    eq('and the reasons it can give are the ones it declares',
+      bwish.ids.every(id => L.BUY_REASONS.some(r => r[0] === id)), true);
+  }
+
   /* A FAVOURITE TITLE IS A NAME, NOT A POSITION, because the round is
      rebuilt from what the shelf earns and an index drifts onto a different
      name the moment a bottle lands. */

@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1340 |
-| tables | 284 |
-| carrying a stated purpose | 1591 |
+| functions | 1344 |
+| tables | 286 |
+| carrying a stated purpose | 1594 |
 
 ## Tables
 
@@ -40,6 +40,7 @@ QUESTION, not the name you were going to use.
 - **`L.BOTTLE_STATES`** — THE THREE STATES A BOTTLE CAN BE IN, and setting ONE bottle to one of
 - **`L.BRAND_SAME`** — SPELLINGS BZ HAS RULED ARE ONE BRAND
 - **`L.BULK_VIEWS`** — THROUGH THE SHELF'S OWN DOOR, which is L.shelfIndex
+- **`L.BUY_REASONS`** — IT COUNTS RATHER THAN WEIGHS because the weights would be invented
 - **`L.BUY_WHYS`** — WHY: only what the app cannot work out. Coming off the wishlist or
 - **`L.CANDIDATE_FIELDS`** — BZ'S EIGHT in his order, less brand and name, which are the row's title.
 - **`L.CANON`** — IN THE ENGINE RATHER THAN A canon.json
@@ -215,6 +216,7 @@ QUESTION, not the name you were going to use.
 - **`L.QUIZ_PROMPTS`** — AND A QUESTION IS A QUESTION, not a paragraph with buttons under it
 - **`L.QUIZ_SKIP`** — A CATCH-ALL IS NOT AN ANSWER
 - **`L.QUIZ_TRICKS`** — Every one of these is checkable, and several contradict what a confident
+- **`L.READ_WHERE`** — _no comment above it_
 - **`L.RECAP_REFUSED_SAY`** — What to say about a write-up that claimed something it was never told.
 - **`L.RECAP_SPANS`** — The stretches a write-up can cover
 - **`L.RECEIPT_HEADERS`** — The column names a receipt or order file may use for each field.
@@ -421,6 +423,7 @@ QUESTION, not the name you were going to use.
 - **`L.bulkStatus`** — Moves every bottle of many bottlings at once, counting what changed
 - **`L.bulkView`** — THROUGH THE SHELF'S OWN DOOR, which is L.shelfIndex
 - **`L.buryKey`** — Writing a grave
+- **`L.buyReasons`** — _no comment above it_
 - **`L.buyVsDrink`** — What you BUY against what you DRINK
 - **`L.buyWhys`** — The reasons picked for a purchase, kept to the ones the app offers.
 - **`L.byAvailability`** — then unvouched
@@ -1272,15 +1275,18 @@ QUESTION, not the name you were going to use.
 - **`L.reachable`** — How much of a population a shelf has actually met - and nothing where
 - **`L.readBackup`** — rather than half-applied.
 - **`L.readBottle`** — A bottle added from a label read, carrying the fill if one was seen.
+- **`L.readCand`** — ONE READ BOTTLE AS A CANDIDATE
 - **`L.readFailSays`** — Why a photograph was not read, without sending somebody to retake a
 - **`L.readNumber`** — A number as a person or a spreadsheet actually writes it.
-- **`L.readPick`** — `found` IS WHAT THE SERVICE SAID about particular bottles, keyed by the
+- **`L.readPick`** — _no comment above it_
 - **`L.readProof`** — certainly an ABV, and doubling it is the only sensible reading.
+- **`L.readRow`** — ONE BOTTLE THE READER SAW, judged
 - **`L.readRowSay`** — WHAT ONE ROW OF A SHELF READ SAYS ABOUT ITSELF
 - **`L.readSaying`** — WHAT TO SAY WHILE A PHOTOGRAPH IS BEING READ, named for what is being
 - **`L.readShelfQuestion`** — What a typed question asks of a shelf
 - **`L.readShopText`** — usually gives one of them.
 - **`L.readSub`** — The category a written value means, by the whole value and then by a
+- **`L.readWhere`** — The one place that says what a read's answer is called.
 - **`L.recap`** — What a stretch of the log held
 - **`L.recapLine`** — A stretch of the log in one line of counts.
 - **`L.recapLive`** — The window to read when the chosen one is not awake - the widest that is.

@@ -5256,6 +5256,49 @@ check('no fixed svg id is emitted by a repeated drawing',
         : []);
   }
 
+  /* A PHOTOGRAPHED SHELF MEANS TWO DIFFERENT THINGS, AND THE SCREEN IS THE
+     ONLY THING THAT KNOWS WHICH. One card is drawn on Shop, where the only
+     thing you can do with a bottle is buy it, and on Out and Taste, where
+     the only thing you can do is pour one - and it was written for the bar,
+     so a store shelf came back "IF YOU POUR ONE ... the best reason to have
+     it here rather than buy a bottle of it" ("Wrong Shop advice", "Correct
+     for Out/Taste"). The engine turns on that one argument: the judging
+     door, the order, the heading and where a tapped row goes. Both call
+     sites are SCREEN code, which the suite cannot see (rule 30), and
+     dropping the argument restores the whole fault silently - readWhere
+     falls back to the bar, which is right for a caller that says nothing
+     and wrong for the one that forgot. */
+  {
+    const bodies = fnBodies(src, /function (renderShop|awayLookingCard)\s*\(/);
+    const want = { renderShop: 'shop', awayLookingCard: 'bar' };
+    const said = [];
+    Object.keys(want).forEach(fn => {
+      const body = bodies[fn] || '';
+      if (!body) {
+        said.push('consistency.js cannot find ' + fn + ' \u2014 it was '
+          + 'renamed, and nothing now says which place its read is in');
+        return;
+      }
+      const m = /awayResultBox\(([^)]*)\)/.exec(body);
+      if (!m) {
+        said.push(fn + ' no longer draws the read\'s result');
+        return;
+      }
+      const arg = (m[1].split(',')[1] || '').trim().replace(/['"]/g, '');
+      if (arg !== want[fn]) {
+        said.push(fn + ' draws the shelf read as \''
+          + (arg || 'nothing, which reads as a bar')
+          + '\' where it is \'' + want[fn] + '\' \u2014 '
+          + (want[fn] === 'shop'
+            ? 'a store shelf would be answered with which one to POUR, and '
+              + 'every row would tap into a pour box that screen has not got'
+            : 'a back bar would be answered with which one to BUY'));
+      }
+    });
+    check('a photographed shelf is answered for the place you are in', said);
+  }
+
+
   /* AND WHAT A DEVICE PUBLISHES ABOUT ITSELF. diagnostics/$uid carried a
      read rule and a write rule and NOTHING ELSE - the same class as
      view/$uid and the lineup's published rows, and the last node in it that
