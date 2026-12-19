@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.3  Build 2026-12-18 10:29 PM ET
+     Version : v2.11.4  Build 2026-12-18 11:02 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.4  2026-12-18  Press Pour, close the window, and the pour stood anyway.
 // v2.11.3  2026-12-18  Every pour control in the app now works the same way, and three of them did not.
 // v2.11.2  2026-12-18  A failed ask is no longer drawn as an empty world.
 // v2.11.1  2026-12-18  The buddy lights no longer go red after a build.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.97  2026-12-18  An empty stretch is described once, a stalled sign-in no longer says where your shelf lives, and the guest picker counts what it counts.
 // v2.10.96  2026-12-18  The cask is matched by family, and two screens stopped saying what is not so.
 // v2.10.95  2026-12-18  Four screens said something that was not so, and three of them were a number counted through the wrong door.
-// v2.10.94  2026-12-18  A verdict counts wherever it was made, which is what the shelf check never asked.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4364,8 +4364,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.3';
-const BUILD_TIME  = '2026-12-18 10:29 PM ET';
+const APP_VERSION = '2.11.4';
+const BUILD_TIME  = '2026-12-18 11:02 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -49314,7 +49314,10 @@ function pourAway(k, o) {
   /* AND ASK WHAT YOU MADE OF IT, which only the Out screen used to do - so
      the same pour asked or said nothing depending on which control wrote
      it. askAfterAway is the away half of askAfterPour. */
-  if (!o.quiet) askAfterPour(entry, o);
+  /* THE WHOLE EVENING, because an away pour may write several glasses and
+     one of them is not what somebody means to take back. */
+  if (!o.quiet) askAfterPour(entry, Object.assign({}, o,
+    { undo: made, sent: sent }));
   return entry;
 }
 
@@ -49388,7 +49391,8 @@ function pourNow(k, opts) {
   // the verdict in his own thread, and a modal thrown over a conversation at
   // the moment he says the pour is logged is exactly what stopped it being one
   //.
-  if (!o.quiet) askAfterPour(entry, o);
+  if (!o.quiet) askAfterPour(entry, Object.assign({}, o,
+    { undo: entry, sent: sent }));
   /* The entry, for a caller that means to write a verdict onto it. */
   return entry;
 }
@@ -49528,14 +49532,14 @@ function askAfterPour(entry, o) {
   }
   openModal(L.SCORE_ASK, m => {
     m.appendChild(el('div', 'sub', nm + (place ? ' \u00b7 ' + place : '')));
+    /* RATING AND NOTE ARE BOTH OPTIONAL ("Ratings and notes are optional").
+       Log takes whatever was given, or nothing at all - nobody is made to
+       have an opinion about a glass to get it into the log. */
     let rung = null;
-    /* THE RUNGS WRITE THEMSELVES, which is what scoreRow has always done -
-       so a rating given and the sheet then dismissed is still kept. It no
-       longer closes the sheet, because the note is the other half of the
-       question and closing on the first answer is what made them
-       alternatives. */
+    /* THE RUNGS WRITE THEMSELVES, which is what scoreRow has always done,
+       so Cancel has to take the score back as well as the pour. */
     m.appendChild(scoreRow(key, v => { rung = v; }));
-    const wrap = el('label', null, 'A line about tonight');
+    const wrap = el('label', null, 'A line about tonight (optional)');
     wrap.style.marginTop = '10px';
     const note = document.createElement('textarea');
     note.className = 'field';
@@ -49544,9 +49548,23 @@ function askAfterPour(entry, o) {
     note.placeholder = 'What it was like, in your own words';
     wrap.appendChild(note);
     m.appendChild(wrap);
-    const save = el('button', 'btn wide btn-gold', 'Save');
-    save.style.marginTop = '11px';
-    save.onclick = () => {
+    const cancel = () => {
+      /* THROUGH clearScore, the one door that takes a score back (30d): it
+         STAMPS rather than deletes, because `scores` is in SYNC_MERGE and a
+         removed key comes straight back from the other device. Spelling the
+         clear out here was tried and reverted - L.scoreClear answers null
+         for a key holding no score, and assigning that to S.scores empties
+         every score in the app. That is unreachable from here, since
+         pressing the marked rung passes null back and leaves `rung` null,
+         so the mutant does not fire; the door is still the door. */
+      if (rung !== null) clearScore(key);
+      undoPour(opt.undo || entry, opt.sent || null, opt.after);
+    };
+    const log = el('button', 'btn wide btn-gold', 'Log');
+    log.style.marginTop = '11px';
+    log.onclick = () => {
+      /* SETTLED BY ITS OWN BUTTON, so closing does not then cancel it. */
+      _modalDismiss = null;
       const said = L.pourNoteText(note.value);
       if (said) {
         if (p) {
@@ -49571,18 +49589,18 @@ function askAfterPour(entry, o) {
       toast(rung !== null ? L.scoreToast(rung, said ? 'Noted' : 'Logged')
         : said ? 'Noted' : 'Logged');
     };
-    m.appendChild(save);
-    /* THE FULL TASTING NOTE is a different thing - nose, palate and finish,
-       about the whisky rather than tonight - and stays its own sheet. */
-    if (p && (!p.tn || !p.tn.nose)) {
-      const full = el('button', 'btn ghost wide', 'Write a full tasting note');
-      full.style.marginTop = '10px';
-      full.onclick = () => { closeModal(); askForNote(p); };
-      m.appendChild(full);
-    }
-    const skip = el('button', 'btn ghost wide', 'Skip');
-    skip.onclick = closeModal;
-    m.appendChild(skip);
+    m.appendChild(log);
+    const no = el('button', 'btn ghost wide', 'Cancel');
+    no.style.marginTop = '6px';
+    /* closeModal runs the dismissal, which IS the cancel - so this button
+       and the X take one road and cannot drift apart (30d). */
+    no.onclick = closeModal;
+    m.appendChild(no);
+    /* ARMED AFTER THE SHEET IS BUILT: leaving by any road that is not Log
+       means the pour was not meant. The X, Escape and the back gesture all
+       reach closeModal, which is what makes them one answer rather than
+       three behaviours. */
+    _modalDismiss = cancel;
   });
 }
 
@@ -49675,43 +49693,6 @@ function againMark() {
   b.setAttribute('aria-label', 'Write it up again');
   b.style.cssText = 'margin-left:auto;padding:4px 8px';
   return b;
-}
-
-function askForNote(p) {
-  openModal('What did you get?', m => {
-    m.appendChild(el('div', 'sub', p.name
-      + ' has no tasting note yet — a line is plenty.'));
-    const fields = {};
-    ['nose', 'palate', 'finish'].forEach(k => {
-      const wrap = el('label', null, L.titleCase(k));
-      const inp = document.createElement('input');
-      inp.className = 'field';
-      inp.placeholder = k === 'nose' ? 'What it smells like'
-        : k === 'palate' ? 'What it tastes like' : 'What it leaves behind';
-      fields[k] = inp;
-      wrap.appendChild(inp);
-      m.appendChild(wrap);
-    });
-    const save = el('button', 'btn wide btn-gold', 'Save note');
-    save.style.marginTop = '11px';
-    save.onclick = () => {
-      const tn = {};
-      Object.keys(fields).forEach(k => {
-        const v = fields[k].value.trim();
-        if (v) tn[k] = v;
-      });
-      if (!tn.nose && !tn.palate && !tn.finish) { closeModal(); return; }
-      S.edits[p.k] = Object.assign({}, S.edits[p.k],
-        { tn: Object.assign({}, p.tn, tn), tnSrc: 'mine' });
-      save_(); rebuildCatalog();
-      closeModal(); renderShelf(); renderHome();
-      toast('Noted');
-    };
-    m.appendChild(save);
-    const skip = el('button', 'btn ghost wide', 'Not now');
-    skip.onclick = closeModal;
-    m.appendChild(skip);
-  });
 }
 
 /* THE PROFILE CARD, lifted out of renderHome when the shelf’s palate
@@ -66333,6 +66314,10 @@ let _modalReturn = null;
 
 function closeModal(fromBack) {
   const wasOpen = $('#overlay').classList.contains('on');
+  /* TAKEN BEFORE ANYTHING ELSE and cleared at once, or a handler that opens
+     a second sheet would arm itself against that one. */
+  const dismissed = wasOpen ? _modalDismiss : null;
+  _modalDismiss = null;
   $('#overlay').classList.remove('on');
   $('#modal').innerHTML = '';
   const back = _modalReturn;
@@ -66343,6 +66328,9 @@ function closeModal(fromBack) {
       && !/^(INPUT|TEXTAREA|SELECT)$/.test(back.tagName)) {
     try { back.focus({ preventScroll: true }); } catch (e) { /* gone */ }
   }
+  /* BEFORE the nav bookkeeping returns: leaving by the back gesture is
+     still leaving, and a sheet that means "no" has to hear about it. */
+  if (dismissed) dismissed();
   if (!wasOpen || fromBack || _navBack) return;
   const at = _modalDepth;
   setTimeout(() => {
@@ -66375,8 +66363,16 @@ document.addEventListener('focusout', () => {
   }, 60);
 });
 
-function openModal(title, build) {
+/* WHAT TO DO IF THE SHEET IS LEFT RATHER THAN ANSWERED. Every way out of a
+   modal but its own buttons - the X, Escape, the back gesture - ran nothing,
+   so a sheet standing in front of something already written had no way to
+   mean "no". Set by openModal, cleared the moment it fires, and cleared by
+   a sheet that settles itself. */
+let _modalDismiss = null;
+
+function openModal(title, build, onDismiss) {
   const m = $('#modal'); m.innerHTML = '';
+  _modalDismiss = onDismiss || null;
   /* Every modal gets a way out at the TOP, not only at the bottom of long
      lists. Done here so no sheet can be built without one. */
   /* Named for a screen reader, and focus comes back to where it was. */
@@ -73717,7 +73713,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.3</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.4</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

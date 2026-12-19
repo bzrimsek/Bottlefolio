@@ -22,6 +22,107 @@ const ROOM = { nik: { name: 'Nik' }, mo: { name: 'Mo' } };
 
 async function main() {
   const { b, p } = await boot();
+  /* FIRST, BEFORE THE WALK. The walk below pours from real bottles and
+     leaves the shelf it found changed, and a step that changes the state it
+     measures cannot be trusted about it - run after it, this read came back
+     "no Pour control on the shelf". */
+  /* AND A POUR NOT MEANT MUST LEAVE NOTHING BEHIND. "If you press pour, log
+     and cancel are the two options" - so every road out of the sheet that
+     is not Log takes the pour back off the log, the X included, which is
+     what was reported ("If I press pour but then X the window it still
+     logs"). The write happens before the sheet opens, because pouring is
+     one tap by design, so this is the only thing standing between a
+     dismissed sheet and a pour nobody made. */
+  const ways = await p.evaluate(async () => {
+    const ov = document.getElementById('overlay');
+    const md = document.getElementById('modal');
+    if (ov.classList.contains('on')) closeModal();
+    S.guests = {}; GUEST.who = ''; GUEST.others = [];
+    const pourBtn = () => {
+      SHELF.tab = 'list'; S.shelfSub = 'all';
+      show('shelf'); renderShelfTab();
+      const sc = document.querySelector('.screen.on');
+      return [...sc.querySelectorAll('button')]
+        .filter(x => x.getClientRects().length)
+        .find(x => (x.textContent || '').trim() === 'Pour');
+    };
+    const press = word => {
+      const b = [...md.querySelectorAll('button')]
+        .find(x => (x.textContent || '').trim() === word);
+      if (b) b.click();
+      return !!b;
+    };
+    const run = (word, rate) => {
+      const was = S.history.length;
+      const b = pourBtn();
+      if (!b) return { err: 'no Pour control on the shelf' };
+      b.click();
+      const open = ov.classList.contains('on');
+      const during = S.history.length - was;
+      /* A RATING IS WRITTEN BY THE RUNG AS IT IS PRESSED, so cancelling the
+         pour has to take the score back with it. */
+      const k = (S.history[S.history.length - 1] || {}).k;
+      let scored = null;
+      if (rate) {
+        const r = [...md.querySelectorAll('button')]
+          .find(x => /^4 /.test((x.textContent || '').trim()));
+        if (r) { r.click(); scored = L.scoreOf(k, S.scores); }
+      }
+      const found = press(word);
+      return { open: open, during: during, found: found,
+        left: S.history.length - was, scored: scored,
+        after: k ? L.scoreOf(k, S.scores) : null,
+        scoresKept: !!S.scores && typeof S.scores === 'object' };
+    };
+    return { x: run('\u00d7'), cancel: run('Cancel', true),
+      log: run('Log') };
+  });
+  const SAYS = { x: 'the X', cancel: 'Cancel', log: 'Log' };
+  let wayBad = 0;
+  ['x', 'cancel'].forEach(k => {
+    const r = ways[k];
+    if (r.err || !r.open || !r.found || !r.during) {
+      console.log('  \u00b7 not graded: ' + SAYS[k] + ' \u2014 '
+        + (r.err || (!r.open ? 'no sheet opened'
+          : !r.found ? 'the sheet does not offer it'
+          : 'the pour was not written before the sheet, so there is '
+            + 'nothing for it to take back')));
+      wayBad++;
+      return;
+    }
+    if (r.left) {
+      console.log('  \u2716 ' + SAYS[k] + ' left the pour in the log \u2014 '
+        + 'pressing Pour and then leaving the sheet records a pour '
+        + 'nobody made');
+      wayBad++;
+    } else {
+      console.log('  \u2713 ' + SAYS[k] + ' takes the pour back off the log');
+    }
+  });
+  /* AND THE SCORE GOES BACK WITH IT. */
+  const c = ways.cancel;
+  if (c.scored === 4) {
+    if (c.after === null && c.scoresKept) {
+      console.log('  \u2713 a rating given and then cancelled is taken back');
+    } else {
+      console.log('  \u2716 ' + (!c.scoresKept
+        ? 'cancelling emptied every score in the app'
+        : 'cancelling left the rating behind on a pour that was undone'));
+      wayBad++;
+    }
+  } else if (!c.err) {
+    console.log('  \u00b7 not graded: the rating on cancel \u2014 '
+      + 'pressing a rung wrote no score, so there is nothing to take back');
+  }
+  if (!ways.log.err && ways.log.found && ways.log.left === 1) {
+    console.log('  \u2713 Log keeps it');
+  } else {
+    console.log('  \u2716 Log did not keep the pour \u2014 '
+      + (ways.log.err || (!ways.log.found ? 'the sheet does not offer Log'
+        : ways.log.left + ' pour(s) in the log where there should be 1')));
+    wayBad++;
+  }
+
   const rows = [];
   for (const entry of SCREENS) {
     const name = entry[0];
@@ -144,7 +245,7 @@ async function main() {
             box.value = 'Measured note';
             box.dispatchEvent(new Event('input', { bubbles: true }));
             const save = [...sheet.querySelectorAll('button')]
-              .find(b => (b.textContent || '').trim() === 'Save');
+              .find(b => (b.textContent || '').trim() === 'Log');
             if (save) {
               save.click();
               const e2 = S.history[S.history.length - 1];
@@ -244,7 +345,7 @@ async function main() {
     console.log('  \u2716 only ' + graded + ' control(s) reached a pour, '
       + 'under the floor of ' + FLOOR + ' \u2014 this pass proved nothing');
   }
-  if (bad.length + dead.length + noAsk.length + lost.length
+  if (bad.length + dead.length + noAsk.length + lost.length + wayBad
       || graded < FLOOR) process.exit(1);
   await b.close();
 }
