@@ -11298,6 +11298,38 @@ const bare = { k: 'c', name: 'C' };
   eq('and the join is capped too',
     L.pourNoteJoin('x'.repeat(200), 'y'.repeat(200)).length, L.POUR_NOTE_MAX);
 
+  /* WHAT SOMEBODY AGREED TO, AND WHEN. Everything is local until a sign-in,
+     so that press is the one moment where asking means anything - and an
+     acceptance with no version is a record that somebody once agreed to
+     something nobody can name. */
+  eq('nothing agreed to is not an acceptance', L.termsOk({}), false);
+  eq('and neither is a version of nought', L.termsOk({ v: 0 }), false);
+  eq('and neither is nothing at all', L.termsOk(null), false);
+  eq('the current version is an acceptance',
+    L.termsOk({ v: L.TERMS_VERSION }), true);
+  eq('a version from before the current one asks again',
+    L.termsOk({ v: L.TERMS_VERSION - 1 }), false);
+  eq('and a later one stands, because it is not somebody downgrading',
+    L.termsOk({ v: L.TERMS_VERSION + 1 }), true);
+  eq('an acceptance records the version it was given to',
+    L.termsRecord('2026-12-19').v, L.TERMS_VERSION);
+  eq('and the day it was given',
+    L.termsRecord('2026-12-19').at, '2026-12-19');
+  eq('and a day nobody can read becomes today',
+    L.termsRecord('not a date').at, L.todayISO());
+  /* TWO DEVICES, ONE PERSON, ONE ANSWER - and the higher version wins
+     WHOLE, so no record ever pairs one version with the other's date. */
+  eq('the higher version wins a merge',
+    L.termsMerge({ v: 1, at: 'a' }, { v: 2, at: 'b' }), { v: 2, at: 'b' });
+  eq('and it wins from either side',
+    L.termsMerge({ v: 2, at: 'b' }, { v: 1, at: 'a' }), { v: 2, at: 'b' });
+  eq('and a device that has agreed beats one that has not',
+    L.termsMerge({ v: 1, at: 'a' }, {}), { v: 1, at: 'a' });
+  eq('and two that have not agree on nothing',
+    L.termsMerge({}, {}), {});
+  eq('and a merge never manufactures an acceptance',
+    L.termsOk(L.termsMerge({}, {})), false);
+
   /* A PHOTOGRAPHED SHELF MEANS TWO DIFFERENT THINGS. In a shop the only
      thing you can do with a bottle is buy it, and on Out or Taste the only
      thing you can do is pour one - so one card was telling a man standing

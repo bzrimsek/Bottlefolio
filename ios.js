@@ -129,17 +129,43 @@ const serve = (p, dir) => p.route('http://app.local/**', r => {
          appLog puts each one on top. */
       const had = (S.log || []).length;
       b.click();
-      await new Promise(r => setTimeout(r, 500));
+      await new Promise(r => setTimeout(r, 300));
+      /* THE TERMS STAND IN FRONT OF IT ON A FIRST RUN, which is the whole
+         point of them: nothing leaves the device until there is an account.
+         So the journey is two taps, and the SECOND one has to open the
+         popup - WebKit refuses one that is not in a tap, and a sheet
+         between the press and the popup is exactly how that gets broken.
+         Accepting is driven as a real click for that reason. */
+      const sheet = document.getElementById('overlay')
+        .classList.contains('on');
+      const agree = Array.from(document.querySelectorAll('#modal button'))
+        .find(x => /^Agree and sign in$/.test(x.textContent.trim()));
+      if (sheet && agree) {
+        agree.click();
+        await new Promise(r => setTimeout(r, 500));
+      }
+      await new Promise(r => setTimeout(r, 200));
       const now = S.log || [];
-      return { said: now.slice(0, Math.max(0, now.length - had)).join('\n') };
+      return { said: now.slice(0, Math.max(0, now.length - had)).join('\n'),
+        asked: sheet, accepted: !!(sheet && agree),
+        clear: !document.getElementById('overlay').classList.contains('on') };
     });
     if (pressed.noButton) {
       bad('the Sign in button is on Settings when signed out', 'not found');
     } else if (/pressed before the auth sdk was ready/.test(pressed.said)) {
       bad('the first press opens the popup in the tap',
         'it fell back to "press again":\n' + pressed.said);
+    } else if (!pressed.asked) {
+      bad('a first run is asked to accept the terms before signing in',
+        'the sign-in went straight through with nothing accepted');
+    } else if (!pressed.accepted) {
+      bad('the terms sheet offers a way to accept',
+        'it opened with no "Agree and sign in" in it');
+    } else if (!pressed.clear) {
+      bad('accepting closes the sheet before the popup opens',
+        'the overlay was still up');
     } else if (/signing in by popup/.test(pressed.said)) {
-      ok('the first press opens the popup in the tap');
+      ok('a first run accepts the terms and the popup still opens in the tap');
     } else {
       bad('the first press opens the popup in the tap',
         'nothing in the log says a popup was opened:\n' + pressed.said);

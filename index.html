@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.5  Build 2026-12-19 10:04 AM ET
+     Version : v2.11.6  Build 2026-12-19 11:29 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.6  2026-12-19  The policy said four things leave on purpose and a fifth left on its own.
 // v2.11.5  2026-12-19  The Shop screen gave back-bar advice, in a store.
 // v2.11.4  2026-12-18  Press Pour, close the window, and the pour stood anyway.
 // v2.11.3  2026-12-18  Every pour control in the app now works the same way, and three of them did not.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.10.99  2026-12-18  What is popular is removed, and a map pin carries the type its house makes.
 // v2.10.98  2026-12-18  The shared library node is bounded, the map's names are readable at night, and seven rows that were wearing the browser's own chrome are controls…
 // v2.10.97  2026-12-18  An empty stretch is described once, a stalled sign-in no longer says where your shelf lives, and the guest picker counts what it counts.
-// v2.10.96  2026-12-18  The cask is matched by family, and two screens stopped saying what is not so.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1033,6 +1033,13 @@ label.withslots .instbtn.slot2{right:44px}
   scrollbar-width:none;border-bottom:1px solid var(--line);
   -webkit-overflow-scrolling:touch}
 .tabrow::-webkit-scrollbar{display:none}
+/* THE WAY OUT TO THE POLICY, held to the same floor as every other control.
+   Set in a sentence a link is exempt by 2.5.8; this one stands alone in a
+   sheet, which is the case privacy.html's own back link already taught -
+   a footer is a landmark, not a sentence. An inline style would have been
+   invisible to the pass that caught it at 24px. */
+.policylink{display:inline-flex;align-items:center;min-height:44px;
+  padding:0 2px}
 .tabrow .tab{flex:0 0 auto;background:none;border:0;border-bottom:2px solid
   transparent;border-radius:0;padding:8px 12px;margin-bottom:-1px;
   min-height:44px;
@@ -4364,8 +4371,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.5';
-const BUILD_TIME  = '2026-12-19 10:04 AM ET';
+const APP_VERSION = '2.11.6';
+const BUILD_TIME  = '2026-12-19 11:29 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -18436,6 +18443,11 @@ L.SYNC_KEYS = ['askStats', 'bottles', 'history', 'edits', 'custom', 'deleted',
      shape displayName already has. portAt is NOT synced: where a card is
      standing is about this device. */
   'portFav',
+  /* THE TERMS THIS PERSON ACCEPTED, which is about the PERSON and not the
+     device: accepting on the phone and being asked again on the laptop is
+     asking one person twice for one answer. A map of two fields, newest
+     version winning by L.termsOk rather than by arrival. */
+  'terms',
   'deadGaps', 'proposals', 'favs', 'upcs',
   'libLedger', 'tastingsSeen',
   /* A lineup you built and how far you have got through any of them. NOT
@@ -18531,6 +18543,10 @@ L.SYNC_MERGE = ['deadGaps', 'favs',
   /* Newest wins per bottle, which is L.scoreMerge's whole job: the plain
      merge below would hand an older device's opinion the last word. */
   'scores',
+  /* WHAT THIS PERSON AGREED TO. The higher version wins whole: the plain
+     merge would pair one device's version with the other's date, and could
+     lower an acceptance already given. L.termsMerge. */
+  'terms',
   /* A LINK MADE ON THE PHONE AND ONE MADE ON THE LAPTOP ARE TWO LINKS.
      Replacing would lose whichever device pushed second, and the list is
      the ONLY record there is - the rules refuse a listing of gift/ on
@@ -18600,6 +18616,7 @@ L.mergeSyncValue = function (key, local, remote) {
      other map here can only be added to; an opinion is the one value in the
      app that a person changes. */
   if (key === 'scores') return L.scoreMerge(local, remote);
+  if (key === 'terms') return L.termsMerge(local, remote);
   if (key === 'tasteAB') {
     const out = Object.assign({}, local || {});
     Object.keys(remote || {}).forEach(k => {
@@ -26302,6 +26319,48 @@ L.houseInterest = function (name, catalog, bottles) {
    name the reader saw. The bar pick is the bottle the catalogue is least
    likely to know - it is chosen for being unlike the shelf - so without
    this the palate can only ever guess at it. */
+/* WHAT SOMEBODY AGREED TO, AND WHEN. Everything in this app is local until
+   an account exists - no shelf, no offer and no share leaves the device
+   before a sign-in - so that press is the one moment where asking means
+   anything, and it is the moment the terms are asked for.
+
+   THE VERSION IS THE WHOLE POINT. An acceptance with no version is a record
+   that somebody once agreed to something nobody can name, so a change to
+   what the app does with the data moves L.TERMS_VERSION and everybody is
+   asked again. The date is kept beside it because "when" is the other half
+   of the question a store or a person asks.
+
+   NOT A TRUTHINESS TEST: a stored 0, an empty string or a version from
+   before the current one all read as not accepted, and only the current
+   version counts. */
+L.TERMS_VERSION = 1;
+
+L.termsOk = function (terms) {
+  const v = Number((terms || {}).v);
+  return !!v && v >= L.TERMS_VERSION;
+};
+
+L.termsRecord = function (when) {
+  return { v: L.TERMS_VERSION, at: L.validDate(when) ? when : L.todayISO() };
+};
+
+/* TWO DEVICES, ONE PERSON, ONE ANSWER. The plain merge hands the remote
+   copy the last word, which can LOWER an accepted version and ask somebody
+   again for an answer they have given - harmless but wrong - and would
+   mix the two records' fields, pairing one version with the other's date.
+   The higher version wins WHOLE, with the date it was accepted on.
+
+   THE DANGEROUS DIRECTION IS THE OTHER ONE, and it cannot happen here: a
+   version is only ever written by the sheet somebody pressed, so no merge
+   can manufacture an acceptance that was never given - the worst it can do
+   is ask again. */
+L.termsMerge = function (mine, theirs) {
+  const a = mine || {}, b = theirs || {};
+  const av = Number(a.v) || 0, bv = Number(b.v) || 0;
+  if (!av && !bv) return {};
+  return bv > av ? Object.assign({}, b) : Object.assign({}, a);
+};
+
 /* WHAT YOU CAN DO WITH A BOTTLE WHERE YOU ARE STANDING. One photographed
    shelf, two places: a back bar, where the only thing you can do is pour a
    glass, and a shop, where the only thing you can do is buy a bottle. The
@@ -44598,6 +44657,9 @@ const S = { base: {}, catalog: {}, bottles: [], flights: [], history: [],
             /* The title the card opens on. A NAME, not a position - the
                round is rebuilt from what the shelf earns. */
             portFav: '',
+            /* EMPTY UNTIL SOMEBODY AGREES. L.termsOk reads a missing
+               version as not accepted, so a first run asks. */
+            terms: {},
             noteLedger: {},
             /* Verdicts on shelf-check findings: kept for now, or correct
                as it stands. Declared in all three places (rule 22a) so it
@@ -44785,6 +44847,11 @@ const KEYS = ['tasteAB',
               'history', 'edits', 'custom', 'deleted', 'customFlights',
               'bottles', 'lookupUrl', 'wish', 'displayName', 'findable',
               'deadGaps', 'proposals', 'log', 'barSort', 'favs',
+              /* WHAT WAS AGREED TO AND WHEN. Written before the sign-in
+                 that it gates, so it has to survive on the device that
+                 made it - a record held only in memory would ask again
+                 every time the page reloaded. */
+              'terms',
               'upcs', 'updated', 'askStats', 'libLedger', 'scores',
               /* A print per record of what this device last pushed, so the
                  next load knows which records are its own unsent work. Local
@@ -72760,7 +72827,75 @@ function fbSyncCatalog() {
   });
 }
 
+/* WHAT YOU ARE AGREEING TO, IN THE WORDS THE POLICY USES. Short enough to
+   be read: three lines about what happens to the data, and the page itself
+   one tap away for anybody who wants all of it. Nobody reads a wall of
+   text in a sheet, and a sheet nobody reads is an acceptance that means
+   nothing.
+
+   THE RULE IS THE SECOND LINE AND IT IS THE ONE THAT MATTERS ("We can use
+   general bottle data but never disclose or sell link to person"). */
+function showTerms(then) {
+  openModal('Before you sign in', m => {
+    m.appendChild(el('div', 'sub',
+      'Signing in keeps your shelf on your own account so you can reach it '
+      + 'from any device and share it with a buddy.'));
+    const list = el('div', 'form');
+    list.style.marginTop = '10px';
+    [['Your shelf is yours.',
+      'Nobody can read it unless you share it with somebody you name, '
+      + 'and you can stop sharing at any time.'],
+     ['Bottle facts are shared; you are not.',
+      'Facts about a bottling — its proof, its cask, its distillery '
+      + '— join a library every user reads, and they carry no link to '
+      + 'you. Counts across all shelves may be used to make the app better. '
+      + 'Nothing that identifies you is ever disclosed or sold.'],
+     ['You can take it all back.',
+      'Deleting your account removes your shelf, your log and everything '
+      + 'offered under it.']].forEach(([head, body]) => {
+      const row = el('div');
+      row.style.marginTop = '8px';
+      row.appendChild(el('div', 'rs', head));
+      row.appendChild(el('div', 'src', body));
+      list.appendChild(row);
+    });
+    m.appendChild(list);
+    const full = el('a', 'src');
+    full.href = 'privacy.html';
+    full.target = '_blank';
+    full.rel = 'noopener';
+    full.textContent = 'Read the full privacy policy';
+    full.className = 'src policylink';
+    full.style.marginTop = '4px';
+    m.appendChild(full);
+    const go = el('button', 'btn wide btn-gold', 'Agree and sign in');
+    go.style.marginTop = '11px';
+    go.onclick = () => {
+      S.terms = L.termsRecord(L.todayISO());
+      save_();
+      appLog('terms accepted, version ' + L.TERMS_VERSION);
+      /* CLOSED FIRST, then the sign-in runs inside this same tap - a popup
+         opened after the sheet is torn down is still the user's gesture,
+         and one opened before it is drawn over. */
+      closeModal();
+      if (then) then();
+    };
+    m.appendChild(go);
+    const no = el('button', 'btn ghost wide', 'Not now');
+    no.style.marginTop = '6px';
+    no.onclick = closeModal;
+    m.appendChild(no);
+  });
+}
+
+/* NOTHING LEAVES THE DEVICE UNTIL THIS PRESS, which is why the terms are
+   asked here and nowhere else. A shelf kept in one browser is nobody's
+   business but its owner's; an account is the moment a shelf, an offer to
+   the shared library and a share with a buddy all become possible. The
+   sheet's own button calls back into here, so the popup still opens inside
+   a tap - Safari refuses one that does not. */
 function fbSignIn() {
+  if (!L.termsOk(S.terms)) { showTerms(fbSignIn); return undefined; }
   /* THE POPUP OPENS IN THE TAP, OR IT DOES NOT OPEN. This used to sit inside
      fbLoad's callback, which is why it could not work on the first press —
      see the note above fbWarmAuth. Boot warms the auth half, so this is
@@ -73896,7 +74031,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.5</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.6</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

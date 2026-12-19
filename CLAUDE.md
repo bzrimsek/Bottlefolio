@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,090 assertions
+node killer-bs-test.js    # 10,105 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 180 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1857,6 +1857,62 @@ and offered no way back.
 - **COOPER IS LEFT AS HE IS** (*"Leave him for now"*). His pour passes no
   room, so a glass poured in his thread names nobody even with people in
   the room. Known and deliberate.
+
+**THE POLICY SAID FOUR THINGS LEAVE ON PURPOSE AND A FIFTH LEFT ON ITS OWN**
+(2026-12-19, *"Do we need a data use policy for users to accept? We can use
+general bottle data but never disclose or sell link to person"*). The rule
+he describes is already true of the code; the paper is where it was wrong.
+
+- **MEASURED ON THE REAL LIBRARY BEFORE ANYTHING WAS WRITTEN.** 808
+  entries, and the only person-link published is the string `BZ` on **52**
+  of them - his own name, which he put there. No uid, no other name, and
+  `mine` is a flag on 3. The uid link lives in `contrib/<uid>`, readable by
+  its owner and an admin, which is what lets an offer be taken back. So
+  "general bottle data yes, a link to a person never" is a description of
+  the code and not a promise about it.
+- **AND `privacy.html` DID NOT MENTION THE SHARED LIBRARY AT ALL.** Its
+  "Who else can see it" section listed FOUR things and said *"each one is
+  something you do on purpose"* - and `offerWhatTheLibraryLacks` has sent
+  offers on its own since 2026-12-10. The sentence stopped being true the
+  day the badge came off Home. It is five things now, and the fifth says in
+  its own words that the app does it without asking.
+- **THE ACCEPTANCE IS AT THE SIGN-IN, BECAUSE THAT IS WHERE ANYTHING FIRST
+  LEAVES.** Nothing in this app goes anywhere while the shelf is in one
+  browser: no shelf, no offer, no share. `fbSignIn` is the one door both
+  sign-in buttons already went through, so the gate has one place to be -
+  and somebody who never signs in is never asked, which is the honest
+  shape.
+- **THE VERSION IS THE WHOLE POINT.** An acceptance with no version is a
+  record that somebody once agreed to something nobody can name, so
+  `L.TERMS_VERSION` moves when what the app does with data changes and
+  everybody is asked again. `L.termsOk` reads a missing or older version as
+  not accepted and a LATER one as accepted - a device that has seen a newer
+  policy is not somebody to downgrade.
+- **AND THE MERGE CAN ONLY EVER ASK AGAIN.** `terms` is a map in
+  `SYNC_KEYS`, so the plain merge would pair one device's version with the
+  other's date and could lower an acceptance already given. `L.termsMerge`
+  takes the higher version WHOLE. The dangerous direction cannot happen: a
+  version is only ever written by the sheet somebody pressed, so no merge
+  can manufacture an acceptance that was never given.
+- **THE SHEET IS SHORT ON PURPOSE.** Three headed lines - your shelf is
+  yours, bottle facts are shared and you are not, you can take it all back -
+  and the policy one tap away. Nobody reads a wall of text in a sheet, and
+  a sheet nobody reads is an acceptance that means nothing.
+- **AND IT WAS MEASURED BY NOTHING UNTIL IT WAS IN `MODALS`**, which is this
+  file's oldest lesson about a sheet. Added there it came back with the
+  fault worth having: **the link to the policy was under 44px** - the one
+  control a store reviewer opens, and the same 2.5.8 case `privacy.html`'s
+  own back link taught, a link standing alone rather than set in a
+  sentence. It is a CLASS, not an inline style, because an inline style is
+  invisible to every check in this project.
+- **AND THE RISK THE GATE INTRODUCES IS THE ONE `ios.js` ALREADY WATCHED.**
+  WebKit refuses a popup that is not opened in a tap, and a sheet standing
+  between the press and the popup is exactly how that gets broken. The step
+  drove one press and read the log; it drives the whole journey now - press,
+  accept, and the popup line must still appear - so the check proves the
+  gate AND the thing the gate could have broken. Four branches, and the
+  mutant that removes the gate reports *"the sign-in went straight through
+  with nothing accepted"*.
 
 **THE SHOP SCREEN GAVE BACK-BAR ADVICE, IN A STORE** (2026-12-19, *"Wrong
 Shop advice"*, then *"Correct for Out/Taste"*). One photographed-shelf card

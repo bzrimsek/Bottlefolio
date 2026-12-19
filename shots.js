@@ -216,6 +216,12 @@ const SCREENS = [
    a draw - and `open` is run through new Function in the page, where the
    app's own top-level consts are in scope. */
 const MODALS = [
+  /* THE ONE EVERY NEW USER MEETS. It stands in front of the sign-in, so it
+     is the first sheet a stranger sees and the only one they must read -
+     three headed paragraphs, a link out to the policy and two buttons,
+     which is the longest run of prose in any sheet in the app. A sheet
+     this file does not name is measured by nothing. */
+  ['terms', 'home', `S.terms = {}; showTerms(() => {})`],
   /* THE ONE THAT SHIPPED BROKEN. A long bottling name and three controls
      a row, which is the shape that overflowed. */
   ['lineupbuild', 'lineup', `lineupBuildSheet(LNP.rec.pours, LNP.rec, 'k')`],

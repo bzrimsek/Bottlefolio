@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1344 |
+| functions | 1347 |
 | tables | 286 |
-| carrying a stated purpose | 1594 |
+| carrying a stated purpose | 1595 |
 
 ## Tables
 
@@ -1574,7 +1574,10 @@ QUESTION, not the name you were going to use.
 - **`L.tastingStep`** — One step by its id, for everything that reads them.
 - **`L.tellApart`** — The one line for each candidate that says how it differs from the
 - **`L.templateCSV`** — The example file somebody downloads before filling one in.
+- **`L.termsMerge`** — THE DANGEROUS DIRECTION IS THE OTHER ONE, and it cannot happen here
 - **`L.termsOfFamily`** — THE TERMS OF ONE WHEEL GROUP, which is where the choices come from
+- **`L.termsOk`** — _no comment above it_
+- **`L.termsRecord`** — _no comment above it_
 - **`L.thinRegions`** — A SCOTCH REGION TOO THIN TO FLY
 - **`L.tidyName`** — A name typed in one case, recased the way a label prints it.
 - **`L.tidyNote`** — The same test for prose
