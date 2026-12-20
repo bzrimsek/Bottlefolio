@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1360 |
+| functions | 1361 |
 | tables | 287 |
-| carrying a stated purpose | 1607 |
+| carrying a stated purpose | 1608 |
 
 ## Tables
 
@@ -1597,6 +1597,7 @@ QUESTION, not the name you were going to use.
 - **`L.tidyNote`** — The same test for prose
 - **`L.titleCase`** — A phrase cased as a title, keeping the spellings a house uses.
 - **`L.tnSource`** — WHOSE NOTES THESE ARE, always answered
+- **`L.tnWord`** — THE WORD A READER MEETS FOR A NOTE COLUMN
 - **`L.toCsv`** — Rows as a CSV a spreadsheet will open.
 - **`L.today`** — Today as the database stamps it.
 - **`L.todayISO`** — Today as the local calendar reads it, which is the day a pour belongs

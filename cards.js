@@ -80,6 +80,26 @@ const TAG = /^\d+\s+(?:core|pours)\b.*·/i;
 const SHOUTED = t => /[A-Z]/.test(t) && (t.match(/[a-z]/g) || []).length <= 2;
 const HEAD = ['#', 'Bottle', 'Proof'];
 
+/* THE CARD'S COLOUR KEY IS FOR THE PRINTER, NOT FOR A SCREEN, and it was
+   carried into the app word for word as the first reason on all 42 flights
+   ("What's the deal with the colors at the top of the flight description").
+   On paper the rows really are shaded and every clause of it is true. On the
+   screen none of them is: the ladder has TWO classes, not three - gold for a
+   pour that is shown, rust for a blind one - so "grey = reference or bench
+   pour" can never fire, bench pours are a separate card rather than a rung,
+   and gold means shown rather than the finale. Measured across the 42 before
+   this went in: gold on 0 of 253 rungs, grey on 0, rust on all 253, under a
+   sentence naming three colours.
+
+   DROPPED ON THE WAY IN rather than hidden by the screen, so the paper keeps
+   its legend and nothing downstream has to know the rule. Matched on the two
+   words it opens with and the equals sign, which is a printer's key and not
+   a sentence anybody writes about whisky; a card that stops carrying one
+   fails the selftest below rather than passing quietly. */
+function isPrinterKey(line) {
+  return /^Gold\s*=/.test(String(line || '').trim());
+}
+
 function parseCards(lines) {
   const flights = [];
   for (let i = 1; i < lines.length; i++) {
@@ -117,10 +137,13 @@ function parseCards(lines) {
        legend first, reasons, closing last. */
     for (; j < lines.length && !TAG.test(lines[j]); j++) {
       const was = j;
+      if (isPrinterKey(lines[j])) continue;
       if (/^WHY IT IS BUILT THIS WAY$/.test(lines[j])) {
         for (j++; j < lines.length && !/^EXTENDING THE NIGHT$/.test(lines[j])
              && !TAG.test(lines[j]); j++) {
-          if (lines[j].length > 30) f.why.push(lines[j]);
+          if (lines[j].length > 30 && !isPrinterKey(lines[j])) {
+            f.why.push(lines[j]);
+          }
         }
       }
       if (/^EXTENDING THE NIGHT$/.test(lines[j])) {
@@ -169,7 +192,9 @@ function parseCards(lines) {
         j--;
       }
       if (TAG.test(lines[j])) break;
-      if (j === was && lines[j].length > 30) f.why.push(lines[j]);
+      if (j === was && lines[j].length > 30 && !isPrinterKey(lines[j])) {
+        f.why.push(lines[j]);
+      }
     }
     flights.push(f);
     i = j - 1;
@@ -363,8 +388,10 @@ if (require.main === module) {
         parseCards(card('90').map(l => l === 'Barrell Whiskey Sweet Peat'
           ? 'Eagle Rare 10 Year  +  Barrell Whiskey Sweet Peat' : l))[0]
           .ext.length, 2],
-      ['the colour legend is a reason the card gives',
-        one('90').why.filter(w => /^Gold = /.test(w)).length, 1],
+      ['the printer\'s colour key does not travel to the app',
+        one('90').why.filter(w => /^Gold = /.test(w)).length, 0],
+      ['and the card still carried one for it to drop',
+        card('90').filter(l => /^Gold = /.test(l)).length, 1],
       ['and so is the closing line',
         one('90').why.filter(w => /^The closing line/.test(w)).length, 1],
       ['the reason under the heading is still read',

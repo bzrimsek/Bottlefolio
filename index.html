@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.9  Build 2026-12-19 05:12 PM ET
+     Version : v2.11.10  Build 2026-12-19 09:52 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.10  2026-12-19  US English in everything a reader meets, and the printer's colour key stops travelling into the app.
 // v2.11.9  2026-12-19  Beer was filed under spirit, so two stout casks counted as neither.
 // v2.11.8  2026-12-19  The chart said BUY THIS and the library held the answer all along.
 // v2.11.7  2026-12-19  A bottle on a buddy's shelf is a fact nothing but the Venn could see.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.3  2026-12-18  Every pour control in the app now works the same way, and three of them did not.
 // v2.11.2  2026-12-18  A failed ask is no longer drawn as an empty world.
 // v2.11.1  2026-12-18  The buddy lights no longer go red after a build.
-// v2.11.0  2026-12-18  The Venn sits beside the switches rather than under them.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3873,7 +3873,7 @@ body.giftonly{padding:0}
        the ids are theirs rather than this panel's. -->
   <div id="shelfRateBody" hidden>
     <div class="sub pageline">What you make of your own bottles, and which
-      flavours you lean to. Both are what the recommendations lean on.</div>
+      flavors you lean to. Both are what the recommendations lean on.</div>
     <div id="scoreRunBody"></div>
     <div id="tasteShapeBody"></div>
   </div>
@@ -4374,8 +4374,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.9';
-const BUILD_TIME  = '2026-12-19 05:12 PM ET';
+const APP_VERSION = '2.11.10';
+const BUILD_TIME  = '2026-12-19 09:52 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9863,7 +9863,7 @@ L.WHISKEY = [
   { term: 'The three-year rule',
     def: 'Not ancient: wartime. The Immature Spirits Act of 1915 required spirit to be warehoused before sale, first for two years and then three, to keep raw whisky away from munitions workers. Scotland, Ireland, Japan and Canada all ask three years to this day.' },
   { term: 'The Bottled-in-Bond Act',
-    def: 'The United States, 1897 \u2014 nine years before the Pure Food and Drug Act. Rectifiers were selling coloured neutral spirit as whiskey, so the government offered a guarantee: one distillery, one season, four years under supervision, bottled at exactly 100 proof. It was the first consumer protection of its kind in America.' },
+    def: 'The United States, 1897 \u2014 nine years before the Pure Food and Drug Act. Rectifiers were selling colored neutral spirit as whiskey, so the government offered a guarantee: one distillery, one season, four years under supervision, bottled at exactly 100 proof. It was the first consumer protection of its kind in America.' },
   { term: 'The Taft decision',
     def: 'President Taft settled the American argument in 1909 by ruling that both the straight distillers and the blenders could call their product whiskey, provided the label said which. The straight and blended split on an American label starts here.' },
   { term: 'Prohibition',
@@ -9905,7 +9905,7 @@ L.WHISKEY = [
   { term: 'The cut',
     def: 'Distillation runs in three parts. Heads come off first, volatile and solventy; the hearts are kept; tails come last, oily and heavy. Where the still operator cuts between them is the single biggest flavor choice in the distillery, and both ends are collected and redistilled with the next batch rather than thrown away. In Scotland they are called foreshots and feints, and the cut is made on the second still only.' },
   { term: 'New make',
-    def: 'The spirit as it comes off the still, clear and at high strength, before a cask touches it. Scotch new make is legally not whisky until it has spent three years in oak casks of 700 litres or less, in Scotland. Tasting it is the fastest way to learn what the barrel does and what it cannot fix.' },
+    def: 'The spirit as it comes off the still, clear and at high strength, before a cask touches it. Scotch new make is legally not whisky until it has spent three years in oak casks of 700 liters or less, in Scotland. Tasting it is the fastest way to learn what the barrel does and what it cannot fix.' },
   { term: 'Condenser',
     def: 'Where the vapor turns back into liquid. A modern shell-and-tube condenser gives a lot of copper contact and a cleaner spirit; an old worm tub, a coiled pipe in a vat of water, gives less, and tends toward a heavier, meatier character. Tends, not must: distillers run the worm water warmer to raise copper contact, which is how a worm-tub distillery can still make a light spirit.' },
   { term: 'Doubler',
@@ -11346,7 +11346,7 @@ L.FEATURES = [
   { term: 'Custom', src: 'the add form and the edit form, under Library',
     def: 'Two chips saying whether a whisky belongs in the shared library or only to you. Shared is the default, because almost every bottle is one anybody can buy. Custom is for a bottle nobody else can have \u2014 one you blended yourself, a single cask filled in front of you, a bottle with your name on it. It is never offered to the library, it is never collected by the subscription that files your bottles at the library\u2019s entries, and the bottle carries a CUSTOM mark under its name so you can see which it is. It can be changed afterwards, because it is a fact about the whisky rather than about the bottle. Everything else about it works the same way.' },
   { term: 'Add to the shelf', src: 'the bottom of the add form',
-    def: 'Saves the bottle. A proof is wanted, not required: a missing one is marked, the bottle still saves, and the library fill looks for it later. A barcode scanned or photographed on the way in is taught here and offered to everyone. A NAME YOU ALREADY OWN IS A SECOND BOTTLE, not a refusal: the form says how many you have as soon as it recognises the name — from the library, from a photographed label or from a lookup — sets Status to sealed, since the rule is one open and the rest sealed, and saves it where you are. The spelling snaps to the one already on your shelf so the two are one bottling. It used to refuse the save and send you to the Shelf to add it there.' },
+    def: 'Saves the bottle. A proof is wanted, not required: a missing one is marked, the bottle still saves, and the library fill looks for it later. A barcode scanned or photographed on the way in is taught here and offered to everyone. A NAME YOU ALREADY OWN IS A SECOND BOTTLE, not a refusal: the form says how many you have as soon as it recognizes the name — from the library, from a photographed label or from a lookup — sets Status to sealed, since the rule is one open and the rest sealed, and saves it where you are. The spelling snaps to the one already on your shelf so the two are one bottling. It used to refuse the save and send you to the Shelf to add it there.' },
   /* THE LOOP, EXPLAINED ONCE. No ranking of label, barcode and typing (BZ:
      do it subtly): a barcode is only cheap once a label read has TAUGHT it
      the pairing, so they are not competitors. Each way in says what it is
@@ -11358,7 +11358,7 @@ L.FEATURES = [
   { term: 'Import an edited library', src: 'the admin page, Library',
     def: 'Export the library, edit it in a spreadsheet, bring it back. It merges rather than replaces: rows left out are untouched, and a blank cell keeps what is there. A name it does not know becomes a new entry, not a rename. It shows what would change, field by field, before anything is written.' },
   { term: 'Circles', src: 'Buddies, the tabs',
-    def: 'A circle is a name for a few of your people \u2014 neighbours, work, the golf league. The circled + at the end of the tabs makes one: give it a name and tick who is in it. BUDDIES AND GUESTS BOTH: a guest holds no account and so has no shelf to compare, but a pour from that circle is for them too, and they are named on its tab under Also in. Its tab is then that whole tab about those people \u2014 the tiles, the switches, what your shelves have in common and who a pour is offered to. Edit changes it or puts it down. The people themselves are opened from their tile, and Back, in the upper right, returns you to it. Put it down removes a circle; the buddies in it are untouched.' },
+    def: 'A circle is a name for a few of your people \u2014 neighbors, work, the golf league. The circled + at the end of the tabs makes one: give it a name and tick who is in it. BUDDIES AND GUESTS BOTH: a guest holds no account and so has no shelf to compare, but a pour from that circle is for them too, and they are named on its tab under Also in. Its tab is then that whole tab about those people \u2014 the tiles, the switches, what your shelves have in common and who a pour is offered to. Edit changes it or puts it down. The people themselves are opened from their tile, and Back, in the upper right, returns you to it. Put it down removes a circle; the buddies in it are untouched.' },
   { term: 'You and them, together', src: 'Buddies, each buddy',
     def: 'The two shelves read as one collection and get a title the way Home gives yours — usually a different answer from either shelf alone: a sherry-led shelf beside a peated one becomes Smoke and Sherry. A whiskey you both own counts as one whiskey and two bottles. The step you are on for your own shelf does not apply here.' },
   { term: 'What you both have', src: 'Buddies, each buddy',
@@ -11483,7 +11483,7 @@ L.FEATURES = [
     def: 'Two roads, picked at the top. Pick a bottle opens your own shelf by type, with a box to find one by name, and a tap pours it \u2014 sealed bottles included, marked, because an explicit pick is the one moment that rule is yours to break and a shelf built from a photograph arrives entirely sealed. Ask what they like takes a sentence instead and works out from it. Switching roads clears what the other one chose. On the taste road: pick how far to go from something they like. Keep it in the house: the same house. Next door: same kind, different house (for Scotch, same region). Down the road: another Scotch region, or bourbon to rye. Across the pond: a different whiskey. Only open bottles come back, unless you say otherwise; an empty rung steps one further from what they '
       + 'named.' },
   { term: 'Lineup', src: 'Taste, under the title',
-    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card reads it once and every bottling on it is held from the start; Type the list is the same sheet with nothing filled in, for a card a bar reads out or one that arrived as text. Either way what the card holds is an editable list of names, one a line, so a misread name is corrected and a missing one added before anything is written rather than by starting over, so a score given on day 7 lands on the real whisky rather than on a name you had to type. What each one is sits under that list, a line a bottling, and holds the three things a blind glass is guessed on — its type, its proof and its price. A photograph fills them in where the card printed them, and you can change any of them or fill one the card never said, because a guess is graded against these and a figure read wrongly marks you wrong on a glass you called right. A box left empty says nothing rather than storing a blank, and the app fills what it can from its own library for a bottling it recognises. A line under the heading says what the card holds, field by field \u2014 type on 12, proof on 12, price on 0 of 12 \u2014 because a blank Price box reads as the app having failed and is as often the card: a price is read only where one is printed beside that bottling and is never estimated, since you are graded against it. Most calendars print none. Each line carries a \u00d7 that takes that bottling off the card, because deleting a line of text in the box above is not how a row comes off a list. Names themselves are edited in that box. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Guess before each reveal picks which of Type, Proof and Price each blind glass asks you for before it says what it is \u2014 the three are off unless you turn them on, they are greyed when Blind is off since a guess about a name already on the row is not a guess, and the reveal then tells you how close you were and the card keeps a running tally. Proof is answered in the five bands the app filters by rather than to the point, and Price is judged against the maker\u2019s price within $10 either way; a bottling the app holds no price for leaves that guess unjudged rather than counting it wrong, so the tally counts only what could be judged. What you make of it is asked on that same blind sheet, beside the guesses \u2014 the five rungs are there before the name is, because an opinion formed after you know what you are drinking is an opinion about the label. It is not a guess and is not tallied: there is no right answer. The reveal still draws the rungs, with yours marked, so you can change your mind \u2014 a blind glass is often a bottling nobody owns, and that sheet is then the only door its score has. A glass is always the CARD\u2019S bottle and is never logged against your shelf, because a card row carrying a name you also own is a coincidence rather than the same bottle; where you do own one the reveal says so and offers Pour yours, which pours YOUR bottle as its own separate pour. What you guessed is yours, like your score and your note. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. The reveal also says whether the bottling is one you own and which buddies hold it, which is the question a blind glass leaves hanging - it is read off your shelf and the shelves they have shared, and it says nothing at all when nobody has it. Back to the lineup sits at the foot of that sheet, because it is the longest one here — the verdict, the five rungs, Want and a note box — and its only way out was the × at the very top, so writing a note meant scrolling back up to leave. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses. Edit the card reopens that same sheet on a lineup already running, because a card is read by a machine from a photograph and is sometimes wrong — a name misread, a bottling missed, a pace that turned out not to suit. Everything moves, the card included, and a glass you have already poured moves with it: progress is kept by slot number, so a bottling still on the card keeps its record at its new place and one you take off loses it. Nothing already drunk is re-judged, because a glass is graded against the facts the pour itself carries. The row above the card holds the cards you are drinking, each its own chip, and + for a new one; with none running the page opens on Create a lineup instead. A card leaves the row the moment its last glass is poured and joins History, the list down the page under whatever you are drinking now \u2014 each finished card a row saying how many glasses it held and when it started, which opens under its own row and closes again, so reading an old card never takes the running one off the screen. A lineup with a glass left also draws a card on Home, above the shelf\u2019s story, because an advent calendar is drunk a day at a time and the first screen said nothing about it; the card names no whisky on a blind lineup, so the thing that tells you a glass is waiting cannot spoil it. And a glass in Recent pours opens the glass it was, where its score and note are \u2014 a lineup pour carries no bottle of yours to open, so those rows did nothing at all. Start over puts the whole lineup down for good, on every device and for everybody you shared it with; what you have already poured stays in your history as the pours out that they were. Both are drawn only on a lineup you built — somebody else’s is theirs.' },
+    def: 'Several pours tasted together that are not off your own shelf \u2014 a twelve-day advent calendar, a flight at a bar, a tour at a distillery. Photograph a card reads it once and every bottling on it is held from the start; Type the list is the same sheet with nothing filled in, for a card a bar reads out or one that arrived as text. Either way what the card holds is an editable list of names, one a line, so a misread name is corrected and a missing one added before anything is written rather than by starting over, so a score given on day 7 lands on the real whisky rather than on a name you had to type. What each one is sits under that list, a line a bottling, and holds the three things a blind glass is guessed on — its type, its proof and its price. A photograph fills them in where the card printed them, and you can change any of them or fill one the card never said, because a guess is graded against these and a figure read wrongly marks you wrong on a glass you called right. A box left empty says nothing rather than storing a blank, and the app fills what it can from its own library for a bottling it recognizes. A line under the heading says what the card holds, field by field \u2014 type on 12, proof on 12, price on 0 of 12 \u2014 because a blank Price box reads as the app having failed and is as often the card: a price is read only where one is printed beside that bottling and is never estimated, since you are graded against it. Most calendars print none. Each line carries a \u00d7 that takes that bottling off the card, because deleting a line of text in the box above is not how a row comes off a list. Names themselves are edited in that box. Start it writes the lineup, and before that one number says over how many days, with the glasses each day holds falling out of it \u2014 twelve bottlings over six days is two a day, and a card that does not divide runs short at the end rather than in the middle. Where, if anywhere, is left blank for a calendar, because everybody is at home with the same card; nothing is carried over from your last pour out. Guess before each reveal picks which of Type, Proof and Price each blind glass asks you for before it says what it is \u2014 the three are off unless you turn them on, they are grayed when Blind is off since a guess about a name already on the row is not a guess, and the reveal then tells you how close you were and the card keeps a running tally. Proof is answered in the five bands the app filters by rather than to the point, and Price is judged against the maker\u2019s price within $10 either way; a bottling the app holds no price for leaves that guess unjudged rather than counting it wrong, so the tally counts only what could be judged. What you make of it is asked on that same blind sheet, beside the guesses \u2014 the five rungs are there before the name is, because an opinion formed after you know what you are drinking is an opinion about the label. It is not a guess and is not tallied: there is no right answer. The reveal still draws the rungs, with yours marked, so you can change your mind \u2014 a blind glass is often a bottling nobody owns, and that sheet is then the only door its score has. A glass is always the CARD\u2019S bottle and is never logged against your shelf, because a card row carrying a name you also own is a coincidence rather than the same bottle; where you do own one the reveal says so and offers Pour yours, which pours YOUR bottle as its own separate pour. What you guessed is yours, like your score and your note. Blind hides every name until you pour it \u2014 opening a glass is pouring it, so the reveal and the pour are one act, and a name is NEVER shown because its day has arrived, which would spoil the days you have not drunk. Next for you is the oldest glass you have not had, which is a suggestion and nothing more: tap any row to pour that one instead, so missing a day and catching up on your own, or skipping ahead, both work. Who else is tasting it publishes the lineup to the buddies you pick and names the guests you pick, and each of you keeps your own scores, your own notes and your own progress \u2014 nobody sees anybody else\u2019s. The reveal also says whether the bottling is one you own and which buddies hold it, which is the question a blind glass leaves hanging - it is read off your shelf and the shelves they have shared, and it says nothing at all when nobody has it. Back to the lineup sits at the foot of that sheet, because it is the longest one here — the verdict, the five rungs, Want and a note box — and its only way out was the × at the very top, so writing a note meant scrolling back up to leave. Your note is written on the glass itself, in the sheet that opens when you pour it or tap its row, and the row reads noted once there is one \u2014 it is kept for you alone and rides in nothing that is published. A glass is logged as a pour out, with the lineup named on the history row; you can change the night you drank it, because catching up late is ordinary, and not the place or the room, which the lineup says once about all of its glasses. Edit the card reopens that same sheet on a lineup already running, because a card is read by a machine from a photograph and is sometimes wrong — a name misread, a bottling missed, a pace that turned out not to suit. Everything moves, the card included, and a glass you have already poured moves with it: progress is kept by slot number, so a bottling still on the card keeps its record at its new place and one you take off loses it. Nothing already drunk is re-judged, because a glass is graded against the facts the pour itself carries. The row above the card holds the cards you are drinking, each its own chip, and + for a new one; with none running the page opens on Create a lineup instead. A card leaves the row the moment its last glass is poured and joins History, the list down the page under whatever you are drinking now \u2014 each finished card a row saying how many glasses it held and when it started, which opens under its own row and closes again, so reading an old card never takes the running one off the screen. A lineup with a glass left also draws a card on Home, above the shelf\u2019s story, because an advent calendar is drunk a day at a time and the first screen said nothing about it; the card names no whisky on a blind lineup, so the thing that tells you a glass is waiting cannot spoil it. And a glass in Recent pours opens the glass it was, where its score and note are \u2014 a lineup pour carries no bottle of yours to open, so those rows did nothing at all. Start over puts the whole lineup down for good, on every device and for everybody you shared it with; what you have already poured stays in your history as the pours out that they were. Both are drawn only on a lineup you built — somebody else’s is theirs.' },
   { term: 'History', src: 'Taste, under the title',
     def: 'A clock rather than the word, because five worded tabs do not fit a phone once Lineup joined them. It says History when you hold it, and reads as History to a screen reader.' },
   { term: 'Who is with you', src: 'Taste, with a guest, above the box',
@@ -11516,19 +11516,19 @@ L.FEATURES = [
       + 'sentence under it names the two ends. Drawn on the flavor wheel’s own groups — smoke, cereal, '
       + 'and in the wheel’s own order round the clock — cereal, green, '
       + 'woody, spicy, roasted, smoke, winey, floral, fruity — so that '
-      + 'neighbours are related and a shape reads as a region rather than '
+      + 'neighbors are related and a shape reads as a region rather than '
       + 'scatter. As a '
       + 'Quiet until your bottles carry notes. The questions beneath it do '
       + 'not move this picture — they weight what the app RECOMMENDS, where '
       + 'a flavor on most of your shelf is deliberately discounted because it '
       + 'says nothing about you. Two different jobs, on purpose.' },
   { term: 'Rate your shelf', src: 'Shelf, the second tab',
-    def: 'The shelf is two things: the list of what you own, and what you make of it. The second tab holds the two questions — Score what you own, one bottle at a time, and Shape your taste recommendations, two flavours at a time. Both sat at the top of Taste, which is the screen for choosing what to pour tonight, and neither is about tonight. Nothing here is asked of you: the app worked before any of it existed, and a shelf nobody has answered for reads exactly as it did. Answering is how what it offers you comes to lean your way.' },
+    def: 'The shelf is two things: the list of what you own, and what you make of it. The second tab holds the two questions — Score what you own, one bottle at a time, and Shape your taste recommendations, two flavors at a time. Both sat at the top of Taste, which is the screen for choosing what to pour tonight, and neither is about tonight. Nothing here is asked of you: the app worked before any of it existed, and a shelf nobody has answered for reads exactly as it did. Answering is how what it offers you comes to lean your way.' },
   { term: 'Shape your taste recommendations', src: 'Home, and Shelf › Rate your shelf, then Settings',
-    def: 'Two flavours, one tap, no right answer. It asks in words people actually taste — peat, cherry, cinnamon, mint — and asks everybody the same fourteen, one or two from each family on the flavor wheel, so the questions do not simply mirror what you already own. A meter under each question counts against 40, which is where it settles: one question in four is one you have answered before, the check needs ten of those to agree, so the tenth lands on the fortieth. Fourteen words make 91 pairs and you are asked about half of them — anything your earlier answers already settle is skipped, so preferring cherry to oak and oak to salt never gets you asked about cherry and salt. It never pairs a thing with what that thing tastes of: rye and pepper is not a choice, and neither is sherry and raisin. Every fifth question is one you have answered before: saying the same thing twice is the only way to tell a preference from a coin, and nothing is recommended from these answers until your repeats agree. It is on Shelf under Rate your shelf, and in Settings beside the picture of the shelf it weighs, where you can keep refining. Neither is an answer too.' },
+    def: 'Two flavors, one tap, no right answer. It asks in words people actually taste — peat, cherry, cinnamon, mint — and asks everybody the same fourteen, one or two from each family on the flavor wheel, so the questions do not simply mirror what you already own. A meter under each question counts against 40, which is where it settles: one question in four is one you have answered before, the check needs ten of those to agree, so the tenth lands on the fortieth. Fourteen words make 91 pairs and you are asked about half of them — anything your earlier answers already settle is skipped, so preferring cherry to oak and oak to salt never gets you asked about cherry and salt. It never pairs a thing with what that thing tastes of: rye and pepper is not a choice, and neither is sherry and raisin. Every fifth question is one you have answered before: saying the same thing twice is the only way to tell a preference from a coin, and nothing is recommended from these answers until your repeats agree. It is on Shelf under Rate your shelf, and in Settings beside the picture of the shelf it weighs, where you can keep refining. Neither is an answer too.' },
   { term: 'Score what you own',
     src: 'Shelf › Rate your shelf, and every bottle page',
-    def: 'One question, five rungs, no right answer: what do you make of it. It asks about one whisky you own at a time, newest poured first, because the only thing that says whether you can judge a whisky is whether you have drunk it. A bottle still sealed is offered too and says so — Skip this one if you do not know it, and that is not an opinion and is not counted as one. Each rung carries a word so a bare number cannot be read the wrong way round: 1 No, 2 Meh, 3 Fine, 4 Good, 5 Top. The same question is on every bottle page, under your own note, where it shows what you last said and lets you say something else — a score is a thing people change. WHAT IT DOES: what you score above Fine is what the recommendations lean toward and what you score below it they lean away from, through the flavours those bottles actually carry. A 1 votes for nothing at all, which is what saying no means. It does NOT mark a favorite — that stays something you choose by hand — and it does not change the title your shelf has earned, which is a fact about what you own rather than about what you like. A shelf nobody has scored reads exactly as it did before any of this existed. Cooper asks it in his own thread too, and reads a number or a word either way.' },
+    def: 'One question, five rungs, no right answer: what do you make of it. It asks about one whisky you own at a time, newest poured first, because the only thing that says whether you can judge a whisky is whether you have drunk it. A bottle still sealed is offered too and says so — Skip this one if you do not know it, and that is not an opinion and is not counted as one. Each rung carries a word so a bare number cannot be read the wrong way round: 1 No, 2 Meh, 3 Fine, 4 Good, 5 Top. The same question is on every bottle page, under your own note, where it shows what you last said and lets you say something else — a score is a thing people change. WHAT IT DOES: what you score above Fine is what the recommendations lean toward and what you score below it they lean away from, through the flavors those bottles actually carry. A 1 votes for nothing at all, which is what saying no means. It does NOT mark a favorite — that stays something you choose by hand — and it does not change the title your shelf has earned, which is a fact about what you own rather than about what you like. A shelf nobody has scored reads exactly as it did before any of this existed. Cooper asks it in his own thread too, and reads a number or a word either way.' },
   { term: 'Behind the notes', src: 'the bottle, under the tasting notes',
     def: 'Its own card, because it is not notes about this bottle. Up to four '
       + 'lines saying which part of the making each flavor is '
@@ -11912,9 +11912,9 @@ L.REFERENCE = [
   { term: 'Scotch whisky', src: 'Scotch Whisky Regulations 2009',
     def: 'Made and matured in Scotland, at least three years in oak casks of 700 liters or less, bottled at 40% ABV or more. Nothing may be added but water and plain caramel coloring.' },
   { term: 'Irish whiskey', src: 'Irish Whiskey Act / EU technical file',
-    def: 'Distilled and matured on the island of Ireland, at least three years in wooden casks of 700 litres or less, bottled at 40% ABV or more. Wooden, not oak-only, which is one way it differs from Scotch.' },
+    def: 'Distilled and matured on the island of Ireland, at least three years in wooden casks of 700 liters or less, bottled at 40% ABV or more. Wooden, not oak-only, which is one way it differs from Scotch.' },
   { term: 'Canadian whisky', src: 'Canada, Food Compositional Standards',
-    def: 'Mashed, distilled and aged in Canada, at least three years in small wood, bottled at 40% ABV or more. Small wood means a cask of 700 litres or less, of any wood — it need not be oak, unlike Scotch. The rules are looser on grain than the American ones, which is why a Canadian whisky can be almost any mash bill.' },
+    def: 'Mashed, distilled and aged in Canada, at least three years in small wood, bottled at 40% ABV or more. Small wood means a cask of 700 liters or less, of any wood — it need not be oak, unlike Scotch. The rules are looser on grain than the American ones, which is why a Canadian whisky can be almost any mash bill.' },
   { term: 'Other', src: 'everything else on the shelf',
     def: 'Vermouth, amaro, sake, soju, absinthe \u2014 any bottle on your shelf that is not one of the named categories. Pick it yourself; the app never guesses it, so an unrecognized whiskey stays blank for a lookup to fill. Counted as a bottle, left out of every whiskey question.' },
   { term: 'Rum', src: 'wherever cane grows',
@@ -13265,7 +13265,7 @@ L.recapWriting = function (history, catalog, spanId, today, saved, lineups) {
    changes it: one lookup per evening, not per opening of the app. */
 /* The rules the paragraph is written to: a change to them is a reason to
    write it again, as a new pour is. */
-L.LATELY_RULES = 10;
+L.LATELY_RULES = 11;
 
 /* A stamp that changes when the sessions a write-up covers change. */
 L.latelyStamp = function (sessions) {
@@ -31768,7 +31768,7 @@ L.guideGround = function (q, base, bottles, offerAll) {
     rows: hit.slice(0, L.GUIDE_ROWS)
       .map(x => L.guideRow(x.p, held)).filter(Boolean),
     /* HOW A TASTING GOES, so he can describe the walk as well as run it. */
-    steps: L.TASTING_STEPS.map(x => x.id)
+    steps: L.TASTING_STEPS.map(x => L.tnWord(x.id))
   };
 };
 
@@ -32619,6 +32619,16 @@ L.guidePickList = function (catalog, bottles, history, q) {
   }).slice(0, want ? 20 : 12);
 };
 
+/* THE WORD A READER MEETS FOR A NOTE COLUMN. The columns are keyed `colour`
+   in every saved note on every device, so the key cannot move; the reader is
+   American, so the word must. Two places had already spelled this out for
+   themselves - the sentence a note reads as, and the step list handed to the
+   guide, which was sending him `colour` and getting it back on the screen.
+   One door, because two copies of one rule is how they come to disagree. */
+L.tnWord = function (field) {
+  return field === 'colour' ? 'color' : String(field || '');
+};
+
 /* WHAT A TASTING READS AS, in a person's own note. The four columns as a
    sentence, because `userNote` is prose somebody reads rather than a record
    with fields - and it is written by the person, so it says so plainly. */
@@ -32626,7 +32636,7 @@ L.guideSay = function (note) {
   if (!note) return null;
   const order = ['colour', 'nose', 'palate', 'finish'];
   const said = order.filter(f => note[f])
-    .map(f => (f === 'colour' ? 'color' : f) + ': ' + note[f]);
+    .map(f => L.tnWord(f) + ': ' + note[f]);
   return said.length ? said.join('. ') + '.' : null;
 };
 
@@ -37911,11 +37921,11 @@ L.CANON = {
       eg: 'stout, IPA, barrel-aged ale — nothing sweetened after '
         + 'fermentation',
       cite: 'SWA Guidance, August 2019 \u2014 nothing sweetened or '
-        + 'flavoured after fermentation' },
+        + 'flavored after fermentation' },
     { id: 'spirits', kind: 'canon',
       eg: 'rum, tequila, mezcal, cognac, armagnac, ex-bourbon',
       cite: 'SWA Guidance, August 2019 \u2014 nothing from stone fruit, '
-        + 'nothing sweetened or flavoured after distillation' }
+        + 'nothing sweetened or flavored after distillation' }
   ],
 
   /* THE WOOD ITSELF. The species are botanical fact; how many of them COUNT
@@ -42150,7 +42160,7 @@ L.likelyByFlavour = function (ownedProducts, profile, apart) {
    the tally beside it is keyed by - §462 checks that it does. Flavour has none:
    L.tasteScore knows which of a bottle's words are judged and why. */
 L.FP_AXES = [
-  { id: 'flavour', say: 'flavour', from: 'weights', lead: 3, weighed: true },
+  { id: 'flavour', say: 'flavor', from: 'weights', lead: 3, weighed: true },
   { id: 'wood', say: 'wood', from: 'woodFamilies', lead: 2, many: true,
     on: p => L.woodsOf(p).families },
   { id: 'type', say: 'type', from: 'styles', lead: 2, on: p => [p.sub] },
@@ -44364,7 +44374,7 @@ L.flightPoured = function (entry) {
    Code.gs states its own build and the two are compared rather than
    assumed. Bump BOTH whenever Code.gs changes; consistency.js fails the
    build if they disagree. */
-L.GS_BUILD = '2.6.20';
+L.GS_BUILD = '2.6.21';
 
 /* THE VERDICT WENT WITH CHECK THE SERVICE. It turned the
    comparison into words for somebody to act on, and the only presser was a
@@ -55824,7 +55834,7 @@ function circleSheet(key) {
     const nameIn = el('input', 'field');
     nameIn.type = 'text';
     nameIn.maxLength = L.CIRCLE_NAME_MAX;
-    nameIn.placeholder = 'Neighbours';
+    nameIn.placeholder = 'Neighbors';
     nameIn.value = rec ? rec.name : '';
     nameIn.setAttribute('aria-label', 'What to call it');
     m.appendChild(nameIn);
@@ -74407,7 +74417,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.9</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.10</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

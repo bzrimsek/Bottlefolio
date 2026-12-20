@@ -134,7 +134,7 @@ function readShelf_(req) {
        The engine doubles an `abv` for itself, so the honest thing is to
        report what is printed rather than ask for arithmetic here. */
     'A PERCENTAGE PRINTED BESIDE A BOTTLING IS AN ABV, however it is',
-    'labelled - "HP: 50.5%", "ABV 46%", "43%". Put that number in abv and',
+    'labeled - "HP: 50.5%", "ABV 46%", "43%". Put that number in abv and',
     'leave proof null. Use proof only where the list says the word proof.',
     /* THE APP'S OWN VOCABULARY, SENT WITH THE REQUEST. Without it a read
        answers the card's wording - "single malt scotch" - which every
@@ -162,7 +162,7 @@ function readShelf_(req) {
     '  not. Do not complete a name from knowledge.',
     '- sure: high when the front label is readable, medium when the brand',
     '  is plain but the expression is inferred from the bottle shape or',
-    '  colour, low when you are reading a partial word. A low is worth',
+    '  color, low when you are reading a partial word. A low is worth',
     '  including and is NOT worth stating as fact.',
     '- pour: what a glass of it costs, EXACTLY as printed, currency symbol',
     '  and all — "$18", "14", "\u00a39.50". Null when no price is shown,',
@@ -230,7 +230,7 @@ function readShelf_(req) {
     '  mistake on any list, and the cheap unfamiliar one is often the',
     '  answer. Say the price when it is part of the reason; do not recite',
     '  prices otherwise.',
-    '- Something on this shelf they own already and may not realise, so',
+    '- Something on this shelf they own already and may not realize, so',
     '  they do not spend a glass or a purchase on it.',
     '- What the shelf itself says. A collection is a set of decisions —',
     '  somebody who owns nine independent bottlings and no distillery',
@@ -250,6 +250,8 @@ function readShelf_(req) {
     '',
     'read: one sentence on what you could and could not make out. Never',
     'null. If half the shelf is out of focus, that is the sentence.',
+    '',
+    US_SPELLING_,
     '',
     'Return ONLY the JSON object, no preamble and no code fence:',
     shape,

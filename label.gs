@@ -174,7 +174,7 @@ function readLabel_(req) {
     '  printed. This is where blend goes.',
     '- fin: the cask or finish. Join several with + in the order printed:',
     '  "Amontillado+Manzanilla+Oloroso". Null if none is named.',
-    '- size: the bottle volume in millilitres, as a number. 70cl is 700.',
+    '- size: the bottle volume in milliliters, as a number. 70cl is 700.',
     '- msrp: a price ONLY if printed on the bottle, which is rare. Almost',
     '  always null.',
     '- shelfPrice: the SHOP price from a tag or sticker in the photograph,',
@@ -214,6 +214,8 @@ function readLabel_(req) {
     '  readable; do the work.',
     '- Government warnings, recycling marks and drinkaware text are not',
     '  facts about the whisky. Ignore them.',
+    '',
+    US_SPELLING_,
     '',
     'Return ONLY the JSON object, no preamble and no code fence:',
     shape

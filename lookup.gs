@@ -37,7 +37,24 @@
 
 /* The build this file is. Compared against L.GS_BUILD in index.html by
    the app, so a stale deployment is reported rather than guessed. */
-var GS_BUILD = '2.6.20';
+var GS_BUILD = '2.6.21';
+
+/* ONE SPELLING CONVENTION, FOR EVERY PROMPT THIS PROJECT SENDS. The reader is
+   American and the app is going to a US store, so a British spelling on a
+   screen reads as somebody else's app - and nothing here had ever told a model
+   which to write, so it came back whichever way the model leaned. Cooper's
+   rule 4 already draws the line this rests on: the accent is vocabulary and
+   cadence, never spelling, which is why a Scot writing "nae" still writes
+   color. Named once because four prompts want it and four copies is how they
+   come to disagree. The key caveat is load-bearing - this service answers in
+   JSON whose field is literally "colour", matching L.TN_ORDER in the app, so a
+   model that helpfully Americanised it would break the read. */
+var US_SPELLING_ = 'SPELLING: write American English - color, flavor, '
+  + 'favorite, gray, aging, liter, recognize, analyze, labeled, center. '
+  + 'Never the British spelling. Two things keep theirs: a brand or place '
+  + 'name exactly as it is printed (Laphroaig Cask Favourites, Grey Goose), '
+  + 'and the JSON keys you are asked for, which are fixed and are not words '
+  + '- return them exactly as given, "colour" included.';
 
 /* EVERY MODEL THIS SERVICE USES, IN ONE PLACE, NAMED BY THE JOB (BZ,
    2026-09-29: "how do we keep up with changing models over time?"). Three
@@ -347,6 +364,7 @@ function suggestBottles(req) {
   var system = [
     'You name real, currently purchasable whisky bottles that satisfy a',
     'described gap in somebody\'s collection.',
+    US_SPELLING_,
     'Return ONLY a JSON object matching: ' + shape,
     'No prose, no markdown fences.',
     '',
@@ -507,6 +525,7 @@ function designFlight(req) {
 
   var system = [
     'You design blind whisky tasting flights for one specific shelf.',
+    US_SPELLING_,
     'Return ONLY a JSON object matching: ' + shape,
     'No prose, no markdown fences.',
     '',
@@ -756,6 +775,7 @@ function askAboutOnce_(name, notesOnly) {
       '"finish":string|null,"source":string|null,"wheel":string[]|null}';
 
   var rules = [
+    US_SPELLING_,
     'Return ONLY the JSON object. No prose, no markdown fences.',
     'Use null for anything you do not actually know. Never estimate, never',
     'infer from a similar bottling, never write a plausible-sounding tasting',
@@ -797,7 +817,7 @@ function askAboutOnce_(name, notesOnly) {
     'published review, not from your impression of what it probably tastes',
     'like. Keep each under 90 characters.',
     'source names where the tasting notes came from, or null.',
-    'wheel lists which of these flavour words the notes you returned',
+    'wheel lists which of these flavor words the notes you returned',
     'actually contain: ' + WHEEL_TERMS_.join(', ') + '.',
     'Use the exact spellings in that list, lower case. Include a word',
     'only where the colour, nose, palate or finish you returned supports',

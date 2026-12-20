@@ -19517,6 +19517,18 @@ sec('§242 the guided tasting');
     'color: gold. nose: peat, smoke. palate: oily, smoke. finish: long.');
   eq('and nothing answered says nothing',
     [L.guideSay(null), L.guideSay({})], [null, null]);
+  /* THE KEY STAYS, THE WORD MOVES. `colour` keys that column in every saved
+     note on every device, so it cannot be renamed; the reader is American, so
+     the word must be. Two places had spelled the swap out for themselves - the
+     sentence above, and the step list handed to the guide, which was sending
+     `colour` and getting it back on the screen. */
+  eq('a note column reads as the word, not the key',
+    ['colour', 'nose', 'palate', 'finish'].map(L.tnWord),
+    ['color', 'nose', 'palate', 'finish']);
+  eq('and the steps the guide is handed carry the reader\'s word',
+    L.TASTING_STEPS.map(x => L.tnWord(x.id)).indexOf('colour'), -1);
+  eq('nothing it is not asked about is invented',
+    [L.tnWord(null), L.tnWord('')], ['', '']);
 
   /* WHERE IT IS UP TO. */
   eq('it asks the first step nobody has answered',
@@ -19727,8 +19739,13 @@ sec('§242 the guided tasting');
         .filter(r => typeof r.owned !== 'number').length, 0);
     eq('and a nameless thing is not a bottle',
       [L.guideRow({}), L.guideRow(null)], [null, null]);
+    /* THE WORD, NOT THE KEY. The guide was handed `colour` and said it
+       back on the screen; the ids themselves cannot move, because they
+       key the column in every saved note. */
     eq('the steps of a tasting travel with every question',
-      g.steps, L.TASTING_STEPS.map(x => x.id));
+      g.steps, L.TASTING_STEPS.map(x => L.tnWord(x.id)));
+    eq('and not one of them is the stored key',
+      g.steps.indexOf('colour'), -1);
 
     /* THE QUIZ, which nothing in this app could see until today: L.LESSONS
        is not one of L.REF_GROUPS, so no search has ever reached a lesson. */
@@ -28153,7 +28170,7 @@ sec('\u00a7355 what the library contradicts');
   eq('a row for every axis, and the described line',
     fpRows.length, L.FP_AXES.length + 1);
   eq('each row leads with the axis it is about',
-    fpRows[0][0], 'flavour');
+    fpRows[0][0], 'flavor');
   eq('and carries the weight and the leading values',
     /^\d\.\d\d {2}— {2}\w/.test(fpRows[0][1]), true);
   eq('an empty shelf says so rather than printing nothing',
@@ -33602,8 +33619,12 @@ sec('§441 a lookup asks who is asking');
      is dropped, which was false: the app shows it and marks it
      unconfirmed. Five searches and five bottles did not fit 2000 tokens
      either. */
+  /* 2.6.21: every prompt carries one shared US-spelling rule, because the
+     prose the model writes reaches a screen and nothing had ever told it
+     which English to write. The JSON keys are exempted in the rule itself -
+     this service answers a field literally named `colour`. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.20');
+    L.GS_BUILD, '2.6.21');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so
@@ -39162,10 +39183,10 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
      is. */
   eq('one shelf alone carries no name, because there is nothing to tell it from',
     L.roomFingerprintRows([{ name: 'You', profile: scotchy.profile }])[0][0],
-    'flavour');
+    'flavor');
   eq('and each row says whose shelf it is',
     [roomRows[0][0], roomRows[L.FP_AXES.length + 1][0]],
-    ['You \u2014 flavour', 'Dave \u2014 flavour']);
+    ['You \u2014 flavor', 'Dave \u2014 flavor']);
   eq('the two shelves do not come back the same',
     roomRows[0][1] === roomRows[L.FP_AXES.length + 1][1], false);
   eq('and nobody sharing says so rather than printing nothing',
@@ -39175,7 +39196,7 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
   const report = L.fingerprintReport([{ name: 'You', profile: scotchy.profile },
     { name: 'Dave', profile: bourbony.profile }], pcat, bbot);
   eq('the shelves come first, because the picks mean nothing before them',
-    report[0][0], 'You \u2014 flavour');
+    report[0][0], 'You \u2014 flavor');
   eq('and the picks are marked where they begin',
     report.filter(r => r[0] === 'picks').length, 1);
   /* HIS OWN FINGERPRINT APPEARS ONCE. The three rows this replaces printed it
@@ -39187,7 +39208,7 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
      labelled plain "flavour", so the duplicate it was guarding against was a row
      it never looked at. Two shelves, two flavour rows, whatever they are called. */
   eq('nobody\u2019s fingerprint is printed twice',
-    report.filter(r => /flavour$/.test(r[0])).length, 2);
+    report.filter(r => /flavor$/.test(r[0])).length, 2);
   eq('a section with nobody in it is still a section',
     L.fingerprintReport([], pcat, bbot), [['shelves', 'nobody is sharing one']]);
 

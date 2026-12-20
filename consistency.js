@@ -4571,7 +4571,8 @@ check('no fixed svg id is emitted by a repeated drawing',
 {
   const crypto = require('crypto');
   const RULES_AT = { 5: 'bd9b987cd0', 6: '8ff9e685d7', 7: 'e25dce3285',
-    8: '300d65683c', 9: 'de21ea7c27', 10: '5d404a83db' };
+    8: '300d65683c', 9: 'de21ea7c27', 10: '5d404a83db',
+    11: 'f1a95ad2b8' };
   const bad = [];
   const gs = fs.existsSync(__dirname + '/recap.gs')
     ? fs.readFileSync(__dirname + '/recap.gs', 'utf8') : '';
@@ -6832,6 +6833,96 @@ check('no fixed svg id is emitted by a repeated drawing',
  * has run, so this sits at the bottom - and the number the papers have to
  * quote includes this check, which is not counted yet while it reads them.
  */
+/* US ENGLISH IN EVERYTHING A READER MEETS. BZ, 2026-12-19, of a flight screen
+   reading "POURED NOWHERE ELSE IN THE PROGRAMME": "US English please. We've
+   gone over this." The "again" is the finding - it had drifted back more than
+   once, because nothing checked it and because the service writes whatever
+   the model leans toward.
+
+   WHAT IT READS, and why only these. Help entries and HTML text are the words
+   a reader actually meets; the .gs prompt strings are what the model is told,
+   and the prose it writes from them reaches the screen - which is why the
+   shared US_SPELLING_ rule exists and why this check holds the prompts to it
+   as well. Engine door names, data keys and comments are NOT read: `colour` is
+   the key of a column in every saved note on every device and cannot move, and
+   a comment is for whoever is reading the code. That is the same ruling the
+   Bottleprint rename landed on - of 40 uses the reader met three.
+
+   THREE THINGS KEEP A BRITISH SPELLING and each says why, the way an action's
+   allowance does. An allowance that stops being needed fails this check. */
+{
+  const BRITISH = [
+    [/\bprogramme/i, 'program'], [/\bcolour/i, 'color'], [/\bflavour/i, 'flavor'],
+    [/\bfavourite/i, 'favorite'], [/\bneighbour/i, 'neighbor'], [/\bbehaviour/i, 'behavior'],
+    [/\bgrey\b/i, 'gray'], [/\blitre/i, 'liter'], [/\bageing\b/i, 'aging'],
+    [/\brecognis/i, 'recognize'], [/\banalys[ei]/i, 'analyze'], [/\borganis[ei]/i, 'organize'],
+    [/\bnormalis[ei]/i, 'normalize'], [/\blabelled/i, 'labeled'], [/\bcancelled/i, 'canceled'],
+    [/\bjudgement/i, 'judgment'], [/\bencyclopaedia/i, 'encyclopedia'],
+    [/\bcharacteris[ae]/i, 'characterize'], [/\bcentre\b/i, 'center'],
+    [/\bwhilst\b/i, 'while'], [/\bmillilitre/i, 'milliliter'], [/\brealis[ei]/i, 'realize'],
+  ];
+  /* ALLOWED, WITH THE REASON, because each is a thing that is not a word. */
+  const ALLOWED = [
+    // Brand and place names are spelled the way their owner spells them.
+    'Cask Favourites', 'Earl Grey', 'Grey Goose', 'Kintyre',
+    // The note column's key, which is in every saved note on every device.
+    // L.tnWord is the one door that says what a reader is shown instead.
+    "'colour'", '"colour"', 'colour, nose, palate', 'tnWord',
+    // An input alias: somebody typing the British word still matches.
+    "'sulphurous'",
+    // The axis id, which keys the stored taste profile. Its `say` and
+    // `label` sit on the same line and ARE read.
+    "id: 'flavour'",
+    // A field of the service's own JSON answer, read back by name.
+    'r.colour',
+    // Words printed on a Scotch label, quoted so a reader knows them.
+    'added colour, non-chill filtered',
+    // An error code from Firebase, not our prose.
+    'auth/cancelled-popup-request',
+    // The shared rule itself has to name the spellings it forbids.
+    'US_SPELLING_', 'Never the British spelling',
+  ];
+  const excused = line => ALLOWED.some(a => line.indexOf(a) >= 0);
+  const offenders = [];
+  const look = (where, line, n) => {
+    if (excused(line)) return;
+    BRITISH.forEach(([re, us]) => {
+      const m = line.match(re);
+      if (m) offenders.push(where + ':' + n + '  ' + m[0] + ' -> ' + us
+        + '   ' + line.trim().slice(0, 70));
+    });
+  };
+  /* The help entries and the markup of every page the site serves. A `def:`
+     or `term:` is read by a person in the app; text between two tags is on
+     the screen. Nothing else in index.html is read, because the rest is code
+     and comments. */
+  [['index.html', src], ['privacy.html', fs.existsSync(__dirname + '/privacy.html')
+      ? fs.readFileSync(__dirname + '/privacy.html', 'utf8') : ''],
+   ['admin.html', fs.existsSync(__dirname + '/admin.html')
+      ? fs.readFileSync(__dirname + '/admin.html', 'utf8') : '']]
+    .forEach(([name, text]) => {
+      text.split('\n').forEach((line, i) => {
+        const t = line.trim();
+        if (/^(\/\/|\*|\/\*)/.test(t)) return;          // a comment is not read
+        if (/\b(def|term|say|label|teach|placeholder)\s*[:=]\s*['"]/.test(line)
+            || />[^<>]*[A-Za-z]{3}[^<>]*</.test(line)) look(name, line, i + 1);
+      });
+    });
+  /* The prompts. What the model is told becomes what it writes, so a British
+     word here comes back on a screen. Only string literals, so the comments
+     around them stay the author's own. */
+  ['Code.gs', 'label.gs', 'recap.gs', 'shelf.gs'].forEach(name => {
+    if (!fs.existsSync(__dirname + '/' + name)) return;
+    fs.readFileSync(__dirname + '/' + name, 'utf8').split('\n')
+      .forEach((line, i) => {
+        const t = line.trim();
+        if (/^(\/\/|\*|\/\*)/.test(t)) return;
+        if (/['"]/.test(line)) look(name, line, i + 1);
+      });
+  });
+  check('US English in everything a reader meets', offenders);
+}
+
 {
   const mine = checks + 1;
   const bad = [];
@@ -6851,6 +6942,8 @@ check('no fixed svg id is emitted by a repeated drawing',
   });
   check('the papers count these checks correctly', bad);
 }
+
+
 
 console.log('\n  ' + (bad ? '\u2716 ' + bad + ' of ' + checks + ' checks found something'
   : '\u2713 all ' + checks + ' consistency checks pass'));
