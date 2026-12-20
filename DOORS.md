@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1374 |
+| functions | 1378 |
 | tables | 291 |
-| carrying a stated purpose | 1624 |
+| carrying a stated purpose | 1625 |
 
 ## Tables
 
@@ -79,6 +79,7 @@ QUESTION, not the name you were going to use.
 - **`L.FIN_NOT_CASK`** — WORDS THAT ARE NOT CASKS
 - **`L.FIND_LABEL`** — How widely a bottle is stocked
 - **`L.FIND_RANK`** — Unknown goes LAST.
+- **`L.FIND_RUNGS`** — AND THE BEST EVIDENCE COSTS NOTHING ("Library and specifically buddies
 - **`L.FINISH_TIERS`** — How far a bottle was finished, which is a different question from WHICH
 - **`L.FIT_GROUPS`** — The groups a shelf-fit finding falls into, and the heading each one is
 - **`L.FLAVOR_ANCHOR`** — THE TWO SECONDARY NODES
@@ -270,7 +271,6 @@ QUESTION, not the name you were going to use.
 - **`L.SRC_STATES`** — THREE STATES AND NO FOURTH
 - **`L.STAMP_NOT`** — ONE WORD, THREE MEANINGS, which is the overload this found on the way:
 - **`L.STANDING`** — HOW FAR FROM THE BACK BAR A BOTTLE STANDS
-- **`L.STOCK_ORDER`** — WHERE AN UNCHECKED BOTTLE SITS
 - **`L.STOCK_SAY`** — _no comment above it_
 - **`L.STORY_OPENERS`** — AN OPENER MAY NOT RESTATE THE VERDICT LINE under the title, which is two
 - **`L.STORY_ORDER`** — _no comment above it_
@@ -375,7 +375,7 @@ QUESTION, not the name you were going to use.
 - **`L.axisEvenness`** — PIELOU'S EVENNESS, J = H' / ln(S), which is the Shannon entropy of the
 - **`L.axisExamples`** — AND WHAT COUNTS AS ONE, where the name does not say it
 - **`L.axisFit`** — HOW WELL A SET OF VALUES FITS A SET OF WEIGHTS, nought to one - the arithmetic
-- **`L.axisGapLine`** — One gap in a sentence
+- **`L.axisGapLine`** — _no comment above it_
 - **`L.axisGapPicks`** — EVERY GAP THE CHART CAN SEE, as rows, cheapest first
 - **`L.axisLabel`** — WHAT THIS BOTTLE IS ON THIS AXIS, as a reader sees it.
 - **`L.axisLabelOf`** — THE NAME A ROW SHOWS
@@ -476,7 +476,7 @@ QUESTION, not the name you were going to use.
 - **`L.classesDiffer`** — Whether two names state classes that cannot both be one bottle.
 - **`L.classesIn`** — Which named classes a bottle name carries, such as bottled-in-bond or
 - **`L.cleanFinish`** — A cask field read as a cask name, or nothing where what is in it is
-- **`L.cleanListings`** — WHAT THE SERVICE MAY KEEP OF A LISTING
+- **`L.cleanListings`** — _no comment above it_
 - **`L.cleanName`** — A display name with the characters a name may not carry taken out, and
 - **`L.clearFacets`** — IN PLACE, returning the same object
 - **`L.clearFieldLocally`** — MATCHED THROUGH libKey, because an edit is filed under the bottle's NAME and
@@ -578,7 +578,10 @@ QUESTION, not the name you were going to use.
 - **`L.fillWords`** — How full a bottle is, in words.
 - **`L.filterFlights`** — The flights matching what somebody has typed and switched on.
 - **`L.findability`** — How hard a bottle is to find, read from its name and its scarcity.
+- **`L.findLikely`** — AND AN ALLOCATED BOTTLE IS NEVER "WIDELY STOCKED", whatever a shop lists.
+- **`L.findLikelySay`** — THE WORDS. A buddy is named by the row's own "who else has it" line, so
 - **`L.findRank`** — Unknown goes LAST.
+- **`L.findRungAt`** — _no comment above it_
 - **`L.findUrl`** — Where a hard bottle can actually be got.
 - **`L.finFaults`** — What is wrong with a cask field
 - **`L.finFromName`** — THE FINISH A NAME STATES
@@ -1073,6 +1076,7 @@ QUESTION, not the name you were going to use.
 - **`L.nearestGap`** — THE SHORTEST WALK, named once at the top of the chooser rather than by
 - **`L.nearestPin`** — WHICH PIN A TAP ON THE LAND MEANT
 - **`L.nearlyNamed`** — THE SAME BOTTLE BY NAME, allowing the small differences a shop page and a
+- **`L.needsChecking`** — WHETHER A SUGGESTION STILL NEEDS ITS EXISTENCE CHECKED
 - **`L.needsEnhancing`** — DOES THIS BOTTLE STILL NEED NOTES? L.slotOpen holds the whole rule,
 - **`L.needsSignIn`** — Whether an answer is the service saying nobody is signed in.
 - **`L.needsToken`** — Whether a request has to be signed in.
@@ -1296,7 +1300,7 @@ QUESTION, not the name you were going to use.
 - **`L.radarPath`** — The SVG path round a set of radar points.
 - **`L.radarPoints`** — The radar's geometry, worked out here so the drawing function only
 - **`L.rankAsks`** — Questions ordered by how well that kind of question has gone before.
-- **`L.rankCandidates`** — THINLY KNOWN ONES SINK whatever they score, then the score leads, then what
+- **`L.rankCandidates`** — `ctx` is what a taste judgment needs, the same five things L.fitTwoWays
 - **`L.rankOffer`** — Every name in an offer, ranked by what it is worth to this shelf.
 - **`L.rawNorm`** — A NAME WITH NOTHING TAKEN OUT OF IT BUT PUNCTUATION
 - **`L.reachable`** — How much of a population a shelf has actually met - and nothing where
@@ -1436,6 +1440,7 @@ QUESTION, not the name you were going to use.
 - **`L.seedFromText`** — A TYPED NAME IS ENOUGH (BZ, 2026-09-20
 - **`L.seedOwned`** — _no comment above it_
 - **`L.seenRange`** — WHAT THE SEARCH SAW IT SELLING FOR
+- **`L.seenSay`** — THE RANGE, ON ITS OWN, so the WORDS in front of it can come from a rung
 - **`L.sentAfterLoad`** — WHAT THE ACCOUNT IS NOW KNOWN TO HOLD.
 - **`L.sentenceCase`** — proper nouns and acronyms that carry their own capitals.
 - **`L.sentEntriesAfterLoad`** — THE SAME, FOR A MAP, which keeps its prints by entry key.
@@ -1533,7 +1538,6 @@ QUESTION, not the name you were going to use.
 - **`L.stateOf`** — How well attested a fact is.
 - **`L.statusCounts`** — HOW MANY EACH STATUS WOULD SHOW, asked of the filter that shows them, so
 - **`L.stockRung`** — WHAT A COUNT OF LISTINGS MEANS
-- **`L.stockSay`** — THE SENTENCE
 - **`L.storyHabit`** — The portrait's last paragraph
 - **`L.storyLeadKey`** — THE MOVEMENTS, AND WHICH OF THEM LEADS.
 - **`L.storyOpener`** — THE OPENER FOR A PARAGRAPH, from the chips its drawn sentences argue

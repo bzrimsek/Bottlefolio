@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,204 assertions
+node killer-bs-test.js    # 10,218 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 184 wiring checks, incl. rules copied twice
+node consistency.js       # 185 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -1805,7 +1805,7 @@ and offered no way back.
   `go`, so the recorder named `go` out in the function body was shadowed
   inside the openModal callback and the handler called a DOM node as a
   function - **every pour in the app died on "Something went wrong"**. It
-  survived `lint.js` and all 184 wiring checks, and was found only because
+  survived `lint.js` and all 185 wiring checks, and was found only because
   the new pass ANSWERS the sheet rather than stopping at "it asked". A check
   that stops at the question cannot see the answer.
 - **AN EVENING OUT IS ONE RECORD, NOT ONE PER GLASS.** `L.tastingRecord`
@@ -1957,7 +1957,7 @@ in the library while the screen said nothing existed.**
   the answer. `GS_BUILD` 2.6.20.
 - **BOTH ORDERINGS ARE SCREEN CODE AND NO ASSERTION REACHES THEM**, the
   seventh build running: dropping either call site restores the whole fault
-  with 10,204 assertions green. `consistency.js` holds all four claims and
+  with 10,218 assertions green. `consistency.js` holds all four claims and
   the mutants report in the fault's own words.
 - **AND MY OWN PROBE REPORTED THE APP BROKEN TWICE.** `L.axisEffect` returns
   `gap` as a STRING and the probe read `e.gap.name`, so it answered 0 fills
@@ -4882,6 +4882,86 @@ chose; nothing checked it, and the row printed it as a fact.
   had always said was the real rule. `L.byPrice` is one door both rankings
   share, where each had spelled the same cheapest-first-and-a-blank-sinks rule
   out for itself.
+
+**AND THEN IT TOOK 150 SECONDS AND TIMED OUT, FOR A GAP HIS OWN LIBRARY
+ANSWERS FIVE TIMES OVER** (2026-12-20, *"A minute and still running for single
+grain whiskey - unacceptable"*, then *"Library first."*). Three separate
+faults, and the first is the one that mattered.
+
+- **THE LIBRARY WAS NEVER ASKED.** `gapLibraryPlan` returned null unless the
+  ask carried the raw rung, and **three of the five doors into that modal**
+  build their ask out of a name and a reason and nothing else - so those went
+  straight to the web, every time. It recovers the rung from the phrase
+  through `L.axisAsk`, the door that MADE the phrase, rather than parsing the
+  sentence back.
+- **AND EVEN WHEN ASKED, IT HAD TO SUPPLY ALL FIVE.** `L.gapPlan` sets
+  `needWeb: rows.length < L.GAP_PICK_CAP`, and `candAlready` waited for that
+  to be false - so a gap the library answered twice still went to the web and
+  sat there. Anything it can answer is shown at once now; the web is what
+  **Look further** has always been. **Measured on the real shelf: the library
+  answers 13 of his 25 gaps with no web call, where it used to answer 6.**
+- **THE 150 SECONDS WAS `postWithRetry(..., 75000)` RETRYING ONCE.** A sheet
+  somebody is sitting in front of is not a background job; `L.ASK_WAIT_MS` is
+  40 seconds, and the existence check has `L.VERIFY_WAIT_MS` at 12.
+- **AND LOOK FURTHER REPEATED THE IDENTICAL CALL** (*"And Look Further just
+  repeats the process?"*), under a message telling him to try again - a dead
+  end naming the next step and declining to take it, which is the shape the
+  delete-and-retire pair cost a build for.
+
+**THREE FACTORS, NOT ONE BLENDED NUMBER** (2026-12-20, *"Maybe we need 2
+factors, likely to like and likely to find. In addition to the gap it
+fills."*).
+
+- **AND I HAD READ THE WRONG DOOR FOR THE FIRST ONE, three times after being
+  told** (*"How like your shelf may not be the best, likely to like would be
+  better. I said it 3x now"*). `L.bottleScore` answers how like your SHELF a
+  bottle is, which is resemblance to what you already own; whether you would
+  LIKE it is `L.judgeListing`'s score, and that is the door every other shop
+  surface already asks. Two doors that both sound like "how good is this for
+  me" answer different questions, and the fingerprint one was a second
+  opinion about taste (30d) sitting beside the real one.
+- **THE BEST EVIDENCE OF FINDING ONE COSTS NOTHING** (*"Library and
+  specifically buddies will be a good proxy for availability"*). A buddy
+  owning a bottle is proof somebody actually bought one, and it is already on
+  the device - where asking the web what shops list cost 150 seconds and timed
+  out. `L.FIND_RUNGS` is the ladder: nothing, library, buddy, hunt, stocked.
+  The library is the WEAKEST rung, because an entry means somebody catalogued
+  it rather than that anybody found it for sale.
+- **AND SCARCITY CAPS WHAT A LISTING MAY CLAIM.** `L.findability` already read
+  allocation off the name - Pappy, Blanton's, E.H. Taylor - and it is the
+  stronger signal, because what a shop lists for one of those is a secondary
+  price. It is the prior, the shops are the evidence, and the prior caps the
+  claim: an allocated bottle six shops list is `hunt`, never `stocked`.
+  **The words have to follow the capped rung**, which the first version got
+  wrong by re-deriving them from the count - *"Widely stocked - allocated"*,
+  on one line, contradicting itself.
+- **THE EXISTENCE CHECK IS SKIPPED ON THE SAME EVIDENCE** (*"Saying that we
+  checking that 2 exist seems no longer valid"*). It costs a lookup each and
+  exists only to catch a name assembled from real parts; a bottle in a
+  buddy's house is not one nobody makes. `L.needsChecking` is the one door,
+  so the count the screen prints and the bottles the checker skips cannot
+  disagree.
+
+**AND THE LOOKUPS FED NOTHING** (2026-12-20, *"will any of these lookups feed
+the library? Be data hungry."*). Verifying a candidate costs a full lookup and
+comes back with the whole bottling - proof, distillery, age, finish, style,
+region, scarcity, tasting notes - and the app read one field off it and threw
+the rest away. `offerWhatTheLookupFound` sends them through `offerToLibrary`,
+so every guard holds. **THE SHOP PRICES DO NOT TRAVEL**: `msrp` is what the
+MAKER asks and a listing is what a shop asks, and this library has already
+been wrong about exactly that, with a shop's $79.99 written over a maker's
+$40.
+
+**TWO BOTTLES ARE A COMPARISON** (2026-12-20, *"And 2 can already be a
+comparison"*). The line told a shelf holding two that one more would make it
+one. `ENOUGH_N` is 3 and stays 3 with its own reasoning - three is the FLIGHT
+threshold, enough to taste against each other - so only the word moved.
+`L.COMPARE_AT` is the number behind the sentence.
+
+**AND `buddySetsNow()` WAS CALLED ONCE PER ROW** (*"Be sure to optimize
+performance"*). It rebuilds every buddy's whole shelf set, and the row has
+asked it per row since the who-else-has-it line shipped; this build would have
+added four more calls per draw. Worked out once per draw now.
 
 ---
 

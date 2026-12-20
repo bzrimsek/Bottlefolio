@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.11  Build 2026-12-20 03:21 PM ET
+     Version : v2.11.12  Build 2026-12-20 04:42 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.12  2026-12-20  Ask the library first, and rank a suggestion on three factors.
 // v2.11.11  2026-12-20  What a shop actually lists a suggestion at, in place of a guessed availability, and the five ordered by how like your shelf they are.
 // v2.11.10  2026-12-19  US English in everything a reader meets, and the printer's colour key stops travelling into the app.
 // v2.11.9  2026-12-19  Beer was filed under spirit, so two stout casks counted as neither.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.5  2026-12-19  The Shop screen gave back-bar advice, in a store.
 // v2.11.4  2026-12-18  Press Pour, close the window, and the pour stood anyway.
 // v2.11.3  2026-12-18  Every pour control in the app now works the same way, and three of them did not.
-// v2.11.2  2026-12-18  A failed ask is no longer drawn as an empty world.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4392,8 +4392,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.11';
-const BUILD_TIME  = '2026-12-20 03:21 PM ET';
+const APP_VERSION = '2.11.12';
+const BUILD_TIME  = '2026-12-20 04:42 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9760,6 +9760,12 @@ L.fitTwoWays = function (cand, catalog, bottles, flights, axes, profile) {
     shelf: shelfSay,
     taste: (taste && taste.why) || '',
     tasteWord: tasteWord,
+    /* THE NUMBER BEHIND THE WORD. L.judgeListing has always worked it out
+       and this door threw it away, so anything wanting to ORDER several
+       candidates by how likely they are to be liked had to judge them a
+       second time - which is how the suggestion list came to be ranked on
+       how like the SHELF a bottle is, a different question entirely. */
+    tasteScore: (taste && taste.score) || 0,
     fit: fit
   };
 };
@@ -11694,12 +11700,13 @@ L.FEATURES = [
   { term: 'The waiting badge', src: 'the masthead, admin only',
     def: 'A number beside the sync dot when something needs a decision: bottles someone has offered to the library, and your own that could be published. Shown only when there is something.' },
   { term: 'Find it', src: 'on each suggestion for a gap',
-    def: 'Opens a web search for somewhere selling that bottle. Beside it, '
-      + 'where the search found any, is what shops actually list it at: '
-      + 'widely stocked, worth a hunt, or not found in stock, and the range '
-      + 'of prices seen. Those prices are national and online \u2014 a third '
-      + 'of the country sells spirits through state stores no web search can '
-      + 'see, so check yours as well.' },
+    def: 'Opens a web search for somewhere selling that bottle. Beside it '
+      + 'is how likely you are to find one, from the best evidence there '
+      + 'is: a buddy owning it proves one can be got, shops listing it give '
+      + 'a price range, and a bottle known to be allocated is a hunt '
+      + 'wherever it is listed. Prices seen are national and online '
+      + '\u2014 a third of the country sells spirits through state stores no '
+      + 'web search can see, so check yours as well.' },
   { term: 'Find, Edit details, Delete', src: 'under the bottle\u2019s own details',
     def: 'They act on the WHISKEY: what it is, who made it, what it costs. Find '
       + 'appears only when something is missing and names what it would go '
@@ -39450,11 +39457,22 @@ L.axisExamples = function (ax, name) {
 
 /* One gap in a sentence: what is on the shelf already and how many more
    it takes before there is a comparison to make. */
+/* TWO BOTTLES ARE WHAT A COMPARISON IS. You compare one against another;
+   the THIRD is what makes a set you can taste through, which is what
+   ENOUGH_N has counted all along and why it is the flight threshold. */
+L.COMPARE_AT = 2;
+
 L.axisGapLine = function (gap) {
   const g = gap || {};
   if (!g.n) return 'None on the shelf yet.';
-  return g.n + ' on the shelf \u2014 ' + g.short
-    + (g.short === 1 ? ' more makes' : ' more make') + ' it a comparison.';
+  /* IT TOLD A SHELF HOLDING TWO THAT ONE MORE WOULD MAKE IT A COMPARISON
+     ("And 2 can already be a comparison"). It already was one. The number
+     behind the chart is unchanged - only what it is called. */
+  if (g.n < L.COMPARE_AT) {
+    return g.n + ' on the shelf \u2014 one more and you can compare them.';
+  }
+  return g.n + ' on the shelf \u2014 enough to compare already; ' + g.short
+    + (g.short === 1 ? ' more makes' : ' more make') + ' it a flight.';
 };
 
 /* An axis gap as a search the finder can run: "fortified" is not a search,
@@ -39764,6 +39782,18 @@ L.listingsFor = function (want, listings) {
    NOTHING ELSE TRAVELS: no description, no review text, no image, no
    marketing copy ("Facts only from any third party... Never store their copy,
    descriptions, review text, or images"). */
+/* HOW LONG AN EXISTENCE CHECK IS WAITED FOR. Only a bottle NO shop was seen
+   selling reaches it now, and the modal stays shut until it answers - so an
+   unbounded wait is a screen that never opens. A check that does not settle
+   in time is treated as unsettled, which drops the bottle for this run and
+   remembers nothing: the same rule the catch follows, because an error is
+   not evidence that a bottle does not exist. */
+/* HOW LONG A SUGGESTION ASK IS WAITED FOR, per try. postWithRetry retries
+   once, so this is half the worst case somebody sits through. */
+L.ASK_WAIT_MS = 40000;
+
+L.VERIFY_WAIT_MS = 12000;
+
 L.LISTING_CAP = 40;
 L.LISTING_TITLE_MAX = 120;
 L.cleanListings = function (rows) {
@@ -39814,20 +39844,92 @@ L.candStock = function (want, listings) {
 L.STOCK_SAY = { stocked: 'Widely stocked', hunt: 'Worth a hunt',
                 none: 'Not found in stock' };
 
+/* HOW LIKELY YOU ARE TO FIND ONE, which is a different question from how
+   likely you are to like it and from what it does to your chart - three
+   factors, not one blended number ("Maybe we need 2 factors, likely to like
+   and likely to find. In addition to the gap it fills").
+
+   AND THE BEST EVIDENCE COSTS NOTHING ("Library and specifically buddies
+   will be a good proxy for availability"). A buddy owning a bottle is proof
+   somebody actually bought one, and it is already on this device - where
+   asking the web what shops list cost 150 seconds and timed out. The library
+   is the weakest rung because an entry only means somebody catalogued it,
+   not that anybody found it for sale. */
+L.FIND_RUNGS = ['nothing', 'allocated', 'library', 'buddy', 'hunt',
+  'stocked'];
+
+/* AND AN ALLOCATED BOTTLE IS NEVER "WIDELY STOCKED", whatever a shop lists.
+   L.findability already reads that off the name and the scarcity - Pappy,
+   Blanton's, E.H. Taylor - and it is a stronger signal than a listing,
+   because what a shop lists for one of those is a secondary price. It is
+   the prior; the shops are the evidence; the prior caps what the evidence
+   may claim. */
+L.findLikely = function (cand, ctx) {
+  const b = cand || {}, c = ctx || {};
+  const hard = L.findability(b.name, b) === 'allocated';
+  const shops = L.stockRung(b.seen);
+  const mates = L.buddiesWith(b.name, c.buds || {}).length;
+  const at = r => ({ rung: hard && r === 'stocked' ? 'hunt' : r,
+                     mates: mates, hard: hard });
+  if (shops === 'stocked' || shops === 'hunt') return at(shops);
+  if (mates) return at('buddy');
+  if (hard) return at('allocated');
+  if (shops === 'none') return at('nothing');
+  return at(b.from === 'library' ? 'library' : 'nothing');
+};
+
+/* WHETHER A SUGGESTION STILL NEEDS ITS EXISTENCE CHECKED. That check exists
+   to catch a name assembled from real parts, and it costs a lookup each. A
+   shop selling it, or a BUDDY owning it, settles the question for free - a
+   bottle in somebody's house is not a bottle nobody makes. One door, because
+   the screen counts them and the checker skips them and the two must not
+   disagree about which. */
+L.needsChecking = function (cand, buds) {
+  return L.findRungAt(L.findLikely(cand, { buds: buds }))
+    < L.FIND_RUNGS.indexOf('buddy');
+};
+
+L.findRungAt = function (f) {
+  return L.FIND_RUNGS.indexOf((f || {}).rung);
+};
+
+/* THE WORDS. A buddy is named by the row's own "who else has it" line, so
+   this says what it means for FINDING one rather than repeating the name. */
+L.findLikelySay = function (f, st) {
+  const r = (f || {}).rung;
+  /* THE WORD COMES FROM THE RUNG, which may have been capped, and only the
+     range comes from the count. */
+  if (r === 'stocked' || r === 'hunt') {
+    return L.STOCK_SAY[r] + L.seenSay(st)
+      + ((f || {}).hard ? ' \u00b7 allocated' : '');
+  }
+  if (r === 'buddy') {
+    return (f.mates > 1 ? f.mates + ' buddies have it' : 'A buddy has it')
+      + ', so one can be got';
+  }
+  if (r === 'allocated') return 'Allocated \u2014 a hunt wherever you look';
+  if (r === 'library') {
+    return 'In your library, but no shop was seen selling it';
+  }
+  return 'Not found in stock';
+};
+
 /* THE SENTENCE. National and ONLINE, never local: a third of the country
    sells spirits through state-contracted stores that a shopping search does
    not see at all, so "on shelves near you" is a claim this data cannot carry
    ("the Nearby filter was tempting but it does not show state
    controlled stores in OH"). */
-L.stockSay = function (st) {
-  const rung = L.stockRung(st && st.seen);
-  if (!rung) return '';
-  const say = L.STOCK_SAY[rung];
-  if (rung === 'none' || !st.low) return say;
+/* THE RANGE, ON ITS OWN, so the WORDS in front of it can come from a rung
+   that has been capped. Deriving them from the count again is how an
+   allocated bottle six shops list came out "Widely stocked - allocated". */
+L.seenSay = function (st) {
+  const lo = st && L.toNum(st.low), hi = st && L.toNum(st.high);
+  if (lo === null || lo === undefined) return '';
   const money = n => '$' + Math.round(n);
-  return say + ' \u00b7 seen ' + (st.low === st.high ? money(st.low)
-    : money(st.low) + '\u2013' + money(st.high));
+  return ' \u00b7 seen ' + (lo === hi ? money(lo)
+    : money(lo) + '\u2013' + money(hi));
 };
+
 
 /* THE STATES THAT SELL SPIRITS THEMSELVES, where an online listing says
    nothing about whether you can walk in and buy one. */
@@ -39856,12 +39958,17 @@ L.controlStateNote = function (state) {
    build carries none either. Reading either as "nothing buyable" would
    un-mark gaps that are perfectly fillable, which is the one direction this
    must never fail in. */
-L.buyableSay = function (bottles) {
+L.buyableSay = function (bottles, buds) {
   const list = (bottles || []).filter(Boolean);
   if (!list.length) return false;
+  /* A BUDDY OWNING IT SETTLES IT, free and instantly: somebody you know
+     bought one, so one can be got. */
+  const got = b => L.findRungAt(L.findLikely(b, { buds: buds }))
+    >= L.FIND_RUNGS.indexOf('buddy');
+  if (list.some(got)) return true;
   const checked = list.filter(b => typeof b.seen === 'number');
-  if (checked.some(b => L.stockRung(b.seen) !== 'none')) return true;
-  return checked.length === list.length ? false : null;
+  if (checked.length === list.length) return false;
+  return null;
 };
 
 /* IS THERE ONE AT ALL, which is a far cheaper question than which five.
@@ -42643,33 +42750,43 @@ L.scoreThin = function (s) {
   return judged * 2 < all;
 };
 
-/* WHERE AN UNCHECKED BOTTLE SITS: below one somebody can buy and above one
-   nobody can. Not knowing is not the same as knowing there is none. */
-L.STOCK_ORDER = { stocked: 0, hunt: 1, none: 3 };
-L.STOCK_UNKNOWN = 2;
+/* THE FIVE, ORDERED BY HOW LIKELY YOU ARE TO LIKE THEM ("rank the 5 listed
+   by likely to like", said three times before it was built right). It was
+   availability and then cheapest-first, so the list came back 41%, 52%, 62%,
+   63% - ascending, exactly backwards.
 
-/* THE FIVE, ORDERED BY HOW LIKE YOUR SHELF THEY ARE ("rank the 5 listed by
-   likely to like"). It was availability and then cheapest-first, so the list
-   came back 41%, 52%, 62%, 63% - ascending, exactly backwards - while the row
-   printed a likeness the order never read. Two answers to "which is best" on
-   one card.
+   AND THE FIRST FIX READ THE WRONG DOOR. L.bottleScore answers how like your
+   SHELF a bottle is, which is resemblance to what you already own; whether
+   you would LIKE it is L.judgeListing's score, and that is the door every
+   other shop surface already asks. Ranking on the fingerprint was a second
+   opinion about taste (30d) sitting beside the real one.
 
-   THINLY KNOWN ONES SINK whatever they score, then the score leads, then what
-   you can actually buy, then price. Availability is a TIEBREAK and not the
-   sort: it is a fact about a shop, and the question this list answers is
-   which of these you would want. */
-L.rankCandidates = function (bottles, fp, catalog) {
-  const rung = b => {
-    const r = L.stockRung(b && b.seen);
-    return r ? L.STOCK_ORDER[r] : L.STOCK_UNKNOWN;
-  };
-  return (bottles || []).map(b => {
-    const sc = L.bottleScore(L.candFill(b, catalog || {}), fp);
-    return { b: b, score: sc ? sc.score : 0, thin: !sc || L.scoreThin(sc) };
+   THEN THE THIN ONES SINK, then what you can actually buy, then price. A
+   candidate arrives with a name and a proof and can score 'for you' off one
+   house match, so how MUCH the shelf could judge is a separate question from
+   what it decided - L.scoreThin is that question, and it is the same test the
+   row prints as "little else known", so the order and the sentence cannot
+   disagree. Availability is a TIEBREAK and not the sort: it is a fact about a
+   shop, and the question this list answers is which of these you would want.
+
+   `ctx` is what a taste judgment needs, the same five things L.fitTwoWays
+   takes, rather than a fingerprint. */
+L.rankCandidates = function (cands, ctx) {
+  const c = ctx || {};
+  return (cands || []).map(b => {
+    const two = L.fitTwoWays(b, c.catalog || {}, c.bottles || [],
+      c.flights || [], c.axes || [], c.profile);
+    const sc = L.bottleScore(L.candFill(b, c.catalog || {}), c.fp);
+    return { b: b,
+      like: two.own ? -1 : two.tasteScore,
+      find: L.findRungAt(L.findLikely(b, c)),
+      gaps: b.covers || L.axisEffects(b, c.axes || []).length,
+      thin: !sc || L.scoreThin(sc) };
   }).sort((x, y) =>
     (x.thin ? 1 : 0) - (y.thin ? 1 : 0)
-    || y.score - x.score
-    || rung(x.b) - rung(y.b)
+    || y.like - x.like
+    || y.find - x.find
+    || y.gaps - x.gaps
     || L.byPrice(x.b, y.b)
   ).map(r => r.b);
 };
@@ -53942,7 +54059,10 @@ async function askForCandidates(g, forceFresh, ctrl) {
       axisOf: L.axisSaid(g.axis) || null,
       // No budget. It made the answer worse: the service censored itself
       // to it and came back empty saying nothing exists.
-      owned: L.gapOwned(g, S.catalog, S.bottles) }), 75000)
+      /* 75 SECONDS AND postWithRetry RETRIES ONCE, which is the 150 he sat
+         through before the modal gave up ("150.seconds then this"). This is
+         a sheet somebody is waiting in front of, not a background job. */
+      owned: L.gapOwned(g, S.catalog, S.bottles) }), L.ASK_WAIT_MS)
     .then(r2 => {
       if (!r2.ok) throw new Error('HTTP ' + r2.status);
       return readService(r2, 'candidates');
@@ -54014,7 +54134,7 @@ function gapFillableNow(ax) {
        library answer and an ask cached before listings existed still answer
        null rather than un-marking a gap that is perfectly fillable. */
     const got = CAND_CACHE[key];
-    if (got) return L.buyableSay(got.bottles);
+    if (got) return L.buyableSay(got.bottles, buddySetsNow());
     return CAND_CACHE['warm:' + key] === L.todayISO() ? false : null;
   };
 }
@@ -54031,9 +54151,24 @@ function gapCtx() {
    come off a spoke - a house gap and a release-email ask have no rung to
    look up. */
 function gapLibraryPlan(g) {
-  if (!g || !g.axis || !g.gap) return null;
-  const ax = (shelfAxesNow() || []).filter(a => a.id === g.axis)[0];
-  const gap = ax && (ax.gaps || []).filter(x => x.name === g.gap)[0];
+  if (!g) return null;
+  const axes = shelfAxesNow() || [];
+  let ax = g.axis ? axes.filter(a => a.id === g.axis)[0] : null;
+  let gap = ax && (ax.gaps || []).filter(x => x.name === g.gap)[0];
+  /* AND WHERE THE ASK CARRIES NO RUNG, IT IS FOUND FROM THE PHRASE. Three of
+     the five doors into this modal build their ask out of a name and a why
+     and nothing else, so the library was never even consulted for them and
+     every one went straight to the web - for gaps his own library answers
+     five times over ("Library first"). L.axisAsk is the door that made the
+     phrase, so asking it again is how the rung is recovered rather than by
+     parsing the sentence back. */
+  if (!gap) {
+    const want = L.shopNorm(g.name || '');
+    axes.some(a => (a.gaps || []).some(x => {
+      if (L.shopNorm(L.axisAsk(a.id, x.name)) !== want) return false;
+      ax = a; gap = x; return true;
+    }));
+  }
   return gap ? L.gapPlan(gap, ax, gapCtx()) : null;
 }
 
@@ -54050,10 +54185,17 @@ function candAlready(out, msg, find, g, cached) {
     find.hidden = false;
     return true;
   }
+  /* ANYTHING THE LIBRARY CAN ANSWER IS SHOWN AT ONCE ("Library first"). This
+     waited for plan.needWeb to be FALSE, which L.gapPlan only says when your
+     own library can supply the whole five - so a gap it could answer twice
+     over still went to the web first and sat there for a minute. The web is
+     what "Look further" is, and it is right there. */
   const plan = gapLibraryPlan(g);
-  if (!plan || plan.needWeb) return false;
+  if (!plan || !plan.have) return false;
   msg.className = 'looknote';
-  msg.textContent = 'From your own library \u2014 no waiting.';
+  msg.textContent = plan.needWeb
+    ? 'From your own library \u2014 no waiting. Look further for more.'
+    : 'From your own library \u2014 no waiting.';
   renderCandidateList(out, { bottles: plan.rows, ranked: true }, g);
   find.hidden = false;
   candSearchRow(out, g, true);
@@ -54202,24 +54344,16 @@ function showCandidates(g) {
         // Verified before it is shown, never after: a bottle on screen has
         // already been acted on by the time a caveat arrives.
         doneWaiting();
-        msg.textContent = 'Checking ' + res.bottles.length + ' of them exist\u2026';
+        candChecking(msg, res.bottles);
         const vres = await verifyCandidates(res, g);
-        if (!vres.bottles.length) {
-          S.askStats = L.recordAsk(S.askStats, g, 0);
-          save_();
-          msg.className = 'looknote warn2';
-          msg.textContent = vres.unverified.length
-            ? vres.unverified.length + ' suggestion(s) could not be found as '
-              + 'real bottles and were dropped.'
-            : 'Nothing came back.';
-          return;
-        }
+        if (!vres.bottles.length) { candNoneReal(msg, vres, g); return; }
         res = vres;
         find.hidden = false;
         CAND_CACHE[candKey(g)] = res;
         saveCands();
         S.askStats = L.recordAsk(S.askStats, g, res.bottles.length);
         save_();
+        offerWhatTheLookupFound(res.bottles);
         candFound(msg, res);
         renderCandidateList(out, res, g);
       } catch (e) {
@@ -54249,10 +54383,14 @@ async function verifyCandidates(res, g) {
   if (!S.lookupUrl || !res || !res.bottles.length) return res;
   // In parallel: the checks do not depend on each other.
   const checked = [];
+  const buds = buddySetsNow();
   await Promise.all(res.bottles.map(async b => {
     /* Verified ONCE per bottle: the cached ask result holds the same objects,
        already marked. */
     if (b.verified === true) { checked.push(b); return; }
+    if (!L.needsChecking(b, buds)) {
+      b.verified = true; checked.push(b); return;
+    }
     const vkey = 'ver:' + L.shopNorm(b.name);
     const prior = CAND_CACHE[vkey];
     if (prior) {
@@ -54263,7 +54401,12 @@ async function verifyCandidates(res, g) {
       return;
     }
     try {
-      const found = L.parseLookup(await askLookup(b.name));
+      const answered = await Promise.race([
+        askLookup(b.name),
+        new Promise(ok => setTimeout(() => ok(null), L.VERIFY_WAIT_MS))
+      ]);
+      if (answered === null) throw new Error('checking took too long');
+      const found = L.parseLookup(answered);
       // It has to come back, AND come back as the same bottle.
       const same = found && L.nameAgrees(b.name, found.name);
       b.verified = !!same;
@@ -54319,7 +54462,14 @@ function renderCandidateList(out, res, g) {
      order had never read ("rank the 5 listed by likely to like"). */
   const shapeAxes = shelfAxesNow() || [];
   const shopFp = L.shelfFingerprint(shelfProfileNow());
-  const bottles = L.rankCandidates(res.bottles, shopFp, S.catalog);
+  /* ONCE PER DRAW, not once per row: this rebuilds every buddy's shelf set,
+     and five rows asked it five times over - which it already did for the
+     "who else has it" line before anything here read it too. */
+  const buds = buddySetsNow();
+  const bottles = L.rankCandidates(res.bottles, {
+    catalog: S.catalog, bottles: S.bottles, flights: allFlights(),
+    axes: shapeAxes, profile: shelfProfileNow(), fp: shopFp,
+    buds: buds });
   if (res.note) out.appendChild(el('div', 'rs', res.note));
   const list = el('div', 'recent');
   list.style.marginTop = '8px';
@@ -54338,7 +54488,7 @@ function renderCandidateList(out, res, g) {
       || L.axisEffects(b, shapeAxes).length);
     if (many) left.appendChild(el('div', 'src', many));
     const held = L.buddiesHaveSay(
-      L.buddiesWith(b.name, buddySetsNow()).map(buddyName), true);
+      L.buddiesWith(b.name, buds).map(buddyName), true);
     if (held) left.appendChild(el('div', 'src', held));
     const lk = L.likelyLine(L.candFill(b, S.catalog), shopFp);
     if (lk) left.appendChild(el('div', 'src', lk));
@@ -54349,7 +54499,7 @@ function renderCandidateList(out, res, g) {
         ? 'The last bottle you need for ' + L.sentenceCase(unlocks[0].title)
         : 'One of two missing from ' + L.sentenceCase(unlocks[0].title)));
     }
-    left.appendChild(stockRow(b));
+    left.appendChild(stockRow(b, buds));
     r.appendChild(left);
     r.appendChild(el('div', 'pf', b.price ? '$' + b.price : '\u2014'));
     r.onclick = () => {
@@ -54380,12 +54530,56 @@ function renderCandidateList(out, res, g) {
   if (note) out.appendChild(el('div', 'src', note));
 }
 
+/* EVERY VERIFIED SUGGESTION IS OFFERED TO THE LIBRARY ("will any of these
+   lookups feed the library? Be data hungry"). Checking a candidate exists
+   costs a full lookup and comes back with the whole bottling - proof,
+   distillery, age, finish, style, region, scarcity and the tasting notes -
+   and until now the app read one field off it and threw the rest away. The
+   lookup is already paid for; the library is the place it belongs.
+
+   IT RIDES THE ONE DOOR, so every guard on it still holds: nothing is
+   offered against a library that has not loaded, nothing the library already
+   names, nothing not worth contributing, and only an admin ever writes.
+
+   AND THE SHOP PRICES DO NOT TRAVEL. `msrp` is what the MAKER asks and the
+   listings are what a shop asks - the library has been wrong about exactly
+   this before, with a shop's $79.99 written over a maker's $40 - so only
+   the lookup's own record is offered and b.low / b.high stay out of it. */
+function offerWhatTheLookupFound(bottles) {
+  const ready = (bottles || []).filter(b => b && b.verified && b.full);
+  ready.slice(0, L.autoCap()).forEach(b => {
+    offerToLibrary(Object.assign({}, b.full, { name: b.name }), 'add')
+      .catch(e => appLog('offering a suggestion failed: ' + (e.message || e)));
+  });
+}
+
+/* HOW MANY STILL NEED CHECKING, said only when any do. It no longer checks
+   the ones shops are selling or a buddy owns, so claiming to check them all
+   is not what is happening ("Saying that we checking that 2 exist seems no
+   longer valid"). */
+function candChecking(msg, bottles) {
+  const n = (bottles || []).filter(b =>
+    L.needsChecking(b, buddySetsNow())).length;
+  if (n) msg.textContent = 'Checking ' + n + ' of them exist\u2026';
+}
+
+/* AND WHEN NONE OF THEM TURNED OUT TO BE REAL. */
+function candNoneReal(msg, vres, g) {
+  S.askStats = L.recordAsk(S.askStats, g, 0);
+  save_();
+  msg.className = 'looknote warn2';
+  msg.textContent = vres.unverified.length
+    ? vres.unverified.length + ' suggestion(s) could not be found as '
+      + 'real bottles and were dropped.'
+    : 'Nothing came back.';
+}
+
 /* WHAT THE HEADING SAYS WHEN AN ASK LANDS - and WHETHER ANY OF THEM CAN
    ACTUALLY BE BOUGHT, said at the top rather than left for a reader to work
    out from five rows. Its own function because showCandidates sits at its
    allowance and the ratchet does not go up (30f). */
 function candFound(msg, res) {
-  const buyable = L.buyableSay(res.bottles);
+  const buyable = L.buyableSay(res.bottles, buddySetsNow());
   msg.className = buyable === false ? 'looknote warn2'
     : res.overBudget ? 'looknote' : 'looknote ok';
   msg.textContent = buyable === false
@@ -54406,12 +54600,12 @@ function candFound(msg, res) {
    disagreeing about where it goes - and the sentence explaining it was
    welded onto the end of the buy-reason, where it read as one run-on
    ("hard to notice, should be its own line"). */
-function stockRow(b) {
+function stockRow(b, buds) {
   const row = el('div', 'stockline');
   /* A ROW OUT OF YOUR OWN CATALOGUE HAS NO AVAILABILITY, because nobody
      asked a shop about it - so it says where it came from instead of
      answering a question that was never put. */
-  const say = b.from === 'library' ? L.FIND_FROM_LIB : L.stockSay(b);
+  const say = L.findLikelySay(L.findLikely(b, { buds: buds }), b);
   if (say) row.appendChild(el('span', 'src', say));
   const url = L.findUrl(b.name, b.dist);
   if (!url) return row;
@@ -74695,7 +74889,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.11</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.12</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -18411,7 +18411,7 @@ sec('§233 six axes, no total');
      Campbeltown single malt Scotch left the number without a noun. */
   eq('a started gap credits what you already hold',
     L.axisGapLine({ name: 'Campbeltown', n: 1, short: 2 }),
-    '1 on the shelf — 2 more make it a comparison.');
+    '1 on the shelf — one more and you can compare them.');
   /* THE ROW ALREADY SAYS WHAT IT IS, so the line does not repeat it: on
      Regions eight rows each said their own title twice (BZ, 2026-10-06:
      "regions are not as bad but redundant"). */
@@ -39063,7 +39063,11 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
   eq('and the range runs from the cheapest seen to the dearest',
     [gst.low, gst.high], [19.99, 54.98]);
   eq('which is what the row says',
-    L.stockSay(gst), 'Widely stocked \u00b7 seen $20\u2013$55');
+    L.findLikelySay(L.findLikely(Object.assign({ name: gWant }, gst), {}),
+      gst), 'Widely stocked \u00b7 seen $20\u2013$55');
+  eq('and a single price is a price, not a range',
+    L.seenSay({ low: 30, high: 30 }), ' \u00b7 seen $30');
+  eq('with nothing priced saying nothing', L.seenSay({}), '');
 
   /* SIZE IS LOAD-BEARING. Without it the range reads $1.80 to $54.98: a
      2.5cl bar pour and a half bottle are not what anybody is being quoted. */
@@ -39079,10 +39083,8 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
   eq('none found says so', L.stockRung(0), 'none');
   eq('and nobody having asked is not a count', L.stockRung(null), null);
   eq('a rung with no price still says the rung',
-    L.stockSay({ seen: 4 }), 'Widely stocked');
-  eq('and one price is a price, not a range',
-    L.stockSay({ seen: 4, low: 30, high: 30 }),
-    'Widely stocked \u00b7 seen $30');
+    L.findLikelySay(L.findLikely({ name: 'X', seen: 4 }, {}), { seen: 4 }),
+    'Widely stocked');
 
   /* THE STATE NOTE SHOWS WHEN THE STATE IS UNKNOWN, and is silent ONLY where
      the app knows these prices mean what they say. */
@@ -39093,6 +39095,44 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
 
   /* WHETHER A CACHED ANSWER HOLDS ANYTHING BUYABLE - three valued, because
      "nobody asked a shop" must never read as "nothing is buyable". */
+  /* HOW LIKELY YOU ARE TO FIND ONE, which is its own factor beside how
+     likely you are to LIKE it and what gap it fills. The best evidence is
+     free: a buddy owning a bottle proves somebody bought one. */
+  const bbuds = { nik: { a: { name: 'Haig Club Single Grain' } } };
+  const findOf = b => L.findLikely(b, { buds: bbuds }).rung;
+  eq('shops listing it is the strongest evidence',
+    findOf({ name: 'Busker Single Grain', seen: 11 }), 'stocked');
+  eq('a buddy owning it proves one can be got',
+    findOf({ name: 'Haig Club Single Grain' }), 'buddy');
+  eq('a library entry alone is the weakest rung',
+    findOf({ name: 'Some Grain', from: 'library' }), 'library');
+  eq('and nothing found says so', findOf({ name: 'Ghost', seen: 0 }),
+    'nothing');
+  /* AND AN ALLOCATED BOTTLE IS NEVER WIDELY STOCKED, whatever is listed:
+     what a shop lists for one of those is a secondary price. */
+  eq('scarcity caps what a listing may claim',
+    findOf({ name: "Blanton's Single Barrel", seen: 6 }), 'hunt');
+  eq('and the words follow the capped rung, not the count',
+    L.findLikelySay(L.findLikely({ name: "Blanton's Single Barrel", seen: 6,
+      low: 90, high: 200 }, { buds: bbuds }),
+      { seen: 6, low: 90, high: 200 }),
+    'Worth a hunt \u00b7 seen $90\u2013$200 \u00b7 allocated');
+  eq('the rungs run least findable to most',
+    L.findRungAt({ rung: 'nothing' }) < L.findRungAt({ rung: 'buddy' })
+      && L.findRungAt({ rung: 'buddy' }) < L.findRungAt({ rung: 'stocked' }),
+    true);
+  eq('a buddy owning one settles the gap with no web call at all',
+    L.buyableSay([{ name: 'Haig Club Single Grain' }], bbuds), true);
+  /* AND THE EXISTENCE CHECK IS SKIPPED ON THE SAME EVIDENCE. It costs a
+     lookup each and exists only to catch a name assembled from real parts;
+     a bottle in a buddy's house is not one nobody makes. */
+  eq('a bottle a buddy owns needs no checking that it exists',
+    L.needsChecking({ name: 'Haig Club Single Grain' }, bbuds), false);
+  eq('nor does one shops are selling',
+    L.needsChecking({ name: 'Busker Single Grain', seen: 11 }, bbuds), false);
+  eq('but one nobody has seen anywhere still does',
+    L.needsChecking({ name: 'Invented Bourbon 1920' }, bbuds), true);
+
   eq('a stocked bottle makes the gap fillable',
     L.buyableSay([{ seen: 5 }]), true);
   eq('every bottle checked and none buyable is a no',
@@ -39130,15 +39170,34 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
   const rThin = { name: 'Thin One', sub: 'bourbon' };
   const rGood = { name: 'Good One', sub: 'bourbon', dist: 'Alpha',
     tn: { nose: 'oak and vanilla', palate: 'oak' } };
+  /* THE ORDER READS THE TASTE SCORE, NOT THE FINGERPRINT. How like your SHELF
+     a bottle is and whether you would LIKE it are two questions, and only the
+     second is what the list is for - L.judgeListing's score, which is the
+     door every other shop surface already asks. */
+  const rctx = { catalog: bcat, bottles: bbot, flights: [], axes: [],
+    profile: L.tasteProfile(bcat, bbot, {}), fp: bfp };
   eq('a bottle the shelf can really judge leads a thin one',
-    L.rankCandidates([rThin, rGood], bfp, {}).map(b => b.name),
+    L.rankCandidates([rThin, rGood], rctx).map(b => b.name),
     ['Good One', 'Thin One']);
-  const rCheap = { name: 'Cheap', sub: 'bourbon', dist: 'Alpha', price: 20 };
+  const rCheap = { name: 'Cheap', sub: 'bourbon', dist: 'Alpha', price: 20,
+    tn: { nose: 'oak and vanilla', palate: 'oak' } };
   const rStock = { name: 'Stocked', sub: 'bourbon', dist: 'Alpha', price: 90,
-    seen: 6 };
-  eq('and between two the shelf likes equally, the one you can buy leads',
-    L.rankCandidates([rCheap, rStock], bfp, {}).map(b => b.name),
+    seen: 6, tn: { nose: 'oak and vanilla', palate: 'oak' } };
+  eq('and between two it likes equally, the one you can buy leads',
+    L.rankCandidates([rCheap, rStock], rctx).map(b => b.name),
     ['Stocked', 'Cheap']);
+  /* AND THE TASTE SCORE IS WHAT MOVES IT. A bottle from a house on the shelf
+     beats one from nowhere, whatever either costs. */
+  const rHouse = { name: 'Known House', sub: 'bourbon', dist: 'Alpha',
+    price: 200, tn: { nose: 'oak and vanilla', palate: 'oak' } };
+  const rNone = { name: 'Nowhere', sub: 'bourbon', dist: 'Zeta', price: 10,
+    tn: { nose: 'oak and vanilla', palate: 'oak' } };
+  eq('a house you drink leads a house you do not, at twenty times the price',
+    L.rankCandidates([rNone, rHouse], rctx).map(b => b.name),
+    ['Known House', 'Nowhere']);
+  eq('and the number behind the word travels out of the door that found it',
+    typeof L.fitTwoWays(rHouse, bcat, bbot, [], [], rctx.profile).tasteScore,
+    'number');
   /* FLAVOUR OUTWEIGHS THE LABEL, which is the band doing its work - and it is
      measured between two bottles judged on the SAME axes. Comparing a bottle
      with notes against the same bottle without cannot measure a band, because an

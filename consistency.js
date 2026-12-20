@@ -5451,6 +5451,44 @@ check('no fixed svg id is emitted by a repeated drawing',
     check('what a shop lists it at is carried, ranked and believed', said);
   }
 
+  /* AND THE LOOKUPS FEED THE LIBRARY. Verifying a candidate costs a full
+     lookup and comes back with the whole bottling; reading one field off it
+     and dropping the rest is what this undoes ("Be data hungry"). Screen
+     code again, so dropping the call restores the waste with everything
+     green - and the shop prices must never ride along, because msrp is what
+     the MAKER asks and this library has already been wrong about that. */
+  {
+    const said = [];
+    const bodies = fnBodies(src,
+      /function (showCandidates|offerWhatTheLookupFound)\s*\(/);
+
+    const show = bodies.showCandidates || '';
+    if (!show) {
+      said.push('consistency.js cannot find showCandidates');
+    } else if (!/offerWhatTheLookupFound\(/.test(show)) {
+      said.push('a verified suggestion no longer reaches the library — '
+        + 'the app pays for a full lookup per candidate and reads one field '
+        + 'off it, which is the waste "Be data hungry" was about');
+    }
+
+    const offer = bodies.offerWhatTheLookupFound || '';
+    if (!offer) {
+      said.push('consistency.js cannot find offerWhatTheLookupFound');
+    } else {
+      if (!/offerToLibrary\(/.test(offer)) {
+        said.push('the suggestions are written somewhere other than through '
+          + 'offerToLibrary — every guard on that door is bypassed, '
+          + 'including the one that refuses a library nobody has read');
+      }
+      if (/\b(low|high)\b/.test(offer)) {
+        said.push('a shop price is travelling with the offer — msrp is '
+          + 'what the MAKER asks and a listing is what a shop asks, and this '
+          + "library already carries a shop's $79.99 over a maker's $40");
+      }
+    }
+    check('the lookups a suggestion costs feed the library', said);
+  }
+
 
   /* AND WHAT A DEVICE PUBLISHES ABOUT ITSELF. diagnostics/$uid carried a
      read rule and a write rule and NOTHING ELSE - the same class as
@@ -6247,7 +6285,6 @@ check('no fixed svg id is emitted by a repeated drawing',
     libraryAudit: 128,
     renderOffer: 128,
     shelfFit: 128,
-    showCandidates: 127,
     flightEditor: 124,
     renderLibrary: 123,
     renderShop: 123,
@@ -6255,6 +6292,7 @@ check('no fixed svg id is emitted by a repeated drawing',
     fbLoadAfterWipeCheck: 120,
     postWithRetry: 120,
     roomNotes: 120,
+    showCandidates: 119,
     shelfAxes: 106,
     showBulkStatus: 106,
     renderDiag: 104,
