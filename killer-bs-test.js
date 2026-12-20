@@ -13421,10 +13421,9 @@ eq('no non-scotch carries a region', Object.values(data.catalog)
 const subs = [...new Set(Object.values(data.catalog).map(p => p.sub))].sort();
 eq('every subcategory in the data has a reel face',
   subs.filter(s => L.TYPES.indexOf(s) < 0), []);
-// Thirty-nine since 2026-09-20: Where's Scotty?, Well Well Well What Do
-// We Have Here? and Can You Close The Ring? came in from his cards
-// document through cards.js.
-eq('41 flights', data.flights.length, 41);
+// Every flight arrives from his cards document through cards.js, so this
+// number moves when a flight is added THERE and never here on its own.
+eq('42 flights', data.flights.length, 42);
 // Every duplicated product has exactly one open bottle -- BZ's stocking rule.
 const byKey = {};
 data.bottles.forEach(b => { (byKey[b.k] = byKey[b.k] || []).push(b); });
