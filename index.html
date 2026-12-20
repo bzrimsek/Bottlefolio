@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.10  Build 2026-12-19 09:52 PM ET
+     Version : v2.11.11  Build 2026-12-20 03:21 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.11  2026-12-20  What a shop actually lists a suggestion at, in place of a guessed availability, and the five ordered by how like your shelf they are.
 // v2.11.10  2026-12-19  US English in everything a reader meets, and the printer's colour key stops travelling into the app.
 // v2.11.9  2026-12-19  Beer was filed under spirit, so two stout casks counted as neither.
 // v2.11.8  2026-12-19  The chart said BUY THIS and the library held the answer all along.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.4  2026-12-18  Press Pour, close the window, and the pour stood anyway.
 // v2.11.3  2026-12-18  Every pour control in the app now works the same way, and three of them did not.
 // v2.11.2  2026-12-18  A failed ask is no longer drawn as an empty world.
-// v2.11.1  2026-12-18  The buddy lights no longer go red after a build.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1909,19 +1909,37 @@ nav button[aria-current="page"]{
 /* Findability, beside the name. On the shelf is the quiet default; a hunt
    is worth noticing; allocated is the one that changes whether the
    suggestion is a suggestion at all. */
+/* THE BASE PAINTS A GROUND, which it did not, and f-hunt and f-unknown had
+   no rule of their own at all - so those two were drawn as a bare <button>
+   and took the browser's own rgb(240, 240, 240), under an --ink-deep that
+   FLIPS: near-white on light grey at night, a blank box where a word should
+   be. Measured on the real screen. It is the third time in this app that
+   what a bare element already paints has been read as nothing, after .find
+   and .field, so the ground is declared HERE and a variant can only ever
+   change it. */
 .findtag{display:inline-block;margin-left:7px;padding:4px 8px;
   border-radius:var(--radius);font-size:12px;letter-spacing:.04em;
-  text-transform:uppercase;vertical-align:middle;font-weight:600}
+  text-transform:uppercase;vertical-align:middle;font-weight:600;
+  background:var(--tint-gold);color:var(--ink-deep)}
 .findtag.f-shelf{background:var(--tint-wood);color:var(--ok)}
 .findtag.f-allocated{background:var(--tint-wine);color:var(--rust)}
+/* Real, but you would ring round: the tint this app already uses for a thing
+   worth your attention rather than a thing settled. */
+.findtag.f-hunt{background:var(--tint-grain);color:var(--ink-deep)}
 /* A row out of your own catalogue, which is a provenance rather than an
    availability: the settled tint the app already uses for a thing known. */
 .findtag.f-library{background:var(--tint-gold);color:var(--ink-deep)}
 /* Nobody said. Muted, because it is an absence rather than a finding. */
+.findtag.f-unknown{background:var(--tint-gold);color:var(--mute)}
 /* A tag that is also the way to go and find the bottle. Underlined rather
    than given a border, so a row of them still reads as tags. */
 .findtag.findable{border:0;font-family:inherit;cursor:pointer;
   text-decoration:underline;text-underline-offset:2px}
+/* THE STOCK LINE AND THE WAY TO GO AND LOOK, on one line of their own. It
+   WRAPS rather than shrinking: a control narrower than the words inside it
+   is the fault the bottle page's instance row cost a build for. */
+.stockline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-top:6px}
 .item .money{color:var(--mute);font-size:12px}
 /* A price you have not confirmed reads lighter than one you paid. */
 .item .money.msrp{opacity:.72}
@@ -4374,8 +4392,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.10';
-const BUILD_TIME  = '2026-12-19 09:52 PM ET';
+const APP_VERSION = '2.11.11';
+const BUILD_TIME  = '2026-12-20 03:21 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -9596,11 +9614,6 @@ L.FIND_UNKNOWN = 'not confirmed';
    says where it came from instead. */
 L.FIND_FROM_LIB = 'from the library';
 
-// Sorting by how easily you could actually buy one: in hand, then chase,
-// then unvouched. The rule is L.findRank; a second copy here once overrode it.
-L.byAvailability = function (a, b) {
-  return L.findRank((a || {}).find) - L.findRank((b || {}).find);
-};
 
 /* How hard a bottle is to actually buy. A catalog product carries `scar`
    (the release); a gap raised by a flight is often only a NAME, so the name
@@ -11680,6 +11693,13 @@ L.FEATURES = [
     def: 'Empties the log so the next thing starts at the top. Clear it, do the thing that goes wrong, then Copy the log.' },
   { term: 'The waiting badge', src: 'the masthead, admin only',
     def: 'A number beside the sync dot when something needs a decision: bottles someone has offered to the library, and your own that could be published. Shown only when there is something.' },
+  { term: 'Find it', src: 'on each suggestion for a gap',
+    def: 'Opens a web search for somewhere selling that bottle. Beside it, '
+      + 'where the search found any, is what shops actually list it at: '
+      + 'widely stocked, worth a hunt, or not found in stock, and the range '
+      + 'of prices seen. Those prices are national and online \u2014 a third '
+      + 'of the country sells spirits through state stores no web search can '
+      + 'see, so check yours as well.' },
   { term: 'Find, Edit details, Delete', src: 'under the bottle\u2019s own details',
     def: 'They act on the WHISKEY: what it is, who made it, what it costs. Find '
       + 'appears only when something is missing and names what it would go '
@@ -34276,7 +34296,14 @@ L.parseCandidates = function (raw, catalog, budget, gap) {
       // release are not the same suggestion at similar prices.
       find: ['shelf', 'hunt', 'allocated'].indexOf(b.find) >= 0
         ? b.find : null,
-      why: typeof b.why === 'string' ? b.why.trim().slice(0, 180) : '' });
+      why: typeof b.why === 'string' ? b.why.trim().slice(0, 180) : '',
+      /* AND WHAT A SHOP ACTUALLY LISTS IT AT. `find` above is the model's
+         own judgment and was wrong where it mattered - Busker Single Grain
+         came back "a hunt, listed by one US online retailer" with dozens of
+         US shops carrying it from $19.99. These are listings the search SAW,
+         counted and ranged through the one door, so the row reports a search
+         rather than a verdict. */
+      ...L.candStock(name, L.cleanListings(b.listings)) });
   });
   if (!out.length) {
     // Nothing inside the budget. Offer the cheapest that fits the gap and
@@ -39637,7 +39664,16 @@ L.gapFillers = function (gap, axis, ctx) {
 L.gapRank = function (a, b) {
   return (b.covers || 0) - (a.covers || 0)
     || (b.lift || 0) - (a.lift || 0)
-    || (a.price == null ? 1 : b.price == null ? -1 : a.price - b.price);
+    || L.byPrice(a, b);
+};
+
+/* CHEAPEST FIRST, AND A MISSING PRICE SINKS RATHER THAN LEADING. One door,
+   because both rankings over these lists were spelling the same rule out and
+   the second spelling is the copy 30d exists for. */
+L.byPrice = function (a, b) {
+  const x = L.toNum(a && a.price), y = L.toNum(b && b.price);
+  if (x === null) return y === null ? 0 : 1;
+  return y === null ? -1 : x - y;
 };
 
 /* THE FIVE SHOWN FOR ONE GAP: the library's answers and the web's, merged,
@@ -39651,6 +39687,181 @@ L.GAP_PICK_CAP = 5;
    the gap you are looking at is what every row on the list does. */
 L.gapCoversSay = function (n) {
   return n > 1 ? 'It closes ' + n + ' gaps on your chart' : '';
+};
+
+/* WHAT A SHOP PUTS IN A TITLE THAT A CATALOGUE NEVER CARRIES - the size, the
+   proof, the strength, "Bottle", the shop's own name after a pipe. Measured on
+   a real shopping search for Busker Single Grain: L.nameAgrees, which was
+   built to compare two clean catalogue names, kept 5 of 45 listings and gave
+   a range of $21.99-$44.99 - missing the true $19.99 low and $54.98 high,
+   because shops had appended "750ml", "88.6 Proof", "Bottle" and
+   "| InternetWines.com" to the very same bottling. Tidied first and asked the
+   SAME door, 11 are kept and the range is right. The door is not replaced,
+   its input is: a second "are these one bottle" rule is the copy 30d exists
+   for, and this one would be the fourth. */
+L.listingTidy = function (s) {
+  return String(s || '')
+    .replace(/\|[^|]*$/, '')
+    .replace(/\(\s*[\d.]+\s*(?:ml|cl|l)\s*\)/ig, ' ')
+    .replace(/[\d.]+\s*(?:ml|cl|l)\b/ig, ' ')
+    .replace(/[\d.]+\s*proof\b/ig, ' ')
+    .replace(/\b\d+(?:\.\d+)?\s*%/g, ' ')
+    .replace(/\b(?:bottle|single item|standard)\b/ig, ' ')
+    .replace(/[\u2013\u2014\-,()]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+};
+
+/* THE SIZE A LISTING STATES, in millilitres, or null where it states none.
+   LOAD-BEARING RATHER THAN A DETAIL: the same search carries a 500ml at $1.99
+   and a 2.5cl bar pour at $1.80, so a price range built without this reads
+   "$1.80 to $54.98" - exactly the confident nonsense the guessed availability
+   adjective was being replaced for. */
+L.listingMl = function (s) {
+  const m = String(s || '').match(/([\d.]+)\s*(ml|cl|l)\b/i);
+  if (!m) return null;
+  const n = L.toNum(m[1]);
+  if (n === null) return null;
+  const u = m[2].toLowerCase();
+  return u === 'ml' ? n : u === 'cl' ? n * 10 : n * 1000;
+};
+
+/* A STANDARD BOTTLE, either side of the water. A litre is a real bottle and a
+   different price point, so letting one into a range distorts the range rather
+   than widening it honestly. */
+L.LISTING_SIZES = [700, 750];
+
+/* A LISTING THAT STATES NO SIZE IS KEPT. Most catalogue-shaped titles state
+   none, and dropping them would throw away the majority of real listings to
+   catch a rare unmarked miniature - so the silence is read as an ordinary
+   bottle. That is the one place here where absence is taken as the common
+   case, and it is stated because every other door in this file reads a
+   missing fact the other way. */
+L.listingStdSize = function (s) {
+  const ml = L.listingMl(s);
+  return ml === null || L.LISTING_SIZES.indexOf(ml) >= 0;
+};
+
+/* THE LISTINGS THAT ARE ACTUALLY THIS BOTTLING, in a standard bottle. What a
+   search returns is a page about a BRAND: the Busker page mixes Single Grain
+   with Triple Cask, Single Malt, Single Pot Still, gift sets and a bar pour,
+   and 34 of its 45 rows are a different whisky. */
+L.listingsFor = function (want, listings) {
+  return (listings || []).filter(r => {
+    if (!r || L.toNum(r.price) === null) return false;
+    if (!L.listingStdSize(r.title)) return false;
+    return L.nameAgrees(want, L.listingTidy(r.title));
+  });
+};
+
+/* HOW MANY DISTINCT SHOPS MAKE A BOTTLE "STOCKED". Three, because one shop
+   listing something proves only that one shop has it and two could be the
+   same importer twice. */
+/* WHAT THE SERVICE MAY KEEP OF A LISTING: a title, a price and a shop. The
+   service is told to report what its search saw and not to filter it, so this
+   is where the reporting stops being trusted - a bound on the count, the
+   lengths and the shape, the discipline L.KEY_CAP and L.NUDGE_NOTE_MAX have.
+   NOTHING ELSE TRAVELS: no description, no review text, no image, no
+   marketing copy ("Facts only from any third party... Never store their copy,
+   descriptions, review text, or images"). */
+L.LISTING_CAP = 40;
+L.LISTING_TITLE_MAX = 120;
+L.cleanListings = function (rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.map(r => {
+    const title = r && typeof r.title === 'string' ? r.title.trim() : '';
+    const price = L.toNum(r && r.price);
+    if (!title || price === null || price <= 0 || price >= 10000) return null;
+    return { title: title.slice(0, L.LISTING_TITLE_MAX), price: price,
+      shop: r && typeof r.shop === 'string'
+        ? r.shop.trim().slice(0, 60) : null };
+  }).filter(Boolean).slice(0, L.LISTING_CAP);
+};
+
+L.STOCK_MANY = 3;
+
+/* WHAT A COUNT OF LISTINGS MEANS. A COUNT IS A FLOOR, NEVER A TOTAL - a
+   search returns a page, not the market - so this is never printed as a
+   number and only ever places a rung. The error runs one way: finding fewer
+   shops than exist can make the app more cautious about a bottle and never
+   more confident, which is the safe direction for a recommendation. */
+L.stockRung = function (n) {
+  if (typeof n !== 'number' || !isFinite(n) || n < 0) return null;
+  return n >= L.STOCK_MANY ? 'stocked' : n > 0 ? 'hunt' : 'none';
+};
+
+/* WHAT THE SEARCH SAW IT SELLING FOR. Also a floor and a ceiling of what was
+   seen rather than a market price, which is why the words are "seen" - on the
+   measured Busker page the same bottling runs $19.99 to $54.98, so a single
+   figure would be the wrong shape of answer however it was sourced. */
+L.seenRange = function (listings) {
+  const ps = (listings || []).map(r => L.toNum(r && r.price))
+    .filter(n => n !== null && n > 0).sort((a, b) => a - b);
+  if (!ps.length) return null;
+  return { low: ps[0], high: ps[ps.length - 1] };
+};
+
+/* ONE DOOR FROM "WHAT THE SEARCH RETURNED" TO "WHAT THE ROW SAYS", so the
+   matching, the count and the range cannot be done three different ways by
+   three callers. */
+L.candStock = function (want, listings) {
+  const mine = L.listingsFor(want, listings);
+  const range = L.seenRange(mine);
+  return { seen: mine.length, low: range && range.low,
+           high: range && range.high };
+};
+
+L.STOCK_SAY = { stocked: 'Widely stocked', hunt: 'Worth a hunt',
+                none: 'Not found in stock' };
+
+/* THE SENTENCE. National and ONLINE, never local: a third of the country
+   sells spirits through state-contracted stores that a shopping search does
+   not see at all, so "on shelves near you" is a claim this data cannot carry
+   ("the Nearby filter was tempting but it does not show state
+   controlled stores in OH"). */
+L.stockSay = function (st) {
+  const rung = L.stockRung(st && st.seen);
+  if (!rung) return '';
+  const say = L.STOCK_SAY[rung];
+  if (rung === 'none' || !st.low) return say;
+  const money = n => '$' + Math.round(n);
+  return say + ' \u00b7 seen ' + (st.low === st.high ? money(st.low)
+    : money(st.low) + '\u2013' + money(st.high));
+};
+
+/* THE STATES THAT SELL SPIRITS THEMSELVES, where an online listing says
+   nothing about whether you can walk in and buy one. */
+L.CONTROL_STATES = ['AL', 'ID', 'IA', 'ME', 'MI', 'MS', 'MT', 'NH', 'NC',
+  'OH', 'OR', 'PA', 'UT', 'VT', 'VA', 'WV', 'WY'];
+
+/* AND THE NOTE, WHICH SHOWS WHEN THE STATE IS UNKNOWN. Silent only where the
+   app KNOWS you are somewhere these prices mean what they say. A missing read
+   must not read as "no warning needed": that is the direction that leaves
+   somebody in Ohio reading an online price as a shelf price. */
+L.controlStateNote = function (state) {
+  const st = String(state || '').trim().toUpperCase();
+  if (st && L.CONTROL_STATES.indexOf(st) < 0) return '';
+  return st
+    ? st + ' sells spirits through state stores, so check its own '
+      + 'inventory as well.'
+    : 'Some states sell spirits through state stores a web search cannot '
+      + 'see, so check yours as well.';
+};
+
+/* WHETHER A CACHED ANSWER HOLDS ANYTHING YOU COULD ACTUALLY BUY - three
+   valued, like every other answer the chart's `known` takes. TRUE where a
+   checked bottle is buyable, FALSE only where every bottle was checked and
+   none was, and NULL where nobody asked a shop at all: a library answer
+   carries no availability by construction, and an answer cached before this
+   build carries none either. Reading either as "nothing buyable" would
+   un-mark gaps that are perfectly fillable, which is the one direction this
+   must never fail in. */
+L.buyableSay = function (bottles) {
+  const list = (bottles || []).filter(Boolean);
+  if (!list.length) return false;
+  const checked = list.filter(b => typeof b.seen === 'number');
+  if (checked.some(b => L.stockRung(b.seen) !== 'none')) return true;
+  return checked.length === list.length ? false : null;
 };
 
 /* IS THERE ONE AT ALL, which is a far cheaper question than which five.
@@ -42414,12 +42625,53 @@ L.likelyLine = function (p, fp) {
      an earlier version of this comment denied - the figure is still worth showing,
      and a bottle known only by what it tastes of is fairly described as one about
      which little else is known. */
+  return Math.round(s.score * 100) + '% like your shelf'
+    + (by.length ? ' \u00b7 ' + L.andList(by) : '')
+    + (L.scoreThin(s) ? ' \u2014 little else known' : '');
+};
+
+/* WHETHER A SCORE RESTS ON ANYTHING. Its own door because the list ORDER now
+   asks it too: a candidate known only by a name and a proof can score high
+   off one lucky match, and leading the list on that is worse than leading it
+   on price. The sentence and the sort read one rule, so the row can never say
+   "little else known" about a bottle the order has just put first. */
+L.scoreThin = function (s) {
+  if (!s || !s.parts) return true;
   const judged = s.parts.reduce((n, q) => n + q.band, 0);
   const all = L.FP_AXES.reduce((n, a) => n + a.lead, 0)
     + L.FP_ORD.reduce((n, o) => n + o.band, 0);
-  return Math.round(s.score * 100) + '% like your shelf'
-    + (by.length ? ' · ' + L.andList(by) : '')
-    + (judged * 2 < all ? ' \u2014 little else known' : '');
+  return judged * 2 < all;
+};
+
+/* WHERE AN UNCHECKED BOTTLE SITS: below one somebody can buy and above one
+   nobody can. Not knowing is not the same as knowing there is none. */
+L.STOCK_ORDER = { stocked: 0, hunt: 1, none: 3 };
+L.STOCK_UNKNOWN = 2;
+
+/* THE FIVE, ORDERED BY HOW LIKE YOUR SHELF THEY ARE ("rank the 5 listed by
+   likely to like"). It was availability and then cheapest-first, so the list
+   came back 41%, 52%, 62%, 63% - ascending, exactly backwards - while the row
+   printed a likeness the order never read. Two answers to "which is best" on
+   one card.
+
+   THINLY KNOWN ONES SINK whatever they score, then the score leads, then what
+   you can actually buy, then price. Availability is a TIEBREAK and not the
+   sort: it is a fact about a shop, and the question this list answers is
+   which of these you would want. */
+L.rankCandidates = function (bottles, fp, catalog) {
+  const rung = b => {
+    const r = L.stockRung(b && b.seen);
+    return r ? L.STOCK_ORDER[r] : L.STOCK_UNKNOWN;
+  };
+  return (bottles || []).map(b => {
+    const sc = L.bottleScore(L.candFill(b, catalog || {}), fp);
+    return { b: b, score: sc ? sc.score : 0, thin: !sc || L.scoreThin(sc) };
+  }).sort((x, y) =>
+    (x.thin ? 1 : 0) - (y.thin ? 1 : 0)
+    || y.score - x.score
+    || rung(x.b) - rung(y.b)
+    || L.byPrice(x.b, y.b)
+  ).map(r => r.b);
 };
 
 /* EVERY SIDE'S FINGERPRINT, one row per person per axis, so two shelves can be
@@ -44374,7 +44626,7 @@ L.flightPoured = function (entry) {
    Code.gs states its own build and the two are compared rather than
    assumed. Bump BOTH whenever Code.gs changes; consistency.js fails the
    build if they disagree. */
-L.GS_BUILD = '2.6.21';
+L.GS_BUILD = '2.6.22';
 
 /* THE VERDICT WENT WITH CHECK THE SERVICE. It turned the
    comparison into words for somebody to act on, and the only presser was a
@@ -46488,7 +46740,12 @@ function findTag(find, name, dist, fromLib) {
     : (L.FIND_LABEL[find] || L.FIND_UNKNOWN);
   /* THE CLASS IS WRITTEN OUT, not assembled. A class built by concatenation
      is invisible to the check that fails a rule nothing emits. */
-  const cls = fromLib ? 'findtag f-library' : 'findtag f-' + find;
+  /* WRITTEN OUT, not assembled: `'findtag f-' + find` meant the rules for
+     f-hunt and f-unknown were invisible to the check that fails a rule
+     nothing emits, which is how f-hunt came to have no rule at all. */
+  const CLS = { shelf: 'findtag f-shelf', hunt: 'findtag f-hunt',
+    allocated: 'findtag f-allocated', unknown: 'findtag f-unknown' };
+  const cls = fromLib ? 'findtag f-library' : (CLS[find] || CLS.unknown);
   if (!url) return el('span', cls, label);
   const b = el('button', cls + ' findable', label);
   b.type = 'button';
@@ -53749,7 +54006,15 @@ function gapFillableNow(ax) {
   return gap => {
     if (L.gapHasFiller(gap, ax, gapCtx())) return true;
     const key = candKey(axisAskFor(ax, gap));
-    if (CAND_CACHE[key]) return true;
+    /* AN ANSWER THAT CAME BACK WITH NOTHING ANYBODY CAN BUY IS NOT A
+       FILLED GAP. This read `true` for any cached ask, so a rung kept its
+       BUY THIS on five bottles no shop had listed - which is the complaint
+       behind "when the app says BUY THIS, there need to be viable options".
+       L.buyableSay is three valued like everything else `known` takes, so a
+       library answer and an ask cached before listings existed still answer
+       null rather than un-marking a gap that is perfectly fillable. */
+    const got = CAND_CACHE[key];
+    if (got) return L.buyableSay(got.bottles);
     return CAND_CACHE['warm:' + key] === L.todayISO() ? false : null;
   };
 }
@@ -53955,15 +54220,7 @@ function showCandidates(g) {
         saveCands();
         S.askStats = L.recordAsk(S.askStats, g, res.bottles.length);
         save_();
-        msg.className = res.overBudget ? 'looknote' : 'looknote ok';
-        msg.textContent = res.overBudget
-          ? 'The cheapest that fits is below.'
-          : res.bottles.length + ' checked and real'
-            + (res.unverified && res.unverified.length
-               ? ', ' + res.unverified.length + ' dropped as not found' : '')
-            + (res.rejected && res.rejected.length
-               ? ', ' + res.rejected.length + ' dropped as substitutes' : '')
-            + '.';
+        candFound(msg, res);
         renderCandidateList(out, res, g);
       } catch (e) {
         appLog('candidates failed: ' + (e.message || e));
@@ -54056,70 +54313,35 @@ async function verifyCandidates(res, g) {
 }
 
 function renderCandidateList(out, res, g) {
-  /* What you can walk out with first, what nobody vouched for last.
-     An availability the model did not give is shown as "not confirmed"
-     rather than left blank: not knowing is itself a signal, because a
-     bottle genuinely on shelves is the easy thing to say. */
-  /* A LIST THAT ARRIVES RANKED KEEPS ITS ORDER. L.gapRank has already put
-     what closes two spokes above what closes one; re-sorting by price here
-     would quietly throw that away. */
-  if (res && Array.isArray(res.bottles) && !res.ranked) {
-    res = Object.assign({}, res,
-      { bottles: res.bottles.slice().sort(L.byAvailability) });
-  }
-  // Cheapest first, always: with no budget to set, the order is the budget.
-  if (res && res.bottles && !res.ranked) {
-    res.bottles = res.bottles.slice()
-      .sort((a, b) => (a.price == null ? 1e9 : a.price)
-                    - (b.price == null ? 1e9 : b.price));
-  }
+  /* ORDERED BY HOW LIKE YOUR SHELF THEY ARE, through the one engine door.
+     It was availability and then cheapest-first, so the list arrived 41%,
+     52%, 62%, 63% - ascending - while every row printed a likeness the
+     order had never read ("rank the 5 listed by likely to like"). */
+  const shapeAxes = shelfAxesNow() || [];
+  const shopFp = L.shelfFingerprint(shelfProfileNow());
+  const bottles = L.rankCandidates(res.bottles, shopFp, S.catalog);
   if (res.note) out.appendChild(el('div', 'rs', res.note));
   const list = el('div', 'recent');
   list.style.marginTop = '8px';
-  /* The shape, worked out ONCE, not per candidate row. */
-  const shapeAxes = shelfAxesNow() || [];
-  /* And the fingerprint, once, for the same reason. */
-  const shopFp = L.shelfFingerprint(shelfProfileNow());
-  res.bottles.forEach(b => {
-    const r = el('button', 'item find-' + (b.find || 'unknown'));
+  bottles.forEach(b => {
+    const r = el('button', 'item');
     const left = el('div');
-    const nm = el('div', 'nm', b.name);
-    // Whether you can buy it, beside what it is: a bottle nobody can get is
-    // not a recommendation.
-    {
-      // Always a tag. A blank where the availability goes reads as "we
-      // checked and it is fine"; it means nobody said.
-      nm.appendChild(findTag(b.find || 'unknown', b.name, b.dist,
-        b.from === 'library'));
-    }
-    left.appendChild(nm);
+    left.appendChild(el('div', 'nm', b.name));
+    /* THE FACTS, and nothing about buying welded onto the end of them. */
     left.appendChild(el('div', 'sub',
-      [b.forGap, b.dist, b.proof ? b.proof + ' proof' : null, b.why]
-        .filter(Boolean).join(' · ')));
-    /* And what it would do to the shape, in the same words the chart and
-       the offer screen use. A candidate arrives with a proof and a
-       distillery, so this can say more here than it can about a line in an
-       email. Silent when the bottle moves nothing, which most do. */
+      [b.forGap, b.dist, b.proof ? b.proof + ' proof' : null]
+        .filter(Boolean).join(' \u00b7 ')));
+    if (b.why) left.appendChild(el('div', 'src', b.why));
     const eff = L.axisEffectLine(L.axisEffect(b, shapeAxes));
     if (eff) left.appendChild(el('div', 'src', eff));
-    /* AND WHETHER IT SHUTS MORE THAN ONE SPOKE, which is the stronger
-       argument and was computed and thrown away until L.axisEffects. */
     const many = L.gapCoversSay(b.covers
       || L.axisEffects(b, shapeAxes).length);
     if (many) left.appendChild(el('div', 'src', many));
-    /* AND WHETHER A BUDDY ALREADY HAS IT. A fact, ranked neither way: you
-       decide whether to borrow a pour or buy your own. */
     const held = L.buddiesHaveSay(
       L.buddiesWith(b.name, buddySetsNow()).map(buddyName), true);
     if (held) left.appendChild(el('div', 'src', held));
-    /* AND HOW LIKE THE SHELF IT IS. Through candFill, because a
-       candidate arrives with a name and a price and little else - scored on the
-       three fields a search returned it would be measuring the search. */
     const lk = L.likelyLine(L.candFill(b, S.catalog), shopFp);
     if (lk) left.appendChild(el('div', 'src', lk));
-    /* And whether it completes a flight somebody already designed, which
-       is a stronger argument than moving a percentage: the comparison was
-       chosen deliberately and then could not be poured. */
     const unlocks = L.flightsUnlockedBy(b.name, allFlights(), S.catalog,
       S.bottles);
     if (unlocks.length) {
@@ -54127,12 +54349,11 @@ function renderCandidateList(out, res, g) {
         ? 'The last bottle you need for ' + L.sentenceCase(unlocks[0].title)
         : 'One of two missing from ' + L.sentenceCase(unlocks[0].title)));
     }
+    left.appendChild(stockRow(b));
     r.appendChild(left);
     r.appendChild(el('div', 'pf', b.price ? '$' + b.price : '\u2014'));
-    // Straight into the judging half, with the name filled in.
     r.onclick = () => {
       closeModal();
-      /* Carry what was just found, and land ON it. */
       const extra = {};
       if (b.proof) extra.proof = String(b.proof);
       if (b.price) extra.msrp = String(b.price);
@@ -54144,9 +54365,66 @@ function renderCandidateList(out, res, g) {
     list.appendChild(r);
   });
   out.appendChild(list);
+  /* THE FOOTER SAID "Suggested, not verified" DIRECTLY BENEATH A HEADING
+     READING "4 checked and real", and then told you to "check the rest"
+     of nothing in particular ("this sentence make no sense"). It says what
+     is true of the prices above it instead. */
   out.appendChild(el('div', 'src',
-    'Suggested, not verified. Anything on your shelf is left '
-    + 'out, so check the rest before you buy.'));
+    'Prices are what a web search saw online, not a shelf near you. '
+    + 'Bottles already on your shelf are left out.'));
+  /* A THIRD OF THE COUNTRY SELLS SPIRITS ITSELF and a shopping search
+     cannot see those stores at all. The app does not know which state you
+     are in, so everybody is told - which is the safe direction, and the
+     door names the state the day the app can. */
+  const note = L.controlStateNote('');
+  if (note) out.appendChild(el('div', 'src', note));
+}
+
+/* WHAT THE HEADING SAYS WHEN AN ASK LANDS - and WHETHER ANY OF THEM CAN
+   ACTUALLY BE BOUGHT, said at the top rather than left for a reader to work
+   out from five rows. Its own function because showCandidates sits at its
+   allowance and the ratchet does not go up (30f). */
+function candFound(msg, res) {
+  const buyable = L.buyableSay(res.bottles);
+  msg.className = buyable === false ? 'looknote warn2'
+    : res.overBudget ? 'looknote' : 'looknote ok';
+  msg.textContent = buyable === false
+    ? 'These would fill the gap, but the search found none of them for sale.'
+    : res.overBudget
+    ? 'The cheapest that fits is below.'
+    : res.bottles.length + ' checked and real'
+      + (res.unverified && res.unverified.length
+         ? ', ' + res.unverified.length + ' dropped as not found' : '')
+      + (res.rejected && res.rejected.length
+         ? ', ' + res.rejected.length + ' dropped as substitutes' : '')
+      + '.';
+}
+
+/* WHAT A SHOP ACTUALLY LISTS IT AT, ON ITS OWN LINE, with the way to go and
+   look beside it. It used to be a tag inside the NAME - so it sat inline
+   after a short name and dropped below a long one, two rows of one list
+   disagreeing about where it goes - and the sentence explaining it was
+   welded onto the end of the buy-reason, where it read as one run-on
+   ("hard to notice, should be its own line"). */
+function stockRow(b) {
+  const row = el('div', 'stockline');
+  /* A ROW OUT OF YOUR OWN CATALOGUE HAS NO AVAILABILITY, because nobody
+     asked a shop about it - so it says where it came from instead of
+     answering a question that was never put. */
+  const say = b.from === 'library' ? L.FIND_FROM_LIB : L.stockSay(b);
+  if (say) row.appendChild(el('span', 'src', say));
+  const url = L.findUrl(b.name, b.dist);
+  if (!url) return row;
+  const go = el('button', 'btn btn-sm', 'Find it');
+  go.type = 'button';
+  go.title = 'Search for somewhere selling ' + b.name;
+  go.onclick = ev => {
+    // The row underneath opens the judging; this is a different question.
+    ev.stopPropagation();
+    window.open(url, '_blank', 'noopener');
+  };
+  row.appendChild(go);
+  return row;
 }
 
 /* WHAT YOU CAN DO ON THE FLIGHTS SCREEN. Four, in the order you reach for
@@ -74417,7 +74695,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.10</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.11</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

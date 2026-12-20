@@ -80,7 +80,7 @@ const TAG = /^\d+\s+(?:core|pours)\b.*·/i;
 const SHOUTED = t => /[A-Z]/.test(t) && (t.match(/[a-z]/g) || []).length <= 2;
 const HEAD = ['#', 'Bottle', 'Proof'];
 
-/* THE CARD'S COLOUR KEY IS FOR THE PRINTER, NOT FOR A SCREEN, and it was
+/* THE CARD'S COLOR KEY IS FOR THE PRINTER, NOT FOR A SCREEN, and it was
    carried into the app word for word as the first reason on all 42 flights
    ("What's the deal with the colors at the top of the flight description").
    On paper the rows really are shaded and every clause of it is true. On the
@@ -89,7 +89,7 @@ const HEAD = ['#', 'Bottle', 'Proof'];
    pour" can never fire, bench pours are a separate card rather than a rung,
    and gold means shown rather than the finale. Measured across the 42 before
    this went in: gold on 0 of 253 rungs, grey on 0, rust on all 253, under a
-   sentence naming three colours.
+   sentence naming three colors.
 
    DROPPED ON THE WAY IN rather than hidden by the screen, so the paper keeps
    its legend and nothing downstream has to know the rule. Matched on the two
@@ -388,7 +388,7 @@ if (require.main === module) {
         parseCards(card('90').map(l => l === 'Barrell Whiskey Sweet Peat'
           ? 'Eagle Rare 10 Year  +  Barrell Whiskey Sweet Peat' : l))[0]
           .ext.length, 2],
-      ['the printer\'s colour key does not travel to the app',
+      ['the printer\'s color key does not travel to the app',
         one('90').why.filter(w => /^Gold = /.test(w)).length, 0],
       ['and the card still carried one for it to drop',
         card('90').filter(l => /^Gold = /.test(l)).length, 1],

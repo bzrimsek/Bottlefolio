@@ -2209,6 +2209,11 @@ check('no fixed svg id is emitted by a repeated drawing',
     /* AND THE TWO A CARD READ BY A MACHINE NEEDS, 2026-12-12. A lineup was
        written once and had no door to change or remove it: one write site,
        no edit, no delete, so a misread card was permanent. */
+    /* THE WAY TO GO AND LOOK, 2026-12-20. It was a tag inside the bottle's
+       NAME, so it sat inline after a short name and dropped below a long
+       one; it is a control on its own line now, beside what shops list the
+       bottle at. */
+    'Find it',
     'Edit the card',
     /* THE APP'S OWN CONTRADICTION LIST, 2026-12-11. It was drawn for weeks with
        no App use entry and no entry here, so the nine faults it raises - the
@@ -5397,6 +5402,55 @@ check('no fixed svg id is emitted by a repeated drawing',
     check('a photographed shelf is answered for the place you are in', said);
   }
 
+  /* WHAT THE SEARCH SAW, AND WHERE IT HAS TO BE READ. All three of these are
+     screen code, which no assertion reaches (rule 30), and each one restores
+     the whole fault silently when it is dropped: the ranking falls back to
+     cheapest-first while every row goes on printing a likeness the order
+     never read, the stock data stops being carried at all, and a gap keeps
+     its BUY THIS on five bottles no shop listed. */
+  {
+    const said = [];
+    /* THE DECLARATION, NOT A CALL. The first version of this pattern also
+       matched `L.parseCandidates(` at its two call sites, so it walked the
+       braces from a CALL and read 190 characters of somebody else's
+       function - and reported the door missing from a function that has
+       it. A pattern that matches a call is a check aimed beside the
+       thing. */
+    const bodies = Object.assign(
+      fnBodies(src, /function (renderCandidateList|gapFillableNow)\s*\(/),
+      fnBodies(src, /L\.(parseCandidates)\s*=\s*function\s*\(/));
+
+    const rank = bodies.renderCandidateList || '';
+    if (!rank) {
+      said.push('consistency.js cannot find renderCandidateList \u2014 it was '
+        + 'renamed, and nothing now says the five are ordered by anything');
+    } else if (!/L\.rankCandidates\(/.test(rank)) {
+      said.push('the five suggestions are no longer ordered by L.rankCandidates '
+        + '\u2014 the list falls back to cheapest-first while every row goes on '
+        + 'printing a likeness the order has never read, which is how it came '
+        + 'back 41%, 52%, 62%, 63%, ascending');
+    }
+
+    const fill = bodies.gapFillableNow || '';
+    if (!fill) {
+      said.push('consistency.js cannot find gapFillableNow');
+    } else if (!/L\.buyableSay\(/.test(fill)) {
+      said.push('a cached ask is read as a filled gap again without asking '
+        + 'L.buyableSay \u2014 a rung keeps its BUY THIS on bottles no shop '
+        + 'listed, which is the whole complaint');
+    }
+
+    const parse = bodies.parseCandidates || '';
+    if (!parse) {
+      said.push('consistency.js cannot find L.parseCandidates');
+    } else if (!/L\.candStock\(/.test(parse)) {
+      said.push('a suggestion no longer carries what the search saw it selling '
+        + 'for \u2014 every stock line and the whole buyable test go quiet '
+        + 'together, with the assertions green');
+    }
+    check('what a shop lists it at is carried, ranked and believed', said);
+  }
+
 
   /* AND WHAT A DEVICE PUBLISHES ABOUT ITSELF. diagnostics/$uid carried a
      read rule and a write rule and NOTHING ELSE - the same class as
@@ -6188,12 +6242,12 @@ check('no fixed svg id is emitted by a repeated drawing',
     renderAway: 220,
     renderGaps: 170,
     renderShelfCharts: 162,
-    showCandidates: 135,
     renderUsers: 138,
     awayLookingCard: 128,
     libraryAudit: 128,
     renderOffer: 128,
     shelfFit: 128,
+    showCandidates: 127,
     flightEditor: 124,
     renderLibrary: 123,
     renderShop: 123,

@@ -13857,11 +13857,16 @@ eq('findability ranks shelf, hunt, allocated, then unknown',
   ['shelf', 'hunt', 'allocated', null].map(L.findRank), [0, 1, 2, 3]);
 eq('anything unrecognised is treated as unknown',
   L.findRank('who knows'), 3);
-// And the candidate sort reads that one rule rather than a second copy —
-// there WAS a second copy, with different numbers, silently overriding it.
-eq('the candidate sort puts what you can buy first',
+/* THE CANDIDATE SORT NO LONGER READS THIS AT ALL. `find` was the model's own
+   judgment of how hard a bottle is to buy, and it was wrong where it mattered
+   - so the list is ordered by how like your shelf a bottle is, with what a
+   shop ACTUALLY lists it at as the tiebreak (L.rankCandidates, L.stockRung).
+   L.findRank is still the one rule for the word itself, which the gaps list
+   on Shop goes on drawing. */
+eq('the rule has one spelling and nothing else overrides it',
   [{ find: 'allocated' }, {}, { find: 'shelf' }, { find: 'hunt' }]
-    .sort(L.byAvailability).map(b => b.find || 'unknown'),
+    .sort((a, b) => L.findRank(a.find) - L.findRank(b.find))
+    .map(b => b.find || 'unknown'),
   ['shelf', 'hunt', 'allocated', 'unknown']);
 
 sec('§177 nearest, and on which axis');
@@ -27607,17 +27612,22 @@ sec('\u00a7349 the helpers nothing was asserting');
     [L.FIND_RANK.shelf, L.FIND_RANK.hunt, L.FIND_RANK.allocated,
      L.FIND_RANK.unknown].join(','), '0,1,2,3');
   const rows = [{ find: 'allocated' }, { find: 'shelf' }, { find: 'hunt' }];
-  const sorted = rows.slice().sort(L.byAvailability);
+  /* L.byAvailability WENT WITH THE GUESSED ADJECTIVE IT SORTED BY. Its only
+     caller was the candidate list, which is ordered by how like your shelf a
+     bottle is now, with what a shop actually lists it at as the tiebreak -
+     so the rule it held is L.findRank's, which is still asked below and
+     which its own comment always said was the real one. */
+  const sorted = rows.slice().sort((a, b) =>
+    L.findRank(a.find) - L.findRank(b.find));
   eq('what you can walk in and buy comes first', sorted[0].find, 'shelf');
   eq('then what you have to hunt for', sorted[1].find, 'hunt');
   eq('then what is allocated', sorted[2].find, 'allocated');
   /* Anything unrecognised sorts LAST rather than first, so a row with no
      availability cannot push a bottle you can actually buy down the page. */
   eq('an unknown availability sorts behind a known one',
-    [{ find: 'nonsense' }, { find: 'shelf' }].sort(L.byAvailability)[0].find,
+    [{ find: 'nonsense' }, { find: 'shelf' }]
+      .sort((a, b) => L.findRank(a.find) - L.findRank(b.find))[0].find,
     'shelf');
-  eq('a row with no availability at all does not throw',
-    typeof L.byAvailability({}, { find: 'shelf' }), 'number');
 }
 
 sec('\u00a7350 the last thirteen');
@@ -33619,12 +33629,13 @@ sec('§441 a lookup asks who is asking');
      is dropped, which was false: the app shows it and marks it
      unconfirmed. Five searches and five bottles did not fit 2000 tokens
      either. */
-  /* 2.6.21: every prompt carries one shared US-spelling rule, because the
-     prose the model writes reaches a screen and nothing had ever told it
-     which English to write. The JSON keys are exempted in the rule itself -
-     this service answers a field literally named `colour`. */
+  /* 2.6.22: the candidates call reports the LISTINGS its web search actually
+     saw - title, price, shop, facts only - and is told not to filter them,
+     because which of them are the same bottling is a rule the engine holds
+     and the suite can test. It replaces a guessed availability adjective
+     that said "a hunt" of a bottle dozens of US shops carry. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.21');
+    L.GS_BUILD, '2.6.22');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so
@@ -39011,6 +39022,123 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
   const bOn = L.bottleScore({ name: 'X3', sub: 'bourbon', dist: 'Alpha',
     tn: { nose: 'oak and vanilla', palate: 'oak' } }, bfp);
   eq('and notes it does care for score better', bOn.score > bx.score, true);
+
+  /* WHAT A SHOP'S TITLE DOES TO THE NAME DOOR. These fourteen rows are real,
+     taken off a Google Shopping search for Busker Single Grain on 2026-12-20,
+     and they carry every trap the full page of 45 carries: the same bottling
+     under six spellings with a size, a proof, a "Bottle" and a shop name
+     appended; three other Busker bottlings; a gift set; a 500ml; a 2.5cl bar
+     pour; and another distillery's whisky entirely. On the full page the rule
+     keeps 11 of 45 and prints $19.99 to $54.98, which is what the eye reads
+     off the page. */
+  const gshop = [
+    ['Busker Single Grain Irish Whiskey', 22.99],
+    ['The Busker Single Grain Irish Whiskey 88.6 Proof 700ml', 40.99],
+    ['Busker Single Grain Irish Whiskey 750ml', 19.99],
+    ['The Busker Single Grain Irish Whiskey 700ml Bottle', 28.99],
+    ['The Busker Single Grain Irish Whiskey | InternetWines.com', 29.99],
+    ['The Busker Irish Whiskey Single Grain', 21.99],
+    ['The Busker Single Grain Irish Whiskey 700 Ml', 54.98],
+    ['The Busker Triple Cask Triple Smooth Irish Whiskey', 24.99],
+    ['Busker Single Malt Irish Whiskey 750ml', 39.99],
+    ['Busker Single Pot Still Irish Whiskey 700ml', 48.99],
+    ['The Busker Busker Irish Whsky Gift Set', 13.99],
+    ['The Busker Single Grain Irish Whiskey 500ml', 1.99],
+    ["Isla's Bar - Busker Single Grain Irish Whiskey 44.3% 2.5cl", 1.8],
+    ['Bushmills 12 Year Irish Single Malt Whiskey', 49.99]
+  ].map(r => ({ title: r[0], price: r[1] }));
+  const gWant = 'Busker Irish Whiskey Single Grain';
+
+  /* THE DOOR IS NOT REPLACED, ITS INPUT IS. Asked the raw titles the name
+     door keeps 2 of 14 - it was built to compare two clean catalogue names
+     and reads "750ml" and "88.6" as facts that must agree. */
+  eq('a retail title defeats the name door on its own',
+    gshop.filter(r => L.nameAgrees(gWant, r.title)).length, 2);
+  eq('and tidying it hands the same door the name underneath',
+    L.listingTidy('The Busker Single Grain Irish Whiskey 88.6 Proof 700ml'),
+    'The Busker Single Grain Irish Whiskey');
+
+  const gst = L.candStock(gWant, gshop);
+  eq('so the listings that are really this bottling are kept', gst.seen, 7);
+  eq('and the range runs from the cheapest seen to the dearest',
+    [gst.low, gst.high], [19.99, 54.98]);
+  eq('which is what the row says',
+    L.stockSay(gst), 'Widely stocked \u00b7 seen $20\u2013$55');
+
+  /* SIZE IS LOAD-BEARING. Without it the range reads $1.80 to $54.98: a
+     2.5cl bar pour and a half bottle are not what anybody is being quoted. */
+  eq('a bar pour is not a bottle', L.listingMl("Isla's Bar 44.3% 2.5cl"), 25);
+  eq('a stated standard bottle is one', L.listingStdSize('x 750ml'), true);
+  eq('a half bottle is not', L.listingStdSize('x 500ml'), false);
+  eq('and a listing stating no size is read as an ordinary bottle',
+    L.listingStdSize('The Busker Single Grain Irish Whiskey'), true);
+
+  /* THE RUNG. A count is a floor, so it only ever places a rung. */
+  eq('three shops is stocked', L.stockRung(3), 'stocked');
+  eq('one is a hunt', L.stockRung(1), 'hunt');
+  eq('none found says so', L.stockRung(0), 'none');
+  eq('and nobody having asked is not a count', L.stockRung(null), null);
+  eq('a rung with no price still says the rung',
+    L.stockSay({ seen: 4 }), 'Widely stocked');
+  eq('and one price is a price, not a range',
+    L.stockSay({ seen: 4, low: 30, high: 30 }),
+    'Widely stocked \u00b7 seen $30');
+
+  /* THE STATE NOTE SHOWS WHEN THE STATE IS UNKNOWN, and is silent ONLY where
+     the app knows these prices mean what they say. */
+  eq('a control state is named', L.controlStateNote('OH').indexOf('OH'), 0);
+  eq('a free-trade state needs no note', L.controlStateNote('CA'), '');
+  eq('and an unknown state is warned anyway',
+    L.controlStateNote('').length > 0, true);
+
+  /* WHETHER A CACHED ANSWER HOLDS ANYTHING BUYABLE - three valued, because
+     "nobody asked a shop" must never read as "nothing is buyable". */
+  eq('a stocked bottle makes the gap fillable',
+    L.buyableSay([{ seen: 5 }]), true);
+  eq('every bottle checked and none buyable is a no',
+    L.buyableSay([{ seen: 0 }, { seen: 0 }]), false);
+  eq('nobody having asked a shop is not a no',
+    L.buyableSay([{ name: 'x' }, { name: 'y' }]), null);
+  eq('and one unchecked bottle is enough to withhold the no',
+    L.buyableSay([{ seen: 0 }, { name: 'y' }]), null);
+  eq('but an ask that came back empty is a no', L.buyableSay([]), false);
+
+  /* THE ORDER OF THE FIVE. Likeness leads, a thinly known bottle sinks
+     whatever it scores, and what you can buy only breaks a tie. */
+  /* THE DOORS UNDER THAT ANSWER, each asked directly. */
+  eq('the matcher keeps the rows that are this bottling',
+    L.listingsFor(gWant, gshop).map(r => r.price).sort((a, b) => a - b),
+    [19.99, 21.99, 22.99, 28.99, 29.99, 40.99, 54.98]);
+  eq('and a listing with no price is not a listing',
+    L.listingsFor(gWant, [{ title: 'Busker Single Grain Irish Whiskey' }]), []);
+  eq('the range is the cheapest and the dearest of them',
+    L.seenRange([{ price: 40 }, { price: 12 }, { price: 25 }]),
+    { low: 12, high: 40 });
+  eq('and nothing priced has no range', L.seenRange([]), null);
+  eq('a listing keeps a title, a price and a shop and nothing else',
+    Object.keys(L.cleanListings([{ title: 'A', price: 9, shop: 'S',
+      blurb: 'rich and oaky', img: 'x.jpg' }])[0]).sort(),
+    ['price', 'shop', 'title']);
+  eq('and no more of them than the cap',
+    L.cleanListings(Array.from({ length: L.LISTING_CAP + 10 },
+      () => ({ title: 'A', price: 9 }))).length, L.LISTING_CAP);
+  eq('cheapest leads and a missing price sinks',
+    [{ price: null }, { price: 30 }, { price: 10 }].sort(L.byPrice)
+      .map(r => r.price), [10, 30, null]);
+
+  eq('a score resting on nothing is thin', L.scoreThin(null), true);
+  const rThin = { name: 'Thin One', sub: 'bourbon' };
+  const rGood = { name: 'Good One', sub: 'bourbon', dist: 'Alpha',
+    tn: { nose: 'oak and vanilla', palate: 'oak' } };
+  eq('a bottle the shelf can really judge leads a thin one',
+    L.rankCandidates([rThin, rGood], bfp, {}).map(b => b.name),
+    ['Good One', 'Thin One']);
+  const rCheap = { name: 'Cheap', sub: 'bourbon', dist: 'Alpha', price: 20 };
+  const rStock = { name: 'Stocked', sub: 'bourbon', dist: 'Alpha', price: 90,
+    seen: 6 };
+  eq('and between two the shelf likes equally, the one you can buy leads',
+    L.rankCandidates([rCheap, rStock], bfp, {}).map(b => b.name),
+    ['Stocked', 'Cheap']);
   /* FLAVOUR OUTWEIGHS THE LABEL, which is the band doing its work - and it is
      measured between two bottles judged on the SAME axes. Comparing a bottle
      with notes against the same bottle without cannot measure a band, because an

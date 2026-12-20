@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,172 assertions
+node killer-bs-test.js    # 10,204 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 183 wiring checks, incl. rules copied twice
+node consistency.js       # 184 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -1805,7 +1805,7 @@ and offered no way back.
   `go`, so the recorder named `go` out in the function body was shadowed
   inside the openModal callback and the handler called a DOM node as a
   function - **every pour in the app died on "Something went wrong"**. It
-  survived `lint.js` and all 183 wiring checks, and was found only because
+  survived `lint.js` and all 184 wiring checks, and was found only because
   the new pass ANSWERS the sheet rather than stopping at "it asked". A check
   that stops at the question cannot see the answer.
 - **AN EVENING OUT IS ONE RECORD, NOT ONE PER GLASS.** `L.tastingRecord`
@@ -1957,7 +1957,7 @@ in the library while the screen said nothing existed.**
   the answer. `GS_BUILD` 2.6.20.
 - **BOTH ORDERINGS ARE SCREEN CODE AND NO ASSERTION REACHES THEM**, the
   seventh build running: dropping either call site restores the whole fault
-  with 10,172 assertions green. `consistency.js` holds all four claims and
+  with 10,204 assertions green. `consistency.js` holds all four claims and
   the mutants report in the fault's own words.
 - **AND MY OWN PROBE REPORTED THE APP BROKEN TWICE.** `L.axisEffect` returns
   `gap` as a STRING and the probe read `e.gap.name`, so it answered 0 fills
@@ -4788,6 +4788,100 @@ measures, and neither can the steps after it.
 **An edit script that asserts on several patterns writes nothing if a later
 assert fails** (rule 16a). Verify the change is in the file before
 reporting it. One edit per script is the cheap way to avoid this.
+
+**THE AVAILABILITY ON A SUGGESTION WAS A GUESS, AND IT WAS WRONG ABOUT A
+BOTTLE DOZENS OF SHOPS CARRY** (2026-12-20, *"its not correct btw"*, of a row
+reading *a hunt, since it is listed by one US online retailer rather than on a
+shelf* over The Busker Single Grain - which a shopping search returns from
+twenty-odd US shops at $19.99 to $54.98). `find` was an adjective the model
+chose; nothing checked it, and the row printed it as a fact.
+
+- **THE FIX IS NOT A BETTER GUESS, IT IS A DIFFERENT KIND OF CLAIM.** The
+  service already web-searches by design and was never asked what the search
+  SAW. It now returns `listings` - title, price, shop, **facts only, no copy,
+  no descriptions, no images** - and the row reports a search rather than a
+  verdict: *Widely stocked, seen $20-$55*.
+- **A COUNT IS A FLOOR, NEVER A TOTAL** (*"there are more than 6 shops in this
+  case"* - the first design printed the number). A search returns a page, not
+  a market, so the count only ever places a rung and is never printed. The
+  error then runs one way: finding fewer shops than exist can make the app
+  more cautious about a bottle and never more confident.
+- **MATCHING IS THE HARD PART, NOT FETCHING.** That page is about a BRAND:
+  34 of its 45 rows are Triple Cask, Single Malt, Single Pot Still, gift sets
+  and a bar pour. **And `L.nameAgrees` is too strict for a retail title** -
+  built to compare two clean catalogue names, it keeps 5 of 45 and prints
+  **$21.99-$44.99**, missing both real ends, because shops append *750ml*,
+  *88.6 Proof*, *Bottle* and *| InternetWines.com* to the very same bottling.
+  `L.listingTidy` takes that off and asks the SAME door: 11 kept, and the
+  range is right. **The door is not replaced, its input is** - a fourth "are
+  these one bottle" rule is the copy 30d exists for.
+- **SIZE IS LOAD-BEARING, NOT A DETAIL.** The same page carries a 500ml at
+  $1.99 and a 2.5cl bar pour at $1.80, so a range built without
+  `L.listingStdSize` reads *$1.80 to $54.98* - the confident nonsense the
+  guessed adjective was being replaced for. A listing stating NO size is read
+  as an ordinary bottle, which is the one place here where a missing fact is
+  taken as the common case, and it is stated because every other door in the
+  file reads one the other way.
+- **THE ENGINE MATCHES AND THE SERVICE REPORTS**, which is why the prompt says
+  *do NOT filter them for me*. A matching rule inside a prompt is a rule
+  nobody can test.
+- **AND THE RANKING PRINTED A NUMBER IT NEVER READ** (*"can we rank the 5
+  listed by likely to like?"*). The list sorted by availability then
+  cheapest-first and arrived **41%, 52%, 62%, 63% - ascending** - while every
+  row printed a likeness the order had never asked for. `L.rankCandidates`
+  sorts by it, with the stock rung as the TIEBREAK: availability is a fact
+  about a shop and the question the list answers is which of these you would
+  want. **A THINLY KNOWN BOTTLE SINKS whatever it scores** - a candidate
+  arriving with a name and a proof can score high off one lucky match - and
+  it sinks on `L.scoreThin`, the same test the row already prints as *little
+  else known*, so the order and the sentence cannot disagree.
+- **AVAILABILITY MUST NOT GATE THE BUY THIS MARK, and the reason is
+  structural.** The chart asks every spoke on every draw, which is why
+  `L.gapHasFiller` exists at all; gating would mean nine web searches per
+  render, and the library half has no availability by construction. But
+  `gapFillableNow` answered **true for ANY cached ask**, so a rung kept its
+  BUY THIS on five bottles no shop had listed. `L.buyableSay` is three valued
+  like everything else `known` takes - **null where nobody asked a shop**, so
+  a library answer and an ask cached before listings existed cannot un-mark a
+  gap that is perfectly fillable.
+- **THE BLANK BOX WAS THE UA'S GREY FOR THE THIRD TIME** (*"the big blank
+  boxes make no sense and are inconsistently aligned"*). `.findtag.f-hunt` had
+  **no rule at all** - the comment introducing it was there and the rule under
+  it was gone - so a `<button>` took `rgb(240, 240, 240)` under an
+  `--ink-deep` that FLIPS: near-white on light grey at night. After `.find`
+  and `.field`, **what a bare element already paints is not nothing**. The
+  ground is declared on `.findtag` itself now, so a variant can only change
+  it. **And nothing had ever noticed, because the class was ASSEMBLED** -
+  `'findtag f-' + find` is invisible to the check that fails a rule nothing
+  emits, which is this app's own stated rule being broken in the one place it
+  mattered. It was on the Shop gaps list too, not only here.
+- **THE ALIGNMENT FOLLOWED FROM THE SAME PLACE.** The tag lived inside the
+  NAME, so it sat inline after a short name and dropped below a long one -
+  two rows of one list disagreeing about where it goes - and the sentence
+  explaining it was welded onto the end of the buy-reason, read as one run-on
+  (*"hard to notice, should be its own line"*). `stockRow` is its own line
+  with **Find it** beside it.
+- **AND THE FOOTER CONTRADICTED THE HEADING** (*"this sentence make no
+  sense"*): *Suggested, not verified* sat directly beneath *4 checked and
+  real*, and then told you to *check the rest* of nothing in particular.
+- **PRICES ARE NATIONAL AND ONLINE, NEVER LOCAL** (*"the Nearby filter was
+  tempting but it does not show state controlled stores in OH"*). Roughly a
+  third of the country sells spirits through state-contracted stores a
+  shopping search cannot see at all, so *on shelves near you* is a claim this
+  data cannot carry. `L.controlStateNote` **shows when the state is
+  UNKNOWN** and is silent only where the app knows these prices mean what
+  they say - the app knows no state today, so everybody is told, which is the
+  safe direction and the door names the state the day it can.
+- **AND A PATTERN THAT MATCHES A CALL IS A CHECK AIMED BESIDE THE THING.** The
+  first version of the new wiring check matched `L.parseCandidates(` at its
+  two CALL sites as well as its declaration, so `fnBodies` walked the braces
+  from a call, read 190 characters of somebody else's function, and reported
+  the door missing from a function that has it.
+- **THE OLD AVAILABILITY SORT WENT WITH THE ADJECTIVE IT READ**, having lost its
+  only caller, and its assertion now asks `L.findRank` - which its own comment
+  had always said was the real rule. `L.byPrice` is one door both rankings
+  share, where each had spelled the same cheapest-first-and-a-blank-sinks rule
+  out for itself.
 
 ---
 

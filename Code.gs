@@ -37,7 +37,7 @@
 
 /* The build this file is. Compared against L.GS_BUILD in index.html by
    the app, so a stale deployment is reported rather than guessed. */
-var GS_BUILD = '2.6.21';
+var GS_BUILD = '2.6.22';
 
 /* ONE SPELLING CONVENTION, FOR EVERY PROMPT THIS PROJECT SENDS. The reader is
    American and the app is going to a US store, so a British spelling on a
@@ -358,7 +358,8 @@ function doPost(e) {
  */
 function suggestBottles(req) {
   var shape = '{"bottles":[{"name":string,"distillery":string,"proof":number,'
-    + '"price_usd":number,"why":string,"source":string,"confident":boolean}],'
+    + '"price_usd":number,"why":string,"source":string,"confident":boolean,'
+    + '"listings":[{"title":string,"price":number,"shop":string}]}],'
     + '"note":string}';
 
   var system = [
@@ -396,6 +397,23 @@ function suggestBottles(req) {
     '   allocated while Weller 12 is a different answer again. A bottle',
     '   somebody cannot buy is not a recommendation, it is a taunt, so say',
     '   which it is and let them decide.',
+    '2d. For EVERY suggestion also return "listings": what your web search',
+    '   ACTUALLY SAW offering that bottle for sale in the United States.',
+    '   Each one is the listing title exactly as the shop wrote it, the',
+    '   price as a number of dollars, and the shop name. FACTS ONLY - no',
+    '   descriptions, no review text, no images, no marketing copy.',
+    '   Never invent a listing and never include one you did not see: the',
+    '   app shows the person a price range built out of these, so a made-up',
+    '   row is a made-up price.',
+    '   Do NOT filter them for me. Include every size and variant you saw',
+    '   under that name, miniatures and gift sets included - the app has its',
+    '   own rule for which listings are the same bottling and applies it',
+    '   itself. Guessing on your side would be a second such rule nobody',
+    '   can test.',
+    '   An empty list is a fine and useful answer where the search found',
+    '   nothing for sale. It is read as "not found in stock", which is',
+    '   honest. The "find" word above is only a fallback now, for when you',
+    '   have no listings to report.',
     '3. Prefer bottles under the stated budget, but NEVER return an empty',
     '   list because of price. If nothing fits the budget, return the',
     '   cheapest bottles that fit the GAP and let the app say they are over.',

@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1361 |
-| tables | 287 |
-| carrying a stated purpose | 1608 |
+| functions | 1374 |
+| tables | 291 |
+| carrying a stated purpose | 1624 |
 
 ## Tables
 
@@ -57,6 +57,7 @@ QUESTION, not the name you were going to use.
 - **`L.CLASS_WORDS`** — TWO STATED CLASSES THAT DISAGREE ARE TWO BOTTLINGS.
 - **`L.COLOUR_SCALE`** — THE COLOUR SCALE, off BZ's printed sheet
 - **`L.COLUMN_SCORERS`** — A field with several candidate columns is decided by EVIDENCE, not
+- **`L.CONTROL_STATES`** — THE STATES THAT SELL SPIRITS THEMSELVES, where an online listing says
 - **`L.CORRECTABLE`** — The fields a correction may claim, which is every fact except the name
 - **`L.COUNTRY_DEPTH`** — HOW MANY BOTTLES IT TAKES TO HAVE MET A COUNTRY, out of L.CANON rather
 - **`L.COUNTRY_OF_SUB`** — The country a category can only come from.
@@ -139,6 +140,7 @@ QUESTION, not the name you were going to use.
 - **`L.LIKELY_SOURCES`** — What each source is, in words, so a row says where it came from.
 - **`L.LINEUP_FACTS`** — THE FACTS A CARD CAN CARRY
 - **`L.LINEUP_SHAPES`** — Derived from `days`, which L.lineupNew has always written, rather than a
+- **`L.LISTING_SIZES`** — A STANDARD BOTTLE, either side of the water
 - **`L.MAKE_FINER`** — WHICH PAIRS COUNT IS WRITTEN DOWN, not worked out from the strings
 - **`L.MAKE_OF`** — _no comment above it_
 - **`L.MAP_KEYS`** — A map key writes only the entries that changed
@@ -268,6 +270,8 @@ QUESTION, not the name you were going to use.
 - **`L.SRC_STATES`** — THREE STATES AND NO FOURTH
 - **`L.STAMP_NOT`** — ONE WORD, THREE MEANINGS, which is the overload this found on the way:
 - **`L.STANDING`** — HOW FAR FROM THE BACK BAR A BOTTLE STANDS
+- **`L.STOCK_ORDER`** — WHERE AN UNCHECKED BOTTLE SITS
+- **`L.STOCK_SAY`** — _no comment above it_
 - **`L.STORY_OPENERS`** — AN OPENER MAY NOT RESTATE THE VERDICT LINE under the title, which is two
 - **`L.STORY_ORDER`** — _no comment above it_
 - **`L.STYLE_FROM_NAME`** — Reads a style off the name, for library rows published before `style`
@@ -427,13 +431,15 @@ QUESTION, not the name you were going to use.
 - **`L.bulkStatus`** — Moves every bottle of many bottlings at once, counting what changed
 - **`L.bulkView`** — THROUGH THE SHELF'S OWN DOOR, which is L.shelfIndex
 - **`L.buryKey`** — Writing a grave
+- **`L.buyableSay`** — WHETHER A CACHED ANSWER HOLDS ANYTHING YOU COULD ACTUALLY BUY - three
 - **`L.buyReasons`** — _no comment above it_
 - **`L.buyVsDrink`** — What you BUY against what you DRINK
 - **`L.buyWhys`** — The reasons picked for a purchase, kept to the ones the app offers.
-- **`L.byAvailability`** — then unvouched
+- **`L.byPrice`** — CHEAPEST FIRST, AND A MISSING PRICE SINKS RATHER THAN LEADING
 - **`L.canDeleteProduct`** — them. Retire the bottles first.
 - **`L.candFill`** — WHAT A NAME LEAVES OUT, FILLED FROM THE CATALOG, so a bottle judged from
 - **`L.candidateFits`** — finished bottling "from Buffalo Trace" came back as three other houses.
+- **`L.candStock`** — ONE DOOR FROM "WHAT THE SEARCH RETURNED" TO "WHAT THE ROW SAYS", so the
 - **`L.canonClashes`** — Which shelf-against-library clashes are over fields the library gets to
 - **`L.canonOf`** — ONE DOOR FOR "WHERE DOES THIS NUMBER COME FROM"
 - **`L.canonSay`** — SAID IN A CLAUSE, for the end of a sentence the screen is already
@@ -470,6 +476,7 @@ QUESTION, not the name you were going to use.
 - **`L.classesDiffer`** — Whether two names state classes that cannot both be one bottle.
 - **`L.classesIn`** — Which named classes a bottle name carries, such as bottled-in-bond or
 - **`L.cleanFinish`** — A cask field read as a cask name, or nothing where what is in it is
+- **`L.cleanListings`** — WHAT THE SERVICE MAY KEEP OF A LISTING
 - **`L.cleanName`** — A display name with the characters a name may not carry taken out, and
 - **`L.clearFacets`** — IN PLACE, returning the same object
 - **`L.clearFieldLocally`** — MATCHED THROUGH libKey, because an edit is filed under the bottle's NAME and
@@ -483,6 +490,7 @@ QUESTION, not the name you were going to use.
 - **`L.contradictions`** — Where two panels answer one question differently.
 - **`L.contribDelta`** — ONE SIGNER FOR THE WHOLE MAP
 - **`L.contribSig`** — What is worth OFFERING, given what has already been offered.
+- **`L.controlStateNote`** — AND THE NOTE, WHICH SHOWS WHEN THE STATE IS UNKNOWN
 - **`L.cooperAsk`** — What the reference knows about a question
 - **`L.correctionFor`** — What somebody's edit says the library has wrong
 - **`L.countBy`** — How many items fall to each value of a field.
@@ -950,6 +958,10 @@ QUESTION, not the name you were going to use.
 - **`L.liquidColour`** — The step as something a screen can paint with, and WHERE it came from, or
 - **`L.liquidSay`** — What a colour taken from the type has to say for itself, and nothing where
 - **`L.liquidStep`** — ACCENTS ARE FOLDED BEFORE THE WORDS ARE ASKED
+- **`L.listingMl`** — THE SIZE A LISTING STATES, in millilitres, or null where it states none.
+- **`L.listingsFor`** — THE LISTINGS THAT ARE ACTUALLY THIS BOTTLING, in a standard bottle
+- **`L.listingStdSize`** — A LISTING THAT STATES NO SIZE IS KEPT
+- **`L.listingTidy`** — WHAT A SHOP PUTS IN A TITLE THAT A CATALOGUE NEVER CARRIES - the size, the
 - **`L.listLine`** — THE SHELF, AS FILTERED
 - **`L.liveFaults`** — JUDGE NOTHING THAT HAS NOT LOADED
 - **`L.liveFaultsSay`** — THE SCAN'S OWN REPORT, so the wording is written once and the harness and
@@ -1284,6 +1296,7 @@ QUESTION, not the name you were going to use.
 - **`L.radarPath`** — The SVG path round a set of radar points.
 - **`L.radarPoints`** — The radar's geometry, worked out here so the drawing function only
 - **`L.rankAsks`** — Questions ordered by how well that kind of question has gone before.
+- **`L.rankCandidates`** — THINLY KNOWN ONES SINK whatever they score, then the score leads, then what
 - **`L.rankOffer`** — Every name in an offer, ranked by what it is worth to this shelf.
 - **`L.rawNorm`** — A NAME WITH NOTHING TAKEN OUT OF IT BUT PUNCTUATION
 - **`L.reachable`** — How much of a population a shelf has actually met - and nothing where
@@ -1405,6 +1418,7 @@ QUESTION, not the name you were going to use.
 - **`L.scoreSaid`** — A SCORE SAID OUT LOUD, as a number
 - **`L.scoreSay`** — A SCORE WITH ITS WORD, which five screens had each spelled out for
 - **`L.scoreStars`** — The rungs drawn as a row of stars, filled up to the score
+- **`L.scoreThin`** — WHETHER A SCORE RESTS ON ANYTHING
 - **`L.scoreToast`** — WHAT TO SAY BACK
 - **`L.scoreWas`** — WHAT A GLASS WAS SCORED UNDER BEFORE IT HAD A KEY OF ITS OWN, read as a
 - **`L.scoreWeight`** — The weight a bottle carries, scored or not
@@ -1421,6 +1435,7 @@ QUESTION, not the name you were going to use.
 - **`L.secondSay`** — Sealed, because the rule is one open and the rest sealed - the rule
 - **`L.seedFromText`** — A TYPED NAME IS ENOUGH (BZ, 2026-09-20
 - **`L.seedOwned`** — _no comment above it_
+- **`L.seenRange`** — WHAT THE SEARCH SAW IT SELLING FOR
 - **`L.sentAfterLoad`** — WHAT THE ACCOUNT IS NOW KNOWN TO HOLD.
 - **`L.sentenceCase`** — proper nouns and acronyms that carry their own capitals.
 - **`L.sentEntriesAfterLoad`** — THE SAME, FOR A MAP, which keeps its prints by entry key.
@@ -1517,6 +1532,8 @@ QUESTION, not the name you were going to use.
 - **`L.stateNamed`** — ONE PLACE THAT LOOKS A STATE UP, because both the name of a state and
 - **`L.stateOf`** — How well attested a fact is.
 - **`L.statusCounts`** — HOW MANY EACH STATUS WOULD SHOW, asked of the filter that shows them, so
+- **`L.stockRung`** — WHAT A COUNT OF LISTINGS MEANS
+- **`L.stockSay`** — THE SENTENCE
 - **`L.storyHabit`** — The portrait's last paragraph
 - **`L.storyLeadKey`** — THE MOVEMENTS, AND WHICH OF THEM LEADS.
 - **`L.storyOpener`** — THE OPENER FOR A PARAGRAPH, from the chips its drawn sentences argue
