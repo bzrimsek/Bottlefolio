@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.13  Build 2026-12-20 07:30 PM ET
+     Version : v2.11.14  Build 2026-12-20 07:51 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.14  2026-12-20  A library row is never asked to prove it exists.
 // v2.11.13  2026-12-20  Ask the library once it has loaded, and let the web top it up.
 // v2.11.12  2026-12-20  Ask the library first, and rank a suggestion on three factors.
 // v2.11.11  2026-12-20  What a shop actually lists a suggestion at, in place of a guessed availability, and the five ordered by how like your shelf they are.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.7  2026-12-19  A bottle on a buddy's shelf is a fact nothing but the Venn could see.
 // v2.11.6  2026-12-19  The policy said four things leave on purpose and a fifth left on its own.
 // v2.11.5  2026-12-19  The Shop screen gave back-bar advice, in a store.
-// v2.11.4  2026-12-18  Press Pour, close the window, and the pour stood anyway.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4392,8 +4392,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.13';
-const BUILD_TIME  = '2026-12-20 07:30 PM ET';
+const APP_VERSION = '2.11.14';
+const BUILD_TIME  = '2026-12-20 07:51 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -39885,6 +39885,13 @@ L.findLikely = function (cand, ctx) {
    the screen counts them and the checker skips them and the two must not
    disagree about which. */
 L.needsChecking = function (cand, buds) {
+  /* A ROW OUT OF THE LIBRARY IS NOT A NAME TO BE PROVED REAL. This check
+     exists to catch a name a model assembled from real parts; a bottling the
+     library already holds was vetted when it was accepted. Sending them
+     through it dropped all five of a gap's library answers as "could not be
+     found as real bottles" and drew the empty sentence over a shelf the
+     device could see - measured, by driving the modal. */
+  if ((cand || {}).from === 'library') return false;
   return L.findRungAt(L.findLikely(cand, { buds: buds }))
     < L.FIND_RUNGS.indexOf('buddy');
 };
@@ -54315,24 +54322,19 @@ function showCandidates(g) {
       find.disabled = true;
       find.hidden = true;
       msg.className = 'looknote';
-      /* A staged wait, because the service takes its time. */
-      const started = Date.now();
-      const stages = [
-        [0, 'Asking for bottles that fit\u2026'],
-        [4, 'Still asking \u2014 reading your shelf first\u2026'],
-        [9, 'Slow today. Nothing is stuck\u2026'],
-        [18, 'Still going. Close this and it keeps the answer for later\u2026']
-      ];
-      let stage = 0;
-      msg.className = 'looknote';
-      msg.textContent = stages[0][1];
-      const tick = setInterval(() => {
-        const secs = Math.round((Date.now() - started) / 1000);
-        while (stage + 1 < stages.length && secs >= stages[stage + 1][0]) stage++;
-        msg.textContent = stages[stage][1]
-          + (secs >= 6 ? '  ' + secs + 's' : '');
-      }, 500);
-      const doneWaiting = () => clearInterval(tick);
+      /* THE FILLING BOTTLE, which is how this app says "working" everywhere
+         else. The four staged sentences and a running count of seconds
+         narrated the wait instead of shortening it, and the last of them
+         read "Still going" over a screen that had been still for 18
+         seconds. The word stays for anybody who cannot see the drawing. */
+      msg.textContent = '';
+      msg.setAttribute('aria-label', 'Looking for bottles');
+      const bottle = fillingBottle();
+      msg.appendChild(bottle);
+      const doneWaiting = () => {
+        msg.removeAttribute('aria-label');
+        if (bottle.parentNode) bottle.parentNode.removeChild(bottle);
+      };
       out.innerHTML = '';
       try {
         const ctrl = new AbortController();
@@ -74932,7 +74934,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.13</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.14</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

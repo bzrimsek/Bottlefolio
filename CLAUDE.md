@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,218 assertions
+node killer-bs-test.js    # 10,220 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 186 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1957,7 +1957,7 @@ in the library while the screen said nothing existed.**
   the answer. `GS_BUILD` 2.6.20.
 - **BOTH ORDERINGS ARE SCREEN CODE AND NO ASSERTION REACHES THEM**, the
   seventh build running: dropping either call site restores the whole fault
-  with 10,218 assertions green. `consistency.js` holds all four claims and
+  with 10,220 assertions green. `consistency.js` holds all four claims and
   the mutants report in the fault's own words.
 - **AND MY OWN PROBE REPORTED THE APP BROKEN TWICE.** `L.axisEffect` returns
   `gap` as a STRING and the probe read `e.gap.name`, so it answered 0 fills
@@ -4962,6 +4962,49 @@ threshold, enough to taste against each other - so only the word moved.
 performance"*). It rebuilds every buddy's whole shelf set, and the row has
 asked it per row since the who-else-has-it line shipped; this build would have
 added four more calls per draw. Worked out once per draw now.
+
+**AND THE LIBRARY-FIRST FIX ASKED A LIBRARY THAT HAD NOT LOADED** (2026-12-20,
+*"Epoc fail"*, of single grain still reading *"Nothing came back this time"* -
+then *"Miznaura also broken"*, *"Region also fails"*). The build before had
+been measured as answering 13 of his 25 gaps from the library. It answered
+none of them on his phone.
+
+- **AN UNREAD LIBRARY ANSWERS "NOTHING FOR THIS GAP" IN THE WORDS A REAL
+  EMPTY ANSWER USES.** `candAlready` read `plan.have === 0` as the library
+  having nothing and fell through to the web, which is this app's oldest rule
+  met one layer out from where it is usually met: not a judgment built on
+  absent data, but a READ STILL IN FLIGHT flattened into a value before any
+  judgment began - the `fbChildrenOf` fault a second time.
+- **AND THE SHIPPED CATALOGUE'S ZERO IS HONEST, which is what made it
+  invisible.** `data.json` holds **one** single grain, Teeling, and he owns
+  it - so before the live library lands the correct answer really is none,
+  and the only thing separating "no" from "not yet" is whether the read has
+  landed. A fixture built from the snapshot can never show this: `engine.js`
+  loads the library before the first screen draws, so every harness here is
+  permanently in the state the device reaches a second later.
+- **`candDecide` WAITS, AND IT CANNOT HANG** - `withLibrary` answers its
+  waiters from the CATCH as well as the then, so a library that will not load
+  falls through to the web exactly as before. That was read before the branch
+  was written, because a modal stuck on *Reading your library* is worse than
+  the fault being fixed.
+- **AND UNDER THE CAP THE LIBRARY'S ROWS WERE DROPPED RATHER THAN MERGED**
+  (*"Search the library. If 5 or more, show, if less than 5, search the web
+  then show"*). `L.poolCandidates` pools the WEB's answers, so a gap holding
+  three library rows went to the web and came back with only what the search
+  returned. `gapRungFor` is the one place the rung is resolved - both
+  `gapLibraryPlan` and `gapWithLibrary` read it - and `L.gapPicks` was already
+  the door that joins and de-duplicates the two lists.
+- **BOTH ARE SCREEN CODE WHERE NO ASSERTION REACHES**, the eighth build
+  running: the engine answered `have: 5` for the real ask object throughout,
+  measured, while the screen showed nothing. `consistency.js` holds the wait
+  and the merge, and the mutants report in the fault's own words.
+- **AND THE DIAGNOSIS TOOK FOUR WRONG THEORIES before `probe.js` settled it.**
+  The engine door, the phrase normalisation, `shelfAxesNow`'s memo and the
+  cache were each read and each was innocent - `L.shopNorm('single grain
+  whiskey')` is `grain` on both sides, and the probe reproduced his exact ask
+  object, why line and all. What separated them was asking `data.json` what
+  it actually holds. **Ask the data, not the code**, when the code reads
+  right and the screen is wrong.
 
 ---
 

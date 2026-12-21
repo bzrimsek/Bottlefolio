@@ -39132,6 +39132,16 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
     L.needsChecking({ name: 'Busker Single Grain', seen: 11 }, bbuds), false);
   eq('but one nobody has seen anywhere still does',
     L.needsChecking({ name: 'Invented Bourbon 1920' }, bbuds), true);
+  /* AND A ROW OUT OF THE LIBRARY IS NEVER SENT TO BE PROVED REAL. It was
+     vetted when it was accepted; asking the service again dropped all five
+     of a gap's library answers as "could not be found as real bottles" and
+     drew the empty sentence over a shelf the device could already see. */
+  eq('a library row is never checked for existing',
+    L.needsChecking({ name: 'Loch Lomond Single Grain', from: 'library' },
+      bbuds), false);
+  eq('even one no shop was seen selling',
+    L.needsChecking({ name: 'Invergordon 18 Year Old Single Grain',
+      from: 'library', seen: 0 }, bbuds), false);
 
   eq('a stocked bottle makes the gap fillable',
     L.buyableSay([{ seen: 5 }]), true);
