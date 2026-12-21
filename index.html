@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.16  Build 2026-12-20 08:50 PM ET
+     Version : v2.11.17  Build 2026-12-20 09:34 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.17  2026-12-20  One idea to a line, and the chart figure that ran backwards.
 // v2.11.16  2026-12-20  One list, Want beside Find it, and the row says what it was ranked by.
 // v2.11.15  2026-12-20  Library, then web, then save, then rank - one path.
 // v2.11.14  2026-12-20  A library row is never asked to prove it exists.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.10  2026-12-19  US English in everything a reader meets, and the printer's colour key stops travelling into the app.
 // v2.11.9  2026-12-19  Beer was filed under spirit, so two stout casks counted as neither.
 // v2.11.8  2026-12-19  The chart said BUY THIS and the library held the answer all along.
-// v2.11.7  2026-12-19  A bottle on a buddy's shelf is a fact nothing but the Venn could see.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1938,8 +1938,14 @@ nav button[aria-current="page"]{
 /* THE STOCK LINE AND THE WAY TO GO AND LOOK, on one line of their own. It
    WRAPS rather than shrinking: a control narrower than the words inside it
    is the fault the bottle page's instance row cost a build for. */
-.stockline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+/* THE SENTENCE IS ITS OWN LINE AND THE BUTTONS ARE A GROUP. Letting all
+   three share one wrapping row put Want beside the sentence on some rows
+   and dropped Find it onto a line of its own on others - the same markup
+   drawn three ways down one list. */
+.stockline{display:flex;align-items:flex-start;gap:8px;flex-wrap:nowrap;
   margin-top:6px}
+.stockline .src{flex:1 1 auto;min-width:0}
+.stockacts{display:flex;gap:8px;flex:none}
 .item .money{color:var(--mute);font-size:12px}
 /* A price you have not confirmed reads lighter than one you paid. */
 .item .money.msrp{opacity:.72}
@@ -4392,8 +4398,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.16';
-const BUILD_TIME  = '2026-12-20 08:50 PM ET';
+const APP_VERSION = '2.11.17';
+const BUILD_TIME  = '2026-12-20 09:34 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -8658,13 +8664,16 @@ L.judgeListing = function (facts, title, catalog, bottles, axes, profile) {
 
   if (f.peated && t.peat.any) {
     score += 35;
-    why.push(t.peat.any + ' peated bottles on your shelf');
+    why.push('You keep ' + t.peat.any + ' peated bottles');
   }
 
   const style = t.styles.filter(x => x.value === f.sub)[0];
   if (style) {
     score += 20;
-    why.push(style.n + ' ' + L.typeLabel(f.sub));
+    /* A SENTENCE, not a count and a label. Joined with the rest by '. '
+       it read "84 Scotch. tastes of grain..." - a fragment, and the next
+       reason left looking uncapitalised after it. */
+    why.push('You own ' + style.n + ' ' + L.typeLabel(f.sub));
   }
 
   /* WHAT IT TASTES OF, when anybody has written it down. Scored below the
@@ -39968,7 +39977,7 @@ L.findLikelySay = function (f, st) {
   }
   if (r === 'buddy') {
     return (f.mates > 1 ? f.mates + ' buddies have it' : 'A buddy has it')
-      + ', so one can be got';
+      + ', so one can be got.';
   }
   if (r === 'allocated') return 'Allocated \u2014 a hunt wherever you look';
   /* THE READER DOES NOT CARE THAT IT IS CATALOGUED ("In your library? Who
@@ -39976,7 +39985,7 @@ L.findLikelySay = function (f, st) {
      is how the app found the bottle, not a fact about getting hold of one -
      and the two rungs that have no shop and no buddy behind them are the
      same answer to the only question being asked. */
-  return 'No shop was seen selling it';
+  return 'No shop was seen selling it.';
 };
 
 /* THE SENTENCE. National and ONLINE, never local: a third of the country
@@ -40103,7 +40112,17 @@ L.axisEffects = function (p, axes) {
       out.push({ axis: a.id, label: a.label, gap: g.name,
         have: g.n, needs: Math.max(0, g.short - 1), clears: clears,
         before: a.pct,
-        after: clears ? Math.round(((a.have + 1) / a.total) * 100) : a.pct });
+        /* THE SAME DENOMINATOR ON BOTH SIDES OF THE ARROW. `pct` is what
+           you have met out of what is REACHABLE - buckets somebody has an
+           example of - and this divided by `total`, every bucket there is.
+           So the line read "takes Categories from 67% to 50%" about a
+           bottle that fills a gap: 8 of 12 against 9 of 18, two scales
+           either side of the word "to". Measured on the real shelf, the
+           honest figure is 75% ("From 67 to 50 how is that even considered
+           correct?"). */
+        after: clears
+          ? Math.round(((a.have + 1) / (a.canReach || a.total || 1)) * 100)
+          : a.pct });
     });
   });
   return out;
@@ -42783,13 +42802,84 @@ L.fingerprintReport = function (sides, catalog, bottles, library, graves,
 /* HOW LIKELY YOU ARE TO LIKE IT, in the words of the door that ranked it.
    Answers nothing where the ranker has not been, so a row drawn some other
    way keeps the older line rather than going silent. */
+/* WHAT A SUGGESTION'S ROW SAYS, one idea to a line and every line a
+   sentence. Three facts overlapped before - the ground it covers, the
+   percentage it moves, and how many gaps it closes are one idea said three
+   ways - so the chart effect is said ONCE, in the form that carries the
+   number. */
+/* THE FIRST LETTER, AND NOTHING ELSE. L.sentenceCase lowers the rest of
+   the string, which is right for a title read out of data and wrong for a
+   sentence that already holds proper nouns. */
+L.capFirst = function (t) {
+  const s = String(t || '');
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+};
+
+L.candLines = function (cand, ctx) {
+  const b = cand || {}, c = ctx || {};
+  const out = [];
+  /* FIRST LETTER UP, AND NOTHING ELSE TOUCHED. L.sentenceCase LOWERS the
+     rest, which turned "Clears Single Grain" into "Clears single grain"
+     and "1 Wheat. Right in your usual band" into "1 wheat. right in" -
+     proper nouns flattened to fix a capital. */
+  const cap = t => L.capFirst(String(t || '').trim());
+
+  // 1. What it does to the chart, said once.
+  const effect = c.effect || b.why || '';
+  if (effect) out.push(cap(effect));
+  // How many gaps it closes is its own idea, so it is its own line.
+  const many = L.gapCoversSay(c.covers);
+  if (many) out.push(L.capFirst(many) + '.');
+
+  /* 2. How likely you are to like it, in ONE vocabulary - the word on its
+        own line, then each reason on its own ("Each idea should get its own
+        line"). Capped, because the whole why can run to four reasons and a
+        suggestion row is not an essay. */
+  const said = L.likelySay({ word: (b.likely || {}).word });
+  out.push(said || L.LIKELY_UNKNOWN_SAY);
+  if (said) {
+    L.whyLines((b.likely || {}).why).slice(0, L.CAND_WHY_MAX)
+      .forEach(w => out.push(w));
+  }
+
+  // 3. Who else already has it, which is the fact worth having.
+  const held = L.buddiesHaveSay(c.buddies || [], true);
+  if (held) out.push(cap(held));
+
+  // 4. A flight it completes.
+  const fl = (c.flights || [])[0];
+  if (fl) {
+    out.push(fl.last
+      ? 'The last bottle you need for ' + L.sentenceCase(fl.title) + '.'
+      : 'One of two missing from ' + L.sentenceCase(fl.title) + '.');
+  }
+  return out.filter(Boolean);
+};
+
+L.LIKELY_UNKNOWN_SAY = 'Likely to like: not enough known about it yet.';
+
+L.CAND_WHY_MAX = 2;
+
+/* THE REASONS, ONE TO A LINE. L.judgeListing joins them with '. ', which is
+   how three ideas came to share one wrapping line. */
+L.whyLines = function (why) {
+  return String(why || '').split(/(?<=\.)\s+/)
+    .map(t => L.capFirst(t.trim()))
+    .filter(t => t && t !== '.')
+    .map(t => /[.!?]$/.test(t) ? t : t + '.');
+};
+
 L.likelySay = function (lk) {
   const l = lk || {};
   /* AN UNKNOWN TASTE IS NOT A READING. "Likely to like: unknown" says less
      than the shelf-likeness figure it would replace, so where the taste
      cannot be judged the caller keeps the older line. */
   if (!l.word || l.word === 'unknown') return '';
-  return 'Likely to like: ' + l.word + (l.why ? ' \u00b7 ' + l.why : '');
+  /* ONE SENTENCE, ONE VOCABULARY. The fallback printed "47% like your
+     shelf" beside "Likely to like: worth a look" on one list, which is two
+     scales for one factor and makes the ORDER unreadable. */
+  const why = String(l.why || '').trim().replace(/^[\s.;,\u00b7]+/, '');
+  return 'Likely to like: ' + l.word + (why ? ' \u2014 ' + L.capFirst(why) : '');
 };
 
 L.likelyLine = function (p, fp) {
@@ -54538,25 +54628,21 @@ function renderCandidateList(out, res, g) {
     left.appendChild(el('div', 'sub',
       [b.forGap, b.dist, b.proof ? b.proof + ' proof' : null]
         .filter(Boolean).join(' \u00b7 ')));
-    if (b.why) left.appendChild(el('div', 'src', b.why));
-    const eff = L.axisEffectLine(L.axisEffect(b, shapeAxes));
-    if (eff) left.appendChild(el('div', 'src', eff));
-    const many = L.gapCoversSay(b.covers
-      || L.axisEffects(b, shapeAxes).length);
-    if (many) left.appendChild(el('div', 'src', many));
-    const held = L.buddiesHaveSay(
-      L.buddiesWith(b.name, buds).map(buddyName), true);
-    if (held) left.appendChild(el('div', 'src', held));
-    const lk = L.likelySay(b.likely)
-      || L.likelyLine(L.candFill(b, S.catalog), shopFp);
-    if (lk) left.appendChild(el('div', 'src', lk));
-    const unlocks = L.flightsUnlockedBy(b.name, allFlights(), S.catalog,
-      S.bottles);
-    if (unlocks.length) {
-      left.appendChild(el('div', 'src', unlocks[0].last
-        ? 'The last bottle you need for ' + L.sentenceCase(unlocks[0].title)
-        : 'One of two missing from ' + L.sentenceCase(unlocks[0].title)));
-    }
+    /* ONE IDEA, ONE LINE, each a sentence of its own ("Each idea should get
+       its own line"). The row had grown to seven lines that said the same
+       thing three times over - "ground your shelf does not cover", then
+       "Clears Single Grain and takes Categories from 67% to 50%", then "It
+       closes 2 gaps on your chart" - two of them uncapitalised, and the
+       likely-to-like factor printed in two different vocabularies on one
+       list. L.candLines is the one place that decides what a row says. */
+    L.candLines(b, {
+      axes: shapeAxes,
+      covers: b.covers || L.axisEffects(b, shapeAxes).length,
+      effect: L.axisEffectLine(L.axisEffect(b, shapeAxes)),
+      buddies: L.buddiesWith(b.name, buds).map(buddyName),
+      flights: L.flightsUnlockedBy(b.name, allFlights(), S.catalog,
+        S.bottles)
+    }).forEach(line => left.appendChild(el('div', 'src', line)));
     left.appendChild(stockRow(b, buds));
     r.appendChild(left);
     r.appendChild(el('div', 'pf', b.price ? '$' + b.price : '\u2014'));
@@ -54651,9 +54737,12 @@ function stockRow(b, buds) {
      answering a question that was never put. */
   const say = L.findLikelySay(L.findLikely(b, { buds: buds }), b);
   if (say) row.appendChild(el('span', 'src', say));
-  /* WANT SITS BESIDE FIND IT, and is drawn whether or not there is anywhere
+  /* THE CONTROLS ARE ONE GROUP, so they cannot be split across lines
+     differently on each row. Want is drawn whether or not there is anywhere
      to search: wanting a bottle does not depend on a shop being found. */
-  row.appendChild(wantBtn(b));
+  const acts = el('div', 'stockacts');
+  row.appendChild(acts);
+  acts.appendChild(wantBtn(b));
   const url = L.findUrl(b.name, b.dist);
   if (!url) return row;
   const go = el('button', 'btn btn-sm', 'Find it');
@@ -54664,7 +54753,7 @@ function stockRow(b, buds) {
     ev.stopPropagation();
     window.open(url, '_blank', 'noopener');
   };
-  row.appendChild(go);
+  acts.appendChild(go);
   return row;
 }
 
@@ -74936,7 +75025,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.16</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.17</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

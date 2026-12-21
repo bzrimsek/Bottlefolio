@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1382 |
+| functions | 1385 |
 | tables | 292 |
-| carrying a stated purpose | 1624 |
+| carrying a stated purpose | 1625 |
 
 ## Tables
 
@@ -440,11 +440,13 @@ QUESTION, not the name you were going to use.
 - **`L.canDeleteProduct`** — them. Retire the bottles first.
 - **`L.candFill`** — WHAT A NAME LEAVES OUT, FILLED FROM THE CATALOG, so a bottle judged from
 - **`L.candidateFits`** — finished bottling "from Buffalo Trace" came back as three other houses.
+- **`L.candLines`** — _no comment above it_
 - **`L.candStock`** — ONE DOOR FROM "WHAT THE SEARCH RETURNED" TO "WHAT THE ROW SAYS", so the
 - **`L.canonClashes`** — Which shelf-against-library clashes are over fields the library gets to
 - **`L.canonOf`** — ONE DOOR FOR "WHERE DOES THIS NUMBER COME FROM"
 - **`L.canonSay`** — SAID IN A CLAUSE, for the end of a sentence the screen is already
 - **`L.canonSentence`** — THE SAME THING AS A SENTENCE OF ITS OWN
+- **`L.capFirst`** — THE FIRST LETTER, AND NOTHING ELSE
 - **`L.captionOf`** — THE CAPTION IS WHAT THE STORY COULD NOT SAY, and it is a fallback rather
 - **`L.cardsFrom`** — A flight's pours as the cards a tasting sheet prints.
 - **`L.carriesCase`** — Whether a string carries both cases, which means somebody chose its
@@ -921,7 +923,7 @@ QUESTION, not the name you were going to use.
 - **`L.likelyByAge`** — AGE AGAINST NO AGE, for a drinker who runs an AGE IS NOT A FLAVOR flight.
 - **`L.likelyByFlavour`** — MORE OF WHAT THE SHELF ACTUALLY TASTES OF.
 - **`L.likelyLine`** — _no comment above it_
-- **`L.likelySay`** — HOW LIKELY YOU ARE TO LIKE IT, in the words of the door that ranked it.
+- **`L.likelySay`** — _no comment above it_
 - **`L.likelyToLike`** — What somebody would probably enjoy that is not already theirs, read
 - **`L.lineupAsks`** — WHAT THIS LINEUP ASKS, and it answers nothing for a lineup that is not
 - **`L.lineupCardText`** — THE CARD AS TEXT, the inverse of L.lineupFromLines - the box is filled from
@@ -1673,6 +1675,7 @@ QUESTION, not the name you were going to use.
 - **`L.whiskyFirst`** — WHISKEY BEFORE EVERYTHING ELSE, whatever the counts say
 - **`L.wholeFlight`** — A FLIGHT WITH THE LISTS IT IS ENTITLED TO.
 - **`L.wholeValue`** — A LIST TAKEN WHOLE FROM THE OTHER SIDE, or an empty one when the account
+- **`L.whyLines`** — THE REASONS, ONE TO A LINE
 - **`L.wikidataDistilleriesQuery`** — Q1251750 is "distillery" (whisky distilleries are a subclass of it).
 - **`L.wishAdd`** — The wishlist with one bottle added or its entry brought up to date -
 - **`L.wishEntry`** — What goes into the wishlist, with a reason you can act on in a shop:

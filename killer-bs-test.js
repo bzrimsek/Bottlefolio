@@ -39140,15 +39140,31 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
      library is plumbing: what is asked is whether one can be got. */
   eq('a row nobody sells says just that',
     L.findLikelySay({ rung: 'library' }, {}),
-    'No shop was seen selling it');
+    'No shop was seen selling it.');
   eq('and the library is never mentioned to the reader',
     /librar/i.test(L.findLikelySay({ rung: 'library' }, {})), false);
   eq('a buddy owning one is the fact worth printing',
     L.findLikelySay({ rung: 'buddy', mates: 1 }, {}),
-    'A buddy has it, so one can be got');
+    'A buddy has it, so one can be got.');
   eq('and two buddies are counted',
     L.findLikelySay({ rung: 'buddy', mates: 2 }, {}),
-    '2 buddies have it, so one can be got');
+    '2 buddies have it, so one can be got.');
+
+  /* THE CHART EFFECT USES ONE DENOMINATOR EITHER SIDE OF THE ARROW. It read
+     "from 67% to 50%" about a bottle that FILLS a gap: pct is what you have
+     met of what is REACHABLE, and the after figure divided by every bucket
+     there is. */
+  eq('the after figure is on the same scale as the before',
+    L.axisEffects({ sub: 'single grain' },
+      [{ id: 'breadth', label: 'Categories', pct: 67, have: 8, total: 18,
+         canReach: 12,
+         gaps: [{ name: 'single grain', n: 2, short: 1 }] }])[0].after,
+    75);
+  eq('and a capital does not flatten the rest of the sentence',
+    L.capFirst('clears Single Grain'), 'Clears Single Grain');
+  eq('each reason is its own sentence',
+    L.whyLines('You own 84 Scotch. tastes of grain, which you reach for.'),
+    ['You own 84 Scotch.', 'Tastes of grain, which you reach for.']);
 
   /* AND THE WAIT SAYS WHICH ROWS ARE ALREADY SHOWING, because the bottle
      alone over drawn rows reads as stuck. */
@@ -39157,7 +39173,16 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
   eq('an unknown taste is not a reading',
     L.likelySay({ word: 'unknown', why: 'x' }), '');
   eq('a known one is', L.likelySay({ word: 'a safe bet', why: 'peat' }),
-    'Likely to like: a safe bet \u00b7 peat');
+    'Likely to like: a safe bet \u2014 Peat');
+  /* candLines is the one place that decides what a suggestion's row says. */
+  eq('a row says one idea to a line', L.candLines(
+    { likely: { word: 'worth a look', why: 'You own 3 Scotch.' } },
+    { effect: 'clears Single Grain.', covers: 2, buddies: ['Nik'] }),
+    ['Clears Single Grain.', 'It closes 2 gaps on your chart.',
+     'Likely to like: worth a look', 'You own 3 Scotch.',
+     'Nik has this \u2014 you could try it before buying one.']);
+  eq('and an unjudged taste still gets its line',
+    L.candLines({}, {}), [L.LIKELY_UNKNOWN_SAY]);
 
   /* WHAT THE HEADING SAYS, counted off the rows being drawn. Whether the
      search answered may only speak when there is nothing to show: letting
