@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.12  Build 2026-12-20 04:42 PM ET
+     Version : v2.11.13  Build 2026-12-20 07:30 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.13  2026-12-20  Ask the library once it has loaded, and let the web top it up.
 // v2.11.12  2026-12-20  Ask the library first, and rank a suggestion on three factors.
 // v2.11.11  2026-12-20  What a shop actually lists a suggestion at, in place of a guessed availability, and the five ordered by how like your shelf they are.
 // v2.11.10  2026-12-19  US English in everything a reader meets, and the printer's colour key stops travelling into the app.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.6  2026-12-19  The policy said four things leave on purpose and a fifth left on its own.
 // v2.11.5  2026-12-19  The Shop screen gave back-bar advice, in a store.
 // v2.11.4  2026-12-18  Press Pour, close the window, and the pour stood anyway.
-// v2.11.3  2026-12-18  Every pour control in the app now works the same way, and three of them did not.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4392,8 +4392,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.12';
-const BUILD_TIME  = '2026-12-20 04:42 PM ET';
+const APP_VERSION = '2.11.13';
+const BUILD_TIME  = '2026-12-20 07:30 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -54150,7 +54150,7 @@ function gapCtx() {
 /* THE LIBRARY'S OWN ANSWER TO ONE CHART GAP, or null where the ask did not
    come off a spoke - a house gap and a release-email ask have no rung to
    look up. */
-function gapLibraryPlan(g) {
+function gapRungFor(g) {
   if (!g) return null;
   const axes = shelfAxesNow() || [];
   let ax = g.axis ? axes.filter(a => a.id === g.axis)[0] : null;
@@ -54169,7 +54169,50 @@ function gapLibraryPlan(g) {
       ax = a; gap = x; return true;
     }));
   }
-  return gap ? L.gapPlan(gap, ax, gapCtx()) : null;
+  return gap ? { ax: ax, gap: gap } : null;
+}
+
+function gapLibraryPlan(g) {
+  const r = gapRungFor(g);
+  return r ? L.gapPlan(r.gap, r.ax, gapCtx()) : null;
+}
+
+/* AND WHAT THE WEB FOUND IS ADDED TO WHAT THE LIBRARY HAD, not put in its
+   place. Under the cap the ask goes to the web - and the library's own rows
+   were then dropped on the floor, so a gap holding three of them came back
+   with only what the search returned. L.gapPicks is the one door that joins
+   and de-duplicates the two ("Search the library. If 5 or more, show, if less
+   than 5, search the web then show"). */
+function gapWithLibrary(g, res) {
+  const r = gapRungFor(g);
+  if (!r || !res || !res.bottles) return res;
+  res.bottles = L.gapPicks(r.gap, r.ax, res.bottles, gapCtx());
+  return res;
+}
+
+/* A LIBRARY THAT HAS NOT LOADED ANSWERS "NOTHING FOR THIS GAP", and that is
+   word for word what a real empty answer looks like - so the app went to the
+   web and sat there for forty seconds over five bottles that were already in
+   a read still in flight ("A minute and still running for single grain
+   whiskey - unacceptable", then the same of mizunara).
+
+   AND THE SHIPPED CATALOGUE GENUINELY HAS NOTHING, which is why asking it was
+   never going to work: data.json holds ONE single grain, Teeling, and he owns
+   it - so before the live library lands the honest answer is zero and the
+   only thing separating "no" and "not yet" is whether the read has landed.
+   This app's oldest rule, one layer out from where it is usually met.
+
+   IT CANNOT HANG: withLibrary answers its waiters from the catch as well as
+   the then, so a library that will not load falls through to the web exactly
+   as it does today. */
+function candDecide(out, msg, find, g, goWeb) {
+  const ask = () => {
+    if (!candAlready(out, msg, find, g, CAND_CACHE[candKey(g)])) goWeb();
+  };
+  if (libraryIsRead()) { ask(); return; }
+  msg.className = 'looknote';
+  msg.textContent = 'Reading your library\u2026';
+  withLibrary(ask);
 }
 
 /* WHAT CAN BE PUT ON THE SCREEN WITHOUT SPENDING A LOOKUP: an answer found
@@ -54248,11 +54291,11 @@ function showCandidates(g) {
     // Found earlier: show it and offer another look. Otherwise look now:
     // tapping the finding IS the ask.
     const cached = CAND_CACHE[candKey(g)];
-    if (!candAlready(out, msg, find, g, cached)) {
-      /* The automatic first search, run WITHOUT touching the button, so
-         forceFresh stays false and cached asks are reused. */
-      setTimeout(() => { forceFresh = false; find.click(); }, 0);
-    }
+    /* The automatic first search, run WITHOUT touching the button, so
+       forceFresh stays false and cached asks are reused - and only once the
+       library has had its say. */
+    candDecide(out, msg, find, g,
+      () => setTimeout(() => { forceFresh = false; find.click(); }, 0));
     /* A press by a PERSON means the answer was no good; the automatic
        first search does not. `pointerdown` fires only for a real press —
        a programmatic .click() does not raise it — which is what tells the
@@ -54307,7 +54350,7 @@ function showCandidates(g) {
         }
         const all = fetched.all;
         clearTimeout(timer);
-        let res = L.poolCandidates(all);
+        let res = gapWithLibrary(g, L.poolCandidates(all));
 
         if (!res || !res.bottles.length) {
           /* A FAILED ASK IS NOT AN EMPTY WORLD. ASK_FAIL tells "it did not
@@ -74889,7 +74932,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.12</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.13</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

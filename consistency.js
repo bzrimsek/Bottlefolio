@@ -5489,6 +5489,41 @@ check('no fixed svg id is emitted by a repeated drawing',
     check('the lookups a suggestion costs feed the library', said);
   }
 
+  /* AND THE LIBRARY IS ASKED ONLY ONCE IT HAS LOADED. An unread library
+     answers "nothing for this gap", which is word for word a real empty
+     answer - so the app went to the web and waited forty seconds over five
+     bottles sitting in a read still in flight. data.json ships ONE single
+     grain and he owns it, so the shipped catalogue's zero is honest and the
+     only thing separating "no" from "not yet" is whether the read landed. */
+  {
+    const said = [];
+    const bodies = fnBodies(src, /function (showCandidates|candDecide)\s*\(/);
+
+    const show = bodies.showCandidates || '';
+    if (!show) {
+      said.push('consistency.js cannot find showCandidates');
+    } else if (!/candDecide\(/.test(show)) {
+      said.push('the gap modal decides without candDecide — a library '
+        + 'still loading answers "nothing for this gap", so the web is asked '
+        + 'for bottles the device already has');
+    }
+
+    const dec = bodies.candDecide || '';
+    if (!dec) {
+      said.push('consistency.js cannot find candDecide');
+    } else {
+      if (!/libraryIsRead\(\)/.test(dec)) {
+        said.push('candDecide no longer asks whether the library has loaded '
+          + '— an unread library is read as an empty one');
+      }
+      if (!/withLibrary\(/.test(dec)) {
+        said.push('candDecide no longer waits for the library — it falls '
+          + 'straight through to the web, which is the whole fault');
+      }
+    }
+    check('the library is asked only once it has loaded', said);
+  }
+
 
   /* AND WHAT A DEVICE PUBLISHES ABOUT ITSELF. diagnostics/$uid carried a
      read rule and a write rule and NOTHING ELSE - the same class as
