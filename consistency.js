@@ -4872,10 +4872,53 @@ check('no fixed svg id is emitted by a repeated drawing',
   const marks = (src.match(/L\.axisRows\(/g) || []).length;
   const asked = (src.match(/L\.axisRows\(ax, gapFillableNow\(ax\)\)/g)
     || []).length;
-  if (marks !== asked) {
+  /* ONE LOOKUP-ONLY CALLER, named here with its reason the way an action's
+     allowance is. axisRungs wants the rung LIST and nothing downstream of
+     it reads `pick`, while gapFillableNow walks the whole catalogue per
+     rung - so asking it there would cost a full scan per rung of every axis
+     for a mark nobody draws. An allowance that stops being needed fails
+     this check too. */
+  const look = fnBodies(src, /function (axisRungs)\s*\(/).axisRungs || '';
+  const free = (look.match(/L\.axisRows\(/g) || []).length;
+  if (!free) {
+    said.push('axisRungs no longer reads L.axisRows \u2014 the allowance '
+      + 'written for it is stale');
+  }
+  if (marks !== asked + free) {
     said.push('L.axisRows is called ' + marks + ' time(s) and only ' + asked
       + ' ask whether the rung can be filled \u2014 a caller that does not '
       + 'marks BUY THIS over an answer nobody has');
+  }
+  /* AND THE LOOKUP READS EVERY RUNG, not the gaps. They are two different
+     lists - the gaps are the rungs the shelf falls SHORT on, and the modal
+     offers every rung on the axis - so resolving against `ax.gaps` meant a
+     rung he already covers found nothing, skipped the library whole and
+     went to the web: "Nothing came back this time" over European oak, which
+     his own library answers eight times. Measured on the real shelf: 82 of
+     107 pressable rungs could never ask the library, and it answers 77 of
+     them. */
+  /* AND THE DIMENSION TRAVELS WITH THE ASK. `axis` read S.shopDim - the
+     Shop screen's own chip - while `axisOf` beside it read the ask's spoke,
+     so opening an Oak rung after pressing Regions told the service the
+     person was exploring region. Both halves of one question, and only one
+     of them was about the question asked. */
+  const askc = fnBodies(src, /function (askForCandidates)\s*\(/)
+    .askForCandidates || '';
+  if (!/L\.askDim\(/.test(askc)) {
+    said.push('askForCandidates no longer asks L.askDim for the dimension '
+      + '\u2014 an ask off a spoke then carries whatever the Shop screen was '
+      + 'last set to rather than its own');
+  }
+  if (/axis:\s*S\.shopDim/.test(askc)) {
+    said.push('askForCandidates sends the screen\'s dimension as the ask\'s '
+      + '\u2014 the ask carries its own spoke and the two disagree');
+  }
+  const rung = fnBodies(src, /function (gapRungFor)\s*\(/).gapRungFor || '';
+  if (!/axisRungs\(/.test(rung) || /\.gaps\b/.test(rung)) {
+    said.push('gapRungFor resolves a pressed rung against the GAPS rather '
+      + 'than every rung \u2014 a rung the shelf already covers then finds '
+      + 'no rung, skips the library and spends a lookup on an answer the '
+      + 'device already holds');
   }
   check('a buy-this mark is one the app can fill', said);
 }

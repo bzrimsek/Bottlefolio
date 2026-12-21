@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.23  Build 2026-12-21 12:10 AM ET
+     Version : v2.11.24  Build 2026-12-21 09:40 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.24  2026-12-21  The gap modal offers every rung on a spoke and only the rungs the shelf falls short on could ever be answered.
 // v2.11.23  2026-12-21  When the search comes back empty, the service's own account of why now reaches the screen.
 // v2.11.22  2026-12-20  What you make of your own bottles now reaches what you pour and what you buy.
 // v2.11.21  2026-12-20  Look further is offered where it is a further step, and nowhere else.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.17  2026-12-20  One idea to a line, and the chart figure that ran backwards.
 // v2.11.16  2026-12-20  One list, Want beside Find it, and the row says what it was ranked by.
 // v2.11.15  2026-12-20  Library, then web, then save, then rank - one path.
-// v2.11.14  2026-12-20  A library row is never asked to prove it exists.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4403,8 +4403,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.23';
-const BUILD_TIME  = '2026-12-21 12:10 AM ET';
+const APP_VERSION = '2.11.24';
+const BUILD_TIME  = '2026-12-21 09:40 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -39547,6 +39547,20 @@ L.axisGapLine = function (gap) {
     + (g.short === 1 ? ' more makes' : ' more make') + ' it a flight.';
 };
 
+/* WHAT A RUNG'S STANDING IS, in one sentence, for the row AND for the modal
+   that row opens. The two spelled it out separately and disagreed in front
+   of him: the row read "11 on the shelf - your thinnest here" and the ask
+   it opened read "11 of your bottles sit in european" - the half that
+   explains the press dropped, and the rung printed raw where every other
+   place on that screen capitalises it. The modal needs no rung name at all,
+   because its title IS the rung. */
+L.axisRowSay = function (gap) {
+  const g = gap || {};
+  if (g.short || !g.n) return L.axisGapLine(g);
+  return g.n + ' on the shelf'
+    + (g.thinnest ? ' \u2014 your thinnest here' : '') + '.';
+};
+
 /* An axis gap as a search the finder can run: "fortified" is not a search,
    "port cask finished whisky" is. Shared by the roadmap and the axis (rule
    30a). */
@@ -39654,6 +39668,23 @@ L.axisById = function (axisId) {
    none at all, so their asks named no dimension. */
 L.axisSaid = function (axisId) {
   return (L.axisById(axisId) || {}).of || '';
+};
+
+/* WHAT DIMENSION AN ASK IS ABOUT. An ask off a spoke knows its own; one
+   typed into Shop takes the dimension the person picked there.
+
+   IT READ THE SCREEN'S PICK FOR BOTH, so an ask off the chart carried
+   whatever the Shop screen's axis chip had last set - press Regions, then
+   open an Oak rung, and the service was told "the person is exploring
+   region" about a question that was not. The ask already carried its own
+   spoke for `axisOf` and the line beside it went on reading the screen:
+   two answers to one question. A spoke AXIS_DIM has no word for sends no
+   dimension at all, which is the honest answer - `axisOf` still says what
+   the gap is one of. */
+L.askDim = function (ask, picked) {
+  const a = ask || {};
+  if (a.axis) return L.AXIS_DIM[a.axis] || null;
+  return picked || null;
 };
 
 L.axisAsk = function (axisId, gapName) {
@@ -45038,7 +45069,7 @@ L.flightPoured = function (entry) {
    Code.gs states its own build and the two are compared rather than
    assumed. Bump BOTH whenever Code.gs changes; consistency.js fails the
    build if they disagree. */
-L.GS_BUILD = '2.6.22';
+L.GS_BUILD = '2.6.23';
 
 /* THE VERDICT WENT WITH CHECK THE SERVICE. It turned the
    comparison into words for somebody to act on, and the only presser was a
@@ -54353,8 +54384,9 @@ async function askForCandidates(g, forceFresh, ctrl) {
     mode: 'candidates', gap: one.ask, why: g.why,
       dist: g.dist || null, region: g.region || null, sub: g.sub || null,
       // The axis travels with the ask, so a lookup made while exploring
-      // casks comes back about casks.
-      axis: S.shopDim || null,
+      // casks comes back about casks - the ASK's own spoke where it has
+      // one, never the screen's last pick.
+      axis: L.askDim(g, S.shopDim),
       /* AND WHAT THAT AXIS IS A SET OF, which is the half that says whether
          the PLACE may vary. S.shopDim is null for four of the nine axes. */
       axisOf: L.axisSaid(g.axis) || null,
@@ -54429,14 +54461,31 @@ function gapCtx() {
     offerAll: !!S.offerAll };
 }
 
-/* THE LIBRARY'S OWN ANSWER TO ONE CHART GAP, or null where the ask did not
-   come off a spoke - a house gap and a release-email ask have no rung to
-   look up. */
+/* EVERY RUNG AN AXIS HAS, for LOOKING ONE UP rather than drawing it. The
+   buy-this mark is deliberately not asked for: gapFillableNow walks the
+   whole catalogue per rung, and nothing downstream of here reads `pick` -
+   so asking it on a press would cost a full scan per rung of every axis to
+   compute a mark nobody draws. */
+function axisRungs(ax) {
+  return L.axisRows(ax, null);
+}
+
+/* THE LIBRARY'S OWN ANSWER TO ONE RUNG OF A CHART, or null where the ask did
+   not come off a spoke - a house gap and a release-email ask have no rung to
+   look up.
+
+   IT READ `ax.gaps` AND THE MODAL OFFERS `L.axisRows`, which are two
+   different lists: the gaps are the rungs the shelf falls SHORT on, and
+   every rung on the axis is pressable. So pressing a rung he already covers
+   found no rung, skipped the library whole and went straight to the web -
+   "Nothing came back this time" over European oak, which his own library
+   answers eight times. Two lists doing one job, and only one of them could
+   be answered. */
 function gapRungFor(g) {
   if (!g) return null;
   const axes = shelfAxesNow() || [];
   let ax = g.axis ? axes.filter(a => a.id === g.axis)[0] : null;
-  let gap = ax && (ax.gaps || []).filter(x => x.name === g.gap)[0];
+  let gap = ax && axisRungs(ax).filter(x => x.name === g.gap)[0];
   /* AND WHERE THE ASK CARRIES NO RUNG, IT IS FOUND FROM THE PHRASE. Three of
      the five doors into this modal build their ask out of a name and a why
      and nothing else, so the library was never even consulted for them and
@@ -54446,7 +54495,7 @@ function gapRungFor(g) {
      parsing the sentence back. */
   if (!gap) {
     const want = L.shopNorm(g.name || '');
-    axes.some(a => (a.gaps || []).some(x => {
+    axes.some(a => axisRungs(a).some(x => {
       if (L.shopNorm(L.axisAsk(a.id, x.name)) !== want) return false;
       ax = a; gap = x; return true;
     }));
@@ -54757,6 +54806,13 @@ function renderCandidateList(out, res, g) {
     axes: shapeAxes, profile: shelfProfileNow(), fp: shopFp,
     buds: buds });
   if (res.note) out.appendChild(el('div', 'rs', res.note));
+  /* NO ROWS, NO FOOTNOTES ABOUT THEM. An empty answer still drew all three
+     - what the prices mean, that owned bottles are left out, and that a
+     state store cannot be seen - three caveats about a list that is not
+     there, under a sentence saying nothing came back. A note explaining a
+     thing nobody can see is noise at the one moment the screen has bad news
+     to give. */
+  if (!bottles.length) return;
   const list = el('div', 'recent');
   list.style.marginTop = '8px';
   bottles.forEach(b => {
@@ -55087,9 +55143,7 @@ function axisAskFor(ax, row) {
   return {
     kind: 'axis',
     name: L.axisAsk(ax.id, row.name),
-    why: ax.label + ' is at ' + ax.pct + '%. ' + (row.short
-      ? L.axisGapLine(row)
-      : row.n + ' of your bottles sit in ' + row.name + '.'),
+    why: ax.label + ' is at ' + ax.pct + '%. ' + L.axisRowSay(row),
     sub: ax.id === 'breadth' ? row.name : null,
     /* THE RAW RUNG, beside the phrase. `name` is worded for a search engine
        ("single grain whiskey"); the library is asked with the rung the chart
@@ -55205,10 +55259,7 @@ function axisGapRow(ax, gap) {
   /* THE ONE TO BUY, said on the row it is about. */
   if (gap.pick) nm.appendChild(el('span', 'pickmark', 'buy this'));
   row.appendChild(nm);
-  row.appendChild(el('div', 'sub', gap.short
-    ? L.axisGapLine(gap)
-    : gap.n + ' on the shelf'
-      + (gap.thinnest ? ' \u2014 your thinnest here' : '')));
+  row.appendChild(el('div', 'sub', L.axisRowSay(gap)));
   /* AND WHAT COUNTS AS ONE, where the name does not say. "not oak" and
      "other oak" are buckets nobody can shop for without being told what is
      in them ("not oak and other oak could use some ideas as
@@ -75174,7 +75225,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.23</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.24</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

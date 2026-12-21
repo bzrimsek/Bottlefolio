@@ -37,7 +37,7 @@
 
 /* The build this file is. Compared against L.GS_BUILD in index.html by
    the app, so a stale deployment is reported rather than guessed. */
-var GS_BUILD = '2.6.22';
+var GS_BUILD = '2.6.23';
 
 /* ONE SPELLING CONVENTION, FOR EVERY PROMPT THIS PROJECT SENDS. The reader is
    American and the app is going to a US store, so a British spelling on a
@@ -474,6 +474,23 @@ function suggestBottles(req) {
     must.push('It MUST be ' + req.sub + '. Any producer anywhere counts, '
       + 'and a category that exists at all has bottles in it - an empty '
       + 'list here means you did not look.');
+  }
+
+  /* AND A GAP WITH NO HARD CONSTRAINT SAYS SO, in the same words the region
+     and the category rules were each fixed with. Those two came back empty
+     under a chart reading BUY THIS and each was repaired by telling the
+     model outright that an empty list meant it had not looked - and the
+     other five spokes got no such line, so a cask, an oak species, a
+     flavour family, an age tier and a proof band could all still come back
+     empty. European oak returned nothing while a plain web search returns
+     plenty, which is the third time this shape has been reported. */
+  if (!must.length) {
+    must.push('There is NO hard constraint on this ask. The gap names a '
+      + 'wood, a cask, an oak species, a flavor, an age or a strength, and '
+      + 'every one of those exists somewhere in the whisky world across many '
+      + 'producers and countries - so an empty list here means you did not '
+      + 'look. Search it in the plainest shopper\'s words, then search it '
+      + 'again differently, and name the bottles you find.');
   }
 
   var user = [

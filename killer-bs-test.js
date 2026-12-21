@@ -18428,6 +18428,40 @@ sec('§233 six axes, no total');
   eq('a missing gap is not an error',
     L.axisGapLine(null), 'None on the shelf yet.');
 
+  /* THE ASK'S OWN SPOKE DECIDES THE DIMENSION, never the screen's last
+     pick - an Oak rung opened after pressing Regions told the service the
+     person was exploring region. */
+  eq('an ask off a spoke takes its own dimension',
+    L.askDim({ axis: 'origin' }, 'wood'), 'region');
+  eq('and a spoke with no dimension word sends none',
+    L.askDim({ axis: 'species' }, 'region'), null);
+  eq('an ask off no spoke takes the dimension that was picked',
+    L.askDim({ name: 'a peated Islay' }, 'region'), 'region');
+  eq('and with neither it sends nothing',
+    L.askDim(null, null), null);
+
+  /* ONE SENTENCE FOR A RUNG'S STANDING, read by the row AND by the ask that
+     row opens. The two spelled it out apart and disagreed on one screen. */
+  eq('a rung the shelf falls short on says how far',
+    L.axisRowSay({ name: 'mizunara', n: 2, short: 1 }),
+    L.axisGapLine({ name: 'mizunara', n: 2, short: 1 }));
+  eq('a rung that is covered says what is on the shelf',
+    L.axisRowSay({ name: 'european', n: 11, short: 0 }),
+    '11 on the shelf.');
+  eq('and the thinnest covered rung says that it is',
+    L.axisRowSay({ name: 'european', n: 11, short: 0, thinnest: true }),
+    '11 on the shelf \u2014 your thinnest here.');
+  /* IT NEVER NAMES THE RUNG. The modal's own title IS the rung, and the
+     name printed raw there was the one place on that screen that did not
+     capitalise it. */
+  eq('it never prints the rung name',
+    /european/.test(L.axisRowSay({ name: 'european', n: 11, short: 0 })),
+    false);
+  eq('a covered rung holding none falls back rather than saying 0',
+    L.axisRowSay({ name: 'x', n: 0, short: 0 }), 'None on the shelf yet.');
+  eq('and no rung at all is not an error',
+    L.axisRowSay(null), 'None on the shelf yet.');
+
   /* Every gap an axis reports has to be openable, so every one needs a
      name and a count. */
   const originAx = L.shelfAxes(broad.cat, broad.bs)
@@ -33629,13 +33663,18 @@ sec('§441 a lookup asks who is asking');
      is dropped, which was false: the app shows it and marks it
      unconfirmed. Five searches and five bottles did not fit 2000 tokens
      either. */
+  /* 2.6.23: a gap with NO hard constraint says so - the region rule and the
+     category rule were each repaired by telling the model outright that an
+     empty list meant it had not looked, and the other five spokes got no
+     such line, so a cask, an oak species, a flavor, an age tier and a proof
+     band could all still come back empty under a chart reading BUY THIS. */
   /* 2.6.22: the candidates call reports the LISTINGS its web search actually
      saw - title, price, shop, facts only - and is told not to filter them,
      because which of them are the same bottling is a rule the engine holds
      and the suite can test. It replaces a guessed availability adjective
      that said "a hunt" of a bottle dozens of US shops carry. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.22');
+    L.GS_BUILD, '2.6.23');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so

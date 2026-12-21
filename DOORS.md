@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1388 |
+| functions | 1390 |
 | tables | 292 |
-| carrying a stated purpose | 1627 |
+| carrying a stated purpose | 1629 |
 
 ## Tables
 
@@ -347,6 +347,7 @@ QUESTION, not the name you were going to use.
 - **`L.askableHouse`** — Whether this entry is worth asking about, given what its house has
 - **`L.askAllSay`** — WHAT RUNNING THE WHOLE STILL MISSING LIST WOULD ASK AND COST (BZ,
 - **`L.askClean`** — THE QUESTIONS THAT ARE REAL QUESTIONS, which both the lineup being built
+- **`L.askDim`** — IT READ THE SCREEN'S PICK FOR BOTH, so an ask off the chart carried
 - **`L.askGone`** — IS THE ACCOUNT STILL THERE? The tombstone, and nothing else
 - **`L.askLabel`** — What the button to ask for somebody's shelf should say.
 - **`L.askScore`** — What each ask has actually produced.
@@ -385,6 +386,7 @@ QUESTION, not the name you were going to use.
 - **`L.axisOf`** — What a bottling reads on a flight's axis.
 - **`L.axisPourable`** — CAN THIS BOTTLE STAND ON THIS AXIS? Open, not drained, placed on the
 - **`L.axisRows`** — One axis as rows to draw
+- **`L.axisRowSay`** — WHAT A RUNG'S STANDING IS, in one sentence, for the row AND for the modal
 - **`L.axisSaid`** — WHAT A SPOKE IS ABOUT, in words a search can be given
 - **`L.axisShort`** — THE CHEAPEST GAP ON AN AXIS, in bottles
 - **`L.barRows`** — pies: readers compare lengths better than angles.

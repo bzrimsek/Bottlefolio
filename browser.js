@@ -4773,13 +4773,22 @@ function step(n) {
     if (typeof seen === 'string') {
       failures.push('ticker: ' + seen);
     } else {
-      if (seen[seen.length - 1] !== 'three') {
+      /* THE LINE, WITHOUT THE CLOCK BESIDE IT. L.waitSay appends the
+         elapsed seconds past five - "three 5s", "three 22s, still going" -
+         and an exact compare read that as the wrong line, so this went red
+         on a slow run and green on a fast one. A check that fails on the
+         machine's mood is a standing red, and a standing red teaches you to
+         ignore red. The question here is whether the ticker runs to the end
+         and stops; the clock is somebody else's. */
+      const bare = t => String(t).replace(/ \d+s(,[^,]*)?$/, '');
+      const line = seen.map(bare);
+      if (line[line.length - 1] !== 'three') {
         failures.push('ticker: ended on "' + seen[seen.length - 1]
           + '" rather than the last line');
       }
-      if (seen.filter(x => x === 'one').length > 1) {
+      if (line.filter(x => x === 'one').length > 1) {
         failures.push('ticker: went back to the first line — it is looping, '
-          + 'not reporting progress (saw ' + seen.join(' \u2192 ') + ')');
+          + 'not reporting progress (saw ' + line.join(' \u2192 ') + ')');
       }
     }
   }

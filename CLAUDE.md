@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,264 assertions
+node killer-bs-test.js    # 10,274 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 187 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -5005,6 +5005,55 @@ none of them on his phone.
   object, why line and all. What separated them was asking `data.json` what
   it actually holds. **Ask the data, not the code**, when the code reads
   right and the screen is wrong.
+
+**THE MODAL OFFERS EVERY RUNG AND ONLY THE GAPS COULD BE ANSWERED**
+(2026-12-21, *"Still issues"*, of a European oak ask reading *"Nothing came
+back this time"* - over a library holding eight European-oak bottlings he
+does not own). `gapRungFor` resolved a pressed rung against `ax.gaps`, and
+`showAxisGaps` draws `L.axisRows`: the gaps are the rungs the shelf falls
+SHORT on, every rung on the axis is pressable, and pressing one he already
+covers found no rung at all - so the library was skipped whole and a lookup
+was spent on an answer the device already held.
+
+- **MEASURED ON THE REAL SHELF: 82 of 107 pressable rungs could never ask
+  the library**, and it answers **77** of them with **374 rows**. Only the
+  25 marked as gaps were ever answerable. The two lists are the fault: one
+  to press from, another that can be answered, and nothing saying which was
+  which.
+- **AND THE ALLOWANCE IS NAMED, because the mark costs a catalogue scan.**
+  `axisRungs` is the one lookup-only caller of `L.axisRows` - nothing
+  downstream reads `pick`, and `gapFillableNow` walks the whole catalogue
+  per rung, so asking it on a press would buy a mark nobody draws.
+  `consistency.js` holds the allowance and fails it the day `axisRungs`
+  stops needing it.
+- **THE ROW AND THE ASK IT OPENS SAID DIFFERENT THINGS.** The row read *"11
+  on the shelf - your thinnest here"* and the ask read *"11 of your bottles
+  sit in european"* - the half that explains the press dropped, and the rung
+  printed raw where the title above it capitalises it. `L.axisRowSay` is the
+  one sentence both read, and **it never names the rung**: the modal's own
+  title IS the rung.
+- **AND THE DIMENSION TRAVELLED FROM THE SCREEN, NOT THE ASK.**
+  `askForCandidates` sent `axis: S.shopDim` - the Shop screen's own chip -
+  beside `axisOf: L.axisSaid(g.axis)`, which reads the ask's spoke. So
+  pressing Regions and then opening an Oak rung told the service *the person
+  is exploring region*. Two halves of one question and only one about the
+  question asked. `L.askDim` is the door; a spoke `L.AXIS_DIM` has no word
+  for now sends no dimension rather than somebody else's.
+- **THE SERVICE'S FIX IS THE SAME SENTENCE FOR THE THIRD TIME.** The region
+  rule and the category rule were each repaired by telling the model
+  outright that an empty list meant it had not looked; the other five spokes
+  got no such line, so a cask, an oak species, a flavour, an age tier and a
+  proof band could all still come back empty under a chart reading BUY THIS.
+  A gap with no hard constraint now says so in those words. `GS_BUILD`
+  2.6.23.
+- **AND AN EMPTY ANSWER DREW THREE FOOTNOTES ABOUT THE ROWS IT DID NOT
+  HAVE** - what the prices mean, that owned bottles are left out, and that a
+  state store cannot be seen. A note explaining a thing nobody can see is
+  noise at the one moment the screen has bad news to give.
+- **BOTH CALL SITES ARE SCREEN CODE WHERE NO ASSERTION REACHES**, the ninth
+  build running: the engine answered correctly throughout and the screen
+  asked it the wrong question. `consistency.js` holds all four claims and
+  every mutant reports in the fault's own words.
 
 ---
 
