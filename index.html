@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.20  Build 2026-12-20 10:48 PM ET
+     Version : v2.11.21  Build 2026-12-20 11:15 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.21  2026-12-20  Look further is offered where it is a further step, and nowhere else.
 // v2.11.20  2026-12-20  Nobody asked a shop, so no row may say one said no.
 // v2.11.19  2026-12-20  The destination, not the journey, and no heading over rows that speak.
 // v2.11.18  2026-12-20  The destination, not the journey, and the controls align left.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.14  2026-12-20  A library row is never asked to prove it exists.
 // v2.11.13  2026-12-20  Ask the library once it has loaded, and let the web top it up.
 // v2.11.12  2026-12-20  Ask the library first, and rank a suggestion on three factors.
-// v2.11.11  2026-12-20  What a shop actually lists a suggestion at, in place of a guessed availability, and the five ordered by how like your shelf they are.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4403,8 +4403,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.20';
-const BUILD_TIME  = '2026-12-20 10:48 PM ET';
+const APP_VERSION = '2.11.21';
+const BUILD_TIME  = '2026-12-20 11:15 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -54465,10 +54465,18 @@ async function gapSearch(out, msg, find, g, fresh) {
   msg.className = 'looknote';
   if (lib.length) show(lib);
 
-  // 1. The library filled it, or there is nobody to ask.
+  /* 1. The library filled it, or there is nobody to ask.
+
+     LOOK FURTHER IS OFFERED HERE AND NOWHERE ELSE, which is the inversion
+     this had backwards. It means "ask the service as well", so it belongs
+     exactly where the library answered in full and the web was never
+     asked - and it was HIDDEN there, then shown again at the foot of a
+     search it would only repeat, beside a control that also opens a search
+     ("Look further and open a web search still seem duplicate"). A button
+     that re-runs the call you just watched finish is not a further step. */
   if (enough || !S.lookupUrl) {
     msg.textContent = lib.length ? '' : L.NO_SERVICE_SAY;
-    find.hidden = enough || !S.lookupUrl;
+    find.hidden = !S.lookupUrl;
     return;
   }
 
@@ -54497,7 +54505,9 @@ async function gapSearch(out, msg, find, g, fresh) {
       stop();
       msg.className = 'looknote warn2';
       msg.textContent = L.LOOKUP_LIMIT_SAY;
-      find.hidden = false;
+      // The budget is spent, so asking again fails at once: a control that
+      // cannot act is not drawn, and the message says why.
+      find.hidden = true;
       show(lib);
       return;
     }
@@ -54536,7 +54546,9 @@ async function gapSearch(out, msg, find, g, fresh) {
   const nLib = rows.filter(r => r && r.from === 'library').length;
   msg.className = rows.length ? 'looknote' : 'looknote warn2';
   msg.textContent = L.gapResultSay(nLib, rows.length - nLib, failed);
-  find.hidden = false;
+  // The service has now been asked, so there is no further step to offer
+  // here; the browser search at the foot is the one road left.
+  find.hidden = true;
   show(rows);
   /* AND A GAP NOTHING CAN FILL OFFERS THE QUESTION THAT CAN BE ANSWERED,
      rather than leaving a dead end at the top of the list. Only when there
@@ -75069,7 +75081,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.20</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.21</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

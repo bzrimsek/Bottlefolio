@@ -5521,6 +5521,23 @@ check('no fixed svg id is emitted by a repeated drawing',
         said.push('gapSearch clears the panel — that is what wiped the '
           + "library's own rows before an empty web answer printed over them");
       }
+      /* AND LOOK FURTHER IS A FURTHER STEP, NOT A REPEAT. It was hidden
+         where the library had answered in full and the web was never
+         asked - the one case where pressing it does something new - and
+         shown again at the foot of a search it would only re-run, beside
+         a control that also opens a search. Read off the text after the
+         web call, because an assertion cannot reach a screen (rule 30). */
+      const after = dec.slice(dec.indexOf('askForCandidates('));
+      if (after && /find\.hidden\s*=\s*false/.test(after)) {
+        said.push('gapSearch offers Look further after the search has run '
+          + '\u2014 pressing it repeats the call that just finished, which '
+          + 'is why it and the browser search read as one control');
+      }
+      if (/find\.hidden\s*=\s*enough/.test(dec)) {
+        said.push('gapSearch hides Look further where the library answered '
+          + 'in full \u2014 that is the one place asking the service is a '
+          + 'further step');
+      }
     }
     check('library first, and the web only adds to it', said);
   }
