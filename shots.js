@@ -543,6 +543,30 @@ async function drawScreen(p, entry) {
           Date.now() + 1);
         if (!made || !two) return 'SETUP could not make the circles';
         S.circles = two.circles;
+        /* AND A THIRD WHO HAS NOT SHARED BACK AND HAS BEEN ASKED. Their
+           "Asked - waiting" chip wraps inside the switch row and makes
+           that tile TALLER, which is the only state in which `.roomgrid`
+           stretches its neighbours - and the stretch is the whole subject
+           of the tile check below. A row of equal tiles proves nothing. */
+        /* A REAL NAME IS LONGER THAN A TEST NAME, which is this file's own
+           lesson about the Venn captions met again: a name that wraps to
+           two lines makes its tile taller at EVERY width, where the Asked
+           chip only wraps on a phone. Both are real, and together they
+           stretch the row at 390 and at 1024. */
+        SHARED.names['c-b3'] = 'Bryse Alexander-Whitfield';
+        SHARED.outList = SHARED.outList.concat([
+          { uid: 'c-b3', name: 'Bryse Alexander-Whitfield' }]);
+        SHARED.out = 1;
+        S.asked = { 'c-b3': { at: Date.now() - 2 * 86400000 } };
+        /* AND A FOURTH, so the TALL one shares a grid row with a short
+           one. The grid is two columns here, and a tall tile sitting alone
+           on the last row stretches nobody - which is the state the first
+           version of this measured and passed on the fault itself. */
+        SHARED.shelves['c-b4'] = { name: 'Mo', bottles: [] };
+        SHARED.names['c-b4'] = 'Mo';
+        SHARED.granted['c-b4'] = true;
+        SHARED.outList = SHARED.outList.concat([
+          { uid: 'c-b4', name: 'Mo' }]);
         BUD.panel = 'all';
         BUD.person = null;
       } else if (set === 'common') {
@@ -773,6 +797,55 @@ async function drawScreen(p, entry) {
         if (t.length !== 4) {
           return 'SETUP drew ' + t.length + ' tab(s), wanted All, two '
             + 'circles and the plus';
+        }
+        /* A CARD THAT LOOKS LIKE ONE TARGET IS ONE. `.roomgrid` stretches
+           every cell to the tallest in its row - the one carrying an
+           Asked chip - and the button holding the name and the numbers
+           took only its own content, so two thirds of a buddy's card was
+           dead under the hand cursor `.roomcell` gives every tile, because
+           the ROOM's tiles are buttons themselves ("clicking these boxes
+           no longer does anything"). Nothing here measured a tile's
+           INSIDE: the tap scan asks whether a control is big enough, never
+           whether the card around it does anything at all. */
+        /* THE SLACK FALLS BELOW THE CONTROLS, not above them. The switch
+           row follows the button in normal flow, so a button that does not
+           grow leaves the whole stretch as empty card UNDER the switches -
+           which is why measuring the gap between the two read 8px either
+           way and would have passed on the fault itself. */
+        const sz = [...document.querySelectorAll('.roomgrid .roomcell')]
+          .map(l => {
+            const b = l.querySelector('.rc-open');
+            const d = l.querySelector('.rc-d');
+            if (!b || !d) return null;
+            const cr = l.getBoundingClientRect();
+            return { cell: Math.round(cr.height),
+              ctls: d.children.length,
+              under: Math.round(cr.bottom
+                - d.getBoundingClientRect().bottom) };
+          }).filter(Boolean);
+        if (sz.length < 4) {
+          return 'SETUP measured ' + sz.length + ' tile(s), wanted 4';
+        }
+        /* AND A ROW OF EQUAL TILES PROVES NOTHING, which is why one
+           person above carries a long name and an Asked chip. The test is
+           STRUCTURAL, not a height: at 1024 all four cells are stretched
+           to 191 and comparing them to the shortest finds no difference
+           at all - a ragged row reading as a tidy one, which would have
+           excused the check from running at the one width it had most to
+           say about. A switch row carrying more controls than its
+           neighbour is what makes the row ragged in the first place. */
+        const kids = sz.map(x => x.ctls);
+        if (Math.max(...kids) - Math.min(...kids) < 1) {
+          return 'SETUP drew tiles whose switch rows all hold '
+            + kids[0] + ' control(s), so no tile is taller than its '
+            + 'neighbours and the dead card this measures cannot appear';
+        }
+        /* 12px of card padding is the inset, not somewhere to press. */
+        const bad = sz.filter(x => x.under > 20);
+        if (bad.length) {
+          return bad[0].under + 'px of a ' + bad[0].cell + 'px tile sits '
+            + 'below its switches doing nothing, on a card whose cursor '
+            + 'calls it clickable';
         }
       }
       /* AND THE ZOOM MUST HAVE DRAWN NAMES. A map that stayed on the world

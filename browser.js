@@ -9176,6 +9176,12 @@ function step(n) {
       SHARED.outList = [{ uid: 'u2', name: 'Dave' }, { uid: 'u4', name: 'Nina' }];
       SHARED.out = 2;
       SHARED.outSig = SHARED.outList.map(x => x.uid + ':' + x.name).sort().join('|');
+      /* AND ONE OF THEM HAS BEEN ASKED, which is what makes the tiles
+         DIFFERENT HEIGHTS - an "Asked - waiting" chip wraps inside that
+         tile's switch row and the grid stretches every other cell to
+         match. Without it every card is the same height, and the stretched
+         band the check below measures cannot appear at all. */
+      S.asked = { u4: { at: Date.now() - 2 * 86400000 } };
       try { renderBuddiesTab(); } catch (e) { out.push('buddies: threw ' + e.message); return out; }
 
       const strip = document.getElementById('buddyStrip');

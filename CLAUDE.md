@@ -5055,6 +5055,43 @@ was spent on an answer the device already held.
   asked it the wrong question. `consistency.js` holds all four claims and
   every mutant reports in the fault's own words.
 
+**A CARD THAT LOOKS LIKE ONE TARGET IS ONE** (2026-12-21, *"clicking these
+boxes no longer does anything"*, of the buddy tiles). The handler was
+intact, nothing covered the tile and nothing cleared `BUD.person` - the
+button holding the name and the two numbers was **66px of a 190px card**,
+and the two thirds below it were dead under the hand cursor `.roomcell`
+gives every tile, because the ROOM's tiles are buttons themselves.
+
+- **THE EXTRA HEIGHT COMES FROM A NEIGHBOUR.** `.roomgrid` stretches every
+  cell in a row to the tallest, and the tallest is whoever carries an
+  "Asked - waiting" chip, which wraps inside their switch row. So the dead
+  area appears on the cards that are FINE and varies with who else is on
+  the row - which is why no fixture here had ever produced it.
+- **AND THE SLACK FALLS BELOW THE SWITCHES, NOT ABOVE THEM.** The first
+  measurement asked for the gap between the button and the switch row and
+  read **8px either way**: the switch row follows the button in normal
+  flow, so a button that does not grow leaves the whole stretch as empty
+  card UNDERNEATH. That check would have passed on the fault itself.
+- **A TALL TILE ALONE ON ITS ROW STRETCHES NOBODY**, and three tiles in a
+  two-column grid put it alone. The fixture needed a FOURTH so the tall one
+  shares a row - and the mutant then reports *98px of a 228px tile sits
+  below its switches doing nothing*, which is what he photographed.
+- **AND EQUAL CELLS ARE NOT A TIDY ROW.** At 1024 all four stretch to 191,
+  so "is any tile taller than the shortest" finds no difference at all and
+  excused the check at the width it had most to say about. The guard is
+  STRUCTURAL instead - a switch row holding more controls than its
+  neighbour is what makes a row ragged - because a height test cannot tell
+  a stretched row from an even one.
+- **IT BELONGS IN `shots.js`, NOT THE WALK.** Written into `browser.js`
+  first it measured **zeros**: that step runs with the screen not shown,
+  and `getBoundingClientRect` answers a box of nothing there. The earlier
+  checks in the same step read `textContent` and `className`, which survive
+  it. This file's oldest lesson about a hidden panel, met one harness over.
+- **NOTHING HERE MEASURED A TILE'S INSIDE.** The tap scan asks whether a
+  control is big enough; no check asked whether the card AROUND a control
+  does anything at all, and a card drawn with a border and a pointer cursor
+  is a promise. 549 layout checks became 568.
+
 ---
 
 ## Files worth knowing

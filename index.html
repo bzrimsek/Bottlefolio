@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.24  Build 2026-12-21 09:40 AM ET
+     Version : v2.11.25  Build 2026-12-21 10:55 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.25  2026-12-21  A buddy card looks like one target and only its top third was one.
 // v2.11.24  2026-12-21  The gap modal offers every rung on a spoke and only the rungs the shelf falls short on could ever be answered.
 // v2.11.23  2026-12-21  When the search comes back empty, the service's own account of why now reaches the screen.
 // v2.11.22  2026-12-20  What you make of your own bottles now reaches what you pour and what you buy.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.18  2026-12-20  The destination, not the journey, and the controls align left.
 // v2.11.17  2026-12-20  One idea to a line, and the chart figure that ran backwards.
 // v2.11.16  2026-12-20  One list, Want beside Find it, and the row says what it was ranked by.
-// v2.11.15  2026-12-20  Library, then web, then save, then rank - one path.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1652,6 +1652,19 @@ nav button[aria-current="page"]{
    a state to read, not a control to hit; the switch lives on their tab. */
 .rc-open{display:block;width:100%;padding:0;border:0;background:none;
   font:inherit;color:inherit;cursor:pointer;text-align:center}
+/* A CARD THAT LOOKS LIKE ONE TARGET IS ONE. `.roomgrid` stretches every
+   cell to the tallest in the row - the one carrying an extra Asked button -
+   so the button holding the name and the numbers was 66px of a 190px card
+   and the two thirds below it were dead, under the hand cursor `.roomcell`
+   gives every tile because the ROOM's tiles are buttons themselves. Clicked
+   anywhere but the top third, a buddy's card did nothing at all.
+
+   The button takes the slack instead, so everything above the switch row
+   opens that person, and the cell stops claiming to be a control it is
+   not: the hand now appears exactly where one works. */
+.tilecell{display:flex;flex-direction:column;cursor:default}
+.tilecell .rc-open{flex:1 1 auto;display:flex;flex-direction:column;
+  justify-content:center}
 /* TWO NUMBERS ABREAST, each under its own word. Side by side rather than
    stacked, because they are the same kind of fact about one person and a
    column of four lines reads as four. */
@@ -4403,8 +4416,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.24';
-const BUILD_TIME  = '2026-12-21 09:40 AM ET';
+const APP_VERSION = '2.11.25';
+const BUILD_TIME  = '2026-12-21 10:55 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -57040,7 +57053,7 @@ function buddyTiles(box, rows, names, mySet, circle) {
       { id: r.uid, name: r.name, map: shelfSetOf(shelf, false) }) : null;
     /* THE TILE IS NOT THE BUTTON, because it now holds one. The numbers and
        the name open the tab; the switch under them is its own control. */
-    const cell = el('div', 'roomcell');
+    const cell = el('div', 'roomcell tilecell');
     const open = el('button', 'rc-open');
     open.type = 'button';
     /* THE NAME FIRST: it is whose tile this is, and the numbers under it
@@ -75225,7 +75238,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.24</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.25</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
