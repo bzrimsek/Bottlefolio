@@ -211,11 +211,8 @@ async function main() {
       }
       if (got === undefined && !x.write) continue;
       v = L.intakeAfterLookup(v, got, opts);
-      const rec = JSON.parse(JSON.stringify({ at: Date.now(),
-        sig: L.offerSig(x.row.entry), verdict: v.verdict, rule: v.rule || '',
-        why: v.why || '', field: v.field || '', tried: !!v.tried,
-        needs: v.needs || [], near: v.near || null,
-        product: v.product || null }));
+      /* THE ENGINE'S DOOR, not a second spelling of the record here. */
+      const rec = L.intakeRecord(x.row.entry, v);
       say('  ' + String((v.product || {}).name || x.row.entry.name || '')
         .slice(0, 38) + ' — ' + v.verdict
         + (v.why ? ': ' + String(v.why).slice(0, 44) : ''));

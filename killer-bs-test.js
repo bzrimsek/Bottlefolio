@@ -3099,7 +3099,7 @@ sec('the sorting acts on its own');
      offer it was made about (a verdict with none is not trusted). */
   const doneOffer = { name: 'X' };
   doneOffer.vetted = { verdict: 'in', product: { name: 'X' },
-    sig: L.offerSig(doneOffer) };
+    rules: L.INTAKE_RULES, sig: L.offerSig(doneOffer) };
   eq('a vetted offer that is finished is no work at all',
     L.intakeWork([{ uid: 'u', slug: 'd', entry: doneOffer }], opts).todo.length,
     0);
@@ -3112,10 +3112,31 @@ sec('the sorting acts on its own');
   eq('a new house the search confirms goes on',
     L.intakeFilled(newHouse, { dist: 'Nowhere Distillery' }, opts).verdict,
     'fill');
-  eq('one it does not confirm becomes a question',
-    L.intakeFilled(newHouse, { dist: 'Somebody Else' }, opts).verdict, 'ask');
+  /* AN UNCONFIRMED HOUSE GOES IN, MARKED. Parked, a real new distillery
+     blocks its bottle for ever and lands on one person; marked, a typo is
+     one correctable field on a row anybody can reach. */
+  eq('one it does not confirm still goes in',
+    L.intakeFilled(newHouse, { dist: 'Somebody Else' }, opts).verdict, 'fill');
+  eq('and says so on the row',
+    L.intakeFilled(newHouse, { dist: 'Somebody Else' }, opts).product.newHouse,
+    1);
   eq('and so does one the search said nothing about',
-    L.intakeFilled(newHouse, null, opts).verdict, 'ask');
+    L.intakeFilled(newHouse, null, opts).verdict, 'fill');
+  eq('keeping the house the offer named',
+    L.intakeFilled(newHouse, null, opts).product.dist, 'Nowhere Distillery');
+  eq('a house the search confirms is not marked',
+    L.intakeFilled(newHouse, { dist: 'Nowhere Distillery' }, opts)
+      .product.newHouse, undefined);
+  /* NOTHING TO REVIEW WITHOUT A HOUSE: the nodist finding already has
+     that row, and a mark with no name under it says nothing. */
+  const noHouse = { verdict: 'fill', rule: 'a house this app has not seen',
+    needs: ['distillery'], product: { name: 'Bare', proof: 92 } };
+  eq('a row naming no house at all is not marked',
+    L.intakeFilled(noHouse, null, opts).product.newHouse, undefined);
+  /* AND IT IS STILL READY TO GO IN, or marking it would be parking it by
+     another name. */
+  eq('a marked row goes in without anybody',
+    L.intakeReadyToAdd(L.intakeFilled(newHouse, null, opts)), true);
   const thin = { verdict: 'fill', rule: 'short of notes', needs: ['notes'],
     product: { name: 'Thin', dist: 'Lagavulin', proof: 92, sub: 'scotch',
       mash: '100 barley' } };
@@ -6728,8 +6749,8 @@ sec('the intake after the 2026-09-16 scan');
   /* A THIN ROW FROM AN UNKNOWN HOUSE GOES TO THE FILL, NOT THE SETTLE. */
   const house = { verdict: 'fill', rule: 'a house this app has not seen',
     needs: ['distillery'], product: { name: 'Foo', dist: 'Nowhere' } };
-  eq('an unknown house the search cannot confirm becomes a question',
-    L.intakeAfterLookup(house, { dist: 'Elsewhere' }, o2).verdict, 'ask');
+  eq('an unknown house the search cannot confirm goes in marked',
+    L.intakeAfterLookup(house, { dist: 'Elsewhere' }, o2).product.newHouse, 1);
 
   /* THE PLAN SEES MERGES, AND THE WORK SEES THE PLAN. */
   const rowsM = [
@@ -34538,7 +34559,8 @@ const near = L.intakeVerdict({
   /* WHAT IS WRITTEN ONTO THE OFFER, so a second device reads the answer
      rather than paying for it. */
   const signed = { name: 'X' };
-  signed.vetted = { verdict: 'in', sig: L.offerSig(signed) };
+  signed.vetted = { verdict: 'in', rules: L.INTAKE_RULES,
+    sig: L.offerSig(signed) };
   eq('an offer that was vetted says so',
     (L.intakeVetted(signed) || {}).verdict, 'in');
   /* THE ATTACK THE SECURITY SCAN FOUND: a contributor writes `vetted` onto
@@ -34552,9 +34574,25 @@ const near = L.intakeVerdict({
     L.intakeVetted(edited), null);
   const olderShape = { name: 'Y' };
   olderShape.vetted = { verdict: 'fill', needs: 'notes,mash',
-    sig: L.offerSig(olderShape) };
+    rules: L.INTAKE_RULES, sig: L.offerSig(olderShape) };
   eq('needs saved as text reads back as a list',
     L.intakeVetted(olderShape).needs, ['notes', 'mash']);
+  /* AND A VERDICT THE CURRENT RULES DID NOT REACH IS NOT A VERDICT.
+     Without this a changed judgement reaches new offers only: 54 of 56
+     offers sat waiting for a person under a rule that had been rewritten,
+     because their stamps were made before it moved and nothing re-asked. */
+  const oldRules = { name: 'R' };
+  oldRules.vetted = { verdict: 'ask', rule: 'a house this app has not seen',
+    tried: true, sig: L.offerSig(oldRules) };
+  eq('a stamp from before the rules moved is not trusted',
+    L.intakeVetted(oldRules), null);
+  oldRules.vetted.rules = L.INTAKE_RULES;
+  eq('and one the current rules reached is',
+    (L.intakeVetted(oldRules) || {}).verdict, 'ask');
+  eq('the record is stamped with them',
+    L.intakeRecord({ name: 'R' }, { verdict: 'in' }).rules, L.INTAKE_RULES);
+  eq('and signed for the offer it is about',
+    L.intakeRecord(oldRules, { verdict: 'in' }).sig, L.offerSig(oldRules));
   eq('one that was not says nothing', L.intakeVetted({ name: 'X' }), null);
   eq('and half a record is not a verdict',
     L.intakeVetted({ vetted: { at: 1 } }), null);
@@ -34565,7 +34603,7 @@ const near = L.intakeVerdict({
      claim about the row alone and so costs nothing to ask again. */
   const stuck = { name: 'Z', scar: 'standard' };
   stuck.vetted = { verdict: 'ask', rule: 'it contradicts itself',
-    tried: true, sig: L.offerSig(stuck) };
+    tried: true, rules: L.INTAKE_RULES, sig: L.offerSig(stuck) };
   eq('with nothing to compare, a stamped contradiction stands',
     (L.intakeVetted(stuck) || {}).verdict, 'ask');
   eq('and it still stands while the judgement agrees',
@@ -34578,7 +34616,7 @@ const near = L.intakeVerdict({
      would drop every one of them and spend the lookup again. */
   const webAsked = { name: 'W', dist: 'Nobody' };
   webAsked.vetted = { verdict: 'ask', rule: 'a house this app has not seen',
-    tried: true, sig: L.offerSig(webAsked) };
+    tried: true, rules: L.INTAKE_RULES, sig: L.offerSig(webAsked) };
   eq('a verdict the search reached is not re-tested',
     (L.intakeVetted(webAsked, { verdict: 'fill',
       rule: 'a house this app has not seen' }) || {}).verdict, 'ask');
@@ -35459,19 +35497,51 @@ sec('\u00a7449 a house the search could not confirm is usually a typo');
       product: { name: 'Lore', dist: dist } },
     null, { library: lib });
 
+  /* THE SUGGESTION MOVED TO THE SCAN, because the row goes in now - and
+     once it is in, its own house is in the library's house list and
+     L.houseMeant answers null on an exact match. Measured against the
+     houses nobody doubted it asks the question that helps. */
   const near = mk('Laphroig');
-  eq('an unconfirmed house is still a question', near.verdict, 'ask');
-  eq('and it proposes the spelling the library uses', near.meant, 'Laphroaig');
-  eq('in words a person can act on',
-    /did you mean Laphroaig\?/.test(near.why), true);
-  eq('and it no longer claims nothing is known',
-    /could not confirm/.test(near.why), false);
+  eq('an unconfirmed house goes in', near.verdict, 'fill');
+  eq('marked for review', near.product.newHouse, 1);
+  eq('and the row says which house it could not settle',
+    /Laphroig/.test(near.why), true);
 
   const novel = mk('Skrewball');
-  eq('a genuinely new house is still asked about', novel.verdict, 'ask');
-  eq('with nothing proposed', novel.meant, undefined);
-  eq('and the plain wording kept',
-    /could not confirm who makes this/.test(novel.why), true);
+  eq('a genuinely new house goes in too', novel.verdict, 'fill');
+  eq('and is marked the same way', novel.product.newHouse, 1);
+
+  const scanned = { a: lib.a,
+    b: { name: 'Lore', dist: 'Laphroig', newHouse: 1 },
+    c: { name: 'Peanut', dist: 'Skrewball', newHouse: 1 } };
+  const items = L.newHouseItems(scanned);
+  eq('the scan lists every marked row', items.length, 2);
+  eq('and leaves the trusted ones alone',
+    items.filter(x => x.key === 'a').length, 0);
+  eq('a near-miss names the spelling the library already trusted',
+    /reads like Laphroaig/.test(
+      items.filter(x => x.key === 'b')[0].text), true);
+  eq('and a house nothing resembles proposes nothing',
+    /reads like/.test(items.filter(x => x.key === 'c')[0].text), false);
+  /* AGAINST ITS OWN SPELLING THERE IS NO QUESTION: two rows marked with
+     the same house must not offer each other as the correction. */
+  eq('two rows of one unconfirmed house suggest nothing',
+    /reads like/.test(L.newHouseItems({
+      b: { name: 'Lore', dist: 'Laphroig', newHouse: 1 },
+      d: { name: 'Other', dist: 'Laphroig', newHouse: 1 }
+    })[0].text), false);
+  eq('and a library with none of them is an empty list',
+    L.newHouseItems({ a: lib.a }).length, 0);
+  eq('the heading counts them', L.newHouseTitle(2),
+    '2 entries name distilleries nothing could confirm');
+  eq('and reads as one for one', L.newHouseTitle(1),
+    '1 entry names a distillery nothing could confirm');
+  /* THE CALL SITE IS WHERE THE WHOLE THING CAN BE UNDONE: the door can be
+     right and the scan never ask it. */
+  eq('the library scan raises them',
+    L.libraryAudit({ z: { name: 'Lore', at: 1, dist: 'Laphroig',
+      newHouse: 1 } }, {}, Date.now())
+      .filter(f => f.id === 'newhouse').length, 1);
 }
 
 sec('\u00a7450 a house is spelled the way most of its own bottles spell it');

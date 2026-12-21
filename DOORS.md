@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1392 |
+| functions | 1395 |
 | tables | 293 |
-| carrying a stated purpose | 1632 |
+| carrying a stated purpose | 1633 |
 
 ## Tables
 
@@ -844,6 +844,7 @@ QUESTION, not the name you were going to use.
 - **`L.intakeProduct`** — An offered entry as the row the library would store, keeping what was
 - **`L.intakeReady`** — WHAT A VERDICT NEEDS, PREPARED ONCE
 - **`L.intakeReadyToAdd`** — READY TO GO IN WITHOUT ANYBODY
+- **`L.intakeRecord`** — THE STORED VERDICT, BUILT IN ONE PLACE
 - **`L.intakeSay`** — WHAT THE PILE SAYS ABOUT ITSELF, in one sentence, in units somebody can
 - **`L.intakeSettle`** — THE SAME OFFER, JUDGED AGAIN WITH WHAT CAME BACK
 - **`L.intakeSpent`** — How many lookups the intake has spent today.
@@ -1099,6 +1100,8 @@ QUESTION, not the name you were going to use.
 - **`L.newestOwned`** — Sorting by arrival needs the BOTTLES
 - **`L.newFacts`** — WHAT THE FORM SAYS AND THE RECORD DOES NOT
 - **`L.newFlight`** — An empty flight of your own.
+- **`L.newHouseItems`** — _no comment above it_
+- **`L.newHouseTitle`** — _no comment above it_
 - **`L.newTypes`** — Categories on the shelf the app does not have a face for, commonest
 - **`L.nextBottleId`** — The next free bottle id on the shelf.
 - **`L.nextSort`** — The sort a column moves to when its header is pressed again.

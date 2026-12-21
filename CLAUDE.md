@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,293 assertions
+node killer-bs-test.js    # 10309 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 187 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -5091,6 +5091,137 @@ gives every tile, because the ROOM's tiles are buttons themselves.
   control is big enough; no check asked whether the card AROUND a control
   does anything at all, and a card drawn with a border and a pointer cursor
   is a promise. 549 layout checks became 568.
+
+**A VERDICT IS NOT A SCALE, AND THREE WORDS WERE NOT RUNGS OF ANYTHING**
+(2026-12-21, *"can we come up with a Likely to Like Scale in words - from
+Unlikely to Very Likely?"*). The row read **Likely to like: for you**, which
+is a label joined to a value that answers a different question - and the
+three words it could ever say were `for you`, `worth a look` and `unknown`.
+A reader cannot place any of those on a ladder, which is the whole of what
+was wrong with it.
+
+- **ONE TABLE CARRIES THE WORD AND THE GATE.** `L.LIKELY_RUNGS` holds each
+  rung's floor, the word a reader meets AND the verdict the code tests, and
+  `L.likelyRung` is the one door that places a score - so a sentence and a
+  gate can never disagree about one score (30d). **BOTH EXISTING FLOORS ARE
+  UNCHANGED**, 110 and 45, which is what made this safe: the verdict string
+  is compared at **five** sites - `L.offerAdvice`, `fitTwoWays`'s taste
+  gate, the bar pick, the offer rank weight and the shop count - and a
+  rename would have left every one of them silently reading false.
+- **THE TOP BAND SPLIT BECAUSE IT WAS CARRYING TWO ANSWERS.** Measured on
+  his 452 unowned whiskies before anything was written: **29** at 160+,
+  **184** at 110-159, **158** at 45-109, **81** under 45 - so one word, *for
+  you*, covered 213 of 452 with 29 of them standing far above the rest. The
+  floors are `L.LIKELY_RUNGS`' to move and the counts are why they are
+  where they are.
+- **AND THERE IS NO "UNLIKELY" RUNG, WHICH IS THE HALF HE ASKED FOR.** The
+  score only ever ADDS - a house +70, each cask family +45, peat +35, a
+  style +20, a flavor, a proof band +15 - and **nothing anywhere in it
+  subtracts**, so a low score means nothing on this shelf points at the
+  bottle and never that anybody would dislike it. Calling 81 bottlings
+  unlikely on no evidence against them is this file's oldest fault, and the
+  line would often sit directly under *"New ground, and squarely your
+  taste."* Earning it would mean letting a 1 vote AGAINST, which
+  `L.SCORE_WEIGHT` refuses on purpose (*"saying no votes for nothing rather
+  than against anything"*, and *"lack of a rating is not a negative"* two
+  days earlier). Put to him with the measurement, he chose **little to go
+  on** over his own word.
+- **THE FLOOR RUNG SAYS ITS PIECE ALONE.** `judgeListing`'s reason at that
+  rung is *"No house, wood or style you drink points at it"* - the same
+  thing the word says - so `likelySay` still answers nothing there and the
+  caller keeps its own line, which is the behaviour that already existed.
+  `L.LIKELY_UNKNOWN_SAY` is built FROM the floor rung's word rather than
+  typed, or the bottom of the ladder would be spelled twice.
+- **AND BOTH CALL SITES COULD UNDO IT WITH EVERY ASSERTION GREEN**, the
+  eleventh build running. `candLines` handed `likelySay` the word and
+  **dropped the score**, which puts every row on the floor rung whatever its
+  verdict says; and `judgeListing` spelling the two floors out again is a
+  second copy that agrees today and drifts the day one moves - measured, the
+  mutant for it passed `lint.js`, all 187 consistency checks and 10,293
+  assertions. `consistency.js` holds both and each mutant reports in the
+  fault's own words.
+
+**54 OF 56 OFFERS WERE WAITING FOR A PERSON, AND THE RULE THAT PARKED THEM
+WAS WRITTEN FOR A FAULT THE QUEUE DID NOT HAVE** (2026-12-21, *"these
+searches need improvement - i don't want to be the gating factor"*, with
+*"if one is already in the library, it should win any conflict"*). The
+nightly intake reported **0 to work through** while the admin page showed
+54 needing him - both right, and together the whole fault.
+
+- **A VERDICT OUTLIVED THE RULE THAT REACHED IT.** Every one of the 56
+  carried a stored `ask`; the web had had its one try, and an ask only a
+  person can clear stands for ever. `L.INTAKE_RULES` is the rule-set
+  version and `L.intakeVetted` refuses a stamp from before it - the
+  discipline `L.TERMS_VERSION` and `L.LATELY_RULES` already have. Without
+  it a changed judgement reaches NEW offers only and every offer already
+  waiting keeps the old answer. Measured after: **0 to work through became
+  55.**
+- **AND THE RULE ITSELF WAS WRITTEN FOR TYPOS, OF WHICH THERE WERE NONE.**
+  Its own comment says *"a new distillery or a typo, and the shelf cannot
+  tell which"*. Measured on the 39 it had parked: **17 name a distillery in
+  the field itself** (Archie Rose Distilling Co., Royal Oak Distillery,
+  Tin Shed Distilling Co.), 3 the TTB registry maps, 19 are brands or real
+  new houses - **and not one typo.** The cost ran backwards: a typo that
+  gets in is one correctable field on a row anybody can reach, while a real
+  distillery parked blocks its bottle for ever and lands on one person. It
+  goes in marked (`newHouse`), and the library scan lists them.
+- **THE MARK IS NOT A ROW FAULT, and that is structural rather than
+  tidiness.** The intake gate tests `L.rowFaults`, so a fault here would
+  refuse the very entries the finding exists to put in front of somebody -
+  a row could never get in to be reviewed. It is its own `add()` in
+  `L.libraryAudit`, beside `housename` and `nodist`, and **its repair is
+  the Keep them verdict that already existed**: a list of decisions with a
+  way to rest each is what that screen already is.
+- **AND THE SUGGESTION HAD TO MOVE WITH IT.** `L.houseMeant` answers null
+  on an exact match - correct, and it means that once the row is IN, its
+  own house is in the library's house list and the proposal can only ever
+  answer nothing. `L.newHouseItems` measures against the houses nobody
+  doubted, which asks the real question: does this unconfirmed spelling
+  read like one the library already trusted? That is the typo case and the
+  only case a proposal helps.
+- **HIS OWN RULE WOULD HAVE LOST DATA, AND THE EVIDENCE IS FOUR ROWS.**
+  Of the 12 `nearly one already in`, **every one genuinely differs** - four
+  are Woodford Derby **145, 149, 150 and 152**, all matching one generic
+  *Woodford Reserve Derby*. Letting the library win collapses four annual
+  releases into one and strands the shelf bottles pointing at them; the
+  code's own comment already said so (*"a name that says something the
+  entry does not is not moved by the subscription"*). Those 12 asks are
+  protecting him, and they stay.
+- **AND THE STORED RECORD WAS BUILT BY HAND IN TWO FILES**, so a field
+  added to it could land in only one. `L.intakeRecord` is the one door that
+  `intake.js` and `admin.html` both write through - found while adding
+  exactly such a field.
+- **THE NOTE COULD NOT LIVE INSIDE `libraryAudit`.** One `add()` line took
+  it from 128 to 129 and the comment explaining it to 137 - a long comment
+  inside a function counts toward its ceiling. `L.NEWHOUSE_SAY` and
+  `L.newHouseTitle` are the words, which is the shape `housename` already
+  had one line above. The ratchet does not go up (30f).
+- **AND NOTHING HERE COULD HAVE FOUND ANY OF IT.** Every check grades the
+  code against a snapshot; a queue that has stopped moving looks identical
+  to one with nothing in it. It was found by running the real job against
+  the real account and reading what it said it would do.
+
+**THE TILE'S OUTLINE VANISHED UNDER THE POINTER, AT NIGHT ONLY**
+(2026-12-21, *"why does the outline disappear with focus and why is not the
+whole box clickable?"*). `.roomcell:hover` lifted the border to
+`--ink-ground`, which is CHROME and does not flip - so it painted near-black
+on a near-black card. Measured: resting **3.17**, hover **1.18**; by day the
+same rule reads 17.12, because `--ink` and `--ink-ground` hold the identical
+value there, which is exactly what hid it. The `--ink-deep` fault a fifth
+time, in the hover arm. On `--ink` it is 17.12 by day and **14.53** at
+night, and nothing moves in daylight.
+
+- **A HOVER STATE IS DRAWN BY NO SCREEN, so no pass here measures one** -
+  the same hole as `.field.looked` and the state grounds, one property over.
+  All seven hover borders in the app were measured by hand the same day and
+  the other six clear both themes; `.chip:disabled:hover` is faint on
+  purpose and is not one.
+- **AND HALF THE CARD WAS STILL DEAD.** Stretching `.rc-open` fixed the
+  space above the switch row and left the row's own slack unclickable, on a
+  card drawn with a border and a hand cursor. The CELL carries the press
+  now, with `e.target.closest('button, a') !== open` letting every other
+  control keep its own - a RULE rather than a list, so a control added to
+  that row tomorrow is not swallowed.
 
 **A REASON EVERY ROW SHARES IS NOT A REASON TO PICK ONE** (2026-12-21, from
 the first gap list the library ever filled). Each suggestion printed **"36

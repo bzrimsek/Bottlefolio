@@ -2348,12 +2348,10 @@ function intakeVetReport(spent, wrote) {
 
 /* ---- intakeVetWrite   index.html 48464-48481 ---- */
 function intakeVetWrite(row, v) {
-  /* Into the admin-only store, signed with the offer it is about. `needs`
-     stays a list; saved as text it crashed the second pass. */
-  const rec = JSON.parse(JSON.stringify({ at: Date.now(),
-    sig: A.L.offerSig(row.entry), verdict: v.verdict, rule: v.rule || '',
-    why: v.why || '', field: v.field || '', tried: !!v.tried,
-    needs: v.needs || [], near: v.near || null, product: v.product || null }));
+  /* Into the admin-only store, through the engine's one door - this page
+     and the nightly job wrote the same record out by hand, which is one
+     shape in two files and a field that lands in only one of them. */
+  const rec = A.L.intakeRecord(row.entry, v);
   return intakeStoreRef().child(row.uid).child(row.slug)
     .set(A.L.fbEncode(rec))
     .then(() => true)

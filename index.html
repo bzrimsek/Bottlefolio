@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.27  Build 2026-12-21 01:01 PM ET
+     Version : v2.11.28  Build 2026-12-21 04:28 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.28  2026-12-21  The offers queue had stopped moving: 54 of 56 offers were waiting for a person while the nightly intake reported nothing to work through.
 // v2.11.27  2026-12-21  Likely to like is a ladder in words now, from very likely down to little to go on, rather than the three verdicts it had.
 // v2.11.26  2026-12-21  A suggestion row said one thing twice and another thing three times.
 // v2.11.25  2026-12-21  A buddy card looks like one target and only its top third was one.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.21  2026-12-20  Look further is offered where it is a further step, and nowhere else.
 // v2.11.20  2026-12-20  Nobody asked a shop, so no row may say one said no.
 // v2.11.19  2026-12-20  The destination, not the journey, and no heading over rows that speak.
-// v2.11.18  2026-12-20  The destination, not the journey, and the controls align left.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1640,7 +1640,17 @@ nav button[aria-current="page"]{
 .roomcell{padding:12px 8px;border:1px solid var(--edge);border-radius:var(--radius);
   background:transparent;cursor:pointer;text-align:center;font:inherit;
   color:inherit;min-height:64px}
-.roomcell:hover{border-color:var(--ink-ground)}
+/* HOVER LIFTS THE EDGE, AND INK IS WHAT LIFTS IN BOTH THEMES. This read
+   --ink-ground, which is CHROME and does not flip - so at night it painted
+   a near-black border on a near-black card and the tile's outline VANISHED
+   under the pointer, where resting it is 3.17. Measured: 17.12 by day and
+   1.18 at night, against 17.12 and 14.53 on --ink. Day does not move at
+   all, because the two tokens hold the same value there, which is exactly
+   what hid it - the --ink-deep fault a fifth time, in the hover arm. A
+   HOVER STATE IS DRAWN BY NO SCREEN, so no pass here measures one; every
+   other hover border in the app was checked by hand the same day and all
+   of them clear both themes. */
+.roomcell:hover{border-color:var(--ink)}
 .roomcell.mine{border-color:var(--gold)}
 .rc-n{font-size:20px;line-height:1;color:var(--ink);font-weight:600}
 .rc-l{margin-top:4px;font-size:12px;color:var(--mute)}
@@ -1652,17 +1662,16 @@ nav button[aria-current="page"]{
    a state to read, not a control to hit; the switch lives on their tab. */
 .rc-open{display:block;width:100%;padding:0;border:0;background:none;
   font:inherit;color:inherit;cursor:pointer;text-align:center}
-/* A CARD THAT LOOKS LIKE ONE TARGET IS ONE. `.roomgrid` stretches every
-   cell to the tallest in the row - the one carrying an extra Asked button -
-   so the button holding the name and the numbers was 66px of a 190px card
-   and the two thirds below it were dead, under the hand cursor `.roomcell`
-   gives every tile because the ROOM's tiles are buttons themselves. Clicked
-   anywhere but the top third, a buddy's card did nothing at all.
-
-   The button takes the slack instead, so everything above the switch row
-   opens that person, and the cell stops claiming to be a control it is
-   not: the hand now appears exactly where one works. */
-.tilecell{display:flex;flex-direction:column;cursor:default}
+/* A CARD THAT LOOKS LIKE ONE TARGET IS ONE, AND THE WHOLE CARD IS THE
+   TARGET. `.roomgrid` stretches every cell to the tallest in the row - the
+   one carrying an extra Asked button - so the button holding the name and
+   the numbers was 66px of a 190px card and the rest was dead under the hand
+   cursor `.roomcell` gives every tile. Stretching the BUTTON fixed the top
+   two thirds and left the switch row's own slack dead, which is a card
+   drawn with a border and a pointer that still does nothing where you
+   press it. The CELL carries the press now and the controls inside it keep
+   their own, so the hand means the same thing everywhere on the card. */
+.tilecell{display:flex;flex-direction:column}
 .tilecell .rc-open{flex:1 1 auto;display:flex;flex-direction:column;
   justify-content:center}
 /* TWO NUMBERS ABREAST, each under its own word. Side by side rather than
@@ -4416,8 +4425,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.27';
-const BUILD_TIME  = '2026-12-21 01:01 PM ET';
+const APP_VERSION = '2.11.28';
+const BUILD_TIME  = '2026-12-21 04:28 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -28308,6 +28317,8 @@ L.libraryAudit = function (byKey, reviewed, now, brands, ref, homes) {
   /* A HOUSE THE CANON HOLDS UNDER ANOTHER NAME: L.houseFaults holds the rule. */
   add('housename', L.houseItems(byKey, ref, brands), L.houseTitle, L.HOUSE_SAY);
 
+  add('newhouse', L.newHouseItems(byKey), L.newHouseTitle, L.NEWHOUSE_SAY);
+
   add('newtype', L.newTypes(Object.fromEntries(
       rows.map(r => [r._key, r]))).map(t => ({
         key: null,
@@ -28321,10 +28332,8 @@ L.libraryAudit = function (byKey, reviewed, now, brands, ref, homes) {
     + 'list — a variant means correcting the entries.');
 
   add('nodist', rows.filter(r => !String(r.dist || '').trim())
-      .filter(r => {
-        const sub = String(r.sub || '').toLowerCase().trim();
-        return sub && L.NOT_WHISKY.indexOf(sub) < 0;
-      })
+      .filter(r => { const sub = String(r.sub || '').toLowerCase().trim();
+        return sub && L.NOT_WHISKY.indexOf(sub) < 0; })
       .map(r => ({ key: r._key, text: r.name + ' \u2014 no distillery' })),
     n => n + (n === 1 ? ' entry has no distillery'
       : ' entries have no distillery'),
@@ -29355,6 +29364,50 @@ L.houseMeant = function (dist, houses) {
     else if (d === bestAt && L.houseKey(best) !== hk) tied = true;
   });
   return (tied || !best) ? null : best;
+};
+
+/* THE ENTRIES WHOSE HOUSE NOTHING CONFIRMED. NOT A ROW FAULT: the row
+   does not contradict itself, and L.rowFaults is the door the intake gate
+   tests - a fault here would refuse the very entries this exists to put in
+   front of somebody, so a marked row could never get in to be reviewed.
+
+   L.intakeFilled marks a row
+   it let in on a distillery the search could not settle; this is the list
+   an admin reads, where "Keep them" is the accepting.
+
+   THE SUGGESTION IS MEASURED AGAINST THE HOUSES NOBODY DOUBTED. Once the
+   row is in, its own house is in the library's house list, and L.houseMeant
+   answers null on an exact match - so comparing against every house asks a
+   question that can only answer nothing. Compared against the UNMARKED
+   houses it asks the real one: does this unconfirmed spelling read like a
+   house the library already trusted? That is the typo case, and the only
+   case a suggestion helps. */
+/* ITS WORDS, BESIDE IT RATHER THAN INSIDE libraryAudit - that function
+   sits at its ceiling and a long note within one counts toward it. */
+L.NEWHOUSE_SAY = 'These went in rather than waiting for you, because a '
+  + 'real new distillery blocked is worse than a misspelt one corrected. '
+  + 'Keep them if they are right, or change the entry if they are not.';
+
+L.newHouseTitle = function (n) {
+  return n + (n === 1 ? ' entry names a distillery nothing could confirm'
+    : ' entries name distilleries nothing could confirm');
+};
+
+L.newHouseItems = function (byKey) {
+  const lib = byKey || {};
+  const keys = Object.keys(lib).filter(k => lib[k] && lib[k].name);
+  const trusted = [];
+  keys.forEach(k => {
+    const r = lib[k];
+    if (!r.newHouse && String(r.dist || '').trim()) trusted.push(r.dist);
+  });
+  return keys.filter(k => lib[k].newHouse).map(k => {
+    const r = lib[k];
+    const d = String(r.dist || '').trim();
+    const meant = d ? L.houseMeant(d, trusted) : null;
+    return { key: k, text: r.name + ' \u2014 ' + (d || 'no distillery')
+      + (meant ? ', which reads like ' + meant : '') };
+  });
 };
 
 /* ONE HOUSE UNDER TWO SPELLINGS, and which entries carry the wrong one.
@@ -30830,6 +30883,28 @@ L.offerSig = function (entry) {
   return L.contribSig(e);
 };
 
+/* WHICH RULES REACHED A STORED VERDICT. A verdict says what the rules of
+   the day decided, so changing those rules without moving this number
+   leaves every offer already judged standing on rules nobody runs any
+   more - which is how 54 offers came to sit waiting for a person under a
+   rule that had been written for typos and was meeting none. The same
+   discipline L.TERMS_VERSION and L.LATELY_RULES have, for the same
+   reason. Move it whenever a judgement changes; the queue re-judges
+   itself within the lookup budget. */
+L.INTAKE_RULES = 2;
+
+/* THE STORED VERDICT, BUILT IN ONE PLACE. The nightly job and the admin
+   page each wrote this record out by hand, which is one shape in two
+   files and a field that can land in only one of them. */
+L.intakeRecord = function (entry, v, at) {
+  const d = v || {};
+  return JSON.parse(JSON.stringify({ at: at || Date.now(),
+    rules: L.INTAKE_RULES, sig: L.offerSig(entry),
+    verdict: d.verdict, rule: d.rule || '', why: d.why || '',
+    field: d.field || '', tried: !!d.tried, needs: d.needs || [],
+    near: d.near || null, product: d.product || null }));
+};
+
 /* A STAMPED VERDICT IS ABOUT AN OFFER AND ABOUT THE RULE THAT MADE IT.
    `now` is what the pure judgement says about the same offer today; given
    it, a stamp reading "it contradicts itself" is kept only while the
@@ -30840,14 +30915,18 @@ L.offerSig = function (entry) {
    with a contradiction the printed-release reading had settled, one since
    11/20: the offer had not changed, so the signature held, and the rule
    that had changed was nobody's to re-ask.
-   NO OTHER RULE IS RE-TESTABLE HERE. Every other one states what the WEB
-   answered or what the LIBRARY holds, and asking again is the cost the
-   stamp exists to avoid: eight of those fifteen are a house the search
-   could not confirm, and dropping their stamps would spend eight lookups
-   to arrive back where they already are. */
+   NO OTHER RULE IS RE-TESTABLE ROW BY ROW HERE. Every other one states
+   what the WEB answered or what the LIBRARY holds, and asking again is the
+   cost the stamp exists to avoid - so what re-judges them is the RULE SET
+   moving (L.INTAKE_RULES), which says the decision itself has changed
+   rather than the reading of one row. */
 L.intakeVetted = function (entry, now) {
   const v = (entry || {}).vetted;
   if (!v || !v.verdict) return null;
+  /* A VERDICT THE CURRENT RULES DID NOT REACH IS NOT A VERDICT. Without
+     this a changed judgement reaches new offers only, and every offer
+     already waiting keeps the old answer for ever. */
+  if ((v.rules || 0) < L.INTAKE_RULES) return null;
   if (now && v.rule === 'it contradicts itself' && now.rule !== v.rule) {
     return null;
   }
@@ -30908,23 +30987,22 @@ L.intakeFilled = function (v, got, opts) {
   if (v.rule === 'a house this app has not seen') {
     const said = got && got.dist ? String(got.dist) : '';
     const agrees = said && (!p.dist || L.houseSame(said, p.dist));
-    if (!agrees) {
-      /* BEFORE GIVING UP, ASK THE LIBRARY. The search failing on "Laphroig"
-         is not evidence that nobody makes it; it is evidence of a typo, and
-         every house the library knows is sitting right here under the
-         spelling most of its bottles use ("who makes it was
-         provided but not used"). A candidate is PROPOSED - the offer stays a
-         question - because rewriting who made a whisky on a guess, in a
-         library everybody reads, is worse than asking. */
-      const o = L.intakeReady(opts);
-      const meant = p.dist ? L.houseMeant(p.dist, o.houses) : null;
-      return Object.assign({}, v, { verdict: 'ask', tried: true,
-        meant: meant || undefined,
-        why: meant
-          ? (p.dist + ' \u2014 did you mean ' + meant + '?')
-          : ((p.dist ? p.dist : 'who makes it') + ' \u2014 the search could '
-            + 'not confirm who makes this') });
-    }
+    /* AN UNCONFIRMED HOUSE GOES IN, MARKED, RATHER THAN WAITING FOR A
+       PERSON. The rule above it was written on the reasoning that "a house
+       nobody has seen is a new distillery or a typo, and the shelf cannot
+       tell which" - and measured on a real queue of 39, it was a typo
+       NONE of the times: they are new distilleries (Archie Rose Distilling
+       Co., Royal Oak Distillery) and brands on a label (Old Charter Oak,
+       1792 Barton). The cost ran the wrong way round. A typo that gets in
+       is one correctable field on a row anybody can reach; a real
+       distillery that is parked blocks its bottle for ever and lands on
+       one person, and 54 of 56 offers were waiting on exactly that.
+       So it is marked instead: `newHouse` says the search was asked and
+       could not confirm, which is a fact only this moment knows, and the
+       library scan lists them for an admin to accept or correct. Marked
+       ONLY where a house was actually named - with none there is nothing
+       to review, and the `nodist` finding already has that row. */
+    if (!agrees && p.dist) p.newHouse = 1;
     if (!p.dist) p.dist = said;
   }
 
@@ -30945,10 +31023,15 @@ L.intakeFilled = function (v, got, opts) {
       });
     }
   }
+  /* THE MARK IS THE HEADLINE WHERE THERE IS ONE: a row going in on a
+     house nothing confirmed is the thing worth reading in a log of
+     fifty. */
+  const said = p.newHouse
+    ? 'goes in, and ' + p.dist + ' is a house nothing could confirm'
+    : (filledWith.length ? 'filled in: ' + filledWith.join(', ')
+      : 'the search added nothing, so it goes in as it is');
   return Object.assign({}, v, { product: p, tried: true,
-    needs: L.libraryGaps(p),
-    why: filledWith.length ? 'filled in: ' + filledWith.join(', ')
-      : 'the search added nothing, so it goes in as it is' });
+    needs: L.libraryGaps(p), why: said });
 };
 
 /* WHAT A BATCH OF OFFERS WRITES. ONE ANSWER for the Add press and for the
@@ -57179,7 +57262,18 @@ function buddyTiles(box, rows, names, mySet, circle) {
       ? r.name + ': ' + n.shelf + ' on their shelf, ' + n.both
         + ' you share. Open their tab.'
       : r.name + ', open their tab');
-    open.onclick = () => { BUD.person = r.uid; renderBuddiesTab(); };
+    /* THE CELL OPENS THEM, NOT JUST THE BUTTON, so every pixel of a card
+       that looks like one target is one. The button stays a button for the
+       keyboard and the screen reader - Enter on it raises a click that
+       arrives here - and anything else with a press of its own keeps it,
+       asked as a RULE rather than a list so a control added to the switch
+       row tomorrow is not swallowed. */
+    cell.onclick = e => {
+      const hit = e.target.closest('button, a');
+      if (hit && hit !== open) return;
+      BUD.person = r.uid;
+      renderBuddiesTab();
+    };
     cell.appendChild(open);
     /* ONE OF EACH. His own side is a thing he DOES, so it is a switch;
        their side is a thing he READS, so it is a dot. Both directions as
@@ -75330,7 +75424,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.27</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.28</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
