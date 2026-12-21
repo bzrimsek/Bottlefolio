@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1386 |
+| functions | 1388 |
 | tables | 292 |
-| carrying a stated purpose | 1626 |
+| carrying a stated purpose | 1627 |
 
 ## Tables
 
@@ -375,7 +375,7 @@ QUESTION, not the name you were going to use.
 - **`L.axisEffects`** — EVERY GAP ONE BOTTLE WOULD COUNT TOWARD, which is what makes "it closes
 - **`L.axisEvenness`** — PIELOU'S EVENNESS, J = H' / ln(S), which is the Shannon entropy of the
 - **`L.axisExamples`** — AND WHAT COUNTS AS ONE, where the name does not say it
-- **`L.axisFit`** — HOW WELL A SET OF VALUES FITS A SET OF WEIGHTS, nought to one - the arithmetic
+- **`L.axisFit`** — _no comment above it_
 - **`L.axisGapLine`** — _no comment above it_
 - **`L.axisGapPicks`** — EVERY GAP THE CHART CAN SEE, as rows, cheapest first
 - **`L.axisLabel`** — WHAT THIS BOTTLE IS ON THIS AXIS, as a reader sees it.
@@ -589,7 +589,7 @@ QUESTION, not the name you were going to use.
 - **`L.findUrl`** — Where a hard bottle can actually be got.
 - **`L.finFaults`** — What is wrong with a cask field
 - **`L.finFromName`** — THE FINISH A NAME STATES
-- **`L.fingerprintPicks`** — THE CANDIDATES ARE DECIDED BY THE DOORS THAT ALREADY DECIDE THEM
+- **`L.fingerprintPicks`** — MULTIPLIED, NOT ADDED, because the two are not in the same units and any
 - **`L.fingerprintReport`** — HIS OWN IS NOT PRINTED TWICE
 - **`L.fingerprintRows`** — A FINGERPRINT IN WORDS
 - **`L.finishDepth`** — How many finishes a bottling has been through, capped at three.
@@ -601,6 +601,7 @@ QUESTION, not the name you were going to use.
 - **`L.fitByGroup`** — Findings by group, in that order, skipping the empty ones.
 - **`L.fitCounts`** — HOW MANY POURS THE HOLD ACTUALLY ALLOWS.
 - **`L.fitLine`** — The longer line where it fits the budget, and the short one otherwise.
+- **`L.fitMid`** — THE MEDIAN FIT OF THE BOTTLES ON THIS SHELF, which is what "typical"
 - **`L.fitSay`** — AND IT SAYS SO WHEN IT CANNOT GIVE HIM WHAT HE ASKED FOR.
 - **`L.fitTwoWays`** — A candidate judged on the shelf and on the palate at once, with the
 - **`L.fitUnlocks`** — Completing a flight that is short is the strongest reason to buy.
@@ -1589,6 +1590,7 @@ QUESTION, not the name you were going to use.
 - **`L.tasteHoldout`** — DID THEY SAY THE SAME THING TWICE?
 - **`L.tasteLayer`** — THE LAYER UNDER A SPOKE ("in the taste profile, it would be
 - **`L.tasteLead`** — The opening sentence about a palate
+- **`L.tasteLift`** — A FIT READ AGAINST THIS SHELF'S OWN TYPICAL ONE, nought to one, with the
 - **`L.tasteLine`** — What a bottling tastes of, in one line.
 - **`L.tasteMid`** — The middle weight of a palate, which is what above and below are
 - **`L.tasteOnPool`** — ONLY THE ANSWERS THAT ARE STILL ON THE POOL.

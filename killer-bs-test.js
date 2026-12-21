@@ -39146,6 +39146,29 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
   eq('and a search that found nothing does say so',
     L.findLikelySay({ rung: 'nothing', asked: true }, {}),
     'No shop was seen selling it.');
+  /* LACK OF A RATING IS NOT A NEGATIVE. An unrated bottle weighs exactly
+     what a 3 weighs, which is what every bottle weighed before scores
+     existed, so saying nothing about a whisky never argues against it. */
+  eq('an unrated bottle weighs what a 3 weighs',
+    L.scoreWeight(undefined), L.scoreWeight(3));
+  eq('and so does one whose score is not a rung',
+    L.scoreWeight(0), 1);
+  eq('only saying you dislike it weighs nothing', L.scoreWeight(1), 0);
+
+  /* THE TASTE POINTS ARE SPENT AGAINST THE SHELF'S OWN TYPICAL FIT. */
+  eq('a typical bottle sits at the halfway mark',
+    L.tasteLift(0.34, 0.34), 0.5);
+  eq('a better fit scores above it',
+    L.tasteLift(0.67, 0.34) > 0.5, true);
+  eq('a worse fit scores below it',
+    L.tasteLift(0.17, 0.34) < 0.5, true);
+  /* WITHOUT A REFERENCE IT HANDS THE FIT BACK UNCHANGED, so every caller
+     that has no profile behaves exactly as it did. */
+  eq('no reference leaves the fit alone', L.tasteLift(0.42, null), 0.42);
+  eq('and nothing to go on stays nothing', L.tasteLift(null, 0.34), null);
+  eq('an empty shelf has no typical fit',
+    L.fitMid({}, [], { peat: 1 }), null);
+
   eq('nothing asked means nothing to report',
     L.stockChecked({ rung: 'library', asked: false }), false);
   eq('and a searched row reports whatever it found',

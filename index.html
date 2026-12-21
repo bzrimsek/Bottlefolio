@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.21  Build 2026-12-20 11:15 PM ET
+     Version : v2.11.22  Build 2026-12-20 11:46 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.22  2026-12-20  What you make of your own bottles now reaches what you pour and what you buy.
 // v2.11.21  2026-12-20  Look further is offered where it is a further step, and nowhere else.
 // v2.11.20  2026-12-20  Nobody asked a shop, so no row may say one said no.
 // v2.11.19  2026-12-20  The destination, not the journey, and no heading over rows that speak.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.15  2026-12-20  Library, then web, then save, then rank - one path.
 // v2.11.14  2026-12-20  A library row is never asked to prove it exists.
 // v2.11.13  2026-12-20  Ask the library once it has loaded, and let the web top it up.
-// v2.11.12  2026-12-20  Ask the library first, and rank a suggestion on three factors.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4403,8 +4403,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.21';
-const BUILD_TIME  = '2026-12-20 11:15 PM ET';
+const APP_VERSION = '2.11.22';
+const BUILD_TIME  = '2026-12-20 11:46 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -8694,7 +8694,7 @@ L.judgeListing = function (facts, title, catalog, bottles, axes, profile) {
   const tasteFit = L.tasteScore({ tn: f.tn, flavours: f.flavours },
     (t || {}).weights);
   if (tasteFit !== null) {
-    score += Math.round(tasteFit * 40);
+    score += Math.round(L.tasteLift(tasteFit, (t || {}).fitMid) * 40);
     /* NAMED ONLY WHERE IT IS ACTUALLY HEAVY. Every label carries some weight,
        so listing whatever the bottle shares had a light grassy Lowlander told
        it was "not what you usually reach for" and, in the same breath, that it
@@ -37776,6 +37776,15 @@ L.tasteProfile = function (catalog, bottles, favs, answers, scores) {
        computing its own scoring (30d). `answers` is this person's
        this-or-that, and weighs nothing until it has passed its bar. */
     weights: L.tasteWeights(catalog, bottles, answers, scores),
+    /* WHAT A TYPICAL BOTTLE SCORES ON THIS SHELF. L.axisFit divides by the
+       heaviest weight, so full marks mean every note is one you reach for
+       and no real bottle is that - measured on the real catalogue the fit
+       spans 0.16 to 0.58 of a declared 0 to 1. Spent raw it used 17 of the
+       40 points judgeListing sets aside for taste, all of them offset, so
+       taste almost never decided anything. The shelf's own median is the
+       reference the points are spent against. */
+    fitMid: L.fitMid(catalog, bottles,
+      L.tasteWeights(catalog, bottles, answers, scores)),
     flavour: L.flavourWeighed(ownedProducts, scores),
     proof: L.proofProfile(ownedProducts),
     /* Availability: the one scarcity there is, and about the bottle. */
@@ -42469,6 +42478,41 @@ L.tasteScore = function (p, weights) {
  * WEIGHT, so full marks mean "all of this is what you reach for" rather than
  * "this happens to carry the one thing you buy most". NULL, NEVER NOUGHT, when
  * there is nothing to go on: nought is a verdict and this has none to give. */
+/* THE MEDIAN FIT OF THE BOTTLES ON THIS SHELF, which is what "typical"
+   means for this person rather than for the scale. Owned only, because a
+   gone bottle is not what the shelf is now - the rule L.tasteProfile
+   already follows. Null where there is nothing to measure, so a caller
+   falls back to the raw fit rather than inventing a reference. */
+L.fitMid = function (catalog, bottles, weights) {
+  const cat = catalog || {}, seen = {}, fits = [];
+  (bottles || []).forEach(b => {
+    if (!b || !b.k || seen[b.k] || !L.isOwned(b)) return;
+    seen[b.k] = 1;
+    const p = cat[b.k];
+    if (!p) return;
+    const f = L.axisFit(L.flavorsOf(p), weights);
+    if (f !== null) fits.push(f);
+  });
+  if (!fits.length) return null;
+  fits.sort((a, b) => a - b);
+  return fits[Math.floor(fits.length / 2)];
+};
+
+/* A FIT READ AGAINST THIS SHELF'S OWN TYPICAL ONE, nought to one, with the
+   median at a half. A bottle that fits better than what you already drink
+   scores above it and one that fits worse scores below, so the points
+   actually separate bottles instead of moving all of them together.
+   WITHOUT A REFERENCE IT HANDS THE FIT STRAIGHT BACK, so every caller that
+   has no profile behaves exactly as it did. */
+L.tasteLift = function (fit, mid) {
+  if (fit === null || fit === undefined) return null;
+  if (!mid && mid !== 0) return fit;
+  if (mid <= 0 || mid >= 1) return fit;
+  return fit <= mid
+    ? (fit / mid) * 0.5
+    : 0.5 + ((fit - mid) / (1 - mid)) * 0.5;
+};
+
 L.axisFit = function (values, weights) {
   const w = weights || {}, vs = (values || []).filter(Boolean);
   if (!vs.length) return null;
@@ -42805,14 +42849,18 @@ L.bottleScore = function (p, fp) {
    HIS OWN IS NOT PRINTED TWICE: roomSides puts him first, so the list of shelves
    already says it, and the picks read that same side. */
 L.fingerprintReport = function (sides, catalog, bottles, library, graves,
-  brands, offerAll) {
+  brands, offerAll, profile) {
   const all = sides || [];
   const mine = all[0];
   const rows = L.roomFingerprintRows(all);
   if (!mine) return rows;
+  /* `profile` IS THIS DEVICE'S OWN TASTE, carried through so the picks read
+     what the person makes of their own bottles and not only what their
+     shelf looks like. Optional, so a caller without one is unchanged. */
   return rows.concat([['picks', '']],
     L.pickRows(L.fingerprintPicks(catalog, bottles,
-      L.shelfFingerprint(mine.profile), 5, library, graves, brands, offerAll)));
+      L.shelfFingerprint(mine.profile), 5, library, graves, brands, offerAll,
+      profile)));
 };
 
 /* HOW LIKE A SHELF A BOTTLE IS, in one line, for the three screens that ask it
@@ -43030,8 +43078,21 @@ L.roomFingerprintRows = function (sides) {
    THE CANDIDATES ARE DECIDED BY THE DOORS THAT ALREADY DECIDE THEM: owned is
    L.ownedCounts, whisky is L.isWhisky, and what is never recommended is
    L.neverOffer - which is also what keeps NEVER RECOMMEND FLAVORED true here. */
+/* WHAT TO POUR, READ TWO WAYS. This ranked on L.bottleScore alone - how
+   like your shelf a bottle is - which is the very question that was wrong
+   on the Shop list ("How like your shelf may not be the best, likely to
+   like would be better"). It was corrected there and never here, so the
+   screen for choosing tonight's pour never once read the 357 things you
+   have said about your own bottles.
+
+   MULTIPLIED, NOT ADDED, because the two are not in the same units and any
+   sum would need a weight nobody can justify. Resemblance is what the
+   bottleprint knows; the lift is what you make of that kind of whisky. A
+   bottle that is both rises, and one that looks like your shelf but tastes
+   of what you rate low falls. `profile` IS OPTIONAL, so every caller that
+   has none behaves exactly as it did. */
 L.fingerprintPicks = function (catalog, bottles, fp, limit, library, graves,
-  brands, offerAll) {
+  brands, offerAll, profile) {
   if (!fp || !fp.n) return [];
   const out = [];
   Object.keys(catalog || {}).forEach(k => {
@@ -43041,7 +43102,15 @@ L.fingerprintPicks = function (catalog, bottles, fp, limit, library, graves,
     /* UNDER ANY SPELLING, not just this key - see L.haveAlready. */
     if (L.haveAlready(p, bottles, catalog, library, graves, brands)) return;
     const s = L.bottleScore(p, fp);
-    if (s) out.push({ k: k, name: p.name, score: s.score, parts: s.parts });
+    if (!s) return;
+    const lift = profile
+      ? L.tasteLift(L.tasteScore({ flavours: L.flavorsOf(p) },
+          profile.weights), profile.fitMid)
+      : null;
+    /* A BOTTLE NOBODY HAS DESCRIBED KEEPS ITS OWN SCORE rather than being
+       sunk: a missing note is not a bad note, and the fit is null then. */
+    out.push({ k: k, name: p.name, parts: s.parts, lift: lift,
+      score: lift === null ? s.score : s.score * (0.5 + lift) });
   });
   return out.sort((a, b) => b.score - a.score
     || String(a.name).localeCompare(String(b.name))).slice(0, limit || 5);
@@ -57783,7 +57852,7 @@ function renderTasteShape(box) {
      drawn one way wherever it appears. */
   L.fingerprintReport(roomSides(Object.keys(SHARED.shelves || {}),
     SHARED.names || {}), S.catalog || {}, S.bottles || [],
-    null, null, null, S.offerAll)
+    null, null, null, S.offerAll, shelfProfileNow())
     .forEach(r => {
       const row = el('div', 'diagrow');
       row.appendChild(el('div', 'dk', r[0]));
@@ -75081,7 +75150,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.21</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.22</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

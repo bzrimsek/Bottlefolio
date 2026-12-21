@@ -5542,6 +5542,32 @@ check('no fixed svg id is emitted by a repeated drawing',
     check('library first, and the web only adds to it', said);
   }
 
+  /* AND WHAT TO POUR TONIGHT READS WHAT YOU MAKE OF YOUR OWN BOTTLES.
+     L.fingerprintPicks ranked on L.bottleScore alone - how like your shelf
+     a bottle is - which is the question that was wrong on the Shop list and
+     was corrected there and never here, so the Taste screen never once read
+     357 ratings. The profile is an OPTIONAL argument, so dropping it at the
+     call site restores the whole fault with every assertion green: this is
+     the call-site hole, and only a text read can see it. */
+  {
+    const said = [];
+    const call = /L\.fingerprintReport\(([\s\S]{0,400}?)\);/.exec(src);
+    if (!call) {
+      said.push('consistency.js cannot find the fingerprintReport call');
+    } else if (!/shelfProfileNow\(\)/.test(call[1])) {
+      said.push('the Taste screen does not hand its taste profile to '
+        + 'L.fingerprintReport \u2014 what to pour tonight is then ranked on '
+        + 'shelf resemblance alone and every rating is ignored');
+    }
+    const body = fnBodies(src, /L\.(fingerprintReport)\s*=\s*function/)
+      .fingerprintReport || '';
+    if (body && !/fingerprintPicks\([\s\S]{0,200}profile/.test(body)) {
+      said.push('L.fingerprintReport takes the profile and does not pass it '
+        + 'to L.fingerprintPicks, so it stops where it starts');
+    }
+    check('what to pour tonight reads your ratings', said);
+  }
+
 
   /* AND WHAT A DEVICE PUBLISHES ABOUT ITSELF. diagnostics/$uid carried a
      read rule and a write rule and NOTHING ELSE - the same class as
