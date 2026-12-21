@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.22  Build 2026-12-20 11:46 PM ET
+     Version : v2.11.23  Build 2026-12-21 12:10 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.23  2026-12-21  When the search comes back empty, the service's own account of why now reaches the screen.
 // v2.11.22  2026-12-20  What you make of your own bottles now reaches what you pour and what you buy.
 // v2.11.21  2026-12-20  Look further is offered where it is a further step, and nowhere else.
 // v2.11.20  2026-12-20  Nobody asked a shop, so no row may say one said no.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.16  2026-12-20  One list, Want beside Find it, and the row says what it was ranked by.
 // v2.11.15  2026-12-20  Library, then web, then save, then rank - one path.
 // v2.11.14  2026-12-20  A library row is never asked to prove it exists.
-// v2.11.13  2026-12-20  Ask the library once it has loaded, and let the web top it up.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4403,8 +4403,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.22';
-const BUILD_TIME  = '2026-12-20 11:46 PM ET';
+const APP_VERSION = '2.11.23';
+const BUILD_TIME  = '2026-12-21 12:10 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -26018,7 +26018,7 @@ L.gapStillSay = function (nLib) {
   return ' Still looking for more\u2026';
 };
 
-L.gapResultSay = function (nLib, nWeb, askFailed) {
+L.gapResultSay = function (nLib, nWeb, askFailed, said) {
   /* THE ROWS SPEAK FOR THEMSELVES, so a heading over them says nothing
      ("again, who cares where it came from"). Where a bottle was found is
      the app's plumbing, not a fact about the bottle - and the shared
@@ -26037,10 +26037,18 @@ L.gapResultSay = function (nLib, nWeb, askFailed) {
   }
   return askFailed
     ? 'The search did not answer this time. Look for yourself:'
-    : L.emptyFindSay(0, false);
+    : L.emptyFindSay(0, false, said);
 };
 
-L.emptyFindSay = function (rejected, cached) {
+L.emptyFindSay = function (rejected, cached, said) {
+  /* WHAT THE SERVICE ITSELF SAID COMES FIRST. It is told to explain the gap
+     in one line and that account was discarded on every empty answer, so a
+     sentence of this app's own invention stood where the only real
+     information was. Three origin gaps in a row came back empty with
+     nothing on screen saying why. */
+  if (said) {
+    return said + (/[.!?]$/.test(said) ? '' : '.') + ' Look for yourself:';
+  }
   if (rejected) {
     return rejected + ' came back from other distilleries and were '
       + 'dropped. Nothing genuine.';
@@ -34375,8 +34383,17 @@ L.parseCandidates = function (raw, catalog, budget, gap) {
           + 'the gap is $' + over[0].price + '.',
         overBudget: true };
     }
-    return rejected.length
-      ? { bottles: [], note: '', rejected: rejected }
+    /* THE SERVICE'S OWN WORDS SURVIVE AN EMPTY ANSWER. Rule 6 of the
+       prompt asks it to say what is worth saying about the gap, and both
+       empty returns threw that away - so three gaps in a row came back
+       with nothing and the screen printed a line of its own invention
+       while the only account of what happened was discarded unread. A
+       generic sentence over a discarded explanation is the failed-read
+       fault wearing different clothes. */
+    const said = typeof (raw || {}).note === 'string'
+      ? raw.note.trim().slice(0, 240) : '';
+    return (rejected.length || said)
+      ? { bottles: [], note: said, rejected: rejected }
       : null;
   }
   /* Sourced first, then findable, then cheapest — and the slice happens
@@ -45111,10 +45128,16 @@ L.countLookup = function (tally, today, n) {
 /* Every bottle a set of lookup results turned up, each once. */
 L.poolCandidates = function (results) {
   const seen = {}, bottles = [];
-  let any = false;
+  let any = false, said = '';
   (results || []).forEach(r => {
     if (!r) return;
     any = true;
+    /* THE FIRST ACCOUNT ANYBODY GAVE, kept so an empty pool can still say
+       why it is empty. Every reply's note was dropped here, which is how
+       three gaps came back with nothing and no reason on the screen. */
+    if (!said && typeof r.note === 'string' && r.note.trim()) {
+      said = r.note.trim();
+    }
     (r.bottles || []).forEach(b => {
       const key = L.shopNorm(b.name || '');
       if (!key || seen[key]) return;
@@ -45123,7 +45146,7 @@ L.poolCandidates = function (results) {
     });
   });
   if (!any) return null;
-  return { bottles: bottles };
+  return { bottles: bottles, note: said };
 };
 
 /* Which flights one bottle would complete, so buying it can be shown as
@@ -54566,7 +54589,7 @@ async function gapSearch(out, msg, find, g, fresh) {
     find.disabled = false;
   };
 
-  let web = [];
+  let web = [], saidWhy = '';
   try {
     const ctrl = new AbortController();
     const fetched = await askForCandidates(g, fresh, ctrl);
@@ -54582,6 +54605,7 @@ async function gapSearch(out, msg, find, g, fresh) {
     }
     const pooled = L.poolCandidates(fetched.all);
     web = (pooled && pooled.bottles) || [];
+    saidWhy = (pooled && pooled.note) || '';
     if (web.length) {
       const vres = await verifyCandidates({ bottles: web }, g);
       web = (vres && vres.bottles) || [];
@@ -54614,7 +54638,7 @@ async function gapSearch(out, msg, find, g, fresh) {
      four rows. One question, one answer (30d). */
   const nLib = rows.filter(r => r && r.from === 'library').length;
   msg.className = rows.length ? 'looknote' : 'looknote warn2';
-  msg.textContent = L.gapResultSay(nLib, rows.length - nLib, failed);
+  msg.textContent = L.gapResultSay(nLib, rows.length - nLib, failed, saidWhy);
   // The service has now been asked, so there is no further step to offer
   // here; the browser search at the foot is the one road left.
   find.hidden = true;
@@ -75150,7 +75174,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.22</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.23</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -39149,6 +39149,32 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
   /* LACK OF A RATING IS NOT A NEGATIVE. An unrated bottle weighs exactly
      what a 3 weighs, which is what every bottle weighed before scores
      existed, so saying nothing about a whisky never argues against it. */
+  /* AN EMPTY ANSWER KEEPS THE SERVICE'S OWN ACCOUNT OF ITSELF. It is told
+     to explain the gap in one line and that was discarded on every empty
+     reply, so a sentence of the app's own invention stood where the only
+     real information was. */
+  eq('the service explains itself where it can',
+    L.emptyFindSay(0, false, 'No French whisky is sold in the US'),
+    'No French whisky is sold in the US. Look for yourself:');
+  eq('and its own punctuation is left alone',
+    L.emptyFindSay(0, false, 'Nothing is imported.'),
+    'Nothing is imported. Look for yourself:');
+  eq('with nothing said the app speaks for itself',
+    /that is the search, not the world/.test(L.emptyFindSay(0, false, '')),
+    true);
+  eq('and the heading passes it on',
+    L.gapResultSay(0, 0, false, 'Only two are imported'),
+    'Only two are imported. Look for yourself:');
+  /* A FAILED ASK STILL OUTRANKS IT: a service that did not answer has not
+     said anything, whatever a stale note holds. */
+  eq('a search that did not answer says so instead',
+    /did not answer/.test(L.gapResultSay(0, 0, true, 'Only two are imported')),
+    true);
+  eq('the pool keeps the first account given',
+    L.poolCandidates([{ bottles: [], note: '' },
+      { bottles: [], note: 'Nothing is imported' }]).note,
+    'Nothing is imported');
+
   eq('an unrated bottle weighs what a 3 weighs',
     L.scoreWeight(undefined), L.scoreWeight(3));
   eq('and so does one whose score is not a rung',
