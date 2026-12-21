@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.17  Build 2026-12-20 09:34 PM ET
+     Version : v2.11.19  Build 2026-12-20 10:24 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,8 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.19  2026-12-20  The destination, not the journey, and no heading over rows that speak.
+// v2.11.18  2026-12-20  The destination, not the journey, and the controls align left.
 // v2.11.17  2026-12-20  One idea to a line, and the chart figure that ran backwards.
 // v2.11.16  2026-12-20  One list, Want beside Find it, and the row says what it was ranked by.
 // v2.11.15  2026-12-20  Library, then web, then save, then rank - one path.
@@ -33,8 +35,6 @@ CHANGELOG
 // v2.11.12  2026-12-20  Ask the library first, and rank a suggestion on three factors.
 // v2.11.11  2026-12-20  What a shop actually lists a suggestion at, in place of a guessed availability, and the five ordered by how like your shelf they are.
 // v2.11.10  2026-12-19  US English in everything a reader meets, and the printer's colour key stops travelling into the app.
-// v2.11.9  2026-12-19  Beer was filed under spirit, so two stout casks counted as neither.
-// v2.11.8  2026-12-19  The chart said BUY THIS and the library held the answer all along.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1942,9 +1942,9 @@ nav button[aria-current="page"]{
    three share one wrapping row put Want beside the sentence on some rows
    and dropped Find it onto a line of its own on others - the same markup
    drawn three ways down one list. */
-.stockline{display:flex;align-items:flex-start;gap:8px;flex-wrap:nowrap;
-  margin-top:6px}
-.stockline .src{flex:1 1 auto;min-width:0}
+.stockline{display:flex;flex-direction:column;align-items:flex-start;
+  gap:8px;margin-top:6px}
+.stockline .src{min-width:0}
 .stockacts{display:flex;gap:8px;flex:none}
 .item .money{color:var(--mute);font-size:12px}
 /* A price you have not confirmed reads lighter than one you paid. */
@@ -4398,8 +4398,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.17';
-const BUILD_TIME  = '2026-12-20 09:34 PM ET';
+const APP_VERSION = '2.11.19';
+const BUILD_TIME  = '2026-12-20 10:24 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -26008,21 +26008,27 @@ L.mergeShelfReads = function (raws) {
    library and a row out of a shop search are different kinds of answer and
    the reader is entitled to know which is which. An empty result stays a
    fact about the search, never about the world. */
-L.GAP_FROM_LIB_SAY = 'From your own library \u2014 no waiting.';
 
 L.gapStillSay = function (nLib) {
-  return ' ' + nLib + ' from your library. Still looking for more\u2026';
+  return ' Still looking for more\u2026';
 };
 
 L.gapResultSay = function (nLib, nWeb, askFailed) {
-  /* WHETHER THE SEARCH ANSWERED ONLY MATTERS WHEN THERE IS NOTHING TO SHOW.
-     Letting it speak over real rows printed "Nothing more came back from a
-     search" above two rows a search had just returned. */
-  if (nLib || nWeb) {
-    if (nLib && nWeb) {
-      return nLib + ' from your library and ' + nWeb + ' from a search.';
-    }
-    return nLib ? L.GAP_FROM_LIB_SAY : nWeb + ' from a search.';
+  /* THE ROWS SPEAK FOR THEMSELVES, so a heading over them says nothing
+     ("again, who cares where it came from"). Where a bottle was found is
+     the app's plumbing, not a fact about the bottle - and the shared
+     library is not "your own" either. A heading is for the case there is
+     nothing to show. */
+  const n = nLib + nWeb;
+  if (n >= L.GAP_PICK_CAP) return '';
+  if (n) {
+    /* SHORT OF THE FIVE IS WORTH SAYING. Silence over two rows reads as
+       "this is the whole answer", when what happened is the search could
+       not fill it ("Australia only returned 2, we discussed a 5
+       minimum"). */
+    return askFailed
+      ? n + ' found. The search did not answer, so there may be more.'
+      : n + ' found. A search turned up nothing further.';
   }
   return askFailed
     ? 'The search did not answer this time. Look for yourself:'
@@ -40153,8 +40159,9 @@ L.axisEffectLine = function (e) {
   // books and the charts name them rather than as raw data.
   const gap = e.axis === 'breadth' ? L.typeLabel(e.gap) : e.gap;
   if (e.clears) {
-    return 'Clears ' + gap + ' and takes ' + e.label + ' from '
-      + e.before + '% to ' + e.after + '%.';
+    /* THE DESTINATION, NOT THE JOURNEY. "from 67% to 75%" repeats a figure
+       the screen has already printed and wrapped the line in two. */
+    return 'Clears ' + gap + ' \u2014 ' + e.label + ' to ' + e.after + '%.';
   }
   return 'Counts toward ' + gap + ' on ' + e.label + ' \u2014 you have '
     + e.have + ', and ' + e.needs + ' more after this one makes it a '
@@ -54344,7 +54351,7 @@ function candSearchRow(out, g, more) {
   const seek = L.findUrl(g.name);
   if (!seek) return;
   const sb = el('button', 'btn wide',
-    more ? 'Search the web for more' : 'Search the web for this');
+    more ? 'Open a web search' : 'Open a web search');
   sb.onclick = () => window.open(seek, '_blank', 'noopener');
   out.appendChild(sb);
 }
@@ -54432,8 +54439,7 @@ async function gapSearch(out, msg, find, g, fresh) {
 
   // 1. The library filled it, or there is nobody to ask.
   if (enough || !S.lookupUrl) {
-    msg.textContent = enough ? L.GAP_FROM_LIB_SAY
-      : (lib.length ? L.GAP_FROM_LIB_SAY : L.NO_SERVICE_SAY);
+    msg.textContent = lib.length ? '' : L.NO_SERVICE_SAY;
     find.hidden = enough || !S.lookupUrl;
     return;
   }
@@ -75025,7 +75031,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.17</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.19</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

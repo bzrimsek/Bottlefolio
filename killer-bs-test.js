@@ -19368,7 +19368,7 @@ sec('§244 how a bottle helps the chart');
   eq('and the axis is named', clears.label, 'Origin');
   eq('and the chart moves', clears.after, 83);
   eq('said in words',
-    /Clears Lowland and takes Origin from 67% to 83%/
+    /Clears Lowland \u2014 Origin to 83%\./
       .test(L.axisEffectLine(clears)), true);
 
   /* Two short: it counts, and says how many more are needed AFTER it. */
@@ -39168,8 +39168,9 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
 
   /* AND THE WAIT SAYS WHICH ROWS ARE ALREADY SHOWING, because the bottle
      alone over drawn rows reads as stuck. */
-  eq('the wait names what is already on the screen',
-    /2 from your library/.test(L.gapStillSay(2)), true);
+  eq('the wait says it is still going, and names no source',
+    /Still looking for more/.test(L.gapStillSay(2))
+      && !/librar/i.test(L.gapStillSay(2)), true);
   eq('an unknown taste is not a reading',
     L.likelySay({ word: 'unknown', why: 'x' }), '');
   eq('a known one is', L.likelySay({ word: 'a safe bet', why: 'peat' }),
@@ -39177,8 +39178,10 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
   /* candLines is the one place that decides what a suggestion's row says. */
   eq('a row says one idea to a line', L.candLines(
     { likely: { word: 'worth a look', why: 'You own 3 Scotch.' } },
-    { effect: 'clears Single Grain.', covers: 2, buddies: ['Nik'] }),
-    ['Clears Single Grain.', 'It closes 2 gaps on your chart.',
+    { effect: 'clears Single Grain \u2014 Categories to 75%.', covers: 2,
+      buddies: ['Nik'] }),
+    ['Clears Single Grain \u2014 Categories to 75%.',
+     'It closes 2 gaps on your chart.',
      'Likely to like: worth a look', 'You own 3 Scotch.',
      'Nik has this \u2014 you could try it before buying one.']);
   eq('and an unjudged taste still gets its line',
@@ -39188,14 +39191,17 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
      search answered may only speak when there is nothing to show: letting
      it speak over real rows printed "Nothing more came back from a search"
      above two rows a search had just returned. */
-  eq('both sources are named when both found something',
-    L.gapResultSay(2, 3, false), '2 from your library and 3 from a search.');
-  eq('the library alone says so', L.gapResultSay(5, 0, false),
-    L.GAP_FROM_LIB_SAY);
-  eq('the search alone says so', L.gapResultSay(0, 4, false),
-    '4 from a search.');
-  eq('a failed search cannot speak over real rows',
-    L.gapResultSay(2, 3, true), '2 from your library and 3 from a search.');
+  eq('rows speak for themselves, so the heading says nothing',
+    L.gapResultSay(2, 3, false), '');
+  eq('whichever side they came from', L.gapResultSay(5, 0, false), '');
+  eq('short of the five says how many and that a search added nothing',
+    L.gapResultSay(0, 4, false),
+    '4 found. A search turned up nothing further.');
+  eq('and a search that did not answer says there may be more',
+    L.gapResultSay(0, 2, true),
+    '2 found. The search did not answer, so there may be more.');
+  eq('a failed search cannot speak over them either',
+    L.gapResultSay(2, 3, true), '');
   eq('and with nothing to show it says the search did not answer',
     /did not answer/.test(L.gapResultSay(0, 0, true)), true);
   eq('where an empty answer is a fact about the search, not the world',
