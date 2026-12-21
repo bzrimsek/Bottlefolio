@@ -4913,6 +4913,28 @@ check('no fixed svg id is emitted by a repeated drawing',
     said.push('askForCandidates sends the screen\'s dimension as the ask\'s '
       + '\u2014 the ask carries its own spoke and the two disagree');
   }
+  /* AND THE LIST'S LINES ARE BUILT TOGETHER. A reason EVERY row shares is
+     not a reason to pick one, and that cannot be seen a row at a time -
+     on an oak gap all three rows printed "36 of your bottles are in oak
+     wood", true of each and useless for choosing between them. */
+  const draw = fnBodies(src, /function (renderCandidateList)\s*\(/)
+    .renderCandidateList || '';
+  if (!/L\.candTrim\(/.test(draw)) {
+    said.push('renderCandidateList no longer trims the reasons every row '
+      + 'shares \u2014 a suggestion list then repeats one line down its '
+      + 'whole length');
+  }
+  /* AND A BUDDY IS NAMED ONCE. The row prints who has it and the stock
+     line beside it said "A buddy has it" again, vaguer, two lines down. */
+  if (!/stockRow\(b, buds, /.test(draw)) {
+    said.push('renderCandidateList does not tell stockRow the row already '
+      + 'named the buddies \u2014 one fact is then printed twice on every '
+      + 'row a buddy holds');
+  }
+  const stk = fnBodies(src, /function (stockRow)\s*\(/).stockRow || '';
+  if (!/findLikelySay\([\s\S]*?,\s*named\s*\)/.test(stk)) {
+    said.push('stockRow takes the named flag and does not pass it on');
+  }
   const rung = fnBodies(src, /function (gapRungFor)\s*\(/).gapRungFor || '';
   if (!/axisRungs\(/.test(rung) || /\.gaps\b/.test(rung)) {
     said.push('gapRungFor resolves a pressed rung against the GAPS rather '

@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1390 |
+| functions | 1391 |
 | tables | 292 |
-| carrying a stated purpose | 1629 |
+| carrying a stated purpose | 1630 |
 
 ## Tables
 
@@ -444,6 +444,7 @@ QUESTION, not the name you were going to use.
 - **`L.candidateFits`** — finished bottling "from Buffalo Trace" came back as three other houses.
 - **`L.candLines`** — _no comment above it_
 - **`L.candStock`** — ONE DOOR FROM "WHAT THE SEARCH RETURNED" TO "WHAT THE ROW SAYS", so the
+- **`L.candTrim`** — A REASON EVERY SUGGESTION SHARES IS NOT A REASON TO PICK ONE
 - **`L.canonClashes`** — Which shelf-against-library clashes are over fields the library gets to
 - **`L.canonOf`** — ONE DOOR FOR "WHERE DOES THIS NUMBER COME FROM"
 - **`L.canonSay`** — SAID IN A CLAUSE, for the end of a sentence the screen is already

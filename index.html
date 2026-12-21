@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.25  Build 2026-12-21 10:55 AM ET
+     Version : v2.11.26  Build 2026-12-21 11:31 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.26  2026-12-21  A suggestion row said one thing twice and another thing three times.
 // v2.11.25  2026-12-21  A buddy card looks like one target and only its top third was one.
 // v2.11.24  2026-12-21  The gap modal offers every rung on a spoke and only the rungs the shelf falls short on could ever be answered.
 // v2.11.23  2026-12-21  When the search comes back empty, the service's own account of why now reaches the screen.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.19  2026-12-20  The destination, not the journey, and no heading over rows that speak.
 // v2.11.18  2026-12-20  The destination, not the journey, and the controls align left.
 // v2.11.17  2026-12-20  One idea to a line, and the chart figure that ran backwards.
-// v2.11.16  2026-12-20  One list, Want beside Find it, and the row says what it was ranked by.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4416,8 +4416,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.25';
-const BUILD_TIME  = '2026-12-21 10:55 AM ET';
+const APP_VERSION = '2.11.26';
+const BUILD_TIME  = '2026-12-21 11:31 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -40052,7 +40052,7 @@ L.findRungAt = function (f) {
 
 /* THE WORDS. A buddy is named by the row's own "who else has it" line, so
    this says what it means for FINDING one rather than repeating the name. */
-L.findLikelySay = function (f, st) {
+L.findLikelySay = function (f, st, named) {
   const r = (f || {}).rung;
   /* THE WORD COMES FROM THE RUNG, which may have been capped, and only the
      range comes from the count. */
@@ -40060,7 +40060,14 @@ L.findLikelySay = function (f, st) {
     return L.STOCK_SAY[r] + L.seenSay(st)
       + ((f || {}).hard ? ' \u00b7 allocated' : '');
   }
+  /* AND IT SAYS NOTHING WHERE THE ROW HAS ALREADY NAMED THEM. This
+     function's own comment has always claimed the name is somebody else's
+     to print - and nothing enforced it, so a row read "Nik has this - you
+     could try it before buying one." and then "A buddy has it, so one can
+     be got." two lines later: one fact, twice, the second vaguer than the
+     first. */
   if (r === 'buddy') {
+    if (named) return '';
     return (f.mates > 1 ? f.mates + ' buddies have it' : 'A buddy has it')
       + ', so one can be got.';
   }
@@ -42995,7 +43002,15 @@ L.candLines = function (cand, ctx) {
   return out.filter(Boolean);
 };
 
-L.LIKELY_UNKNOWN_SAY = 'Likely to like: not enough known about it yet.';
+/* THE LABEL, IN ONE PLACE. Two sentences carry it and the trim below has to
+   recognise it, which is three spellings of one word. It is declared HERE
+   rather than beside likelySay because this line reads it as the file
+   loads: written below, it built "undefined: not enough known about it
+   yet." and the trim then threw the verdict away as a line it did not
+   recognise. */
+L.LIKELY_LEAD = 'Likely to like';
+
+L.LIKELY_UNKNOWN_SAY = L.LIKELY_LEAD + ': not enough known about it yet.';
 
 L.CAND_WHY_MAX = 2;
 
@@ -43018,7 +43033,38 @@ L.likelySay = function (lk) {
      shelf" beside "Likely to like: worth a look" on one list, which is two
      scales for one factor and makes the ORDER unreadable. */
   const why = String(l.why || '').trim().replace(/^[\s.;,\u00b7]+/, '');
-  return 'Likely to like: ' + l.word + (why ? ' \u2014 ' + L.capFirst(why) : '');
+  return L.LIKELY_LEAD + ': ' + l.word
+    + (why ? ' \u2014 ' + L.capFirst(why) : '');
+};
+
+/* A REASON EVERY SUGGESTION SHARES IS NOT A REASON TO PICK ONE. On an oak
+   gap every row IS an oak bottle, so "36 of your bottles are in oak wood"
+   printed identically on all three - true of each, useless for choosing
+   between them, and three lines of a row that already ran to six. The
+   verdict is kept whatever it says, because what it reads IS the point and
+   a list where every row is for you is worth knowing. */
+L.candTrim = function (lines) {
+  const rows = lines || [];
+  if (rows.length < 2) return rows;
+  const count = {};
+  rows.forEach(r => {
+    const seen = {};
+    (r || []).forEach(t => {
+      if (seen[t]) return;
+      seen[t] = 1;
+      count[t] = (count[t] || 0) + 1;
+    });
+  });
+  /* AND IT NEVER EMPTIES A ROW. Where every line is shared - which is what
+     a list of three bottles nothing is known about looks like - trimming
+     takes the lot and leaves a name with no reason under it, which is an
+     empty state drawn over full data. A row that would lose everything
+     keeps what it had. */
+  return rows.map(r => {
+    const keep = (r || []).filter(t =>
+      count[t] < rows.length || String(t).indexOf(L.LIKELY_LEAD) === 0);
+    return keep.length ? keep : (r || []);
+  });
 };
 
 L.likelyLine = function (p, fp) {
@@ -54828,7 +54874,21 @@ function renderCandidateList(out, res, g) {
   if (!bottles.length) return;
   const list = el('div', 'recent');
   list.style.marginTop = '8px';
-  bottles.forEach(b => {
+  /* WHOSE BUDDIES ARE NAMED ON WHICH ROW, worked out once: the stock line
+     must not repeat a name the row above it has already printed. */
+  const mates = bottles.map(b => L.buddiesWith(b.name, buds).map(buddyName));
+  /* AND THE LINES ARE BUILT FOR THE WHOLE LIST BEFORE ANY ROW IS DRAWN,
+     because a reason EVERY row shares is not a reason to pick one and that
+     cannot be seen a row at a time. */
+  const said = L.candTrim(bottles.map((b, i) => L.candLines(b, {
+    axes: shapeAxes,
+    covers: b.covers || L.axisEffects(b, shapeAxes).length,
+    effect: L.axisEffectLine(L.axisEffect(b, shapeAxes)),
+    buddies: mates[i],
+    flights: L.flightsUnlockedBy(b.name, allFlights(), S.catalog,
+      S.bottles)
+  })));
+  bottles.forEach((b, i) => {
     const r = el('button', 'item');
     const left = el('div');
     left.appendChild(el('div', 'nm', b.name));
@@ -54843,15 +54903,8 @@ function renderCandidateList(out, res, g) {
        closes 2 gaps on your chart" - two of them uncapitalised, and the
        likely-to-like factor printed in two different vocabularies on one
        list. L.candLines is the one place that decides what a row says. */
-    L.candLines(b, {
-      axes: shapeAxes,
-      covers: b.covers || L.axisEffects(b, shapeAxes).length,
-      effect: L.axisEffectLine(L.axisEffect(b, shapeAxes)),
-      buddies: L.buddiesWith(b.name, buds).map(buddyName),
-      flights: L.flightsUnlockedBy(b.name, allFlights(), S.catalog,
-        S.bottles)
-    }).forEach(line => left.appendChild(el('div', 'src', line)));
-    left.appendChild(stockRow(b, buds));
+    said[i].forEach(line => left.appendChild(el('div', 'src', line)));
+    left.appendChild(stockRow(b, buds, !!mates[i].length));
     r.appendChild(left);
     r.appendChild(el('div', 'pf', b.price ? '$' + b.price : '\u2014'));
     r.onclick = () => {
@@ -54955,12 +55008,12 @@ function wantBtn(b) {
   return w;
 }
 
-function stockRow(b, buds) {
+function stockRow(b, buds, named) {
   const row = el('div', 'stockline');
   /* A ROW OUT OF YOUR OWN CATALOGUE HAS NO AVAILABILITY, because nobody
      asked a shop about it - so it says where it came from instead of
      answering a question that was never put. */
-  const say = L.findLikelySay(L.findLikely(b, { buds: buds }), b);
+  const say = L.findLikelySay(L.findLikely(b, { buds: buds }), b, named);
   if (say) row.appendChild(el('span', 'src', say));
   /* THE CONTROLS ARE ONE GROUP, so they cannot be split across lines
      differently on each row. Want is drawn whether or not there is anywhere
@@ -75238,7 +75291,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.25</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.26</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

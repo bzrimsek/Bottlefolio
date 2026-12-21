@@ -18428,6 +18428,54 @@ sec('§233 six axes, no total');
   eq('a missing gap is not an error',
     L.axisGapLine(null), 'None on the shelf yet.');
 
+  /* A REASON EVERY ROW SHARES IS NOT A REASON TO PICK ONE. On an oak gap
+     every suggestion is an oak bottle, so one reason printed identically
+     on all of them. */
+  {
+    const rows = [
+      ['Ground your shelf does not cover', 'Likely to like: for you',
+        '36 of your bottles are in oak wood'],
+      ['It makes a comparison possible', 'Likely to like: for you',
+        '36 of your bottles are in oak wood'],
+      ['Ground your shelf does not cover', 'Likely to like: worth a look',
+        '36 of your bottles are in oak wood', 'You own 1 from Michter\'s']
+    ];
+    const cut = L.candTrim(rows);
+    eq('a reason on every row is dropped',
+      cut.every(r => r.indexOf('36 of your bottles are in oak wood') < 0),
+      true);
+    eq('a reason on some rows is kept',
+      cut[0].indexOf('Ground your shelf does not cover') >= 0, true);
+    eq('and one row keeps what only it says',
+      cut[2].indexOf('You own 1 from Michter\'s') >= 0, true);
+    /* THE VERDICT STAYS whatever it says: a list where every row is for you
+       is worth knowing, and it is the thing the order is built on. */
+    eq('the verdict survives even on every row',
+      L.candTrim([['Likely to like: for you'], ['Likely to like: for you']])
+        .every(r => r.length === 1), true);
+    eq('one row is left alone', L.candTrim([['a', 'b']])[0].length, 2);
+    /* AND IT NEVER EMPTIES A ROW, which is what a list of bottles nothing
+       is known about looks like: every line shared, and trimming takes the
+       lot. An empty state over full data is a fault. */
+    eq('a row that would lose everything keeps what it had',
+      L.candTrim([['same', 'also'], ['same', 'also']])
+        .every(r => r.length === 2), true);
+    /* THE LABEL EXISTS BEFORE THE SENTENCE THAT READS IT. Declared below,
+       the unknown verdict read "undefined: not enough known about it yet."
+       and the trim threw it away as a line it did not recognise. */
+    eq('the unknown verdict carries the label',
+      L.LIKELY_UNKNOWN_SAY.indexOf(L.LIKELY_LEAD), 0);
+    eq('and nothing at all is not an error', L.candTrim(null).length, 0);
+  }
+
+  /* A BUDDY IS NAMED ONCE. The row prints who has it; the stock line used
+     to say "A buddy has it" two lines under "Nik has this". */
+  eq('the stock line says nothing where the row named them',
+    L.findLikelySay({ rung: 'buddy', mates: 1 }, {}, true), '');
+  eq('and says it where nobody was named',
+    /A buddy has it/.test(L.findLikelySay({ rung: 'buddy', mates: 1 }, {})),
+    true);
+
   /* THE ASK'S OWN SPOKE DECIDES THE DIMENSION, never the screen's last
      pick - an Oak rung opened after pressing Regions told the service the
      person was exploring region. */
