@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.15  Build 2026-12-20 08:29 PM ET
+     Version : v2.11.16  Build 2026-12-20 08:50 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.16  2026-12-20  One list, Want beside Find it, and the row says what it was ranked by.
 // v2.11.15  2026-12-20  Library, then web, then save, then rank - one path.
 // v2.11.14  2026-12-20  A library row is never asked to prove it exists.
 // v2.11.13  2026-12-20  Ask the library once it has loaded, and let the web top it up.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.9  2026-12-19  Beer was filed under spirit, so two stout casks counted as neither.
 // v2.11.8  2026-12-19  The chart said BUY THIS and the library held the answer all along.
 // v2.11.7  2026-12-19  A bottle on a buddy's shelf is a fact nothing but the Venn could see.
-// v2.11.6  2026-12-19  The policy said four things leave on purpose and a fifth left on its own.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4392,8 +4392,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.15';
-const BUILD_TIME  = '2026-12-20 08:29 PM ET';
+const APP_VERSION = '2.11.16';
+const BUILD_TIME  = '2026-12-20 08:50 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -26001,6 +26001,10 @@ L.mergeShelfReads = function (raws) {
    fact about the search, never about the world. */
 L.GAP_FROM_LIB_SAY = 'From your own library \u2014 no waiting.';
 
+L.gapStillSay = function (nLib) {
+  return ' ' + nLib + ' from your library. Still looking for more\u2026';
+};
+
 L.gapResultSay = function (nLib, nWeb, askFailed) {
   /* WHETHER THE SEARCH ANSWERED ONLY MATTERS WHEN THERE IS NOTHING TO SHOW.
      Letting it speak over real rows printed "Nothing more came back from a
@@ -39967,10 +39971,12 @@ L.findLikelySay = function (f, st) {
       + ', so one can be got';
   }
   if (r === 'allocated') return 'Allocated \u2014 a hunt wherever you look';
-  if (r === 'library') {
-    return 'In your library, but no shop was seen selling it';
-  }
-  return 'Not found in stock';
+  /* THE READER DOES NOT CARE THAT IT IS CATALOGUED ("In your library? Who
+     cares about the library. I care about buddies."). Being in the library
+     is how the app found the bottle, not a fact about getting hold of one -
+     and the two rungs that have no shop and no buddy behind them are the
+     same answer to the only question being asked. */
+  return 'No shop was seen selling it';
 };
 
 /* THE SENTENCE. National and ONLINE, never local: a third of the country
@@ -42774,6 +42780,18 @@ L.fingerprintReport = function (sides, catalog, bottles, library, graves,
    means more than the same figure on the distillery. Nothing that scored nought is
    named: a missed axis is not a reason, and nor is the age prior on a bottle with no
    age statement. */
+/* HOW LIKELY YOU ARE TO LIKE IT, in the words of the door that ranked it.
+   Answers nothing where the ranker has not been, so a row drawn some other
+   way keeps the older line rather than going silent. */
+L.likelySay = function (lk) {
+  const l = lk || {};
+  /* AN UNKNOWN TASTE IS NOT A READING. "Likely to like: unknown" says less
+     than the shelf-likeness figure it would replace, so where the taste
+     cannot be judged the caller keeps the older line. */
+  if (!l.word || l.word === 'unknown') return '';
+  return 'Likely to like: ' + l.word + (l.why ? ' \u00b7 ' + l.why : '');
+};
+
 L.likelyLine = function (p, fp) {
   const s = L.bottleScore(p, fp);
   if (!s) return null;
@@ -42836,6 +42854,13 @@ L.rankCandidates = function (cands, ctx) {
     const two = L.fitTwoWays(b, c.catalog || {}, c.bottles || [],
       c.flights || [], c.axes || [], c.profile);
     const sc = L.bottleScore(L.candFill(b, c.catalog || {}), c.fp);
+    /* THE ROW PRINTS WHAT THE ORDER USED. It read "43% like your shelf" -
+       L.bottleScore, how like your SHELF a bottle is - while the list was
+       sorted on how likely you are to LIKE it, so the five came out 43,
+       32, 47 and looked unsorted ("Where is Likely to Like?"). One
+       computation, stamped here and read by the row (30d). */
+    b.likely = { word: two.tasteWord || '', why: two.taste || '',
+      score: two.own ? -1 : two.tasteScore };
     return { b: b,
       like: two.own ? -1 : two.tasteScore,
       find: L.findRungAt(L.findLikely(b, c)),
@@ -54274,6 +54299,17 @@ function showCandidates(g) {
 
 /* THE LIBRARY'S OWN ROWS for a gap, and nothing else - the first step, and
    the one that must never be undone by what the web does afterwards. */
+/* THE ONE WRITER OF THE PANEL, and it REPLACES what is there. The library's
+   rows are drawn, then the merged list is drawn over them - appending gave
+   two copies of everything ("Double list"). Clearing here is not the wipe
+   this flow was built to avoid: that one cleared the panel and printed a
+   message over nothing, where this always draws rows in the same breath. */
+function gapShow(out, g, rows) {
+  out.textContent = '';
+  renderCandidateList(out, { bottles: rows, ranked: false }, g);
+  candSearchRow(out, g, rows.length > 0);
+}
+
 function gapLibraryRows(g) {
   const r = gapRungFor(g);
   return r ? L.gapPicks(r.gap, r.ax, null, gapCtx()) : [];
@@ -54299,13 +54335,10 @@ function gapMergedRows(g, web) {
    do. */
 async function gapSearch(out, msg, find, g, fresh) {
   const lib = gapLibraryRows(g);
-  const show = (rows, note) => {
-    renderCandidateList(out, { bottles: rows, ranked: false, note: note }, g);
-    candSearchRow(out, g, rows.length > 0);
-  };
+  const show = rows => gapShow(out, g, rows);
   const enough = lib.length >= L.GAP_PICK_CAP;
   msg.className = 'looknote';
-  if (lib.length) show(lib, null);
+  if (lib.length) show(lib);
 
   // 1. The library filled it, or there is nobody to ask.
   if (enough || !S.lookupUrl) {
@@ -54319,9 +54352,13 @@ async function gapSearch(out, msg, find, g, fresh) {
   find.disabled = true;
   find.hidden = true;
   msg.setAttribute('aria-label', 'Looking for bottles');
+  /* THE BOTTLE ALONE OVER ROWS THAT ARE ALREADY DRAWN reads as stuck: the
+     library's answer is on the screen and the web is still being asked, so
+     the line says which it is ("Two show but bottle still filling?"). */
+  msg.textContent = lib.length
+    ? L.gapStillSay(lib.length) : '';
   const bottle = fillingBottle();
-  if (!lib.length) msg.textContent = '';
-  msg.appendChild(bottle);
+  msg.insertBefore(bottle, msg.firstChild);
   const stop = () => {
     msg.removeAttribute('aria-label');
     if (bottle.parentNode) bottle.parentNode.removeChild(bottle);
@@ -54337,7 +54374,7 @@ async function gapSearch(out, msg, find, g, fresh) {
       msg.className = 'looknote warn2';
       msg.textContent = L.LOOKUP_LIMIT_SAY;
       find.hidden = false;
-      show(lib, null);
+      show(lib);
       return;
     }
     const pooled = L.poolCandidates(fetched.all);
@@ -54376,7 +54413,7 @@ async function gapSearch(out, msg, find, g, fresh) {
   msg.className = rows.length ? 'looknote' : 'looknote warn2';
   msg.textContent = L.gapResultSay(nLib, rows.length - nLib, failed);
   find.hidden = false;
-  show(rows, null);
+  show(rows);
   /* AND A GAP NOTHING CAN FILL OFFERS THE QUESTION THAT CAN BE ANSWERED,
      rather than leaving a dead end at the top of the list. Only when there
      is genuinely nothing: a reframe under four real bottles would be
@@ -54510,7 +54547,8 @@ function renderCandidateList(out, res, g) {
     const held = L.buddiesHaveSay(
       L.buddiesWith(b.name, buds).map(buddyName), true);
     if (held) left.appendChild(el('div', 'src', held));
-    const lk = L.likelyLine(L.candFill(b, S.catalog), shopFp);
+    const lk = L.likelySay(b.likely)
+      || L.likelyLine(L.candFill(b, S.catalog), shopFp);
     if (lk) left.appendChild(el('div', 'src', lk));
     const unlocks = L.flightsUnlockedBy(b.name, allFlights(), S.catalog,
       S.bottles);
@@ -54582,6 +54620,30 @@ function offerWhatTheLookupFound(bottles) {
    disagreeing about where it goes - and the sentence explaining it was
    welded onto the end of the buy-reason, where it read as one run-on
    ("hard to notice, should be its own line"). */
+/* WANT, BESIDE FIND IT ("If we are going to allow Find it, why not Wish
+   List from here too?"). A suggestion is a bottle somebody is deciding
+   about, and the wishlist is where this app already keeps those - through
+   L.wishAdd, the one door, carrying the reason the row itself gives. */
+function wantBtn(b) {
+  const w = el('button', 'btn btn-sm',
+    L.onWishlist(S.wish, b.name) ? 'On your list' : 'Want');
+  w.type = 'button';
+  w.disabled = !!L.onWishlist(S.wish, b.name);
+  w.onclick = ev => {
+    // The row underneath opens the judging; this is a different question.
+    ev.stopPropagation();
+    S.wish = L.wishAdd(S.wish, { name: b.name,
+      reason: (b.says && b.says[0]) || b.why || 'a gap on your chart',
+      est: b.price || null });
+    save_();
+    appLog('wishlist: added ' + b.name + ' from a gap suggestion');
+    w.textContent = 'On your list';
+    w.disabled = true;
+    toast('Added to your wishlist');
+  };
+  return w;
+}
+
 function stockRow(b, buds) {
   const row = el('div', 'stockline');
   /* A ROW OUT OF YOUR OWN CATALOGUE HAS NO AVAILABILITY, because nobody
@@ -54589,6 +54651,9 @@ function stockRow(b, buds) {
      answering a question that was never put. */
   const say = L.findLikelySay(L.findLikely(b, { buds: buds }), b);
   if (say) row.appendChild(el('span', 'src', say));
+  /* WANT SITS BESIDE FIND IT, and is drawn whether or not there is anywhere
+     to search: wanting a bottle does not depend on a shop being found. */
+  row.appendChild(wantBtn(b));
   const url = L.findUrl(b.name, b.dist);
   if (!url) return row;
   const go = el('button', 'btn btn-sm', 'Find it');
@@ -74871,7 +74936,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.15</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.16</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

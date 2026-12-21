@@ -39136,6 +39136,29 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
      vetted when it was accepted; asking the service again dropped all five
      of a gap's library answers as "could not be found as real bottles" and
      drew the empty sentence over a shelf the device could already see. */
+  /* THE ROW ANSWERS AVAILABILITY, NOT WHERE THE APP FOUND IT. Being in the
+     library is plumbing: what is asked is whether one can be got. */
+  eq('a row nobody sells says just that',
+    L.findLikelySay({ rung: 'library' }, {}),
+    'No shop was seen selling it');
+  eq('and the library is never mentioned to the reader',
+    /librar/i.test(L.findLikelySay({ rung: 'library' }, {})), false);
+  eq('a buddy owning one is the fact worth printing',
+    L.findLikelySay({ rung: 'buddy', mates: 1 }, {}),
+    'A buddy has it, so one can be got');
+  eq('and two buddies are counted',
+    L.findLikelySay({ rung: 'buddy', mates: 2 }, {}),
+    '2 buddies have it, so one can be got');
+
+  /* AND THE WAIT SAYS WHICH ROWS ARE ALREADY SHOWING, because the bottle
+     alone over drawn rows reads as stuck. */
+  eq('the wait names what is already on the screen',
+    /2 from your library/.test(L.gapStillSay(2)), true);
+  eq('an unknown taste is not a reading',
+    L.likelySay({ word: 'unknown', why: 'x' }), '');
+  eq('a known one is', L.likelySay({ word: 'a safe bet', why: 'peat' }),
+    'Likely to like: a safe bet \u00b7 peat');
+
   /* WHAT THE HEADING SAYS, counted off the rows being drawn. Whether the
      search answered may only speak when there is nothing to show: letting
      it speak over real rows printed "Nothing more came back from a search"

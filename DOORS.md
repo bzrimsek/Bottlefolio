@@ -13,7 +13,7 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1380 |
+| functions | 1382 |
 | tables | 292 |
 | carrying a stated purpose | 1624 |
 
@@ -668,6 +668,7 @@ QUESTION, not the name you were going to use.
 - **`L.gapsFromThinness`** — THE SHELF, NOT THE CATALOG
 - **`L.gapsFromWish`** — a reason; the reason was recorded.
 - **`L.gapsOneAwayLine`** — THE HEADER SAYS WHAT NOTHING ELSE ON THE SCREEN SAYS
+- **`L.gapStillSay`** — _no comment above it_
 - **`L.gapToMark`** — WITH NOTHING TO ANSWER IT, this is the nearest rung, which is exactly
 - **`L.geoFor`** — Where a bottling's house is, the distillery first and the brand after.
 - **`L.geoIndex`** — TWO KEYS REACH ONE PLACE
@@ -919,7 +920,8 @@ QUESTION, not the name you were going to use.
 - **`L.libraryWords`** — Every library entry as its words, with merges followed, built once per
 - **`L.likelyByAge`** — AGE AGAINST NO AGE, for a drinker who runs an AGE IS NOT A FLAVOR flight.
 - **`L.likelyByFlavour`** — MORE OF WHAT THE SHELF ACTUALLY TASTES OF.
-- **`L.likelyLine`** — WHAT CARRIED IT, by band and fit together, because a strong showing on flavour
+- **`L.likelyLine`** — _no comment above it_
+- **`L.likelySay`** — HOW LIKELY YOU ARE TO LIKE IT, in the words of the door that ranked it.
 - **`L.likelyToLike`** — What somebody would probably enjoy that is not already theirs, read
 - **`L.lineupAsks`** — WHAT THIS LINEUP ASKS, and it answers nothing for a lineup that is not
 - **`L.lineupCardText`** — THE CARD AS TEXT, the inverse of L.lineupFromLines - the box is filled from
