@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1378 |
-| tables | 291 |
-| carrying a stated purpose | 1625 |
+| functions | 1380 |
+| tables | 292 |
+| carrying a stated purpose | 1624 |
 
 ## Tables
 
@@ -29,7 +29,7 @@ QUESTION, not the name you were going to use.
 - **`L.ASK_ORDER`** — WHICH GROUP ANSWERS FIRST
 - **`L.ASK_STEMS`** — Order is the rule, not a convenience
 - **`L.ASK_STOP`** — Function words and the generic verbs questions are built out of
-- **`L.AXIS_ASK`** — An axis gap as a search the finder can run
+- **`L.AXIS_ASK`** — _no comment above it_
 - **`L.AXIS_CANON`** — WHICH AXIS'S DENOMINATOR IS FILED WHERE, so the arithmetic line can name
 - **`L.AXIS_DIM`** — WHICH SHOPPING DIMENSION AN AXIS DRIVES, where one exists
 - **`L.AXIS_WORTH`** — HOW DELIBERATELY A THING IS USUALLY VARIED, best first.
@@ -62,6 +62,7 @@ QUESTION, not the name you were going to use.
 - **`L.COUNTRY_DEPTH`** — HOW MANY BOTTLES IT TAKES TO HAVE MET A COUNTRY, out of L.CANON rather
 - **`L.COUNTRY_OF_SUB`** — The country a category can only come from.
 - **`L.CURRENCY`** — The price out of a listing, with its currency
+- **`L.DEMONYM`** — A COUNTRY IS NOT HOW ANYBODY SEARCHES FOR ITS WHISKY ("an Australia
 - **`L.DESCRIBES_NOT_NAMES`** — WORDS THAT DESCRIBE RATHER THAN NAME, which no other list of this app's
 - **`L.DETAIL`** — States fills the window
 - **`L.DIMENSIONS`** — _no comment above it_
@@ -504,6 +505,7 @@ QUESTION, not the name you were going to use.
 - **`L.deaccent`** — ACCENTS OFF BEFORE ANYTHING IS MATCHED
 - **`L.deadForwards`** — REMOVING IT IS SAFE BECAUSE IT POINTS AT NOTHING
 - **`L.deadHeat`** — Two rows close enough to call a tie, where both are real counts.
+- **`L.demonym`** — _no comment above it_
 - **`L.depthLine`** — The sentence about where a shelf is deepest, naming a second house only
 - **`L.describeCorrection`** — A correction in words
 - **`L.designFlight`** — A flight built to a premise
@@ -536,7 +538,7 @@ QUESTION, not the name you were going to use.
 - **`L.dupeGroups`** — WITHOUT A REGISTRY the names are all there is, which is where this started.
 - **`L.editionsDiffer`** — BOTH MUST STATE ONE, as with L.yearsDiffer below
 - **`L.editsApart`** — HOW FAR APART TWO SPELLINGS ARE, in single-character edits, and never more
-- **`L.emptyFindSay`** — THE THREE EMPTY ANSWERS, which must not read alike
+- **`L.emptyFindSay`** — _no comment above it_
 - **`L.emptyOf`** — What empty looks like for a key, a list or a map.
 - **`L.enhanceDiff`** — What a lookup gives a bottle that it does not already have, never
 - **`L.enhanceQueue`** — Bottles with NO real note
@@ -656,6 +658,7 @@ QUESTION, not the name you were going to use.
 - **`L.gapPicks`** — _no comment above it_
 - **`L.gapPlan`** — WHETHER THE WEB IS ASKED AT ALL
 - **`L.gapRank`** — THE TWO PRICES ARE NOT QUITE THE SAME THING
+- **`L.gapResultSay`** — _no comment above it_
 - **`L.gapsClosed`** — Which of the gaps asked about an answer actually closes, judged by the
 - **`L.gapsFromContrast`** — shortage of wine casks.
 - **`L.gapsFromFlights`** — gap, because the thing it unlocks is concrete and already designed.

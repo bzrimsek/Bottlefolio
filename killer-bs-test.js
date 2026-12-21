@@ -39136,6 +39136,40 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
      vetted when it was accepted; asking the service again dropped all five
      of a gap's library answers as "could not be found as real bottles" and
      drew the empty sentence over a shelf the device could already see. */
+  /* WHAT THE HEADING SAYS, counted off the rows being drawn. Whether the
+     search answered may only speak when there is nothing to show: letting
+     it speak over real rows printed "Nothing more came back from a search"
+     above two rows a search had just returned. */
+  eq('both sources are named when both found something',
+    L.gapResultSay(2, 3, false), '2 from your library and 3 from a search.');
+  eq('the library alone says so', L.gapResultSay(5, 0, false),
+    L.GAP_FROM_LIB_SAY);
+  eq('the search alone says so', L.gapResultSay(0, 4, false),
+    '4 from a search.');
+  eq('a failed search cannot speak over real rows',
+    L.gapResultSay(2, 3, true), '2 from your library and 3 from a search.');
+  eq('and with nothing to show it says the search did not answer',
+    /did not answer/.test(L.gapResultSay(0, 0, true)), true);
+  eq('where an empty answer is a fact about the search, not the world',
+    /not the world/.test(L.gapResultSay(0, 0, false)), true);
+
+  /* A COUNTRY IS ASKED FOR THE WAY IT IS SEARCHED. Nobody writes "Australia
+     whisky". Measured on the real shelf, the origin axis raises Australia,
+     China, England, Israel, Taiwan and Sweden. */
+  eq('a country is asked for by its demonym',
+    L.axisAsk('origin', 'Australia'), 'Australian whisky');
+  eq('and every rung the real shelf raises has one',
+    ['Australia', 'China', 'England', 'Israel', 'Taiwan', 'Sweden']
+      .map(c => L.axisAsk('origin', c)).join(' | '),
+    'Australian whisky | Chinese whisky | English whisky | '
+      + 'Israeli whisky | Taiwanese whisky | Swedish whisky');
+  /* AND ONE THAT TAKES NO DEMONYM KEEPS ITS OWN NAME rather than having one
+     invented for it. */
+  eq('a country with no demonym is left alone',
+    L.demonym('Ruritania'), 'Ruritania');
+  eq('New Zealand is its own adjective',
+    L.axisAsk('origin', 'New Zealand'), 'New Zealand whisky');
+
   eq('a library row is never checked for existing',
     L.needsChecking({ name: 'Loch Lomond Single Grain', from: 'library' },
       bbuds), false);

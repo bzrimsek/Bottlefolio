@@ -4854,8 +4854,8 @@ check('no fixed svg id is emitted by a repeated drawing',
 {
   const said = [];
   const bodies = fnBodies(src,
-    /function (candAlready|gapFillableNow|warmPicks)\s*\(/);
-  if (!/L\.gapPlan\(|gapLibraryPlan\(/.test(bodies.candAlready || '')) {
+    /function (gapSearch|gapFillableNow|warmPicks)\s*\(/);
+  if (!/gapLibraryRows\(/.test(bodies.gapSearch || '')) {
     said.push('the gap modal no longer asks the library before the web '
       + '\u2014 every gap would spend a lookup, including the ones its own '
       + 'catalogue can already answer');
@@ -5307,20 +5307,20 @@ check('no fixed svg id is emitted by a repeated drawing',
      rule is about the ORDER they are asked in, which is the call-site hole
      this file has had to close four builds running. */
   {
-    const bodies = fnBodies(src, /function (showCandidates)\s*\(/);
-    const body = bodies['showCandidates'] || '';
+    const bodies = fnBodies(src, /function (gapSearch)\s*\(/);
+    const body = bodies['gapSearch'] || '';
     const iFail = body.indexOf('ASK_FAIL');
     const iRec = body.indexOf('recordAsk');
     check('a gap that did not answer is told from a gap with no answer',
       !body
-        ? ['consistency.js cannot find showCandidates \u2014 it was renamed, '
+        ? ['consistency.js cannot find gapSearch \u2014 it was renamed, '
            + 'and nothing now holds the gap modal to reading ASK_FAIL']
         : iFail < 0
-        ? ['showCandidates never reads ASK_FAIL \u2014 an ask that failed and '
+        ? ['gapSearch never reads ASK_FAIL \u2014 an ask that failed and '
            + 'an ask that found nothing reach the screen as one sentence, '
            + 'under a chart that has just said BUY THIS']
         : iRec >= 0 && iFail > iRec
-        ? ['showCandidates reads ASK_FAIL only after recordAsk \u2014 a '
+        ? ['gapSearch reads ASK_FAIL only after recordAsk \u2014 a '
            + 'failed ask is written down as a gap with nothing in it before '
            + 'anything asks whether the search ran']
         : []);
@@ -5460,11 +5460,11 @@ check('no fixed svg id is emitted by a repeated drawing',
   {
     const said = [];
     const bodies = fnBodies(src,
-      /function (showCandidates|offerWhatTheLookupFound)\s*\(/);
+      /function (gapSearch|offerWhatTheLookupFound)\s*\(/);
 
-    const show = bodies.showCandidates || '';
+    const show = bodies.gapSearch || '';
     if (!show) {
-      said.push('consistency.js cannot find showCandidates');
+      said.push('consistency.js cannot find gapSearch');
     } else if (!/offerWhatTheLookupFound\(/.test(show)) {
       said.push('a verified suggestion no longer reaches the library — '
         + 'the app pays for a full lookup per candidate and reads one field '
@@ -5497,31 +5497,32 @@ check('no fixed svg id is emitted by a repeated drawing',
      only thing separating "no" from "not yet" is whether the read landed. */
   {
     const said = [];
-    const bodies = fnBodies(src, /function (showCandidates|candDecide)\s*\(/);
+    const bodies = fnBodies(src, /function (gapSearch)\s*\(/);
 
-    const show = bodies.showCandidates || '';
-    if (!show) {
-      said.push('consistency.js cannot find showCandidates');
-    } else if (!/candDecide\(/.test(show)) {
-      said.push('the gap modal decides without candDecide — a library '
-        + 'still loading answers "nothing for this gap", so the web is asked '
-        + 'for bottles the device already has');
-    }
-
-    const dec = bodies.candDecide || '';
+    const dec = bodies.gapSearch || '';
     if (!dec) {
-      said.push('consistency.js cannot find candDecide');
+      said.push('consistency.js cannot find gapSearch');
     } else {
-      if (!/libraryIsRead\(\)/.test(dec)) {
-        said.push('candDecide no longer asks whether the library has loaded '
-          + '— an unread library is read as an empty one');
+      if (!/gapLibraryRows\(/.test(dec)) {
+        said.push('gapSearch no longer reads the library first — every '
+          + 'gap would spend a lookup, including the ones the device can '
+          + 'already answer');
       }
-      if (!/withLibrary\(/.test(dec)) {
-        said.push('candDecide no longer waits for the library — it falls '
-          + 'straight through to the web, which is the whole fault');
+      if (dec.indexOf('gapLibraryRows(') > dec.indexOf('askForCandidates(')) {
+        said.push('gapSearch asks the web before the library — the order '
+          + 'IS the rule: library, then web');
+      }
+      if (!/gapMergedRows\(/.test(dec)) {
+        said.push('the web replaces the library rows instead of joining them '
+          + '— a gap holding three came back with only what the search '
+          + 'returned');
+      }
+      if (/out\.innerHTML\s*=/.test(dec)) {
+        said.push('gapSearch clears the panel — that is what wiped the '
+          + "library's own rows before an empty web answer printed over them");
       }
     }
-    check('the library is asked only once it has loaded', said);
+    check('library first, and the web only adds to it', said);
   }
 
 
@@ -6327,7 +6328,6 @@ check('no fixed svg id is emitted by a repeated drawing',
     fbLoadAfterWipeCheck: 120,
     postWithRetry: 120,
     roomNotes: 120,
-    showCandidates: 119,
     shelfAxes: 106,
     showBulkStatus: 106,
     renderDiag: 104,

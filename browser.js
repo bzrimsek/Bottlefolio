@@ -649,6 +649,61 @@ function step(n) {
     }
   }
 
+  /* A GAP THE LIBRARY CAN ANSWER DRAWS ITS BOTTLES, and nothing in this
+     project had ever opened that modal. Three builds shipped against it:
+     the library rows were found and merged all along, and then
+     verifyCandidates asked the service whether each was a real bottle,
+     all five failed, and the screen read "could not be found as real
+     bottles" over a shelf the device could already see.
+
+     THE ASK CACHE IS POISONED ON PURPOSE, with an EMPTY answer, because
+     that is the state a device reaches after one failed search and it is
+     what made the fault permanent on his phone. The web is never reached,
+     so this needs no service: a gap the library fills is exactly the case
+     that must not go out at all. */
+  step('a gap the library answers draws its bottles');
+  {
+    const shown = await page.evaluate(async () => {
+      const axes = shelfAxesNow() || [];
+      let ax = null, gp = null;
+      axes.forEach(a => (a.gaps || []).forEach(x => {
+        const plan = L.gapPlan(x, a, gapCtx());
+        if (!gp && plan && plan.have >= 3) { ax = a; gp = x; }
+      }));
+      if (!gp) return { skip: 'no gap the library answers' };
+      const g = { kind: 'axis', axis: ax.id, gap: gp.name,
+        name: L.axisAsk(ax.id, gp.name), why: L.axisGapLine(gp) };
+      const had = L.gapPlan(gp, ax, gapCtx()).have;
+      CAND_CACHE['ask:' + g.name] = [];
+      showCandidates(g);
+      await new Promise(r => setTimeout(r, 1200));
+      const host = document.querySelector('#modal') || document.body;
+      const note = host.querySelector('.looknote');
+      return { had: had, gap: g.name,
+        msg: note ? note.textContent.trim() : '',
+        rows: host.querySelectorAll('.recent .item .nm').length,
+        text: host.textContent.replace(/\s+/g, ' ') };
+    });
+    if (shown.skip) {
+      failures.push('the gap step proved nothing: ' + shown.skip);
+    } else {
+      if (/could not be found as real bottles/i.test(shown.text)) {
+        failures.push('the library\'s own rows were dropped as not real: '
+          + shown.msg);
+      }
+      if (/Nothing came back/i.test(shown.text)) {
+        failures.push(shown.gap + ': the library holds ' + shown.had
+          + ' for this gap and the screen says nothing came back');
+      }
+      if (!shown.rows) {
+        failures.push(shown.gap + ': the library holds ' + shown.had
+          + ' for this gap and no row was drawn (' + shown.msg + ')');
+      }
+    }
+    await page.evaluate(() => closeModal && closeModal());
+    await page.waitForTimeout(80);
+  }
+
   /* A FILTERED SHELF HAS A WAY BACK, AND IT WORKS. Three times the back
      button went missing from a filtered list and three times it was fixed
      as a line. This drives the thing itself: turn a filter on through the

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.14  Build 2026-12-20 07:51 PM ET
+     Version : v2.11.15  Build 2026-12-20 08:29 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.15  2026-12-20  Library, then web, then save, then rank - one path.
 // v2.11.14  2026-12-20  A library row is never asked to prove it exists.
 // v2.11.13  2026-12-20  Ask the library once it has loaded, and let the web top it up.
 // v2.11.12  2026-12-20  Ask the library first, and rank a suggestion on three factors.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.8  2026-12-19  The chart said BUY THIS and the library held the answer all along.
 // v2.11.7  2026-12-19  A bottle on a buddy's shelf is a fact nothing but the Venn could see.
 // v2.11.6  2026-12-19  The policy said four things leave on purpose and a fifth left on its own.
-// v2.11.5  2026-12-19  The Shop screen gave back-bar advice, in a store.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4392,8 +4392,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.14';
-const BUILD_TIME  = '2026-12-20 07:51 PM ET';
+const APP_VERSION = '2.11.15';
+const BUILD_TIME  = '2026-12-20 08:29 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -25994,6 +25994,28 @@ L.mergeShelfReads = function (raws) {
 /* THE THREE EMPTY ANSWERS, which must not read alike: substitutes dropped,
    an earlier find still showing, and a search that came back with nothing -
    a fact about the search, not about the world. */
+/* WHAT THE HEADING SAYS WHEN THE LIBRARY AND THE WEB HAVE BOTH HAD THEIR
+   TURN. It names where the bottles came from, because a row out of the
+   library and a row out of a shop search are different kinds of answer and
+   the reader is entitled to know which is which. An empty result stays a
+   fact about the search, never about the world. */
+L.GAP_FROM_LIB_SAY = 'From your own library \u2014 no waiting.';
+
+L.gapResultSay = function (nLib, nWeb, askFailed) {
+  /* WHETHER THE SEARCH ANSWERED ONLY MATTERS WHEN THERE IS NOTHING TO SHOW.
+     Letting it speak over real rows printed "Nothing more came back from a
+     search" above two rows a search had just returned. */
+  if (nLib || nWeb) {
+    if (nLib && nWeb) {
+      return nLib + ' from your library and ' + nWeb + ' from a search.';
+    }
+    return nLib ? L.GAP_FROM_LIB_SAY : nWeb + ' from a search.';
+  }
+  return askFailed
+    ? 'The search did not answer this time. Look for yourself:'
+    : L.emptyFindSay(0, false);
+};
+
 L.emptyFindSay = function (rejected, cached) {
   if (rejected) {
     return rejected + ' came back from other distilleries and were '
@@ -39478,10 +39500,40 @@ L.axisGapLine = function (gap) {
 /* An axis gap as a search the finder can run: "fortified" is not a search,
    "port cask finished whisky" is. Shared by the roadmap and the axis (rule
    30a). */
+/* A COUNTRY IS NOT HOW ANYBODY SEARCHES FOR ITS WHISKY ("an Australia
+   whiskey may be better searched as Australian"). Nobody writes "Australia
+   whisky"; the shelves and the shops both say Australian. The table covers
+   the countries this app can actually raise as a gap - measured off the
+   origin axis on the real shelf, which answers Australia, China, England,
+   Israel, Taiwan and Sweden - plus the rest of the whisky world, since the
+   gap depends on whose shelf is being read. A country not in it keeps its
+   own name, which is right for the ones that take none: New Zealand whisky,
+   South Africa whisky reads oddly but South African is in the table. */
+L.DEMONYM = {
+  australia: 'Australian', india: 'Indian', israel: 'Israeli',
+  japan: 'Japanese', taiwan: 'Taiwanese', china: 'Chinese',
+  sweden: 'Swedish', england: 'English', wales: 'Welsh',
+  scotland: 'Scotch', ireland: 'Irish', france: 'French',
+  canada: 'Canadian', germany: 'German', mexico: 'Mexican',
+  denmark: 'Danish', finland: 'Finnish', norway: 'Norwegian',
+  netherlands: 'Dutch', switzerland: 'Swiss', austria: 'Austrian',
+  spain: 'Spanish', italy: 'Italian', belgium: 'Belgian',
+  poland: 'Polish', iceland: 'Icelandic', argentina: 'Argentine',
+  brazil: 'Brazilian', 'south africa': 'South African',
+  'new zealand': 'New Zealand', 'united states': 'American',
+  usa: 'American', 'czech republic': 'Czech', 'czechia': 'Czech'
+};
+
+L.demonym = function (country) {
+  const c = String(country || '').trim();
+  return L.DEMONYM[c.toLowerCase()] || c;
+};
+
 L.AXIS_ASK = {
   breadth: g => g + ' whiskey',
-  /* A COUNTRY, not a Scotch region. */
-  origin: g => g + ' whisky',
+  /* A COUNTRY, not a Scotch region - and said the way it is searched for,
+     so Australia asks for Australian whisky. */
+  origin: g => L.demonym(g) + ' whisky',
   /* WHAT THE CASK HELD, in the SWA's four. Asked for the way a shop is
      searched rather than the way a regulation is written: nobody looks for
      "wine (still or fortified)". */
@@ -54103,25 +54155,6 @@ async function askForCandidates(g, forceFresh, ctrl) {
    the control that had found nothing beneath a sentence telling you to press
    it, and pressing it found nothing again. `foundNothing` is read by that
    finally; closing and reopening still asks. */
-/* WHAT THE GAP MODAL SAYS WHEN THE ASK ITSELF DID NOT ANSWER, which is a
-   different thing from an ask that ran and found nothing. ASK_FAIL draws
-   that line, and until this existed only the Shop ask five thousand lines
-   away read it - so a token that was not ready, a timeout and a slow phone
-   all printed "Nothing came back this time" under a chart that had just
-   said the gap was worth filling. Look further stays on screen because
-   nothing was learnt about the gap, so a retry is worth making, and
-   whatever was found earlier is kept rather than blanked.
-
-   Its own function because showCandidates sits at its allowance and the
-   ratchet does not go up (30f). */
-function candAskFailed(msg, find, out, cached, g) {
-  msg.className = 'looknote warn2';
-  msg.textContent = L.lookupFailSay(new Error(ASK_FAIL))
-    + (L.needsSignIn(ASK_FAIL) ? '' : ' Try Look further again.');
-  find.disabled = false;
-  find.hidden = false;
-  if (cached) renderCandidateList(out, cached, g);
-}
 
 /* WHETHER A RUNG CAN ACTUALLY BE FILLED, as L.gapToMark wants it: true,
    false, or null for "nobody has asked yet". The library answers for free;
@@ -54184,86 +54217,9 @@ function gapLibraryPlan(g) {
   return r ? L.gapPlan(r.gap, r.ax, gapCtx()) : null;
 }
 
-/* AND WHAT THE WEB FOUND IS ADDED TO WHAT THE LIBRARY HAD, not put in its
-   place. Under the cap the ask goes to the web - and the library's own rows
-   were then dropped on the floor, so a gap holding three of them came back
-   with only what the search returned. L.gapPicks is the one door that joins
-   and de-duplicates the two ("Search the library. If 5 or more, show, if less
-   than 5, search the web then show"). */
-function gapWithLibrary(g, res) {
-  const r = gapRungFor(g);
-  if (!r || !res || !res.bottles) return res;
-  res.bottles = L.gapPicks(r.gap, r.ax, res.bottles, gapCtx());
-  return res;
-}
 
-/* A LIBRARY THAT HAS NOT LOADED ANSWERS "NOTHING FOR THIS GAP", and that is
-   word for word what a real empty answer looks like - so the app went to the
-   web and sat there for forty seconds over five bottles that were already in
-   a read still in flight ("A minute and still running for single grain
-   whiskey - unacceptable", then the same of mizunara).
 
-   AND THE SHIPPED CATALOGUE GENUINELY HAS NOTHING, which is why asking it was
-   never going to work: data.json holds ONE single grain, Teeling, and he owns
-   it - so before the live library lands the honest answer is zero and the
-   only thing separating "no" and "not yet" is whether the read has landed.
-   This app's oldest rule, one layer out from where it is usually met.
 
-   IT CANNOT HANG: withLibrary answers its waiters from the catch as well as
-   the then, so a library that will not load falls through to the web exactly
-   as it does today. */
-function candDecide(out, msg, find, g, goWeb) {
-  const ask = () => {
-    if (!candAlready(out, msg, find, g, CAND_CACHE[candKey(g)])) goWeb();
-  };
-  if (libraryIsRead()) { ask(); return; }
-  msg.className = 'looknote';
-  msg.textContent = 'Reading your library\u2026';
-  withLibrary(ask);
-}
-
-/* WHAT CAN BE PUT ON THE SCREEN WITHOUT SPENDING A LOOKUP: an answer found
-   earlier, or the library's own. The library is tried before the web
-   ("always leverage the library before we go to the web") and only where it
-   fills the list - L.gapPlan decides that, so the rule lives in one place -
-   and the punch-out beneath offers the web to anybody who wants more. */
-function candAlready(out, msg, find, g, cached) {
-  if (cached) {
-    msg.className = 'looknote';
-    msg.textContent = 'Found earlier \u2014 no waiting.';
-    renderCandidateList(out, cached, g);
-    find.hidden = false;
-    return true;
-  }
-  /* ANYTHING THE LIBRARY CAN ANSWER IS SHOWN AT ONCE ("Library first"). This
-     waited for plan.needWeb to be FALSE, which L.gapPlan only says when your
-     own library can supply the whole five - so a gap it could answer twice
-     over still went to the web first and sat there for a minute. The web is
-     what "Look further" is, and it is right there. */
-  const plan = gapLibraryPlan(g);
-  if (!plan || !plan.have) return false;
-  msg.className = 'looknote';
-  msg.textContent = plan.needWeb
-    ? 'From your own library \u2014 no waiting. Look further for more.'
-    : 'From your own library \u2014 no waiting.';
-  renderCandidateList(out, { bottles: plan.rows, ranked: true }, g);
-  find.hidden = false;
-  candSearchRow(out, g, true);
-  return true;
-}
-
-/* AN EMPTY ANSWER, RECORDED AND THEN ACTED ON. Only the stronger signal
-   rules a gap out: substitutes from other houses mean that house does not
-   make it, while an empty answer says nothing about the world, and burying
-   the ask on that ruled out a real style. The redraw keeps the counts on
-   the screen behind the modal from going stale. */
-function candCameBackEmpty(out, g, nRej) {
-  S.askStats = L.recordAsk(S.askStats, g, 0);
-  if (nRej) deadGaps()[L.gapKey(g)] = g.name || 1;
-  save_();
-  renderShop();
-  candSearchRow(out, g);
-}
 
 /* THE WAY OUT OF A GAP THE APP CANNOT FILL, and the way to more when it
    can. Through L.findUrl, the door the bottle page's Find already uses
@@ -54297,130 +54253,149 @@ function showCandidates(g) {
 
     // Found earlier: show it and offer another look. Otherwise look now:
     // tapping the finding IS the ask.
-    const cached = CAND_CACHE[candKey(g)];
-    /* The automatic first search, run WITHOUT touching the button, so
-       forceFresh stays false and cached asks are reused - and only once the
-       library has had its say. */
-    candDecide(out, msg, find, g,
-      () => setTimeout(() => { forceFresh = false; find.click(); }, 0));
-    /* A press by a PERSON means the answer was no good; the automatic
-       first search does not. `pointerdown` fires only for a real press —
-       a programmatic .click() does not raise it — which is what tells the
-       two apart without running the search twice. */
-    find.addEventListener('pointerdown', () => { forceFresh = true; });
-
-
-    /* Look again means AGAIN: a press bypasses the per-ask cache, or it would
-       redraw the same answer. */
-    let forceFresh = false;
-    find.onclick = async () => {
-      if (!S.lookupUrl) {
-        msg.className = 'looknote';
-        msg.textContent = L.NO_SERVICE_SAY;
-        return;
-      }
-      find.disabled = true;
-      find.hidden = true;
-      msg.className = 'looknote';
-      /* THE FILLING BOTTLE, which is how this app says "working" everywhere
-         else. The four staged sentences and a running count of seconds
-         narrated the wait instead of shortening it, and the last of them
-         read "Still going" over a screen that had been still for 18
-         seconds. The word stays for anybody who cannot see the drawing. */
-      msg.textContent = '';
-      msg.setAttribute('aria-label', 'Looking for bottles');
-      const bottle = fillingBottle();
-      msg.appendChild(bottle);
-      const doneWaiting = () => {
-        msg.removeAttribute('aria-label');
-        if (bottle.parentNode) bottle.parentNode.removeChild(bottle);
-      };
-      out.innerHTML = '';
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 40000);
-        /* One ask, or all of the axis's asks pooled. The network half (the asks,
-           the day's ceiling, the per-ask cache, pooling) is askForCandidates. */
-        const fetched = await askForCandidates(g, forceFresh, ctrl);
-        if (fetched.capped) {
-          doneWaiting();
-          msg.className = 'looknote warn2';
-          msg.textContent = L.LOOKUP_LIMIT_SAY;
-          find.disabled = false;
-          find.hidden = false;
-          return;
-        }
-        const all = fetched.all;
-        clearTimeout(timer);
-        let res = gapWithLibrary(g, L.poolCandidates(all));
-
-        if (!res || !res.bottles.length) {
-          /* A FAILED ASK IS NOT AN EMPTY WORLD. ASK_FAIL tells "it did not
-             answer" from "there is nothing". */
-          if (ASK_FAIL) { doneWaiting(); candAskFailed(msg, find, out, cached, g); return; }
-          // A live search sometimes returns nothing. Say so (L.emptyFindSay), and
-          // keep whatever was found before rather than blanking the panel.
-          const nRej = (res && res.rejected) ? res.rejected.length : 0;
-          msg.className = 'looknote warn2';
-          msg.textContent = L.emptyFindSay(nRej, !!cached);
-          if (cached) { renderCandidateList(out, cached, g); return; }
-          doneWaiting();
-          candCameBackEmpty(out, g, nRej);
-
-          // The house does not make it. The observation underneath is still
-          // true, so offer the question that CAN be answered rather than
-          // leaving a dead end at the top of the list.
-          const alt = L.reframeGap(g, S.catalog);
-          if (alt) {
-            // Already recorded dead above, with the redraw.
-            const box2 = el('div', 'sheet');
-            box2.style.marginTop = '10px';
-            box2.appendChild(el('h3', null, 'Another way'));
-            box2.appendChild(el('div', 'sub', alt.why));
-            const go = el('button', 'btn wide btn-gold', alt.name);
-            go.style.marginTop = '9px';
-            go.onclick = () => { closeModal(); showCandidates(alt); };
-            box2.appendChild(go);
-            out.innerHTML = '';
-            out.appendChild(box2);
-          }
-          return;
-        }
-        // Verified before it is shown, never after: a bottle on screen has
-        // already been acted on by the time a caveat arrives.
-        doneWaiting();
-        candChecking(msg, res.bottles);
-        const vres = await verifyCandidates(res, g);
-        if (!vres.bottles.length) { candNoneReal(msg, vres, g); return; }
-        res = vres;
-        find.hidden = false;
-        CAND_CACHE[candKey(g)] = res;
-        saveCands();
-        S.askStats = L.recordAsk(S.askStats, g, res.bottles.length);
-        save_();
-        offerWhatTheLookupFound(res.bottles);
-        candFound(msg, res);
-        renderCandidateList(out, res, g);
-      } catch (e) {
-        appLog('candidates failed: ' + (e.message || e));
-        msg.className = 'looknote warn2';
-        msg.textContent = e.message;
-      } finally {
-        doneWaiting();
-        // Shown again once there is an answer, because a second look is a
-        // different request from the first: you can see what came back.
-        find.disabled = false;
-      }
-    };
+    /* ONE PATH: the library, then the web, then what the web found is
+       offered to the library, then the ranked list. It had TWO triggers -
+       a gate that asked the library first, and an unconditional
+       find.click() at the foot of the modal that ran the web search
+       whatever the gate decided. So the library's rows were drawn and
+       then wiped by `out.innerHTML = ''` at the top of the search, and an
+       empty web answer printed over them: "Nothing came back this time"
+       on a gap the device could already fill five times over. */
+    find.onclick = () => { gapSearch(out, msg, find, g, true); };
 
     const close = el('button', 'btn ghost wide', 'Close');
     close.style.marginTop = '11px';
     close.onclick = closeModal;
     m.appendChild(close);
 
-    // Tapping the recommendation IS the request.
-    if (!cached && S.lookupUrl) find.click();
+    gapSearch(out, msg, find, g, false);
   });
+}
+
+/* THE LIBRARY'S OWN ROWS for a gap, and nothing else - the first step, and
+   the one that must never be undone by what the web does afterwards. */
+function gapLibraryRows(g) {
+  const r = gapRungFor(g);
+  return r ? L.gapPicks(r.gap, r.ax, null, gapCtx()) : [];
+}
+
+/* AND THE TWO JOINED, de-duplicated by L.gapPicks, which is the one door
+   that merges them. */
+function gapMergedRows(g, web) {
+  const r = gapRungFor(g);
+  if (!r) return (web || []).slice();
+  return L.gapPicks(r.gap, r.ax, web || [], gapCtx());
+}
+
+/* LIBRARY, THEN WEB, THEN SAVE WHAT THE WEB FOUND, THEN RANK BY THE THREE
+   FACTORS. Four steps in one function, which is the shape asked for after
+   this screen had been chased through four builds: "I gave you the simple
+   method. Library then web. Save web to library. Then present the sorted
+   list using the three factors."
+
+   THE LIBRARY'S ROWS GO ON THE SCREEN BEFORE THE WEB IS TOUCHED, and every
+   later outcome ADDS to them. Nothing here clears `out` and returns a
+   message over an empty panel, which is what every failure branch used to
+   do. */
+async function gapSearch(out, msg, find, g, fresh) {
+  const lib = gapLibraryRows(g);
+  const show = (rows, note) => {
+    renderCandidateList(out, { bottles: rows, ranked: false, note: note }, g);
+    candSearchRow(out, g, rows.length > 0);
+  };
+  const enough = lib.length >= L.GAP_PICK_CAP;
+  msg.className = 'looknote';
+  if (lib.length) show(lib, null);
+
+  // 1. The library filled it, or there is nobody to ask.
+  if (enough || !S.lookupUrl) {
+    msg.textContent = enough ? L.GAP_FROM_LIB_SAY
+      : (lib.length ? L.GAP_FROM_LIB_SAY : L.NO_SERVICE_SAY);
+    find.hidden = enough || !S.lookupUrl;
+    return;
+  }
+
+  // 2. The web, for the rest.
+  find.disabled = true;
+  find.hidden = true;
+  msg.setAttribute('aria-label', 'Looking for bottles');
+  const bottle = fillingBottle();
+  if (!lib.length) msg.textContent = '';
+  msg.appendChild(bottle);
+  const stop = () => {
+    msg.removeAttribute('aria-label');
+    if (bottle.parentNode) bottle.parentNode.removeChild(bottle);
+    find.disabled = false;
+  };
+
+  let web = [];
+  try {
+    const ctrl = new AbortController();
+    const fetched = await askForCandidates(g, fresh, ctrl);
+    if (fetched.capped) {
+      stop();
+      msg.className = 'looknote warn2';
+      msg.textContent = L.LOOKUP_LIMIT_SAY;
+      find.hidden = false;
+      show(lib, null);
+      return;
+    }
+    const pooled = L.poolCandidates(fetched.all);
+    web = (pooled && pooled.bottles) || [];
+    if (web.length) {
+      const vres = await verifyCandidates({ bottles: web }, g);
+      web = (vres && vres.bottles) || [];
+      // 3. What the web found goes to the library.
+      offerWhatTheLookupFound(web);
+    }
+  } catch (e) {
+    appLog('candidates failed: ' + ((e && e.message) || e));
+  }
+  stop();
+
+  // 4. The two together, ranked by the three factors.
+  /* READ BEFORE ANYTHING IS WRITTEN DOWN: a search that did not answer must
+     not be recorded as a gap with nothing in it, or one bad minute of
+     network buries a real style. */
+  const failed = !!ASK_FAIL;
+  const rows = gapMergedRows(g, web);
+  if (!failed) {
+    S.askStats = L.recordAsk(S.askStats, g, rows.length);
+    save_();
+  }
+  if (rows.length) {
+    CAND_CACHE[candKey(g)] = { bottles: rows, ranked: false };
+    saveCands();
+  }
+  /* COUNTED OFF THE ROWS BEING DRAWN, not off the two lists that made them.
+     Saving what the web found to the library can make the library answer
+     again, so `lib.length` and `web.length` stop describing what is on the
+     screen - it read "2 from your library. Nothing more came back" over
+     four rows. One question, one answer (30d). */
+  const nLib = rows.filter(r => r && r.from === 'library').length;
+  msg.className = rows.length ? 'looknote' : 'looknote warn2';
+  msg.textContent = L.gapResultSay(nLib, rows.length - nLib, failed);
+  find.hidden = false;
+  show(rows, null);
+  /* AND A GAP NOTHING CAN FILL OFFERS THE QUESTION THAT CAN BE ANSWERED,
+     rather than leaving a dead end at the top of the list. Only when there
+     is genuinely nothing: a reframe under four real bottles would be
+     answering a question nobody asked. */
+  if (!rows.length) gapAnotherWay(out, g);
+}
+
+function gapAnotherWay(out, g) {
+  const alt = L.reframeGap(g, S.catalog);
+  if (!alt) return;
+  const box = el('div', 'sheet');
+  box.style.marginTop = '10px';
+  box.appendChild(el('h3', null, 'Another way'));
+  box.appendChild(el('div', 'sub', alt.why));
+  const go = el('button', 'btn wide btn-gold', alt.name);
+  go.style.marginTop = '9px';
+  go.onclick = () => { closeModal(); showCandidates(alt); };
+  box.appendChild(go);
+  out.appendChild(box);
 }
 
 /* Check a suggestion is a real bottle, by asking about it on its own. */
@@ -54598,46 +54573,8 @@ function offerWhatTheLookupFound(bottles) {
   });
 }
 
-/* HOW MANY STILL NEED CHECKING, said only when any do. It no longer checks
-   the ones shops are selling or a buddy owns, so claiming to check them all
-   is not what is happening ("Saying that we checking that 2 exist seems no
-   longer valid"). */
-function candChecking(msg, bottles) {
-  const n = (bottles || []).filter(b =>
-    L.needsChecking(b, buddySetsNow())).length;
-  if (n) msg.textContent = 'Checking ' + n + ' of them exist\u2026';
-}
 
-/* AND WHEN NONE OF THEM TURNED OUT TO BE REAL. */
-function candNoneReal(msg, vres, g) {
-  S.askStats = L.recordAsk(S.askStats, g, 0);
-  save_();
-  msg.className = 'looknote warn2';
-  msg.textContent = vres.unverified.length
-    ? vres.unverified.length + ' suggestion(s) could not be found as '
-      + 'real bottles and were dropped.'
-    : 'Nothing came back.';
-}
 
-/* WHAT THE HEADING SAYS WHEN AN ASK LANDS - and WHETHER ANY OF THEM CAN
-   ACTUALLY BE BOUGHT, said at the top rather than left for a reader to work
-   out from five rows. Its own function because showCandidates sits at its
-   allowance and the ratchet does not go up (30f). */
-function candFound(msg, res) {
-  const buyable = L.buyableSay(res.bottles, buddySetsNow());
-  msg.className = buyable === false ? 'looknote warn2'
-    : res.overBudget ? 'looknote' : 'looknote ok';
-  msg.textContent = buyable === false
-    ? 'These would fill the gap, but the search found none of them for sale.'
-    : res.overBudget
-    ? 'The cheapest that fits is below.'
-    : res.bottles.length + ' checked and real'
-      + (res.unverified && res.unverified.length
-         ? ', ' + res.unverified.length + ' dropped as not found' : '')
-      + (res.rejected && res.rejected.length
-         ? ', ' + res.rejected.length + ' dropped as substitutes' : '')
-      + '.';
-}
 
 /* WHAT A SHOP ACTUALLY LISTS IT AT, ON ITS OWN LINE, with the way to go and
    look beside it. It used to be a tag inside the NAME - so it sat inline
@@ -74934,7 +74871,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.14</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.15</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
