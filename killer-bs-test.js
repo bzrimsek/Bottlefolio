@@ -39323,19 +39323,58 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
       && !/librar/i.test(L.gapStillSay(2)), true);
   eq('an unknown taste is not a reading',
     L.likelySay({ word: 'unknown', why: 'x' }), '');
-  eq('a known one is', L.likelySay({ word: 'a safe bet', why: 'peat' }),
-    'Likely to like: a safe bet \u2014 Peat');
+  eq('a known one says its rung, not its verdict',
+    L.likelySay({ word: 'for you', score: 175, why: 'peat' }),
+    'Likely to like: very likely \u2014 Peat');
+
+  /* THE LADDER, AND THE FLOORS IT SHARES WITH THE VERDICT. */
+  eq('the ladder runs high to low',
+    L.LIKELY_RUNGS.map(r => r.word),
+    ['very likely', 'likely', 'maybe', 'little to go on']);
+  eq('every floor is below the one above it',
+    L.LIKELY_RUNGS.every((r, i) =>
+      i === 0 || r.at < L.LIKELY_RUNGS[i - 1].at), true);
+  eq('and the floor rung is the last one',
+    L.LIKELY_FLOOR.word, 'little to go on');
+  eq('a score lands on the rung it reaches',
+    [211, 160, 159, 110, 109, 45, 44, 0].map(n => L.likelyRung(n).word),
+    ['very likely', 'very likely', 'likely', 'likely',
+     'maybe', 'maybe', 'little to go on', 'little to go on']);
+  /* A BOTTLE ALREADY OWNED CARRIES -1, below every floor. */
+  eq('and anything below the floor is the floor',
+    L.likelyRung(-1).word, 'little to go on');
+  eq('a score nobody gave reads as none',
+    [L.likelyRung().word, L.likelyRung('x').word, L.likelyRung(null).word],
+    ['little to go on', 'little to go on', 'little to go on']);
+  /* THE GATE AND THE WORD COME OFF ONE TABLE, so the two floors that
+     existed before the ladder are the two floors the verdict still uses -
+     every string compare on 'for you' and 'worth a look' is untouched. */
+  eq('the verdict is the rung\'s own',
+    [211, 110, 45, 0].map(n => L.likelyRung(n).verdict),
+    ['for you', 'for you', 'worth a look', 'unknown']);
+  /* THERE IS NO RUNG CLAIMING SOMEBODY WOULD DISLIKE A BOTTLE. The score
+     only ever adds, so a low one is an absence of evidence. */
+  eq('and nothing on the ladder says unlikely',
+    L.LIKELY_RUNGS.some(r => /unlikely/i.test(r.word)), false);
+
   /* candLines is the one place that decides what a suggestion's row says. */
   eq('a row says one idea to a line', L.candLines(
-    { likely: { word: 'worth a look', why: 'You own 3 Scotch.' } },
+    { likely: { word: 'worth a look', score: 60,
+      why: 'You own 3 Scotch.' } },
     { effect: 'clears Single Grain \u2014 Categories to 75%.', covers: 2,
       buddies: ['Nik'] }),
     ['Clears Single Grain \u2014 Categories to 75%.',
      'It closes 2 gaps on your chart.',
-     'Likely to like: worth a look', 'You own 3 Scotch.',
+     'Likely to like: maybe', 'You own 3 Scotch.',
      'Nik has this \u2014 you could try it before buying one.']);
   eq('and an unjudged taste still gets its line',
     L.candLines({}, {}), [L.LIKELY_UNKNOWN_SAY]);
+  /* THE SCORE REACHES THE SENTENCE. Dropping it at the call site put every
+     row on the floor rung whatever its verdict said, which no assertion
+     above can see. */
+  eq('a row reads the rung its score earns', L.candLines(
+    { likely: { word: 'for you', score: 180, why: 'You own 3 Scotch.' } },
+    {})[0], 'Likely to like: very likely');
 
   /* WHAT THE HEADING SAYS, counted off the rows being drawn. Whether the
      search answered may only speak when there is nothing to show: letting

@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,284 assertions
+node killer-bs-test.js    # 10,293 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 187 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -5091,6 +5091,33 @@ gives every tile, because the ROOM's tiles are buttons themselves.
   control is big enough; no check asked whether the card AROUND a control
   does anything at all, and a card drawn with a border and a pointer cursor
   is a promise. 549 layout checks became 568.
+
+**A REASON EVERY ROW SHARES IS NOT A REASON TO PICK ONE** (2026-12-21, from
+the first gap list the library ever filled). Each suggestion printed **"36
+of your bottles are in oak wood"** - true of each, and useless for choosing
+between them, because on an oak gap every row IS an oak bottle. And each
+said *"A buddy has it, so one can be got."* two lines under *"Nik has this
+- you could try it before buying one."*: one fact twice, the second vaguer.
+
+- **`L.findLikelySay`'s OWN COMMENT HAD CLAIMED THE NAME WAS SOMEBODY
+  ELSE'S TO PRINT**, and nothing enforced it. A comment stating an intent is
+  not the mechanism - the third time this file has recorded that sentence.
+  It says nothing now where the row above has already named them.
+- **THE LINES ARE BUILT FOR THE WHOLE LIST BEFORE ANY ROW IS DRAWN**, since
+  a shared reason cannot be seen a row at a time. `L.candTrim` is the door
+  and the VERDICT survives whatever it says: a list where every row is for
+  you is worth knowing, and it is what the order is built on.
+- **AND RUNNING IT FOUND TWO FAULTS IN THE CHANGE ITSELF.** `L.LIKELY_LEAD`
+  was declared BELOW the sentence that reads it, so the unknown verdict
+  built *"undefined: not enough known about it yet."* and the trim threw it
+  away as a line it did not recognise. And a trim must never EMPTY a row -
+  where every line is shared, which is what a list of bottles nothing is
+  known about looks like, it took the lot and left a name with no reason
+  under it. An empty state over full data is a fault, met in my own code
+  an hour after writing the same sentence about somebody else's.
+- **BOTH CALL SITES ARE SCREEN CODE WHERE NO ASSERTION REACHES**, the tenth
+  build running. `consistency.js` holds all three claims and each mutant
+  reports in the fault's own words.
 
 ---
 

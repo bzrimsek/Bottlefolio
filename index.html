@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.26  Build 2026-12-21 11:31 AM ET
+     Version : v2.11.27  Build 2026-12-21 01:01 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.27  2026-12-21  Likely to like is a ladder in words now, from very likely down to little to go on, rather than the three verdicts it had.
 // v2.11.26  2026-12-21  A suggestion row said one thing twice and another thing three times.
 // v2.11.25  2026-12-21  A buddy card looks like one target and only its top third was one.
 // v2.11.24  2026-12-21  The gap modal offers every rung on a spoke and only the rungs the shelf falls short on could ever be answered.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.20  2026-12-20  Nobody asked a shop, so no row may say one said no.
 // v2.11.19  2026-12-20  The destination, not the journey, and no heading over rows that speak.
 // v2.11.18  2026-12-20  The destination, not the journey, and the controls align left.
-// v2.11.17  2026-12-20  One idea to a line, and the chart figure that ran backwards.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4416,8 +4416,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.26';
-const BUILD_TIME  = '2026-12-21 11:31 AM ET';
+const APP_VERSION = '2.11.27';
+const BUILD_TIME  = '2026-12-21 01:01 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -8736,8 +8736,7 @@ L.judgeListing = function (facts, title, catalog, bottles, axes, profile) {
   }
 
   const eff = L.axisEffect(Object.assign({ name: title }, f), axes || []);
-  const fit = score >= 110 ? 'for you' : score >= 45 ? 'worth a look'
-    : 'unknown';
+  const fit = L.likelyRung(score).verdict;
   return {
     name: title,
     verdict: fit,
@@ -42981,7 +42980,11 @@ L.candLines = function (cand, ctx) {
         own line, then each reason on its own ("Each idea should get its own
         line"). Capped, because the whole why can run to four reasons and a
         suggestion row is not an essay. */
-  const said = L.likelySay({ word: (b.likely || {}).word });
+  /* THE SCORE TRAVELS WITH THE WORD, because the rung is read off the
+     score (L.LIKELY_RUNGS). Dropping it here puts every row on the floor
+     rung whatever its verdict says. */
+  const said = L.likelySay({ word: (b.likely || {}).word,
+    score: (b.likely || {}).score });
   out.push(said || L.LIKELY_UNKNOWN_SAY);
   if (said) {
     L.whyLines((b.likely || {}).why).slice(0, L.CAND_WHY_MAX)
@@ -43010,7 +43013,42 @@ L.candLines = function (cand, ctx) {
    recognise. */
 L.LIKELY_LEAD = 'Likely to like';
 
-L.LIKELY_UNKNOWN_SAY = L.LIKELY_LEAD + ': not enough known about it yet.';
+/* THE LADDER, AND ITS FLOORS ARE THE VERDICT'S OWN. The row read "Likely to
+   like: for you" - a verdict wearing a scale's clothes, and the three words
+   it had (for you, worth a look, unknown) are not rungs of anything. ONE
+   table carries the word a reader meets AND the verdict the code gates on,
+   so a sentence and a gate can never disagree about one score (30d). Both
+   existing floors are unchanged, and the top band splits only because 184
+   of 452 unowned bottlings sat in it with 29 standing far above them.
+
+   THERE IS NO "UNLIKELY" RUNG AND THERE CANNOT BE ONE. The score only ever
+   ADDS - a house, a cask family, peat, a style, a flavor, a proof band - so
+   a low one means nothing on this shelf points at the bottle, never that
+   anybody would dislike it. Calling 81 bottlings unlikely on no evidence
+   against them is this app's oldest fault, and the line would often sit
+   directly under "New ground, and squarely your taste." Earning it would
+   mean letting a 1 vote AGAINST, which L.SCORE_WEIGHT refuses on purpose. */
+L.LIKELY_RUNGS = [
+  { at: 160, word: 'very likely', verdict: 'for you' },
+  { at: 110, word: 'likely', verdict: 'for you' },
+  { at: 45, word: 'maybe', verdict: 'worth a look' },
+  /* ALONE ON ITS ROW: judgeListing's reason at this rung is "No house, wood
+     or style you drink points at it", which is this word said twice, so the
+     caller keeps its own line rather than printing both. */
+  { at: 0, word: 'little to go on', verdict: 'unknown' }
+];
+
+L.LIKELY_FLOOR = L.LIKELY_RUNGS[L.LIKELY_RUNGS.length - 1];
+
+/* Where a taste score lands on the ladder. Reached with -1 for a bottle
+   already owned, which is below every floor. */
+L.likelyRung = function (score) {
+  const n = Number(score);
+  const s = (n || n === 0) ? n : 0;
+  return L.LIKELY_RUNGS.filter(r => s >= r.at)[0] || L.LIKELY_FLOOR;
+};
+
+L.LIKELY_UNKNOWN_SAY = L.LIKELY_LEAD + ': ' + L.LIKELY_FLOOR.word + '.';
 
 L.CAND_WHY_MAX = 2;
 
@@ -43025,15 +43063,16 @@ L.whyLines = function (why) {
 
 L.likelySay = function (lk) {
   const l = lk || {};
-  /* AN UNKNOWN TASTE IS NOT A READING. "Likely to like: unknown" says less
-     than the shelf-likeness figure it would replace, so where the taste
-     cannot be judged the caller keeps the older line. */
+  /* TWO ROWS HAVE NOTHING TO PLACE, and the verdict is what says which. A
+     bottle already owned carries no word at all, and the floor rung's own
+     line says its whole piece (L.LIKELY_RUNGS) - so both keep the caller's
+     line instead of a rung plus a reason repeating it. */
   if (!l.word || l.word === 'unknown') return '';
   /* ONE SENTENCE, ONE VOCABULARY. The fallback printed "47% like your
      shelf" beside "Likely to like: worth a look" on one list, which is two
      scales for one factor and makes the ORDER unreadable. */
   const why = String(l.why || '').trim().replace(/^[\s.;,\u00b7]+/, '');
-  return L.LIKELY_LEAD + ': ' + l.word
+  return L.LIKELY_LEAD + ': ' + L.likelyRung(l.score).word
     + (why ? ' \u2014 ' + L.capFirst(why) : '');
 };
 
@@ -75291,7 +75330,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.26</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.27</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

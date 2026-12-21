@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1391 |
-| tables | 292 |
-| carrying a stated purpose | 1630 |
+| functions | 1392 |
+| tables | 293 |
+| carrying a stated purpose | 1632 |
 
 ## Tables
 
@@ -139,6 +139,7 @@ QUESTION, not the name you were going to use.
 - **`L.LIBRARY_COLS`** — BRAND SITS BESIDE DISTILLERY AND IS NOT IT
 - **`L.LIBRARY_GAPS`** — It is still FILLED, at no cost
 - **`L.LIBRARY_OWN`** — AND WHAT THE LIBRARY WRITES ABOUT ITS OWN ROWS
+- **`L.LIKELY_RUNGS`** — THERE IS NO "UNLIKELY" RUNG AND THERE CANNOT BE ONE
 - **`L.LIKELY_SOURCES`** — What each source is, in words, so a row says where it came from.
 - **`L.LINEUP_FACTS`** — THE FACTS A CARD CAN CARRY
 - **`L.LINEUP_SHAPES`** — Derived from `days`, which L.lineupNew has always written, rather than a
@@ -927,6 +928,7 @@ QUESTION, not the name you were going to use.
 - **`L.likelyByAge`** — AGE AGAINST NO AGE, for a drinker who runs an AGE IS NOT A FLAVOR flight.
 - **`L.likelyByFlavour`** — MORE OF WHAT THE SHELF ACTUALLY TASTES OF.
 - **`L.likelyLine`** — _no comment above it_
+- **`L.likelyRung`** — Where a taste score lands on the ladder
 - **`L.likelySay`** — _no comment above it_
 - **`L.likelyToLike`** — What somebody would probably enjoy that is not already theirs, read
 - **`L.lineupAsks`** — WHAT THIS LINEUP ASKS, and it answers nothing for a lineup that is not

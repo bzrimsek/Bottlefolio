@@ -4935,6 +4935,36 @@ check('no fixed svg id is emitted by a repeated drawing',
   if (!/findLikelySay\([\s\S]*?,\s*named\s*\)/.test(stk)) {
     said.push('stockRow takes the named flag and does not pass it on');
   }
+  /* AND THE SCORE TRAVELS WITH THE WORD. L.likelySay places the row on
+     L.LIKELY_RUNGS by SCORE and takes the verdict only as "is there
+     anything to say" - so a call handing over the word alone reads every
+     row at the floor rung, "little to go on", whatever its verdict says.
+     The rungs themselves are asserted; this is the call site no assertion
+     reaches. */
+  /* AND THE GATE READS THE SAME TABLE AS THE WORD. L.LIKELY_RUNGS carries
+     the verdict beside the word so one score cannot be gated one way and
+     described another; judgeListing spelling the floors out again is a
+     second copy of them that agrees today and drifts the day one moves
+     (30d). Numerically identical while it lasts, so nothing but this can
+     see it. */
+  const judge = fnBodies(src, /L\.(judgeListing) = function/)
+    .judgeListing || '';
+  if (!/L\.likelyRung\(/.test(judge)) {
+    said.push('judgeListing works out its verdict without L.likelyRung '
+      + '— the word a reader meets and the gate the code tests then '
+      + 'read two copies of one set of floors');
+  }
+  if (/'(for you|worth a look)'/.test(judge)) {
+    said.push('judgeListing names a verdict of its own — the rungs are '
+      + 'where a verdict is decided');
+  }
+  const lines = fnBodies(src, /L\.(candLines) = function/).candLines || '';
+  if (/L\.likelySay\(/.test(lines)
+      && !/L\.likelySay\(\{[\s\S]*?score:/.test(lines)) {
+    said.push('candLines asks L.likelySay for a rung and does not hand it '
+      + 'the score — every suggestion then reads "'
+      + 'little to go on" however likely it is');
+  }
   const rung = fnBodies(src, /function (gapRungFor)\s*\(/).gapRungFor || '';
   if (!/axisRungs\(/.test(rung) || /\.gaps\b/.test(rung)) {
     said.push('gapRungFor resolves a pressed rung against the GAPS rather '
