@@ -39138,9 +39138,23 @@ sec('\u00a7462 a bottle against a shelf\u2019s fingerprint');
      drew the empty sentence over a shelf the device could already see. */
   /* THE ROW ANSWERS AVAILABILITY, NOT WHERE THE APP FOUND IT. Being in the
      library is plumbing: what is asked is whether one can be got. */
-  eq('a row nobody sells says just that',
-    L.findLikelySay({ rung: 'library' }, {}),
+  /* A ROW NOBODY ASKED A SHOP ABOUT MAKES NO CLAIM. The library answers a
+     gap without going to the web, so every one of its rows printed a
+     negative nothing had tested. */
+  eq('an unchecked row says nothing about shops',
+    L.findLikelySay({ rung: 'library', asked: false }, {}), '');
+  eq('and a search that found nothing does say so',
+    L.findLikelySay({ rung: 'nothing', asked: true }, {}),
     'No shop was seen selling it.');
+  eq('nothing asked means nothing to report',
+    L.stockChecked({ rung: 'library', asked: false }), false);
+  eq('and a searched row reports whatever it found',
+    L.stockChecked({ rung: 'nothing', asked: true }), true);
+  eq('a missing stamp is read as not asked', L.stockChecked({}), false);
+  eq('a library row is never asked', L.findLikely(
+    { name: 'Starward Nova', from: 'library' }, {}).asked, false);
+  eq('and a web row is', L.findLikely(
+    { name: 'Starward Nova', from: 'web' }, {}).asked, true);
   eq('and the library is never mentioned to the reader',
     /librar/i.test(L.findLikelySay({ rung: 'library' }, {})), false);
   eq('a buddy owning one is the fact worth printing',

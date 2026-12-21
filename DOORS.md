@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1385 |
+| functions | 1386 |
 | tables | 292 |
-| carrying a stated purpose | 1625 |
+| carrying a stated purpose | 1626 |
 
 ## Tables
 
@@ -1544,6 +1544,7 @@ QUESTION, not the name you were going to use.
 - **`L.stateNamed`** — ONE PLACE THAT LOOKS A STATE UP, because both the name of a state and
 - **`L.stateOf`** — How well attested a fact is.
 - **`L.statusCounts`** — HOW MANY EACH STATUS WOULD SHOW, asked of the filter that shows them, so
+- **`L.stockChecked`** — WAS A SHOP ACTUALLY ASKED
 - **`L.stockRung`** — WHAT A COUNT OF LISTINGS MEANS
 - **`L.storyHabit`** — The portrait's last paragraph
 - **`L.storyLeadKey`** — THE MOVEMENTS, AND WHICH OF THEM LEADS.

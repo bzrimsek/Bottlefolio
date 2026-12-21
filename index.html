@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.19  Build 2026-12-20 10:24 PM ET
+     Version : v2.11.20  Build 2026-12-20 10:48 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.20  2026-12-20  Nobody asked a shop, so no row may say one said no.
 // v2.11.19  2026-12-20  The destination, not the journey, and no heading over rows that speak.
 // v2.11.18  2026-12-20  The destination, not the journey, and the controls align left.
 // v2.11.17  2026-12-20  One idea to a line, and the chart figure that ran backwards.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.13  2026-12-20  Ask the library once it has loaded, and let the web top it up.
 // v2.11.12  2026-12-20  Ask the library first, and rank a suggestion on three factors.
 // v2.11.11  2026-12-20  What a shop actually lists a suggestion at, in place of a guessed availability, and the five ordered by how like your shelf they are.
-// v2.11.10  2026-12-19  US English in everything a reader meets, and the printer's colour key stops travelling into the app.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -1762,9 +1762,14 @@ nav button[aria-current="page"]{
    close enough to look fine and not close enough to be right. One pixel of
    padding each way, which changes nothing visually and puts every button
    in the app over the line. */
+/* .btn IS DRAWN ON A <button> AND ON AN <a>. An anchor is inline by
+   default, so min-height does nothing to it and the 44px floor is missed -
+   the same shape as .find, written for a div and painted the browser's grey
+   on a <button>. What a bare element already paints is not nothing. */
 .btn{padding:12px 16px;border:1px solid var(--ink-deep);border-radius:var(--radius);
   background:var(--ink-ground);color:#fff;font-size:14px;font-weight:600;
-  min-height:44px}
+  min-height:44px;display:inline-flex;align-items:center;
+  justify-content:center;text-decoration:none;box-sizing:border-box}
 /* A MODIFIER OF .btn GOES BELOW IT. Both weigh 0,1,0, so the later rule wins
    whatever either of them means - and these two sat 1,100 lines above it,
    which made every gold button in the app an ordinary dark one and every
@@ -4398,8 +4403,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.19';
-const BUILD_TIME  = '2026-12-20 10:24 PM ET';
+const APP_VERSION = '2.11.20';
+const BUILD_TIME  = '2026-12-20 10:48 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -39940,8 +39945,12 @@ L.findLikely = function (cand, ctx) {
   const hard = L.findability(b.name, b) === 'allocated';
   const shops = L.stockRung(b.seen);
   const mates = L.buddiesWith(b.name, c.buds || {}).length;
+  /* `asked` SAYS A SHOP WAS CONSULTED, which is not the same as a shop
+     having stock. A library row never reaches the web, so it carries no
+     availability information at all and must not print a verdict. */
   const at = r => ({ rung: hard && r === 'stocked' ? 'hunt' : r,
-                     mates: mates, hard: hard });
+                     mates: mates, hard: hard,
+                     asked: b.from !== 'library' });
   if (shops === 'stocked' || shops === 'hunt') return at(shops);
   if (mates) return at('buddy');
   if (hard) return at('allocated');
@@ -39986,12 +39995,26 @@ L.findLikelySay = function (f, st) {
       + ', so one can be got.';
   }
   if (r === 'allocated') return 'Allocated \u2014 a hunt wherever you look';
-  /* THE READER DOES NOT CARE THAT IT IS CATALOGUED ("In your library? Who
-     cares about the library. I care about buddies."). Being in the library
-     is how the app found the bottle, not a fact about getting hold of one -
-     and the two rungs that have no shop and no buddy behind them are the
-     same answer to the only question being asked. */
+  /* NOBODY ASKED A SHOP ABOUT A LIBRARY ROW, so it may not report one. The
+     library answers a gap without going to the web at all, and every row
+     then printed "No shop was seen selling it." - a negative nothing had
+     tested, read as a fact about the bottle ("If no shop was seen selling
+     it, why is it first? Unattainable."). It is the failed-read fault this
+     app has drawn three times. An unchecked row says nothing and Find it
+     is the control that checks.
+
+     THE READER DOES NOT CARE THAT IT IS CATALOGUED ("In your library? Who
+     cares about the library."), so it does not mention the library either. */
+  if (!L.stockChecked(f)) return '';
   return 'No shop was seen selling it.';
+};
+
+/* WAS A SHOP ACTUALLY ASKED. A row the web answered carries the search's
+   verdict whether or not it found anything; a row the library answered
+   carries no availability information of any kind, and the two must never
+   print the same sentence. */
+L.stockChecked = function (f) {
+  return !!(f && f.asked);
 };
 
 /* THE SENTENCE. National and ONLINE, never local: a third of the country
@@ -42965,8 +42988,13 @@ L.rankCandidates = function (cands, ctx) {
       thin: !sc || L.scoreThin(sc) };
   }).sort((x, y) =>
     (x.thin ? 1 : 0) - (y.thin ? 1 : 0)
-    || y.like - x.like
+    /* FINDABILITY BEFORE TASTE, because this is a shop. A bottle nobody
+       sells led the list on its taste score alone ("If no shop was seen
+       selling it, why is it first? Unattainable."), and a recommendation
+       that cannot be acted on is a taunt rather than a recommendation.
+       Taste decides among the ones you could actually get. */
     || y.find - x.find
+    || y.like - x.like
     || y.gaps - x.gaps
     || L.byPrice(x.b, y.b)
   ).map(r => r.b);
@@ -54716,6 +54744,23 @@ function offerWhatTheLookupFound(bottles) {
    List from here too?"). A suggestion is a bottle somebody is deciding
    about, and the wishlist is where this app already keeps those - through
    L.wishAdd, the one door, carrying the reason the row itself gives. */
+/* A LINK OUT OF THE APP, AS A REAL ANCHOR. window.open is a silent no-op
+   in an installed standalone app - no tab, no error, nothing - which is the
+   same trap window.print() hit on iOS, and it is why Find it did nothing on
+   the phone. A genuine <a target="_blank"> is carried by the browser itself
+   rather than by script, so it opens where the person expects. One door, so
+   a second control opening a search cannot quietly go back to window.open. */
+function outLink(label, url, title) {
+  const a = el('a', 'btn btn-sm', label);
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  if (title) a.title = title;
+  // The row underneath opens the judging; this is a different question.
+  a.onclick = ev => ev.stopPropagation();
+  return a;
+}
+
 function wantBtn(b) {
   const w = el('button', 'btn btn-sm',
     L.onWishlist(S.wish, b.name) ? 'On your list' : 'Want');
@@ -54751,15 +54796,8 @@ function stockRow(b, buds) {
   acts.appendChild(wantBtn(b));
   const url = L.findUrl(b.name, b.dist);
   if (!url) return row;
-  const go = el('button', 'btn btn-sm', 'Find it');
-  go.type = 'button';
-  go.title = 'Search for somewhere selling ' + b.name;
-  go.onclick = ev => {
-    // The row underneath opens the judging; this is a different question.
-    ev.stopPropagation();
-    window.open(url, '_blank', 'noopener');
-  };
-  acts.appendChild(go);
+  acts.appendChild(outLink('Find it', url,
+    'Search for somewhere selling ' + b.name));
   return row;
 }
 
@@ -75031,7 +75069,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.19</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.20</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

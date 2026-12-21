@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,243 assertions
+node killer-bs-test.js    # 10,249 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 186 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -1957,7 +1957,7 @@ in the library while the screen said nothing existed.**
   the answer. `GS_BUILD` 2.6.20.
 - **BOTH ORDERINGS ARE SCREEN CODE AND NO ASSERTION REACHES THEM**, the
   seventh build running: dropping either call site restores the whole fault
-  with 10,243 assertions green. `consistency.js` holds all four claims and
+  with 10,249 assertions green. `consistency.js` holds all four claims and
   the mutants report in the fault's own words.
 - **AND MY OWN PROBE REPORTED THE APP BROKEN TWICE.** `L.axisEffect` returns
   `gap` as a STRING and the probe read `e.gap.name`, so it answered 0 fills
