@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1395 |
+| functions | 1397 |
 | tables | 293 |
-| carrying a stated purpose | 1633 |
+| carrying a stated purpose | 1634 |
 
 ## Tables
 
@@ -511,6 +511,7 @@ QUESTION, not the name you were going to use.
 - **`L.deaccent`** — ACCENTS OFF BEFORE ANYTHING IS MATCHED
 - **`L.deadForwards`** — REMOVING IT IS SAFE BECAUSE IT POINTS AT NOTHING
 - **`L.deadHeat`** — Two rows close enough to call a tie, where both are real counts.
+- **`L.deleteWhyNot`** — IT NAMES THE STEP AND SAYS THE STEP ASKS, because the finish flow really
 - **`L.demonym`** — _no comment above it_
 - **`L.depthLine`** — The sentence about where a shelf is deepest, naming a second house only
 - **`L.describeCorrection`** — A correction in words
@@ -1616,10 +1617,11 @@ QUESTION, not the name you were going to use.
 - **`L.tasteShare`** — WHAT A SHELF TASTES OF, TERM BY TERM, as a share of its described bottles.
 - **`L.tastesLike`** — Coverage is worked out here rather than in a door of its own because `shared`
 - **`L.tasteTimes`** — How many terms an answer holds, which is how often that pair was asked.
-- **`L.tasteWantAxes`** — What the quiz says somebody likes, as axes - and nothing at all until
+- **`L.tasteWantAxes`** — _no comment above it_
 - **`L.tasteWants`** — What a typed request asks for in flavor terms, with a negation
 - **`L.tasteWeights`** — How much each palate term is worth to this person, read off their
 - **`L.tasteWinner`** — What they said the LAST time they were asked.
+- **`L.tasteWinRate`** — NO MATCHES IS NOT A RATE OF NOUGHT
 - **`L.tasteWord`** — IS THIS A FLAVOUR THE APP CAN TASTE? Asked of the palate index, which is the
 - **`L.tastingForGuest`** — What a guest's device does with one
 - **`L.tastingNotes`** — A bottling's tasting notes, in the order they are read.

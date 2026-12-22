@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10309 assertions
+node killer-bs-test.js    # 10,320 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 187 wiring checks, incl. rules copied twice
+node consistency.js       # 188 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -1805,7 +1805,7 @@ and offered no way back.
   `go`, so the recorder named `go` out in the function body was shadowed
   inside the openModal callback and the handler called a DOM node as a
   function - **every pour in the app died on "Something went wrong"**. It
-  survived `lint.js` and all 187 wiring checks, and was found only because
+  survived `lint.js` and all 188 wiring checks, and was found only because
   the new pass ANSWERS the sheet rather than stopping at "it asked". A check
   that stops at the question cannot see the answer.
 - **AN EVENING OUT IS ONE RECORD, NOT ONE PER GLASS.** `L.tastingRecord`
@@ -5140,6 +5140,93 @@ was wrong with it.
   mutant for it passed `lint.js`, all 187 consistency checks and 10,293
   assertions. `consistency.js` holds both and each mutant reports in the
   fault's own words.
+
+**DELETE WAS A DEAD END ON EVERY BOTTLE ANYBODY OWNED** (2026-12-21, a
+report from Smoky Bill, *"The retire and delete process remains challenging
+to understand and do"*). Measured in the running app: the Delete control on
+the bottle page is drawn **enabled, with no title**, on every bottling the
+shelf holds - **359 of the 846 in his catalogue** - and pressing it only
+toasts *"Finish its bottles before deleting it"*. An instruction where an
+action was asked for, on the one control whose name says what somebody
+wants.
+
+- **THE RULE HE ASKED FOR WAS ALREADY THERE, which is why this was a
+  control fault and not a design one** (*"If only one instance of a bottle
+  exists when finished ask why and ask delete or not. If more than one
+  instance there would be no delete"*). The stages slider's Finished stop
+  asks the reason, and `askWhatNow` then offers **Take it off my shelf**
+  the moment `L.canDeleteProduct` says the shelf holds none. More than one
+  left and it offers nothing. Nothing in the engine needed changing.
+- **AND `removeBottling`'s `ask` BRANCH HAS NEVER BEEN REACHABLE.** It
+  carries *"That was your last one. Take X off your shelf as well?"* and
+  **both call sites pass false**, because `askWhatNow` IS that question.
+  Dead code that reads like the feature working.
+- **`L.deleteWhyNot` IS THE ONE DOOR and it names the step that does ask.**
+  *"Your shelf still holds 2 bottles - slide each one to Finished, and the
+  last one asks whether to delete this entry."* The button's title, its
+  aria-label and the guard's own toast all read it, so a refusal before the
+  press and a refusal after it cannot disagree (30d). An assertion holds it
+  to `L.canDeleteProduct` across every key on the shelf: the two doors
+  answer one question and must never split.
+- **GREYED, NOT HIDDEN, and the layout is the argument.** The five actions
+  are two halves over three thirds; drop one and the line stops short with
+  a gap beside it, which has had its own check since 2026-12-14. And a
+  control that disappears is a control nobody knows they had - the shape
+  the do-not-open lock already settled, where a greyed control has to say
+  why it is greyed.
+- **AND IT MOVED OUT, because `showBottle` was at its ceiling EXACTLY.**
+  303 allowed and 303 used, so four lines took it to 311 and the comment
+  explaining them to 319. `deleteBtn` is the control as a thing in itself,
+  the shape `instanceRow` and `caskBlock` set, and `showBottle` came down
+  to 302. The ratchet does not go up (30f).
+- **THE WHOLE OF IT IS SCREEN CODE (rule 30), so it is guarded twice.**
+  `consistency.js` fails a Delete control that does not ask the door, is
+  never disabled, or carries no aria-label - 187 checks became 188 - and
+  the walk presses the real one, reading the instance rows rather than
+  trusting its own fixture. The mutant that puts the live button back reds
+  the walk in the fault's own words.
+
+**THE TASTE RINGS WERE A PLACE IN A LIST DRAWN AS IF IT WERE A
+PROPORTION** (2026-12-21, *"I wonder why Winey is such an outlier"*). The
+radar draws two series on one radius: the shape is what the shelf holds, a
+real proportion, and the ring was **the word's INDEX in a sorted list**.
+Fifteen words therefore scored 100, 93, 86, 79, 71, 64, 57, 50, 43, 36, 29,
+21, 14, 7, 0 - even steps, whatever anybody answered - so **every chart ever
+drawn carried a 100 and a 0 that said nothing about the person**, and the
+caption invited a comparison between a rank and a proportion.
+
+- **THE HONEST NUMBER WAS ALREADY COMPUTED AND THROWN AWAY.**
+  `L.tasteOrder` works out wins and losses per word, sorts on `wins minus
+  losses`, and only the position survived. `L.tasteWinRate` is the rate.
+- **AND `wins MINUS losses` HAD THE BOTTOM WRONG.** It pays a word for
+  being asked: on the real answers `oak` is **1-11** and `tobacco` is
+  **0-6**, so oak sank below the word that was never once picked and the
+  chart named the wrong least-liked flavour. A rate does not care how often
+  a word was asked.
+- **NOTHING ASKED IS NOT A RATE OF NOUGHT.** `L.tasteOrder` opens a record
+  for both members of every pair, so a pair shown and unanswered leaves
+  0-0 - which must read as nothing asked, not as a word nobody wants. The
+  oldest lesson in this file, met in a new place.
+- **MEASURED ON THE REAL ANSWERS, THREE AXES STOPPED DISAGREEING.** Fruity
+  84 against a ring of 85 where it was 93; peaty 22 against 22, where it
+  was 14; cereal 37 against 40, where it was 29. Those gaps were the scale,
+  not the person. Woody goes 0 to 8, earthy 7 to 0, and winey - the
+  question that started it - goes 93 to 89 against a shelf of 35, which is
+  a real gap and stays.
+- **AND THE SCALE STAYS LINEAR, ON PURPOSE** (asked directly, *"Should the
+  scaling be non linear?"*). The whole value of the change is that both
+  series are now proportions on one radius, so *is the ring inside or
+  outside the shape* is a real question; bending one breaks it and bending
+  both changes nothing about the comparison. A radar flatters the high end
+  because the eye reads AREA, but that bias lands on both series alike, and
+  the measured spread uses the whole range rather than bunching.
+- **AND THE FIRST ASSERTION FOR IT COULD NOT FAIL.** "Not every ring is
+  nought" is satisfied by the position scale, which puts exactly ONE word
+  at the bottom. The fixture that discriminates is **two words that each
+  won everything and never met**: a rate says 100 and 100, and a position
+  can only ever say 100 and 89. The fixture before it was worse than weak -
+  eleven of its twelve families fell under `L.tasteAxisFloor` and were not
+  drawn at all, so the check was reading a single ring.
 
 **54 OF 56 OFFERS WERE WAITING FOR A PERSON, AND THE RULE THAT PARKED THEM
 WAS WRITTEN FOR A FAULT THE QUEUE DID NOT HAVE** (2026-12-21, *"these

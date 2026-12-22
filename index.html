@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.28  Build 2026-12-21 04:28 PM ET
+     Version : v2.11.29  Build 2026-12-21 09:33 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.29  2026-12-21  Deleting a bottling was a dead end on every bottle anybody owned.
 // v2.11.28  2026-12-21  The offers queue had stopped moving: 54 of 56 offers were waiting for a person while the nightly intake reported nothing to work through.
 // v2.11.27  2026-12-21  Likely to like is a ladder in words now, from very likely down to little to go on, rather than the three verdicts it had.
 // v2.11.26  2026-12-21  A suggestion row said one thing twice and another thing three times.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.22  2026-12-20  What you make of your own bottles now reaches what you pour and what you buy.
 // v2.11.21  2026-12-20  Look further is offered where it is a further step, and nowhere else.
 // v2.11.20  2026-12-20  Nobody asked a shop, so no row may say one said no.
-// v2.11.19  2026-12-20  The destination, not the journey, and no heading over rows that speak.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4425,8 +4425,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.28';
-const BUILD_TIME  = '2026-12-21 04:28 PM ET';
+const APP_VERSION = '2.11.29';
+const BUILD_TIME  = '2026-12-21 09:33 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -19421,6 +19421,25 @@ L.nextBottleId = function (bottles) {
 // them. Retire the bottles first.
 L.canDeleteProduct = function (key, bottles) {
   return !L.myBottles(key, bottles).length;
+};
+
+/* AND WHY NOT, IN ONE PLACE. The Delete button was drawn live on every
+   bottling the shelf holds - 359 of them - and pressing it only toasted
+   "Finish its bottles before deleting it": a dead end that named the next
+   step and declined to take it, which is the shape the delete-and-retire
+   pair already cost a build for. The reason is the control's now, said
+   where it is pressed rather than after.
+
+   IT NAMES THE STEP AND SAYS THE STEP ASKS, because the finish flow really
+   does ask - askWhatNow offers Take it off my shelf the moment the shelf
+   stops holding any. So the answer to "how do I delete this" is one road
+   with the question on the end of it, not two controls to work out. */
+L.deleteWhyNot = function (key, bottles) {
+  const n = L.myBottles(key, bottles).length;
+  if (!n) return null;
+  return 'Your shelf still holds ' + n + ' ' + L.plural('bottle', n)
+    + ' \u2014 slide ' + (n === 1 ? 'it' : 'each one')
+    + ' to Finished, and the last one asks whether to delete this entry';
 };
 
 /* --- notes ----------------------------------------------------------- */
@@ -41918,6 +41937,28 @@ L.tastePlaced = function (answers, term) {
 
 /* What the quiz says somebody likes, as axes - and nothing at all until
    the quiz's own holdout has been passed. */
+/* HOW OFTEN A WORD WON, which is what the ring draws now.
+
+   IT USED TO BE THE POSITION IN THE SORTED LIST, and that scale is FORCED:
+   fifteen words score 100, 93, 86, 79 ... 14, 7, 0 in perfectly even steps
+   whatever anybody answered, so every chart ever drawn carries a 100 and a
+   0 that say nothing about the person. Measured on the real answers, the
+   ranking also had the bottom wrong - it sorts on wins MINUS losses, so a
+   word asked twelve times sinks below one asked six whatever its record,
+   and `oak` (1-11) was reported as the least-liked word while `tobacco`
+   (0-6) is the one never picked at all. A rate is neither forced nor paid
+   for by being asked more often.
+
+   NO MATCHES IS NOT A RATE OF NOUGHT. L.tasteOrder opens a record for both
+   members of every pair, so a pair that was shown and not answered leaves
+   0-0 - which is nothing asked, not a word nobody wants. */
+L.tasteWinRate = function (row) {
+  const r = row || {};
+  const played = (r.wins || 0) + (r.losses || 0);
+  if (!played) return null;
+  return ((r.wins || 0) / played) * 100;
+};
+
 L.tasteWantAxes = function (answers) {
   if (!L.tasteHoldout(answers).passed) return [];
   const order = L.tasteOrder(answers);
@@ -41925,10 +41966,11 @@ L.tasteWantAxes = function (answers) {
   const ix = L.palateIndex();
   const by = {};
   const placed = {};
-  order.forEach((x, i) => {
+  order.forEach(x => {
     const fam = ix.family[x.term];
     if (!fam || L.NOT_A_TASTE.indexOf(fam) >= 0) return;
-    const score = ((order.length - 1 - i) / (order.length - 1)) * 100;
+    const score = L.tasteWinRate(x);
+    if (score === null) return;
     (by[fam] = by[fam] || []).push(score);
     /* THE BEST-PLACED WORD IN THE GROUP, not the sum of them. One word
        properly placed says where the group sits; adding two half-placed words
@@ -48278,12 +48320,36 @@ function tastingCard(p, tn) {
    `instead` is what happens when the shelf says no or the question is
    declined: a press wants to be told why, a finish wants to carry on to
    its next question. */
+/* THE DELETE CONTROL, WITH ITS REFUSAL ON IT. Its own function because
+   showBottle sits at its allowance and the ratchet does not go up (30f) -
+   the shape instanceRow and caskBlock already set.
+
+   GREYED RATHER THAN HIDDEN, for two reasons. The five actions are drawn
+   as two halves over three thirds, so dropping one leaves a line stopping
+   short with a gap beside it - which has a check of its own. And a control
+   that disappears is a control nobody knows they had: greyed, it answers
+   the question somebody pressed it to ask, which is the shape the
+   do-not-open lock already has. */
+function deleteBtn(k) {
+  const b = el('button', 'btn btn-sm ghost danger third', 'Delete');
+  const why = L.deleteWhyNot(k, S.bottles);
+  b.disabled = !!why;
+  b.title = why || 'Delete this entry';
+  b.setAttribute('aria-label', b.title);
+  b.onclick = () => removeBottling(k);
+  return b;
+}
+
 function removeBottling(k, ask, instead) {
   const p = prod(k);
   if (!p) return;
-  if (!L.canDeleteProduct(k, S.bottles)) {
+  /* THE GUARD STAYS, and says what the button says. It is no longer the
+     way anybody meets this - the button is disabled with the same words -
+     but a second road to a removal must refuse the same way (30d). */
+  const whyNot = L.deleteWhyNot(k, S.bottles);
+  if (whyNot) {
     if (instead) instead();
-    else toast('Finish its bottles before deleting it');
+    else toast(whyNot);
     return;
   }
   /* No "are you sure?": an undo, holding everything the
@@ -48785,8 +48851,7 @@ function showBottle(k) {
     askProvenance(nb, () => { showBottle(k); renderShelf(); renderHome(); });
   });
   _act.spareBtn = spareBtn;
-  const delBtn = el('button', 'btn btn-sm ghost danger third', 'Delete');
-  delBtn.onclick = () => removeBottling(k);
+  const delBtn = deleteBtn(k);
   _act.delBtn = delBtn;
   const h = el('div', 'sheet');
   /* The name and the star on one line: a favorite is a mark ON the bottle,
@@ -75424,7 +75489,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.28</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.29</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

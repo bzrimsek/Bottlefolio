@@ -4975,6 +4975,38 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('a buy-this mark is one the app can fill', said);
 }
 
+/* A CONTROL THAT CANNOT ACT SAYS SO WHERE IT IS PRESSED. Delete was drawn
+   live on every one of 359 bottlings the shelf held and only toasted
+   "Finish its bottles before deleting it" - a dead end naming the next
+   step and declining to take it, which is what made deleting a bottle hard
+   enough to be reported. The whole of it is screen code (rule 30): the
+   engine door can be perfect and the button never ask it. */
+{
+  const said = [];
+  const body = fnBodies(src, /function (deleteBtn)\s*\(/).deleteBtn || '';
+  const near = body.slice(Math.max(0, body.indexOf("'Delete'") - 400),
+    body.indexOf("'Delete'") + 600);
+  if (body.indexOf("'Delete'") < 0) {
+    said.push('deleteBtn draws no Delete control \u2014 this check has '
+      + 'lost the thing it guards');
+  } else {
+    if (!/L\.deleteWhyNot\(/.test(near)) {
+      said.push('the Delete control does not ask L.deleteWhyNot \u2014 it '
+        + 'is drawn live on every bottling the shelf holds and answers a '
+        + 'press with an instruction instead of an action');
+    }
+    if (!/\.disabled\s*=/.test(near)) {
+      said.push('the Delete control is never disabled \u2014 a refusal '
+        + 'after the press is the dead end this exists to stop');
+    }
+    if (!/aria-label/.test(near)) {
+      said.push('the Delete control gives no aria-label \u2014 a greyed '
+        + 'control has to say why, to everybody');
+    }
+  }
+  check('a control that cannot act says so before it is pressed', said);
+}
+
 /* THE CHECKS READ lookup.gs AND THE GATE DEPLOYS Code.gs, SO THEY MUST BE
  * THE SAME FILE.
  *

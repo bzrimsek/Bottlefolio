@@ -8957,6 +8957,43 @@ eq('and nothing at all does not throw', L.woodLead(null), null);
       [drawn.length > 0, drawn.filter(a2 => !(a2.n >= L.tasteAxisFloor()))],
       [true, []]);
   }
+  /* THE RING IS A WIN RATE, NOT A PLACE IN A LIST. The position scale was
+     forced - fifteen words always scored 100, 93, 86 ... 7, 0 in even
+     steps - so every chart carried a 100 and a 0 that said nothing about
+     the person. */
+  eq('a word that always wins reads 100',
+    L.tasteWinRate({ wins: 7, losses: 0 }), 100);
+  eq('one that never wins reads 0', L.tasteWinRate({ wins: 0, losses: 6 }), 0);
+  eq('and one in between is its share',
+    Math.round(L.tasteWinRate({ wins: 3, losses: 1 })), 75);
+  /* NOTHING ASKED IS NOT A RATE OF NOUGHT. L.tasteOrder opens a record for
+     both members of every pair, so a pair shown and unanswered leaves 0-0 -
+     which must not read as a word nobody wants. */
+  eq('a word nobody was asked about has no rate',
+    L.tasteWinRate({ wins: 0, losses: 0 }), null);
+  eq('and nothing at all has none either', L.tasteWinRate(), null);
+  /* AND THE SCALE IS NO LONGER FORCED, which takes a fixture that can tell
+     the two apart. "Not every ring is nought" could not: the position scale
+     puts exactly ONE word at the bottom, so it passed with the fault back.
+     In `agree` the first term beats all twelve and every other term is
+     0-1 - ELEVEN IDENTICAL RECORDS - so the honest test is that equal
+     records read equal. The position scale spreads them 93, 86, 79 ... 0
+     by where the sort happened to drop them among equals. */
+  {
+    /* TWO WORDS THAT EACH WON EVERYTHING AND NEVER MET. The position scale
+       cannot say this: one of them has to be index 0 and the other index 1,
+       so they read 100 and 89 however the person answered. */
+    const twoTops = {};
+    const beat = (w, losers) => losers.forEach(x => {
+      twoTops[L.tastePairKey(w, x)] = w + '>' + w + '>' + w;
+    });
+    beat('malt', ['almond', 'floral', 'mint', 'peat']);
+    beat('cherry', ['tobacco', 'oak', 'cinnamon', 'pepper']);
+    const rings = L.tasteWantAxes(twoTops);
+    eq('both words that won everything read 100',
+      rings.filter(r => r.id === 'cereal' || r.id === 'fruity')
+        .map(r => r.pct).sort(), [100, 100]);
+  }
   /* A group asked about barely is left off rather than drawn faintly: a mark
      on a chart reads as a finding whatever it rests on. */
   {
@@ -12653,6 +12690,21 @@ eq('non-matching ids ignored', L.nextBottleId([{ id: 'x' }, { id: 'B009' }]), 'B
 eq('cannot delete with bottles', L.canDeleteProduct('AE Single Barrel @ 119.8', bottles), false);
 eq('can delete when all gone', L.canDeleteProduct('Weller SiB @ 97.0', bottles), true);
 eq('can delete an unknown key', L.canDeleteProduct('nope', bottles), true);
+/* AND WHY NOT, WHERE IT IS PRESSED. The Delete button was drawn live on
+   every bottling the shelf held and only toasted an instruction. */
+eq('a bottling the shelf holds says why it cannot go',
+  /still holds/.test(L.deleteWhyNot('AE Single Barrel @ 119.8', bottles)),
+  true);
+eq('and names the step that does ask',
+  /Finished/.test(L.deleteWhyNot('AE Single Barrel @ 119.8', bottles)), true);
+eq('one the shelf has finished has no reason to refuse',
+  L.deleteWhyNot('Weller SiB @ 97.0', bottles), null);
+eq('nor does a key the shelf never held',
+  L.deleteWhyNot('nope', bottles), null);
+eq('the two doors cannot disagree',
+  bottles.map(b2 => b2.k).concat(['nope']).every(k2 =>
+    L.canDeleteProduct(k2, bottles) === (L.deleteWhyNot(k2, bottles) === null)),
+  true);
 
 /* ---------------- flight editing ---------------- */
 sec('flight editing');

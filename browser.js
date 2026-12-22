@@ -5171,6 +5171,48 @@ function step(n) {
     }
     const backs = await page.locator('#scr-detail .backbtn:visible').count();
     if (!backs) failures.push('the bottle screen has no way back');
+
+    /* A CONTROL THAT CANNOT ACT SAYS SO BEFORE IT IS PRESSED. Delete was
+       drawn live on every one of 359 bottlings the shelf held and answered
+       a press with a toast telling you to do something else - a dead end
+       that named the next step and declined to take it, which is what made
+       deleting a bottle hard enough to be reported. The whole of it is
+       screen code (rule 30), so the press is the assertion.
+
+       THE SHELF ROW IS THE FIXTURE: this step opened a row of the shelf
+       LIST, so the bottling is one the shelf holds by construction - and
+       the instance rows are read rather than assumed, because a step that
+       assumes its own fixture is the vacuous pass this file keeps
+       finding. */
+    const del = await page.evaluate(() => {
+      const b = Array.from(document.querySelectorAll('#scr-detail button'))
+        .filter(x => x.textContent.trim() === 'Delete')[0];
+      if (!b) return null;
+      return {
+        held: document.querySelectorAll('#scr-detail .instrow').length,
+        disabled: !!b.disabled, say: b.title || '',
+        label: b.getAttribute('aria-label') || ''
+      };
+    });
+    if (!del) {
+      failures.push('the bottle screen draws no Delete control');
+    } else if (!del.held) {
+      failures.push('delete: the opened bottle shows no instance rows, so '
+        + 'the refusal proved nothing');
+    } else {
+      if (!del.disabled) {
+        failures.push('Delete is live on a bottling the shelf still holds '
+          + '\u2014 pressing it can only refuse, which is the dead end');
+      }
+      if (!/still holds/.test(del.say) || !/Finished/.test(del.say)) {
+        failures.push('the greyed Delete does not say why, or does not '
+          + 'name the step that does ask: ' + JSON.stringify(del.say));
+      }
+      if (del.label !== del.say) {
+        failures.push('the greyed Delete says one thing on screen and '
+          + 'another to a reader');
+      }
+    }
   }
 
   /* THE HOME TILES ARE GONE, so this measures that rather than their

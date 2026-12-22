@@ -2,6 +2,10 @@
 
 Newest first. The file header in index.html carries the headlines; the full entries live here.
 
+## v2.11.29  ·  2026-12-21 09:33 PM ET
+
+Deleting a bottling was a dead end on every bottle anybody owned. The Delete control on the bottle page was drawn live on all 359 bottlings the shelf holds and answered a press with a toast telling you to finish its bottles first, which is an instruction where an action was asked for. It is greyed now with the reason on it, naming the step that does ask: slide each bottle to Finished, and the last one asks whether to delete the entry. One engine door says why, so the button, the screen reader and the guard cannot disagree. The taste profile rings were a word position in a sorted list drawn against a shelf proportion, so the scale was forced and every chart carried a 100 and a 0 that said nothing about the person. They are win rates now, which are neither forced nor paid for by a word being asked more often. Measured on real answers, three axes stopped disagreeing with the shelf and the chart no longer names the wrong least-liked flavour.
+
 ## v2.11.28  ·  2026-12-21 04:28 PM ET
 
 The offers queue had stopped moving: 54 of 56 offers were waiting for a person while the nightly intake reported nothing to work through. A stored verdict now carries the rule set that reached it, so changing a judgement re-judges the offers already waiting rather than reaching new ones only. A house the search cannot confirm now goes into the shared library marked rather than being parked, because measured on the real queue not one of the 39 parked rows was a typo: they are new distilleries and brands on a label. The library scan lists those marked rows for review, and Keep them is the accepting. The stored verdict record is built in one engine door now rather than by hand in two files. On the Buddies tab, a tile outline no longer vanishes under the pointer at night, and the whole card opens the person rather than only the part above the switches.
