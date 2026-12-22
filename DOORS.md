@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1397 |
+| functions | 1399 |
 | tables | 293 |
-| carrying a stated purpose | 1634 |
+| carrying a stated purpose | 1635 |
 
 ## Tables
 
@@ -543,7 +543,7 @@ QUESTION, not the name you were going to use.
 - **`L.dropPairClaims`** — ASKED BY THE SHARED LIBRARY'S SCAN AND NOTHING ELSE
 - **`L.dupeFindings`** — The duplicate findings a library scan reports, leaving out pairs an
 - **`L.dupeGroups`** — WITHOUT A REGISTRY the names are all there is, which is where this started.
-- **`L.editionsDiffer`** — BOTH MUST STATE ONE, as with L.yearsDiffer below
+- **`L.editionsDiffer`** — _no comment above it_
 - **`L.editsApart`** — HOW FAR APART TWO SPELLINGS ARE, in single-character edits, and never more
 - **`L.emptyFindSay`** — _no comment above it_
 - **`L.emptyOf`** — What empty looks like for a key, a list or a map.
@@ -1079,6 +1079,7 @@ QUESTION, not the name you were going to use.
 - **`L.nameKey`** — mistaken for each other in a picker.
 - **`L.nameOverlap`** — How far two names agree, as a share of the words in them.
 - **`L.namePrefixPairs`** — Library pairs where one name is the opening of the other and the two
+- **`L.nameRelease`** — AND A PROOF IS THE ONE REAL COLLISION, excluded by value - "Rare
 - **`L.namesABottle`** — Whether a string names a bottle at all once the noise is stripped.
 - **`L.nameSig`** — THE SAME QUESTION AS L.sameWords(a, b, null, false), ANSWERED ONCE PER
 - **`L.namesOf`** — THE NAMES BEHIND A SET OF RECORD IDS, in the order the list holds them.
@@ -1384,6 +1385,7 @@ QUESTION, not the name you were going to use.
 - **`L.regionOf`** — Which region a bottling is from
 - **`L.rekeyPlan`** — Owned bottles showing under no entry, and the key each should move to.
 - **`L.relabel`** — they are always relabelled from the current order rather than stored.
+- **`L.releaseTokens`** — AN ORDINAL PUTS THE NUMBER FIRST
 - **`L.rememberBuddies`** — _no comment above it_
 - **`L.rememberRead`** — Keeps a photographed read, with enough of what was seen to put it back
 - **`L.removePour`** — Takes a pour out of a flight and relabels the letters.

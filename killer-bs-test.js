@@ -6684,6 +6684,21 @@ sec('the intake after the 2026-09-16 scan');
   const nrSettled = L.intakeSettle(nr, { proof: 100 }, o2);
   eq('and matching facts leave it a question the search has tried',
     [nrSettled.verdict, nrSettled.tried].join(','), 'ask,true');
+  /* AND A NAME STATING A RELEASE THE ENTRY DOES NOT IS ITS OWN BOTTLING,
+     which is the call site where the whole thing can be undone: the door
+     can be right and the judge never ask it. Four Woodford Derby years
+     were each held as a question about one generic entry. */
+  {
+    const rel = L.intakeVerdict({
+      name: 'Heaven Hill Grain to Glass Straight Bourbon Whiskey 2nd '
+        + 'Edition', dist: 'Heaven Hill', proof: 100, sub: 'bourbon',
+      tn: { nose: 'wheat', palate: 'soft' },
+      mash: '70 corn, 20 wheat, 10 barley' }, o2);
+    eq('a release the entry does not name is not asked about',
+      rel.verdict === 'ask' && rel.rule === 'nearly one already in', false);
+    eq('and the row says what kept it apart',
+      (rel.fixes || []).some(f => /kept apart/.test(f)), true);
+  }
   eq('a shortened name is near, not new',
     L.intakeVerdict({ name: 'Penelope Architect Bourbon', dist: 'Penelope',
       proof: 100, sub: 'bourbon' }, o2).rule, 'nearly one already in');
@@ -12690,6 +12705,89 @@ eq('non-matching ids ignored', L.nextBottleId([{ id: 'x' }, { id: 'B009' }]), 'B
 eq('cannot delete with bottles', L.canDeleteProduct('AE Single Barrel @ 119.8', bottles), false);
 eq('can delete when all gone', L.canDeleteProduct('Weller SiB @ 97.0', bottles), true);
 eq('can delete an unknown key', L.canDeleteProduct('nope', bottles), true);
+
+/* A RELEASE THE ENTRY DOES NOT NAME. L.editionsDiffer needs a mark on both
+   sides, which a generic library entry never has - so four Woodford Derby
+   years were each held as a question about whether they were the one
+   entry, and merging them would have collapsed four whiskies into one. */
+eq('a bare release number the entry does not state',
+  L.nameRelease({ name: 'Woodford Reserve Kentucky Derby 145', proof: 90.4 },
+    'Woodford Reserve Derby'), '145');
+eq('and another year of the same series is its own',
+  L.nameRelease({ name: 'Woodford Reserve Kentucky Derby 149', proof: 90.4 },
+    'Woodford Reserve Derby'), '149');
+eq('a longer spelling with no number states nothing new',
+  L.nameRelease({ name: 'Weller Special Reserve Kentucky Straight Wheated '
+    + 'Bourbon Whiskey', proof: 90 }, 'W.L. Weller Special Reserve'), null);
+/* THE ONE REAL COLLISION ABOVE 100 IS A PROOF, excluded by value. */
+eq('a proof printed in the name is not a release',
+  L.nameRelease({ name: 'Rare Character 107', proof: 107 },
+    'Rare Character'), null);
+eq('and a rounded one is not either',
+  L.nameRelease({ name: 'Barrell 121', proof: 121.4 }, 'Barrell'), null);
+eq('a size is not a release',
+  L.nameRelease({ name: 'Something 750ml', proof: 90 }, 'Something'), null);
+/* BELOW THE FLOOR THE SPACE BELONGS TO AGES. */
+eq('an age in the name is not a release',
+  L.nameRelease({ name: 'Glen Something 18', proof: 86 },
+    'Glen Something'), null);
+eq('and a number the entry also states says nothing new',
+  L.nameRelease({ name: 'Octomore 262 Scotch', proof: 100 },
+    'Octomore 262'), null);
+/* THE THREE SERIES THAT NUMBER THEMSELVES, and L.bottleMarks reads only
+   the first: measured, Act 10 Scene 6 and Chapter 7 read as NOTHING, so
+   the shapes High West and Little Book actually use were invisible. */
+/* EVERY NUMBER IN A NAME, WITH THE WORD BESIDE IT. The reader keeps them;
+   which of them names a release is the comparison's call. */
+eq('a number keeps the word beside it',
+  L.releaseTokens('Little Book Chapter 7'), [{ word: 'chapter', num: '7' }]);
+eq('an ordinal is turned round',
+  L.releaseTokens('Grain to Glass 2nd Edition'),
+  [{ word: 'edition', num: '2' }]);
+eq('a size is not a number worth keeping',
+  L.releaseTokens('Something 750 ml'), []);
+eq('nor is an age or an abv',
+  [L.releaseTokens('Henry McKenna 10 Year'),
+    L.releaseTokens('Something 46% ABV')], [[], []]);
+eq('and a name that numbers nothing says nothing',
+  L.releaseTokens('Lagavulin Distillers Edition'), []);
+eq('a series number is a release', L.nameRelease(
+  { name: 'Octomore 14.1', proof: 118.6 }, 'Octomore'), 'octomore 14.1');
+eq('and two of them are two bottles', L.nameRelease(
+  { name: 'Octomore 14.1', proof: 118.6 }, 'Octomore 15.3'), 'octomore 14.1');
+/* THE SAME LABEL CARRYING A DIFFERENT NUMBER, which freshness alone
+   cannot see: both names say Edition. */
+eq('one edition against another is two bottles', L.nameRelease(
+  { name: 'Grain to Glass 2nd Edition', proof: 100 },
+  'Grain to Glass 1st Edition'), 'edition 2');
+eq('and the same edition spelled longer is not', L.nameRelease(
+  { name: 'Grain to Glass 1st Edition', proof: 100 },
+  'Grain to Glass 1st Edition Bourbon'), null);
+/* NO VOCABULARY OF RELEASE WORDS: a label nobody listed still reads. */
+eq('a cask number is a release', L.nameRelease(
+  { name: 'Redbreast Cask 42', proof: 115 }, 'Redbreast'), 'cask 42');
+eq('and so is a vintage', L.nameRelease(
+  { name: 'Glenrothes Vintage 1998', proof: 86 }, 'Glenrothes'),
+  'vintage 1998');
+/* BUT A NUMBER WITH ONLY WORDS THE ENTRY ALREADY CARRIES IS AN AGE. */
+eq('a bare small number beside a shared word is not a release',
+  L.nameRelease({ name: 'Glen Something 18', proof: 86 },
+    'Glen Something'), null);
+eq('an age in that same shape is not a release', L.nameRelease(
+  { name: 'Octomore 10 Year', proof: 100 }, 'Octomore'), null);
+eq('an act is a release however small the number', L.nameRelease(
+  { name: "A Midwinter Night's Dram Act 10 Scene 6", proof: 98.6 },
+  "A Midwinter Night's Dram"), 'act 10');
+eq('and another act is another bottle', L.nameRelease(
+  { name: "A Midwinter Night's Dram Act 11 Scene 2", proof: 98.6 },
+  "A Midwinter Night's Dram Act 10 Scene 6"), 'act 11');
+eq('a chapter is one too', L.nameRelease(
+  { name: 'Little Book Chapter 7', proof: 118 }, 'Little Book'),
+  'chapter 7');
+eq('the same chapter spelled longer is not', L.nameRelease(
+  { name: 'Little Book Chapter 7 In Retrospect', proof: 118 },
+  'Little Book Chapter 7'), null);
+eq('nothing at all answers nothing', L.nameRelease(null, 'X'), null);
 /* AND WHY NOT, WHERE IT IS PRESSED. The Delete button was drawn live on
    every bottling the shelf held and only toasted an instruction. */
 eq('a bottling the shelf holds says why it cannot go',

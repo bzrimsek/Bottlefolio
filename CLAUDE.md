@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,320 assertions
+node killer-bs-test.js    # 10,348 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 188 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -5140,6 +5140,66 @@ was wrong with it.
   mutant for it passed `lint.js`, all 187 consistency checks and 10,293
   assertions. `consistency.js` holds both and each mutant reports in the
   fault's own words.
+
+**FOUR ANNUAL RELEASES WERE ONE QUESTION ABOUT ONE GENERIC ENTRY**
+(2026-12-21, *"Yes make the derbys unique"*, then *"There are more than
+those 4 examples. Needs to be able to sense those regular releases"*, then
+*"Smart app can merge"*). Woodford Derby 145, 149, 150 and 152 each sat in
+the queue asking whether it was the single library entry *Woodford Reserve
+Derby*. Merging them would have collapsed four whiskies into one and
+stranded every shelf pointing at them.
+
+- **THE FACTS COULD NOT TELL THEM APART, and a lookup never could.**
+  Measured: all four state `proof=90.4, age=-, fin=-` against an entry
+  stating exactly the same, because Woodford bottles nearly everything at
+  90.4 - so `L.sameBottle` answers **true for all nine** near-matches in
+  the queue. What separates a 145 from a 149 is the YEAR, which lives in
+  the NAME and in none of the eight fields the comparison reads. Nine
+  lookups would have been spent to arrive back where they started.
+- **`L.editionsDiffer` NEEDS A MARK ON BOTH SIDES**, which is right for
+  telling two releases apart and useless against a generic entry. And
+  `L.bottleMarks` reads only one of the shapes in use: measured, *Octomore
+  14.1* gives `s14.1` and *Edition 152* gives `e152`, while **Act 10 Scene
+  6, Chapter 7 and a bare Derby 145 read as nothing at all**.
+- **AND A LIST OF RELEASE WORDS IS THE CURATED LIST THAT GOES STALE.** The
+  first version enumerated act, scene, chapter, edition, volume, release,
+  series, batch - and he was right that there are always more. **The other
+  side is CLOSED**: a number in a whisky name is an age, a proof, an ABV
+  or a size, or it says which release this is. `L.NOT_A_RELEASE` names the
+  four and everything else is a release, so Cask 42 and Vintage 1998 read
+  without anybody listing them.
+- **THREE WAYS A NUMBER SAYS WHICH RELEASE, and the OTHER name decides
+  which.** The same label carrying a different number (*Edition 2* against
+  *Edition 1*); a label the other name has not got (*Chapter 7* against
+  *Little Book*); and a bare number too large to be an age (*Derby 145*
+  against *Derby*). The third needs `L.RELEASE_MIN` because *Glen
+  Something 18* against *Glen Something* is an age and reads identically -
+  which is why freshness alone is not the test, and why the decision sits
+  in the comparison rather than the reader.
+- **AN ORDINAL PUTS THE NUMBER FIRST** - *2nd Edition* says what *Edition
+  2* says - and the library's own Heaven Hill rows are filed as *1st
+  Edition*, so read as written that pair stated nothing. **Found by my own
+  test fixture**, which used those real names and refused to pass.
+- **MEASURED FOR OVER-SEPARATION BEFORE IT SHIPPED, which is the risk that
+  matters.** Across all 869 library entries, 61 have a near match at all
+  and **13 would be kept apart**: eleven are right (Angel's Envy 2021,
+  Barrell Batch 34, Heaven Hill 1st Edition, Laphroaig Batch 016, Maker's
+  Mark Pharoah 2015) and **two are wrong** - *Jack Daniel's Old No. 7*
+  against *Jack Daniels 7*, and *Michter's US\*1 Small Batch* - where the
+  number belongs to the product's own name. Two bad separations in 869,
+  each costing a duplicate, against collapsing four releases into one.
+- **AND THE MERGE THAT MAKES THAT TRADE SAFE HAS A BLIND SPOT.** The
+  library scan reports a duplicate for identical names and for near ones
+  (*Foo Bourbon Whiskey* against *Foo Bourbon*) - and reports **nothing**
+  for the Jack Daniel's pair, though `L.sameBottle` says they are one
+  bottle. So the one shape this rule gets wrong is the one shape the scan
+  cannot surface. Both those pairs are already in the library, so nothing
+  new breaks; what is open is a future offer of that shape. Widening the
+  duplicate finder is its own job.
+- **AND THE VERDICT STAMP HAD TO MOVE WITH THE RULE.** `L.INTAKE_RULES`
+  goes to 3, or every offer already waiting keeps the answer the old rule
+  gave it. Measured after: five rows separate - the four Derbys and the
+  High West Midwinter - and eight stay as real questions.
 
 **DELETE WAS A DEAD END ON EVERY BOTTLE ANYBODY OWNED** (2026-12-21, a
 report from Smoky Bill, *"The retire and delete process remains challenging

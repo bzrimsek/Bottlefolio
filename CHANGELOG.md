@@ -2,6 +2,10 @@
 
 Newest first. The file header in index.html carries the headlines; the full entries live here.
 
+## v2.11.30  ·  2026-12-21 10:31 PM ET
+
+Four Woodford Derby years each sat in the library queue asking whether they were the one generic Derby entry, and merging them would have collapsed four whiskies into one and stranded every shelf pointing at them. The facts could not tell them apart because Woodford bottles nearly everything at 90.4 proof, so what separates one release from another lives in the name and in none of the fields the comparison reads. A name that states a release the library entry does not now goes in as its own bottling. It senses the release rather than listing the words: a number in a whisky name is an age, a proof, an ABV or a size, or it says which release this is, so naming those four lets everything else read as a release and Cask 42 and Vintage 1998 work without anybody listing them. Measured across all 869 library entries, 61 have a near match and 13 would be kept apart, of which eleven are right and two are wrong where the number belongs to the product name.
+
 ## v2.11.29  ·  2026-12-21 09:33 PM ET
 
 Deleting a bottling was a dead end on every bottle anybody owned. The Delete control on the bottle page was drawn live on all 359 bottlings the shelf holds and answered a press with a toast telling you to finish its bottles first, which is an instruction where an action was asked for. It is greyed now with the reason on it, naming the step that does ask: slide each bottle to Finished, and the last one asks whether to delete the entry. One engine door says why, so the button, the screen reader and the guard cannot disagree. The taste profile rings were a word position in a sorted list drawn against a shelf proportion, so the scale was forced and every chart carried a 100 and a 0 that said nothing about the person. They are win rates now, which are neither forced nor paid for by a word being asked more often. Measured on real answers, three axes stopped disagreeing with the shelf and the chart no longer names the wrong least-liked flavour.

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.29  Build 2026-12-21 09:33 PM ET
+     Version : v2.11.30  Build 2026-12-21 10:31 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.30  2026-12-21  Four Woodford Derby years each sat in the library queue asking whether they were the one generic Derby entry, and merging them would have collapsed…
 // v2.11.29  2026-12-21  Deleting a bottling was a dead end on every bottle anybody owned.
 // v2.11.28  2026-12-21  The offers queue had stopped moving: 54 of 56 offers were waiting for a person while the nightly intake reported nothing to work through.
 // v2.11.27  2026-12-21  Likely to like is a ladder in words now, from very likely down to little to go on, rather than the three verdicts it had.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.23  2026-12-21  When the search comes back empty, the service's own account of why now reaches the screen.
 // v2.11.22  2026-12-20  What you make of your own bottles now reaches what you pour and what you buy.
 // v2.11.21  2026-12-20  Look further is offered where it is a further step, and nowhere else.
-// v2.11.20  2026-12-20  Nobody asked a shop, so no row may say one said no.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4425,8 +4425,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.29';
-const BUILD_TIME  = '2026-12-21 09:33 PM ET';
+const APP_VERSION = '2.11.30';
+const BUILD_TIME  = '2026-12-21 10:31 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -17259,6 +17259,115 @@ L.yearsIn = function (name) {
    BOTH MUST STATE ONE, as with L.yearsDiffer below: an edition against no
    edition settles nothing, because a bottling named without its batch is
    usually the line itself. */
+/* THE RELEASE ONE NAME STATES AND THE OTHER DOES NOT.
+
+   L.editionsDiffer needs a mark on BOTH sides, which is right for telling
+   two releases apart and useless against a generic entry. Measured, that
+   left four Woodford Derby years each held as a question about whether
+   they were the one entry "Woodford Reserve Derby" - and merging them
+   would have collapsed four whiskies into one and stranded every shelf
+   pointing at them.
+
+   THREE WAYS A NAME NUMBERS A RELEASE, and L.bottleMarks reads only one.
+   Measured on real names: `Octomore 14.1` gives s14.1 and `Edition 152`
+   gives e152, while **Act 10 Scene 6, Chapter 7 and a bare Derby 145 all
+   read as nothing at all** - so the series High West and Little Book
+   actually use were invisible. A LABELLED number is unambiguous at any
+   size; a bare one is only safe above L.RELEASE_MIN, because below it the
+   space belongs to ages.
+
+   ITS OWN VOCABULARY, NOT L.bottleMarks'. Widening that reader would move
+   every name comparison in the app, and this question is narrow: does one
+   name state a release the other leaves out. Teaching bottleMarks the
+   labelled words is the broader fix and its own job.
+
+   THE ONE REAL COLLISION IS A PROOF, excluded by value - "Rare Character
+   107" at 107 proof states nothing new - and so is an age. A size is
+   excluded by its unit. */
+/* WHAT A NUMBER IN A NAME IS, WHEN IT IS NOT A RELEASE. A list of release
+   WORDS goes stale the day a distillery invents another one - Act, Chapter,
+   Batch, Cask, Vintage, Edition are the ones anybody thinks of, and there
+   are always more. The other side is a CLOSED set: a number in a whisky
+   name is an age, a proof, an ABV or a size, or it says which release this
+   is. So this names the four and lets everything else be a release. */
+L.NOT_A_RELEASE = /^(?:years?|yrs?|y\.?o\.?|aged|proof|pf|abv|ml|cl|cls|oz|l)$/i;
+
+/* Below this a BARE number - one with no word of its own beside it - is an
+   age rather than a release. A labelled one needs no floor. */
+L.RELEASE_MIN = 100;
+
+/* EVERY NUMBER IN A NAME, WITH THE WORD BESIDE IT. The word is what says
+   which kind of number it is, so it is kept rather than judged here -
+   comparing the two names is the caller's job, because the same token
+   means different things depending on what the other name states.
+
+   AN ORDINAL PUTS THE NUMBER FIRST: "2nd Edition" says what "Edition 2"
+   says, so it is turned round first. The library's own Heaven Hill rows
+   are filed as 1st Edition, and read as written that pair stated nothing. */
+L.releaseTokens = function (name) {
+  const t = String(name || '')
+    .replace(/\b(\d+)\s*(?:st|nd|rd|th)\s+([A-Za-z]+)/gi, '$2 $1');
+  const out = [];
+  const re = /([A-Za-z.']+)?\s*#?\s*(\d+(?:\.\d+)?)\s*([A-Za-z%.']+)?/g;
+  let m;
+  while ((m = re.exec(t))) {
+    const before = String(m[1] || '').replace(/[.']/g, '');
+    const after = String(m[3] || '').replace(/[.']/g, '');
+    if (m[3] === '%' || (after && L.NOT_A_RELEASE.test(after))) continue;
+    const word = (before && !L.NOT_A_RELEASE.test(before)) ? before
+      : (after && !L.NOT_A_RELEASE.test(after) ? after : '');
+    out.push({ word: word.toLowerCase(), num: m[2] });
+  }
+  return out;
+};
+
+/* THE RELEASE ONE NAME STATES AND THE OTHER DOES NOT.
+
+   L.editionsDiffer needs a mark on BOTH sides, which is right for telling
+   two releases apart and useless against a generic entry: measured, that
+   left four Woodford Derby years each held as a question about whether
+   they were the one entry "Woodford Reserve Derby", and merging them would
+   have collapsed four whiskies into one and stranded every shelf pointing
+   at them.
+
+   THREE WAYS A NUMBER CAN SAY WHICH RELEASE THIS IS, and the other name
+   decides which: the same label carrying a DIFFERENT number ("Edition 2"
+   against "Edition 1"); a label the other name has not got at all
+   ("Chapter 7" against "Little Book"); and a bare number too large to be
+   an age ("Derby 145" against "Derby"). The third needs the floor because
+   "Glen Something 18" against "Glen Something" is an age and reads
+   identically.
+
+   AND A PROOF IS THE ONE REAL COLLISION, excluded by value - "Rare
+   Character 107" at 107 proof states nothing new - as is a stated age. */
+L.nameRelease = function (p, entryName) {
+  const mine = L.releaseTokens((p || {}).name);
+  if (!mine.length) return null;
+  const theirs = {};
+  L.releaseTokens(entryName).forEach(t => {
+    if (theirs[t.word] === undefined) theirs[t.word] = t.num;
+  });
+  const other = ' ' + String(entryName || '').toLowerCase() + ' ';
+  const proof = Number((p || {}).proof);
+  const own = [String((p || {}).proof || ''), String((p || {}).age || ''),
+    proof ? String(Math.round(proof)) : ''];
+  for (let i = 0; i < mine.length; i++) {
+    const t = mine[i];
+    if (own.indexOf(t.num) >= 0) continue;
+    const say = t.word ? t.word + ' ' + t.num : t.num;
+    if (theirs[t.word] !== undefined) {
+      if (theirs[t.word] !== t.num) return say;
+      continue;
+    }
+    if (t.word && other.indexOf(' ' + t.word + ' ') < 0) return say;
+    /* A SERIES NUMBER CARRIES ITS OWN POINT and is never an age, so it
+       needs no floor: Octomore 14.1 against a bare Octomore. */
+    if (t.num.indexOf('.') >= 0) return say;
+    if (Number(t.num) >= L.RELEASE_MIN) return t.num;
+  }
+  return null;
+};
+
 L.editionsDiffer = function (a, b) {
   /* A SERIES NUMBER IS AN EDITION. `s13.4` is set by the rule written for
      exactly this - "nothing told the two Octomores apart and they came back as
@@ -30541,9 +30650,21 @@ L.intakeVerdict = function (entry, opts) {
       rule: 'nearly one already in', why: 'already in as ' + near.name };
   }
   if (near) {
-    return { verdict: 'ask', product: p, fixes: fixes, near: near,
-      rule: 'nearly one already in',
-      why: 'reads like ' + near.name + ', but says what that name does not' };
+    /* A RELEASE THE ENTRY DOES NOT NAME IS ITS OWN BOTTLING. Measured on
+       the real queue this separates the four Woodford Derby years and
+       leaves all eight genuinely ambiguous rows as questions, so the
+       library gains no near-duplicate: a Weller spelled longer says no
+       number and is still asked about. */
+    const rel = L.nameRelease(p, near.name);
+    if (rel) {
+      fixes.push('kept apart from ' + near.name + ': this name states '
+        + rel + ' and that one does not');
+    } else {
+      return { verdict: 'ask', product: p, fixes: fixes, near: near,
+        rule: 'nearly one already in',
+        why: 'reads like ' + near.name + ', but says what that name does '
+          + 'not' };
+    }
   }
   if (!h.known) {
     /* A HOUSE NOBODY HAS SEEN is a new distillery or a typo, and the shelf
@@ -30910,7 +31031,7 @@ L.offerSig = function (entry) {
    discipline L.TERMS_VERSION and L.LATELY_RULES have, for the same
    reason. Move it whenever a judgement changes; the queue re-judges
    itself within the lookup budget. */
-L.INTAKE_RULES = 2;
+L.INTAKE_RULES = 3;
 
 /* THE STORED VERDICT, BUILT IN ONE PLACE. The nightly job and the admin
    page each wrote this record out by hand, which is one shape in two
@@ -75489,7 +75610,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.29</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.30</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
