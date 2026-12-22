@@ -28618,6 +28618,62 @@ sec('\u00a7355 what the library contradicts');
     eq('a category the law places nowhere is never a fault',
       L.homeFault({ name: 'Y', sub: 'world', dist: 'Starward' }, homes),
       null);
+
+    /* THE REFERENCE REGISTRY IS THE SIXTH SOURCE AND THE SAME DOOR ANSWERS,
+       because the admin page is not served map.json and had no table at all -
+       so L.homeFault could never fire on the library scan while the app ran
+       it with no brands, each screen running half the audit. */
+    const REF_H = {
+      glengyle_distillery: { name: 'Glengyle Distillery',
+        country: 'United Kingdom' },
+      jameson: { name: 'Jameson', country: 'Ireland' },
+      lagavulin: { name: 'Somebody Else', country: 'Japan' }
+    };
+    const withRef = L.houseCountries(md, REF_H);
+    eq('the registry places a house the map never named',
+      withRef[L.houseKey('Glengyle Distillery')], 'United Kingdom');
+    eq('and its underscore key resolves as well as its name',
+      L.houseCountries(null, { buffalo_trace: { name: '',
+        country: 'United States' } })[L.houseKey('Buffalo Trace')],
+      'United States');
+    /* THE CURATED TABLE WINS A HOUSE BOTH NAME, the rule this door already
+       followed for the five map tables. */
+    eq('map.json wins where both place one house',
+      withRef[L.houseKey('Lagavulin')], 'Scotland');
+    eq('and a registry row with no country places nothing',
+      L.houseCountries(null, { x: { name: 'X' } })[L.houseKey('X')],
+      undefined);
+
+    /* A COARSER PLACEMENT IS NOT A CONTRADICTION. The registry files 408 of
+       its 1,076 placed houses as United Kingdom, which has not said whether a
+       house is in Scotland, England or Wales - so without this every
+       registry-placed Scotch read as misfiled, 4 faults to 34 on the real
+       library with 29 of the new ones correct rows. */
+    eq('a house in the United Kingdom does not contradict a scotch',
+      L.homeFault({ name: 'Kilkerran 12', sub: 'scotch',
+        dist: 'Glengyle Distillery' }, withRef), null);
+    eq('nor an irish, because Bushmills is in Northern Ireland',
+      L.homeFault({ name: 'Bushmills 10', sub: 'irish',
+        dist: 'Glengyle Distillery' }, withRef), null);
+    /* AND IT IS NOT A BLANKET EXCUSE: the United States does not contain the
+       United Kingdom, so the real fault still lands. */
+    eq('but it still contradicts a bourbon',
+      (L.homeFault({ name: 'Kilkerran Bourbon Cask Matured', sub: 'bourbon',
+        dist: 'Glengyle Distillery' }, withRef) || {}).id, 'homecountry');
+    eq('and a house the registry places in Ireland contradicts one too',
+      (L.homeFault({ name: 'Jameson Triple Triple', sub: 'bourbon',
+        dist: 'Jameson' }, withRef) || {}).id, 'homecountry');
+    /* AND A CATEGORY THIS TABLE CAN PLACE IS STILL JUDGED. Excusing a claim
+       outright wherever it has a parent country would make every scotch and
+       every irish unfalsifiable, and no assertion above can see that: each one
+       either asks a United States claim, which has no parent, or a house
+       placed in the parent itself. Australia is not the United Kingdom. */
+    eq('a scotch whose house sits in another country is still a fault',
+      (L.homeFault({ name: 'Starward Peated', sub: 'scotch',
+        dist: 'Starward' }, withRef) || {}).id, 'homecountry');
+    eq('and so is an irish one',
+      (L.homeFault({ name: 'Starward Irish', sub: 'irish',
+        dist: 'Starward' }, withRef) || {}).id, 'homecountry');
     /* AND IT RIDES THE DOOR EVERY CALLER ALREADY ASKS, so the intake, the
        library scan and Tidy your shelf all gain it at once - and without
        the table rowFaults answers exactly as it always did. */

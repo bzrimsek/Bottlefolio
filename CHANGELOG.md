@@ -2,6 +2,10 @@
 
 Newest first. The file header in index.html carries the headlines; the full entries live here.
 
+## v2.11.32  ·  2026-12-22 09:37 AM ET
+
+The library audit takes a brand registry and a house table, and neither screen passed both. The admin library scan passed brands and no house table, so a bottling filed under a category its own distillery contradicts could never be raised there, while the app passes the house table and no brands by design. The reference registry the admin page already holds places 1,106 houses where map.json places 136, so it folds into the same door as a sixth source, last, letting the curated tables win a house both of them name, and keyed both by the record name and by its underscore key since only 422 of 1,106 agree. A coarser placement is not a contradiction: the registry files 408 of its houses as United Kingdom, which has not said whether a house is in Scotland, England or Wales, so without that rule every registry-placed Scotch read as misfiled and the list went from 4 to 34 with Aberfeldy and Bowmore among the new ones. With it the two it adds are both real, Jameson and Kilkerran each filed as bourbon.
+
 ## v2.11.31  ·  2026-12-22 09:08 AM ET
 
 The library scan had three ways to find a duplicate and a bourbon with no age statement could reach none of them. W.L. Weller Full Proof and Weller Full Proof Kentucky Straight Wheated Bourbon Whiskey normalise to different names, neither is a prefix of the other, and the shared-facts rule required an age both entries state, so the whole population of bottles with no age statement was left to the name tests alone. An age both state was standing in for an identity, so it is now required only where there is no identity to ask: measured on 877 entries, the list goes 18 to 70 without it where there is no registry, on the weaker type-and-marks test, and 2 to 7 where the registry answers. All five new pairs are work worth doing, Bardstown Bourbon Co against Bardstown Bourbon Company among them.

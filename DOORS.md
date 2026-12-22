@@ -14,8 +14,8 @@ QUESTION, not the name you were going to use.
 | | |
 |---|---|
 | functions | 1399 |
-| tables | 293 |
-| carrying a stated purpose | 1635 |
+| tables | 294 |
+| carrying a stated purpose | 1636 |
 
 ## Tables
 
@@ -61,6 +61,7 @@ QUESTION, not the name you were going to use.
 - **`L.CORRECTABLE`** — The fields a correction may claim, which is every fact except the name
 - **`L.COUNTRY_DEPTH`** — HOW MANY BOTTLES IT TAKES TO HAVE MET A COUNTRY, out of L.CANON rather
 - **`L.COUNTRY_OF_SUB`** — The country a category can only come from.
+- **`L.COUNTRY_WITHIN`** — THE COUNTRY EACH OF THESE SITS INSIDE
 - **`L.CURRENCY`** — The price out of a listing, with its currency
 - **`L.DEMONYM`** — A COUNTRY IS NOT HOW ANYBODY SEARCHES FOR ITS WHISKY ("an Australia
 - **`L.DESCRIBES_NOT_NAMES`** — WORDS THAT DESCRIBE RATHER THAN NAME, which no other list of this app's

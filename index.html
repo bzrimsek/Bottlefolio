@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.31  Build 2026-12-22 09:08 AM ET
+     Version : v2.11.32  Build 2026-12-22 09:37 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.32  2026-12-22  The library audit takes a brand registry and a house table, and neither screen passed both.
 // v2.11.31  2026-12-22  The library scan had three ways to find a duplicate and a bourbon with no age statement could reach none of them.
 // v2.11.30  2026-12-21  Four Woodford Derby years each sat in the library queue asking whether they were the one generic Derby entry, and merging them would have collapsed…
 // v2.11.29  2026-12-21  Deleting a bottling was a dead end on every bottle anybody owned.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.25  2026-12-21  A buddy card looks like one target and only its top third was one.
 // v2.11.24  2026-12-21  The gap modal offers every rung on a spoke and only the rungs the shelf falls short on could ever be answered.
 // v2.11.23  2026-12-21  When the search comes back empty, the service's own account of why now reaches the screen.
-// v2.11.22  2026-12-20  What you make of your own bottles now reaches what you pour and what you buy.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4425,8 +4425,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.31';
-const BUILD_TIME  = '2026-12-22 09:08 AM ET';
+const APP_VERSION = '2.11.32';
+const BUILD_TIME  = '2026-12-22 09:37 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -7114,7 +7114,7 @@ L.zoomAbout = function (view, full, factor, fx, fy) {
    table. The three coordinate layers each stand for one country - the same
    mapping L.mapPlaces draws them with - and worldDist names its own. Built
    once and handed in, because the engine holds no data of its own. */
-L.houseCountries = function (mapdata) {
+L.houseCountries = function (mapdata, refHouses) {
   const md = mapdata || {};
   const out = {};
   const put = (table, c) => Object.keys(table || {}).forEach(n => {
@@ -7131,8 +7131,31 @@ L.houseCountries = function (mapdata) {
     const id = L.houseKey(n);
     if (id && !(id in out)) out[id] = md.worldDist[n];
   });
+  /* AND THE REFERENCE REGISTRY LAST, so the curated tables above win a house
+     both of them name. It places 1,127 houses against map.json's 136 and is
+     the only table the admin page has - map.json is not served to it. Keyed
+     BOTH ways because its own keys are underscore-joined and houseKey spells
+     with spaces, and only 422 of 1,106 agree with houseKey of the name. */
+  Object.keys(refHouses || {}).forEach(k => {
+    const r = refHouses[k] || {};
+    if (!r.country) return;
+    [L.houseKey(r.name || ''), L.houseKey(String(k).replace(/_/g, ' '))]
+      .forEach(id => { if (id && !(id in out)) out[id] = r.country; });
+  });
   return out;
 };
+
+/* THE COUNTRY EACH OF THESE SITS INSIDE. A table that places a house in the
+   United Kingdom has not said whether it is in Scotland, England or Wales, so
+   it cannot contradict a Scotch or an Irish claim - and the registry files 408
+   of its 1,076 placed houses exactly that way, which is its largest bucket.
+   Without this, every registry-placed Scotch read as misfiled: measured on 877
+   library entries the misfiled list went from 4 to 34, and 29 of the new ones
+   were Aberfeldy, Bowmore and their neighbours filed correctly. Irish is in
+   here too, because Bushmills is in Northern Ireland and so in the UK. */
+L.COUNTRY_WITHIN = { Scotland: 'United Kingdom', England: 'United Kingdom',
+  Wales: 'United Kingdom', 'Northern Ireland': 'United Kingdom',
+  Ireland: 'United Kingdom' };
 
 /* THE COUNTRY A CATEGORY CLAIMS AGAINST THE COUNTRY ITS HOUSE IS IN. A
    bourbon is made in the United States and a Scotch in Scotland - those are
@@ -7153,6 +7176,8 @@ L.homeFault = function (p, houses) {
   if (!says || !houses) return null;
   const at = L.geoFor(e, houses);
   if (!at || at === says) return null;
+  /* A COARSER PLACEMENT IS NOT A CONTRADICTION, only a vaguer answer. */
+  if (L.COUNTRY_WITHIN[says] === at) return null;
   const house = e.dist || e.brand || '';
   return { id: 'homecountry',
     say: house + ' is in ' + at + ', and ' + e.sub + ' is made in ' + says,
@@ -75617,7 +75642,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.31</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.32</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

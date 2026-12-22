@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,352 assertions
+node killer-bs-test.js    # 10,362 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 188 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -5140,6 +5140,67 @@ was wrong with it.
   mutant for it passed `lint.js`, all 187 consistency checks and 10,293
   assertions. `consistency.js` holds both and each mutant reports in the
   fault's own words.
+
+**EACH SCREEN RAN THE HALF OF THE AUDIT ITS ARGUMENTS ALLOWED** (2026-12-22,
+*"Yes, build that door"*). `L.libraryAudit` takes `brands` and `homes`, and
+neither caller passed both: the admin library scan passed brands and the ref
+registry with **no house table**, so `L.homeFault` could never fire there, and
+the app's Tidy your shelf passes the house table with **no brands**, which is
+deliberate - `index.html` reads `LIB.ref` in six places and sets it nowhere.
+So the one screen that reviews the whole library could not raise a misfiled
+category, and nothing said so.
+
+- **THE DATA WAS ALREADY ON THE PAGE.** `LIB.ref.houses` holds **1,106
+  houses, 1,076 with a country**, against the **136** `map.json` places - and
+  `L.houseCountries` answered **0** for it, because it reads map.json's five
+  tables and nothing else. `map.json` is not served to the admin page and is
+  not needed: the registry folds into the same door as a sixth source, last,
+  so the curated tables win a house both name.
+- **KEYED BOTH WAYS, because the registry spells with underscores and
+  `L.houseKey` spells with spaces.** Only **422 of 1,106** of its keys equal
+  `houseKey` of their own name, and nearly all of the rest are that same
+  difference - so the fold reads the record's name AND the key with its
+  underscores opened out. Together the table places **1,127** houses and
+  **621 of 877** library rows, against 565 from map.json alone.
+- **AND THE FIRST DRAFT WOULD HAVE CRIED WOLF THIRTY TIMES.**
+  `L.SUB_COUNTRY.scotch` is **Scotland** and the registry says **United
+  Kingdom** - **408 of its 1,076 placed houses**, its largest bucket - so
+  every registry-placed Scotch read as misfiled: **4 faults to 34**, with
+  Aberfeldy 12, Bowmore 15 and Caol Ila 12 among the new ones, each filed
+  perfectly correctly. A check that cries wolf is worse here than one that
+  misses, and this was caught by measuring against the real library rather
+  than by reading the code.
+- **A COARSER PLACEMENT IS NOT A CONTRADICTION, only a vaguer answer.**
+  `L.COUNTRY_WITHIN` is the one table that says so, and **Ireland is in it
+  too**, because Bushmills is in Northern Ireland and so in the UK. With it
+  the list is **5**, and the two the registry adds are both right: **Jameson
+  Triple Triple filed as bourbon**, and **Kilkerran Bourbon Cask Matured 8
+  Year Old Single Malt Scotch Whisky filed as bourbon**, where the cask named
+  in the name fooled whoever filed it - the `Starward Lagavulin Cask Finish`
+  trap this file already records, met from the other side. On the admin page,
+  which has no map.json, it reports **3**; the app's own 4 are unchanged, so
+  nothing was taken away from the screen that already worked.
+- **AND THE MUTANT THAT WOULD NOT FIRE WAS RIGHT.** Excusing a claim wherever
+  its country HAS a parent - `if (L.COUNTRY_WITHIN[says])` rather than
+  `=== at` - passed every assertion, because each one either asked a United
+  States claim, which has no parent, or a house placed in the parent itself.
+  It makes every scotch and every irish unfalsifiable. A scotch whose house
+  sits in Australia is the case that discriminates, and nothing had asked it.
+- **THE REGISTRY'S BELGIAN HALF IS NOISE and is worth knowing about**: 289 of
+  its rows, the second largest bucket, are things like **Delhaize**, a
+  supermarket chain, and Agra and Anglo-Belge. Harmless today, since no
+  library house matches one, and a reason not to trust a count off that table
+  without reading it.
+
+**AND THERE IS ONLY ONE JACK 7** (*"there is only one jack 7"*). The pair this
+work started from was never a naming question: `Jack Daniel's Old No. 7` and
+`Jack Daniels 7` are one whisky, filed under two categories, which is why no
+identity rule would pair them. Merged through what `libraryMergeWrite` does -
+**and that door carries no fields**, so the losing row's `msrp` of 18, its
+size and its obscurity were patched onto the keeper first, or a merge would
+have thrown away the only price either row had. **One bottle on a real shelf
+pointed at the losing row**, which is exactly why the display name is buried
+beside the key. 877 entries to 876.
 
 **AN AGE BOTH STATE WAS STANDING IN FOR AN IDENTITY, AND A BOURBON HAS NO
 AGE** (2026-12-22, *"Fix the duplicate scan blind spot"*). Three claims look

@@ -3901,8 +3901,14 @@ function libraryFindings() {
   return A.L.dropPairClaims(
     /* AND THE REFERENCE DATA, for the house check - the same read the
        duplicate rules already wait for (needsRegistryFirst). */
+    /* AND THE HOUSE TABLE, or L.homeFault can never fire here: this page
+       passed brands and no houses while the app passes houses and no brands,
+       so each screen silently ran the half of the audit its arguments allowed.
+       map.json is not served to this page and is not needed - the registry
+       this page already holds places 1,127 houses against map.json's 136. */
     A.L.libraryAudit(LIB.products || {}, LIB.reviewed || {}, null, brands,
-      LIB.ref || null),
+      LIB.ref || null,
+      A.L.houseCountries(null, (LIB.ref || {}).houses || null)),
     brands
   /* MOVED: index.html adds two more findings here - a bottle not filed at
      the entry it reads as, and a flight asking for a bottle already owned.
