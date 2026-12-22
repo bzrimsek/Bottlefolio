@@ -35531,6 +35531,32 @@ sec('\u00a7449 a house the search could not confirm is usually a typo');
       { k: 'x', name: 'A', dist: 'Ardbeg' },
       { k: 'y', name: 'B', dist: 'Ardbeg' }]).length, 0);
 
+  /* AN AGE BOTH STATE IS WHAT STANDS IN FOR AN IDENTITY. A bourbon with no age
+     statement is the common case, so requiring one left that whole population
+     to the name tests alone - and neither test reaches W.L. Weller Full Proof
+     against Weller Full Proof Kentucky Straight Wheated, which normalise apart
+     and neither of which is a prefix of the other. Where the registry answers,
+     the age is not needed; where it does not, it still is: measured on 877
+     entries, the no-registry list goes 18 to 70 without it and the registry's
+     goes 2 to 7. */
+  const AGELESS_BR = { weller: 'bourbon' };
+  const ageless = [
+    { k: 'x', name: 'Weller Full Proof', dist: 'Weller', proof: 114,
+      sub: 'bourbon' },
+    { k: 'y', name: 'Weller Full Proof Kentucky Straight Wheated',
+      dist: 'Weller', proof: 114, sub: 'bourbon' }
+  ];
+  eq('two entries stating no age are paired where the registry answers',
+    L.sameFactsPairs(ageless, AGELESS_BR).length, 1);
+  eq('and the pair it names is the right one',
+    (L.sameFactsPairs(ageless, AGELESS_BR)[0] || { keys: [] })
+      .keys.slice().sort().join('+'), 'x+y');
+  eq('with no registry the age is still required',
+    L.sameFactsPairs(ageless, null).length, 0);
+  eq('and an age one states and the other does not is still a difference',
+    L.sameFactsPairs([ageless[0],
+      Object.assign({}, ageless[1], { age: 12 })], AGELESS_BR).length, 0);
+
   /* BOTH SHAPES REACH THE LIST, and a pair is not reported twice. */
   const both = L.dupeFindings([
     { k: 'p', name: 'Weller Antique 107', dist: 'Weller', proof: 107 },

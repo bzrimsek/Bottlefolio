@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,348 assertions
+node killer-bs-test.js    # 10,352 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 188 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -5140,6 +5140,58 @@ was wrong with it.
   mutant for it passed `lint.js`, all 187 consistency checks and 10,293
   assertions. `consistency.js` holds both and each mutant reports in the
   fault's own words.
+
+**AN AGE BOTH STATE WAS STANDING IN FOR AN IDENTITY, AND A BOURBON HAS NO
+AGE** (2026-12-22, *"Fix the duplicate scan blind spot"*). Three claims look
+for a duplicate - `dups` buckets by identity or by normalised name, `samestart`
+wants one name to be a prefix of the other, and `samefacts` wants a shared
+house, strength and age. **W.L. Weller Full Proof** and **Weller Full Proof
+Kentucky Straight Wheated Bourbon Whiskey** reach none of them: they normalise
+apart, neither is a prefix, and `samefacts` opens with
+`.filter(r => r.name && r.dist && r.proof && r.age)` - so **an entry with no
+age statement could never reach it at all**, which is most bourbon.
+
+- **THE AGE REQUIREMENT WAS RIGHT WHEN IT WAS WRITTEN AND IS NOT RIGHT NOW.**
+  Its own comment says letting two entries match on having no age reported 257
+  pairs on a 766-entry library - true of a house-and-strength rule, which is
+  what it was before `identityPairable` joined it. Measured on 877 entries:
+  with no registry the list goes **18 to 70** without the age, on the weaker
+  type-and-marks test, and with the registry answering it goes **2 to 7**. So
+  the age is required where there is no identity to ask and not where there is
+  - one condition, `(brands || r.age)`, rather than a fourth claim.
+- **AND ALL FIVE NEW PAIRS ARE WORK WORTH DOING**: Bardstown Bourbon **Co**
+  against Bardstown Bourbon **Company**, W.L. Weller Full Proof against Weller
+  Full Proof, Westland Beer Cask Finish against itself written longer, and two
+  Woodford pairs that are judgments. The Bernheim pair ruled on the day before
+  now surfaces for judgment rather than hiding.
+- **`L.sameBottle` IS NOT EVIDENCE OF A DUPLICATE, which is what the first
+  report of this got wrong.** It was cited as proof that the Jack Daniel's pair
+  is one bottle - and asked over the library without a registry it calls
+  **5,660 pairs of 877 entries** one bottle, a bourbon matching a vodka, a gin
+  and a brandy. It answers *could these be the same*, which this file already
+  records about `L.seedOwned` one floor down: a test like that cannot identify
+  one bottle out of hundreds. It is the decider INSIDE a bucket and nothing on
+  its own.
+- **AND THE JACK DANIEL'S PAIR IS A MISFILED ROW, NOT A NAMING PROBLEM.**
+  `Jack Daniel's Old No. 7` reads `tennessee|jack daniel|jack daniels|||e7|p800`
+  and `Jack Daniels 7` reads **`bourbon`**`|jack daniel|jack daniels|||p800` -
+  the same house at the same proof, filed under two different categories, which
+  is why no identity rule may pair them. A type that disagrees is a real
+  distinction and the duplicate finder is right to refuse it; what should raise
+  this is the category fault, and that is the job below.
+- **WHICH IS BLIND ON THE ADMIN PAGE, and both call sites are half-fed.** The
+  library scan calls `libraryAudit(products, reviewed, null, brands, ref)` with
+  **no house table**, so `L.homeFault` can never fire there; the app's Tidy
+  your shelf passes the house table and **no brands**, so none of the identity
+  duplicate rules can fire there. Each screen runs the half of the audit its
+  arguments allow and nothing says so. **The data is already on the admin
+  page**: `LIB.ref.houses` holds **1,106 houses with a country**, against the
+  136 `map.json` places, and `L.houseCountries` answers **0** for it because it
+  reads map.json's shape only. A door that builds the table from the registry
+  is the fix and is its own job.
+- **THREE MUTANTS, ONE PER BRANCH**: the age required unconditionally reds the
+  ageless pair, the age dropped entirely reds the no-registry guard, and ages
+  no longer having to agree reds that line.
 
 **FOUR ANNUAL RELEASES WERE ONE QUESTION ABOUT ONE GENERIC ENTRY**
 (2026-12-21, *"Yes make the derbys unique"*, then *"There are more than

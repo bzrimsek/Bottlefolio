@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.30  Build 2026-12-21 10:31 PM ET
+     Version : v2.11.31  Build 2026-12-22 09:08 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.31  2026-12-22  The library scan had three ways to find a duplicate and a bourbon with no age statement could reach none of them.
 // v2.11.30  2026-12-21  Four Woodford Derby years each sat in the library queue asking whether they were the one generic Derby entry, and merging them would have collapsed…
 // v2.11.29  2026-12-21  Deleting a bottling was a dead end on every bottle anybody owned.
 // v2.11.28  2026-12-21  The offers queue had stopped moving: 54 of 56 offers were waiting for a person while the nightly intake reported nothing to work through.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.24  2026-12-21  The gap modal offers every rung on a spoke and only the rungs the shelf falls short on could ever be answered.
 // v2.11.23  2026-12-21  When the search comes back empty, the service's own account of why now reaches the screen.
 // v2.11.22  2026-12-20  What you make of your own bottles now reaches what you pour and what you buy.
-// v2.11.21  2026-12-20  Look further is offered where it is a further step, and nowhere else.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4425,8 +4425,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.30';
-const BUILD_TIME  = '2026-12-21 10:31 PM ET';
+const APP_VERSION = '2.11.31';
+const BUILD_TIME  = '2026-12-22 09:08 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -29927,12 +29927,18 @@ L.doubledProofFinding = function (rows) {
    the Kentucky Oak Edition - three facts agreeing is a harder claim than two
    names looking alike. */
 L.sameFactsPairs = function (rows, brands) {
-  /* AND AN AGE BOTH STATE. Letting two entries match on having NO age made
-     this a house-and-strength rule, which reported 257 pairs on a 766-entry
-     library - Aberfeldy against a Dewar's blend among them. A queue that size
-     buries the ones worth looking at, which is how a check comes to be
-     ignored. Three facts, all stated, all agreeing. */
-  const list = (rows || []).filter(r => r && r.name && r.dist && r.proof && r.age);
+  /* AN AGE BOTH STATE IS WHAT STANDS IN FOR AN IDENTITY, so it is required
+     only where there is no identity to ask. Letting two entries match on
+     having NO age made this a house-and-strength rule, which buries the pairs
+     worth looking at - measured on 877 entries: with no registry it goes from
+     18 pairs to 70, on the weaker type-and-marks test. With the registry
+     answering it goes 2 to 7, and all five of the new ones are ageless pairs
+     no claim could reach - W.L. Weller Full Proof against Weller Full Proof
+     Kentucky Straight Wheated, Bardstown Bourbon Co against Bardstown Bourbon
+     Company. A bourbon with no age statement is the common case, so requiring
+     one left that whole population to the name tests alone. */
+  const list = (rows || []).filter(r => r && r.name && r.dist && r.proof
+    && (brands || r.age));
   const out = [];
   list.forEach((a, i) => list.slice(i + 1).forEach(b => {
     if (String(a.name).toLowerCase() === String(b.name).toLowerCase()) return;
@@ -30069,11 +30075,12 @@ L.dupeFindings = function (rows, brands, already) {
   if (facts.length) {
     out.push({ id: 'samefacts', n: facts.length,
       title: facts.length + (facts.length === 1
-        ? ' pair shares a house, a strength and an age'
-        : ' pairs share a house, a strength and an age'),
-      why: 'Two entries from one distillery at one strength and one age, under '
-        + 'two names. Often that is the same whisky written twice; sometimes '
-        + 'it is two bottlings that happen to match, so each is a judgment.',
+        ? ' pair shares a house and a strength'
+        : ' pairs share a house and a strength'),
+      why: 'Two entries from one distillery at one strength, agreeing about '
+        + 'age or both stating none, under two names. Often that is the same '
+        + 'whisky written twice; sometimes it is two bottlings that happen to '
+        + 'match, so each is a judgment.',
       pairs: true,
       items: facts.map(x => ({ keys: x.keys, text: x.a + '  ==  ' + x.b })) });
   }
@@ -75610,7 +75617,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.30</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.31</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

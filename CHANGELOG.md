@@ -2,6 +2,10 @@
 
 Newest first. The file header in index.html carries the headlines; the full entries live here.
 
+## v2.11.31  ·  2026-12-22 09:08 AM ET
+
+The library scan had three ways to find a duplicate and a bourbon with no age statement could reach none of them. W.L. Weller Full Proof and Weller Full Proof Kentucky Straight Wheated Bourbon Whiskey normalise to different names, neither is a prefix of the other, and the shared-facts rule required an age both entries state, so the whole population of bottles with no age statement was left to the name tests alone. An age both state was standing in for an identity, so it is now required only where there is no identity to ask: measured on 877 entries, the list goes 18 to 70 without it where there is no registry, on the weaker type-and-marks test, and 2 to 7 where the registry answers. All five new pairs are work worth doing, Bardstown Bourbon Co against Bardstown Bourbon Company among them.
+
 ## v2.11.30  ·  2026-12-21 10:31 PM ET
 
 Four Woodford Derby years each sat in the library queue asking whether they were the one generic Derby entry, and merging them would have collapsed four whiskies into one and stranded every shelf pointing at them. The facts could not tell them apart because Woodford bottles nearly everything at 90.4 proof, so what separates one release from another lives in the name and in none of the fields the comparison reads. A name that states a release the library entry does not now goes in as its own bottling. It senses the release rather than listing the words: a number in a whisky name is an age, a proof, an ABV or a size, or it says which release this is, so naming those four lets everything else read as a release and Cask 42 and Vintage 1998 work without anybody listing them. Measured across all 869 library entries, 61 have a near match and 13 would be kept apart, of which eleven are right and two are wrong where the number belongs to the product name.
