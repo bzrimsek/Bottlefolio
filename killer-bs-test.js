@@ -205,6 +205,119 @@ eq('zero shows nothing', L.premiumText(0), null);
 eq('wee beastie reads as under retail',
   /under retail/.test(L.premiumText(L.premium(53.99, 30))), true);
 
+sec('what it costs to replace');
+// THE THIRD PRICE IS AN OBSERVATION, so it carries a date and an undated
+// figure is never counted. 32 library rows held a `sec` with no stamp when
+// this shipped: claiming any of them as today's price is the one way an
+// insurance number can lie, and the conservative direction is to decline it.
+const DAY = 86400000;
+const NOW = Date.parse('2026-12-23T12:00:00Z');
+eq('a figure seen today is current',
+  L.secFresh({ sec: 180, secAt: NOW - 2 * DAY }, NOW), true);
+eq('a figure at the edge of the window still counts',
+  L.secFresh({ sec: 180, secAt: NOW - L.SEC_STALE_DAYS * DAY }, NOW), true);
+eq('a figure past the window has gone stale',
+  L.secFresh({ sec: 180, secAt: NOW - (L.SEC_STALE_DAYS + 1) * DAY }, NOW),
+  false);
+eq('an UNDATED figure is never current',
+  L.secFresh({ sec: 180 }, NOW), false);
+eq('no figure is not a fresh one', L.secFresh({ secAt: NOW }, NOW), false);
+eq('nothing at all answers no', L.secFresh(null, NOW), false);
+
+// ONE DOOR, so a bottle page, a shelf total and an export cannot each
+// decide. An allocated bottle's replacement cost IS what a shop asks.
+eq('a shop price seen recently is the replacement cost',
+  L.replacementCost({ msrp: 40, sec: 180, secAt: NOW - DAY }, NOW).amount, 180);
+eq('and it says where it came from',
+  L.replacementCost({ msrp: 40, sec: 180, secAt: NOW - DAY }, NOW).from, 'seen');
+eq('a stale shop price falls back to the maker',
+  L.replacementCost({ msrp: 40, sec: 180,
+    secAt: NOW - 400 * DAY }, NOW).amount, 40);
+eq('and says so, rather than claiming a shop was seen',
+  L.replacementCost({ msrp: 40, sec: 180,
+    secAt: NOW - 400 * DAY }, NOW).from, 'list');
+eq('with no observation at all the maker answers',
+  L.replacementCost({ msrp: 40 }, NOW).from, 'list');
+eq('a bottling nobody has priced answers nothing',
+  L.replacementCost({ name: 'Unpriced' }, NOW), null);
+// THE STAMP MOVES ONLY WHEN THE FIGURE DOES. Re-stamping on every save
+// would make a figure typed a year ago read as today's after any unrelated
+// edit, which is the whole of what the date is for.
+const OLD = NOW - 300 * DAY;
+eq('an unchanged figure keeps the stamp it had',
+  L.secStamp(180, { sec: 180, secAt: OLD }, NOW), OLD);
+eq('a changed figure takes a new stamp',
+  L.secStamp(200, { sec: 180, secAt: OLD }, NOW), NOW);
+eq('a figure arriving where there was none is stamped now',
+  L.secStamp(180, null, NOW), NOW);
+eq('an undated figure left alone is dated when it is next saved',
+  L.secStamp(180, { sec: 180 }, NOW), NOW);
+eq('clearing the figure clears the stamp',
+  L.secStamp(null, { sec: 180, secAt: OLD }, NOW), null);
+eq('and a zero is not a price', L.secStamp(0, { sec: 180, secAt: OLD }, NOW),
+  null);
+
+// THE POPULATION TRAVELS WITH THE TOTAL (13d): a figure built from the
+// maker's price on most rows is not a market valuation, and a screen that
+// prints it without saying what it rests on invites it to be read as one.
+const RCAT = {
+  seenOne: { k: 'seenOne', name: 'Seen', msrp: 40, sec: 180, secAt: NOW - DAY },
+  listOne: { k: 'listOne', name: 'Listed', msrp: 60 },
+  staleOne: { k: 'staleOne', name: 'Stale', msrp: 25, sec: 900,
+              secAt: NOW - 400 * DAY },
+  blankOne: { k: 'blankOne', name: 'Unpriced' }
+};
+const ROWN = { seenOne: 2, listOne: 1, staleOne: 1, blankOne: 3 };
+const RSUM = L.shelfReplacement(Object.keys(RCAT), RCAT, ROWN, NOW);
+// 180x2 seen, 60 listed, 25 listed (the stale figure is refused), and the
+// unpriced three add nothing however many of them there are.
+eq('the total counts every bottle, not every bottling', RSUM.amount, 445);
+eq('two rows rest on a real observation', RSUM.seen, 1);
+eq('two rest on the maker and say so', RSUM.listed, 2);
+eq('and one is simply not priced', RSUM.unknown, 1);
+eq('a bottling nobody owns is not in the total',
+  L.shelfReplacement(['seenOne'], RCAT, {}, NOW).amount, 0);
+eq('no shelf totals nothing', L.shelfReplacement(null, RCAT, ROWN, NOW).amount,
+  0);
+
+// AND THE LINE SAYS WHICH NUMBER IT IS. With no observation the replacement
+// total and the list total are the SAME number, so printing both would be
+// printing one figure twice - the line reads "at list" until a shop has
+// actually been seen.
+const bottlesR = [{ id: 'b1', k: 'listOne', status: 'open' }];
+const lineList = L.shelfSummaryLine(
+  L.shelfSummary(['listOne'], RCAT, bottlesR, { listOne: 1 }, NOW));
+eq('with nothing observed the line says at list',
+  /at list/.test(lineList), true);
+eq('and does not claim a replacement cost',
+  /to replace/.test(lineList), false);
+const bottlesS = [{ id: 'b2', k: 'seenOne', status: 'open' }];
+const lineSeen = L.shelfSummaryLine(
+  L.shelfSummary(['seenOne'], RCAT, bottlesS, { seenOne: 1 }, NOW));
+eq('once a shop has been seen the line says to replace',
+  /to replace/.test(lineSeen), true);
+eq('and stops saying at list, which would be the same number twice',
+  /at list/.test(lineSeen), false);
+eq('the figure on the line is the replacement one',
+  /\$180/.test(lineSeen), true);
+
+// AND BOTH WRITERS STAMP, which is where this number lives or dies: a
+// figure with no date is never counted, so a writer that forgets the stamp
+// writes a price the app will always refuse.
+const normd = L.normalizeProduct({ name: 'Blanton\u2019s Single Barrel',
+  k: 'blantons', sec: 180, msrp: 65, proof: 93, _catalog: {} });
+eq('a typed market price is dated', normd.secAt > 0, true);
+eq('and the dated figure is then current', L.secFresh(normd), true);
+eq('a product with no market price carries no stamp',
+  L.normalizeProduct({ name: 'Plain', k: 'plain', msrp: 40,
+    _catalog: {} }).secAt, null);
+// The import alias list already accepted 'market'; 'market price' is what
+// the export now writes, so a round trip has to come back.
+const imp = L.prepareImport([['name', 'market price'],
+  ['Blanton\u2019s Single Barrel', '180']], {}, false);
+eq('an imported market price is read', imp.rows[0].sec, 180);
+eq('and is dated at the moment it arrived', imp.rows[0].secAt > 0, true);
+
 sec('shelf facets');
 // Every facet is an independent AND gate; an empty list turns it off.
 const facetCat = {
@@ -17076,8 +17189,9 @@ sec('\u00a7223 what the shelf adds up to');
 
   eq('an empty shelf totals nothing',
     L.shelfSummary([], catalog, bottles, own),
-    { bottles: 0, open: 0, sealed: 0, worth: 0, priced: 0, spent: 0,
-      showSpent: false });
+    { bottles: 0, open: 0, sealed: 0, worth: 0,
+      replace: { amount: 0, seen: 0, listed: 0, unknown: 0 },
+      priced: 0, spent: 0, showSpent: false });
 
   /* AND WHETHER IT IS BARE, which is a different question from empty: the
      wishlist is the one view with rows and no bottle behind them, so a shelf

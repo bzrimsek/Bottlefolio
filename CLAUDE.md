@@ -260,9 +260,9 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,362 assertions
+node killer-bs-test.js    # 10,396 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
-node consistency.js       # 188 wiring checks, incl. rules copied twice
+node consistency.js       # 189 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
 node answers.js           # what the answers SAY, on BZ's real shelf
 node shots.js             # every screen at 390px, photographed AND measured
@@ -5186,11 +5186,24 @@ category, and nothing said so.
   States claim, which has no parent, or a house placed in the parent itself.
   It makes every scotch and every irish unfalsifiable. A scotch whose house
   sits in Australia is the case that discriminates, and nothing had asked it.
-- **THE REGISTRY'S BELGIAN HALF IS NOISE and is worth knowing about**: 289 of
-  its rows, the second largest bucket, are things like **Delhaize**, a
-  supermarket chain, and Agra and Anglo-Belge. Harmless today, since no
-  library house matches one, and a reason not to trust a count off that table
-  without reading it.
+- **AND THE REGISTRY'S BELGIAN HALF IS NOT A BAD QUERY, which was asserted
+  here before it was measured.** 289 of its rows are Belgian, its second
+  largest bucket, including **Delhaize**, a supermarket chain - so this paper
+  said the SPARQL was wrong and that it should be fixed. It is not.
+  `wd:Q1251750` is *distillery*, and **271 of 400** sampled Belgian rows carry
+  `P31 = distillery` directly: Belgium has a large catalogued history of
+  jenever distilling, and Delhaize is tagged both supermarket chain and
+  distillery because it once distilled. The rest are breweries, malt houses
+  and heritage buildings that really do hold a still.
+- **AND THEY COST NOTHING, measured rather than assumed.** Of the **400**
+  library houses the registry places, every one lands in a plausible country -
+  190 United Kingdom, 154 United States, 27 Ireland, and the single unusual
+  one is **Milk & Honey Distillery in Israel**, which is correct. Not one
+  Belgian row places a library house. **Narrowing the query would be the real
+  fault**: only **2** of those Belgian rows are tagged *whisky distillery*, so
+  filtering on that would take the table apart to remove rows that match
+  nothing. The noise is 289 unmatched rows in a cache, and the thing to do
+  about it is nothing.
 
 **AND THERE IS ONLY ONE JACK 7** (*"there is only one jack 7"*). The pair this
 work started from was never a naming question: `Jack Daniel's Old No. 7` and
@@ -5509,6 +5522,77 @@ said *"A buddy has it, so one can be got."* two lines under *"Nik has this
 - **BOTH CALL SITES ARE SCREEN CODE WHERE NO ASSERTION REACHES**, the tenth
   build running. `consistency.js` holds all three claims and each mutant
   reports in the fault's own words.
+
+**THREE PRICES, AND ALL THREE WERE ALREADY IN THE CODE** (2026-12-23, *"i
+think i want to position this app for those who consume the spirits, not
+those who resell and flip… value is mostly an insurance thing for
+replacement cost"*, then *"then there are 3 prices, msrp, what I paid, and
+market price"*, then *"what shops list it at today"*). His own shelf had
+already made the positioning argument: **362 of 377 owned bottles are open**,
+**0 of 359 bottlings have nothing open**, and the do-not-open lock — the
+one feature built for holding a bottle back — is used **0 times**.
+
+- **AND I TOLD HIM `msrp` WAS THE ONLY MONEY FIELD, WHICH WAS WRONG.** My
+  field scan matched `/price|cost|msrp|street|retail|value|paid/` and `sec`
+  does not look like a price, so it reported "msrp only" over a field
+  carried by **32 rows**. All three prices existed: `msrp` on 668 of 846
+  rows, `paid` on **330 of his 393 bottles** — which this paper said was
+  "recorded nowhere" — and `sec` on 32, with `L.premium` already
+  computing the ratio and an App use term already calling it *"the honest
+  version of an allocation label"*. **Name a field by what it holds, or the
+  next scan for it misses it.**
+- **THE THREE ARE THREE DIFFERENT KINDS OF THING, which is what settles
+  where each lives.** `msrp` is a FACT about a bottling and does not age, so
+  it is library canon. `paid` is a fact about THIS BOTTLE — he holds 18
+  bottlings more than once, up to four of one, bought at different prices —
+  so it is on the instance. **The market price is an OBSERVATION**, and an
+  observation with no date cannot answer "what does this cost now": one from
+  last spring is not today's replacement cost. So `secAt` travels with it and
+  `L.SEC_STALE_DAYS` is 90.
+- **AN UNDATED FIGURE IS NEVER COUNTED**, which is the conservative
+  direction for a number somebody may hand to an insurer — so all 32
+  existing rows go cold until they are next saved. **And the clause that
+  says so is belt and braces**: `Number(undefined)` is NaN and `NaN <= 90`
+  is false, so the arithmetic already refuses it and the mutant that drops
+  the clause does NOT fire. The realistic mistake is a sensible-looking
+  default, `Number(r.secAt) || Date.now()`, which makes every undated figure
+  read as today's price — that mutant fires. A mutant that will not fire
+  is either wrong or standing on a bug, and this one was wrong.
+- **THE STAMP MOVES ONLY WHEN THE FIGURE DOES.** `L.secStamp` carries the
+  old stamp through an unchanged value, because re-stamping on every save
+  would make a figure typed a year ago read as today's after any unrelated
+  edit — the one way this number can lie. Both writers ask it, the Edit
+  details form and the CSV import, rather than each dating in its own way
+  (30d).
+- **AND THE TWO CELLS ON THE BOTTLE PAGE HAD TO REST ON ONE PIECE OF
+  EVIDENCE.** The premium was read off `p.sec` whatever its age, so a figure
+  the replacement door had just declined to count as current would still
+  print a premium beside it — one screen disagreeing with itself about one
+  number, the `agree.js` fault inside a single grid. The ratio is gated on
+  `L.secFresh` now, which blanks it on those 32 rows, correctly.
+- **THE REPLACEMENT CELL DRAWS ONLY WHERE A SHOP WAS SEEN**, and the shelf
+  total reads *to replace* rather than *at list* only then, for the same
+  reason: with no observation the door answers the maker's price, so the two
+  figures ARE the same number and printing both is printing one twice.
+- **THE LABEL FOLLOWED THE MEANING.** "Secondary" is what a bottle trades
+  for between people, which is the flipper's figure; the field holds what a
+  shop asks today. **Market price** on the form, on the export header and in
+  `L.FIELD_WORDS`, and the import alias list — which already accepted
+  *market* and *market value* — gained *market price* so a round trip
+  comes back.
+- **AND TWO DOORS WERE BUILT AHEAD OF THEIR CALLER AND DELETED.**
+  `replaceSay` and `secFromListings` were written to fill the figure
+  from the listing search, and the check that fails an L function tested but
+  never wired caught both — correctly, because **the listing search never
+  asks about a bottle you own**. Every candidate on that path is a gap
+  filler and unowned by construction, so there is no capture point today;
+  filling is the data-update job and the doors come back with it. A door
+  with no caller is dead code wearing a feature's name.
+- **BOTH ENGINE WRITERS ARE ASSERTED AND THE SCREEN ONE IS GUARDED.**
+  `L.normalizeProduct` and `L.prepareImport` are engine, so the suite
+  reaches their call sites; `bottleFacts` is screen code (rule 30), so
+  `consistency.js` holds all three of its claims — 188 checks became
+  **189** — and each mutant reports in the fault's own words.
 
 ---
 

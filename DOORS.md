@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1399 |
+| functions | 1403 |
 | tables | 294 |
-| carrying a stated purpose | 1636 |
+| carrying a stated purpose | 1640 |
 
 ## Tables
 
@@ -1390,6 +1390,7 @@ QUESTION, not the name you were going to use.
 - **`L.rememberBuddies`** — _no comment above it_
 - **`L.rememberRead`** — Keeps a photographed read, with enough of what was seen to put it back
 - **`L.removePour`** — Takes a pour out of a flight and relabels the letters.
+- **`L.replacementCost`** — WHAT IT WOULD COST TO PUT THIS BOTTLE BACK ON THE SHELF, through one door
 - **`L.repoint`** — POINTING BOTTLES AT ANOTHER PRODUCT
 - **`L.reservedIn`** — Why a value cannot mean what its field says it means.
 - **`L.reservedWord`** — Whether a word already means something to the app, so it cannot be
@@ -1456,7 +1457,9 @@ QUESTION, not the name you were going to use.
 - **`L.searchLibrary`** — lot into a list first.
 - **`L.searchReference`** — The reference searched across every group at once.
 - **`L.searchText`** — WHAT IDENTIFIES A BOTTLE, as against what it tastes of
+- **`L.secFresh`** — Whether the observed price still answers for today
 - **`L.secondSay`** — Sealed, because the rule is one open and the rest sealed - the rule
+- **`L.secStamp`** — KEEPING THE STAMP HONEST ACROSS AN EDIT, which is the one way this number
 - **`L.seedFromText`** — A TYPED NAME IS ENOUGH (BZ, 2026-09-20
 - **`L.seedOwned`** — _no comment above it_
 - **`L.seenRange`** — WHAT THE SEARCH SAW IT SELLING FOR
@@ -1505,6 +1508,7 @@ QUESTION, not the name you were going to use.
 - **`L.shelfPortrait`** — The whole portrait of a shelf
 - **`L.shelfProduct`** — A product built for a shelf key the catalogue does not hold, taking
 - **`L.shelfReadSay`** — What a photographed shelf came back with, in one line.
+- **`L.shelfReplacement`** — WHAT THE SHELF WOULD COST TO REPLACE, with the population beside it (13d).
 - **`L.shelfSeen`** — A photographed shelf read against your own
 - **`L.shelfSet`** — what says something about taste.
 - **`L.shelfSort`** — The shelf in the order one sort asks for.

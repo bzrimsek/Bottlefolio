@@ -1484,7 +1484,11 @@ Built, measured or abandoned. Kept as a list rather than as pages, because the r
 - 2c. Where the missing tasting notes could come from
 - 2c-ii. Pour Picks
 - 2c-iii. Probe, then run the whole shelf
-- 2d. Whiskybase via parse.bot
+- 2d. Whiskybase via parse.bot — closed 2026-12-22. They refused API
+  access because the app overlaps their product, so scraping them is off
+  the table twice over: BZ's own standing rule is facts only and never a
+  retailer or catalogue site scraped, and the site 403s non-browsers
+  behind Cloudflare anyway. See MONETIZATION.md, "Whiskybase as canon".
 - 3. Old Elk Infinity Blend — closed
 - 4. The 138 bottles with no tasting notes
 - 5. Wishlist, and what is missing from the shelf

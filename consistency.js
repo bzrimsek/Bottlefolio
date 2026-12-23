@@ -5007,6 +5007,39 @@ check('no fixed svg id is emitted by a repeated drawing',
   check('a control that cannot act says so before it is pressed', said);
 }
 
+/* THE THREE PRICES, AND THE TWO CELLS THAT MUST REST ON ONE PIECE OF
+   EVIDENCE. The premium was read off `p.sec` whatever its age, so a figure
+   the replacement door has just declined to count as current would still
+   print a premium beside it - one screen disagreeing with itself about one
+   number, which is the agree.js fault inside a single grid. And the
+   replacement cell is the whole point of the build: the engine can answer
+   perfectly and the page never ask. Screen code, so no assertion reaches
+   either (rule 30). */
+{
+  const said = [];
+  const body = fnBodies(src, /function (bottleFacts)\s*\(/).bottleFacts || '';
+  if (!body) {
+    said.push('bottleFacts is gone \u2014 this check has lost the screen '
+      + 'it guards');
+  } else {
+    if (!/L\.replacementCost\(/.test(body)) {
+      said.push('the bottle page never asks L.replacementCost \u2014 what '
+        + 'it would cost to put this bottle back is the number the shelf '
+        + 'is positioned on and the page does not print it');
+    }
+    if (!/'To replace'/.test(body)) {
+      said.push('the bottle page draws no To replace cell \u2014 a missing '
+        + 'control is not a bad mark, and every layout check passes over it');
+    }
+    if (!/L\.premium\([^)]*L\.secFresh\(/.test(body)) {
+      said.push('the premium is not gated on L.secFresh \u2014 a market '
+        + 'price too old to answer "what does this cost now" still prints a '
+        + 'premium, beside a replacement cell that has just refused it');
+    }
+  }
+  check('the bottle page prices rest on one piece of evidence', said);
+}
+
 /* THE CHECKS READ lookup.gs AND THE GATE DEPLOYS Code.gs, SO THEY MUST BE
  * THE SAME FILE.
  *

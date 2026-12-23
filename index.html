@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.32  Build 2026-12-22 09:37 AM ET
+     Version : v2.11.33  Build 2026-12-23 10:00 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.33  2026-12-23  Three prices, and all three were already in the code.
 // v2.11.32  2026-12-22  The library audit takes a brand registry and a house table, and neither screen passed both.
 // v2.11.31  2026-12-22  The library scan had three ways to find a duplicate and a bourbon with no age statement could reach none of them.
 // v2.11.30  2026-12-21  Four Woodford Derby years each sat in the library queue asking whether they were the one generic Derby entry, and merging them would have collapsed…
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.26  2026-12-21  A suggestion row said one thing twice and another thing three times.
 // v2.11.25  2026-12-21  A buddy card looks like one target and only its top third was one.
 // v2.11.24  2026-12-21  The gap modal offers every rung on a spoke and only the rungs the shelf falls short on could ever be answered.
-// v2.11.23  2026-12-21  When the search comes back empty, the service's own account of why now reaches the screen.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4425,8 +4425,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.32';
-const BUILD_TIME  = '2026-12-22 09:37 AM ET';
+const APP_VERSION = '2.11.33';
+const BUILD_TIME  = '2026-12-23 10:00 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -4924,7 +4924,7 @@ L.shelfBare = function (bottles, filters) {
 
 /* What the shelf adds up to, as NUMBERS, so the harness can test them; the
    screen only arranges them (rule 30). */
-L.shelfSummary = function (keys, catalog, bottles, own) {
+L.shelfSummary = function (keys, catalog, bottles, own, now) {
   const ks = keys || [];
   const mine = ks.reduce((acc, k) => acc.concat(L.myBottles(k, bottles)), []);
   const open = mine.filter(L.isOpen).length;
@@ -4939,6 +4939,7 @@ L.shelfSummary = function (keys, catalog, bottles, own) {
     open: open,
     sealed: mine.length - open,
     worth: worth,
+    replace: L.shelfReplacement(ks, catalog, own, now),
     priced: priced.length,
     spent: spent,
     // Whether the paid total is worth showing at all.
@@ -4954,7 +4955,10 @@ L.shelfSummaryLine = function (sum) {
     sum.bottles + (sum.bottles === 1 ? ' bottle' : ' bottles'),
     sum.open + ' open',
     sum.sealed ? sum.sealed + ' sealed' : null,
-    sum.worth ? '$' + Math.round(sum.worth).toLocaleString() + ' at list' : null,
+    (sum.replace && sum.replace.seen)
+      ? '$' + Math.round(sum.replace.amount).toLocaleString() + ' to replace'
+      : (sum.worth
+        ? '$' + Math.round(sum.worth).toLocaleString() + ' at list' : null),
     sum.showSpent ? '$' + sum.spent.toLocaleString() + ' paid' : null
   ].filter(Boolean).join('  ·  ');
 };
@@ -5591,6 +5595,78 @@ L.premiumText = function (r) {
 L.premium = function (msrp, secondary) {
   if (!msrp || !secondary || msrp <= 0 || secondary <= 0) return null;
   return Math.round((secondary / msrp) * 100) / 100;
+};
+
+/* THE THIRD PRICE IS AN OBSERVATION RATHER THAN A FACT ("then there are 3
+   prices, msrp, what I paid, and market price", then "what shops list it at
+   today"). All three were already in the code and only two were looked
+   after: `msrp` is what the maker asks and does not age; `paid` is on the
+   BOTTLE, because two bottles of one whisky bought a year apart cost
+   different money; `sec` is what it costs to buy one now - and a figure with
+   no date cannot answer "now", since one from last spring is not today's
+   replacement cost. So a stamp travels with it, and an undated figure is
+   never counted, which is the conservative direction for a number somebody
+   may hand to an insurer. */
+L.SEC_STALE_DAYS = 90;
+
+/* Whether the observed price still answers for today. The `!at` clause is
+   belt and braces and says so: Number(undefined) is NaN and NaN <= anything
+   is false, so the arithmetic below already refuses an undated figure, and
+   a mutant that drops this clause does not fire. The realistic mistake is a
+   sensible-looking default - `Number(r.secAt) || Date.now()` - which makes
+   every undated figure read as today's price, and that mutant does. */
+L.secFresh = function (p, now) {
+  const r = p || {};
+  const at = Number(r.secAt);
+  if (!(Number(r.sec) > 0) || !at) return false;
+  return Math.floor(((now || Date.now()) - at) / 86400000) <= L.SEC_STALE_DAYS;
+};
+
+/* WHAT IT WOULD COST TO PUT THIS BOTTLE BACK ON THE SHELF, through one door
+   so a bottle page, a shelf total and an export cannot each decide. A fresh
+   observation beats the maker's price, because an allocated bottle's
+   replacement cost IS what a shop asks; with no observation the maker's
+   price is the honest answer and the caller is told which it got. */
+L.replacementCost = function (p, now) {
+  const r = p || {};
+  if (L.secFresh(r, now)) {
+    return { amount: Number(r.sec), from: 'seen', at: Number(r.secAt) };
+  }
+  if (Number(r.msrp) > 0) {
+    return { amount: Number(r.msrp), from: 'list', at: null };
+  }
+  return null;
+};
+
+
+/* KEEPING THE STAMP HONEST ACROSS AN EDIT, which is the one way this number
+   can lie: re-stamping on every save would make a figure typed a year ago
+   read as today's price after any unrelated edit. The stamp moves only when
+   the figure does. */
+L.secStamp = function (sec, was, now) {
+  if (!(Number(sec) > 0)) return null;
+  const old = was || {};
+  if (Number(old.sec) === Number(sec) && Number(old.secAt) > 0) {
+    return Number(old.secAt);
+  }
+  return now || Date.now();
+};
+
+/* WHAT THE SHELF WOULD COST TO REPLACE, with the population beside it (13d).
+   A total built from the maker's price on most rows is not a market
+   valuation, and a figure printed without saying what it rests on invites
+   it to be read as one. */
+L.shelfReplacement = function (keys, catalog, own, now) {
+  const out = { amount: 0, seen: 0, listed: 0, unknown: 0 };
+  (keys || []).forEach(k => {
+    const n = (own || {})[k] || 0;
+    if (!n) return;
+    const r = L.replacementCost((catalog || {})[k], now);
+    if (!r) { out.unknown += 1; return; }
+    out.amount += r.amount * n;
+    if (r.from === 'seen') out.seen += 1; else out.listed += 1;
+  });
+  return out;
 };
 
 // Exits are not all the same event: a drain pour is an opinion; a gift
@@ -7272,7 +7348,8 @@ L.IMPORT_ALIASES = {
   sub:   ['category', 'type', 'subcategory', 'sub', 'style', 'spirit type'],
   age:   ['age', 'age statement', 'years', 'age (years)'],
   msrp:  ['msrp', 'price', 'retail', 'retail price', 'srp', 'value'],
-  sec:   ['secondary', 'secondary price', 'market', 'market value'],
+  sec:   ['secondary', 'secondary price', 'market', 'market value',
+          'market price'],
   paid:  ['paid', 'purchase price', 'cost', 'i paid'],
   fin:   ['finish', 'cask', 'cask finish', 'finished in', 'wood'],
   size:  ['size', 'volume', 'ml', 'bottle size'],
@@ -7490,6 +7567,7 @@ L.prepareImport = function (rows, catalog, canLookUp) {
     };
     row.age = num('age'); row.msrp = num('msrp');
     row.sec = num('sec'); row.paid = num('paid');
+    row.secAt = L.secStamp(row.sec, null, null);
     row.size = num('size') || 750;
     row.fin = get(r, 'fin') || null;
     row.notes = get(r, 'notes') || null;
@@ -12117,7 +12195,7 @@ L.REFERENCE = [
   { term: 'Allocation',
     def: 'A bottle a distributor releases in limited numbers to each shop, so the shop decides who gets one. It is a supply decision rather than a quality one, and it is why a $50 bottle can be impossible to buy while a $400 one sits on the shelf.' },
   { term: 'Secondary market',
-    def: 'What a bottle sells for between people rather than in a shop. Legal in some places and not in others, and it is the number that decides whether an allocated bottle is worth chasing \u2014 it is also what this app means by premium.' },
+    def: 'What a bottle sells for between people rather than in a shop. Legal in some places and not in others, and it is the number that decides whether an allocated bottle is worth chasing. It is NOT what this app records: the market price here is what a shop asks today, because replacing a bottle you drank means buying one, not trading for one.' },
   { term: 'Travel retail',
     def: 'Airport bottlings, often exclusive to it and often carrying a name that appears nowhere else. Sometimes a genuinely different whisky and sometimes the standard one in a different box, which is why the age statement and the strength are worth reading twice.' },
  ]},
@@ -12133,7 +12211,9 @@ L.REFERENCE = [
   { term: 'Ohio retail',
     def: 'The rarity label imported from Only Drams. It measures how hard a bottle is to buy at US retail, not how scarce it is \u2014 it calls a $484 Feis Ile bottling common and a $50 Weller a unicorn.' },
   { term: 'Premium',
-    def: 'Secondary price divided by MSRP. The honest version of an allocation label, computed from your own numbers where a secondary price exists.' },
+    def: 'Market price divided by MSRP \u2014 what a shop asks over what the maker does. The honest version of an allocation label, computed from your own numbers. It reads only from a market price seen in the last 90 days, because a figure that has gone stale cannot say what a bottle costs now.' },
+  { term: 'To replace',
+    def: 'What it would cost to put a bottle back on your shelf: the market price where one has been seen recently, and the maker\u2019s price otherwise. This is a consumption app rather than a trading one, so the figure is an insurance number \u2014 replacement cost \u2014 and not a valuation of a collection. The shelf total says it rests on real observations by reading <b>to replace<\/b> rather than <b>at list<\/b>.' },
   { term: 'Stocking',
     def: 'You buy a backup of anything you want to keep having. So any whiskey you own more than one of has exactly one open and the rest sealed, and a single bottle is always open.' }
  ]},
@@ -19338,6 +19418,10 @@ L.normalizeProduct = function (f) {
   /* A house typed or read differently from the one the shelf already uses
      forks it, because only the raw string groups (as in labelTake). */
   if (p.dist && f._catalog) p.dist = L.snapHouse(p.dist, f._catalog);
+  /* WHEN THE OBSERVED PRICE WAS SEEN. Stamping on every save would make a
+     figure typed a year ago read as today's after any unrelated edit, so
+     L.secStamp carries the old stamp through an unchanged figure. */
+  p.secAt = L.secStamp(p.sec, (f._catalog || {})[p.k], null);
   /* HIS ALONE. A bottle he blended himself is not a bottle the library has
      not heard of yet, and the difference cannot be inferred - every private
      product looks like the second until the library catches up, which is how
@@ -19456,7 +19540,7 @@ L.FIELD_WORDS = {
   tn: 'tasting notes', tnSrc: 'where the notes came from',
   tnFrom: 'who wrote the notes',
   dist: 'distillery', proof: 'proof', sub: 'category', style: 'style',
-  size: 'bottle size', msrp: 'price', sec: 'secondary price',
+  size: 'bottle size', msrp: 'price', sec: 'market price',
   age: 'age', fin: 'finish', finc: 'finishing cask', wine: 'wine cask',
   alloc: 'allocation', scar: 'how scarce', obsc: 'how well known',
   prem: 'premium', notes: 'notes', mash: 'mash bill',
@@ -25855,7 +25939,7 @@ L.isProductCode = function (text) {
 L.EXPORT_COLS = [
   'Name', 'Distillery', 'Region', 'Type', 'Style', 'Age', 'Proof', 'ABV',
   'Size (ml)', 'Cask', 'Mash bill', 'Grains', 'Peat ppm', 'MSRP',
-  'Secondary', 'Paid',
+  'Market price', 'Paid',
   'Status', 'Favorite', 'Barcode', 'Recognition', 'Release', 'Ohio retail',
   'Nose', 'Palate', 'Finish', 'Notes',
   /* EVERYTHING ELSE THE APP STORES (BZ, 2026-09-17, for the Google Sheet),
@@ -48715,7 +48799,12 @@ function bottleFacts(h, p) {
      puts the six facts a typical bottling states into two rows of three,
      and the cask and the grain read better after the short facts anyway:
      both are tags plus a printed sentence rather than a word in a box. */
-  const prem = L.premium(p.msrp, p.sec);
+  /* BOTH CELLS REST ON THE SAME EVIDENCE. The ratio was read off `p.sec`
+     whatever its age, so a figure the replacement door has just declined to
+     count as current would still have printed a premium beside it - one
+     screen disagreeing with itself about one number. */
+  const repl = L.replacementCost(p);
+  const prem = L.premium(p.msrp, L.secFresh(p) ? p.sec : null);
   factGrid(h, [
     [typeTxt ? 'Type' : 'Color', typeTxt, colourMark(p)],
     ['Proof', p.proof],
@@ -48724,8 +48813,13 @@ function bottleFacts(h, p) {
     ['Recognition', L.titleCase(p.obsc)],
     ['Release', L.titleCase(p.scar)],
     ['Ohio retail', L.titleCase(p.alloc)],
-    [prem && prem < 1 ? 'Secondary' : 'Premium', L.premiumText(prem)],
-    ['MSRP', p.msrp ? '$' + p.msrp : null]
+    [prem && prem < 1 ? 'Under list' : 'Premium', L.premiumText(prem)],
+    ['MSRP', p.msrp ? '$' + p.msrp : null],
+    /* WHAT IT WOULD COST TO PUT THIS ONE BACK, drawn only where a shop was
+       actually seen: with no observation the door answers the maker's price,
+       and a cell repeating the MSRP beside the MSRP is one number twice. */
+    ['To replace', repl && repl.from === 'seen'
+      ? '$' + Math.round(repl.amount).toLocaleString() : null]
   ]);
 
   caskBlock(h, p);
@@ -69334,7 +69428,8 @@ function bottleFactRows(p) {
     { placeholder: 'e.g. 75% corn, 21% rye, 4% malted barley' }));
   const two3 = el('div', 'two');
   two3.appendChild(fieldRow('MSRP', 'msrp', p.msrp, { type: 'number', step: '0.01' }));
-  two3.appendChild(fieldRow('Secondary', 'sec', p.sec, { type: 'number', step: '0.01' }));
+  two3.appendChild(fieldRow('Market price', 'sec', p.sec,
+    { type: 'number', step: '0.01' }));
   facts.appendChild(two3);
   /* Full width: three chips cannot fit a half column on a phone. */
   facts.appendChild(chipRow('Recognition', 'obsc', p.obsc || 'known',
@@ -75642,7 +75737,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.32</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.33</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
