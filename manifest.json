@@ -2,7 +2,7 @@
   "id": "killer-bs-bottle-tracker",
   "name": "Bottlefolio",
   "short_name": "Bottlefolio",
-  "description": "Know what you own. Know what you love. A living profile of your collection and your taste.",
+  "description": "Less about your shelf. More about yourself. A living profile of your collection and your taste.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

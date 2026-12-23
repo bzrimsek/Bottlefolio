@@ -5681,6 +5681,51 @@ guessing at a distinction that had already been discarded on arrival.
   breaks nothing — `enhanceDiff` takes what it needs from whatever comes
   back — so it is left as it is, recorded rather than quietly fixed.
 
+**THE APP ICON WAS PAINTED IN THE RETIRED PALETTE, AND THE TAGLINE WAS THE
+OLD POSITIONING** (2026-12-23, *"fix the icon palette and I feel like we need
+to echo the tag line in the app itself"*). Found while building the Play
+feature graphic: `icon-512.png` grounds at **`#F2EDE3`** with ink
+**`#26211C`**, which were `--paper` and `--ink` BEFORE the repaint; the day
+values are `#E4E7E3` and `#151A17`. **The same fault `privacy.html` carried
+until 2026-12-12**, when every link on it measured 4.27:1 because nobody had
+repainted the page — and the icon is worse placed, because it is what a
+store reviewer and every installed phone sees.
+
+- **IT REMAPS ALONG THE LUMINANCE RAMP, NOT BY SWAPPING TWO COLOURS.** The
+  glass is drawn with mid-tones, so a two-colour substitution flattens every
+  shade between the ink and the ground into one end or the other. Each
+  pixel's position between the OLD pair is measured and placed at the same
+  position between the NEW pair, so the drawing is untouched and only its two
+  ends move. `recolor-icons.js` keeps the job, and writes alongside as
+  `_new-*.png` unless given `--replace`.
+- **AND ALPHA IS CARRIED THROUGH, WHICH IS WHAT KEEPS `mark.png` WORKING.**
+  That file is a SILHOUETTE used as a CSS mask (`-webkit-mask:url(./mark.png)`)
+  where only the alpha channel is read and the colour comes from a token, so
+  a recolour that touched alpha would have changed every masked mark in the
+  app. It writes RGB only.
+- **ALL FOUR ICONS AND THE MARK, measured before and after**: ground
+  `#f2ede3` → `#e4e7e3`, ink `#26211c` → `#151a17`, confirmed by
+  sampling the written files rather than by trusting the arithmetic.
+
+**AND THE TAGLINE ECHOES THE MARKETING LINE NOW, IN FOUR PLACES.** *"Know
+what you own. Know what you love."* was inventory-first — the positioning
+the app moved away from the same morning, when the shelf measured 362 of 377
+owned bottles OPEN. It is **"Less about your shelf. More about yourself."**
+in the Home masthead (which is the card with the mark, the name and the
+version), the welcome card's heading, the App use entry that opens with it,
+and `manifest.json`'s description, which is what an install and a store
+listing read.
+
+- **AND THE PARAGRAPH UNDER THE HEADING HAD TO MOVE WITH IT.** It ended
+  *"not just what you have, but what it says about you"*, which IS the new
+  heading said longer, and `shelf` would have appeared three times in four
+  lines. It pays the line off with mechanism instead. A swap that leaves the
+  sentence beneath restating the new line is the stutter `screens.js` checks
+  for on a first run, written in by hand.
+- **THE LINE IS PUNCTUATED TWO WAYS ON PURPOSE** and `MARKETING.md` says so:
+  split into two sentences as a cold open, whole with `and` in the
+  80-character short description. Both are BZ's. Do not make them match.
+
 ---
 
 ## Files worth knowing

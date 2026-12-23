@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.34  Build 2026-12-23 11:25 AM ET
+     Version : v2.11.35  Build 2026-12-23 12:59 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.35  2026-12-23  The app icon is repainted onto the current palette, and the tagline echoes the marketing line.
 // v2.11.34  2026-12-23  The service hands back two prices instead of one, and the nightly job keeps them.
 // v2.11.33  2026-12-23  Three prices, and all three were already in the code.
 // v2.11.32  2026-12-22  The library audit takes a brand registry and a house table, and neither screen passed both.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.28  2026-12-21  The offers queue had stopped moving: 54 of 56 offers were waiting for a person while the nightly intake reported nothing to work through.
 // v2.11.27  2026-12-21  Likely to like is a ladder in words now, from very likely down to little to go on, rather than the three verdicts it had.
 // v2.11.26  2026-12-21  A suggestion row said one thing twice and another thing three times.
-// v2.11.25  2026-12-21  A buddy card looks like one target and only its top third was one.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3844,7 +3844,7 @@ body.giftonly{padding:0}
          span was the second half of a two-part name; it carries the
          tagline now, which is what that slot was always shaped for. -->
     <div class="wm"><button type="button" class="brandhome brandword"
-            title="Home" aria-label="Home">Bottlefolio</button><span class="tagline">Know what you own. Know what you love.</span>
+            title="Home" aria-label="Home">Bottlefolio</button><span class="tagline">Less about your shelf. More about yourself.</span>
       <div class="hdr-sub" id="header-version"></div></div>
     <div class="actionrow" id="homeActions"></div>
     <span class="brandacts">
@@ -4425,8 +4425,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.34';
-const BUILD_TIME  = '2026-12-23 11:25 AM ET';
+const APP_VERSION = '2.11.35';
+const BUILD_TIME  = '2026-12-23 12:59 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -11419,7 +11419,7 @@ L.FEATURES = [
    note: 'The first thing to do, and what to do after it.',
    items: [
   { term: 'What Bottlefolio is', src: 'the short version',
-    def: 'Know what you own. Know what you love. It starts with the collector\u2019s shelf: add the bottles you own, and it builds a living profile of your collection and your taste. It goes beyond inventory \u2014 discover, taste, compare, share and grow. Track what you own, explore what you might want next, create tasting flights, record what you love, and see how your preferences move over time. The result is a portfolio of bottles AND experiences, which turns a shelf full of bottles into a picture of who you are as a collector and where your taste is taking you next. It is not just what you have; it is what your collection says about you.' },
+    def: 'Less about your shelf. More about yourself. It starts with the collector\u2019s shelf: add the bottles you own, and it builds a living profile of your collection and your taste. It goes beyond inventory \u2014 discover, taste, compare, share and grow. Track what you own, explore what you might want next, create tasting flights, record what you love, and see how your preferences move over time. The result is a portfolio of bottles AND experiences, which turns a shelf full of bottles into a picture of who you are as a collector and where your taste is taking you next. It is not just what you have; it is what your collection says about you.' },
   { term: 'Getting started', src: 'the first thing to do',
     def: 'Three ways in, drawn from one list so the welcome card on Home and the empty Shelf cannot disagree about them. Photograph your shelf reads what is standing there in one photo and lets you pick which finds to keep; it comes first because somebody in front of their bottles with nothing in the app either types every name or photographs them once. The bottle with a plus, top right of the Shelf, adds one: type a name and, if the library knows it, the proof, cask and tasting notes arrive with it. Settings › Shelf holds Import a shelf, for a CSV from Only Drams, your own spreadsheet or a backup. Sign in from Home first to keep the shelf on your account; anything added before signing in comes with you. Then log a pour from Taste, and use Shop once there are bottles to judge against.' },]},
 
@@ -51728,11 +51728,14 @@ function homeWelcome() {
   const w = el('div', 'sheet portrait');
   /* What this is, and what turns up once the shelf is filled: nobody types
      in a collection without knowing what they get back. */
-  w.appendChild(el('h3', null, 'Know what you own. Know what you love.'));
+  w.appendChild(el('h3', null, 'Less about your shelf. More about yourself.'));
+  /* THE PARAGRAPH PAYS THE HEADING OFF RATHER THAN RESTATING IT. It used to
+     end "not just what you have, but what it says about you", which IS the
+     heading said longer, and `shelf` appeared three times in four lines. */
   w.appendChild(el('div', 'portstory',
-    'Bottlefolio starts with your shelf. Add the bottles you own and it '
-    + 'builds a living profile of your shelf and your taste — not '
-    + 'just what you have, but what it says about you.'));
+    'Add the bottles you own and it reads them back: what you actually '
+    + 'reach for, what to pour tonight, and where your taste meets the '
+    + 'people you drink with.'));
   w.appendChild(el('div', 'sub',
     'Discover what to buy next, build flights, record what you love and '
     + 'watch your taste change. It all starts from your bottles. '
@@ -75851,7 +75854,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.34</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.35</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');
