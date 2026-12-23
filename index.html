@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.33  Build 2026-12-23 10:00 AM ET
+     Version : v2.11.34  Build 2026-12-23 11:25 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.34  2026-12-23  The service hands back two prices instead of one, and the nightly job keeps them.
 // v2.11.33  2026-12-23  Three prices, and all three were already in the code.
 // v2.11.32  2026-12-22  The library audit takes a brand registry and a house table, and neither screen passed both.
 // v2.11.31  2026-12-22  The library scan had three ways to find a duplicate and a bourbon with no age statement could reach none of them.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.27  2026-12-21  Likely to like is a ladder in words now, from very likely down to little to go on, rather than the three verdicts it had.
 // v2.11.26  2026-12-21  A suggestion row said one thing twice and another thing three times.
 // v2.11.25  2026-12-21  A buddy card looks like one target and only its top third was one.
-// v2.11.24  2026-12-21  The gap modal offers every rung on a spoke and only the rungs the shelf falls short on could ever be answered.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4425,8 +4425,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.33';
-const BUILD_TIME  = '2026-12-23 10:00 AM ET';
+const APP_VERSION = '2.11.34';
+const BUILD_TIME  = '2026-12-23 11:25 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -5650,6 +5650,74 @@ L.secStamp = function (sec, was, now) {
     return Number(old.secAt);
   }
   return now || Date.now();
+};
+
+/* WHAT TO RECORD FROM A SEARCH: the cheapest listing of an ordinary-sized
+   bottle, because replacing one means buying the cheapest you can find. The
+   matching, the sizing and the range are L.candStock's (30d) - this only
+   says which end of it is the price. */
+L.secFromListings = function (stock) {
+  const s = stock || {};
+  return (s.seen > 0 && Number(s.low) > 0) ? Number(s.low) : null;
+};
+
+/* AND AN msrp THAT IS ONE OF THE LISTINGS IS A SHOP'S PRICE WEARING THE
+   WRONG LABEL. The belt behind asking for the two separately: a model that
+   can only see shop prices tends to answer one anyway, and this library has
+   been wrong about exactly that - a shop's 79.99 written over a maker's 40.
+   Matched exactly rather than within a band, because a figure copied off a
+   listing is copied, not approximated, and an invented tolerance would
+   start refusing real maker's prices that a shop happens to sell near. */
+L.priceIsAListing = function (price, listings) {
+  if (!(Number(price) > 0)) return false;
+  return L.cleanListings(listings).some(r => Number(r.price) === Number(price));
+};
+
+/* WHICH ENTRIES ARE WORTH ASKING A SHOP ABOUT, which is not all of them.
+   Measured on the library: 533 of 829 entries are filed `standard`, and a
+   shop sells those at about the maker's price - so the msrp already IS the
+   replacement cost there and a lookup would buy a number the entry holds.
+   223 are `limited` or `exclusive`, which is where the two part company.
+   Missing OR stale, because a price that has gone cold is exactly as useless
+   as one that was never read, and L.secFresh is the one place that says
+   which (30d). */
+L.PRICE_ASK_SCARCITY = ['limited', 'exclusive'];
+
+L.priceDue = function (p, now) {
+  const r = p || {};
+  if (!L.isWhisky(r)) return false;
+  if (L.PRICE_ASK_SCARCITY.indexOf(r.scar) < 0) return false;
+  /* IT READS WHEN WE LAST ASKED, NOT WHEN WE LAST GOT AN ANSWER. A bottling
+     no shop lists answers nothing, writes no `sec`, and would be due again
+     the following night for ever - so the stamp that paces this is `secAsk`,
+     written whatever came back. The figure's own freshness is a separate
+     question and L.secFresh is where it lives: a price read 100 days ago is
+     both unusable AND due, which is one entry answering two questions
+     consistently rather than one question twice. */
+  const asked = Number(r.secAsk) || 0;
+  if (!asked) return true;
+  return Math.floor(((now || Date.now()) - asked) / 86400000)
+    >= L.SEC_STALE_DAYS;
+};
+
+/* HOW ONE NIGHT'S BUDGET IS SPLIT between finite work and recurring work.
+   Gap-filling SHRINKS - 277 entries due against a budget of 100 clears in
+   three nights - while a price refresh never finishes, because every figure
+   goes cold again inside L.SEC_STALE_DAYS. Gaps first with nothing held back
+   starves the refresh for as long as any gap exists, which on this library
+   is most nights. Either side may spend what the other leaves, so no lookup
+   in the budget is wasted. The share is a third because the steady state
+   needs far less - 219 entries on a 90-day clock is about two a night - so
+   it only binds while the first backfill runs. */
+L.PRICE_SHARE = 0.34;
+
+L.fillSplit = function (budget, gapsDue, pricesDue) {
+  const b = Math.max(0, Number(budget) || 0);
+  const g = Math.max(0, Number(gapsDue) || 0);
+  const p = Math.max(0, Number(pricesDue) || 0);
+  const held = Math.min(p, Math.floor(b * L.PRICE_SHARE));
+  const gaps = Math.min(g, b - held);
+  return { gaps: gaps, prices: Math.min(p, b - gaps) };
 };
 
 /* WHAT THE SHELF WOULD COST TO REPLACE, with the population beside it (13d).
@@ -7731,7 +7799,25 @@ L.parseLookup = function (raw, opts) {
   out.sub = sub && L.TYPES.indexOf(sub.toLowerCase()) >= 0 ? sub.toLowerCase() : null;
   out.style = str(raw.style, 40);
   out.age = num(raw.age, 1, 80);
-  out.msrp = num(L.priceFrom(raw.msrp || raw.price), 1, 100000);
+  /* THE MAKER'S PRICE AND A SHOP'S ARE TWO FIELDS, and this line used to
+     throw the distinction away: `raw.msrp || raw.price` meant a service that
+     could only see shop prices answered one anyway, with nothing downstream
+     able to tell which it had. From GS_BUILD 2.6.24 the service names them
+     apart, so `price` is no longer read as a maker's price - nothing in the
+     number itself says which it is. */
+  out.msrp = num(L.priceFrom(raw.msrp), 1, 100000);
+  if (L.priceIsAListing(out.msrp, raw.listings)) out.msrp = null;
+  /* AND WHAT SHOPS ASK, through the one door that matches, sizes and ranges
+     them - the same door the shop card already reports a search through
+     (30d). It carries the moment it was read, because a price with no date
+     cannot answer what a bottle costs now. */
+  /* MATCHED AGAINST THE NAME WE ASKED ABOUT, not the one the service echoed
+     back. The asked name is the authoritative one: an answer that omits it
+     would otherwise match no listing at all, and one that returns listings
+     for a different bottle is exactly what this has to reject. */
+  out.sec = L.secFromListings(L.candStock((opts && opts.name) || out.name,
+    L.cleanListings(raw.listings)));
+  out.secAt = out.sec ? ((opts && opts.now) || Date.now()) : null;
   /* L.cleanFinish is the one finish rule (a wood or a wine; it also rejects
      a sentence, e.g. a shop's finish NOTE landing in the cask field).
      `fin` only; `finish` is a sensory column, carried below. */
@@ -7767,10 +7853,13 @@ L.parseLookup = function (raw, opts) {
      form asks for the proof (L.proofPrompt). */
   if (needIdentity && !out.name) return null;
   /* A mash bill ALONE is a real answer when enriching: no other source in
-     the app has the grain. */
+     the app has the grain. AND SO IS A MARKET PRICE ALONE - the price pass
+     asks about nothing else, so a reply carrying only listings was being
+     thrown away whole by a test written before that field existed, and the
+     whole refresh would have come back empty every night. */
   if (!needIdentity && !out.name && !out.nose && !out.tn_nose
       && out.age === null && out.msrp === null && !out.fin
-      && !out.mash) return null;
+      && !out.mash && out.sec === null) return null;
   return out;
 };
 
@@ -24037,12 +24126,22 @@ L.shouldLookUp = function (ledger, key, today, build) {
    list. */
 /* The library in three lists: done, needs doing, and waiting to try again.
    Exhaustive and non-overlapping, which is asserted. */
-L.libraryLists = function (products, ledger, today, build) {
-  const done = [], todo = [], waiting = [];
+L.libraryLists = function (products, ledger, today, build, now) {
+  const done = [], todo = [], waiting = [], prices = [];
   /* Houses that have already said, three times, that they do not publish a
      grain bill. Computed once for the whole run rather than per entry. */
   const quiet = L.housesThatDoNotPublish(products, ledger, 'mash');
   (products || []).forEach(p => {
+    /* THE PRICE REFRESH IS KEPT APART FROM THE GAP QUEUE ON PURPOSE. A
+       market price goes cold every L.SEC_STALE_DAYS, so filed as a library
+       gap it would reopen for ever: 223 entries permanently short of
+       something, `done` never meaning done, and entryScore depressed on all
+       of them for a figure that is doing its job. It is a refresh, not an
+       incompleteness, and it is gathered before the early returns below so
+       a COMPLETE entry can still be due a price. */
+    if (L.priceDue(p, now)) {
+      prices.push({ k: p.k, name: p.name, seenAt: Number(p.secAt) || 0 });
+    }
     let open = L.libraryGaps(p);
     /* A MASH GAP NOBODY CAN CLOSE IS NOT WORK LEFT TO DO. Dropped from the
        QUEUE, not from the entry: the bottle still shows no grain bill, but
@@ -24090,8 +24189,11 @@ L.libraryLists = function (products, ledger, today, build) {
   todo.sort((a, b) => a.score - b.score
     || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   waiting.sort((a, b) => (a.stopped - b.stopped) || (a.dueIn - b.dueIn));
+  // The coldest first: one never read (0) before one read three months ago.
+  prices.sort((a, b) => a.seenAt - b.seenAt
+    || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   const all = done.length + todo.length + waiting.length;
-  return { done: done, todo: todo, waiting: waiting,
+  return { done: done, todo: todo, waiting: waiting, prices: prices,
            stopped: waiting.filter(r => r.stopped).length,
            score: all ? Math.round((products || [])
              .reduce((a, p) => a + L.entryScore(p), 0) / all) : 100 };
@@ -34434,6 +34536,18 @@ L.enhanceDiff = function (p, found, ref) {
   }
   if (!p.msrp && typeof found.msrp === 'number' && found.msrp > 0) {
     take.msrp = found.msrp;
+  }
+  /* AND THE MARKET PRICE IS THE ONE FIGURE WRITTEN OVER, which is the
+     opposite of every rule here and for a reason. A maker's price is a FACT
+     and a blank is the only invitation; a shop's price is an OBSERVATION
+     carrying the day it was read, so a newer reading supersedes an older one
+     by construction and a wrong one expires on its own within
+     L.SEC_STALE_DAYS. Only where the reading really is newer, so a run that
+     comes back with nothing can never blank a figure still worth having. */
+  if (typeof found.sec === 'number' && found.sec > 0
+      && Number(found.secAt) > Number(p.secAt || 0)) {
+    take.sec = found.sec;
+    take.secAt = Number(found.secAt);
   }
   /* AND WHAT THE BOTTLE IS, on the same terms as everything above: a blank is
      the only invitation. These were read from every answer and thrown away, so a
@@ -45529,7 +45643,7 @@ L.flightPoured = function (entry) {
    Code.gs states its own build and the two are compared rather than
    assumed. Bump BOTH whenever Code.gs changes; consistency.js fails the
    build if they disagree. */
-L.GS_BUILD = '2.6.23';
+L.GS_BUILD = '2.6.24';
 
 /* THE VERDICT WENT WITH CHECK THE SERVICE. It turned the
    comparison into words for somebody to act on, and the only presser was a
@@ -75737,7 +75851,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.33</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.34</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1403 |
-| tables | 294 |
-| carrying a stated purpose | 1640 |
+| functions | 1407 |
+| tables | 295 |
+| carrying a stated purpose | 1643 |
 
 ## Tables
 
@@ -209,6 +209,7 @@ QUESTION, not the name you were going to use.
 - **`L.POUR_RUNGS`** — The rungs a pour for a guest can step out to, nearest first.
 - **`L.POUR_WHERE`** — A FIFTH TAB DID NOT FIT A PHONE AS FIVE WORDS
 - **`L.POUR_WIDE`** — AND WHERE THE CHIPS BELONG
+- **`L.PRICE_ASK_SCARCITY`** — WHICH ENTRIES ARE WORTH ASKING A SHOP ABOUT, which is not all of them.
 - **`L.PRINTED`** — THE LISTS A PRINT IS KEPT FOR
 - **`L.PROOF_BANDS`** — _no comment above it_
 - **`L.PROPER`** — The words that stay capitalized wherever they appear in a name.
@@ -585,6 +586,7 @@ QUESTION, not the name you were going to use.
 - **`L.fillSay`** — HOW A FILL IS GOING, SAID ONE WAY
 - **`L.fillSnap`** — A fill percentage snapped to the notches the slider offers, with
 - **`L.fillsOf`** — What a cask had in it before - and new oak where the category requires
+- **`L.fillSplit`** — _no comment above it_
 - **`L.fillWords`** — How full a bottle is, in words.
 - **`L.filterFlights`** — The flights matching what somebody has typed and switched on.
 - **`L.findability`** — How hard a bottle is to find, read from its name and its scarcity.
@@ -1257,8 +1259,10 @@ QUESTION, not the name you were going to use.
 - **`L.premiumText`** — UNDER retail, a discount, and must not read as a premium.
 - **`L.prepareImport`** — An imported file read into rows this app can act on, each one marked
 - **`L.priceBand`** — Occasion, said the way a host says it rather than the way a receipt does.
+- **`L.priceDue`** — _no comment above it_
 - **`L.priceFault`** — Whether an entry's price contradicts what it says it is - four figures on a
 - **`L.priceFrom`** — A COMMA IS STRIPPED ONLY IN STRICT THOUSANDS GROUPING
+- **`L.priceIsAListing`** — AND AN msrp THAT IS ONE OF THE LISTINGS IS A SHOP'S PRICE WEARING THE
 - **`L.priceMend`** — The figure a price read in cents should have carried.
 - **`L.priceVerdict`** — Is this a good price, for THIS shelf.
 - **`L.probeCandidates`** — Whose shelves to ask about, the people already seen first and the
@@ -1458,6 +1462,7 @@ QUESTION, not the name you were going to use.
 - **`L.searchReference`** — The reference searched across every group at once.
 - **`L.searchText`** — WHAT IDENTIFIES A BOTTLE, as against what it tastes of
 - **`L.secFresh`** — Whether the observed price still answers for today
+- **`L.secFromListings`** — WHAT TO RECORD FROM A SEARCH
 - **`L.secondSay`** — Sealed, because the rule is one open and the rest sealed - the rule
 - **`L.secStamp`** — KEEPING THE STAMP HONEST ACROSS AN EDIT, which is the one way this number
 - **`L.seedFromText`** — A TYPED NAME IS ENOUGH (BZ, 2026-09-20

@@ -318,6 +318,137 @@ const imp = L.prepareImport([['name', 'market price'],
 eq('an imported market price is read', imp.rows[0].sec, 180);
 eq('and is dated at the moment it arrived', imp.rows[0].secAt > 0, true);
 
+sec('the nightly price refresh');
+// THE MAKER'S PRICE AND A SHOP'S STOPPED BEING ONE NUMBER. parseLookup read
+// `raw.msrp || raw.price`, so a service that could only see shop prices
+// answered one anyway and nothing downstream could tell which it had - the
+// $79.99-over-$40 fault, at its source.
+const LIS = [{ title: 'Allocated One 750ml', price: 240, shop: 'A' },
+             { title: 'Allocated One 750ml', price: 310, shop: 'B' }];
+const pl = L.parseLookup({ name: 'Allocated One', listings: LIS },
+  { name: 'Allocated One', needIdentity: false, now: NOW });
+eq('a listings-only answer is a real answer', pl === null, false);
+/* AND THE CASE THAT ACTUALLY TURNS ON THE EMPTINESS GUARD: a reply with no
+   name. The guard above it reads `!out.name` first, so an answer that echoes
+   the name is kept whatever else it holds - the mutant that drops `sec` from
+   the emptiness test passed against the named case and the assertion was
+   aimed beside the thing. A price-pass reply often carries nothing else,
+   because nothing else was asked for. */
+const plBare = L.parseLookup({ listings: LIS },
+  { name: 'Allocated One', needIdentity: false, now: NOW });
+eq('a nameless reply carrying only listings is not empty', plBare === null,
+  false);
+eq('and its market price still lands', plBare.sec, 240);
+eq('the cheapest listing becomes the market price', pl.sec, 240);
+eq('and it carries the moment it was read', pl.secAt, NOW);
+eq('a shop price is never read as the maker price', pl.msrp, null);
+const plBoth = L.parseLookup({ name: 'Allocated One', msrp: 70,
+  listings: LIS }, { name: 'Allocated One', needIdentity: false, now: NOW });
+eq('a maker price given as msrp is kept', plBoth.msrp, 70);
+eq('beside the market price', plBoth.sec, 240);
+// THE BELT: a model that can only see shop prices tends to answer one
+// anyway, and an msrp equal to a listing is that, wearing the wrong label.
+const plFake = L.parseLookup({ name: 'Allocated One', msrp: 240,
+  listings: LIS }, { name: 'Allocated One', needIdentity: false, now: NOW });
+eq('an msrp that IS one of the listings is refused', plFake.msrp, null);
+eq('but the market price still lands', plFake.sec, 240);
+// THE CHEAPEST LISTING, because replacing one means buying the cheapest you
+// can find. The matching and the sizing are L.candStock's (30d); this only
+// says which end of the range is the price.
+eq('the low of a search is the price',
+  L.secFromListings({ seen: 6, low: 21.99, high: 54.98 }), 21.99);
+eq('a search that saw nothing records nothing',
+  L.secFromListings({ seen: 0, low: null, high: null }), null);
+eq('no search records nothing', L.secFromListings(null), null);
+eq('an msrp equal to a listing is caught',
+  L.priceIsAListing(240, LIS), true);
+eq('one that matches nothing is left alone',
+  L.priceIsAListing(70, LIS), false);
+eq('and nothing is not a price', L.priceIsAListing(null, LIS), false);
+// `price` is no longer read as a maker's price: nothing in the number says
+// which it is, and a shop's figure arriving under that key is what this
+// library has already been wrong about.
+eq('a bare price field no longer fills msrp',
+  L.parseLookup({ name: 'X', price: 99, proof: 90 },
+    { needIdentity: false }).msrp, null);
+
+// WHICH ENTRIES ARE WORTH ASKING A SHOP ABOUT. Shops sell a standard bottle
+// at about the maker's price, so msrp IS the replacement cost there.
+const ALLOC = { k: 'a', name: 'A', sub: 'bourbon', scar: 'limited' };
+eq('an allocated bottling with no price is due', L.priceDue(ALLOC, NOW),
+  true);
+eq('an exclusive one too',
+  L.priceDue({ k: 'b', name: 'B', sub: 'bourbon', scar: 'exclusive' }, NOW),
+  true);
+eq('an ordinary release is never asked about',
+  L.priceDue({ k: 'c', name: 'C', sub: 'bourbon', scar: 'standard' }, NOW),
+  false);
+eq('and neither is a tequila',
+  L.priceDue({ k: 'd', name: 'D', sub: 'tequila', scar: 'limited' }, NOW),
+  false);
+// IT READS WHEN WE LAST ASKED, not when we last got an answer: a bottling no
+// shop lists answers nothing and would otherwise be due again every night.
+eq('one asked today is not asked again',
+  L.priceDue(Object.assign({}, ALLOC, { secAsk: NOW }), NOW), false);
+eq('one asked inside the window is left alone',
+  L.priceDue(Object.assign({}, ALLOC, { secAsk: NOW - 10 * DAY }), NOW),
+  false);
+eq('one asked longer ago than the window comes back',
+  L.priceDue(Object.assign({}, ALLOC,
+    { secAsk: NOW - (L.SEC_STALE_DAYS + 1) * DAY }), NOW), true);
+eq('an empty answer rests it as long as a full one',
+  L.priceDue(Object.assign({}, ALLOC, { secAsk: NOW - DAY }), NOW), false);
+
+// ONE NIGHT'S BUDGET, SPLIT. Gap work shrinks and price work never does, so
+// gaps taken first with nothing held back starve the refresh for as long as
+// any gap exists - which on this library is most nights.
+eq('the refresh is not starved by a full gap queue',
+  L.fillSplit(100, 277, 219).prices, 34);
+eq('and the gaps take the rest', L.fillSplit(100, 277, 219).gaps, 66);
+eq('neither side exceeds the budget',
+  L.fillSplit(100, 277, 219).gaps + L.fillSplit(100, 277, 219).prices, 100);
+eq('with no gaps the whole budget goes to prices',
+  L.fillSplit(100, 0, 219).prices, 100);
+eq('with no prices the whole budget goes to gaps',
+  L.fillSplit(100, 277, 0).gaps, 100);
+eq('a share nobody needs is not held back',
+  L.fillSplit(100, 10, 5).gaps, 10);
+eq('and no budget spends nothing', L.fillSplit(0, 5, 5).prices, 0);
+
+// THE REFRESH IS KEPT OUT OF THE GAP QUEUE, so `done` still means done: a
+// price goes cold every 90 days and filed as a gap it would reopen for ever.
+const PRC = {
+  full: { k: 'full', name: 'Full', sub: 'bourbon', scar: 'limited',
+          proof: 100, dist: 'D', mash: 'corn', fin: 'sherry',
+          tn: { nose: 'cherry and clove', palate: 'oak' }, tnFrom: 'x',
+          tnSrc: 'distiller' }
+};
+const PL = L.libraryLists(L.libraryRows(PRC), {}, '2026-12-23', L.GS_BUILD,
+  NOW);
+eq('a complete entry is complete', PL.done.length, 1);
+eq('and is in no gap queue', PL.todo.length, 0);
+eq('and is still due a market price', PL.prices.length, 1);
+eq('the coldest is named first', PL.prices[0].k, 'full');
+
+// AND THE MARKET PRICE IS THE ONE FIELD WRITTEN OVER, where every other is
+// fill-only. A newer reading supersedes an older one by construction.
+const had = { k: 'h', name: 'H', sub: 'bourbon', msrp: 70, sec: 200,
+  secAt: NOW - 200 * DAY };
+const newer = L.enhanceDiff(had, { sec: 240, secAt: NOW });
+eq('a newer reading overwrites an older one', newer.sec, 240);
+eq('and carries its own date', newer.secAt, NOW);
+const older = L.enhanceDiff(had, { sec: 999, secAt: NOW - 300 * DAY });
+eq('an older reading never wins',
+  (older && older.sec) === undefined || older === null, true);
+eq('and a run that found nothing cannot blank a usable price',
+  (L.enhanceDiff(had, { sec: null, secAt: null }) || {}).sec === undefined,
+  true);
+eq('the maker price is still fill-only',
+  (L.enhanceDiff(had, { msrp: 999 }) || {}).msrp === undefined, true);
+eq('and a blank maker price is still filled',
+  L.enhanceDiff({ k: 'i', name: 'I', sub: 'bourbon' }, { msrp: 45 }).msrp,
+  45);
+
 sec('shelf facets');
 // Every facet is an independent AND gate; an empty list turns it off.
 const facetCat = {
@@ -34052,6 +34183,14 @@ sec('§441 a lookup asks who is asking');
      is dropped, which was false: the app shows it and marks it
      unconfirmed. Five searches and five bottles did not fit 2000 tokens
      either. */
+  /* 2.6.24: the lookup names the MAKER'S price and a SHOP'S apart. The shape
+     asked for msrp and said nothing about what it meant, so a model that
+     could only see shop prices answered one anyway - and the app read
+     `raw.msrp || raw.price`, which threw the distinction away on arrival.
+     That is how a shop's 79.99 came to sit over a maker's 40 in the shared
+     library. msrp is now the producer's published price and nothing else,
+     listings carry what a search actually saw, and the app refuses an msrp
+     that equals one of those listings. */
   /* 2.6.23: a gap with NO hard constraint says so - the region rule and the
      category rule were each repaired by telling the model outright that an
      empty list meant it had not looked, and the other five spokes got no
@@ -34063,7 +34202,7 @@ sec('§441 a lookup asks who is asking');
      and the suite can test. It replaces a guessed availability adjective
      that said "a hunt" of a bottle dozens of US shops carry. */
   eq('the app and the service move together on this',
-    L.GS_BUILD, '2.6.23');
+    L.GS_BUILD, '2.6.24');
 
 /* A POSITION IN A SEQUENCE IT CANNOT SEE THE END OF (BZ, 2026-09-27: "The 1792
    is the fourth Barton bottle you've brought to Playhouse - brought? 4th? so

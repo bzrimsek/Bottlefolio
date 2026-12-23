@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,396 assertions
+node killer-bs-test.js    # 10,438 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 189 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -5593,6 +5593,93 @@ one feature built for holding a bottle back — is used **0 times**.
   reaches their call sites; `bottleFacts` is screen code (rule 30), so
   `consistency.js` holds all three of its claims — 188 checks became
   **189** — and each mutant reports in the fault's own words.
+
+**THE SERVICE HANDED BACK ONE NUMBER AND ONE LINE THREW THE LABEL AWAY**
+(2026-12-23, *"I don't want manual review. Be smart."*, after *"only fill
+blanks in the library and periodically update msrp and market prices"*).
+`L.parseLookup` read **`raw.msrp || raw.price`**, so a service that could only
+see shop prices answered one anyway and nothing downstream could tell which it
+held — which is exactly how a shop's $79.99 came to sit over a maker's $40
+in the shared library. Every heuristic for telling them apart afterwards was
+guessing at a distinction that had already been discarded on arrival.
+
+- **FIX THE ASKING, NOT THE JUDGING**, which is the Busker fix one layer
+  down: that one stopped asking the model for an availability ADJECTIVE and
+  started asking what the search SAW. From `GS_BUILD` 2.6.24 the lookup shape
+  carries `listings` beside `msrp`, and the rules say outright that msrp is
+  the producer's published price and nothing else — if only shop prices
+  can be found, msrp is null and those go in `listings`. Then nothing needs
+  disambiguating, because each number arrives labeled.
+- **AND THE BELT IS CHEAP: an msrp that EQUALS one of the listings is a shop
+  price wearing the wrong label.** `L.priceIsAListing` matches exactly rather
+  than within a band, because a figure copied off a listing is copied, not
+  approximated, and an invented tolerance would start refusing real maker's
+  prices that a shop happens to sell near.
+- **THE FALLBACK FOR "CANNOT TELL" IS DOING NOTHING, NOT ASKING BZ.** The
+  first proposal was a correction queue for an msrp disagreement, which is a
+  review queue by another name and the same thing that parked 54 offers
+  waiting for him two days earlier. Declining an ambiguous update costs
+  nothing: the old msrp is already there and `sec` carries the better number
+  for a replacement cost anyway.
+- **msrp IS FILL-ONLY AND THE MARKET PRICE IS THE ONE FIELD WRITTEN OVER.**
+  That is the opposite of every other rule in `L.enhanceDiff` and the reason
+  is the kind of thing each is: a maker's price is a FACT, so a blank is the
+  only invitation; a shop's price is an OBSERVATION carrying the day it was
+  read, so a newer reading supersedes an older one by construction and a
+  wrong one expires on its own inside `L.SEC_STALE_DAYS`. **Only where the
+  reading really is newer**, so a run that comes back with nothing can never
+  blank a figure still worth having.
+- **THE LIBRARY WAS ALREADY THE QUEUE, so no new job and no enqueue-on-add.**
+  He asked why a price is not looked up when a bottle is added to a shelf, and
+  the answer is that `L.libraryLists` already walks the library by what is
+  missing with a per-entry cooldown — the add puts the entry in the
+  library, and the library is what the job walks. An add-time lookup would also
+  fire **390 calls in a morning** on a photographed shelf, which is the spike
+  `L.AUTO_OFFER_MAX` exists to pace, and in a SHARED library two people adding
+  one bottling must not both pay for it.
+- **BUT THE REFRESH IS KEPT OUT OF THE GAP QUEUE, which is a real
+  distinction.** A market price goes cold every 90 days, so filed as a library
+  gap it would reopen for ever: 223 entries permanently short of something,
+  `lists.done` never meaning done, and `entryScore` depressed on all of them
+  for a figure that is doing its job. It is a refresh, not an incompleteness,
+  and it is gathered BEFORE the early returns so a COMPLETE entry can still be
+  due a price.
+- **IT READS WHEN WE LAST ASKED, NOT WHEN WE LAST GOT AN ANSWER.** A bottling
+  no shop lists answers nothing, writes no `sec`, and would be due again the
+  following night for ever — so `secAsk` is stamped whatever came back, and
+  it is the only thing pacing this. A refused CALL leaves no stamp, because
+  resting an entry for 90 days over a network fault is a different mistake.
+  The figure's own freshness is a separate question and `L.secFresh` is where
+  it lives: a price read 100 days ago is both unusable AND due, which is one
+  entry answering two questions consistently rather than one question twice.
+- **AND GAPS TAKEN FIRST WITH NOTHING HELD BACK STARVE THE REFRESH.**
+  Measured on the live library: **277 entries due a gap and 219 due a price,
+  against a budget of 100** — so the refresh would never have run. Gap work
+  SHRINKS and price work never does, so `L.fillSplit` holds a third back and
+  lets either side spend what the other leaves. The share only binds while the
+  first backfill runs: 219 entries on a 90-day clock is about two a night.
+- **ONLY 223 OF 829 ENTRIES ARE WORTH ASKING A SHOP ABOUT.** Shops sell a
+  `standard` bottle at about the maker's price, so msrp already IS the
+  replacement cost on the other 533 and a lookup would buy a number the entry
+  holds. `L.PRICE_ASK_SCARCITY` is `limited` and `exclusive`.
+- **AND A PRICE-ONLY REPLY WAS BEING THROWN AWAY WHOLE.** `L.parseLookup`'s
+  emptiness test — did the service actually say anything — was written
+  before this field existed, so an answer carrying nothing but listings
+  returned **null** and the entire refresh would have come back empty every
+  night reporting "nothing to add". Found because a selftest case failed, not
+  by reading.
+- **AND THE MUTANT FOR THAT DID NOT FIRE, because the assertion was aimed
+  beside it.** The guard reads `!out.name` first, so an answer that echoes the
+  name is kept whatever else it holds — and the engine assertion gave its
+  answer a name. The clause only turns on a NAMELESS reply, which is what a
+  price pass actually produces, and the assertion says so now. A mutant that
+  will not fire is either wrong or standing on a bug; this one was right and
+  the test was pointing at the wrong case.
+- **AND `want` HAS NEVER REACHED THE SERVICE.** `libfill` sends it on every
+  lookup and `Code.gs` reads it nowhere, so `wantFor`'s claim that naming a
+  gap *"steers the search at no extra cost"* is false. It costs nothing and
+  breaks nothing — `enhanceDiff` takes what it needs from whatever comes
+  back — so it is left as it is, recorded rather than quietly fixed.
 
 ---
 

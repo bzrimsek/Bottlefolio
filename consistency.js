@@ -542,8 +542,15 @@ check('every data-on mark is a value the stylesheet reads', (() => {
    if libraryAddWrite on admin.html is made to ask L.publishWrite rather
    than build its own update - which is the one-door answer to why there are
    two ways to write a batch into the library at all, and is its own job. */
+/* AND ONE THAT BELONGS TO A NIGHTLY JOB RATHER THAN TO THE APP (2026-12-23).
+   L.fillSplit divides one night's lookup budget between gap-filling, which
+   shrinks, and the market-price refresh, which never does. Only libfill.js
+   spends a budget, so no screen has a reason to ask it - the engine is where
+   it lives so the assertion suite can hold the arithmetic rather than
+   libfill's selftest restating it (30d). It comes off this list if a screen
+   ever offers to run a fill with a budget. */
 const KEPT_UNWIRED = ['parseUpcListing', 'stateOf', 'catFault',
-  'publishWrite', 'clearFieldLocally'];
+  'publishWrite', 'clearFieldLocally', 'fillSplit'];
 check('no L function is tested but never wired into the app',
   unwired.filter(fn => KEPT_UNWIRED.indexOf(fn) < 0));
 

@@ -37,7 +37,7 @@
 
 /* The build this file is. Compared against L.GS_BUILD in index.html by
    the app, so a stale deployment is reported rather than guessed. */
-var GS_BUILD = '2.6.23';
+var GS_BUILD = '2.6.24';
 
 /* ONE SPELLING CONVENTION, FOR EVERY PROMPT THIS PROJECT SENDS. The reader is
    American and the app is going to a US store, so a British spelling on a
@@ -806,6 +806,7 @@ function askAboutOnce_(name, notesOnly) {
       '"sub":string|null,"age":number|null,"fin":string|null,' +
       '"msrp":number|null,"scar":string|null,"region":string|null,' +
       '"mash":string|null,' +
+      '"listings":[{"title":string,"price":number,"shop":string}]|null,' +
       '"colour":string|null,"nose":string|null,"palate":string|null,' +
       '"finish":string|null,"source":string|null,"wheel":string[]|null}';
 
@@ -845,6 +846,25 @@ function askAboutOnce_(name, notesOnly) {
     'or the brand owner. Returning null here because a spirit has no',
     'single distillery leaves the entry unable to group with its own',
     'house anywhere in the app.',
+    /* THE TWO PRICES ARE TWO FIELDS, AND NOTHING USED TO SAY SO. The shape
+       asked for msrp and said nothing about what it means, so a model that
+       could only see shop prices answered one anyway - and the app read
+       `raw.msrp || raw.price`, which threw away any chance of telling them
+       apart. A shop's 79.99 ended up written over a maker's 40 in the shared
+       library. Asking for them separately is the fix; the app refuses an
+       msrp that equals one of the listings as the belt behind it. */
+    'msrp is the price the PRODUCER publishes as suggested retail, and',
+    'nothing else. It is NOT what a shop charges and NOT what a bottle',
+    'trades for between collectors. If you can only find shop prices,',
+    'msrp is null and those prices go in listings instead. A suggested',
+    'retail price you cannot find published is null.',
+    'listings is what your web search actually SAW for sale: the listing',
+    'title as written, the price as a number of dollars, and the shop',
+    'name. FACTS ONLY - no descriptions, no review text, no images. Return',
+    'every listing you saw and do NOT filter them for me: the app has its',
+    'own rule for which listings are the same bottling, and its own rule',
+    'for bottle size. Never invent a row. null, or an empty list, where',
+    'your search found nothing for sale.',
     'scar is one of: standard, batched, limited, exclusive.',
     'region applies to Scotch only: Islay, Speyside, Highland, Islands,',
     'Lowland, Campbeltown.',

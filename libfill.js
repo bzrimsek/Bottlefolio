@@ -184,7 +184,13 @@ async function runFill(o) {
   const rows = o.rows, products = o.products || {}, ref = o.ref || null;
   const ledger = Object.assign({}, o.ledger || {});
   const today = o.today, budget = Math.max(0, Number(o.budget) || 0);
-  const lists = L.libraryLists(rows, ledger, today, L.GS_BUILD);
+  const NOW = Number(o.now) || Date.now();
+  const lists = L.libraryLists(rows, ledger, today, L.GS_BUILD, NOW);
+  /* TWO KINDS OF WORK OUT OF ONE BUDGET, split by L.fillSplit: gap-filling
+     shrinks and a price refresh never does, so gaps taken first with nothing
+     held back would starve the refresh on any library that still has a gap. */
+  const split = L.fillSplit(budget, lists.todo.length,
+    (lists.prices || []).length);
 
   const again = lists.todo.filter(r => r.again).length;
   say(rows.length + ' entries, ' + lists.done.length + ' complete, '
@@ -192,12 +198,19 @@ async function runFill(o) {
     + (lists.stopped ? ', ' + lists.stopped + ' given up on' : '')
     + (again ? ' - ' + again + ' of them asked again, on service '
       + L.GS_BUILD : ''));
-  if (!lists.todo.length) { say('nothing to ask'); return null; }
+  if ((lists.prices || []).length) {
+    say((lists.prices || []).length + ' due a market price - '
+      + split.prices + ' of them tonight');
+  }
+  if (!lists.todo.length && !split.prices) { say('nothing to ask'); return null; }
 
   /* The thinnest first: L.libraryLists scores each row, and an entry that is
      short of more is worth more when the night's budget runs out. */
   const due = lists.todo.slice().sort((a, b) => a.score - b.score)
-    .slice(0, budget);
+    .slice(0, split.gaps);
+  /* ALREADY COLDEST-FIRST out of L.libraryLists, so this only takes the
+     night's share off the front. */
+  const priceRows = (lists.prices || []).slice(0, split.prices);
   say('asking about ' + due.length + ' of them'
     + (o.dry ? ' (dry run, nothing written)' : ''));
 
@@ -217,8 +230,15 @@ async function runFill(o) {
       + String(r.name).slice(0, 42) + ' - ' + (r.missing || []).join(', ')
       + ' (' + r.misses + ' empty answer' + (r.misses === 1 ? '' : 's')
       + ' from an older service)'));
-    say('dry run: ' + due.length + ' lookup(s) would be spent, nothing asked '
-      + 'and nothing written');
+    if (priceRows.length) {
+      say('  would ask ' + priceRows.length + ' about a market price');
+      priceRows.slice(0, 5).forEach(r => say('    ' + String(r.name).slice(0, 42)
+        + (r.seenAt ? ' - last read '
+          + Math.floor((NOW - r.seenAt) / 86400000) + ' days ago'
+          : ' - never read')));
+    }
+    say('dry run: ' + (due.length + priceRows.length) + ' lookup(s) would be '
+      + 'spent, nothing asked and nothing written');
     return null;
   }
 
@@ -260,6 +280,32 @@ async function runFill(o) {
     if (settled) kept++;
     ledger[row.k] = L.recordLookup(ledger, row.k, 'found', today, L.GS_BUILD)[row.k];
   }
+  /* THE PRICE PASS. It does NOT touch the lookup ledger: that ledger rests a
+     whole ENTRY, so an empty price answer would stop its gaps being asked
+     about too. What paces this is `secAsk`, written whatever came back, so a
+     bottling no shop lists is asked again in L.SEC_STALE_DAYS rather than
+     every night - and the stamp goes on even when the answer is empty, which
+     is the whole of why it exists. */
+  let priced = 0, noPrice = 0;
+  for (const row of priceRows) {
+    const p = products[row.k];
+    let res = null;
+    try {
+      res = L.parseLookup(await o.ask({ name: row.name,
+        want: ['market price'] }), { name: row.name, needIdentity: false,
+        now: NOW });
+    } catch (e) {
+      failed++;
+      continue;                       // no stamp: it was never really asked
+    }
+    const add = res ? L.enhanceDiff(p, res, ref) : null;
+    const put = Object.assign({}, add || {}, { secAsk: NOW });
+    if (add && typeof add.sec === 'number') priced++; else noPrice++;
+    wrote[row.k] = Object.assign({}, wrote[row.k] || {}, put);
+  }
+  if (priceRows.length) {
+    say(priced + ' market price(s) read, ' + noPrice + ' had none to read');
+  }
   if (kept) say(kept + ' vague note(s) kept after their one try');
 
   say(filled + ' filled, ' + empty + ' had nothing to add, ' + failed
@@ -274,7 +320,8 @@ async function runFill(o) {
 
   return { wrote: wrote, ledger: ledger,
     tally: { filled: filled, empty: empty, failed: failed, kept: kept,
-      asked: due.length, fields: fields } };
+      asked: due.length, priced: priced, noPrice: noPrice,
+      askedPrices: priceRows.length, fields: fields } };
 }
 
 /* WHAT TO ASK ABOUT ONE ENTRY. Cask rides along on a request that was being
@@ -310,6 +357,7 @@ function selftest() {
     bad++;
   };
   const TODAY = '2026-12-10';
+  const NOWT = Date.parse('2026-12-10T12:00:00Z');
   /* Four entries short of different things, so the sort and the budget have
      something real to order. `at` is required by the rules on every entry. */
   const PRODUCTS = {
@@ -423,10 +471,95 @@ function selftest() {
   }).then(out => {
     console.log = quiet;
     eq('an empty library asks nothing and answers nothing', out, null);
-    quiet(bad ? '  \u2716 ' + bad + ' selftest case(s) failed'
-      : '  \u2713 libfill selftest: 17 cases, incl. a dry run that asks '
-        + 'nobody anything');
-    return bad;
+
+    /* ===== THE PRICE PASS, ON ITS OWN FIXTURE =====
+       A separate library rather than two more rows in PRODUCTS: every case
+       above counts what was asked and in what order, and a `limited` entry
+       added there would have changed all of them. The fixture this project
+       already learned not to share. These entries are COMPLETE, so the gap
+       queue is empty and only the refresh can be asking. */
+    const PRICED = {
+      p1: { k: 'p1', name: 'Allocated One', at: 1, dist: 'A', sub: 'bourbon',
+            proof: 100, scar: 'limited', msrp: 70, fin: 'sherry',
+            mash: '75% corn, 21% rye, 4% malted barley',
+            tn: { nose: 'cherry cola and clove', palate: 'oak and orange' },
+            tnFrom: 'a', tnSrc: 'distiller' },
+      p2: { k: 'p2', name: 'Ordinary One', at: 1, dist: 'B', sub: 'bourbon',
+            proof: 90, scar: 'standard', msrp: 30, fin: 'sherry',
+            mash: '75% corn, 21% rye, 4% malted barley',
+            tn: { nose: 'sweet corn and honey', palate: 'vanilla and cream' },
+            tnFrom: 'a', tnSrc: 'distiller' },
+      p3: { k: 'p3', name: 'Freshly Read', at: 1, dist: 'C', sub: 'bourbon',
+            proof: 95, scar: 'exclusive', msrp: 80, fin: 'sherry',
+            mash: '75% corn, 21% rye, 4% malted barley',
+            tn: { nose: 'fig and leather', palate: 'clove and cocoa' },
+            tnFrom: 'a', tnSrc: 'distiller',
+            sec: 250, secAt: NOWT - 86400000, secAsk: NOWT - 86400000 }
+    };
+    const prows = L.libraryRows(PRICED);
+    const prun = (opts, answers) => {
+      const sp = spy(answers || {});
+      console.log = () => {};
+      return runFill(Object.assign({ rows: prows, products: PRICED,
+        ref: null, ledger: {}, today: TODAY, budget: 100, dry: false,
+        now: NOWT, ask: sp.ask }, opts))
+        .then(o2 => { console.log = quiet; return { out: o2, asked: sp.seen }; })
+        .catch(e => { console.log = quiet; throw e; });
+    };
+
+    return prun({ dry: true }).then(r => {
+      /* THE SAME RULE THE GAP PASS LEARNED, which this pass could have
+         broken again: the figure is money and a dry run must cost none. */
+      eq('a dry run asks nobody about a price either', r.asked.length, 0);
+
+      return prun({}, { 'Allocated One': { listings: [
+        { title: 'Allocated One 750ml', price: 240, shop: 'A Shop' },
+        { title: 'Allocated One 750ml', price: 310, shop: 'B Shop' }] } });
+    }).then(r => {
+      const names = r.asked.map(q => q.name);
+      /* ONLY WHERE MSRP IS THE WRONG ANSWER. Shops sell a standard bottle at
+         about the maker's price, so asking about one buys a figure the entry
+         already holds. */
+      eq('an ordinary release is never asked about a market price',
+        names.indexOf('Ordinary One'), -1);
+      /* AND NOT ONE READ LAST WEEK. */
+      eq('a price already fresh is not asked again',
+        names.indexOf('Freshly Read'), -1);
+      eq('the allocated one is asked', names.indexOf('Allocated One') >= 0,
+        true);
+      eq('and it is asked about a market price',
+        (r.asked[0].want || []).indexOf('market price') >= 0, true);
+      /* THE CHEAPEST OF THE LISTINGS, because replacing one means buying the
+         cheapest you can find. */
+      eq('the cheapest listing is what gets written',
+        r.out.wrote.p1.sec, 240);
+      eq('and it is dated', r.out.wrote.p1.secAt, NOWT);
+      eq('and the ask is stamped', r.out.wrote.p1.secAsk, NOWT);
+      /* THE MAKER'S PRICE IS NEVER OVERWRITTEN by a price pass. */
+      eq('the maker price is left alone',
+        Object.keys(r.out.wrote.p1).indexOf('msrp'), -1);
+
+      /* THE ONE THAT MATTERS HERE. A bottling no shop lists answers nothing,
+         writes no `sec`, and would be due again every night for ever - so
+         the stamp goes on whatever came back. */
+      return prun({}, {});
+    }).then(r => {
+      eq('an empty answer still stamps the ask', r.out.wrote.p1.secAsk, NOWT);
+      eq('and writes no price', typeof r.out.wrote.p1.sec, 'undefined');
+      eq('and is counted as having none to read', r.out.tally.noPrice, 1);
+
+      /* AND A SERVICE THAT WILL NOT ANSWER IS NOT AN ASK: stamping there
+         would rest the entry for 90 days over a network fault. */
+      return prun({}, { 'Allocated One': 'throw' });
+    }).then(r => {
+      eq('a refused call leaves no stamp',
+        Object.keys(r.out.wrote).indexOf('p1'), -1);
+
+      quiet(bad ? '  \u2716 ' + bad + ' selftest case(s) failed'
+        : '  \u2713 libfill selftest: 31 cases, incl. a dry run that asks '
+          + 'nobody anything and an empty price answer that still stamps');
+      return bad;
+    });
   });
 }
 
