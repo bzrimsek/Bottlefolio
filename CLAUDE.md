@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,438 assertions
+node killer-bs-test.js    # 10,446 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 189 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -596,6 +596,25 @@ kind this app has not got"*. It has one now.
   real shelf and reading what it would write.
 - **The nightly job and the admin page both judge through `L.intakeFixes`**,
   so the page and the job cannot disagree about what a correction does.
+- **AND FOR A FORTNIGHT NO CORRECTION COULD ARRIVE AT EITHER** (2026-12-24).
+  Three faults in a row, each hiding the next. `intake.js` looked for
+  `x.row.entry.fix` on rows shaped `{ uid, slug, entry }`, so it recognized
+  none; `L.intakePlan` judged them as additions, so both the job and the
+  admin page's background run cleared them as "already in the library"; and
+  the job's own write would have patched every field, overrules included,
+  then thrown on a `fills` nobody declared. **`L.fixVerdict` is asked inside
+  `L.intakePlan` now**, the one sorter both share: `plan.over` is a person's
+  and `plan.fix` holds the rest. `L.fixesToWrite` is what may land with
+  nobody watching, one offer at a time, so a second answer to one blank
+  waits rather than overwriting the first.
+- **THE SELFTEST WAS GREEN THROUGHOUT, on a shape built by hand.** It handed
+  `L.intakeFixes` the row it expects rather than the row the run makes.
+  `main` takes its reading and writing as an argument now and the selftest
+  drives a whole night, so the call site is what is tested.
+- **AND `buttonWorking` ON THE ADMIN PAGE ANSWERED NOTHING**, where five
+  callers call its answer to put the button back: Drop selected and Put back
+  each wrote and then threw before the toast and the redraw. Found by
+  pressing one.
 
 **One finding did not survive and it is worth knowing which.**
 `shelfJoinFinding` — "this bottle is not filed under the entry it reads as"

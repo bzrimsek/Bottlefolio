@@ -892,6 +892,105 @@ async function open(browser, opts) {
   }
 
   /* ------------------------------------------------------------------
+     A CORRECTION REACHES A PERSON. It names an entry the library holds, so
+     the page's own sorting read it as "already in the library" and dropped
+     it in the background, with nobody asked. The background run goes first
+     here, then the row is pressed: the named field moves, and only that one.
+     ------------------------------------------------------------------ */
+  {
+    const seed = seedWith({ library: false, offer: false });
+    const w = seed['bz-apps'].whisky;
+    w.shared = { stamp: 1, removed: {}, reviewed: {},
+      catalog: { products: { ardbeg_10: { name: 'Ardbeg 10', proof: 92,
+        dist: 'Ardbeg', sub: 'scotch', at: 1 },
+        lagavulin_16: { name: 'Lagavulin 16', proof: 86, dist: 'Lagavulin',
+          sub: 'scotch', at: 1 } } } };
+    w.contrib = { [OTHER_UID]: { ardbeg_10: { name: 'Ardbeg 10', proof: 93,
+      dist: 'Somebody Else', fix: 'proof', by: 'Kevrin', at: Date.now() },
+      lagavulin_16: { name: 'Lagavulin 16', proof: 99, fix: 'proof',
+        by: 'Kevrin', at: Date.now() } } };
+    const { page, errs } = await open(browser, { seed: seed,
+      fbOpts: { user: { uid: ADMIN_UID, email: 'bz@example.com' } } });
+    const swept = await page.evaluate(async () => {
+      while (VETTING) await new Promise(r => setTimeout(r, 50));
+      await intakeVetSoon();
+      const d = window.firebase.__store.data['bz-apps'].whisky;
+      return ((d.contrib.otheruid || {}).ardbeg_10 || { dropped: 'gone' })
+        .dropped || null;
+    });
+    check('correction: the background run leaves it for a person',
+      swept === null, JSON.stringify(swept));
+    const tab = await openTab(page, 'offers');
+    check('correction: the row says what it would change',
+      /would change proof from 92 to 93/.test(tab.text),
+      tab.text.slice(0, 240));
+    const pressed = await page.evaluate(() => {
+      const sec = document.getElementById('sec-offers');
+      const go = Array.from(sec.querySelectorAll('button'))
+        .find(b => /Change selected/.test(b.textContent));
+      const row = Array.from(sec.querySelectorAll('.item'))
+        .find(r => /Ardbeg 10/.test(r.textContent));
+      if (!go || !row) return { missing: true };
+      const before = go.disabled;
+      row.click();
+      const after = go.disabled;
+      go.click();
+      return { before: before, after: after,
+        forward: /Already in the library/.test(row.textContent) };
+    });
+    check('correction: it starts unticked, and a tick arms the button',
+      pressed.before === true && pressed.after === false,
+      JSON.stringify(pressed));
+    check('correction: the row does not offer to forward its own entry',
+      pressed.forward === false, JSON.stringify(pressed));
+    await page.waitForFunction(() => !((window.firebase.__store
+      .data['bz-apps'].whisky.contrib || {}).otheruid || {}).ardbeg_10,
+      null, { timeout: 8000 }).catch(() => {});
+    const got = await page.evaluate(() => {
+      const d = window.firebase.__store.data['bz-apps'].whisky;
+      const e = d.shared.catalog.products.ardbeg_10 || {};
+      return { proof: e.proof, dist: e.dist, was: ((e.autoFix || {}).was
+        || {}).proof, left: !!((d.contrib || {}).otheruid || {}).ardbeg_10 };
+    });
+    check('correction: only the named field moves, and the old value is kept',
+      got.proof === 93 && got.dist === 'Ardbeg' && got.was === 92,
+      JSON.stringify(got));
+    check('correction: and the offer leaves the queue', !got.left,
+      JSON.stringify(got));
+    /* AND DROPPING THE OTHER ONE, pressed: the write landed and the page
+       then threw, so the row stood there with its button dead. */
+    await page.waitForFunction(() => /These would change an entry already in \(1\)/
+      .test(document.getElementById('sec-offers').innerText), null,
+      { timeout: 8000 }).catch(() => {});
+    await page.evaluate(() => {
+      const sec = document.getElementById('sec-offers');
+      const go = Array.from(sec.querySelectorAll('button'))
+        .find(b => /Drop selected/.test(b.textContent));
+      const row = Array.from(sec.querySelectorAll('.item'))
+        .find(r => /Lagavulin 16/.test(r.textContent));
+      if (row) row.click();
+      if (go) go.click();
+    });
+    await page.waitForFunction(() => !/These would change an entry already in/
+      .test(document.getElementById('sec-offers').innerText), null,
+      { timeout: 8000 }).catch(() => {});
+    const dropped = await page.evaluate(() => {
+      const d = window.firebase.__store.data['bz-apps'].whisky;
+      return { why: ((((d.contrib || {}).otheruid || {}).lagavulin_16 || {})
+        .dropped || {}).why, proof: d.shared.catalog.products.lagavulin_16.proof,
+        standing: /These would change an entry already in/
+          .test(document.getElementById('sec-offers').innerText) };
+    });
+    check('correction: a dropped one is held and changes nothing',
+      !!dropped.why && dropped.proof === 86, JSON.stringify(dropped));
+    check('correction: and the list redraws without it', !dropped.standing,
+      JSON.stringify(dropped));
+    check('correction: no page error', !errs.length, errs.join(' | '));
+    said.push('a correction reached a person and changed one field');
+    await page.close();
+  }
+
+  /* ------------------------------------------------------------------
      SAME BOTTLE, FORWARDED. A near name that says more than the entry
      ("Special Proof") is asked rather than dropped, because a shelf will
      not follow a drop into a name that lacks its words - Maker's Mark 101

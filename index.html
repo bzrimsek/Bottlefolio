@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.35  Build 2026-12-23 12:59 PM ET
+     Version : v2.11.36  Build 2026-12-24 09:59 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.36  2026-12-24  A correction to the shared library can reach it now.
 // v2.11.35  2026-12-23  The app icon is repainted onto the current palette, and the tagline echoes the marketing line.
 // v2.11.34  2026-12-23  The service hands back two prices instead of one, and the nightly job keeps them.
 // v2.11.33  2026-12-23  Three prices, and all three were already in the code.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.29  2026-12-21  Deleting a bottling was a dead end on every bottle anybody owned.
 // v2.11.28  2026-12-21  The offers queue had stopped moving: 54 of 56 offers were waiting for a person while the nightly intake reported nothing to work through.
 // v2.11.27  2026-12-21  Likely to like is a ladder in words now, from very likely down to little to go on, rather than the three verdicts it had.
-// v2.11.26  2026-12-21  A suggestion row said one thing twice and another thing three times.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4425,8 +4425,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.35';
-const BUILD_TIME  = '2026-12-23 12:59 PM ET';
+const APP_VERSION = '2.11.36';
+const BUILD_TIME  = '2026-12-24 09:59 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -24371,6 +24371,75 @@ L.fixFills = function (fix) {
   return out;
 };
 
+/* HOW A CORRECTION SORTS IN THE QUEUE. It names an entry the library already
+   holds, which is exactly what an addition is refused for - so judged as an
+   addition every one of them read as "already in the library" and was
+   dropped before anybody saw it. `over` is what it would overrule, which is
+   a person's to decide; with nothing in it, it only fills blanks. */
+L.fixVerdict = function (entry, opts) {
+  const o = opts || {};
+  const f = L.intakeFixes([{ product: entry, row: entry }], o.library,
+    o.removed, o.graves);
+  const x = f.fixes[0];
+  if (!x) {
+    return { verdict: 'out', rule: 'a correction',
+      why: (f.refused[0] || {}).why || 'it names nothing to correct' };
+  }
+  const fills = Object.keys(L.fixFills(x));
+  const over = Object.keys(x.patch).filter(k => fills.indexOf(k) < 0);
+  /* A note is an object, so it is named rather than printed. */
+  const say = k => L.fieldWords(k) + (typeof x.patch[k] === 'object' ? ''
+    : ' from ' + x.was[k] + ' to ' + x.patch[k]);
+  return { verdict: 'fix', rule: 'a correction', product: entry,
+    fills: fills, over: over,
+    why: [over.length ? 'would change ' + L.andList(over.map(say)) : '',
+      fills.length ? 'fills in ' + L.fieldList(fills) : '']
+      .filter(Boolean).join('; ') };
+};
+
+/* THE CORRECTIONS A RUN MAY WRITE WITH NOBODY WATCHING: blanks only
+   (L.fixFills). `rows` are queue rows, { uid, slug, entry }. An offer leaves
+   the queue (`clear`) only when its whole claim landed; one that would also
+   overrule something waits for a person, and one that can never land is
+   dropped with the reason.
+   ONE AT A TIME, against the library as the one before it left it: two
+   people filling one blank differently is a disagreement, and judged
+   together the later would silently overwrite the earlier.
+   `was` holds an empty string for a blank, because the database discards a
+   null and the stamp would no longer say which fields were filled. */
+L.fixesToWrite = function (rows, library, removed, graves, at) {
+  const lib = Object.assign({}, library || {});
+  const out = { updates: {}, filled: [], clear: [], wait: [], drop: [] };
+  const was = {};
+  (rows || []).forEach(r => {
+    const f = L.intakeFixes([{ product: r.entry, row: r.entry }], lib,
+      removed, graves);
+    const x = f.fixes[0];
+    if (!x) {
+      out.drop.push({ row: r, name: (r.entry || {}).name,
+        why: (f.refused[0] || {}).why || 'it names nothing to correct' });
+      return;
+    }
+    const put = L.fixFills(x);
+    const fields = Object.keys(put);
+    if (fields.length) {
+      const base = 'catalog/products/' + x.k + '/';
+      was[x.k] = was[x.k] || {};
+      fields.forEach(k => {
+        out.updates[base + k] = put[k];
+        was[x.k][k] = '';
+      });
+      out.updates[base + 'autoFix'] = { at: at || Date.now(), was: was[x.k] };
+      lib[x.k] = Object.assign({}, lib[x.k], put);
+      out.filled.push({ name: x.name, fields: fields });
+    }
+    const over = Object.keys(x.patch).filter(k => fields.indexOf(k) < 0);
+    if (over.length) out.wait.push({ row: r, name: x.name, fields: over });
+    else out.clear.push(r);
+  });
+  return out;
+};
+
 /* Whether this device has already sent this exact offer. */
 L.alreadyOffered = function (entry, offered, ref, row) {
   const key = L.libKey((entry || {}).name);
@@ -31096,12 +31165,18 @@ L.intakeFoldAsks = function (list) {
 
 L.intakePlan = function (entries, opts) {
   const o = L.intakeReady(opts);
-  const piles = { in: [], fill: [], ask: [], out: [] };
+  const piles = { in: [], fill: [], ask: [], out: [], fix: [] };
   (entries || []).forEach(e => {
     /* A VERDICT ALREADY SETTLED IS NOT ASKED AGAIN. The queue is rebuilt on
        every draw; the vetting run writes its answer onto the OFFER, so a
        redraw, a reload and a second device read it rather than paying. */
     const entry = (e && e.entry) ? e.entry : e;
+    /* A correction is judged by its own rule and never as an addition. */
+    if (entry && entry.fix) {
+      const c = L.fixVerdict(entry, o);
+      piles[c.verdict].push(Object.assign({ row: e }, c));
+      return;
+    }
     /* A FRESH "ALREADY IN" BEATS A SAVED QUESTION: the library may have
        caught up with the offer since it was asked about. */
     const fresh = L.intakeVerdict(entry, o);
@@ -31142,6 +31217,9 @@ L.intakePlan = function (entries, opts) {
   return { in: piles.in, fill: piles.fill, ask: piles.ask, out: piles.out,
     pending: pending,
     yours: piles.ask.filter(x => !L.intakeAsks(x)),
+    /* Corrections: `over` would overrule the library and is a person's;
+       the rest of `fix` only fills blanks and lands on the nightly run. */
+    fix: piles.fix, over: piles.fix.filter(x => x.over.length),
     n: (entries || []).length,
     adds: piles.in.length + piles.fill.length };
 };
@@ -31162,7 +31240,11 @@ L.intakeSay = function (plan) {
     bits.push(pending + (pending === 1 ? ' goes' : ' go')
       + ' out to the web first');
   }
-  const yours = (plan.yours || plan.ask || []).length;
+  const over = (plan.over || []).length;
+  const blanks = (plan.fix || []).length - over;
+  if (blanks) bits.push(blanks + (blanks === 1 ? ' fills' : ' fill')
+    + ' a blank overnight');
+  const yours = (plan.yours || plan.ask || []).length + over;
   if (yours) bits.push(yours + (yours === 1 ? ' needs' : ' need') + ' you');
   if (!yours && plan.n) bits.push('nothing needs you');
   return plan.n + ' offered. ' + bits.join(', ') + '.';
@@ -75854,7 +75936,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.35</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.36</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

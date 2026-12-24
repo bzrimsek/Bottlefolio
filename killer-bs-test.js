@@ -15197,6 +15197,45 @@ sec('§191 an addition is not an overwrite');
     Object.keys(L.fixFills({ patch: { a: 1, b: 2, c: 3 },
       was: { a: null, b: '', c: undefined } })).length, 3);
 
+  /* THE QUEUE'S OWN SORTING. Judged as an addition every correction is
+     "already in the library", and both the page and the nightly run clear
+     what sorts that way. */
+  const qLib = { probe_dram: { name: 'Probe Dram', dist: 'House A',
+    proof: 80 } };
+  const qRow = (slug, entry) => ({ uid: 'u', slug: slug, entry: entry });
+  const qRows = [
+    qRow('over', { name: 'Probe Dram', proof: 90, fix: 'proof' }),
+    qRow('blank', { name: 'Probe Dram', style: 'bourbon', fix: 'style' }),
+    qRow('absent', { name: 'Probe Nowhere', proof: 90, fix: 'proof' })];
+  const qWork = L.intakeWork(qRows, { library: qLib, removed: {}, graves: {} });
+  eq('a correction is never cleared as already in the library',
+    qWork.nothing.map(x => x.row.slug + ': ' + x.verdict.why),
+    ['absent: the library has no such entry']);
+  eq('and no lookup or stored verdict is spent on one', qWork.todo.length, 0);
+  eq('one that overrules is a person\'s, one that fills a blank is not',
+    qWork.plan.over.map(x => x.row.slug), ['over']);
+  eq('and it says what it would change',
+    (qWork.plan.over[0] || {}).why, 'would change proof from 80 to 90');
+  eq('the queue counts both kinds', L.intakeSay(qWork.plan),
+    '3 offered. 1 add nothing, 1 fills a blank overnight, 1 needs you.');
+  const qBoth = L.fixVerdict({ name: 'Probe Dram', proof: 90,
+    tn: { nose: 'oak' }, fix: 'proof,tn' }, { library: qLib });
+  eq('a claim that does both says both, and names a note without printing it',
+    [qBoth.over, qBoth.fills, qBoth.why], [['proof'], ['tn'],
+      'would change proof from 80 to 90; fills in tasting notes']);
+  /* TWO PEOPLE, ONE BLANK. The first fills it; the second then disagrees
+     with a value the library holds, so it waits. */
+  const twoFill = L.fixesToWrite([
+    qRow('a', { name: 'Probe Dram', style: 'bourbon', fix: 'style' }),
+    qRow('b', { name: 'Probe Dram', style: 'rye', fix: 'style' })],
+    qLib, {}, {}, 5);
+  eq('the second answer to one blank does not overwrite the first',
+    [twoFill.updates['catalog/products/probe_dram/style'],
+     twoFill.clear.map(r => r.slug), twoFill.wait.map(x => x.row.slug)],
+    ['bourbon', ['a'], ['b']]);
+  eq('and the library handed in is not written on', qLib.probe_dram.style,
+    undefined);
+
   /* THE SIGNATURE IS ASKED OF THE ROW THAT WOULD BE SENT, or a correction
      signs as an addition and is answered "already offered" for something
      this device never sent. */

@@ -253,9 +253,16 @@ function sayError(e, fallback) {
   return A.L.plainError(e, fallback);
 }
 
+/* A button held while its work runs. Answers the way to put it back, which
+   every caller that can fail or stay on the screen has to call. */
 function buttonWorking(btn, label) {
+  const was = btn.textContent;
   btn.disabled = true;
   if (label) btn.textContent = label;
+  return () => {
+    btn.disabled = false;
+    btn.textContent = was;
+  };
 }
 
 /* ===================================================================
@@ -1602,6 +1609,19 @@ function contribPlan(card, plan) {
     card.appendChild(el('div', 'rs', 'These need you (' + yours.length + ')'));
     contribPicker(card, yours);
   }
+  /* A CORRECTION THAT WOULD OVERRULE THE LIBRARY starts UNTICKED, unlike the
+     list above: agreeing with one replaces a fact everybody reads. */
+  if ((plan.over || []).length) {
+    card.appendChild(el('div', 'rs', 'These would change an entry already in ('
+      + plan.over.length + ')'));
+    selectRows(card, plan.over, {
+      row: (x, onPick) => contribRow(x.row, x, onPick),
+      actions: [
+        ['\u2713 Change selected', (chosen, b) => contribAddMany(chosen, b)],
+        ['\u00d7 Drop selected', (chosen, b) => contribDropMany(chosen, b)]
+      ]
+    });
+  }
   /* A NEAR MATCH STILL WAITING ON THE WEB, with its answer: the lookup may
      yet tell the two apart, but until it runs - up to ten minutes, or never
      while the service is failing - the row had no button at all. */
@@ -1893,7 +1913,9 @@ function contribRow(r, verdict, onPick) {
     };
     left.appendChild(is);
   }
-  if (onPick && A.admin) {
+  /* Not on a correction: its entry IS the one in the library, and this
+     would forward that entry to another. */
+  if (onPick && A.admin && !r.entry.fix) {
     const same = el('button', 'chip quiet');
     same.type = 'button';
     same.textContent = 'Already in the library\u2026';
@@ -1945,7 +1967,28 @@ async function contribAddMany(list, btn) {
   const fixList = (list || []).filter(x => x.row && x.row.entry
     && x.row.entry.fix);
   list = (list || []).filter(x => !(x.row && x.row.entry && x.row.entry.fix));
-  if (fixList.length) await libraryFixWrite(fixList);
+  if (fixList.length) {
+    const fixing = btn ? buttonWorking(btn, 'Changing ' + fixList.length
+      + '\u2026') : () => {};
+    let n = 0;
+    try {
+      n = await libraryFixWrite(fixList);
+      /* The write empties LIB.products, and against an empty library every
+         addition below looks new and would be written over what is there. */
+      await libraryLoad();
+    } catch (e) {
+      fixing();
+      toast(sayError(e));
+      return;
+    }
+    fixing();
+    if (!list.length) {
+      toast(n ? n + ' changed in the library' : 'Nothing left to change');
+      renderLibraryScreen();
+      countOffers();
+      return;
+    }
+  }
 
   const w = A.L.intakeToWrite(list, LIB.removed, LIB.graves, null,
     Date.now(), false, LIB.products);

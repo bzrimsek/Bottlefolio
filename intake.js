@@ -83,13 +83,16 @@ function withVerdicts(contrib, verdicts) {
   });
 }
 
-async function main() {
-  const tok = await token();
+/* `io` is the reading and the writing handed in, so the selftest can drive
+   the whole night against a database that is not there. */
+async function main(io) {
+  const write = io ? true : WRITE;
+  const tok = io ? '' : await token();
   const at = p => DB + '/bz-apps/whisky/' + p + '.json';
   const auth = { Authorization: 'Bearer ' + tok };
-  const get = async p => (await fetch(at(p), { headers: auth })).json();
-  const send = async (method, p, v) => {
-    if (!WRITE) return true;
+  const get = io ? io.get : async p => (await fetch(at(p), { headers: auth })).json();
+  const send = io ? io.send : async (method, p, v) => {
+    if (!write) return true;
     const r = await fetch(at(p), { method: method,
       headers: Object.assign({ 'Content-Type': 'application/json' }, auth),
       body: v === undefined ? undefined : JSON.stringify(v) });
@@ -99,7 +102,7 @@ async function main() {
 
   const base = lookupBase();
   say('budget ' + BUDGET + ' lookup(s)'
-    + (WRITE ? '' : ', DRY RUN - nothing will be written')
+    + (write ? '' : ', DRY RUN - nothing will be written')
     + (base ? '' : ', AND NO LOOKUP ADDRESS'));
 
   const [rawLib, removed, renamed, ref, store, contrib, tally] =
@@ -131,14 +134,11 @@ async function main() {
      answers held here. */
   const verdicts = JSON.parse(JSON.stringify(store || {}));
   let rows = withVerdicts(contrib, verdicts);
-  /* CORRECTIONS LEAVE THE STREAM FIRST, and they have to: everything below
-     is built to ADD a bottle, and L.intakeWork would clear every one of
-     them as "already in the library" - which is true, and is exactly the
-     condition a correction exists under. They are told apart by the field
-     the app writes on the row, not by comparing against the library, so a
-     row that claims nothing correctable is simply not one. */
-  const fixRows = rows.filter(x => x.row && x.row.entry && x.row.entry.fix);
-  rows = rows.filter(x => !(x.row && x.row.entry && x.row.entry.fix));
+  /* CORRECTIONS LEAVE THE STREAM FIRST: everything below is built to ADD a
+     bottle, and a correction names one the library already holds. They are
+     told apart by the field the app writes on the offer. */
+  const fixRows = rows.filter(r => r.entry.fix);
+  rows = rows.filter(r => !r.entry.fix);
   say(rows.length + ' offer(s) waiting, ' + fixRows.length + ' correction(s)');
 
   const today = L.todayISO();
@@ -176,7 +176,7 @@ async function main() {
         /* A DRY RUN SPENDS NOTHING. Every lookup is a real call on a real
            API key, so "what would you do" must not cost what doing it
            costs - it says how many it would spend and settles nothing. */
-        if (!WRITE) {
+        if (!write) {
           say('  would look up ' + String((v.product || {}).name
             || x.row.entry.name || '').slice(0, 40)
             + (gaps ? ' for ' + gaps.join(', ') : ''));
@@ -273,57 +273,30 @@ async function main() {
     }
   }
 
-  /* THE CORRECTIONS, APPLIED AS A PATCH OF THE FIELDS THEY NAME. A whole
-     entry is what an addition writes and is the one thing a correction must
-     never do - it would carry every other field of one shelf into a row
-     everybody reads.
-
-     STAMPED WITH WHAT IT WAS, so it can be taken back the way an automatic
-     addition can. autoIn lists an added entry with a Put back for a
-     fortnight; a changed field with no record of its previous value is a
-     change nobody can reverse, which is worse than one nobody can make. */
+  /* THE CORRECTIONS. L.fixesToWrite decides, and it fills blanks only; this
+     half reads, writes and clears. The patch goes before the offers are
+     cleared, or a refused write would lose them. */
   if (fixRows.length) {
-    const f = L.intakeFixes(fixRows.map(x => ({
-      product: x.row.entry, row: x.row.entry, uid: x.row.uid,
-      slug: x.row.slug
-    })), library, opts.removed, graves);
-    for (const r of f.refused) {
-      say('  not correcting ' + String(r.name).slice(0, 38) + ' — ' + r.why);
+    const f = L.fixesToWrite(fixRows, library, opts.removed, graves,
+      Date.now());
+    f.filled.forEach(x => say((write ? '  filled ' : '  would fill ')
+      + L.fieldList(x.fields) + ' on ' + x.name.slice(0, 38)));
+    f.wait.forEach(x => say('  waiting for a person: ' + x.name.slice(0, 38)
+      + ' — would overrule ' + L.fieldList(x.fields)));
+    if (Object.keys(f.updates).length) {
+      f.updates.stamp = Date.now();
+      await send('PATCH', 'shared', L.fbEncodePaths(f.updates));
     }
-    if (!WRITE) {
-      f.fixes.forEach(x => say('  would correct ' + x.name.slice(0, 38)
-        + ' — ' + Object.keys(x.patch).join(', ')));
-    } else if (f.fixes.length) {
-      const up = {};
-      f.fixes.forEach(x => {
-        Object.keys(x.patch).forEach(field => {
-          up['catalog/products/' + x.k + '/' + field] = x.patch[field];
-        });
-        up['catalog/products/' + x.k + '/autoFix'] =
-          { at: Date.now(), was: x.was };
-      });
-      up.stamp = Date.now();
-      await send('PATCH', 'shared', L.fbEncodePaths(up));
-      say(fills.length + ' blank(s) filled from a shelf on their own');
-      /* ONLY THE OFFERS WHOSE WHOLE CLAIM LANDED LEAVE THE QUEUE. A row
-         that also asked to overrule a value still has something waiting
-         on it, and clearing it would lose that half silently. */
-      for (const x of fills.filter(y =>
-          Object.keys(y.patch).length
-            === Object.keys((f.fixes.find(z => z.k === y.k) || {}).patch || {})
-              .length)) {
-        const row = fixRows.find(y => y.row.entry === x.row);
-        if (!row) continue;
-        await send('DELETE', 'contrib/' + row.row.uid + '/' + row.row.slug);
-      }
+    for (const r of f.clear) {
+      await send('DELETE', 'contrib/' + r.uid + '/' + r.slug);
     }
-    /* The refusals are cleared the same way an addition's are, so a
-       correction that can never land stops being judged every night. */
-    for (const r of f.refused) {
-      const row = fixRows.find(y => y.row.entry === r.row);
-      if (!row || !WRITE) continue;
-      await send('PUT', 'contrib/' + row.row.uid + '/' + row.row.slug
-        + '/dropped', { why: r.why, at: Date.now() });
+    /* Dropped with the reason, so one that can never land is not judged
+       again every night. */
+    for (const x of f.drop) {
+      say('  not correcting ' + String(x.name).slice(0, 38) + ' — '
+        + x.why);
+      await send('PUT', 'contrib/' + x.row.uid + '/' + x.row.slug
+        + '/dropped', { why: x.why, at: Date.now() });
       dropped++;
     }
   }
@@ -348,12 +321,12 @@ async function main() {
      happened - the one thing a dry run exists not to do. The line below
      already says "would have"; this one contradicted it. */
   say(idents.length + ' library identit' + (idents.length === 1 ? 'y' : 'ies')
-    + (WRITE ? ' written' : ' to write'));
+    + (write ? ' written' : ' to write'));
 
-  console.log('  ' + (WRITE ? '✓ ' : '· would have: ')
+  console.log('  ' + (write ? '✓ ' : '· would have: ')
     + spent + ' lookup(s), ' + settled + ' verdict(s), ' + added
     + ' added, ' + dropped + ' dropped, ' + idents.length + ' identities');
-  if (!WRITE && spent) {
+  if (!write && spent) {
     say('a dry run asks the service nothing, so those ' + spent
       + ' are what it would spend and not what they would answer');
   }
@@ -364,7 +337,7 @@ async function main() {
    order. The dangerous failure here is a run that judges offers against a
    library that did not load, because against nothing every offer looks new
    and every one of them would go in. */
-function selftest() {
+async function selftest() {
   let bad = 0, ran = 0;
   /* COUNTED RATHER THAN TYPED. The verdict named a figure written by hand,
      so eight cases were added and it went on saying twelve - a number that
@@ -466,6 +439,58 @@ function selftest() {
     Object.keys(L.fixFills({ patch: { fin: 'port' }, was: { fin: '' } })).length,
     1);
 
+  /* A CORRECTION, ALL THE WAY THROUGH THE NIGHT, in the shape the account
+     stores it. The cases above hand the engine a shape built by hand, and
+     that is how every one of them passed while the run itself recognized
+     no correction at all. Four offers: one fills a blank, one fills a blank
+     AND would overrule a proof, one only overrules, one is about a bottle
+     the library never held. */
+  const night = {
+    'shared/catalog/products': {
+      probe_one: { name: 'Probe One', dist: 'House A', proof: 90, at: 1 },
+      probe_two: { name: 'Probe Two', dist: 'House A', proof: 90, at: 1 }
+    },
+    contrib: { u1: {
+      probe_one: { name: 'Probe One', style: 'bourbon', dist: 'House B',
+        fix: 'style', at: 1 },
+      probe_two: { name: 'Probe Two', proof: 100, region: 'Kentucky',
+        fix: 'proof,region', at: 1 },
+      gone: { name: 'Probe Nowhere', proof: 80, fix: 'proof', at: 1 }
+    }, u2: {
+      probe_one: { name: 'Probe One', proof: 95, fix: 'proof', at: 1 }
+    } }
+  };
+  const sent = [];
+  const talk = console.log;
+  let threw = '';
+  console.log = () => {};
+  try {
+    await main({ get: async p => night[p] || null,
+      send: async (m, p, v) => { sent.push([m, p, v]); return true; } });
+  } catch (e) { threw = String((e && e.message) || e); }
+  console.log = talk;
+  const put = Object.assign({}, ...sent.filter(x => x[0] === 'PATCH')
+    .map(x => x[2]));
+  is('a night holding corrections finishes', threw, '');
+  is('the blanks are filled, and nothing the library holds is touched',
+    Object.keys(put).filter(k => k !== 'stamp').sort(),
+    ['catalog/products/probe_one/autoFix', 'catalog/products/probe_one/style',
+     'catalog/products/probe_two/autoFix',
+     'catalog/products/probe_two/region']);
+  is('with the values that were offered',
+    [put['catalog/products/probe_one/style'],
+     put['catalog/products/probe_two/region']], ['bourbon', 'Kentucky']);
+  is('the stamp says which field was blank',
+    (put['catalog/products/probe_one/autoFix'] || {}).was, { style: '' });
+  is('only the offer whose whole claim landed leaves the queue',
+    sent.filter(x => x[0] === 'DELETE').map(x => x[1]),
+    ['contrib/u1/probe_one']);
+  is('only the one that can never land is dropped',
+    sent.filter(x => /\/dropped$/.test(x[1])).map(x => x[1]),
+    ['contrib/u1/gone/dropped']);
+  is('and no correction is filed as a bottle to add',
+    sent.filter(x => /^shared\/intake/.test(x[1])).length, 0);
+
   /* THE SAME GUARD THE SPENDING HALF HAS. A correction costs no lookup, but
      it WRITES to the shared library, so a run that says what it would do
      must still not do it. */
@@ -485,10 +510,13 @@ function selftest() {
 }
 
 if (process.argv.indexOf('--selftest') >= 0) {
-  process.exit(selftest() ? 1 : 0);
+  selftest().then(bad => process.exit(bad ? 1 : 0)).catch(e => {
+    console.log('  ✖ intake selftest: ' + ((e && e.message) || e));
+    process.exit(1);
+  });
+} else {
+  main().catch(e => {
+    console.log('  ✖ intake: ' + ((e && e.message) || e));
+    process.exit(1);
+  });
 }
-
-main().catch(e => {
-  console.log('  ✖ intake: ' + ((e && e.message) || e));
-  process.exit(1);
-});

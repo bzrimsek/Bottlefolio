@@ -548,9 +548,12 @@ check('every data-on mark is a value the stylesheet reads', (() => {
    spends a budget, so no screen has a reason to ask it - the engine is where
    it lives so the assertion suite can hold the arithmetic rather than
    libfill's selftest restating it (30d). It comes off this list if a screen
-   ever offers to run a fill with a budget. */
+   ever offers to run a fill with a budget.
+   L.fixesToWrite is the same case: what a run may correct with nobody
+   watching, asked by intake.js alone. On the admin page a person presses,
+   so it asks L.intakeFixes instead and may overrule. */
 const KEPT_UNWIRED = ['parseUpcListing', 'stateOf', 'catFault',
-  'publishWrite', 'clearFieldLocally', 'fillSplit'];
+  'publishWrite', 'clearFieldLocally', 'fillSplit', 'fixesToWrite'];
 check('no L function is tested but never wired into the app',
   unwired.filter(fn => KEPT_UNWIRED.indexOf(fn) < 0));
 

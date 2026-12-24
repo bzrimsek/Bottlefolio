@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1407 |
+| functions | 1409 |
 | tables | 295 |
-| carrying a stated purpose | 1643 |
+| carrying a stated purpose | 1645 |
 
 ## Tables
 
@@ -615,9 +615,11 @@ QUESTION, not the name you were going to use.
 - **`L.fitUnlocks`** — Completing a flight that is short is the strongest reason to buy.
 - **`L.fitVerdict`** — The one sentence a shelf fit comes down to.
 - **`L.fixAccepts`** — THE MIRROR OF L.libraryAccepts, and it exists because the question is the
+- **`L.fixesToWrite`** — THE CORRECTIONS A RUN MAY WRITE WITH NOBODY WATCHING
 - **`L.fixFields`** — AND THE NAME IS NEVER AMONG THEM
 - **`L.fixFills`** — So the split is the one L.pendingSplit already names
 - **`L.fixRow`** — A correction offered to the library, naming only the fields it claims.
+- **`L.fixVerdict`** — HOW A CORRECTION SORTS IN THE QUEUE
 - **`L.flavorGap`** — Smoke is what stops it closing
 - **`L.flavorPlace`** — Where a bottling sits on the flavor road, with smoke moving a malt to
 - **`L.flavorsOf`** — WHAT IT TASTES OF, in the coarse labels
