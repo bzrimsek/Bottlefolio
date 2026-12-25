@@ -137,6 +137,9 @@ TOOLING = ['killer-bs-test.js', 'consistency.js', 'browser.js', 'screens.js',
            # purpose - it asks the app questions and judges nothing, so it is
            # no part of a build.
            'agree.js', 'agree.json', 'instances.js',
+           # 2026-12-25: the gift page, the one screen in the app that
+           # nothing here had ever rendered.
+           'gift.js',
            # 2026-10-03: what every ordinary screen SAYS, on BZ's real shelf;
            # an old worker meeting a new build; and what is wrong with the
            # shelf itself, which is a report and never a check.

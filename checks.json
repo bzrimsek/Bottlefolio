@@ -244,6 +244,9 @@
       ],
       "note": "where two identity doors contradict each other on the real shelf - the spin said 0 and the Venn said 33, both right about what they asked"
     },
+    { "name": "gift", "harness": "gift.js", "secs": 6,
+      "reaches": ["screens", "engine"],
+      "note": "the gift page, which is a second app boot() hands over to and which nothing in this project had ever rendered - it shipped unable to scroll, and it is read with a keyboard up over half the screen" },
     {
       "name": "instances",
       "harness": "instances.js",

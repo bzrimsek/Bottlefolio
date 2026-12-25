@@ -43,7 +43,7 @@ names.
 
 Two shared rules, as they apply here:
 
-- **22b, the linter:** `lint.js` is one of the twenty-five checks below, and
+- **22b, the linter:** `lint.js` is one of the twenty-six checks below, and
   its `ALLOWED` list is empty.
 - **30f, the size ratchet:** it measures `index.html` AND `admin.html` by
   one definition since 2026-10-27 — a function that moves between them is
@@ -250,7 +250,7 @@ his app runs 769, with 53 of his owned bottlings invisible. `engine.js`
 warns past 21 days. Read what it says before trusting an answers.js or
 says.js verdict.
 
-The gate, all twenty-five, in this order — `gate.py` runs them in the cloud
+The gate, all twenty-six, in this order — `gate.py` runs them in the cloud
 with the clock pinned to UTC. Nothing depends on that any more: §351 used to
 fail on BZ's PC and pass in the cloud, because it stamped a date at midnight
 UTC and `L.todayISO` answers the LOCAL calendar day on purpose — so the one
@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,446 assertions
+node killer-bs-test.js    # 10,467 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 189 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -270,6 +270,7 @@ node sameness.js          # where one screen disagrees with another
 node persists.js          # press a control, then ask the DISK
 node agree.js             # where two identity doors contradict each other
 node instances.js         # every row a card can be drawn for, not one
+node gift.js              # the gift page, which nothing else renders
 node seq.js               # screens in PAIRS: what the last one left behind
 node papers.js            # both papers, and the road they take to a printer
 node render.js            # screens agree with the engine
@@ -292,7 +293,7 @@ node rulestest.js         # the Firebase rules, run in the emulator
 2026-09-16); on BZ's PC it prints SKIPPED, which is not a pass. It also runs
 the suite against rules broken on purpose and fails if it misses one.
 
-All twenty-five must pass. Report each one as it lands rather than running the
+All twenty-six must pass. Report each one as it lands rather than running the
 loop silently (rule 25c) — and read the whole output of each, not the last
 line; a check once sat broken for several builds because the failure was
 thirty lines above a blank final line.
@@ -5747,6 +5748,61 @@ listing read.
 
 ---
 
+**THE GIFT PAGE COULD NOT SCROLL, AND NOTHING HERE HAD EVER DRAWN IT**
+(2026-12-25, the first real use of a link: *"the page did not scroll - they
+searched for Kentucky Rye"*). Two faults in one sentence, and the second one
+is why the first shipped.
+
+- **`#giftScreen` IS NOT A `.screen`, AND `.screen.on` IS WHERE THE SCROLLER
+  LIVES.** `body` is a viewport-height flex column with `overflow:hidden` -
+  deliberately, so the nav cannot scroll off - and `.screen.on` carries
+  `flex:1; min-height:0; overflow-y:auto`. `giftMode()` appends its own
+  child of `body` instead, so the one page in this app that is not a screen
+  had no scroller at all and anything past the fold was CLIPPED.
+- **AT FULL HEIGHT IT FITS, WHICH IS WHY NO EYEBALL CAUGHT IT**: 585px in
+  844, 628 once an answer is drawn. **With the keyboard up it does not** -
+  390x400 is an iPhone mid-typing, and there **228px is stranded, the answer
+  among it**. A 5000px wheel moved the page 43px, which is the body's slack
+  and not a scroller. **And typing is the one thing that page exists for**:
+  the Ask field is the LAST thing on it and the answer draws underneath, so
+  the fault lands exactly on the act it is built around.
+- **NOTHING IN THIS PROJECT RENDERED IT.** `boot()` hands over to
+  `giftMode()` before anything else draws; it is not a `.screen`, not in
+  `shots.js`'s `SCREENS`, and no file here so much as named `giftMode` or
+  `#giftScreen`. The oldest lesson in this paper, met on a whole second app
+  rather than a panel: 25 checks became **26**, and `gift.js` is its own
+  harness because this page needs its own boot.
+- **AND A STYLE WAS ANSWERED AS THOUGH IT WERE A BOTTLE.** *"Kentucky Rye"*
+  came back **"Not on BZ's shelf."** - true, useless about a whole category
+  he owns **40** of - and then spent a real lookup asking the service to
+  describe a bottling nobody makes. Any string of two characters did.
+- **`L.readSub` ALONE CANNOT TELL THEM APART**, which is the measurement
+  that shaped the fix: it settles **425 of 846** real bottling names to a
+  type, because the type is written into the name. **The test is whether a
+  BRAND SURVIVES** - `L.shopNorm` drops the style and noise words, and what
+  is left of a style is either nothing or a type word. Both doors already
+  exist, so there is no second vocabulary to keep. Measured: **0 of 846**
+  bottlings are called a style, and **0** on just their first two words,
+  which is what somebody actually types.
+- **ASKED AFTER OWNERSHIP**, so a bottling that really is named for its
+  style still answers as the bottle it is.
+- **IT REDIRECTS AND DOES NOT JUDGE** (BZ's call, asked with the
+  measurement). The link publishes the palate on purpose and could have
+  answered *"rye is squarely his taste"*; a count of his ryes is SHELF
+  INFORMATION, which is the one thing a gift link exists to withhold, and
+  hashes are published rather than names for exactly that reason.
+- **THE OWNERSHIP HALF WAS SOUND and the first report of this said
+  otherwise.** *Elijah Craig Small Batch* answering "not on the shelf" read
+  as a broken check and is simply a bottle he does not own: measured, the
+  page answers **359 of 359** exact catalogue names and **355 of 359** on
+  just the first three words.
+- **AND THE CALL SITE IS WHERE NO ASSERTION REACHES**, the twelfth build
+  running. `giftAsk` is screen code (rule 30), so `gift.js` presses the real
+  control and **COUNTS the lookups** - and it asks a real bottling too, or
+  "it spent no lookup" is satisfied by a page that asks the service about
+  nothing at all. Four mutants, one per branch, and the one that drops the
+  engine branch reports BZ's own words back.
+
 ## Files worth knowing
 
 | | |
@@ -5768,6 +5824,7 @@ listing read.
 | `agree.js` | **where two identity doors contradict each other**, on the real shelf. The spin said no bottle was shared with two buddies and the Venn drew 33 - at one moment, on one shelf, both right about what they asked, because one keyed with `L.shopNorm` and the other with `L.shelfKeyOf`. Every harness drives ONE door at a time and so cannot see two of them disagreeing. A RATCHET rather than a pass: most disagreements are the library doing its job (`W.L. Weller 12` IS `Weller 12`), and `agree.json` records which. A recorded one that STOPS happening fails too - a door that forgets the library is the original fault, and because `shelfKeyOf` falls through to `shopNorm`, breaking the shared half moves both doors in lockstep and shows only by subtraction |
 | `instances.js` | **every row a card can be drawn for**, not the one a fixture picked. One person's card offered Rename and Take off the list and another offered nothing at all, because every harness in the project draws a card ONCE with whichever row came first. It fails on the degenerate end only - an instance with no controls where another has some - and prints the shape of the variation either way |
 | `probe.js` | **ask the running app a question**, without writing a harness to do it; several questions from one boot. NOT a check and in no gate - it judges nothing. Sixteen harnesses each carry their own copy of the boot sequence and twelve throwaway files were written in one sitting before this existed. The boot is not the cost: launch is 405ms, the page 4.5s, the shelf 242ms - writing the file was |
+| `gift.js` | **the gift page**, which is a second app `boot()` hands over to - not a `.screen`, not in `shots.js`'s `SCREENS`, and rendered by NOTHING here until the first real shopper met it and could not scroll it. It measures with the keyboard up, because typing is the one thing that page exists for and a phone keyboard takes half the screen; a run where the content fits is reported as VACUOUS rather than passing. It also COUNTS the lookups a public link spends: a style costs none, and a real bottling must still buy one, or that proves nothing |
 | `consistency.js` | the wiring checks |
 | `browser.js` | the walk |
 | `answers.js` | what the answers say, graded against the real shelf |

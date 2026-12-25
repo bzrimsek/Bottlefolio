@@ -37462,6 +37462,30 @@ sec('§479 a gift link answers without handing over the shelf');
   eq('and one he has neither is not claimed as owned',
     L.giftAnswer('Ardbeg Ten', gift).verdict === 'owned', false);
 
+  /* A STYLE IS NOT A BOTTLE. Answering one as though it were says "not on
+     the shelf" about a whole category and then spends a lookup on it. */
+  ['Kentucky Rye', 'rye', 'bourbon', 'single malt scotch', 'irish whiskey',
+   'japanese whisky', 'scotch'].forEach(n => {
+    eq(n + ' is a style rather than a bottle', L.giftIsStyle(n), true);
+    eq(n + ' is answered as a style', L.giftAnswer(n, gift).verdict, 'style');
+  });
+  /* AND A REAL BOTTLING IS NOT, however much style is written into its
+     name - this is the half that would break the page. */
+  ['Lagavulin 16', 'Angel\'s Envy Finished Rye Whiskey',
+   'Rittenhouse Straight Rye Whisky', '1792 Small Batch Kentucky Straight '
+   + 'Bourbon Whiskey', 'Haig Club Single Grain Scotch Whisky'].forEach(n => {
+    eq(n + ' is a bottle, not a style', L.giftIsStyle(n), false);
+  });
+  eq('nothing typed is not a style either', L.giftIsStyle(''), false);
+  /* OWNERSHIP IS ASKED FIRST, so a bottling named for its style still
+     answers as the bottle it is. */
+  {
+    const styled = JSON.parse(JSON.stringify(gift));
+    styled.own[L.giftHash('rye')] = 1;
+    eq('a bottling he owns beats the style test',
+      L.giftAnswer('rye', styled).verdict, 'owned');
+  }
+
   /* A HASH IS NOT A NAME: it must not be reversible by reading it. */
   eq('the hash does not contain the name',
     L.giftHash('Ardbeg Ten').indexOf('ardbeg'), -1);

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.36  Build 2026-12-24 09:59 AM ET
+     Version : v2.11.37  Build 2026-12-25 12:27 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.37  2026-12-25  The gift page could not scroll.
 // v2.11.36  2026-12-24  A correction to the shared library can reach it now.
 // v2.11.35  2026-12-23  The app icon is repainted onto the current palette, and the tagline echoes the marketing line.
 // v2.11.34  2026-12-23  The service hands back two prices instead of one, and the nightly job keeps them.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.30  2026-12-21  Four Woodford Derby years each sat in the library queue asking whether they were the one generic Derby entry, and merging them would have collapsed…
 // v2.11.29  2026-12-21  Deleting a bottling was a dead end on every bottle anybody owned.
 // v2.11.28  2026-12-21  The offers queue had stopped moving: 54 of 56 offers were waiting for a person while the nightly intake reported nothing to work through.
-// v2.11.27  2026-12-21  Likely to like is a ladder in words now, from very likely down to little to go on, rather than the three verdicts it had.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -3804,7 +3804,16 @@ button.bar.tappable:hover .track,button.bar.tappable:focus-visible .track{
    bottle?"), and it is a direct child of body like everything else here. */
 body.giftonly > *:not(#giftScreen):not(#working){display:none}
 body.giftonly{padding:0}
-#giftScreen{max-width:620px;margin:0 auto;padding:16px 16px 48px}
+/* AND IT HAS TO BE ITS OWN SCROLLER, which is the same rule .screen.on
+   carries and for the same reason: body is a viewport-height flex column
+   with overflow:hidden, so a child that grows past it is CLIPPED with no
+   way to reach the rest. Everything else here is a .screen; this is the one
+   thing in the app that takes over the body and is not, so it had no
+   scroller at all - and the page cannot be short, because typing into the
+   Ask field raises a keyboard that takes half the screen and the answer is
+   drawn at the bottom. */
+#giftScreen{max-width:620px;margin:0 auto;padding:16px 16px 48px;
+  flex:1;min-height:0;overflow-y:auto}
 
 /* ============================================================
    `hidden` MEANS HIDDEN, AND THIS RULE IS LAST ON PURPOSE.
@@ -4425,8 +4434,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.36';
-const BUILD_TIME  = '2026-12-24 09:59 AM ET';
+const APP_VERSION = '2.11.37';
+const BUILD_TIME  = '2026-12-25 12:27 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -43027,6 +43036,27 @@ L.giftPayload = function (catalog, bottles, wish, prof, owner,
    which is the thing that actually spends the money. */
 L.GIFT_CAP = 20;
 
+/* A STYLE IS NOT A BOTTLE, AND ANSWERING ONE AS THOUGH IT WERE SAYS "not on
+   the shelf" ABOUT A WHOLE CATEGORY - true, useless, and it then spends a
+   lookup asking the service to describe a bottling nobody makes. BZ's first
+   shopper typed "Kentucky Rye"; he owns 40 ryes.
+
+   THE TEST IS WHETHER A BRAND SURVIVES, which is what separates the two:
+   L.shopNorm drops the style and noise words, and what is left of a style is
+   either nothing or a type word. Both doors already exist, so there is no
+   second vocabulary to keep - L.readSub alone cannot do it, because it
+   settles 425 of 846 real bottling names to a type.
+
+   MEASURED ON THE REAL CATALOGUE: 0 of 846 bottlings are called a style, and
+   0 on just their first two words, which is what somebody actually types. */
+L.giftIsStyle = function (name) {
+  const nm = String(name || '').trim();
+  if (!nm) return false;
+  const left = String(L.shopNorm(nm) || '').trim();
+  if (!left) return true;
+  return left.split(/\s+/).every(w => !!L.readSub(w));
+};
+
 /* WHAT THE SHOPPER IS TOLD. `found` is what the service said about this
    bottle, when it was asked; without it only ownership can be answered, and
    saying so is better than guessing. */
@@ -43046,6 +43076,12 @@ L.giftAnswer = function (name, gift, found) {
   if (h && (g.wish || {})[h]) {
     return { verdict: 'wished', say: 'On the wish list.',
       more: 'Written down as one to want.' };
+  }
+  /* ASKED AFTER OWNERSHIP, so a bottling that really is named for its style
+     still answers as the bottle it is. */
+  if (L.giftIsStyle(nm)) {
+    return { verdict: 'style', say: 'That is a style, not a bottle.',
+      more: 'Name the one on the label and it will check that bottle.' };
   }
   const weights = (g.taste || {}).weights || {};
   const score = found ? L.tasteScore({ tn: found.tn, flavours: found.flavours },
@@ -75851,7 +75887,10 @@ async function giftAsk(token, gift, typed, into) {
     if (a.more) into.appendChild(el('div', 'sub', a.more));
   };
   show(first);
-  if (first.verdict === 'owned' || first.verdict === 'wished') return;
+  /* AND A STYLE COSTS NOTHING EITHER - there is no bottling to look up, and
+     the lookup is what the daily cap on a public link is protecting. */
+  if (first.verdict === 'owned' || first.verdict === 'wished'
+    || first.verdict === 'style') return;
   /* HOW IT TASTES IS THE PART THAT COSTS. */
   /* THE FILLING BOTTLE, which is what this app shows everywhere else it
      waits on the service. A line of grey text was a
@@ -75936,7 +75975,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.36</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.37</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

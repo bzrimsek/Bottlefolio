@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1409 |
+| functions | 1410 |
 | tables | 295 |
-| carrying a stated purpose | 1645 |
+| carrying a stated purpose | 1646 |
 
 ## Tables
 
@@ -690,6 +690,7 @@ QUESTION, not the name you were going to use.
 - **`L.giftFromUrl`** — THE TOKEN OUT OF A LINK.
 - **`L.giftHash`** — A bottle name folded to a value a shopper's spelling and the owner's
 - **`L.giftHints`** — What to tell a shopper about this person's taste - the shelf first, and
+- **`L.giftIsStyle`** — MEASURED ON THE REAL CATALOGUE
 - **`L.giftKeys`** — EVERY WAY A SHOPPER MIGHT SAY IT (BZ, 2026-10-18, testing the live link:
 - **`L.giftList`** — A wishlist somebody could actually buy from
 - **`L.giftLookupUrl`** — WHERE THE SHOPPER'S BROWSER ASKS HOW A BOTTLE TASTES

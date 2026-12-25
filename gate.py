@@ -61,6 +61,11 @@ FAST = [
     # one person's card offered nothing to do and nothing had ever drawn it.
     ('agree',       ['node', 'agree.js']),
     ('instances',   ['node', 'instances.js']),
+    # 2026-12-25: the gift page, which boot() hands over to before anything
+    # else draws - not a .screen, not in shots.js's SCREENS, and rendered by
+    # NOTHING in this project until the first real shopper met it and could
+    # not scroll it.
+    ('gift',        ['node', 'gift.js']),
     # AND WHAT THE ORDINARY SCREENS SAY, added 2026-10-03 after Shop told BZ
     # he owned 7 bottles with every check green. answers.js reads one planning
     # answer; this opens every tab on his real shelf and fails a count that
