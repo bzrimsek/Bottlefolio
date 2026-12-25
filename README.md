@@ -58,11 +58,11 @@ served from a cache older than the policy.
 
 ## Running the checks
 
-Twenty-five of them, and all twenty-six must pass. `check.js` runs them four at a
+Twenty-nine of them, and all thirty must pass. `check.js` runs them four at a
 time, which is the one way to run them:
 
 ```
-node check.js --all       # all twenty-six, four lanes
+node check.js --all       # all thirty, four lanes
 node check.js             # only what this change can break
 python gatetime.py        # what each step takes, median of the last nine
 ```

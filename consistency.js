@@ -6628,6 +6628,42 @@ check('no fixed svg id is emitted by a repeated drawing',
         + 'nothing would ever ask for it');
     }
   });
+  /* A SCHEDULED JOB IS RUN IN THE GATE ONLY FOR ITS CASES, NEVER FOR REAL.
+     The four nightly jobs joined the gate on 2026-12-25 because each ran its
+     selftest ONLY inside its own 04:00 workflow - so a break in one shipped
+     green and surfaced the next morning, in the run that spends lookups and
+     writes to the shared library. Without --selftest those same files do the
+     real night's work, and the cloud gate holds the credentials to do it
+     with, so a dropped flag is a money-and-data fault that would pass
+     quietly.
+
+     WHICH ROWS ARE JOBS IS DERIVED, NOT LISTED: a harness with a workflow of
+     its own name is one. A list here would be the curation a check exists to
+     replace, and it would go stale the day a sixth job is written. */
+  {
+    const wf = __dirname + '/.github/workflows/';
+    const jobs = table.checks.filter(c =>
+      fs.existsSync(wf + c.harness.replace(/\.js$/, '') + '.yml'));
+    if (!jobs.length) {
+      found.push('no check runs a scheduled job, so nothing here is proving '
+        + 'that a job is run for its cases rather than for real');
+    }
+    jobs.forEach(c => {
+      if ((c.args || []).indexOf('--selftest') < 0) {
+        found.push(c.name + ' is a scheduled job and checks.json does not '
+          + 'pass it --selftest, so the gate would run the real night - '
+          + 'spending lookups and writing to the shared library');
+      }
+      /* AND THE GATE'S OWN STEP, which is a second place the flag can be
+         dropped and the one that runs with the credentials. */
+      const step = gate.match(new RegExp("\\(\\s*'" + c.name
+        + "'\\s*,\\s*\\[([^\\]]*)\\]"));
+      if (step && step[1].indexOf('--selftest') < 0) {
+        found.push(c.name + ' is a scheduled job and its gate.py step does '
+          + 'not pass --selftest, so the cloud gate would run the real night');
+      }
+    });
+  }
   /* AND EVERYTHING IT NAMES IS SENT. A harness the gate runs but push.py never
      uploads is a file the runner cannot see, and the build dies on it - which is
      what v2.6.88 and v2.6.89 did (2026-10-02): checks.json was added here and

@@ -66,6 +66,17 @@ FAST = [
     # NOTHING in this project until the first real shopper met it and could
     # not scroll it.
     ('gift',        ['node', 'gift.js']),
+    # 2026-12-25: the four scheduled jobs' own cases. Each ran ONLY inside
+    # its own 04:00 workflow, so a break in one shipped green and surfaced
+    # the next morning - in the run that spends lookups and writes to the
+    # shared library. 90 cases for about a second, which is the whole
+    # argument. --selftest is not optional here: without it these files do
+    # the real night's work, and the cloud gate holds the credentials to do
+    # it with. refdata.js is the fifth job and has no selftest to run.
+    ('logwatch',    ['node', 'logwatch.js', '--selftest']),
+    ('intake',      ['node', 'intake.js', '--selftest']),
+    ('livescan',    ['node', 'livescan.js', '--selftest']),
+    ('libfill',     ['node', 'libfill.js', '--selftest']),
     # AND WHAT THE ORDINARY SCREENS SAY, added 2026-10-03 after Shop told BZ
     # he owned 7 bottles with every check green. answers.js reads one planning
     # answer; this opens every tab on his real shelf and fails a count that

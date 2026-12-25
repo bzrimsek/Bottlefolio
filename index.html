@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — know what you own, know what you love
-     Version : v2.11.37  Build 2026-12-25 12:27 PM ET
+     Version : v2.11.38  Build 2026-12-25 12:45 PM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs twenty checks and publishes the site;
@@ -25,6 +25,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.38  2026-12-25  The four scheduled jobs now run their own cases on every push.
 // v2.11.37  2026-12-25  The gift page could not scroll.
 // v2.11.36  2026-12-24  A correction to the shared library can reach it now.
 // v2.11.35  2026-12-23  The app icon is repainted onto the current palette, and the tagline echoes the marketing line.
@@ -34,7 +35,6 @@ CHANGELOG
 // v2.11.31  2026-12-22  The library scan had three ways to find a duplicate and a bourbon with no age statement could reach none of them.
 // v2.11.30  2026-12-21  Four Woodford Derby years each sat in the library queue asking whether they were the one generic Derby entry, and merging them would have collapsed…
 // v2.11.29  2026-12-21  Deleting a bottling was a dead end on every bottle anybody owned.
-// v2.11.28  2026-12-21  The offers queue had stopped moving: 54 of 56 offers were waiting for a person while the nightly intake reported nothing to work through.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4434,8 +4434,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.37';
-const BUILD_TIME  = '2026-12-25 12:27 PM ET';
+const APP_VERSION = '2.11.38';
+const BUILD_TIME  = '2026-12-25 12:45 PM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -75975,7 +75975,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.37</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.38</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

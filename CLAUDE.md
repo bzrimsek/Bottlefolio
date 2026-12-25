@@ -43,7 +43,7 @@ names.
 
 Two shared rules, as they apply here:
 
-- **22b, the linter:** `lint.js` is one of the twenty-six checks below, and
+- **22b, the linter:** `lint.js` is one of the thirty checks below, and
   its `ALLOWED` list is empty.
 - **30f, the size ratchet:** it measures `index.html` AND `admin.html` by
   one definition since 2026-10-27 — a function that moves between them is
@@ -250,7 +250,7 @@ his app runs 769, with 53 of his owned bottlings invisible. `engine.js`
 warns past 21 days. Read what it says before trusting an answers.js or
 says.js verdict.
 
-The gate, all twenty-six, in this order — `gate.py` runs them in the cloud
+The gate, all thirty, in this order — `gate.py` runs them in the cloud
 with the clock pinned to UTC. Nothing depends on that any more: §351 used to
 fail on BZ's PC and pass in the cloud, because it stamped a date at midnight
 UTC and `L.todayISO` answers the LOCAL calendar day on purpose — so the one
@@ -271,6 +271,10 @@ node persists.js          # press a control, then ask the DISK
 node agree.js             # where two identity doors contradict each other
 node instances.js         # every row a card can be drawn for, not one
 node gift.js              # the gift page, which nothing else renders
+node logwatch.js --selftest   # the four scheduled jobs, for their CASES
+node intake.js   --selftest   #   only - never for real. Each ran its own
+node livescan.js --selftest   #   cases at 04:00 and nowhere else, so a
+node libfill.js  --selftest   #   break shipped green (90 cases, ~1s)
 node seq.js               # screens in PAIRS: what the last one left behind
 node papers.js            # both papers, and the road they take to a printer
 node render.js            # screens agree with the engine
@@ -293,7 +297,7 @@ node rulestest.js         # the Firebase rules, run in the emulator
 2026-09-16); on BZ's PC it prints SKIPPED, which is not a pass. It also runs
 the suite against rules broken on purpose and fails if it misses one.
 
-All twenty-six must pass. Report each one as it lands rather than running the
+All thirty must pass. Report each one as it lands rather than running the
 loop silently (rule 25c) — and read the whole output of each, not the last
 line; a check once sat broken for several builds because the failure was
 thirty lines above a blank final line.
@@ -5802,6 +5806,46 @@ is why the first shipped.
   "it spent no lookup" is satisfied by a page that asks the service about
   nothing at all. Four mutants, one per branch, and the one that drops the
   engine branch reports BZ's own words back.
+
+**THE FOUR SCHEDULED JOBS WERE TESTED BY NOTHING THE GATE RAN** (2026-12-25,
+*"add the nightly selftests to the push gate"*). Each holds its own cases -
+`logwatch` 12, `intake` 30, `livescan` 17, `libfill` 31 - and every one of
+them ran ONLY inside that job's own 04:00 workflow. So a break shipped
+green and surfaced the next morning, **in the run that spends lookups and
+writes to the shared library**.
+
+- **90 CASES FOR ABOUT A SECOND**, measured cold: 0s, 1s, 0s, 0s. That is
+  the whole argument - there was never a cost to weigh against it. 26
+  checks became **30**.
+- **FOUR ROWS RATHER THAN ONE**, because `check.js` runs a harness that
+  changed itself: editing `libfill.js` now runs libfill's cases and nothing
+  else, and an engine change runs all four.
+- **AND `--selftest` IS NOT OPTIONAL HERE.** Without it these same files do
+  the REAL night's work, and the cloud gate holds the credentials to do it
+  with - so a dropped flag is a money-and-data fault that would pass
+  quietly. `consistency.js` holds the flag in BOTH places it can be
+  dropped: `checks.json`'s args and `gate.py`'s own step.
+- **WHICH ROWS ARE JOBS IS DERIVED, NOT LISTED** - a harness with a
+  workflow of its own name is one. A list here would be the curation a
+  check exists to replace, and it would go stale the day a sixth job is
+  written. It also fails if it finds no jobs at all, so the rule cannot
+  quietly stop applying.
+- **ALL FOUR WERE GREEN WHEN THEY WERE WIRED IN**, which is worth recording
+  rather than assuming: `persists.js` had a selftest sitting RED through
+  every build because nothing in `checks.json` or `gate.py` ever asked for
+  it, and a selftest nobody runs is a check nobody asks.
+- **`refdata.js` IS THE FIFTH JOB AND HAS NO CASES TO RUN**, so it is left
+  out - monthly rather than nightly, and it reads the public registries
+  rather than the account. Stated here rather than silently skipped.
+- **A VERIFIED SELFTEST NEVER REACHES THE NETWORK**, proved by running all
+  four with no credentials in the environment: each exits on the flag
+  before any read. That is what makes them safe to run in the cloud gate,
+  which does hold the credentials.
+- **THREE MUTANTS, ONE PER BRANCH**: the flag dropped from `checks.json`,
+  the flag dropped from `gate.py`'s step, and - the one that proves the
+  wiring end to end - `libfill`'s dry-run guard moved back below the
+  asking, which fails three of its cases, exits 1, and reds
+  `check.js --files libfill.js`.
 
 ## Files worth knowing
 

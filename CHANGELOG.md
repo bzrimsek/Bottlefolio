@@ -2,6 +2,10 @@
 
 Newest first. The file header in index.html carries the headlines; the full entries live here.
 
+## v2.11.38  ·  2026-12-25 12:45 PM ET
+
+The four scheduled jobs now run their own cases on every push. Each holds a selftest - logwatch 12 cases, intake 30, livescan 17, libfill 31 - and every one of them ran only inside that jobs own 04:00 workflow, so a break shipped green and surfaced the next morning in the run that spends lookups and writes to the shared library. Ninety cases for about a second, measured, which took the gate from 154 seconds to 155. They are four rows rather than one, so editing libfill.js runs the libfill cases alone while an engine change runs all four. The selftest flag is not optional here: without it those same files do the real night work, and the cloud gate holds the credentials to do it with, so consistency.js holds the flag in both places it can be dropped, the checks table and the gate step. Which rows are jobs is derived from a workflow of the same name rather than listed, so it cannot go stale when a sixth job is written. refdata.js is the fifth job, has no cases to run and is left out, which is stated rather than silently skipped.
+
 ## v2.11.37  ·  2026-12-25 12:27 PM ET
 
 The gift page could not scroll. It is the one page in the app that is not a .screen, and .screen.on is where the scroller lives, so a child of a viewport-height body with overflow hidden was clipped with no way to reach the rest. At full height it fits, which is why nothing caught it by eye; with a phone keyboard up it strands 228px including the answer, and typing is the one thing that page exists for. Nothing in this project had ever rendered that page, so gift.js is a new check and the gate runs 26. A style typed into it is now answered as a style and spends no lookup. Kentucky Rye used to come back as not on the shelf, which is true and useless about a category of 40 bottles, and then paid for a lookup on a bottling nobody makes. The test is whether a brand survives shopNorm, measured at zero false positives across 846 real bottlings.
