@@ -5885,6 +5885,40 @@ deep, beside a working tree of 108 real files.
   silence** - nothing looks at a repository's size, which is exactly why
   this ran unnoticed for 550 builds.
 
+**A CSV OF SOMEBODY ELSE'S TASTING NOTES, AND 55 OF THEM ARE IN THE SHARED
+LIBRARY** (2026-12-26, *"delete the csv too"*). `killer-bs-notes.csv` was 135
+rows of PRODUCERS' own prose - nose, palate and finish, each with the source
+it was taken from - dated 2026-09-02, read by nothing, named by no push list
+and no `checks.json` entry. `push.py` has refused to send a CSV since long
+after it landed, so it sat on `main` by seniority.
+
+- **TWO REASONS IT GOES, AND THE SECOND IS THE ONE THAT MATTERS.** The
+  standing rule for any third party is FACTS ONLY - name, age, proof, cask,
+  mash, price, release date - and never their copy; and a public repo whose
+  LICENSE reserves all rights over everything in it should not be reserving
+  rights over somebody else's writing.
+- **BUT DELETING THE FILE DOES NOT DELETE THE CONTENT.** Measured on the
+  library before it went: **127 of its 136 bottlings are library entries,
+  and 67 carry its nose prose BYTE-IDENTICALLY in `tn.nose`.** That is in
+  the shared library every signed-in account reads, not in a loose file.
+- **AND `tnSrc` SPLITS THE 67 INTO TWO DIFFERENT PROBLEMS.** **55 carry no
+  `tnSrc` at all**, which is what an import from before provenance stamping
+  looks like - those are the CSV, landed. **12 are stamped `model`**, which
+  means the service produced text identical to the producer's official
+  notes. The first half is history; the second half is `libfill.js`, which
+  asks for tasting notes every night and can do it again tonight.
+- **THE LIBRARY AS A WHOLE IS MOSTLY CLEAN, which is worth stating so the
+  finding is not read as bigger than it is**: 787 of 829 entries carry
+  tasting notes, **632 of them stamped `model`**, 154 unstamped and 1
+  `label`. So the exposure is the unstamped tail, not the library.
+- **NOTHING WAS REWRITTEN.** 55 shared-library entries is a decision about
+  other people's data on a live account, not a cleanup to fold into a build,
+  and the 12 `model` ones are a question about what the service is allowed
+  to return rather than about any row. Both are BZ's to settle.
+- **FOUND BY LOOKING AT THE FILE BEFORE DELETING IT**, which is the only
+  reason any of it surfaced: the request was to remove one orphaned CSV, and
+  the orphan turned out to be a copy of something already in the library.
+
 ## Files worth knowing
 
 | | |

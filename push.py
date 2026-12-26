@@ -332,6 +332,18 @@ def superseded_locks(have, version):
 
 
 RETIRED = [
+    # 2026-12-26: 135 rows of PRODUCERS' OWN tasting-note prose, nose, palate
+    # and finish, each with the source it was taken from - dated 2026-09-02,
+    # read by nothing, named by no push list, no checks.json entry and no
+    # require. push.py has refused to send a CSV since long after it landed,
+    # so it sat on main by seniority. Two reasons it goes rather than one:
+    # the standing rule for any third party is FACTS ONLY - name, age, proof,
+    # cask, mash, price, release date - and never their copy; and a public
+    # repo whose LICENSE reserves all rights over everything in it should not
+    # be reserving rights over somebody else's writing. Kept on BZ's PC in
+    # _superseded/2026-12-26/ and in this repo's history; what goes is the
+    # copy main serves.
+    'killer-bs-notes.csv',
     # 2026-12-26: three papers retired to _superseded/2026-09-15/ on the day
     # this file's own two-move rule was written down, and never added here -
     # so they were gone from the folder and served by the repo for three
