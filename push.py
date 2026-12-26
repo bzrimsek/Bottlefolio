@@ -53,6 +53,12 @@ import sys
 import tempfile
 import time
 
+# THE LOCK NAME SHAPE, from the file that writes them. bump.py prunes the
+# superseded locks from this folder on every bump and is import-safe (its
+# work is behind a __main__ guard), so the shape is read rather than spelled
+# a second time here.
+from bump import LOCK_NAME
+
 REPO = 'bzrimsek/Bottlefolio'
 LIVE = 'https://bottlefolio.app/'
 BRANCH = 'build'
@@ -286,6 +292,45 @@ SHELF = ['bz-bottles.json', 'bz-flights.json',
 # Two refusals guard it, below in push(): a name that is still in THIS
 # folder (retiring a file the project still uses), and a name that is also
 # in the push lists (one list asking for it, another refusing it).
+# THE NAMED LOCKS ACCUMULATE, AND ONLY THE CURRENT ONE IS EVER READ.
+# audit.py proves the delivered file is the tested file by comparing against
+# the four locks of the version being built, and bump.py writes them. Nothing
+# in this project reads an older one - but a push ADDS and never removes, so
+# main held 1,669 of them against the four in this folder (2026-12-26): every
+# build's whole source, about 550 builds deep.
+#
+# A RULE RATHER THAN 1,665 ENTRIES ON RETIRED. That list is a standing claim
+# about one path, with the reason it went written beside it; a generated
+# artifact with a strict name shape needs a shape, not an inventory, and the
+# rule also means the NEXT build takes the previous build's locks with it, so
+# the repo cannot fill up again.
+#
+# AND NOTHING IS DESTROYED. A path dropped from the tree stays in history -
+# `git show <sha>:<path>` still returns any lock ever pushed - which is what
+# a delivery record needs. This is repo hygiene, not a smaller repository
+# history, and it is not what makes the source private.
+def superseded_locks(have, version):
+    """Every lock on main that is not this version's, newest build wins."""
+    keep = {'bottlefolio-v%s.html' % version,
+            'bottlefolio-v%s-sw.js' % version,
+            'bottlefolio-v%s-admin.html' % version,
+            'bottlefolio-v%s-privacy.html' % version}
+    out = []
+    for name in have:
+        if name in keep or not LOCK_NAME.match(name):
+            continue
+        # A SAFETY NET RATHER THAN A CONDITION. This folder keeps only the
+        # version being built, so a superseded lock is never here - and if
+        # one ever is, the two halves disagree about which build is current
+        # and a push is the wrong place to decide it.
+        if os.path.exists(os.path.join(HERE, name)):
+            sys.exit('%s is in this folder and is not v%s, so this push '
+                     'cannot tell which build is current. Nothing was sent.'
+                     % (name, version))
+        out.append(name)
+    return sorted(out)
+
+
 RETIRED = [
     # 2026-12-26: three papers retired to _superseded/2026-09-15/ on the day
     # this file's own two-move rule was written down, and never added here -
@@ -566,8 +611,9 @@ def push(v, subject, dry):
             sys.exit('%s is on the RETIRED list AND in a push list. One '
                      'of the two is wrong; nothing was sent.' % name)
     gone = [n for n in RETIRED if n in have]
+    stale = superseded_locks(have, v)
 
-    if not changed and not gone:
+    if not changed and not gone and not stale:
         say('Nothing differs from what main already has. Nothing pushed.')
         return None
     if changed:
@@ -578,6 +624,9 @@ def push(v, subject, dry):
         say('%d file(s) retired - removed from the repo:' % len(gone))
         for name in gone:
             say('  %-34s %8s' % (name, 'removed'))
+    if stale:
+        say('%d superseded lock file(s) removed from the repo - only v%s '
+            'stays. History keeps every one of them.' % (len(stale), v))
     if dry:
         say('Dry run: nothing pushed.')
         return None
@@ -599,7 +648,7 @@ def push(v, subject, dry):
     # here rather than anywhere else: a push builds one tree and one commit,
     # so a removal travels in the same commit as the rest of the build and
     # cannot half-land.
-    for name in gone:
+    for name in gone + stale:
         entries.append({'path': name, 'mode': '100644', 'type': 'blob',
                         'sha': None})
     new_tree = gh('repos/%s/git/trees' % REPO, 'POST',

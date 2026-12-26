@@ -6628,6 +6628,39 @@ check('no fixed svg id is emitted by a repeated drawing',
         + 'nothing would ever ask for it');
     }
   });
+  /* THE SUPERSEDED LOCKS LEAVE THE REPO, AND THE SHAPE IS SAID ONCE.
+     bump.py has pruned the folder to the version being built since the locks
+     existed; push.py only ADDED, so main held 1,669 of them against the four
+     here - every build's whole source, 550 builds deep, and invisible for
+     months because nothing looks at a repository's size (2026-12-26). The
+     failure mode is silence: drop the import or the call and they simply
+     start piling up again. */
+  {
+    const pushSrc = fs.readFileSync(__dirname + '/push.py', 'utf8');
+    const bumpSrc = fs.readFileSync(__dirname + '/bump.py', 'utf8');
+    if (!/^LOCK_NAME\s*=\s*re\.compile/m.test(bumpSrc)) {
+      found.push('bump.py no longer declares LOCK_NAME, which is the one '
+        + 'place a named lock is spelled');
+    }
+    if (!/from bump import [^\n]*LOCK_NAME/.test(pushSrc)) {
+      found.push('push.py does not import LOCK_NAME from bump.py, so either '
+        + 'the superseded locks stay on the repo or the shape is spelled '
+        + 'twice and the two can disagree about which build is current');
+    }
+    if (/^LOCK_NAME\s*=\s*re\.compile/m.test(pushSrc)) {
+      found.push('push.py spells the lock name shape itself as well as '
+        + 'importing it - two copies of one decision');
+    }
+    if (!/superseded_locks\(have, v\)/.test(pushSrc)) {
+      found.push('push.py does not work out which locks main holds that this '
+        + 'build supersedes, so the repo fills up again');
+    }
+    if (!/for name in gone \+ stale:/.test(pushSrc)) {
+      found.push('push.py works out the superseded locks and does not put '
+        + 'them in the tree, so nothing is actually removed');
+    }
+  }
+
   /* A SCHEDULED JOB IS RUN IN THE GATE ONLY FOR ITS CASES, NEVER FOR REAL.
      The four nightly jobs joined the gate on 2026-12-25 because each ran its
      selftest ONLY inside its own 04:00 workflow - so a break in one shipped

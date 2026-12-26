@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — less about your shelf, more about yourself
-     Version : v2.11.39  Build 2026-12-26 09:46 AM ET
+     Version : v2.11.40  Build 2026-12-26 09:57 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs all thirty checks and publishes the
@@ -26,6 +26,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.40  2026-12-26  The superseded named locks leave the repo.
 // v2.11.39  2026-12-26  The repo no longer serves three retired papers, and the app header no longer misstates the gate.
 // v2.11.38  2026-12-25  The four scheduled jobs now run their own cases on every push.
 // v2.11.37  2026-12-25  The gift page could not scroll.
@@ -35,7 +36,6 @@ CHANGELOG
 // v2.11.33  2026-12-23  Three prices, and all three were already in the code.
 // v2.11.32  2026-12-22  The library audit takes a brand registry and a house table, and neither screen passed both.
 // v2.11.31  2026-12-22  The library scan had three ways to find a duplicate and a bourbon with no age statement could reach none of them.
-// v2.11.30  2026-12-21  Four Woodford Derby years each sat in the library queue asking whether they were the one generic Derby entry, and merging them would have collapsed…
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4435,8 +4435,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.39';
-const BUILD_TIME  = '2026-12-26 09:46 AM ET';
+const APP_VERSION = '2.11.40';
+const BUILD_TIME  = '2026-12-26 09:57 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -75976,7 +75976,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.39</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.40</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

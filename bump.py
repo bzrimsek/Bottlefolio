@@ -40,6 +40,16 @@ CHANGELOG = HERE / 'CHANGELOG.md'
 # CHANGELOG.md; this only governs how far a reader scrolls to reach the code.
 KEEP_IN_HEADER = 10
 HEADLINE_MAX = 150
+# WHAT A NAMED LOCK IS CALLED, and the one place that says so. This file
+# prunes the superseded ones from the folder on every bump; push.py imports
+# this and takes the same ones off the repo, so the repository finally keeps
+# what the folder has always kept. Two spellings of one shape is how the two
+# come to disagree about which build is current (rule 30d).
+# Both prefixes: the locks were killer-bs-v* before the rename and a
+# superseded one under the old name is still superseded.
+LOCK_NAME = re.compile(r'(killer-bs|bottlefolio)-v[\d.]+'
+                       r'(-sw\.js|-admin\.html|-privacy\.html|\.html)$')
+
 ROLLED = '// Older entries are in CHANGELOG.md.'
 
 
@@ -233,11 +243,7 @@ def main():
     # superseded one under the old name is still superseded.
     for old in list(HERE.glob('killer-bs-v*')) + list(HERE.glob('bottlefolio-v*')):
         if old.name not in (lock_html.name, lock_sw.name, lock_admin.name,
-                            lock_priv.name) \
-                and re.match(
-                    r'(killer-bs|bottlefolio)-v[\d.]+'
-                    r'(-sw\.js|-admin\.html|-privacy\.html|\.html)$',
-                    old.name):
+                            lock_priv.name) and LOCK_NAME.match(old.name):
             old.unlink()
     print('bumped to v%s  Build %s' % (ver, stamp))
     print('header:    // v%s  %s  %s' % (ver, day, head))

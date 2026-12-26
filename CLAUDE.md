@@ -5847,6 +5847,44 @@ writes to the shared library**.
   asking, which fails three of its cases, exits 1, and reds
   `check.js --files libfill.js`.
 
+**THE REPO HELD 1,669 NAMED LOCKS WHERE THE FOLDER HELD FOUR** (2026-12-26,
+*"delete the old lock files"*). `bump.py` has pruned this folder to the
+version being built for as long as the locks have existed; `push.py` only
+ever ADDED. So `main` carried every build's whole source, about 550 builds
+deep, beside a working tree of 108 real files.
+
+- **A RULE, NOT 1,665 ENTRIES ON `RETIRED`.** That list is a standing claim
+  about one path with the reason it went written beside it; a generated
+  artifact with a strict name shape needs a shape, not an inventory. The
+  rule also means the NEXT build takes the previous build's locks with it,
+  so the repo cannot fill up again.
+- **AND THE SHAPE IS SAID ONCE.** `bump.py` declares `LOCK_NAME` and
+  `push.py` imports it - its work is behind a `__main__` guard, so it is
+  safe to import. Two spellings of one shape is how the two halves come to
+  disagree about which build is current (30d), and the local prune and the
+  repo removal are the same decision.
+- **MEASURED BEFORE A BYTE WAS SENT**, which is what deleting 1,665 files
+  asks for: 1,669 paths matched, exactly the four of the version being built
+  were kept, and **0 paths that are not locks matched** -
+  `killer-bs-notes.csv` and `killer-bs-test.js` both clear it, which is the
+  trap the old prefix invites.
+- **NOTHING IS DESTROYED, AND THAT IS THE HONEST LIMIT.** A path dropped
+  from the tree stays in history, so any lock ever pushed is still there by
+  its sha - which is what a delivery record needs. This is repo hygiene:
+  size, clone time, and the whole-repository rebuild `gate.yml` already
+  works around. **It is not what makes the source private**, and nothing
+  short of a private repo is.
+- **NOTHING READS AN OLD ONE.** `audit.py` proves the delivered file is the
+  tested file against the four locks of the version being built, and
+  `bump.py` writes them. No other file in this project names a lock at all,
+  so the recovery a lock exists for - v2.11.3, when a bad splice duplicated
+  15,000 characters - used the CURRENT lock, which is the one that stays.
+- **FIVE MUTANTS, ONE PER WAY IT GOES QUIET**: the shape undeclared, the
+  import dropped, the shape spelled twice, the superseded set not worked
+  out, and worked out but never put in the tree. **The failure mode is
+  silence** - nothing looks at a repository's size, which is exactly why
+  this ran unnoticed for 550 builds.
+
 ## Files worth knowing
 
 | | |
