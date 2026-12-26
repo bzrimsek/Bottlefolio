@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <!-- ============================================================
-     Bottlefolio — know what you own, know what you love
-     Version : v2.11.38  Build 2026-12-25 12:45 PM ET
+     Bottlefolio — less about your shelf, more about yourself
+     Version : v2.11.39  Build 2026-12-26 09:46 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
-               The cloud gate runs twenty checks and publishes the site;
-               nothing here is uploaded by hand.
+               The cloud gate runs all thirty checks and publishes the
+               site; nothing here is uploaded by hand.
      Shape   : one file, two halves. The engine is every L. function, and it
                is pure - no DOM, no state, no network - and the only half the
                test harness loads, so logic outside it ships untested. The
@@ -15,7 +15,8 @@
                written out in this header, or the slice would start here.
      Data    : data.json ships the catalogue and an EMPTY shelf - 324 entries,
                no bottles, no flights - because a new account starts empty.
-               The app runs 769 entries once the shared library joins on top.
+               The app runs those plus the shared library, joined on top,
+               so the running catalogue is larger and grows nightly.
      Storage : Firebase Realtime Database under bz-apps/whisky/<uid>, with
                localStorage as the offline copy. firebase-rules.json is what
                protects it; the web API key below authorises nothing.
@@ -25,6 +26,7 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.39  2026-12-26  The repo no longer serves three retired papers, and the app header no longer misstates the gate.
 // v2.11.38  2026-12-25  The four scheduled jobs now run their own cases on every push.
 // v2.11.37  2026-12-25  The gift page could not scroll.
 // v2.11.36  2026-12-24  A correction to the shared library can reach it now.
@@ -34,7 +36,6 @@ CHANGELOG
 // v2.11.32  2026-12-22  The library audit takes a brand registry and a house table, and neither screen passed both.
 // v2.11.31  2026-12-22  The library scan had three ways to find a duplicate and a bourbon with no age statement could reach none of them.
 // v2.11.30  2026-12-21  Four Woodford Derby years each sat in the library queue asking whether they were the one generic Derby entry, and merging them would have collapsed…
-// v2.11.29  2026-12-21  Deleting a bottling was a dead end on every bottle anybody owned.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4434,8 +4435,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.38';
-const BUILD_TIME  = '2026-12-25 12:45 PM ET';
+const APP_VERSION = '2.11.39';
+const BUILD_TIME  = '2026-12-26 09:46 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -75975,7 +75976,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.38</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.39</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

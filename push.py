@@ -287,6 +287,16 @@ SHELF = ['bz-bottles.json', 'bz-flights.json',
 # folder (retiring a file the project still uses), and a name that is also
 # in the push lists (one list asking for it, another refusing it).
 RETIRED = [
+    # 2026-12-26: three papers retired to _superseded/2026-09-15/ on the day
+    # this file's own two-move rule was written down, and never added here -
+    # so they were gone from the folder and served by the repo for three
+    # months. HANDOFF.md baselines at v2.0.48, RECAP-SETUP.md walks through a
+    # one-line Apps Script edit that has been deployed since, and DEPLOY.md
+    # describes a hand upload the cloud gate replaced. A public repo serving
+    # a paper that contradicts the build is worse than one saying nothing.
+    'HANDOFF.md',
+    'RECAP-SETUP.md',
+    'DEPLOY.md',
     # An Apps Script ancestor of Code.gs saved under a .js name, carrying the
     # pre-rename Bottle-Tracker address in a SHELF_URL of its own. Nothing
     # named it but two retired papers: no push list, no gate.yml file list,

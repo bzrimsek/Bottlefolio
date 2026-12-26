@@ -6804,6 +6804,25 @@ check('no fixed svg id is emitted by a repeated drawing',
     }
   });
 
+  /* AND THE APP'S OWN HEADER COUNTS THEM TOO. It is one of the two comments
+     thin.py keeps, so it is the only prose a stranger reading the delivered
+     file ever meets - and nothing checked it, which is how it came to say
+     twenty on the day the gate ran thirty (2026-12-26). Both papers are held
+     to this count; the header was not, and it has the widest readership of
+     the three. */
+  {
+    const head = fs.readFileSync(__dirname + '/index.html', 'utf8')
+      .slice(0, 2000);
+    const m = head.match(/runs all ([\w-]+) checks/);
+    if (!m) {
+      bad.push("index.html's header no longer says how many checks the gate "
+        + 'runs, so nothing holds it to the table');
+    } else if (gateChecks && asNumber(m[1]) !== gateChecks) {
+      bad.push("index.html's header says the gate runs " + m[1]
+        + ' checks; checks.json holds ' + gateChecks);
+    }
+  }
+
   check('the papers quote the app, the gate and the site correctly', bad);
 }
 
