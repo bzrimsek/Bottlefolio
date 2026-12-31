@@ -15722,6 +15722,26 @@ sec('§200 a first load may not replace newer local work');
      L.originSay(undefined, 'https://bottlefolio.app'),
      L.originSay('not an address', 'https://bottlefolio.app')],
     [null, null, null]);
+  /* A COPY FROM BEFORE THE MOVE CAN NEVER UPDATE, and is too old to say
+     where it runs, so the build number is asked. */
+  eq('a build from before the move is stuck, and the first one after is not',
+    ['2.10.82', '2.9.43', '2.10.83', '2.11.0', '3.0'].map(L.stuckSay),
+    ['on the old address', 'on the old address', null, null, null]);
+  eq('one build before another, by number and not by text',
+    [L.buildBefore('2.9.43', '2.10.83'), L.buildBefore('2.10.83', '2.9.43'),
+     L.buildBefore('2.10', '2.10.0'), L.buildBefore('x', '2.0')],
+    [true, false, false, false]);
+  eq('and a build nobody reported is not called stuck',
+    [L.stuckSay(''), L.stuckSay(undefined), L.stuckSay('dev')],
+    [null, null, null]);
+  /* A RETIRED FEATURE'S PAIR GOES AND A REAL REFUSAL IN THE SAME WORDS
+     STAYS, including the one logged directly beneath the pair. */
+  const sayNo = '12/28 21:16:35 [iph] failure shown in plain words: '
+    + 'PERMISSION_DENIED: Permission denied';
+  const pop = '12/28 21:16:35 [iph] popular: your list did not save: no';
+  eq('a retired feature takes its own refusal with it and no other',
+    L.dropRetired([sayNo, pop, sayNo, sayNo, 'x']), [sayNo, sayNo, 'x']);
+  eq('and an empty log is an empty log', L.dropRetired(null), []);
   /* A PORT IS PART OF THE HOST and a path is not, or a dev build on
      localhost:8080 would read as the live site. */
   eq('the host carries its port and drops the path',
@@ -29403,6 +29423,34 @@ sec('a typed name is enough');
        An empty list is the honest answer and the strongest one: anything the
        rule touches from here is a new fault. */
     []);
+  /* A RELEASE NUMBER WITH NO WORD FOR IT is still a release, and a proof, a
+     size, an age or a year in the same place is not. */
+  const derby = n => L.bottleMarks({ name: 'Woodford Reserve Kentucky Derby'
+    + n, sub: 'bourbon', dist: 'Woodford Reserve', proof: 90.4 }).join();
+  eq('two Derby years and the bare Derby are three bottlings',
+    new Set([derby(' 145'), derby(' 149'), derby('')]).size, 3);
+  eq('and one Derby year carries one mark however it is written',
+    [' 152', ' Edition 152'].map(n => L.bottleMarks({
+      name: 'Woodford Reserve Kentucky Derby' + n, proof: 90.4 }).join()),
+    ['e152,p904', 'e152,p904']);
+  eq('a proof, a size, an age and a year are not release numbers',
+    [L.bareReleases('Weller Antique 107', 107),
+     L.bareReleases('Old Forester 100 Proof', 100),
+     L.bareReleases('Rare Breed 116.8', 90),
+     L.bareReleases('Jameson 750ml', 80), L.bareReleases('Jameson 750 ml', 80),
+     L.bareReleases('Macallan 25', 86), L.bareReleases('Old Forester 1920', 115),
+     L.bareReleases('Weller Antique 107', null),
+     L.bareReleases('Elijah Craig Barrel Proof A124', 119),
+     L.bareReleases('Green River 250th Anniversary', 111)],
+    [[], [], [], [], [], [], [], [], [], []]);
+  /* A HONEY BARREL AND A PRIVATE BATCH'S NICKNAME, each beside the flavored
+     whiskey its words would otherwise let through. */
+  eq('a honey barrel finish and a nicknamed batch are bourbon, not flavored',
+    ['Woodford Reserve Distillery Series Honey Barrel Finish Bourbon',
+      "Penelope Bourbon Toasted Barrel Strength Peanut Butter S'more Private Batch",
+      'Jack Daniel\u2019s Tennessee Honey', 'Skrewball Peanut Butter Whiskey',
+      "Peanut Butter S'mores Whiskey"].map(L.looksFlavored),
+    [false, false, true, true, true]);
   /* AND THE TOAST LEVEL IS STILL NOT A FLAVOUR, both ways round, because an
      exemption nobody tests is an exemption somebody deletes. */
   eq('a char level named after a flavour is not a flavoured whiskey',

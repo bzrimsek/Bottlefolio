@@ -80,7 +80,10 @@ const STAMP = /^\d\d\/\d\d \d\d:\d\d:\d\d \[\w+\] /;
 /* Noise: the app narrating a phone being a phone. Tested against the line
    with its stamp removed, so an anchored pattern means what it says. */
 const NOISE = [/keyboard: viewport/, /nav was 0/, /screen held awake/,
-  /^\s*$/, /asked about/, /^fb push ok/];
+  /^\s*$/, /asked about/, /^fb push ok/,
+  /* A PAUSE, NOT AN OUTCOME: the call is tried again when the app comes
+     back, and that try writes its own line if it fails. */
+  /in the background when the upload failed/];
 
 /* THE SHAPE OF A LINE, with everything particular removed: the stamp, the
    device, numbers, quoted names, addresses, and whatever follows "on" or
@@ -193,6 +196,10 @@ function selftest() {
   is('and neither is the app narrating a phone',
     Object.keys(findings([d(1) + 'keyboard: viewport 300'])).length, 0);
 
+  is('nor an upload paused while the app was away',
+    Object.keys(findings([d(1) + 'the app was in the background when the '
+      + 'upload failed \u2014 waiting to come back'])).length, 0);
+
   /* NOTHING FROM A SHELF REACHES A SHAPE, which is what keeps this job's
      output safe for a public log. */
   const shelfy = findings([d(1) + 'fill one Tottori (all) <- {"name":"x","dist":"Matsui Shuzo"}']);
@@ -210,7 +217,7 @@ function selftest() {
     L.logwatchFresh(counts, mark, Date.now(), last), []);
 
   console.log(bad ? '  ✖ ' + bad + ' selftest case(s) failed'
-    : '  ✓ logwatch selftest: 12 cases, incl. a stopped fault staying quiet');
+    : '  ✓ logwatch selftest: 13 cases, incl. a stopped fault staying quiet');
   return bad;
 }
 
@@ -234,7 +241,8 @@ if (process.argv.indexOf('--selftest') >= 0) {
   let lines = [];
   uids.forEach(u => {
     const log = (root[u] || {}).log;
-    lines = lines.concat(Array.isArray(log) ? log : Object.values(log || {}));
+    lines = lines.concat(L.dropRetired(
+      Array.isArray(log) ? log : Object.values(log || {})));
   });
   say(uids.length + ' account(s), ' + lines.length + ' log line(s), '
     + 'reading the last ' + DAYS_BACK + ' days');

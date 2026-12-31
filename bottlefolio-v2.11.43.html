@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- ============================================================
      Bottlefolio — less about your shelf, more about yourself
-     Version : v2.11.41  Build 2026-12-26 10:23 AM ET
+     Version : v2.11.43  Build 2026-12-31 11:10 AM ET
      Author  : BiZStoryGuru LLC
      Deploy  : python bump.py "what changed" then python push.py "subject".
                The cloud gate runs all thirty checks and publishes the
@@ -26,6 +26,8 @@
 ============================================================ -->
 <!--
 CHANGELOG
+// v2.11.43  2026-12-31  Two Kentucky Derby bottlings are no longer one bottle to the Venn.
+// v2.11.42  2026-12-30  The admin page now names a phone that can never update.
 // v2.11.41  2026-12-26  A CSV of other peoples tasting notes leaves the repo, and 55 of its rows turn out to be in the shared library.
 // v2.11.40  2026-12-26  The superseded named locks leave the repo.
 // v2.11.39  2026-12-26  The repo no longer serves three retired papers, and the app header no longer misstates the gate.
@@ -34,8 +36,6 @@ CHANGELOG
 // v2.11.36  2026-12-24  A correction to the shared library can reach it now.
 // v2.11.35  2026-12-23  The app icon is repainted onto the current palette, and the tagline echoes the marketing line.
 // v2.11.34  2026-12-23  The service hands back two prices instead of one, and the nightly job keeps them.
-// v2.11.33  2026-12-23  Three prices, and all three were already in the code.
-// v2.11.32  2026-12-22  The library audit takes a brand registry and a house table, and neither screen passed both.
 // Older entries are in CHANGELOG.md.
 -->
 <html lang="en">
@@ -4435,8 +4435,8 @@ const DEFAULT_LOOKUP_URL = 'https://script.google.com/macros/s/AKfycbzVuQM6ehs2Y
    Not a list of every address ever shipped: that list held identifiers
    rather than values, so its check stayed green with the URL broken. */
 
-const APP_VERSION = '2.11.41';
-const BUILD_TIME  = '2026-12-26 10:23 AM ET';
+const APP_VERSION = '2.11.43';
+const BUILD_TIME  = '2026-12-31 11:10 AM ET';
 
 /* =====================================================================
    PURE LOGIC — every function below is called by the test harness.
@@ -17500,6 +17500,20 @@ L.NOT_A_RELEASE = /^(?:years?|yrs?|y\.?o\.?|aged|proof|pf|abv|ml|cl|cls|oz|l)$/i
    age rather than a release. A labelled one needs no floor. */
 L.RELEASE_MIN = 100;
 
+/* THE RELEASE NUMBERS A NAME STATES WITH NO WORD FOR THEM: Kentucky Derby 145,
+   Cask 918. Three digits exactly, since two is an age and four is a year. A
+   number that is the bottle's own proof says its strength (Weller Antique
+   107), and with no proof on record the two cannot be told apart, so
+   nothing is claimed. It has to stand alone: A124 is a batch code with its
+   own mark, and a 250th Anniversary is an occasion. */
+L.bareReleases = function (name, proof) {
+  const pf = Number(proof) || 0;
+  if (!pf) return [];
+  return L.releaseTokens(name).map(t => t.num)
+    .filter(n => /^\d{3}$/.test(n) && Math.abs(pf - Number(n)) >= 1
+      && new RegExp('(?:^|[^\\w.])' + n + '(?!\\w)').test(name));
+};
+
 /* EVERY NUMBER IN A NAME, WITH THE WORD BESIDE IT. The word is what says
    which kind of number it is, so it is kept rather than judged here -
    comparing the two names is the caller's job, because the same token
@@ -18096,6 +18110,31 @@ L.originSay = function (origin, here) {
   const them = L.originHost(origin);
   if (!them) return null;
   return them === L.originHost(here) ? null : 'on ' + them;
+};
+
+/* Whether one build came before another. Compared part by part as numbers,
+   because as text "2.9.43" reads as later than "2.10.83". */
+L.buildBefore = function (a, b) {
+  const read = v => String(v || '').split('.').map(n => parseInt(n, 10));
+  const x = read(a), y = read(b);
+  if (x.some(isNaN) || y.some(isNaN)) return false;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] || 0) - (y[i] || 0);
+    if (d) return d < 0;
+  }
+  return false;
+};
+
+/* The first build served from the app's own domain. */
+L.MOVED_BUILD = '2.10.83';
+
+/* A DEVICE THAT CAN NEVER UPDATE. A copy installed before the app moved asks
+   the old address for its next build, and a browser refuses a worker script
+   that arrives by redirect. Such a copy is also too old to report which site
+   it runs from, so its build is the only evidence. An unknown build says
+   nothing. */
+L.stuckSay = function (version) {
+  return L.buildBefore(version, L.MOVED_BUILD) ? 'on the old address' : null;
 };
 
 L.peopleLine = function (r) {
@@ -23593,6 +23632,21 @@ L.keyRefused = function (key) {
       + ' the rules refuse: ' + bad.slice(0, 8);
   }
   return '';
+};
+
+/* What a removed feature still logs from a copy that cannot update. */
+L.RETIRED_LOG = [/^(?:\d\d\/\d\d [\d:]+ \[\w+\] )?popular: /];
+
+/* A LOG WITHOUT ITS RETIRED FEATURES. Each of their failures is two lines:
+   the raw refusal, then the feature's own line naming itself. The log is
+   newest first, so the refusal sits directly AFTER the line that owns it,
+   and only that one goes with it - the raw words are shared by every write
+   in the app, and dropping them by their text would hide a real refusal. */
+L.dropRetired = function (log) {
+  const gone = l => L.RETIRED_LOG.some(re => re.test(String(l || '')));
+  const lines = log || [];
+  return lines.filter((l, i) => !gone(l)
+    && !(i && gone(lines[i - 1]) && /failure shown in plain words: /.test(l)));
 };
 
 /* WHICH LOG FAULT IS WORTH MAILING ABOUT, AND WHEN IT IS WORTH SAYING AGAIN.
@@ -30035,6 +30089,7 @@ L.bottleMarks = function (p) {
   if (ed && !/^\s+(?:proof|years?|yrs?|year|old)\b/i.test(ed[2] || '')) {
     marks['e' + String(ed[1]).toLowerCase()] = 1;
   }
+  L.bareReleases(name, proof).forEach(n => { marks['e' + n] = 1; });
 
   /* THE CASK, through the one door that already names casks, so a finish
      written three ways is one mark. */
@@ -35123,7 +35178,10 @@ L.POUR_WIDE = ['road', 'pond'];
    still caught, because the phrase excused here is the TOAST LEVEL - the
    word `toast` after it - and not the flavour word on its own. */
 L.FLAVOR_NOT = [/milk\s*(?:&|and)\s*honey/ig, /cherry\s+wood/ig,
-  /marshmallow\s+toast/ig];
+  /marshmallow\s+toast/ig,
+  /* A barrel that held honey is a finish, and a private batch is a barrel
+     pick with a nickname: neither has anything added to it. */
+  /honey\s+barrel/ig, /peanut\s+butter\s+s.?mores?\s+private\s+batch/ig];
 /* The words in a name that mean something was flavored. */
 L.FLAVOR_WORDS = ['apple', 'peach', 'blackberry', 'raspberry', 'strawberry',
   'banana', 'mango', 'pineapple', 'watermelon', 'orange', 'lemon', 'grape',
@@ -75976,7 +76034,7 @@ function boot(data) {
   // Inside the scrolling screen, not on body: body is a flex column ending
   // with the nav, so anything appended after it lands below the bar.
   const f = el('footer');
-  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.41</span>'
+  f.innerHTML = 'Bottlefolio <span id="verString">v2.11.43</span>'
     + ' · <span id="buildTime"></span>'
     + ' · <a href="./privacy.html">Privacy</a>';
   const home = document.getElementById('scr-home');

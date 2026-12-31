@@ -13,9 +13,9 @@ QUESTION, not the name you were going to use.
 
 | | |
 |---|---|
-| functions | 1410 |
-| tables | 295 |
-| carrying a stated purpose | 1646 |
+| functions | 1414 |
+| tables | 296 |
+| carrying a stated purpose | 1651 |
 
 ## Tables
 
@@ -236,6 +236,7 @@ QUESTION, not the name you were going to use.
 - **`L.REFERENCE`** — The whisky reference
 - **`L.RESET_LISTS`** — Which of the resettable keys are lists rather than maps.
 - **`L.RESETTABLE`** — The keys an account reset clears.
+- **`L.RETIRED_LOG`** — What a removed feature still logs from a copy that cannot update.
 - **`L.RING_SUB`** — Five of these are a category and take the app's own label for it, Title
 - **`L.RING_WRITTEN`** — What the outer ring positions are called in words.
 - **`L.ROOM_AXES`** — IT USED TO BE CALLED `scarce`, which was the wrong word
@@ -392,6 +393,7 @@ QUESTION, not the name you were going to use.
 - **`L.axisRowSay`** — WHAT A RUNG'S STANDING IS, in one sentence, for the row AND for the modal
 - **`L.axisSaid`** — WHAT A SPOKE IS ABOUT, in words a search can be given
 - **`L.axisShort`** — THE CHEAPEST GAP ON AN AXIS, in bottles
+- **`L.bareReleases`** — THE RELEASE NUMBERS A NAME STATES WITH NO WORD FOR THEM
 - **`L.barRows`** — pies: readers compare lengths better than angles.
 - **`L.baselineOf`** — The plainest bottle in a list, which is the one to measure the others
 - **`L.benchFor`** — THE BENCH: more of the same flight, brought out if the night has legs.
@@ -430,6 +432,7 @@ QUESTION, not the name you were going to use.
 - **`L.buddyRows`** — WHO IS IN THE ROOM, BOTH DIRECTIONS AT ONCE
 - **`L.buddyShelves`** — OWNED ONLY, AND WHISKY COUNTED APART
 - **`L.buddyUnlinked`** — THE BUDDIES A GUEST COULD TURN OUT TO BE
+- **`L.buildBefore`** — Whether one build came before another
 - **`L.builtName`** — WHAT A FLIGHT THE DESIGNER BUILT IS CALLED.
 - **`L.bulkRowSay`** — WHAT A ROW SAYS UNDER ITS NAME
 - **`L.bulkSaid`** — AND WHAT THE MARKING DID, once it is done
@@ -543,6 +546,7 @@ QUESTION, not the name you were going to use.
 - **`L.drinkingFinding`** — The sentence worth saying, or none
 - **`L.drinkingVsShelf`** — What is drunk against what is owned, by category.
 - **`L.dropPairClaims`** — ASKED BY THE SHARED LIBRARY'S SCAN AND NOTHING ELSE
+- **`L.dropRetired`** — A LOG WITHOUT ITS RETIRED FEATURES
 - **`L.dupeFindings`** — The duplicate findings a library scan reports, leaving out pairs an
 - **`L.dupeGroups`** — WITHOUT A REGISTRY the names are all there is, which is where this started.
 - **`L.editionsDiffer`** — _no comment above it_
@@ -1579,6 +1583,7 @@ QUESTION, not the name you were going to use.
 - **`L.storySignature`** — The portrait's middle paragraph
 - **`L.strandedBottles`** — NO ENTRY, AND NOTHING TO JOIN IT TO
 - **`L.stripMarkup`** — Anything a model returns can carry citation markup ([cite index=...]).
+- **`L.stuckSay`** — A DEVICE THAT CAN NEVER UPDATE
 - **`L.styleBackfill`** — What a pass over the library would change, before it changes anything.
 - **`L.styleFromName`** — A style a name plainly states, where the entry has none.
 - **`L.subFamily`** — The family a category belongs to.

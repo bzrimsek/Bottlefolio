@@ -78,10 +78,13 @@ const deviceOf = l => (/^\d\d\/\d\d [\d:]+ \[([a-z]+)\]/.exec(String(l))
   }
 
   /* ---- 2. did the nightly alarm go off? ----------------------------- */
-  head('THE NIGHTLY JOB (its FAILURE is the mail)');
+  /* ALL FOUR, not only the log watch: the live scan sat red for three days
+     with this report saying the nightly job was fine. */
+  ['logwatch', 'livescan', 'intake', 'libfill'].forEach(job => {
+  head('NIGHTLY JOB: ' + job + ' (its FAILURE is the mail)');
   try {
     const runs = execFileSync('gh', ['run', 'list', '-R', REPO,
-      '--workflow=logwatch.yml', '-L', '3',
+      '--workflow=' + job + '.yml', '-L', '3',
       '--json', 'conclusion,createdAt,databaseId'],
       { encoding: 'utf8' });
     JSON.parse(runs).forEach(r => say(
@@ -90,13 +93,14 @@ const deviceOf = l => (/^\d\d\/\d\d [\d:]+ \[([a-z]+)\]/.exec(String(l))
       + '  ' + r.conclusion + '   ' + r.databaseId));
     const red = JSON.parse(runs).filter(r => r.conclusion !== 'success');
     if (red.length) {
-      say('a red run means a NEW kind of problem that morning. Read it:');
+      say('read the red one:');
       say('  gh run view ' + red[0].databaseId + ' -R ' + REPO
-        + ' --log | grep NEW');
+        + (job === 'logwatch' ? ' --log | grep NEW' : ' --log-failed'));
     }
   } catch (e) {
     say('x could not ask GitHub: ' + (e.message || e).split('\n')[0]);
   }
+  });
 
   /* ---- 3. what a person actually saw, and out of how many ----------- */
   head('WHAT SOMEBODY SAW FAIL, last ' + DAYS_BACK + ' days');
@@ -111,7 +115,8 @@ const deviceOf = l => (/^\d\d\/\d\d [\d:]+ \[([a-z]+)\]/.exec(String(l))
   const by = {};
   uids.forEach(u => {
     const log = (root[u] || {}).log;
-    const lines = Array.isArray(log) ? log : Object.values(log || {});
+    const lines = L.dropRetired(
+      Array.isArray(log) ? log : Object.values(log || {}));
     lines.forEach(l => {
       const age = daysOld(l, now);
       if (age !== null && age > DAYS_BACK) return;
@@ -142,6 +147,14 @@ const deviceOf = l => (/^\d\d\/\d\d [\d:]+ \[([a-z]+)\]/.exec(String(l))
         }
       });
   }
+  /* ---- 3b. who can never update -------------------------------------- */
+  head('PHONES STUCK ON THE OLD ADDRESS (only moving the app fixes these)');
+  const stuck = Object.keys(root.stats || {})
+    .filter(u => L.stuckSay((root.stats[u] || {}).version));
+  if (!stuck.length) say('none.');
+  stuck.forEach(u => say(u.slice(0, 6) + '  v' + root.stats[u].version
+    + ', last seen ' + new Date(root.stats[u].at).toISOString().slice(0, 10)));
+
   /* ---- 4. a shelf bottle that reaches no library entry -------------- */
   /* THE LIBRARY IS A SUPERSET (BZ, 2026-10-08): a bottle on a shelf that
      reaches no entry is a fault, not a curiosity.

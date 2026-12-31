@@ -229,6 +229,11 @@ async function open(browser, opts) {
        and the check failed against a tag that was there all along. */
     check('an admin: an older version is called out',
       r.tags.indexOf('v2.8.50') >= 0, r.tags.join(','));
+    /* THREE PEOPLE, ONE OF THEM STUCK: this build and the account that never
+       reported must not be tagged, or the tag says nothing. */
+    check('an admin: only a copy from before the move is called stuck',
+      r.tags.filter(t => t === 'on the old address').length === 1,
+      r.tags.join(','));
     /* AND THE SENTENCE ABOVE THE LIST. An account that has never reported is
        not on an older version; this said "2 on an older version" over a row
        reading "no report" until 2026-10-27. */

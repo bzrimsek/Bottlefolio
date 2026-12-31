@@ -260,7 +260,7 @@ check locally is worth removing: it teaches you to ignore red.
 
 ```
 python3 audit.py index.html  # the named lock matches index.html
-node killer-bs-test.js    # 10,467 assertions
+node killer-bs-test.js    # 10,476 assertions
 node lint.js              # nothing undefined, twice-defined, unreachable
 node consistency.js       # 189 wiring checks, incl. rules copied twice
 node screens.js           # 44 screens draw, every button measured
@@ -920,7 +920,7 @@ an extra one is not.
 
 That reducer is this project's own code rather than the engine's, so the
 suite cannot see it, and a clean night looks identical whether it is right
-or wrong. `node logwatch.js --selftest` holds the twelve cases a clean
+or wrong. `node logwatch.js --selftest` holds the thirteen cases a clean
 night cannot prove, and the nightly workflow runs it BEFORE it reads
 anything.
 
@@ -5918,6 +5918,39 @@ after it landed, so it sat on `main` by seniority.
 - **FOUND BY LOOKING AT THE FILE BEFORE DELETING IT**, which is the only
   reason any of it surfaced: the request was to remove one orphaned CSV, and
   the orphan turned out to be a copy of something already in the library.
+
+**A PHONE THAT CAN NEVER UPDATE READ AS A PHONE BEING REFUSED**
+(2026-12-30, from the daily log read). One iPhone had 70 refused writes in a
+week, and every one was the removed Popular feature trying to save.
+
+- **THE FAULT IS THE ADDRESS, NOT THE WRITE.** The app moved to
+  `bottlefolio.app` in v2.10.83 and the old address answers 301. A browser
+  refuses a service worker script that arrives by redirect, so a copy
+  installed before the move keeps its build for good. **No build can reach
+  it**: the person opens bottlefolio.app in Safari, signs in, adds it to the
+  Home Screen and deletes the old icon. Three of seven accounts were on one.
+- **THE COPIES THAT NEED THE TAG ARE TOO OLD TO ASK FOR IT.** `L.originSay`
+  reads an origin a device has published only since v2.10.87, so the People
+  row could not mark a single stuck phone. `L.stuckSay` asks the build
+  number, which every copy has always reported.
+- **THE LOG READ DROPS A RETIRED FEATURE'S PAIR AND NOTHING ELSE.** The raw
+  refusal and the line naming the feature are two lines, and the raw words are
+  shared by every write in the app. `L.dropRetired` drops a refusal only when
+  the line that owns it sits directly above, so a real one still raises.
+- **AND THE REFRESHED SNAPSHOT FOUND TWO BOURBONS NOBODY COULD BE OFFERED.**
+  Woodford's Honey Barrel Finish and a Penelope private batch nicknamed
+  Peanut Butter S'more were read as flavored on a word in the name. The
+  exact phrases join `L.FLAVOR_NOT`; honey and peanut butter whiskeys are
+  still refused.
+- **AND THREE DERBYS WERE ONE BOTTLE TO THE VENN.** `L.bottleMarks` read
+  "Edition 152" as a release and skipped a bare "145", so the identity dropped
+  the only word telling them apart. The offers queue had been ruled right on
+  2026-12-21 and the identity had not. `L.bareReleases` marks a bare
+  three-digit number unless it is the bottle's own proof: 8 names of 901.
+  `agree.js` caught it, and recording the pairs would have hidden it.
+- **`logcheck.js` READ ONE NIGHTLY JOB OF FOUR**, and the live scan had been
+  red three days running with the report saying the nightly job was fine.
+  It prints all four, and names the stuck phones.
 
 ## Files worth knowing
 

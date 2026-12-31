@@ -988,7 +988,7 @@ function personName(pn) {
   }
   if (pn.hasDiag) nm.appendChild(el('span', 'pourtag', 'diag'));
   const elsewhere = A.L.originSay((PEOPLE_DIAGS[pn.uid] || {}).origin,
-    location.origin);
+    location.origin) || A.L.stuckSay(pn.version);
   if (elsewhere) nm.appendChild(el('span', 'pourtag bad', elsewhere));
   /* And a person whose device has never published says so, rather than
      leaving a gap. */
